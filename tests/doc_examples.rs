@@ -113,3 +113,27 @@ fn package_and_repository_metadata_meet_search_limits() {
         .contains(category)
     }));
 }
+
+#[test]
+fn guide_pages_have_required_sections_and_exact_test_copies() {
+    // Given the first five README tasks, when read, then each guide has a tested example and input rules.
+    let readme = include_str!("../README.md");
+    let source = include_str!("doc_examples.rs");
+    let normalized = source.lines().map(|line| line.strip_prefix("    ").unwrap_or(line))
+        .collect::<Vec<_>>().join("\n");
+    for link in readme.split("](docs/guide/").skip(1).take(5) {
+        let name = link.split_once(')').unwrap().0;
+        let path = format!("{}/docs/guide/{name}", env!("CARGO_MANIFEST_DIR"));
+        let page = std::fs::read_to_string(path).unwrap();
+        for section in ["## Inputs", "## Errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(page.contains(section), "{name}: missing {section}");
+        }
+        assert!(page.lines().count() <= 70, "{name}: too long");
+        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+        assert!(!blocks.is_empty(), "{name}: no example");
+        for block in blocks {
+            let (body, _) = block.split_once("```").unwrap();
+            assert!(normalized.contains(body.trim_end()), "{name}: example differs from test");
+        }
+    }
+}
