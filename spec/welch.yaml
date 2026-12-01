@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: welch
 module: welch
-status: planned
+status: implemented
 row: WELCH-SATTERTHWAITE
 functions: [effective_degrees_of_freedom, type_b_degrees_of_freedom]
 signatures: |
