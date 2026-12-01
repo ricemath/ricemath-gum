@@ -1,8 +1,6 @@
 # Compute Welch-Satterthwaite effective degrees of freedom
 
 Compute dimensionless effective degrees of freedom with the Welch-Satterthwaite formula for independent uncertainty contributions, or estimate Type B degrees of freedom from relative uncertainty.
-
-Use illustrative inputs below with the local dependency in the [README](../../README.md).
 ```rust
 fn main() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{effective_degrees_of_freedom, type_b_degrees_of_freedom};
@@ -44,4 +42,4 @@ These measured maxima are not universal relative-error bounds. Each fixture sets
 Use independent contributions only. Type B takes the relative uncertainty of the standard uncertainty, not the measured quantity. Its formula is 1/(2r²). Infinite input degrees of freedom contribute no denominator term; all infinite gives +∞ when uncertainty is nonzero. Tiny nonzero `r` can overflow, sooner with `f32`.
 ## Related
 
-[Compute coverage factors](coverage-factors-and-expanded-uncertainty.md); [combine uncertainties](combine-standard-uncertainties.md). API and ranges: [Welch spec](../../spec/welch.yaml).
+[Compute coverage factors](coverage-factors-and-expanded-uncertainty.md); [combine uncertainties](combine-standard-uncertainties.md). API and ranges: [Welch spec](../../spec/welch.yaml). Dependency setup: [README](../../README.md).

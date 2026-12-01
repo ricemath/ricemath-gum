@@ -1,8 +1,6 @@
 # Compute sensitivity coefficients and second-order uncertainty
 
 Compute sensitivity coefficients by dual-number automatic differentiation and second-order GUM standard uncertainty for independent normal inputs, in the output quantity unit.
-
-Use illustrative inputs below with the local dependency in the [README](../../README.md).
 ```rust
 fn main() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{
@@ -59,4 +57,4 @@ These measured maxima are not universal relative-error bounds. Each fixture sets
 The product example has zero first derivatives at the origin but nonzero second-order uncertainty. Jets provide derivatives through order three in two directions. Second-order propagation here assumes independent normal inputs. Dual derivatives use no finite-difference step; rounding still applies, especially with `f32`. Derivative units depend on the differentiated inputs.
 ## Related
 
-[First-order propagation](combine-standard-uncertainties.md). API and ranges: [dual](../../spec/dual.yaml), [jets](../../spec/jet.yaml), [second-order](../../spec/second_order.yaml) specs.
+[First-order propagation](combine-standard-uncertainties.md). API and ranges: [dual](../../spec/dual.yaml), [jets](../../spec/jet.yaml), [second-order](../../spec/second_order.yaml) specs. Dependency setup: [README](../../README.md).
