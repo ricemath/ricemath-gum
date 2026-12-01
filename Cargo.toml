@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-gum"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Measurement uncertainty by the GUM (JCGM 100) and its Monte Carlo supplement (JCGM 101) for f32 and f64: the law of propagation of uncertainty with correlations and second-order terms, exact sensitivity coefficients by dual numbers, Welch-Satterthwaite degrees of freedom, coverage factors from the t distribution, and adaptive Monte Carlo propagation; no_std, no allocation."
