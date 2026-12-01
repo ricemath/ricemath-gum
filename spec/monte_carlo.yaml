@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: monte_carlo
 module: monte_carlo
-status: planned
+status: implemented
 row: MONTE-CARLO
 functions: [monte_carlo_fixed, monte_carlo_adaptive]
 signatures: |
