@@ -58,8 +58,8 @@ fn fields<T: Float>(s: McSummary<T>) -> [T; 6] {
 }
 fn replay<T: Float>() {
     for (function, adaptive, counts) in [
-        ("monte_carlo_fixed", false, (34, 2, 0)),
         ("monte_carlo_adaptive", true, (15, 3, 0)),
+        ("monte_carlo_fixed", false, (34, 2, 0)),
     ] {
         let r = common::replay::<T, _>(function, |variant, n, args| {
             let parts: Vec<_> = variant.split('/').collect();
@@ -96,27 +96,15 @@ impl<T: Float> Model<T> for Constant {
         S::constant(T::ONE)
     }
 }
-fn adaptive<T: Float, M: Model<T>>(
-    model: &M,
-    digits: u32,
-    capacity: usize,
-) -> Result<McResult<T>, Error> {
+fn adaptive<T: Float, M: Model<T>>(m: &M, d: u32, n: usize) -> Result<McResult<T>, Error> {
     let inputs = [Distribution::Normal {
         mean: T::ZERO,
         standard_deviation: T::ONE,
     }];
-    let mut values = vec![T::ZERO; capacity];
+    let mut values = vec![T::ZERO; n];
     let p = T::from_f64(0.95);
     let mut rng = rng::SplitMix64::new(21);
-    mc_adaptive(
-        model,
-        &inputs,
-        &mut rng,
-        p,
-        digits,
-        &mut [T::ZERO],
-        &mut values,
-    )
+    mc_adaptive(m, &inputs, &mut rng, p, d, &mut [T::ZERO], &mut values)
 }
 fn same<T: Float>(a: McSummary<T>, b: McSummary<T>) {
     for (a, b) in fields(a).into_iter().zip(fields(b)) {

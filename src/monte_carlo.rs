@@ -224,12 +224,13 @@ pub fn monte_carlo_adaptive<T: Float, M: Model<T>, R: RandomSource>(
         let s = mc_summary(batch, p)?;
         h += 1;
         let count = T::from_u32(h);
-        for ((mean, square), q) in means.iter_mut().zip(&mut squares).zip([
+        let stats = [
             s.mean,
             s.standard_uncertainty,
             s.symmetric_low,
             s.symmetric_high,
-        ]) {
+        ];
+        for ((mean, square), q) in means.iter_mut().zip(&mut squares).zip(stats) {
             let d = q - *mean;
             *mean = *mean + d / count;
             *square = *square + d * (q - *mean);
