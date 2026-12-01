@@ -5,7 +5,6 @@ mod common;
 mod models;
 #[path = "common/rng.rs"]
 mod rng;
-
 use models::TestModel;
 use ricemath_gum::monte_carlo::{
     McResult, monte_carlo_adaptive as mc_adaptive, monte_carlo_fixed as mc_fixed,
@@ -13,13 +12,11 @@ use ricemath_gum::monte_carlo::{
 use ricemath_gum::sampling::{Distribution, RandomSource};
 use ricemath_gum::summary::McSummary;
 use ricemath_gum::{Error, Float, Model, Scalar};
-
 impl RandomSource for rng::SplitMix64 {
     fn next_u64(&mut self) -> u64 {
         self.next()
     }
 }
-
 fn distributions<T: Float>(names: &str, args: &[T]) -> Vec<Distribution<T>> {
     let mut a = args.iter().copied();
     names
@@ -55,7 +52,6 @@ fn distributions<T: Float>(names: &str, args: &[T]) -> Vec<Distribution<T>> {
         })
         .collect()
 }
-
 fn fields<T: Float>(s: McSummary<T>) -> [T; 6] {
     [
         s.mean,
@@ -66,7 +62,6 @@ fn fields<T: Float>(s: McSummary<T>) -> [T; 6] {
         s.shortest_high,
     ]
 }
-
 fn replay<T: Float>() {
     for (function, adaptive, counts) in [
         ("monte_carlo_fixed", false, (34, 2, 0)),
@@ -114,7 +109,6 @@ fn replay<T: Float>() {
         assert_eq!((r.rows, r.error_rows, r.x_rows), counts);
     }
 }
-
 #[derive(Debug)]
 struct Constant;
 impl<T: Float> Model<T> for Constant {
@@ -122,7 +116,6 @@ impl<T: Float> Model<T> for Constant {
         S::constant(T::ONE)
     }
 }
-
 fn adaptive<T: Float, M: Model<T>>(
     model: &M,
     digits: u32,
@@ -143,13 +136,11 @@ fn adaptive<T: Float, M: Model<T>>(
         &mut values,
     )
 }
-
 fn same<T: Float>(a: McSummary<T>, b: McSummary<T>) {
     for (a, b) in fields(a).into_iter().zip(fields(b)) {
         assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
     }
 }
-
 fn properties<T: Float>() {
     let inputs = [Distribution::Rectangular {
         lower: T::ZERO,
@@ -204,7 +195,6 @@ fn properties<T: Float>() {
         Err(Error::InvalidInput { name: "inputs", .. })
     ));
 }
-
 #[test]
 fn replay_f64() {
     replay::<f64>();
