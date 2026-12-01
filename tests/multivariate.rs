@@ -1,6 +1,8 @@
 //! Multivariate propagation: generated O/X bounds and route P properties.
 #![cfg(test)]
-use ricemath_gum::combine::{combined_standard_uncertainty_covariance, output_correlation, output_covariance};
+use ricemath_gum::combine::{
+    combined_standard_uncertainty_covariance, output_correlation, output_covariance,
+};
 use ricemath_gum::{Error, Float};
 
 fn replay<T: Float>(data: &str) {
@@ -30,11 +32,18 @@ fn replay<T: Float>(data: &str) {
         result.unwrap();
         let number = |i: usize| fields[i].parse::<f64>().unwrap();
         let (o, scale, k, x) = (number(4), number(5), number(6), number(7));
-        assert!((out[entry].to_f64() - o).abs() <= k * T::EPSILON.to_f64() * scale, "{line}: {:?}", out[entry]);
+        assert!(
+            (out[entry].to_f64() - o).abs() <= k * T::EPSILON.to_f64() * scale,
+            "{line}: {:?}",
+            out[entry]
+        );
         assert!((out[entry].to_f64() - x).abs() <= 1e-6 * scale, "X: {line}");
         for i in 0..m {
             for j in 0..m {
-                assert_eq!(out[i*m+j].to_f64().to_bits(), out[j*m+i].to_f64().to_bits());
+                assert_eq!(
+                    out[i * m + j].to_f64().to_bits(),
+                    out[j * m + i].to_f64().to_bits()
+                );
             }
         }
     }
@@ -53,11 +62,11 @@ fn properties<T: Float>() {
     let mut out = [T::ZERO; 4];
     output_covariance(&c, 2, &v, &mut out).unwrap();
     for i in 0..2 {
-        let uc = combined_standard_uncertainty_covariance(&c[2*i..2*i+2], &v).unwrap();
-        assert!((out[3*i] - uc*uc).abs() <= T::from_f64(8.0)*T::EPSILON*out[3*i]);
+        let uc = combined_standard_uncertainty_covariance(&c[2 * i..2 * i + 2], &v).unwrap();
+        assert!((out[3 * i] - uc * uc).abs() <= T::from_f64(8.0) * T::EPSILON * out[3 * i]);
         let mut single = [T::ZERO];
-        output_covariance(&c[2*i..2*i+2], 1, &v, &mut single).unwrap();
-        assert!((single[0] - uc*uc).abs() <= T::from_f64(8.0)*T::EPSILON*single[0]);
+        output_covariance(&c[2 * i..2 * i + 2], 1, &v, &mut single).unwrap();
+        assert!((single[0] - uc * uc).abs() <= T::from_f64(8.0) * T::EPSILON * single[0]);
     }
     let mut r = [T::ZERO; 4];
     output_correlation(&out, 2, &mut r).unwrap();
