@@ -34,6 +34,21 @@ CASES = [
 OUT = pathlib.Path(__file__).resolve().parent.parent.parent / "tests" / "data"
 
 
+def err_args(*v: float, p: float = P) -> str:
+    """Return the args of an error row: mean 0 0, v, a 1 1, p."""
+    return ",".join(map(repr, [0.0, 0.0, *v, 1.0, 1.0, p]))
+
+
+ERRORS = [
+    ("mean", 0, repr(P), "InvalidInput:mean"),
+    ("v", 2, err_args(1.0, 0.5, 0.25, 1.0), "InvalidInput:v"),
+    ("v", 2, err_args(-1.0, 0.0, 0.0, 1.0), "InvalidInput:v"),
+    ("p", 2, err_args(1.0, 0.0, 0.0, 1.0, p=1.0), "InvalidInput:p"),
+    ("work", 2, err_args(1.0, 0.0, 0.0, 1.0), "InvalidInput:work"),
+    ("psd", 2, err_args(1.0, 2.0, 2.0, 1.0), "NoValue"),
+]
+
+
 def matrix(sd: list[float], r: float, dtype: type) -> list[list[float]]:
     """Return the covariance matrix rounded to the type, symmetric bit for bit."""
     n = len(sd)
@@ -104,40 +119,7 @@ def rows(dtype: type) -> list[str]:
                 f"monte_carlo_fixed_correlated\t{len(m)}\t{args}\t-\t{o[field]!r}\t"
                 f"{s[field]!r}\t{K}\ts{seed}/{field}"
             )
-        errors = [
-            ("mean", 0, repr(P), "InvalidInput:mean"),
-            (
-                "v",
-                2,
-                ",".join(map(repr, [0.0, 0.0, 1.0, 0.5, 0.25, 1.0, 1.0, 1.0, P])),
-                "InvalidInput:v",
-            ),
-            (
-                "v",
-                2,
-                ",".join(map(repr, [0.0, 0.0, -1.0, 0.0, 0.0, 1.0, 1.0, 1.0, P])),
-                "InvalidInput:v",
-            ),
-            (
-                "p",
-                2,
-                ",".join(map(repr, [0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0])),
-                "InvalidInput:p",
-            ),
-            (
-                "work",
-                2,
-                ",".join(map(repr, [0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, P])),
-                "InvalidInput:work",
-            ),
-            (
-                "psd",
-                2,
-                ",".join(map(repr, [0.0, 0.0, 1.0, 2.0, 2.0, 1.0, 1.0, 1.0, P])),
-                "NoValue",
-            ),
-        ]
-    for label, n, args, error in errors:
+    for label, n, args, error in ERRORS:
         out.append(
             f"monte_carlo_fixed_correlated\t{n}\t{args}\t{error}\t-\t-\t{K}\ts1/{label}"
         )
