@@ -116,7 +116,7 @@ fn package_and_repository_metadata_meet_search_limits() {
 
 #[test]
 fn guide_pages_have_required_sections_and_exact_test_copies() {
-    // Given the first five README tasks, when read, then each guide has a tested example and input rules.
+    // Given README tasks, when guides are read, then each page has a tested example and input rules.
     let readme = include_str!("../README.md");
     let source = include_str!("doc_examples.rs");
     let normalized = source
@@ -124,7 +124,7 @@ fn guide_pages_have_required_sections_and_exact_test_copies() {
         .map(|line| line.strip_prefix("    ").unwrap_or(line))
         .collect::<Vec<_>>()
         .join("\n");
-    for link in readme.split("](docs/guide/").skip(1).take(5) {
+    for link in readme.split("](docs/guide/").skip(1) {
         let name = link.split_once(')').unwrap().0;
         let path = format!("{}/docs/guide/{name}", env!("CARGO_MANIFEST_DIR"));
         let page = std::fs::read_to_string(path).unwrap();
@@ -255,4 +255,45 @@ fn coverage_factors_and_expanded_uncertainty_block_1() -> Result<(), ricemath_gu
         Ok(())
     }
     main()
+}
+
+#[test]
+fn guide_index_covers_readme_tasks_and_questions() {
+    // Given README task groups, when the index is read, then every group and question map is present.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    let readme = include_str!("../README.md");
+    let (tasks, _) = readme.split_once("## Install").unwrap();
+    for link in tasks.split("](docs/guide/").skip(1) {
+        let name = link.split_once(')').unwrap().0;
+        assert!(index.contains(name), "unindexed task: {name}");
+    }
+    assert!(index.contains("## Which function do I need?"));
+    for question in ["correlation", "derivatives", "Type B", "quantile", "expanded", "budget", "Monte Carlo"] {
+        assert!(index.contains(question), "missing question: {question}");
+    }
+}
+
+#[test]
+fn readme_and_guide_links_resolve_inside_repository() {
+    // Given README and guide links, when resolved relative to each page, then every target exists locally.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .canonicalize().unwrap();
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page).unwrap();
+        for link in text.split("](").skip(1) {
+            let target = link.split_once(')').unwrap().0;
+            let target = target.split(['#', '?']).next().unwrap();
+            let resolved = page.parent().unwrap().join(target).canonicalize()
+                .unwrap_or_else(|error| panic!("{}: {target}: {error}", page.display()));
+            assert!(resolved.starts_with(&root), "link leaves repository: {target}");
+        }
+    }
 }
