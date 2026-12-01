@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import argparse
-import datetime
+import datetime as dt
 import importlib.metadata
 import math
 import pathlib
@@ -36,10 +36,10 @@ def rows(dtype: type, date: str) -> list[str]:
         mp_version = importlib.metadata.version("mpmath")
     except importlib.metadata.PackageNotFoundError:
         mp_version = "unavailable (Fraction/Decimal used)"
-    result = [f"# gen_multivariate.py v1; Python {__import__('platform').python_version()}; "
-              f"mpmath {mp_version}; numpy {np.__version__}; date {date}; Decimal precision 80",
-              "# scale=sum |terms| (correlation: divided by standard uncertainties); "
-              "k=least power of 2 >= max(16, 4*mirror error/(eps*scale))",
+    result = [(f"# gen_multivariate.py v1; Python {__import__('platform').python_version()}; "
+              f"mpmath {mp_version}; numpy {np.__version__}; date {date}; Decimal precision 80"),
+              ("# scale=sum |terms| (correlation: divided by standard uncertainties); "
+              "k=least power of 2 >= max(16, 4*mirror error/(eps*scale))"),
               "# function n args(entry,m,c,v; correlation:entry,m,u_y) error o scale k x"]
     eps = float(np.finfo(dtype).eps)
     for m, n in [(1, 3), (2, 2), (3, 4)]:
@@ -88,7 +88,7 @@ def rows(dtype: type, date: str) -> list[str]:
 def main() -> None:
     """Write only the two task-owned data files."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True, type=datetime.date.fromisoformat)
+    parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
     args = parser.parse_args()
     for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
         path = ROOT / "tests" / "data" / f"multivariate{suffix}.tsv"
