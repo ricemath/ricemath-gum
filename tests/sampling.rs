@@ -165,3 +165,26 @@ fn invalid_bounds() {
         Err(Error::InvalidInput { name: "upper", .. })
     ));
 }
+
+/// An adversarial source makes every gamma proposal negative, exhausting the limit.
+#[test]
+fn gamma_rejection_limit() {
+    struct Reject(u64);
+    impl RandomSource for Reject {
+        fn next_u64(&mut self) -> u64 {
+            self.0 += 1;
+            if self.0 % 2 == 1 { 0 } else { 1 << 63 }
+        }
+    }
+    let mut rng = Reject(0);
+    let d = Distribution::StudentT {
+        mean: 0.0_f64,
+        scale: 1.0,
+        degrees_of_freedom: 2.0,
+    };
+    assert!(matches!(
+        sample(&d, &mut rng),
+        Err(Error::NoConvergence { .. })
+    ));
+    assert_eq!(rng.0, 2002);
+}
