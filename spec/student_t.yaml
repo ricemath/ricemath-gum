@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: student_t
 module: student_t
-status: planned
+status: implemented
 row: STUDENT-T-DISTRIBUTION
 functions: [student_t_cdf, student_t_quantile]
 signatures: |
