@@ -4,6 +4,8 @@
 mod common;
 #[path = "common/models.rs"]
 mod models;
+#[path = "common/rng.rs"]
+mod rng;
 
 use ricemath_gum::dual::{Dual, sensitivity_coefficients};
 use ricemath_gum::{Error, Float, Model, Scalar};
@@ -84,10 +86,11 @@ fn properties<T: Float>() {
     };
     bits(one.powi(i32::MIN).derivative, k(f64::from(i32::MIN)));
 
-    // Many reproducible points check the sum and product rules with both active seeds.
-    for i in 1..33 {
-        let x = T::from_u32(i) / k(8.0);
-        let y = T::from_u32(33 - i) / k(4.0);
+    // Seeded random points check the sum and product rules with both active seeds.
+    let mut random = rng::SplitMix64::new(42);
+    for _ in 0..32 {
+        let x = T::from_u32(u32::try_from(random.next() % 64).unwrap()) / k(8.0);
+        let y = T::from_u32(u32::try_from(random.next() % 64).unwrap()) / k(4.0);
         let left = Dual {
             value: x,
             derivative: k(2.0),
@@ -106,6 +109,13 @@ fn properties<T: Float>() {
 fn algebra_and_coefficients() {
     properties::<f64>();
     properties::<f32>();
+}
+
+struct Root;
+impl<T: Float> Model<T> for Root {
+    fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
+        x[0].sqrt()
+    }
 }
 
 fn invalid_inputs<T: Float>() {
@@ -134,12 +144,6 @@ fn invalid_inputs<T: Float>() {
         sensitivity_coefficients(&models::TestModel::Square, &[T::MAX], &mut work, &mut c),
         Err(Error::NoValue { .. })
     ));
-    struct Root;
-    impl<T: Float> Model<T> for Root {
-        fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
-            x[0].sqrt()
-        }
-    }
     // A finite value with an infinite derivative must also be rejected.
     assert!(matches!(
         sensitivity_coefficients(&Root, &[T::ZERO], &mut work, &mut c),
