@@ -1,5 +1,0 @@
-GUM-VALIDATION-BY-MONTE-CARLO: record the refused generator run
-
-The data files are not generated; NEEDS_OWNER.json asks how to make them.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
