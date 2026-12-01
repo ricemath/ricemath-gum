@@ -40,9 +40,9 @@
 //! `d_ii`, `d_ij`, `d_jj`, `d_iii`, `d_iij`, `d_ijj`, `d_jjj`), the models of
 //! `tests/common/models.rs`; the arguments are `x`, column `n` its length.
 
-use core::ops::{Add, Div, Mul, Neg, Sub};
 use crate::error::{check_all_finite, check_len, check_not_empty, invalid};
 use crate::{Error, Float, Model, Scalar};
+use core::ops::{Add, Div, Mul, Neg, Sub};
 
 /// A third-order Taylor polynomial in two directions, with factorial-scaled coefficients.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -53,12 +53,26 @@ pub struct Jet<T> {
 
 impl<T: Float> Jet<T> {
     fn product(self, rhs: Self) -> Self {
-        const POWERS: [(u32, u32); 10] = [(0,0),(1,0),(0,1),(2,0),(1,1),(0,2),(3,0),(2,1),(1,2),(0,3)];
+        const POWERS: [(u32, u32); 10] = [
+            (0, 0),
+            (1, 0),
+            (0, 1),
+            (2, 0),
+            (1, 1),
+            (0, 2),
+            (3, 0),
+            (2, 1),
+            (1, 2),
+            (0, 3),
+        ];
         let mut out = Self::constant(T::ZERO);
         for ((a, b), left) in POWERS.iter().zip(self.coefficients) {
             for ((c, d), right) in POWERS.iter().zip(rhs.coefficients) {
-                if let Some((_, value)) = POWERS.iter().zip(out.coefficients.iter_mut())
-                    .find(|((s, t), _)| *s == a + c && *t == b + d) {
+                if let Some((_, value)) = POWERS
+                    .iter()
+                    .zip(out.coefficients.iter_mut())
+                    .find(|((s, t), _)| *s == a + c && *t == b + d)
+                {
                     *value = *value + left * right;
                 }
             }
@@ -68,12 +82,20 @@ impl<T: Float> Jet<T> {
 
     // The arguments are g(a), g'(a), g''(a)/2, and g'''(a)/6.
     fn compose(mut self, value: T, first: T, second: T, third: T) -> Self {
-        if let Some(a) = self.coefficients.first_mut() { *a = T::ZERO; }
+        if let Some(a) = self.coefficients.first_mut() {
+            *a = T::ZERO;
+        }
         let square = self * self;
         let cube = square * self;
         let mut out = Self::constant(value);
-        for (((out, d), d2), d3) in out.coefficients.iter_mut().zip(self.coefficients)
-            .zip(square.coefficients).zip(cube.coefficients).skip(1) {
+        for (((out, d), d2), d3) in out
+            .coefficients
+            .iter_mut()
+            .zip(self.coefficients)
+            .zip(square.coefficients)
+            .zip(cube.coefficients)
+            .skip(1)
+        {
             *out = first * d + second * d2 + third * d3;
         }
         out
@@ -88,39 +110,53 @@ impl<T: Float> Jet<T> {
 impl<T: Float> Add for Jet<T> {
     type Output = Self;
     fn add(mut self, rhs: Self) -> Self {
-        for (a, b) in self.coefficients.iter_mut().zip(rhs.coefficients) { *a = *a + b; }
+        for (a, b) in self.coefficients.iter_mut().zip(rhs.coefficients) {
+            *a = *a + b;
+        }
         self
     }
 }
 impl<T: Float> Sub for Jet<T> {
     type Output = Self;
     fn sub(mut self, rhs: Self) -> Self {
-        for (a, b) in self.coefficients.iter_mut().zip(rhs.coefficients) { *a = *a - b; }
+        for (a, b) in self.coefficients.iter_mut().zip(rhs.coefficients) {
+            *a = *a - b;
+        }
         self
     }
 }
 impl<T: Float> Mul for Jet<T> {
     type Output = Self;
-    fn mul(self, rhs: Self) -> Self { self.product(rhs) }
+    fn mul(self, rhs: Self) -> Self {
+        self.product(rhs)
+    }
 }
 impl<T: Float> Div for Jet<T> {
     type Output = Self;
-    fn div(self, rhs: Self) -> Self { self.product(rhs.reciprocal()) }
+    fn div(self, rhs: Self) -> Self {
+        self.product(rhs.reciprocal())
+    }
 }
 impl<T: Float> Neg for Jet<T> {
     type Output = Self;
     fn neg(mut self) -> Self {
-        for a in &mut self.coefficients { *a = -*a; }
+        for a in &mut self.coefficients {
+            *a = -*a;
+        }
         self
     }
 }
 impl<T: Float> Scalar<T> for Jet<T> {
     fn constant(v: T) -> Self {
         let mut coefficients = [T::ZERO; 10];
-        if let Some(a) = coefficients.first_mut() { *a = v; }
+        if let Some(a) = coefficients.first_mut() {
+            *a = v;
+        }
         Self { coefficients }
     }
-    fn value(self) -> T { self.coefficients.first().copied().unwrap_or(T::NAN) }
+    fn value(self) -> T {
+        self.coefficients.first().copied().unwrap_or(T::NAN)
+    }
     fn sqrt(self) -> Self {
         let a = self.value();
         let v = a.sqrt();
@@ -139,22 +175,41 @@ impl<T: Float> Scalar<T> for Jet<T> {
     }
     fn sin(self) -> Self {
         let a = self.value();
-        self.compose(a.sin(), a.cos(), -a.sin() * T::HALF, -a.cos() / T::from_u32(6))
+        self.compose(
+            a.sin(),
+            a.cos(),
+            -a.sin() * T::HALF,
+            -a.cos() / T::from_u32(6),
+        )
     }
     fn cos(self) -> Self {
         let a = self.value();
-        self.compose(a.cos(), -a.sin(), -a.cos() * T::HALF, a.sin() / T::from_u32(6))
+        self.compose(
+            a.cos(),
+            -a.sin(),
+            -a.cos() * T::HALF,
+            a.sin() / T::from_u32(6),
+        )
     }
     fn powi(self, n: i32) -> Self {
-        if n == 0 { return Self::constant(T::ONE); }
+        if n == 0 {
+            return Self::constant(T::ONE);
+        }
         let a = self.value();
         let k = T::from_f64(f64::from(n));
         let derivative = |order: u32| {
-            if n >= 0 && i64::from(n) < i64::from(order) { return T::ZERO; }
+            if n >= 0 && i64::from(n) < i64::from(order) {
+                return T::ZERO;
+            }
             let factor = (0..order).fold(T::ONE, |v, j| v * (k - T::from_u32(j)));
             factor * a.powf(T::from_f64(f64::from(n) - f64::from(order)))
         };
-        self.compose(a.powi(n), derivative(1), derivative(2) * T::HALF, derivative(3) / T::from_u32(6))
+        self.compose(
+            a.powi(n),
+            derivative(1),
+            derivative(2) * T::HALF,
+            derivative(3) / T::from_u32(6),
+        )
     }
 }
 
@@ -202,24 +257,60 @@ pub struct Derivatives<T> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 pub fn mixed_derivatives<T: Float, M: Model<T>>(
-    model: &M, x: &[T], i: usize, j: usize, work: &mut [Jet<T>],
+    model: &M,
+    x: &[T],
+    i: usize,
+    j: usize,
+    work: &mut [Jet<T>],
 ) -> Result<Derivatives<T>, Error> {
     check_not_empty("x", x)?;
     check_all_finite("x", x)?;
-    if i >= x.len() { return Err(invalid("i", "must be less than the input length")); }
-    if j >= x.len() { return Err(invalid("j", "must be less than the input length")); }
+    if i >= x.len() {
+        return Err(invalid("i", "must be less than the input length"));
+    }
+    if j >= x.len() {
+        return Err(invalid("j", "must be less than the input length"));
+    }
     check_len("work", work, x.len())?;
     for (k, (jet, v)) in work.iter_mut().zip(x).enumerate() {
         *jet = Jet::constant(*v);
         for (degree, coefficient) in jet.coefficients.iter_mut().enumerate().skip(1).take(2) {
-            if (degree == 1 && k == i) || (degree == 2 && k == j) { *coefficient = T::ONE; }
+            if (degree == 1 && k == i) || (degree == 2 && k == j) {
+                *coefficient = T::ONE;
+            }
         }
     }
     let mut coefficients = model.eval(work).coefficients;
-    for (v, factor) in coefficients.iter_mut().zip([1,1,1,2,1,2,6,2,2,6]) {
+    for (v, factor) in coefficients.iter_mut().zip([1, 1, 1, 2, 1, 2, 6, 2, 2, 6]) {
         *v = *v * T::from_u32(factor);
-        if !v.is_finite() { return Err(Error::NoValue { reason: "a derivative field is not finite" }); }
+        if !v.is_finite() {
+            return Err(Error::NoValue {
+                reason: "a derivative field is not finite",
+            });
+        }
     }
-    let [value, d_i, d_j, d_ii, d_ij, d_jj, d_iii, d_iij, d_ijj, d_jjj] = coefficients;
-    Ok(Derivatives { value, d_i, d_j, d_ii, d_ij, d_jj, d_iii, d_iij, d_ijj, d_jjj })
+    let [
+        value,
+        d_i,
+        d_j,
+        d_ii,
+        d_ij,
+        d_jj,
+        d_iii,
+        d_iij,
+        d_ijj,
+        d_jjj,
+    ] = coefficients;
+    Ok(Derivatives {
+        value,
+        d_i,
+        d_j,
+        d_ii,
+        d_ij,
+        d_jj,
+        d_iii,
+        d_iij,
+        d_ijj,
+        d_jjj,
+    })
 }
