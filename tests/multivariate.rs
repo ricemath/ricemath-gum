@@ -81,3 +81,48 @@ fn scalar_equivalence_and_correlation() {
     properties::<f64>();
     properties::<f32>();
 }
+
+#[test]
+fn boundaries_and_validation_order() {
+    let mut out = [0.0_f64; 4];
+    for (c, m, v, name) in [
+        (&[f64::NAN][..], 0, &[][..], "m"),
+        (&[1.0][..], 1, &[f64::INFINITY][..], "v"),
+        (&[1.0][..], 1, &[1.0][..], "out"),
+    ] {
+        assert!(
+            matches!(output_covariance(c, m, v, &mut out), Err(Error::InvalidInput { name: got, .. }) if got == name)
+        );
+    }
+    for (u, m, name) in [
+        (&[][..], 0, "m"),
+        (&[1.0][..], usize::MAX, "u_y"),
+        (&[1.0, 0.0, 1.0, 1.0][..], 2, "u_y"),
+        (&[f64::NAN][..], 1, "u_y"),
+        (&[1.0][..], 1, "out"),
+    ] {
+        assert!(
+            matches!(output_correlation(u, m, &mut out), Err(Error::InvalidInput { name: got, .. }) if got == name)
+        );
+    }
+    assert!(matches!(
+        output_correlation(&[-1.0], 1, &mut out[..1]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        output_covariance(&[1.0, -1.0], 1, &[1.0, 2.0, 2.0, 1.0], &mut out[..1]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        output_covariance(&[f64::MAX], 1, &[1.0], &mut out[..1]),
+        Err(Error::NoValue { .. })
+    ));
+    output_covariance(&[1.0, -1.0], 1, &[1.0, 1.0, 1.0, 1.0], &mut out[..1]).unwrap();
+    assert!(out[0].abs() <= f64::MIN_POSITIVE);
+    output_covariance(&[0.0, 0.0], 1, &[1.0, 0.0, 0.0, 1.0], &mut out[..1]).unwrap();
+    assert!(out[0].abs() <= f64::MIN_POSITIVE);
+    output_covariance(&[1e200], 1, &[1e-200], &mut out[..1]).unwrap();
+    assert!((out[0] - 1e200).abs() <= 8.0 * f64::EPSILON * 1e200);
+    output_correlation(&[f64::MAX; 4], 2, &mut out).unwrap();
+    assert!((out[1] - 1.0).abs() <= 4.0 * f64::EPSILON);
+}
