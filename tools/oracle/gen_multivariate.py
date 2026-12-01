@@ -1,5 +1,6 @@
 """Generate independent multivariate O/X values; no library under test is called."""
 from __future__ import annotations
+
 import argparse
 import datetime as dt
 import importlib.metadata
@@ -7,7 +8,9 @@ import math
 import pathlib
 from decimal import Decimal, localcontext
 from fractions import Fraction
+
 import numpy as np
+
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 def exact(c: np.ndarray, v: np.ndarray) -> tuple[list[list[Fraction]], list[list[Fraction]]]:
     """Evaluate the definition and absolute term sums with exact input fractions."""
@@ -37,15 +40,13 @@ def mirror_entry(c: np.ndarray, v: np.ndarray, i: int, j: int) -> float:
     return float(t(math.ldexp(math.prod(f for f, _ in parts), sum(p for _, p in parts))))
 def rows(dtype: type, date: str) -> list[str]:
     """Build both functions' rows from exact fractions and independent NumPy products."""
-    try:
-        mp_version = importlib.metadata.version("mpmath")
-    except importlib.metadata.PackageNotFoundError:
-        mp_version = "unavailable (Fraction/Decimal used)"
+    mp_version = next((d.version for d in importlib.metadata.distributions()
+                       if d.metadata["Name"] == "mpmath"), "unavailable (Fraction/Decimal used)")
     result = [(f"# gen_multivariate.py v1; Python {__import__('platform').python_version()}; "
               f"mpmath {mp_version}; numpy {np.__version__}; date {date}; Decimal precision 80"),
               ("# scale=sum |terms| (correlation: divided by standard uncertainties); "
               "k=least power of 2 >= max(16, 4*mirror error/(eps*scale))"),
-              "# function n args(entry,m,c,v; correlation:entry,m,u_y) error o scale k x"]
+              ]
     eps = float(np.finfo(dtype).eps)
     for m, n in [(1, 3), (2, 2), (3, 4)]:
         for kind in range(3):

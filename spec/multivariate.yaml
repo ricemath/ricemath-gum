@@ -16,12 +16,9 @@ citations:
     read: none
 validation:
   - route: O
-    what: "Exact fractions for covariance; Decimal at 80 digits for correlation; generated bounds and named errors"
     test: tests/multivariate.rs
   - route: X
-    what: "Independent numpy C @ V @ C.T, checked within 1e-6 scale"
     test: tests/multivariate.rs
   - route: P
-    what: "m=1 agrees with scalar variance within 8 eps, bitwise symmetry, unit correlation diagonal, correlation bounds"
     test: tests/multivariate.rs
 types: [f32, f64]
