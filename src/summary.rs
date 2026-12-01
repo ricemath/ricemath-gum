@@ -206,13 +206,10 @@ fn numerical_tolerance<T: Float>(u: T, digits: u32) -> Result<T, Error> {
     let precision = usize::try_from(after_point).map_err(|_| wrong)?;
     let shift = i32::try_from(after_point).map_err(|_| wrong)?;
     let mut exponent = Exponent::default();
-    core::fmt::Write::write_fmt(
-        &mut exponent,
-        format_args!("{:.*e}", precision, u.to_f64()),
-    )
-    .map_err(|_| Error::NoValue {
-        reason: "the number could not be written",
-    })?;
+    core::fmt::Write::write_fmt(&mut exponent, format_args!("{:.*e}", precision, u.to_f64()))
+        .map_err(|_| Error::NoValue {
+            reason: "the number could not be written",
+        })?;
     let leading = if exponent.negative {
         -exponent.magnitude
     } else {
