@@ -36,9 +36,6 @@ fn replay<T: Float>(text: &str) {
         rows += 1;
     }
     assert_eq!((rows, errors), (64, 8));
-}
-
-fn properties<T: Float>() {
     let t = T::from_f64;
     for digits in 1..=6 {
         let r = gum_validation(t(10.0), t(0.5), t(9.5), t(10.5), t(0.25), digits).expect("exact");
@@ -54,6 +51,4 @@ fn properties<T: Float>() {
 fn replay_and_properties() {
     replay::<f64>(include_str!("data/gum_validation.tsv"));
     replay::<f32>(include_str!("data/gum_validation_f32.tsv"));
-    properties::<f64>();
-    properties::<f32>();
 }

@@ -113,19 +113,13 @@ pub struct GumValidation<T> {
 /// Validate a GUM coverage interval by Monte Carlo (JCGM 101, as recalled; text not read).
 ///
 /// Compare `y -+ u_expanded` with `[low, high]` at the same coverage probability.
-/// If the Monte Carlo standard uncertainty `u_mc` rounded to `significant_digits`
-/// is `c 10^l` for integer `c`, the tolerance is `10^l / 2`. Rounding uses the exact
-/// float: the `f64` nearest to `9.95` is below it, so two digits give `9.9`.
-///
+/// Rounding `u_mc` to `significant_digits` gives integer `c` times `10^l`; delta is `10^l / 2`.
+/// Rounding uses the exact float (for example, `9.95_f64` rounds to `9.9` at two digits).
 /// # Errors
-///
-/// [`Error::InvalidInput`] with the name of the first input that fails: `"y"` (not finite),
-/// `"u_expanded"` (not finite or below 0), `"low"` (not finite), `"high"` (not finite or
-/// below `low`), `"u_mc"` (not finite or not above 0), `"significant_digits"` (outside
-/// `1..=6`). [`Error::NoValue`] when a difference is not a finite value of the type.
-///
+/// First invalid input gives [`Error::InvalidInput`]: `y`, `low` finite; `u_expanded`
+/// finite and nonnegative; `high` finite and >= `low`; `u_mc` finite and positive;
+/// `significant_digits` in `1..=6`. Nonfinite differences give [`Error::NoValue`].
 /// # Examples
-///
 /// ```
 /// use ricemath_gum::summary::gum_validation;
 /// let v = gum_validation(10.0_f64, 0.5, 9.5, 10.5, 0.25, 2).unwrap();
