@@ -48,25 +48,39 @@ use crate::float::Float;
 /// The effective degrees of freedom for independent inputs:
 /// `nu_eff = (sum_i (c_i u_i)^2)^2 / sum_i ((c_i u_i)^4 / nu_i)`.
 ///
-/// Contributions with infinite `nu_i` add zero to the denominator. The computation scales
-/// each `|c_i| u_i` by the largest term before taking powers. An all-zero denominator gives
-/// positive infinity. `c` must be nonempty and finite; `u` must have the same length and
-/// finite, nonnegative entries; `nu` must have the same length and positive entries,
-/// including positive infinity. Checks follow this argument order before computation.
+/// # Usage
+///
+/// Use this for independent inputs; use [`uncertainty_budget`](crate::uncertainty_budget)
+/// for a complete model budget. `c` must be nonempty and finite; `u` must have the same
+/// length, with finite, nonnegative standard uncertainties in each input's unit.
+/// Each sensitivity `c_i` has output units divided by input units: keep units consistent.
+/// `nu` must have the same length, with dimensionless positive values or positive infinity.
+/// Infinite `nu_i` contributes zero to the denominator; a zero denominator gives infinity.
+/// The calculation scales terms before taking powers; all-zero contributions fail.
+/// Do not apply this independent-input formula to correlated inputs.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names `"c"`, `"u"`, or `"nu"` when its input rules fail.
+/// [`Error::InvalidInput`] names `"c"` for an empty slice or nonfinite coefficient;
+/// `"u"` for a length mismatch, nonfinite value, or negative uncertainty; and `"nu"`
+/// for a length mismatch, NaN, or a nonpositive value (including negative infinity).
 /// [`Error::NoValue`] occurs when all contributions are zero, a contribution overflows,
-/// or the result overflows the type.
+/// or the result overflows the type. Inputs are checked in argument order.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_gum::welch::effective_degrees_of_freedom;
+/// use ricemath_gum::effective_degrees_of_freedom;
+/// // A single independent contribution retains its input degrees of freedom.
 /// let nu = effective_degrees_of_freedom(&[2.0_f64], &[0.5], &[7.0]).unwrap();
-/// assert!((nu - 7.0).abs() <= 4.0 * f64::EPSILON * 7.0);
+/// assert_eq!(nu.to_bits(), 7.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`type_b_degrees_of_freedom`] estimates an input's degrees of freedom from relative uncertainty.
+/// - [`combined_standard_uncertainty`](crate::combined_standard_uncertainty) combines independent uncertainties.
+/// - [`coverage_factor`](crate::coverage_factor) uses effective degrees of freedom to obtain a coverage factor.
 pub fn effective_degrees_of_freedom<T: Float>(c: &[T], u: &[T], nu: &[T]) -> Result<T, Error> {
     check_not_empty("c", c)?;
     check_all_finite("c", c)?;
@@ -110,21 +124,33 @@ pub fn effective_degrees_of_freedom<T: Float>(c: &[T], u: &[T], nu: &[T]) -> Res
 /// The degrees of freedom of a Type B evaluation: `nu = 1 / (2 r^2)`, where
 /// `r = Delta u / u` is the relative uncertainty of the standard uncertainty.
 ///
-/// `relative_uncertainty` must be finite and nonnegative. Zero means an exactly known
-/// standard uncertainty and returns positive infinity.
+/// # Usage
+///
+/// Use this to estimate a Type B input's degrees of freedom from how well its standard
+/// uncertainty is known; use [`effective_degrees_of_freedom`] to combine input degrees
+/// of freedom. `relative_uncertainty` is the dimensionless ratio `Delta u / u`, finite
+/// and nonnegative. Use matching units for `Delta u` and `u`, and pass a ratio rather
+/// than a percentage or the standard uncertainty itself. Zero means an exactly known
+/// standard uncertainty and returns positive infinity; a small positive ratio can overflow.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"relative_uncertainty"` when the argument is not
 /// finite or is negative. [`Error::NoValue`] when the result overflows the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_gum::welch::type_b_degrees_of_freedom;
+/// use ricemath_gum::type_b_degrees_of_freedom;
+/// // The relative uncertainty of the standard uncertainty is 0.5.
 /// let nu = type_b_degrees_of_freedom(0.5_f64).unwrap();
 /// assert_eq!(nu.to_bits(), 2.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`effective_degrees_of_freedom`] combines degrees of freedom for independent inputs.
+/// - [`uncertainty_budget`](crate::uncertainty_budget) computes a model budget using input degrees of freedom.
 pub fn type_b_degrees_of_freedom<T: Float>(relative_uncertainty: T) -> Result<T, Error> {
     check_all_non_negative("relative_uncertainty", &[relative_uncertainty])?;
     if relative_uncertainty <= T::ZERO {
