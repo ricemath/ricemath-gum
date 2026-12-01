@@ -58,7 +58,7 @@
 //! parameters of each input in order, then `p`; column `n` is the number of inputs; fields
 //! `mean`, `u`, `sym_low`, `sym_high`, `short_low`, `short_high`. The random source is
 //! `tests/common/rng.rs` with that seed; the adaptive test gives `values` a length of 400000.
-use crate::error::{check_len, check_not_empty, invalid, value};
+use crate::error::{check_all_finite, check_len, check_not_empty, invalid, value};
 use crate::sampling::{Distribution, RandomSource, sample};
 use crate::summary::{McSummary, mc_summary};
 use crate::{Error, Float, Model};
@@ -127,6 +127,121 @@ pub fn monte_carlo_fixed<T: Float, M: Model<T>, R: RandomSource>(
 ) -> Result<McSummary<T>, Error> {
     check(inputs, p, x)?;
     trials(model, inputs, rng, x, values)?;
+    mc_summary(values, p)
+}
+/// Lower Cholesky factor of `v` (row-major, `n` by `n`) into `l`; a pivot within
+/// `n eps max v_ii` of zero gives a zero column.
+fn cholesky<T: Float>(v: &[T], n: usize, l: &mut [T]) -> Result<(), Error> {
+    let mut top = T::ZERO;
+    for i in 0..n {
+        top = top.max(v[i * n + i]);
+    }
+    let tol = T::from_u32(u32::try_from(n).map_err(|_| invalid("mean", "too long"))?)
+        * T::EPSILON
+        * top;
+    for j in 0..n {
+        let mut pivot = v[j * n + j];
+        for k in 0..j {
+            pivot = pivot - l[j * n + k] * l[j * n + k];
+        }
+        if pivot < -tol {
+            return Err(Error::NoValue {
+                reason: "the covariance matrix is not positive semidefinite",
+            });
+        }
+        let zero = pivot <= tol;
+        let root = if zero { T::ZERO } else { pivot.sqrt() };
+        l[j * n + j] = root;
+        for i in j + 1..n {
+            let mut s = v[i * n + j];
+            for k in 0..j {
+                s = s - l[i * n + k] * l[j * n + k];
+            }
+            l[i * n + j] = if zero { T::ZERO } else { s / root };
+        }
+        for i in 0..j {
+            l[i * n + j] = T::ZERO;
+        }
+    }
+    Ok(())
+}
+/// Propagates normal inputs with covariance matrix `v` (multivariate normal by a Cholesky
+/// factor) through `model` for `values.len()` trials.
+///
+/// `mean` has `n` values, `v` is `n * n` values row by row (symmetric bit for bit, diagonal at
+/// least 0), `work` has at least `n * n + 2 * n` values.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for an empty or nonfinite `mean`, a `v` of the wrong length,
+/// nonfinite, not symmetric or with a negative diagonal, an invalid `p`, a short `work`, or too
+/// few values for the summary. A matrix that is not positive semidefinite (a pivot below
+/// `-n eps max v_ii`) and nonfinite model results give [`Error::NoValue`].
+/// # Example
+/// ```
+/// use ricemath_gum::{Model, Scalar, sampling::RandomSource, monte_carlo::monte_carlo_fixed_correlated};
+/// struct Counter(u64);
+/// impl RandomSource for Counter {
+///     fn next_u64(&mut self) -> u64 { self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15); self.0 }
+/// }
+/// struct Sum;
+/// impl Model<f64> for Sum { fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S { x[0] + x[1] } }
+/// let s = monte_carlo_fixed_correlated(&Sum, &[1.0, 2.0], &[1.0, 0.5, 0.5, 1.0],
+///     &mut Counter(0), 0.95, &mut [0.0; 8], &mut [0.0; 2000])?;
+/// // A broad statistical bound on the mean 3 (u is about 1.7).
+/// assert!((s.mean - 3.0).abs() < 0.5);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+pub fn monte_carlo_fixed_correlated<T: Float, M: Model<T>, R: RandomSource>(
+    model: &M,
+    mean: &[T],
+    v: &[T],
+    rng: &mut R,
+    p: T,
+    work: &mut [T],
+    values: &mut [T],
+) -> Result<McSummary<T>, Error> {
+    check_not_empty("mean", mean)?;
+    check_all_finite("mean", mean)?;
+    let n = mean.len();
+    let nn = n.checked_mul(n).ok_or_else(|| invalid("v", "too long"))?;
+    check_len("v", v, nn)?;
+    check_all_finite("v", v)?;
+    for i in 0..n {
+        for j in 0..i {
+            if v[i * n + j].to_f64().to_bits() != v[j * n + i].to_f64().to_bits() {
+                return Err(invalid("v", "must be symmetric"));
+            }
+        }
+    }
+    if (0..n).any(|i| v[i * n + i] < T::ZERO) {
+        return Err(invalid("v", "the diagonal must be at least 0"));
+    }
+    if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
+        return Err(invalid("p", "must be finite and in (0, 1)"));
+    }
+    if work.len() < nn + 2 * n {
+        return Err(invalid("work", "must hold n * n + 2 n values"));
+    }
+    let (l, rest) = work.split_at_mut(nn);
+    cholesky(v, n, l)?;
+    let (z, x) = rest.split_at_mut(n);
+    let x = &mut x[..n];
+    let unit = Distribution::Normal {
+        mean: T::ZERO,
+        standard_deviation: T::ONE,
+    };
+    for y in values.iter_mut() {
+        for slot in z.iter_mut() {
+            *slot = sample(&unit, rng)?;
+        }
+        for (i, slot) in x.iter_mut().enumerate() {
+            let mut s = T::ZERO;
+            for (k, zk) in z.iter().enumerate().take(i + 1) {
+                s = s + l[i * n + k] * *zk;
+            }
+            *slot = mean[i] + s;
+        }
+        *y = value(model.eval(x))?;
+    }
     mc_summary(values, p)
 }
 fn full() -> Error {
