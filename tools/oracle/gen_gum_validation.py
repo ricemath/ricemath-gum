@@ -88,7 +88,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
-    decimal.getcontext().prec = 1200
+    decimal.setcontext(decimal.Context(prec=1200))  # route O differences stay exact
     OUT.mkdir(exist_ok=True)
     for kind, name in ((np.float64, "gum_validation.tsv"), (np.float32, "gum_validation_f32.tsv")):
         header = [

@@ -145,23 +145,33 @@ pub fn gum_validation<T: Float>(
     u_mc: T,
     significant_digits: u32,
 ) -> Result<GumValidation<T>, Error> {
-    if !y.is_finite() {
-        return Err(invalid("y", "must be finite"));
-    }
-    if !u_expanded.is_finite() || u_expanded < T::ZERO {
-        return Err(invalid("u_expanded", "must be finite and at least 0"));
-    }
-    if !low.is_finite() {
-        return Err(invalid("low", "must be finite"));
-    }
-    if !high.is_finite() || high < low {
-        return Err(invalid("high", "must be finite and at least low"));
-    }
-    if !u_mc.is_finite() || u_mc <= T::ZERO {
-        return Err(invalid("u_mc", "must be finite and above 0"));
-    }
-    if !(1..=6).contains(&significant_digits) {
-        return Err(invalid("significant_digits", "must be in 1..=6"));
+    // In the order of the inputs: the first check that fails names the error.
+    let checks = [
+        (y.is_finite(), "y", "must be finite"),
+        (
+            u_expanded.is_finite() && u_expanded >= T::ZERO,
+            "u_expanded",
+            "must be finite and at least 0",
+        ),
+        (low.is_finite(), "low", "must be finite"),
+        (
+            high.is_finite() && high >= low,
+            "high",
+            "must be finite and at least low",
+        ),
+        (
+            u_mc.is_finite() && u_mc > T::ZERO,
+            "u_mc",
+            "must be finite and above 0",
+        ),
+        (
+            (1..=6).contains(&significant_digits),
+            "significant_digits",
+            "must be in 1..=6",
+        ),
+    ];
+    if let Some(&(_, name, reason)) = checks.iter().find(|check| !check.0) {
+        return Err(invalid(name, reason));
     }
     let delta = numerical_tolerance(u_mc, significant_digits)?;
     let d_low = value((y - u_expanded - low).abs())?;
