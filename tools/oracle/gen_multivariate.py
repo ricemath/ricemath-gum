@@ -1,6 +1,4 @@
 """Generate independent multivariate O/X values; no library under test is called."""
-from __future__ import annotations
-
 import argparse
 import datetime as dt
 import importlib.metadata
@@ -60,8 +58,7 @@ def rows(dtype: type, date: str) -> list[str]:
             x = c.astype(np.float64) @ v.astype(np.float64) @ c.astype(np.float64).T
             i, j = 0, m-1
             for fn in ["output_covariance", "output_correlation"]:
-                with localcontext() as context:
-                    context.prec = 80
+                with localcontext(prec=80):
                     ref, scale = decimal(o[i][j]), decimal(scales[i][j])
                     values = list(c.flat) + list(v.flat)
                     cross = float(x[i, j])
