@@ -55,11 +55,17 @@ fn properties<T: Float>(bound: T) {
     assert!((near - previous).abs() <= T::from_f64(3e-6) + bound);
     for nu in [T::from_u32(5), T::INFINITY] {
         assert_eq!(
-            coverage_probability(T::INFINITY, nu).unwrap().to_f64().to_bits(),
+            coverage_probability(T::INFINITY, nu)
+                .unwrap()
+                .to_f64()
+                .to_bits(),
             1.0_f64.to_bits()
         );
         assert_eq!(
-            coverage_probability(T::ZERO, nu).unwrap().to_f64().to_bits(),
+            coverage_probability(T::ZERO, nu)
+                .unwrap()
+                .to_f64()
+                .to_bits(),
             0.0_f64.to_bits()
         );
     }
