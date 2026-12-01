@@ -153,7 +153,8 @@ fn at<T: Copy>(values: &[T], index: u32) -> Result<T, Error> {
     let zero_based = index
         .checked_sub(1)
         .ok_or(invalid("values", "too few values for p"))?;
-    let offset = usize::try_from(zero_based).map_err(|_| invalid("values", "too few values for p"))?;
+    let offset =
+        usize::try_from(zero_based).map_err(|_| invalid("values", "too few values for p"))?;
     values
         .get(offset)
         .copied()
