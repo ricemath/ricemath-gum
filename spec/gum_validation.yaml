@@ -1,0 +1,27 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: gum_validation
+module: summary
+status: implemented
+row: GUM-VALIDATION-BY-MONTE-CARLO
+functions: [gum_validation]
+signatures: |
+  pub fn gum_validation<T: Float>(y: T, u_expanded: T, low: T, high: T, u_mc: T, significant_digits: u32) -> Result<GumValidation<T>, Error>
+summary: "validation of a GUM coverage interval y -+ U by a Monte Carlo coverage interval with the numerical tolerance"
+fixture: ../data/gum_validation.tsv gum_validation
+formula: "delta = 10^l / 2, u_mc to significant_digits digits = c 10^l; d_low = |y - U - low|; d_high = |y + U - high|; passed: d_low <= delta and d_high <= delta"
+range_note: "y, low finite; u_expanded finite >= 0; high finite >= low; u_mc finite > 0; significant_digits 1..=6 (InvalidInput with the argument name); a difference that overflows is NoValue"
+citations:
+  - source: "JCGM 101:2008, Supplement 1 to the GUM - Propagation of distributions using a Monte Carlo method; free from the BIPM; the method is as recalled"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "exact decimal arithmetic on the exact values of the inputs; the error rows"
+    test: tests/gum_validation.rs
+  - route: X
+    what: "numpy in float64"
+    test: tests/gum_validation.rs
+  - route: P
+    what: "the ends y -+ U exactly give differences 0 and passed; u_mc = 0.001234 with 2 digits gives delta 5e-5"
+    test: tests/gum_validation.rs
+types: [f32, f64]

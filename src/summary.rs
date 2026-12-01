@@ -97,6 +97,130 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
     })
 }
 
+/// The comparison of a GUM coverage interval `y -+ U` with a Monte Carlo coverage interval.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct GumValidation<T> {
+    /// `|y - U - low|`, the difference of the low ends.
+    pub d_low: T,
+    /// `|y + U - high|`, the difference of the high ends.
+    pub d_high: T,
+    /// The numerical tolerance of the Monte Carlo standard uncertainty.
+    pub delta: T,
+    /// True when both differences are at most `delta`.
+    pub passed: bool,
+}
+
+/// Validation of a GUM coverage interval by a Monte Carlo result (JCGM 101), as recalled:
+/// the standard was not read.
+///
+/// `y` and `u_expanded` give the GUM interval `y -+ u_expanded`; `low` and `high` are the
+/// Monte Carlo interval for the same coverage probability; `u_mc` is the Monte Carlo
+/// standard uncertainty. When `u_mc` rounded to `significant_digits` digits is `c 10^l`,
+/// with an integer `c` of that many digits, `delta = 10^l / 2`. The rounding uses the exact
+/// value of the float (the `f64` nearest to `9.95` is below it, so it gives `9.9`).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name of the first input that fails: `"y"` (not finite),
+/// `"u_expanded"` (not finite or below 0), `"low"` (not finite), `"high"` (not finite or
+/// below `low`), `"u_mc"` (not finite or not above 0), `"significant_digits"` (outside
+/// `1..=6`). [`Error::NoValue`] when a difference is not a finite value of the type.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_gum::summary::gum_validation;
+/// // The ends agree exactly, so both differences are 0.
+/// let v = gum_validation(10.0_f64, 0.5, 9.5, 10.5, 0.25, 2).unwrap();
+/// assert!(v.passed && v.d_low <= 0.0 && v.d_high <= 0.0);
+/// // 0.001234 with 2 digits is 12 * 10^-4, so delta = 5 * 10^-5.
+/// let v = gum_validation(0.0_f64, 0.0, 0.0, 0.0, 0.001_234, 2).unwrap();
+/// assert!((v.delta - 5e-5).abs() <= 4.0 * f64::EPSILON * 5e-5);
+/// ```
+pub fn gum_validation<T: Float>(
+    y: T,
+    u_expanded: T,
+    low: T,
+    high: T,
+    u_mc: T,
+    significant_digits: u32,
+) -> Result<GumValidation<T>, Error> {
+    if !y.is_finite() {
+        return Err(invalid("y", "must be finite"));
+    }
+    if !u_expanded.is_finite() || u_expanded < T::ZERO {
+        return Err(invalid("u_expanded", "must be finite and at least 0"));
+    }
+    if !low.is_finite() {
+        return Err(invalid("low", "must be finite"));
+    }
+    if !high.is_finite() || high < low {
+        return Err(invalid("high", "must be finite and at least low"));
+    }
+    if !u_mc.is_finite() || u_mc <= T::ZERO {
+        return Err(invalid("u_mc", "must be finite and above 0"));
+    }
+    if !(1..=6).contains(&significant_digits) {
+        return Err(invalid("significant_digits", "must be in 1..=6"));
+    }
+    let delta = numerical_tolerance(u_mc, significant_digits)?;
+    let d_low = value((y - u_expanded - low).abs())?;
+    let d_high = value((y + u_expanded - high).abs())?;
+    Ok(GumValidation {
+        d_low,
+        d_high,
+        delta,
+        passed: d_low <= delta && d_high <= delta,
+    })
+}
+
+/// Reads the exponent of a number written in the `LowerExp` form (`d.ddde-x`).
+#[derive(Default)]
+struct Exponent {
+    seen: bool,
+    negative: bool,
+    magnitude: i32,
+}
+
+impl core::fmt::Write for Exponent {
+    fn write_str(&mut self, text: &str) -> core::fmt::Result {
+        for byte in text.bytes() {
+            match byte {
+                b'e' => self.seen = true,
+                b'-' if self.seen => self.negative = true,
+                b'0'..=b'9' if self.seen => {
+                    self.magnitude = self.magnitude * 10 + i32::from(byte - b'0');
+                }
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+}
+
+/// `10^l / 2`, where `u` (finite, above 0) written with `digits` digits (1 to 6) is `c 10^l`.
+/// The formatter of `core` rounds the exact value of `u`, without allocation.
+fn numerical_tolerance<T: Float>(u: T, digits: u32) -> Result<T, Error> {
+    let wrong = invalid("significant_digits", "must be in 1..=6");
+    let after_point = digits.checked_sub(1).ok_or(wrong)?;
+    let precision = usize::try_from(after_point).map_err(|_| wrong)?;
+    let shift = i32::try_from(after_point).map_err(|_| wrong)?;
+    let mut exponent = Exponent::default();
+    core::fmt::Write::write_fmt(
+        &mut exponent,
+        format_args!("{:.*e}", precision, u.to_f64()),
+    )
+    .map_err(|_| Error::NoValue {
+        reason: "the number could not be written",
+    })?;
+    let leading = if exponent.negative {
+        -exponent.magnitude
+    } else {
+        exponent.magnitude
+    };
+    Ok(T::from_f64(0.5 * Float::powi(10.0_f64, leading - shift)))
+}
+
 /// Total order of finite values (`NaN` is rejected before the sort).
 fn total_order<T: Float>(left: &T, right: &T) -> core::cmp::Ordering {
     left.partial_cmp(right)
