@@ -399,3 +399,72 @@ fn monte_carlo_uncertainty_propagation_block_1() -> Result<(), ricemath_gum::Err
     }
     main()
 }
+
+#[test]
+fn guide_errors_identify_correlation_and_buffer_limits() {
+    // Given documented invalid inputs, when evaluated, then errors identify the constraint.
+    use ricemath_gum::{
+        Distribution, Dual, Error, Model, RandomSource, Scalar, mc_summary, monte_carlo_adaptive,
+        uncertainty_budget,
+    };
+    struct First;
+    impl Model<f64> for First {
+        fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
+            x[0]
+        }
+    }
+    struct NoDraw;
+    impl RandomSource for NoDraw {
+        fn next_u64(&mut self) -> u64 {
+            panic!("insufficient capacity must fail before sampling")
+        }
+    }
+    let result = uncertainty_budget(
+        &First,
+        &[1.0],
+        &[0.1],
+        &[10.0],
+        Some(&[1.0]),
+        0.95,
+        &mut [Dual::constant(0.0)],
+        &mut [0.0],
+    );
+    assert!(matches!(
+        result,
+        Err(Error::InvalidInput { name: "nu", .. })
+    ));
+    assert!(matches!(
+        mc_summary(&mut [1.0_f64], 0.95),
+        Err(Error::InvalidInput { name: "values", .. })
+    ));
+    let inputs = [Distribution::Normal {
+        mean: 1.0,
+        standard_deviation: 0.1,
+    }];
+    let result = monte_carlo_adaptive(
+        &First,
+        &inputs,
+        &mut NoDraw,
+        0.95,
+        2,
+        &mut [0.0],
+        &mut [0.0; 1],
+    );
+    assert!(matches!(result, Err(Error::NoConvergence { .. })));
+    let result = monte_carlo_adaptive(
+        &First,
+        &inputs,
+        &mut NoDraw,
+        0.95,
+        0,
+        &mut [0.0],
+        &mut [0.0; 1],
+    );
+    assert!(matches!(
+        result,
+        Err(Error::InvalidInput {
+            name: "significant_digits",
+            ..
+        })
+    ));
+}
