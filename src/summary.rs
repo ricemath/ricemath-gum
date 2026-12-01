@@ -99,7 +99,8 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
 
 /// Total order of finite values (`NaN` is rejected before the sort).
 fn total_order<T: Float>(left: &T, right: &T) -> core::cmp::Ordering {
-    left.partial_cmp(right).unwrap_or(core::cmp::Ordering::Equal)
+    left.partial_cmp(right)
+        .unwrap_or(core::cmp::Ordering::Equal)
 }
 
 /// `floor(v)` as `u32`. Every `u32` is an exact `f64`, so no `as` cast is required.
