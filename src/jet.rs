@@ -21,10 +21,6 @@
 //! coefficients into the partial derivatives (multiply by `a! b!`). A field that is not
 //! finite gives `Error::NoValue`.
 //!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function
-//! `mixed_derivatives`, variant `<model>/i<i>/j<j>/<field>` (fields `value`, `d_i`, `d_j`,
-//! `d_ii`, `d_ij`, `d_jj`, `d_iii`, `d_iij`, `d_ijj`, `d_jjj`), the models of
-//! `tests/common/models.rs`; the arguments are `x`, column `n` its length.
 use crate::error::{check_all_finite, check_len, check_not_empty, invalid};
 use crate::{Error, Float, Model, Scalar};
 use core::ops::{Add, Div, Mul, Neg, Sub};
@@ -36,23 +32,14 @@ pub struct Jet<T> {
 }
 impl<T: Float> Jet<T> {
     fn product(self, rhs: Self) -> Self {
-        const POWERS: [(u32, u32); 10] = [
-            (0, 0),
-            (1, 0),
-            (0, 1),
-            (2, 0),
-            (1, 1),
-            (0, 2),
-            (3, 0),
-            (2, 1),
-            (1, 2),
-            (0, 3),
-        ];
+        let powers = [0_u32, 1, 0, 2, 1, 0, 3, 2, 1, 0]
+            .into_iter()
+            .zip([0_u32, 0, 1, 0, 1, 2, 0, 1, 2, 3]);
         let mut out = Self::constant(T::ZERO);
-        for ((a, b), left) in POWERS.iter().zip(self.coefficients) {
-            for ((c, d), right) in POWERS.iter().zip(rhs.coefficients) {
-                if let Some((_, value)) = POWERS
-                    .iter()
+        for ((a, b), left) in powers.clone().zip(self.coefficients) {
+            for ((c, d), right) in powers.clone().zip(rhs.coefficients) {
+                if let Some((_, value)) = powers
+                    .clone()
                     .zip(out.coefficients.iter_mut())
                     .find(|((s, t), _)| *s == a + c && *t == b + d)
                 {
@@ -119,11 +106,10 @@ impl<T: Float> Div for Jet<T> {
 }
 impl<T: Float> Neg for Jet<T> {
     type Output = Self;
-    fn neg(mut self) -> Self {
-        for a in &mut self.coefficients {
-            *a = -*a;
+    fn neg(self) -> Self {
+        Self {
+            coefficients: self.coefficients.map(Neg::neg),
         }
-        self
     }
 }
 impl<T: Float> Scalar<T> for Jet<T> {
