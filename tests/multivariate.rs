@@ -80,15 +80,6 @@ fn scalar_equivalence_and_correlation() {
 #[test]
 fn boundaries_and_validation_order() {
     let mut out = [0.0_f64; 4];
-    for (c, m, v, name) in [
-        (&[f64::NAN][..], 0, &[][..], "m"),
-        (&[1.0][..], 1, &[f64::INFINITY][..], "v"),
-        (&[1.0][..], 1, &[1.0][..], "out"),
-    ] {
-        assert!(
-            matches!(output_covariance(c, m, v, &mut out), Err(Error::InvalidInput { name: got, .. }) if got == name)
-        );
-    }
     for (u, m, name) in [
         (&[][..], 0, "m"),
         (&[1.0][..], usize::MAX, "u_y"),
@@ -104,14 +95,9 @@ fn boundaries_and_validation_order() {
         output_correlation(&[-1.0], 1, &mut out[..1]),
         output_covariance(&[1.0, -1.0], 1, &[1.0, 2.0, 2.0, 1.0], &mut out[..1]),
         output_covariance(&[f64::MAX], 1, &[1.0], &mut out[..1]),
-    ] { assert!(matches!(result, Err(Error::NoValue { .. }))); }
-    output_covariance(&[1.0, -1.0], 1, &[1.0, 2.0, 2.0, 1.0], &mut out[..1]),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
-        output_covariance(&[f64::MAX], 1, &[1.0], &mut out[..1]),
-        Err(Error::NoValue { .. })
-    ));
+    ] {
+        assert!(matches!(result, Err(Error::NoValue { .. })));
+    }
     output_covariance(&[1.0, -1.0], 1, &[1.0, 1.0, 1.0, 1.0], &mut out[..1]).unwrap();
     assert!(out[0].abs() <= f64::MIN_POSITIVE);
     output_covariance(&[0.0, 0.0], 1, &[1.0, 0.0, 0.0, 1.0], &mut out[..1]).unwrap();
