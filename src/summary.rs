@@ -186,9 +186,8 @@ fn numerical_tolerance<T: Float>(u: T, digits: u32) -> Result<T, Error> {
             reason: "format failed",
         })?;
     let shift = i32::try_from(digits - 1).map_err(|_| invalid("significant_digits", "too big"))?;
-    Ok(T::from_f64(
-        0.5 * Float::powi(10.0_f64, exponent.value - shift),
-    ))
+    let delta = 0.5 * Float::powi(10.0_f64, exponent.value - shift);
+    Ok(T::from_f64(delta))
 }
 
 /// Total order of finite values (`NaN` is rejected before the sort).
