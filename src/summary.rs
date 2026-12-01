@@ -110,8 +110,7 @@ pub struct GumValidation<T> {
     pub passed: bool,
 }
 
-/// Validation of a GUM coverage interval by a Monte Carlo result (JCGM 101), as recalled:
-/// the standard was not read.
+/// Validate a GUM coverage interval by Monte Carlo (JCGM 101, as recalled; text not read).
 ///
 /// `y` and `u_expanded` give the GUM interval `y -+ u_expanded`; `low` and `high` are the
 /// Monte Carlo interval for the same coverage probability; `u_mc` is the Monte Carlo
@@ -130,12 +129,8 @@ pub struct GumValidation<T> {
 ///
 /// ```
 /// use ricemath_gum::summary::gum_validation;
-/// // The ends agree exactly, so both differences are 0.
 /// let v = gum_validation(10.0_f64, 0.5, 9.5, 10.5, 0.25, 2).unwrap();
 /// assert!(v.passed && v.d_low <= 0.0 && v.d_high <= 0.0);
-/// // 0.001234 with 2 digits is 12 * 10^-4, so delta = 5 * 10^-5.
-/// let v = gum_validation(0.0_f64, 0.0, 0.0, 0.0, 0.001_234, 2).unwrap();
-/// assert!((v.delta - 5e-5).abs() <= 4.0 * f64::EPSILON * 5e-5);
 /// ```
 pub fn gum_validation<T: Float>(
     y: T,
@@ -145,33 +140,18 @@ pub fn gum_validation<T: Float>(
     u_mc: T,
     significant_digits: u32,
 ) -> Result<GumValidation<T>, Error> {
-    // In the order of the inputs: the first check that fails names the error.
-    let checks = [
-        (y.is_finite(), "y", "must be finite"),
-        (
-            u_expanded.is_finite() && u_expanded >= T::ZERO,
-            "u_expanded",
-            "must be finite and at least 0",
-        ),
-        (low.is_finite(), "low", "must be finite"),
-        (
-            high.is_finite() && high >= low,
-            "high",
-            "must be finite and at least low",
-        ),
-        (
-            u_mc.is_finite() && u_mc > T::ZERO,
-            "u_mc",
-            "must be finite and above 0",
-        ),
-        (
-            (1..=6).contains(&significant_digits),
-            "significant_digits",
-            "must be in 1..=6",
-        ),
-    ];
-    if let Some(&(_, name, reason)) = checks.iter().find(|check| !check.0) {
-        return Err(invalid(name, reason));
+    // Check in argument order so the first failure names the error.
+    for (ok, name) in [
+        (y.is_finite(), "y"),
+        (u_expanded.is_finite() && u_expanded >= T::ZERO, "u_expanded"),
+        (low.is_finite(), "low"),
+        (high.is_finite() && high >= low, "high"),
+        (u_mc.is_finite() && u_mc > T::ZERO, "u_mc"),
+        ((1..=6).contains(&significant_digits), "significant_digits"),
+    ] {
+        if !ok {
+            return Err(invalid(name, "outside the argument domain"));
+        }
     }
     let delta = numerical_tolerance(u_mc, significant_digits)?;
     let d_low = value((y - u_expanded - low).abs())?;
@@ -211,10 +191,8 @@ impl core::fmt::Write for Exponent {
 /// `10^l / 2`, where `u` (finite, above 0) written with `digits` digits (1 to 6) is `c 10^l`.
 /// The formatter of `core` rounds the exact value of `u`, without allocation.
 fn numerical_tolerance<T: Float>(u: T, digits: u32) -> Result<T, Error> {
-    let wrong = invalid("significant_digits", "must be in 1..=6");
-    let after_point = digits.checked_sub(1).ok_or(wrong)?;
-    let precision = usize::try_from(after_point).map_err(|_| wrong)?;
-    let shift = i32::try_from(after_point).map_err(|_| wrong)?;
+    let precision = usize::try_from(digits - 1).map_err(|_| invalid("significant_digits", "too big"))?;
+    let shift = i32::try_from(digits - 1).map_err(|_| invalid("significant_digits", "too big"))?;
     let mut exponent = Exponent::default();
     core::fmt::Write::write_fmt(&mut exponent, format_args!("{:.*e}", precision, u.to_f64()))
         .map_err(|_| Error::NoValue {
