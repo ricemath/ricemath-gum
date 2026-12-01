@@ -59,8 +59,8 @@
 //! for the distribution function and `|t| + p / f(t) + |nu dt/dnu|` for the quantile (the
 //! rounding of the arguments).
 
-use crate::{Error, Float};
 use crate::error::{invalid, value};
+use crate::{Error, Float};
 
 fn log_beta(a: f64) -> f64 {
     if a < 16.0 {
@@ -68,54 +68,97 @@ fn log_beta(a: f64) -> f64 {
     }
     let r = 1.0 / a;
     let s = r * r;
-    let l = r * (-0.125 + s * (1.0 / 192.0 + s * (-1.0 / 640.0
-        + s * (17.0 / 14336.0 + s * (-31.0 / 18432.0 + s * 691.0 / 180224.0)))));
+    let l = r
+        * (-0.125
+            + s * (1.0 / 192.0
+                + s * (-1.0 / 640.0
+                    + s * (17.0 / 14336.0 + s * (-31.0 / 18432.0 + s * 691.0 / 180224.0)))));
     0.5 * Float::ln(core::f64::consts::PI) - (0.5 * Float::ln(a) + l)
 }
 
-fn nonzero(x: f64) -> f64 {
-    if Float::abs(x) < 1e-300 { 1e-300 } else { x }
+// Compensated arithmetic keeps 1-x accurate in the large-shape fraction.
+#[derive(Clone, Copy)]
+struct Wide(f64, f64);
+impl Wide {
+    fn add(self, b: Self) -> Self {
+        let s = self.0 + b.0;
+        let v = s - self.0;
+        let e = (self.0 - (s - v)) + (b.0 - v) + self.1 + b.1;
+        Self(s + e, e - ((s + e) - s))
+    }
+    fn neg(self) -> Self {
+        Self(-self.0, -self.1)
+    }
+    fn sub(self, b: Self) -> Self {
+        self.add(b.neg())
+    }
+    fn mul(self, b: Self) -> Self {
+        let p = self.0 * b.0;
+        let e = libm::fma(self.0, b.0, -p) + self.0 * b.1 + self.1 * b.0;
+        Self(p + e, e - ((p + e) - p))
+    }
+    fn div(self, b: Self) -> Self {
+        let q = self.0 / b.0;
+        let r = self.sub(b.mul(Self(q, 0.0)));
+        Self(q, 0.0).add(Self((r.0 + r.1) / b.0, 0.0))
+    }
 }
-
 fn fraction(a: f64, b: f64, x: f64, y: f64) -> Result<f64, Error> {
-    let mut c = 1.0;
-    let mut d = 1.0 / nonzero(if x < 0.5 { 1.0 - (a + b) * x / (a + 1.0) } else { ((1.0 - b) + (a + b) * y) / (a + 1.0) });
+    let one = Wide(1.0, 0.0);
+    let a = Wide(a, 0.0);
+    let b = Wide(b, 0.0);
+    let x = if x > 0.5 {
+        one.sub(Wide(y, 0.0))
+    } else {
+        Wide(x, 0.0)
+    };
+    let mut c = one;
+    let mut d = one.div(one.sub(a.add(b).mul(x).div(a.add(one))));
     let mut h = d;
     for m in 1..=1000_u32 {
-        let m = f64::from(m);
-        let twice = 2.0 * m;
-        let first = m * (b - m) * x / ((a + twice - 1.0) * (a + twice));
-        d = 1.0 / nonzero(1.0 + first * d);
-        c = nonzero(1.0 + first / c);
-        h *= d * c;
-        let delta = (a * (twice + 1.0 - b) + m * (3.0 * m + 2.0 - b))
-            / ((a + twice) * (a + twice + 1.0));
-        let correction = delta + (1.0 - delta) * y;
-        if x < 0.5 {
-            let second = -(a + m) * (a + b + m) * x / ((a + twice) * (a + twice + 1.0));
-            d = 1.0 / nonzero(1.0 + second * d);
-            c = nonzero(1.0 + second / c);
-        } else {
-        d = 1.0 / nonzero((1.0 - d) + correction * d);
-        c = nonzero(((c - 1.0) + correction) / c);
+        let m = Wide(f64::from(m), 0.0);
+        let twice = m.add(m);
+        let first = m
+            .mul(b.sub(m))
+            .mul(x)
+            .div(a.add(twice).sub(one).mul(a.add(twice)));
+        let second = a
+            .add(m)
+            .mul(a.add(b).add(m))
+            .mul(x)
+            .neg()
+            .div(a.add(twice).mul(a.add(twice).add(one)));
+        for coefficient in [first, second] {
+            d = one.div(one.add(coefficient.mul(d)));
+            c = one.add(coefficient.div(c));
+            h = h.mul(d.mul(c));
         }
-        h *= d * c;
-        if Float::abs(d * c - 1.0) <= 4.0 * f64::EPSILON {
-            return Ok(h);
+        if Float::abs(d.mul(c).sub(one).0) <= f64::EPSILON {
+            return Ok(h.0);
         }
     }
-    Err(Error::NoConvergence { reason: "incomplete beta fraction" })
+    Err(Error::NoConvergence {
+        reason: "incomplete beta fraction",
+    })
 }
 
 // Return the logarithm so quantile iteration also works below normal tail values.
 fn log_tail(t: f64, nu: f64) -> Result<f64, Error> {
-    if t <= 0.0 { return Ok(-Float::ln(2.0)); }
+    if t <= 0.0 {
+        return Ok(-Float::ln(2.0));
+    }
     let a = nu * 0.5;
     let log_ratio = 2.0 * Float::ln(t) - Float::ln(nu);
     let (lx, ly) = if log_ratio > 0.0 {
-        (-log_ratio - Float::ln_1p(Float::exp(-log_ratio)), -Float::ln_1p(Float::exp(-log_ratio)))
+        (
+            -log_ratio - Float::ln_1p(Float::exp(-log_ratio)),
+            -Float::ln_1p(Float::exp(-log_ratio)),
+        )
     } else {
-        (-Float::ln_1p(Float::exp(log_ratio)), log_ratio - Float::ln_1p(Float::exp(log_ratio)))
+        (
+            -Float::ln_1p(Float::exp(log_ratio)),
+            log_ratio - Float::ln_1p(Float::exp(log_ratio)),
+        )
     };
     let x = Float::exp(lx);
     let y = Float::exp(ly);
@@ -123,7 +166,9 @@ fn log_tail(t: f64, nu: f64) -> Result<f64, Error> {
     let beta_log = if x < (a + 1.0) / (a + 2.5) {
         front + Float::ln(fraction(a, 0.5, x, y)?) - Float::ln(a)
     } else {
-        Float::ln_1p(-Float::exp(front + Float::ln(fraction(0.5, a, y, x)?) + Float::ln(2.0)))
+        Float::ln_1p(-Float::exp(
+            front + Float::ln(fraction(0.5, a, y, x)?) + Float::ln(2.0),
+        ))
     };
     Ok(beta_log - Float::ln(2.0))
 }
@@ -131,7 +176,9 @@ fn log_tail(t: f64, nu: f64) -> Result<f64, Error> {
 fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
     if !nu.is_finite() || nu <= T::ZERO {
         Err(invalid("nu", "must be finite and positive"))
-    } else { Ok(()) }
+    } else {
+        Ok(())
+    }
 }
 
 /// The Student t CDF: the negative tail is half the regularized beta function.
@@ -147,9 +194,13 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 pub fn student_t_cdf<T: Float>(t: T, nu: T) -> Result<T, Error> {
-    if t.is_nan() { return Err(invalid("t", "must not be NaN")); }
+    if t.is_nan() {
+        return Err(invalid("t", "must not be NaN"));
+    }
     check_nu(nu)?;
-    if !t.is_finite() { return value(if t < T::ZERO { T::ZERO } else { T::ONE }); }
+    if !t.is_finite() {
+        return value(if t < T::ZERO { T::ZERO } else { T::ONE });
+    }
     let tail = Float::exp(log_tail(t.abs().to_f64(), nu.to_f64())?);
     value(T::from_f64(if t > T::ZERO { 1.0 - tail } else { tail }))
 }
@@ -168,10 +219,15 @@ pub fn student_t_cdf<T: Float>(t: T, nu: T) -> Result<T, Error> {
 /// ```
 pub fn student_t_quantile<T: Float>(p: T, nu: T) -> Result<T, Error> {
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
-        return Err(invalid("p", "must be finite and strictly between zero and one"));
+        return Err(invalid(
+            "p",
+            "must be finite and strictly between zero and one",
+        ));
     }
     check_nu(nu)?;
-    if p <= T::HALF && p >= T::HALF { return value(T::ZERO); }
+    if p <= T::HALF && p >= T::HALF {
+        return value(T::ZERO);
+    }
     let q = p.min(T::ONE - p).to_f64();
     let nu = nu.to_f64();
     let target = Float::ln(q);
@@ -182,22 +238,36 @@ pub fn student_t_quantile<T: Float>(p: T, nu: T) -> Result<T, Error> {
         hi *= 4.0;
         if hi > T::MAX.to_f64() {
             hi = T::MAX.to_f64();
-            if log_tail(hi, nu)? > target { return Err(Error::NoValue { reason: "quantile overflows" }); }
+            if log_tail(hi, nu)? > target {
+                return Err(Error::NoValue {
+                    reason: "quantile overflows",
+                });
+            }
             break;
         }
     }
     let mut t = (lo + hi) * 0.5;
     for _ in 0..200 {
         let tail = log_tail(t, nu)?;
-        if tail > target { lo = t; } else { hi = t; }
-        let density = -log_beta(nu * 0.5) - 0.5 * Float::ln(nu)
-            - (nu + 1.0) * 0.5 * Float::ln_1p(t * t / nu);
+        if tail > target {
+            lo = t;
+        } else {
+            hi = t;
+        }
+        let density =
+            -log_beta(nu * 0.5) - 0.5 * Float::ln(nu) - (nu + 1.0) * 0.5 * Float::ln_1p(t * t / nu);
         let newton = t + (tail - target) * Float::exp(tail - density);
-        let next = if newton > lo && newton < hi { newton } else { lo * 0.5 + hi * 0.5 };
+        let next = if newton > lo && newton < hi {
+            newton
+        } else {
+            lo * 0.5 + hi * 0.5
+        };
         if Float::abs(next - t) <= 4.0 * f64::EPSILON * t {
             return value(T::from_f64(if p < T::HALF { -next } else { next }));
         }
         t = next;
     }
-    Err(Error::NoConvergence { reason: "quantile iteration" })
+    Err(Error::NoConvergence {
+        reason: "quantile iteration",
+    })
 }
