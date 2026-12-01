@@ -234,6 +234,118 @@ pub fn combined_standard_uncertainty_covariance<T: Float>(c: &[T], v: &[T]) -> R
     value(mc * (mv.sqrt() * s.sqrt()))
 }
 
+/// Restore a product of finite factors without overflowing intermediate products.
+fn covariance_product<T: Float>(factors: [T; 4]) -> Result<T, Error> {
+    let mut mantissa = 1.0;
+    let mut exponent = 0;
+    for factor in factors {
+        let (fraction, power) = libm::frexp(factor.to_f64());
+        mantissa *= fraction;
+        exponent += power;
+    }
+    value(T::from_f64(libm::scalbn(mantissa, exponent)))
+}
+
+/// Propagate input covariance `v` through the `m x n` sensitivity matrix `c`:
+/// `out = c v c^T`, with all matrices in row-major order.
+///
+/// Each output row and `v` are scaled by their largest absolute entries before
+/// the nested sums. Diagonals use the G6 quadratic form and negative-variance rule.
+/// Only the upper triangle is computed, then mirrored bit for bit.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for zero `m`, empty, nonrectangular or nonfinite `c`,
+/// invalid `v` (as in [`combined_standard_uncertainty_covariance`]), or an `out`
+/// length other than `m * m`, checked in that order. [`Error::NoValue`] for a
+/// negative output variance beyond rounding tolerance or a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_gum::combine::output_covariance;
+/// let mut out = [0.0_f64; 4];
+/// output_covariance(&[1.0, 2.0], 2, &[3.0], &mut out)?;
+/// assert!((out[3] - 12.0).abs() <= f64::EPSILON * 12.0);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+pub fn output_covariance<T: Float>(
+    c: &[T], m: usize, v: &[T], out: &mut [T],
+) -> Result<(), Error> {
+    if m == 0 { return Err(invalid("m", "must be at least 1")); }
+    check_not_empty("c", c)?;
+    if c.len() % m != 0 { return Err(invalid("c", "must have m complete rows")); }
+    check_all_finite("c", c)?;
+    let n = c.len() / m;
+    check_matrix("v", v, n, |d| d >= T::ZERO, "each diagonal entry must be at least 0")?;
+    check_len("out", out, m.checked_mul(m).ok_or(invalid("out", "the matrix is too large"))?)?;
+    let mv = v.iter().fold(T::ZERO, |a, b| a.max(b.abs()));
+    for (i, ci) in c.chunks_exact(n).enumerate() {
+        let mi = ci.iter().fold(T::ZERO, |a, b| a.max(b.abs()));
+        for (j, cj) in c.chunks_exact(n).enumerate().skip(i) {
+            let mj = cj.iter().fold(T::ZERO, |a, b| a.max(b.abs()));
+            let mut s = T::ZERO;
+            if mi > T::ZERO && mj > T::ZERO && mv > T::ZERO {
+                let e = |p: usize, q: usize| v.get(p*n+q).copied().unwrap_or(T::NAN) / mv;
+                if i == j {
+                    s = quadratic_form(|p| ci.get(p).copied().unwrap_or(T::NAN) / mi, e, n)?;
+                } else {
+                    for (p, cp) in ci.iter().enumerate() {
+                        let inner = cj.iter().enumerate().fold(T::ZERO, |a, (q, cq)| a + e(p, q) * (*cq / mj));
+                        s = s + (*cp / mi) * inner;
+                    }
+                }
+            }
+            let entry = covariance_product([s, mi, mj, mv])?;
+            if let Some(slot) = out.get_mut(i*m+j) { *slot = entry; }
+            if let Some(slot) = out.get_mut(j*m+i) { *slot = entry; }
+        }
+    }
+    Ok(())
+}
+
+/// Convert an `m x m` output covariance matrix to its correlation matrix.
+///
+/// Divide each covariance by the larger standard uncertainty first, then the
+/// smaller, to avoid overflow of their product. The diagonal is exactly one;
+/// the upper triangle is mirrored bit for bit.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for zero `m`, a wrong-sized, nonfinite or asymmetric
+/// `u_y`, or a wrong-sized `out`, in that order. [`Error::NoValue`] for any
+/// nonpositive diagonal or a nonfinite correlation.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_gum::combine::output_correlation;
+/// let mut out = [0.0_f64; 4];
+/// output_correlation(&[4.0, 3.0, 3.0, 9.0], 2, &mut out)?;
+/// assert!((out[1] - 0.5).abs() <= f64::EPSILON);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+pub fn output_correlation<T: Float>(u_y: &[T], m: usize, out: &mut [T]) -> Result<(), Error> {
+    if m == 0 { return Err(invalid("m", "must be at least 1")); }
+    check_matrix("u_y", u_y, m, |_| true, "finite diagonal required")?;
+    check_len("out", out, u_y.len())?;
+    if (0..m).any(|i| u_y.get(i*m+i).is_some_and(|d| *d <= T::ZERO)) {
+        return Err(Error::NoValue { reason: "correlation requires positive variances" });
+    }
+    for i in 0..m {
+        let si = u_y.get(i*m+i).copied().unwrap_or(T::NAN).sqrt();
+        for j in i..m {
+            let sj = u_y.get(j*m+j).copied().unwrap_or(T::NAN).sqrt();
+            let entry = if i == j { T::ONE } else {
+                value((u_y.get(i*m+j).copied().unwrap_or(T::NAN) / si.max(sj)) / si.min(sj))?
+            };
+            if let Some(slot) = out.get_mut(i*m+j) { *slot = entry; }
+            if let Some(slot) = out.get_mut(j*m+i) { *slot = entry; }
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::{
