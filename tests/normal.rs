@@ -24,8 +24,14 @@ fn replay_f32() {
 }
 
 fn identities<T: Float>(last_k: i32) {
-    assert_eq!(normal_cdf(T::ZERO).unwrap().to_f64().to_bits(), 0.5_f64.to_bits());
-    assert_eq!(normal_quantile(T::HALF).unwrap().to_f64().to_bits(), 0.0_f64.to_bits());
+    assert_eq!(
+        normal_cdf(T::ZERO).unwrap().to_f64().to_bits(),
+        0.5_f64.to_bits()
+    );
+    assert_eq!(
+        normal_quantile(T::HALF).unwrap().to_f64().to_bits(),
+        0.0_f64.to_bits()
+    );
     for z in [0.1, 1.0, 3.0, 6.0] {
         let z = T::from_f64(z);
         let sum = normal_cdf(z).unwrap() + normal_cdf(-z).unwrap();
@@ -37,11 +43,23 @@ fn identities<T: Float>(last_k: i32) {
         let lower = -normal_quantile(p).unwrap();
         assert_eq!(upper.to_f64().to_bits(), lower.to_f64().to_bits());
     }
-    assert_eq!(normal_cdf(-T::INFINITY).unwrap().to_f64().to_bits(), 0.0_f64.to_bits());
-    assert_eq!(normal_cdf(T::INFINITY).unwrap().to_f64().to_bits(), 1.0_f64.to_bits());
-    assert!(matches!(normal_cdf(T::NAN), Err(Error::InvalidInput { name: "z", .. })));
+    assert_eq!(
+        normal_cdf(-T::INFINITY).unwrap().to_f64().to_bits(),
+        0.0_f64.to_bits()
+    );
+    assert_eq!(
+        normal_cdf(T::INFINITY).unwrap().to_f64().to_bits(),
+        1.0_f64.to_bits()
+    );
+    assert!(matches!(
+        normal_cdf(T::NAN),
+        Err(Error::InvalidInput { name: "z", .. })
+    ));
     for p in [T::ZERO, T::ONE, -T::ONE, T::NAN, T::INFINITY, -T::INFINITY] {
-        assert!(matches!(normal_quantile(p), Err(Error::InvalidInput { name: "p", .. })));
+        assert!(matches!(
+            normal_quantile(p),
+            Err(Error::InvalidInput { name: "p", .. })
+        ));
     }
 }
 
