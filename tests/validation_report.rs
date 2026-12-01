@@ -5,7 +5,6 @@ mod common;
 mod models;
 #[path = "common/rng.rs"]
 mod rng;
-
 use core::fmt::Write;
 use models::TestModel;
 use ricemath_gum::{
@@ -18,13 +17,11 @@ use ricemath_gum::{
     type_b_degrees_of_freedom, uncertainty_budget, uniform_open,
 };
 use rng::SplitMix64;
-
 impl RandomSource for SplitMix64 {
     fn next_u64(&mut self) -> u64 {
         self.next()
     }
 }
-
 fn budget<T: Float>(variant: &str, n: usize, a: &[T]) -> Result<T, Error> {
     let parts: Vec<_> = variant.split('/').collect();
     let model = TestModel::from_name(parts[0]);
@@ -64,7 +61,6 @@ fn budget<T: Float>(variant: &str, n: usize, a: &[T]) -> Result<T, Error> {
         other => panic!("unknown budget field: {other}"),
     })
 }
-
 fn sensitivity<T: Float>(v: &str, _: usize, a: &[T]) -> Result<T, Error> {
     let model = TestModel::from_name(v);
     let mut work = vec![Dual::constant(T::ZERO); a.len()];
@@ -78,7 +74,6 @@ fn sensitivity<T: Float>(v: &str, _: usize, a: &[T]) -> Result<T, Error> {
         Ok(c[field[1..].parse::<usize>().unwrap()])
     }
 }
-
 fn derivatives<T: Float>(v: &str, _: usize, a: &[T]) -> Result<T, Error> {
     let mut parts = v.split('/');
     let model = TestModel::from_name(parts.next().unwrap());
@@ -105,7 +100,6 @@ fn derivatives<T: Float>(v: &str, _: usize, a: &[T]) -> Result<T, Error> {
         field => panic!("unknown field {field}"),
     })
 }
-
 fn second_order<T: Float>(v: &str, n: usize, a: &[T]) -> Result<T, Error> {
     let model = TestModel::from_name(v);
     let mut work = vec![
@@ -116,7 +110,6 @@ fn second_order<T: Float>(v: &str, n: usize, a: &[T]) -> Result<T, Error> {
     ];
     second_order_standard_uncertainty(&model, &a[..n], &a[n..], &mut work)
 }
-
 fn draw_sample<T: Float>(v: &str, _: usize, a: &[T]) -> Result<T, Error> {
     let parts: Vec<_> = v.split('/').collect();
     let d = distribution(parts[0], a);
@@ -129,7 +122,6 @@ fn draw_sample<T: Float>(v: &str, _: usize, a: &[T]) -> Result<T, Error> {
     }
     Ok(last)
 }
-
 fn distribution<T: Float>(name: &str, a: &[T]) -> Distribution<T> {
     match name {
         "normal" => Distribution::Normal {
@@ -157,7 +149,6 @@ fn distribution<T: Float>(name: &str, a: &[T]) -> Distribution<T> {
         _ => panic!("unknown distribution {name}"),
     }
 }
-
 fn field_of<T: Float>(summary: &McSummary<T>, field: &str) -> T {
     match field {
         "mean" => summary.mean,
@@ -169,7 +160,6 @@ fn field_of<T: Float>(summary: &McSummary<T>, field: &str) -> T {
         _ => panic!("unknown field {field}"),
     }
 }
-
 /// Golden set of the module doc: `w = frac((k + 1) * 0.6180339887498949)`, `v = a + b w^3`.
 fn golden<T: Float>(m: u32, a: f64, b: f64) -> Vec<T> {
     let mut values = Vec::with_capacity(usize::try_from(m).expect("M fits usize"));
@@ -181,7 +171,6 @@ fn golden<T: Float>(m: u32, a: f64, b: f64) -> Vec<T> {
     }
     values
 }
-
 fn replay_mc<T: Float>(variant: &str, n: usize, args: &[T]) -> Result<T, Error> {
     let (set, field) = variant.split_once('/').expect("variant is set/field");
     let (mut values, p) = if let Some(text) = set.strip_prefix('g') {
@@ -197,7 +186,6 @@ fn replay_mc<T: Float>(variant: &str, n: usize, args: &[T]) -> Result<T, Error> 
     let summary = mc_summary(&mut values, p)?;
     Ok(field_of(&summary, field))
 }
-
 fn distributions<T: Float>(names: &str, args: &[T]) -> Vec<Distribution<T>> {
     let mut a = args.iter().copied();
     names
@@ -262,11 +250,9 @@ fn monte_carlo<T: Float>(adaptive: bool, variant: &str, n: usize, args: &[T]) ->
         .unwrap();
     Ok(fields(s)[index])
 }
-
 fn report_bits<T: Float>(value: T) -> u64 {
     value.to_f64().to_bits()
 }
-
 fn report<T: Float>(json: &mut String, kind: &str) {
     macro_rules! row {
         ($name:ident, $adapter:expr) => {{
@@ -316,7 +302,6 @@ fn report<T: Float>(json: &mut String, kind: &str) {
         type_b_degrees_of_freedom(a[0])
     });
 }
-
 #[test]
 fn report_matches_the_committed_file() {
     let mut json = String::from("[\n");
