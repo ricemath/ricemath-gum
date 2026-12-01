@@ -114,7 +114,8 @@ def rows(dtype: type) -> list[str]:
         args = join(m + [c for row in v for c in row] + coef + [P])
         for field in ("mean", "u", "low", "high"):
             if abs(x[field] - o[field]) > K * s[field]:
-                raise SystemExit(f"route X misses the bound: n={len(m)} r={r} {field}")
+                message = f"route X misses the bound: n={len(m)} r={r} {field}"
+                raise SystemExit(message)
             out.append(
                 f"monte_carlo_fixed_correlated\t{len(m)}\t{args}\t-\t{num(o[field])}\t"
                 f"{num(s[field])}\t{K}\ts{seed}/{field}"
@@ -167,16 +168,20 @@ def main() -> None:
     ):
         head = [
             (
-                f"# generator: tools/oracle/gen_mc_correlated.py {VERSION}; mpmath {version('mpmath')}"
+                f"# generator: tools/oracle/gen_mc_correlated.py {VERSION};"
+                f" mpmath {version('mpmath')}"
                 f" (not used: exact fractions); numpy {np.__version__}; date {date}; eps {eps}"
             ),
-            "# file: Monte Carlo with correlated normal inputs, model y = a . x; route O analytic, route X numpy run",
+            "# file: Monte Carlo, correlated normal inputs, model y = a . x; O analytic, X numpy",
             (
                 "# bound: |y - o| <= k scale (unit abs); scale = standard error of the field"
                 f" for M = {TRIALS} trials (u/sqrt(M); u sqrt(1/2)/sqrt(M);"
                 " sqrt(t(1-t))/f(x_t) u/sqrt(M)); k = 6"
             ),
-            "# args: mean (n), v (n*n, row by row), a (n), p; x: s<seed>/<field>; fields mean u low high (symmetric interval)",
+            (
+                "# args: mean (n), v (n*n, row by row), a (n), p; x: s<seed>/<field>;"
+                " fields mean u low high (symmetric interval)"
+            ),
             "function\tn\targs\terror\to\tscale\tk\tx",
         ]
         (OUT / f"{name}.tsv").write_text(
