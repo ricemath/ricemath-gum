@@ -27,7 +27,7 @@ fn field_of<T: Float>(summary: &McSummary<T>, field: &str) -> T {
 fn golden<T: Float>(m: u32, a: f64, b: f64) -> Vec<T> {
     let mut values = Vec::with_capacity(usize::try_from(m).expect("M fits usize"));
     for k in 0..m {
-        let x = f64::from(k + 1) * 0.6180339887498949;
+        let x = f64::from(k + 1) * 0.618_033_988_749_894_9;
         let w = x - x.floor();
         let v = a + b * ((w * w) * w);
         values.push(T::from_f64(v));
