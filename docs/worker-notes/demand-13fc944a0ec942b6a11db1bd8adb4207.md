@@ -8,3 +8,4 @@ Confirmed three expected failures for missing guides/index; wrote both remaining
 All local links and example execution pass; synchronized rustfmt layouts and added correlation, summary-size, adaptive-capacity and digit-range edge checks.
 Edge checks pass; shortened the Monte Carlo output to retain the existing 70-line guide limit after formatting. Running focused tests and full gate next.
 Focused suite passes all 16 tests in 0.04 seconds; gate has passed fixture/spec checks, formatting, Clippy and lint checks and is running the existing numerical suite.
+Complete: all seven README task groups have guides and indexed question mappings; all links resolve, every Rust example runs, and tools/gate.sh ended GATE GREEN, including no_std host tests and the microcontroller build.
