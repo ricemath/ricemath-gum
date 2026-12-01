@@ -4,20 +4,6 @@
 //!
 //! Row `JET-DERIVATIVES`; validated by `tests/jet.rs` and specified in `spec/jet.yaml`.
 //!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! #[derive(Clone, Copy, Debug, PartialEq)]
-//! pub struct Jet<T> { pub coefficients: [T; 10] }
-//! impl<T: Float> Add, Sub, Mul, Div, Neg for Jet<T> (Output = Jet<T>)
-//! impl<T: Float> Scalar<T> for Jet<T>
-//! #[derive(Clone, Copy, Debug, PartialEq)]
-//! pub struct Derivatives<T> { pub value: T, pub d_i: T, pub d_j: T, pub d_ii: T, pub d_ij: T,
-//!     pub d_jj: T, pub d_iii: T, pub d_iij: T, pub d_ijj: T, pub d_jjj: T }
-//! pub fn mixed_derivatives<T: Float, M: Model<T>>(model: &M, x: &[T], i: usize, j: usize, work: &mut [Jet<T>]) -> Result<Derivatives<T>, Error>
-//! ```
-//!
 //! A jet holds the Taylor coefficients of `f(x + s e_i + t e_j)` in the order
 //! `1, s, t, s^2, s t, t^2, s^3, s^2 t, s t^2, t^3` (the coefficient of `s^a t^b` is the
 //! partial derivative divided by `a! b!`). Addition is by coefficient; the product is the
@@ -289,28 +275,18 @@ pub fn mixed_derivatives<T: Float, M: Model<T>>(
             });
         }
     }
-    let [
-        value,
-        d_i,
-        d_j,
-        d_ii,
-        d_ij,
-        d_jj,
-        d_iii,
-        d_iij,
-        d_ijj,
-        d_jjj,
-    ] = coefficients;
+    let mut fields = coefficients.into_iter();
+    let mut next = || fields.next().unwrap_or(T::NAN);
     Ok(Derivatives {
-        value,
-        d_i,
-        d_j,
-        d_ii,
-        d_ij,
-        d_jj,
-        d_iii,
-        d_iij,
-        d_ijj,
-        d_jjj,
+        value: next(),
+        d_i: next(),
+        d_j: next(),
+        d_ii: next(),
+        d_ij: next(),
+        d_jj: next(),
+        d_iii: next(),
+        d_iij: next(),
+        d_ijj: next(),
+        d_jjj: next(),
     })
 }
