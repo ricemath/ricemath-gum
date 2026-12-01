@@ -269,16 +269,29 @@ fn covariance_product<T: Float>(factors: [T; 4]) -> Result<T, Error> {
 /// assert!((out[3] - 12.0).abs() <= f64::EPSILON * 12.0);
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
-pub fn output_covariance<T: Float>(
-    c: &[T], m: usize, v: &[T], out: &mut [T],
-) -> Result<(), Error> {
-    if m == 0 { return Err(invalid("m", "must be at least 1")); }
+pub fn output_covariance<T: Float>(c: &[T], m: usize, v: &[T], out: &mut [T]) -> Result<(), Error> {
+    if m == 0 {
+        return Err(invalid("m", "must be at least 1"));
+    }
     check_not_empty("c", c)?;
-    if c.len() % m != 0 { return Err(invalid("c", "must have m complete rows")); }
+    if c.len() % m != 0 {
+        return Err(invalid("c", "must have m complete rows"));
+    }
     check_all_finite("c", c)?;
     let n = c.len() / m;
-    check_matrix("v", v, n, |d| d >= T::ZERO, "each diagonal entry must be at least 0")?;
-    check_len("out", out, m.checked_mul(m).ok_or(invalid("out", "the matrix is too large"))?)?;
+    check_matrix(
+        "v",
+        v,
+        n,
+        |d| d >= T::ZERO,
+        "each diagonal entry must be at least 0",
+    )?;
+    check_len(
+        "out",
+        out,
+        m.checked_mul(m)
+            .ok_or(invalid("out", "the matrix is too large"))?,
+    )?;
     let mv = v.iter().fold(T::ZERO, |a, b| a.max(b.abs()));
     for (i, ci) in c.chunks_exact(n).enumerate() {
         let mi = ci.iter().fold(T::ZERO, |a, b| a.max(b.abs()));
@@ -286,19 +299,26 @@ pub fn output_covariance<T: Float>(
             let mj = cj.iter().fold(T::ZERO, |a, b| a.max(b.abs()));
             let mut s = T::ZERO;
             if mi > T::ZERO && mj > T::ZERO && mv > T::ZERO {
-                let e = |p: usize, q: usize| v.get(p*n+q).copied().unwrap_or(T::NAN) / mv;
+                let e = |p: usize, q: usize| v.get(p * n + q).copied().unwrap_or(T::NAN) / mv;
                 if i == j {
                     s = quadratic_form(|p| ci.get(p).copied().unwrap_or(T::NAN) / mi, e, n)?;
                 } else {
                     for (p, cp) in ci.iter().enumerate() {
-                        let inner = cj.iter().enumerate().fold(T::ZERO, |a, (q, cq)| a + e(p, q) * (*cq / mj));
+                        let inner = cj
+                            .iter()
+                            .enumerate()
+                            .fold(T::ZERO, |a, (q, cq)| a + e(p, q) * (*cq / mj));
                         s = s + (*cp / mi) * inner;
                     }
                 }
             }
             let entry = covariance_product([s, mi, mj, mv])?;
-            if let Some(slot) = out.get_mut(i*m+j) { *slot = entry; }
-            if let Some(slot) = out.get_mut(j*m+i) { *slot = entry; }
+            if let Some(slot) = out.get_mut(i * m + j) {
+                *slot = entry;
+            }
+            if let Some(slot) = out.get_mut(j * m + i) {
+                *slot = entry;
+            }
         }
     }
     Ok(())
@@ -326,21 +346,31 @@ pub fn output_covariance<T: Float>(
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 pub fn output_correlation<T: Float>(u_y: &[T], m: usize, out: &mut [T]) -> Result<(), Error> {
-    if m == 0 { return Err(invalid("m", "must be at least 1")); }
+    if m == 0 {
+        return Err(invalid("m", "must be at least 1"));
+    }
     check_matrix("u_y", u_y, m, |_| true, "finite diagonal required")?;
     check_len("out", out, u_y.len())?;
-    if (0..m).any(|i| u_y.get(i*m+i).is_some_and(|d| *d <= T::ZERO)) {
-        return Err(Error::NoValue { reason: "correlation requires positive variances" });
+    if (0..m).any(|i| u_y.get(i * m + i).is_some_and(|d| *d <= T::ZERO)) {
+        return Err(Error::NoValue {
+            reason: "correlation requires positive variances",
+        });
     }
     for i in 0..m {
-        let si = u_y.get(i*m+i).copied().unwrap_or(T::NAN).sqrt();
+        let si = u_y.get(i * m + i).copied().unwrap_or(T::NAN).sqrt();
         for j in i..m {
-            let sj = u_y.get(j*m+j).copied().unwrap_or(T::NAN).sqrt();
-            let entry = if i == j { T::ONE } else {
-                value((u_y.get(i*m+j).copied().unwrap_or(T::NAN) / si.max(sj)) / si.min(sj))?
+            let sj = u_y.get(j * m + j).copied().unwrap_or(T::NAN).sqrt();
+            let entry = if i == j {
+                T::ONE
+            } else {
+                value((u_y.get(i * m + j).copied().unwrap_or(T::NAN) / si.max(sj)) / si.min(sj))?
             };
-            if let Some(slot) = out.get_mut(i*m+j) { *slot = entry; }
-            if let Some(slot) = out.get_mut(j*m+i) { *slot = entry; }
+            if let Some(slot) = out.get_mut(i * m + j) {
+                *slot = entry;
+            }
+            if let Some(slot) = out.get_mut(j * m + i) {
+                *slot = entry;
+            }
         }
     }
     Ok(())
