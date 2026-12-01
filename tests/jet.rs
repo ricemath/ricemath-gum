@@ -84,6 +84,28 @@ fn properties<T: Float>() {
         mixed_derivatives(&TestModel::First, &x[..1], 1, 0, &mut work[..1]),
         Err(Error::InvalidInput { name: "i", .. })
     ));
+    for (x, i, j, len, name) in [
+        (&[][..], 0, 0, 0, "x"),
+        (&x[..], 0, 2, 2, "j"),
+        (&x[..], 0, 1, 1, "work"),
+    ] {
+        assert!(
+            matches!(mixed_derivatives(&TestModel::Product2, x, i, j, &mut work[..len]),
+            Err(Error::InvalidInput { name: actual, .. }) if actual == name)
+        );
+    }
+    let mut zero = Jet::constant(T::ZERO);
+    zero.coefficients[1] = T::ONE;
+    for (n, want) in [
+        (0, [1., 0., 0., 0.]),
+        (1, [0., 1., 0., 0.]),
+        (2, [0., 0., 1., 0.]),
+        (3, [0., 0., 0., 1.]),
+    ] {
+        for (idx, expected) in [0, 1, 3, 6].into_iter().zip(want) {
+            exact(zero.powi(n).coefficients[idx], expected);
+        }
+    }
     // Replay the independently supplied model points, also checking route X by central differences.
     let r = common::replay::<T, _>("model_value", |v, _, x| {
         let model = TestModel::from_name(v);
