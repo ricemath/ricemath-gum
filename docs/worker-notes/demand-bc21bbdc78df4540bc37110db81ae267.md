@@ -1,4 +1,4 @@
-# Worker notes: demand-bc21bbdc78df4540bc37110db81ae267
-
-- 2026-12-01T07:15:03Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T07:16:03Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-bc21bbdc78df4540bc37110db81ae267.md.
+Implement the normal CDF and quantile within the assigned module, test, and spec files.
+Read the repository plan and mathematical contract before writing code.
+Write replay and property tests first and verify that the stub fails to compile.
+Use erfc and safeguarded smaller-tail Newton iteration, then run the project gate.
