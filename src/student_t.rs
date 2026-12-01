@@ -79,7 +79,7 @@ fn nonzero(x: f64) -> f64 {
 
 fn fraction(a: f64, b: f64, x: f64, y: f64) -> Result<f64, Error> {
     let mut c = 1.0;
-    let mut d = 1.0 / nonzero(((1.0 - b) + (a + b) * y) / (a + 1.0));
+    let mut d = 1.0 / nonzero(if x < 0.5 { 1.0 - (a + b) * x / (a + 1.0) } else { ((1.0 - b) + (a + b) * y) / (a + 1.0) });
     let mut h = d;
     for m in 1..=1000_u32 {
         let m = f64::from(m);
@@ -90,9 +90,15 @@ fn fraction(a: f64, b: f64, x: f64, y: f64) -> Result<f64, Error> {
         h *= d * c;
         let delta = (a * (twice + 1.0 - b) + m * (3.0 * m + 2.0 - b))
             / ((a + twice) * (a + twice + 1.0));
-        let correction = if x < 0.5 { 1.0 - (1.0 - delta) * x } else { delta + (1.0 - delta) * y };
+        let correction = delta + (1.0 - delta) * y;
+        if x < 0.5 {
+            let second = -(a + m) * (a + b + m) * x / ((a + twice) * (a + twice + 1.0));
+            d = 1.0 / nonzero(1.0 + second * d);
+            c = nonzero(1.0 + second / c);
+        } else {
         d = 1.0 / nonzero((1.0 - d) + correction * d);
         c = nonzero(((c - 1.0) + correction) / c);
+        }
         h *= d * c;
         if Float::abs(d * c - 1.0) <= 4.0 * f64::EPSILON {
             return Ok(h);
