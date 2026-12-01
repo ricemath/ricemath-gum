@@ -112,11 +112,10 @@ pub struct GumValidation<T> {
 
 /// Validate a GUM coverage interval by Monte Carlo (JCGM 101, as recalled; text not read).
 ///
-/// `y` and `u_expanded` give the GUM interval `y -+ u_expanded`; `low` and `high` are the
-/// Monte Carlo interval for the same coverage probability; `u_mc` is the Monte Carlo
-/// standard uncertainty. When `u_mc` rounded to `significant_digits` digits is `c 10^l`,
-/// with an integer `c` of that many digits, `delta = 10^l / 2`. The rounding uses the exact
-/// value of the float (the `f64` nearest to `9.95` is below it, so it gives `9.9`).
+/// Compare `y -+ u_expanded` with `[low, high]` at the same coverage probability.
+/// If the Monte Carlo standard uncertainty `u_mc` rounded to `significant_digits`
+/// is `c 10^l` for integer `c`, the tolerance is `10^l / 2`. Rounding uses the exact
+/// float: the `f64` nearest to `9.95` is below it, so two digits give `9.9`.
 ///
 /// # Errors
 ///
@@ -140,13 +139,10 @@ pub fn gum_validation<T: Float>(
     u_mc: T,
     significant_digits: u32,
 ) -> Result<GumValidation<T>, Error> {
-    // Check in argument order so the first failure names the error.
+    let expanded_ok = u_expanded.is_finite() && u_expanded >= T::ZERO;
     for (ok, name) in [
         (y.is_finite(), "y"),
-        (
-            u_expanded.is_finite() && u_expanded >= T::ZERO,
-            "u_expanded",
-        ),
+        (expanded_ok, "u_expanded"),
         (low.is_finite(), "low"),
         (high.is_finite() && high >= low, "high"),
         (u_mc.is_finite() && u_mc > T::ZERO, "u_mc"),
