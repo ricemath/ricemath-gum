@@ -708,7 +708,8 @@ class Gen:
                 o = fm.coverage_factor(pm, num)
                 q = (1 - pm) / 2
                 dens = fm.npdf(o) if nu0 == INF else fm.tpdf(o, num)
-                scale = float(abs(o) + q / dens + abs(num * fm.dtcdf_dnu(-o, num)) / dens)
+                nu_scale = 0 if nu0 == INF else abs(num * fm.dtcdf_dnu(-o, num)) / dens
+                scale = float(abs(o) + q / dens + nu_scale)
                 x = (
                     scipy.stats.norm.ppf((1 + p) / 2)
                     if nu0 == INF
@@ -752,7 +753,8 @@ class Gen:
                 num = mpf(nu)
                 o = fm.coverage_probability(km, num)
                 dens = fm.npdf(km) if nu0 == INF else fm.tpdf(km, num)
-                scale = float(abs(o) + 2 * abs(km * dens) + 2 * abs(num * fm.dtcdf_dnu(-km, num)))
+                nu_scale = 0 if nu0 == INF else abs(num * fm.dtcdf_dnu(-km, num))
+                scale = float(abs(o) + 2 * abs(km * dens) + 2 * nu_scale)
                 x = 1 - 2 * (scipy.stats.norm.cdf(-k) if nu0 == INF else scipy.stats.t.cdf(-k, nu))
                 self.add(
                     "coverage_probability", "-", None, [k, nu], o=o, scale=scale, k=K_ITER, x=x
@@ -1068,7 +1070,7 @@ class Gen:
             "monte_carlo_fixed",
             "first/normal/s1/m10/mean",
             1,
-            [0.0, 1.0, 0.95],
+            [0.0, 1.0, 0.99],
             error="InvalidInput:values",
         )
         self.add(
