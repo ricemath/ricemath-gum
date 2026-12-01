@@ -2,9 +2,8 @@
 //! t quantile at `(1 + p) / 2`; the normal quantile for `nu = +inf`), the expanded uncertainty
 //! `U = k_p u_c`, and the coverage probability of a given `k`.
 //!
-//! Status: planned. Row `COVERAGE-FACTOR` writes this module and its test file
-//! `tests/coverage.rs`, and sets `status: implemented` in `spec/coverage.yaml`. Nothing else is
-//! in this file yet. It calls `crate::normal` and `crate::student_t` (rows
+//! Implemented with replay and property tests in `tests/coverage.rs` and the specification
+//! `spec/coverage.yaml`. It calls `crate::normal` and `crate::student_t` (rows
 //! `NORMAL-DISTRIBUTION` and `STUDENT-T-DISTRIBUTION`).
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
@@ -30,3 +29,114 @@
 //! `coverage_probability(k, nu) = 1 - 2 F(-k)` with `F` the normal or t distribution function
 //! (`ONE - TWO * F(-k)`). The errors of the called functions pass through unchanged, except
 //! that their argument names are this function's names (`"p"` and `"nu"`).
+
+use crate::error::{invalid, value};
+use crate::normal::{normal_cdf, normal_quantile};
+use crate::student_t::{student_t_cdf, student_t_quantile};
+use crate::{Error, Float};
+
+fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
+    if nu.is_nan() || nu <= T::ZERO {
+        Err(invalid(
+            "nu",
+            "must be positive; positive infinity is allowed",
+        ))
+    } else {
+        Ok(())
+    }
+}
+
+/// The coverage factor `k = -F_nu^-1((1 - p) / 2)`.
+///
+/// Requires finite `0 < p < 1` and positive `nu`. Positive infinite `nu` uses
+/// the standard normal distribution; finite `nu` uses Student's t distribution.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with name `p` or `nu` for invalid inputs,
+/// checked in that order. Propagates [`Error::NoValue`] for an unrepresentable
+/// quantile and [`Error::NoConvergence`] if quantile iteration fails.
+///
+/// # Example
+///
+/// ```
+/// let k = ricemath_gum::coverage::coverage_factor(0.95_f64, f64::INFINITY)?;
+/// assert!((k - 1.96).abs() < 0.001);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error> {
+    if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
+        return Err(invalid("p", "must be finite and strictly between 0 and 1"));
+    }
+    check_nu(nu)?;
+    let q = (T::ONE - p) * T::HALF;
+    let quantile = if nu.is_finite() {
+        student_t_quantile(q, nu)
+    } else {
+        normal_quantile(q)
+    }?;
+    value(-quantile)
+}
+
+/// The expanded uncertainty `U = coverage_factor(p, nu) * u_c`.
+///
+/// Requires finite `u_c >= 0`, finite `0 < p < 1`, and positive `nu`.
+/// Positive infinite `nu` selects the normal distribution.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for invalid arguments, checked in signature
+/// order. Propagates quantile errors from [`coverage_factor`], and returns
+/// [`Error::NoValue`] if the product is not finite.
+///
+/// # Example
+///
+/// ```
+/// let u = ricemath_gum::coverage::expanded_uncertainty(0.5_f64, 0.95, f64::INFINITY)?;
+/// assert!((u - 0.98).abs() < 0.001);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error> {
+    if !u_c.is_finite() || u_c < T::ZERO {
+        return Err(invalid("u_c", "must be finite and nonnegative"));
+    }
+    value(coverage_factor(p, nu)? * u_c)
+}
+
+/// The central coverage probability `p(k) = 1 - 2 F_nu(-k)`.
+///
+/// Requires nonnegative `k` that is not NaN and positive `nu`. Positive infinite
+/// `nu` selects the normal distribution. Infinite `k` gives 1; zero gives 0.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with name `k` or `nu`, checked in that order.
+/// Propagates [`Error::NoConvergence`] if the t distribution iteration fails,
+/// and [`Error::NoValue`] if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// let p = ricemath_gum::coverage::coverage_probability(1.96_f64, f64::INFINITY)?;
+/// assert!((p - 0.95).abs() < 0.001);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+pub fn coverage_probability<T: Float>(k: T, nu: T) -> Result<T, Error> {
+    if k.is_nan() || k < T::ZERO {
+        return Err(invalid("k", "must be nonnegative and not NaN"));
+    }
+    check_nu(nu)?;
+    let tail = if nu.is_finite() {
+        student_t_cdf(-k, nu)
+    } else {
+        normal_cdf(-k)
+    }
+    .map_err(|error| match error {
+        Error::InvalidInput {
+            name: "t" | "z",
+            reason,
+        } => invalid("k", reason),
+        other => other,
+    })?;
+    value(T::ONE - T::TWO * tail)
+}
