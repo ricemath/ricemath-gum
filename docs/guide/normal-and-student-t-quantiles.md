@@ -1,8 +1,6 @@
 # Compute normal and Student t probabilities and quantiles
 
 Compute dimensionless standard normal and Student t cumulative probabilities and inverse CDF quantiles, including positive real Student t degrees of freedom.
-
-Use illustrative inputs below with the local dependency in the [README](../../README.md).
 ```rust
 fn main() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{normal_cdf, normal_quantile, student_t_cdf, student_t_quantile};
@@ -23,7 +21,7 @@ fn main() -> Result<(), ricemath_gum::Error> {
 
 ## Inputs
 
-Y is the output unit; Xᵢ is input i's unit; 1 means dimensionless.
+All inputs are dimensionless (unit 1).
 | Name | Unit | Valid range and outside behavior |
 |---|---|---|
 | `z`, `t` | 1 | Any non-NaN value; infinities give limiting probabilities; NaN gives `InvalidInput`. |
@@ -47,4 +45,4 @@ These measured maxima are not universal relative-error bounds. Each fixture sets
 CDF probability is one-sided, not central coverage. Standardize a physical value before passing it as `z` or `t`; these functions take no location or scale. Student t rejects infinite `nu`; use normal functions for that limit. With `f32`, a tail probability can round to an excluded endpoint before the call.
 ## Related
 
-[Compute central coverage](coverage-factors-and-expanded-uncertainty.md); [effective degrees of freedom](welch-satterthwaite-degrees-of-freedom.md). API and ranges: [normal](../../spec/normal.yaml), [Student t](../../spec/student_t.yaml) specs.
+[Compute central coverage](coverage-factors-and-expanded-uncertainty.md); [effective degrees of freedom](welch-satterthwaite-degrees-of-freedom.md). API and ranges: [normal](../../spec/normal.yaml), [Student t](../../spec/student_t.yaml) specs. Dependency setup: [README](../../README.md).

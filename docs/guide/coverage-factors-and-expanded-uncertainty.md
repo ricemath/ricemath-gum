@@ -1,8 +1,6 @@
 # Compute coverage factors and expanded uncertainty
 
 Compute a dimensionless GUM (JCGM 100) coverage factor and expanded measurement uncertainty in the measured quantity unit using symmetric Student t or normal coverage.
-
-Use illustrative inputs below with the local dependency in the [README](../../README.md).
 ```rust
 fn main() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{coverage_factor, coverage_probability, expanded_uncertainty};
@@ -45,4 +43,4 @@ These measured maxima are not universal relative-error bounds. Each fixture sets
 Pass central coverage probability, not a one-sided CDF probability. Expanded uncertainty has the same unit as `u_c`; `k` has no unit. Do not expand an already expanded uncertainty. In `f32`, probabilities near an endpoint can round outside the permitted open interval. Coverage uses a symmetric distribution assumption, not an arbitrary model output interval.
 ## Related
 
-[Compute quantiles](normal-and-student-t-quantiles.md); [effective degrees of freedom](welch-satterthwaite-degrees-of-freedom.md); [combine uncertainties](combine-standard-uncertainties.md). API and ranges: [coverage spec](../../spec/coverage.yaml).
+[Compute quantiles](normal-and-student-t-quantiles.md); [effective degrees of freedom](welch-satterthwaite-degrees-of-freedom.md); [combine uncertainties](combine-standard-uncertainties.md). API and ranges: [coverage spec](../../spec/coverage.yaml). Dependency setup: [README](../../README.md).

@@ -1,8 +1,6 @@
 # Combine standard uncertainties with correlation or covariance
 
 Compute combined standard uncertainty by first-order GUM (JCGM 100) propagation, in the output quantity unit, from sensitivities and standard uncertainties.
-
-Use illustrative inputs below with the local dependency in the [README](../../README.md).
 ```rust
 fn main() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{
@@ -51,4 +49,4 @@ These measured maxima are not universal relative-error bounds. Each fixture sets
 Use standard uncertainties, not expanded uncertainties. Sensitivities carry Y/Xᵢ; all terms must produce the same Y. Matrix checks do not certify positive semidefiniteness. Full negative correlation can cancel to zero. `f32` has less representable range; scaled sums cannot prevent every overflow.
 ## Related
 
-[Compute sensitivities](sensitivity-coefficients-and-second-order-uncertainty.md); [compute coverage](coverage-factors-and-expanded-uncertainty.md). API and ranges: [combine spec](../../spec/combine.yaml).
+[Compute sensitivities](sensitivity-coefficients-and-second-order-uncertainty.md); [compute coverage](coverage-factors-and-expanded-uncertainty.md). API and ranges: [combine spec](../../spec/combine.yaml). Dependency setup: [README](../../README.md).
