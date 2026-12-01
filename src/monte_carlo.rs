@@ -103,7 +103,6 @@ fn trials<T: Float, M: Model<T>, R: RandomSource>(
 }
 
 /// Propagates independent inputs through `model` for `values.len()` trials.
-/// The caller supplies all storage; the returned summary sorts `values` in place.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for empty inputs, wrong `x` length, invalid `p`,
@@ -117,9 +116,7 @@ fn trials<T: Float, M: Model<T>, R: RandomSource>(
 /// use ricemath_gum::monte_carlo::monte_carlo_fixed;
 /// struct Counter(u64);
 /// impl RandomSource for Counter {
-///     fn next_u64(&mut self) -> u64 {
-///         self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15); self.0
-///     }
+///     fn next_u64(&mut self) -> u64 { self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15); self.0 }
 /// }
 /// struct First;
 /// impl Model<f64> for First {
@@ -190,7 +187,6 @@ fn tolerance<T: Float>(values: &[T], digits: u32) -> Result<T, Error> {
 }
 
 /// Propagates independent inputs until the four batch statistics meet the stop rule.
-/// Complete batches fill the caller's buffer; only the completed prefix is summarized.
 ///
 /// # Errors
 /// Input and sampling errors are as for [`monte_carlo_fixed`]. Significant digits
