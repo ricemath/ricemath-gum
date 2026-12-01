@@ -46,7 +46,11 @@ fn properties<T: Float>() {
     assert!(base >= T::from_u32(3) && base <= T::from_u32(31));
     let scale = T::from_f64(2.0_f64.powi(60));
     let scaled = c.map(|v| v * scale);
-    close(effective_degrees_of_freedom(&scaled, &u, &nu).unwrap(), base, 16);
+    close(
+        effective_degrees_of_freedom(&scaled, &u, &nu).unwrap(),
+        base,
+        16,
+    );
     let infinite = effective_degrees_of_freedom(&c, &u, &[T::INFINITY; 3]).unwrap();
     assert_eq!(infinite.to_f64().to_bits(), f64::INFINITY.to_bits());
     let two = type_b_degrees_of_freedom(T::HALF).unwrap();
@@ -55,7 +59,10 @@ fn properties<T: Float>() {
     assert_eq!(infinite.to_f64().to_bits(), f64::INFINITY.to_bits());
     assert!(matches!(
         type_b_degrees_of_freedom(-T::HALF),
-        Err(Error::InvalidInput { name: "relative_uncertainty", .. })
+        Err(Error::InvalidInput {
+            name: "relative_uncertainty",
+            ..
+        })
     ));
 }
 
