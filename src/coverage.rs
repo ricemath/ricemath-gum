@@ -51,19 +51,33 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
 /// Requires finite `0 < p < 1` and positive `nu`. Positive infinite `nu` uses
 /// the standard normal distribution; finite `nu` uses Student's t distribution.
 ///
+/// # Usage
+///
+/// Use to get `k` for a coverage probability; for `U` use `expanded_uncertainty`.
+/// `p` is in `(0, 1)`; `nu > 0` or `+inf` (normal). All are dimensionless.
+/// Pass `0.95`, not `95`. `f32` and `f64` are supported.
+/// In `f32`, a `p` very near 1 can round to 1 and fail.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `p` or `nu` for invalid inputs,
 /// checked in that order. Propagates [`Error::NoValue`] for an unrepresentable
 /// quantile and [`Error::NoConvergence`] if quantile iteration fails.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let k = ricemath_gum::coverage::coverage_factor(0.95_f64, f64::INFINITY)?;
-/// assert!((k - 1.96).abs() < 0.001);
+/// use ricemath_gum::coverage_factor;
+/// let k = coverage_factor(0.95_f64, 10.0)?;
+/// assert!((k - 2.228_138_851_986).abs() < 1e-9);
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`coverage_probability`]: the inverse: `p` from `k`.
+/// - [`expanded_uncertainty`]: `k` times `u_c`.
+/// - [`student_t_quantile`]: the one-sided quantile behind `k`.
 pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error> {
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
         return Err(invalid("p", "must be finite and strictly between 0 and 1"));
@@ -83,19 +97,32 @@ pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error> {
 /// Requires finite `u_c >= 0`, finite `0 < p < 1`, and positive `nu`.
 /// Positive infinite `nu` selects the normal distribution.
 ///
+/// # Usage
+///
+/// Use to get `U` from `u_c`; from a model use `uncertainty_budget`.
+/// `u_c >= 0` is in the output unit, and so is `U`; `p` is in `(0, 1)`; `nu > 0` or `+inf`.
+/// Pass the standard uncertainty, not an already expanded one, and `0.95`, not `95`.
+/// `f32` and `f64` are supported.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid arguments, checked in signature
 /// order. Propagates quantile errors from [`coverage_factor`], and returns
 /// [`Error::NoValue`] if the product is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let u = ricemath_gum::coverage::expanded_uncertainty(0.5_f64, 0.95, f64::INFINITY)?;
-/// assert!((u - 0.98).abs() < 0.001);
+/// use ricemath_gum::expanded_uncertainty;
+/// let u = expanded_uncertainty(0.5_f64, 0.95, 10.0)?;
+/// assert!((u - 0.5 * 2.228_138_851_986).abs() < 1e-9);
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`coverage_factor`]: only the factor `k`.
+/// - [`uncertainty_budget`](crate::uncertainty_budget): computes `u_c`, `nu_eff` and `U` from a model.
 pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error> {
     if !u_c.is_finite() || u_c < T::ZERO {
         return Err(invalid("u_c", "must be finite and nonnegative"));
@@ -108,19 +135,33 @@ pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error> {
 /// Requires nonnegative `k` that is not NaN and positive `nu`. Positive infinite
 /// `nu` selects the normal distribution. Infinite `k` gives 1; zero gives 0.
 ///
+/// # Usage
+///
+/// Use to find the probability a given `k` covers; `coverage_factor` is the inverse.
+/// `k >= 0` is dimensionless (`+inf` gives 1); `nu > 0` or `+inf` (normal).
+/// Pass `k = U / u_c`, not `U`. The result is a fraction, not percent.
+/// `f32` and `f64` are supported.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `k` or `nu`, checked in that order.
 /// Propagates [`Error::NoConvergence`] if the t distribution iteration fails,
 /// and [`Error::NoValue`] if the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let p = ricemath_gum::coverage::coverage_probability(1.96_f64, f64::INFINITY)?;
-/// assert!((p - 0.95).abs() < 0.001);
+/// use ricemath_gum::coverage_probability;
+/// let p = coverage_probability(2.228_138_851_986_f64, 10.0)?;
+/// assert!((p - 0.95).abs() < 1e-9);
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`coverage_factor`]: the inverse: `k` from `p`.
+/// - [`student_t_cdf`]: one-sided probability, finite `nu`.
+/// - [`normal_cdf`]: one-sided probability, normal.
 pub fn coverage_probability<T: Float>(k: T, nu: T) -> Result<T, Error> {
     if k.is_nan() || k < T::ZERO {
         return Err(invalid("k", "must be nonnegative and not NaN"));

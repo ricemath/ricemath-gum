@@ -98,13 +98,26 @@ fn trials<T: Float, M: Model<T>, R: RandomSource>(
     Ok(())
 }
 /// Propagates independent inputs through `model` for `values.len()` trials.
+///
+/// # Usage
+///
+/// Use to propagate distributions with a trial count you choose (`values.len()`).
+/// Use `monte_carlo_adaptive` to stop on numerical stability instead.
+/// `inputs` is non-empty, `x` has its length, `p` is in `(0, 1)`; parameters use input units.
+/// You supply the random source. `f32` and `f64` are supported.
+/// Too few `values` for `p` is an error; `values` is left sorted.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for empty inputs, wrong `x` length, invalid `p`,
-/// invalid distribution parameters, or too few values for the summary.
-/// Sampling errors pass through; nonfinite model results give [`Error::NoValue`].
-/// # Example
+///
+/// [`Error::InvalidInput`]: empty `inputs`; `x` of another length; `p` outside `(0, 1)`; a bad
+/// distribution parameter; too few or too many `values` for the summary.
+/// [`Error::NoConvergence`]: the gamma sampler of a t input exceeds its limit.
+/// [`Error::NoValue`]: a sample, model value or summary value is not finite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_gum::{Model, Scalar, sampling::{Distribution, RandomSource}, monte_carlo::monte_carlo_fixed};
+/// use ricemath_gum::{monte_carlo_fixed, Distribution, Model, RandomSource, Scalar};
 /// struct Counter(u64);
 /// impl RandomSource for Counter {
 ///     fn next_u64(&mut self) -> u64 { self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15); self.0 }
@@ -117,6 +130,12 @@ fn trials<T: Float, M: Model<T>, R: RandomSource>(
 /// assert!((s.mean - 0.5).abs() < 0.1);
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`monte_carlo_adaptive`]: chooses the number of trials.
+/// - [`mc_summary`]: summarizes values you already have.
+/// - [`uncertainty_budget`](crate::uncertainty_budget): first-order GUM method.
 pub fn monte_carlo_fixed<T: Float, M: Model<T>, R: RandomSource>(
     model: &M,
     inputs: &[Distribution<T>],
@@ -293,13 +312,24 @@ fn tolerance<T: Float>(values: &[T], digits: u32) -> Result<T, Error> {
     Ok(T::from_f64(0.5 * Float::powi(ten, e - digits + 1)))
 }
 /// Propagates independent inputs until the four batch statistics meet the stop rule.
+///
+/// # Usage
+///
+/// Use when results must be stable to `significant_digits` (1 to 15) of the uncertainty.
+/// Use `monte_carlo_fixed` for a set trial count. Inputs and `p` follow the same rules.
+/// At least two batches of at least 10 000 trials run: size `values` for many batches.
+/// Asking for many digits can fill the buffer. `f32` and `f64` are supported.
+///
 /// # Errors
-/// Input and sampling errors are as for [`monte_carlo_fixed`]. Significant digits
-/// outside `1..=15` give [`Error::InvalidInput`]. Insufficient buffer space for
-/// convergence gives [`Error::NoConvergence`]; nonfinite results give [`Error::NoValue`].
-/// # Example
+///
+/// [`Error::InvalidInput`]: as [`monte_carlo_fixed`], or `significant_digits` outside `1..=15`.
+/// [`Error::NoConvergence`]: `values` cannot hold another batch, or the gamma sampler fails.
+/// [`Error::NoValue`]: a sample, model value or statistic is not finite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_gum::{Model, Scalar, sampling::{Distribution, RandomSource}, monte_carlo::monte_carlo_adaptive};
+/// use ricemath_gum::{monte_carlo_adaptive, Distribution, Model, RandomSource, Scalar};
 /// struct Counter(u64);
 /// impl RandomSource for Counter {
 ///     fn next_u64(&mut self) -> u64 { self.0 = self.0.wrapping_add(1); self.0 }
@@ -315,6 +345,11 @@ fn tolerance<T: Float>(values: &[T], digits: u32) -> Result<T, Error> {
 /// assert_eq!(r.batches, 2);
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`monte_carlo_fixed`]: fixed number of trials.
+/// - [`mc_summary`]: summarizes values you already have.
 pub fn monte_carlo_adaptive<T: Float, M: Model<T>, R: RandomSource>(
     model: &M,
     inputs: &[Distribution<T>],
