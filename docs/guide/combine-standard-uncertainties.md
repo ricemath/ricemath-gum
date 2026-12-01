@@ -37,13 +37,12 @@ Y is the output unit; Xᵢ is input i's unit; 1 means dimensionless.
 Check `InvalidInput { name, reason }` and correct the named slice or matrix. `NoValue` means negative propagated variance or overflow: review the matrix and quantity scale before retrying. `Error` is non-exhaustive; include a fallback arm when matching it.
 ## Accuracy
 
-[Validation report](../validation-report.json) maximum fixture error in units of each row's `eps * scale`:
+[Validation report](../validation-report.json) maximum fixture error in units of each row's `eps * scale`; these are measured maxima, not universal relative-error bounds. Each fixture sets its own bound. See [validation limits](../../PLAN.md).
 | Function | f64 worst | f32 worst |
 |---|---|---|
 | `combined_standard_uncertainty` | 0.3181 | 0.2670 |
 | `combined_standard_uncertainty_correlated` | 0.2844 | 0.1676 |
 | `combined_standard_uncertainty_covariance` | 0.3565 | 0.4147 |
-These measured maxima are not universal relative-error bounds. Each fixture sets its own bound. See [validation limits](../../PLAN.md).
 ## Pitfalls
 
 Use standard uncertainties, not expanded uncertainties. Sensitivities carry Y/Xᵢ; all terms must produce the same Y. Matrix checks do not certify positive semidefiniteness. Full negative correlation can cancel to zero. `f32` has less representable range; scaled sums cannot prevent every overflow.

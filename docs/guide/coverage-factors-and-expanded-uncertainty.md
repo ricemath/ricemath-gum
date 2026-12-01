@@ -31,13 +31,12 @@ Y is the output unit; Xᵢ is input i's unit; 1 means dimensionless.
 Correct the named input for `InvalidInput`. `NoValue` means no representable finite result, including overflow in U = k u_c. Quantile iterations can return `NoConvergence`; propagate it rather than assigning a default factor. `Error` is non-exhaustive; include a fallback arm when matching it.
 ## Accuracy
 
-[Validation report](../validation-report.json) maximum fixture error in units of each row's `eps * scale`:
+[Validation report](../validation-report.json) maximum fixture error in units of each row's `eps * scale`; these are measured maxima, not universal relative-error bounds. Each fixture sets its own bound. See [validation limits](../../PLAN.md).
 | Function | f64 worst | f32 worst |
 |---|---|---|
 | `coverage_factor` | 11.48 | 2.120 |
 | `expanded_uncertainty` | 1.223 | 1.363 |
 | `coverage_probability` | 2.589 | 0.3755 |
-These measured maxima are not universal relative-error bounds. Each fixture sets its own bound. See [validation limits](../../PLAN.md).
 ## Pitfalls
 
 Pass central coverage probability, not a one-sided CDF probability. Expanded uncertainty has the same unit as `u_c`; `k` has no unit. Do not expand an already expanded uncertainty. In `f32`, probabilities near an endpoint can round outside the permitted open interval. Coverage uses a symmetric distribution assumption, not an arbitrary model output interval.

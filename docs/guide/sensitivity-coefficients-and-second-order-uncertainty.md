@@ -45,13 +45,12 @@ Y is the output unit; Xᵢ is input i's unit; 1 means dimensionless.
 Correct named inputs or buffer lengths for `InvalidInput`. For `NoValue`, check model domains, nonfinite derivatives and negative total variance. Propagate errors with `?`, as above. `Error` is non-exhaustive; include a fallback arm when matching it.
 ## Accuracy
 
-[Validation report](../validation-report.json) maximum fixture error in units of each row's `eps * scale`:
+[Validation report](../validation-report.json) maximum fixture error in units of each row's `eps * scale`; these are measured maxima, not universal relative-error bounds. Each fixture sets its own bound. See [validation limits](../../PLAN.md).
 | Function | f64 worst | f32 worst |
 |---|---|---|
 | `sensitivity_coefficients` | 1.000 | 0.3969 |
 | `mixed_derivatives` | 0.5208 | 0.4890 |
 | `second_order_standard_uncertainty` | 0.2525 | 0.1915 |
-These measured maxima are not universal relative-error bounds. Each fixture sets its own bound. See [validation limits](../../PLAN.md).
 ## Pitfalls
 
 The product example has zero first derivatives at the origin but nonzero second-order uncertainty. Jets provide derivatives through order three in two directions. Second-order propagation here assumes independent normal inputs. Dual derivatives use no finite-difference step; rounding still applies, especially with `f32`. Derivative units depend on the differentiated inputs.
