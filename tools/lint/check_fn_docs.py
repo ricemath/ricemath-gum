@@ -73,7 +73,7 @@ def check_file(text: str) -> tuple[int, list[tuple[int, str, list[str]]]]:
             continue
         count += 1
         have = headings(docs)
-        required = list(REQUIRED)
+        required: list[str] = list(REQUIRED)
         if returns_result(lines[number - 1:]):
             required.append("# Errors")
         missing = [h for h in required if h not in have]
