@@ -30,6 +30,30 @@ def decimal(x: Fraction) -> Decimal:
     return Decimal(x.numerator) / Decimal(x.denominator)
 
 
+def mirror_entry(c: np.ndarray, v: np.ndarray, i: int, j: int) -> float:
+    """Mirror scaled sums in the target dtype to set the bound before Rust replay."""
+    t = c.dtype.type
+    mi, mj, mv = max(abs(c[i])), max(abs(c[j])), np.max(abs(v))
+    a, b, e = c[i]/mi, c[j]/mj, v/mv
+    total = t(0)
+    for p in range(c.shape[1]):
+        if i == j:
+            for q in range(p, c.shape[1]):
+                term = t(t(a[p]*b[q])*e[p, q])
+                total = t(total + (t(2)*term if q > p else term))
+        else:
+            inner = t(0)
+            for q in range(c.shape[1]):
+                inner = t(inner + t(e[p, q]*b[q]))
+            total = t(total + t(a[p]*inner))
+    mantissa, exponent = 1.0, 0
+    for factor in [total, mi, mj, mv]:
+        fraction, power = math.frexp(float(factor))
+        mantissa *= fraction
+        exponent += power
+    return float(t(math.ldexp(mantissa, exponent)))
+
+
 def rows(dtype: type, date: str) -> list[str]:
     """Build both functions' rows from exact fractions and independent NumPy products."""
     try:
@@ -59,14 +83,18 @@ def rows(dtype: type, date: str) -> list[str]:
                     ref, scale = decimal(o[i][j]), decimal(scales[i][j])
                     values = list(c.flat) + list(v.flat)
                     cross = float(x[i, j])
-                    mirror = float((c @ v @ c.T)[i, j])
+                    mirror = mirror_entry(c, v, i, j)
                     if fn == "output_correlation":
-                        divisor = (decimal(o[i][i]) * decimal(o[j][j])).sqrt()
-                        ref, scale = ref/divisor, scale/divisor
                         values = [dtype(float(decimal(t))) for row in o for t in row]
-                        cross = cross / math.sqrt(float(x[i, i])) / math.sqrt(float(x[j, j]))
-                        mirror = float(dtype(dtype(values[i*m+j] / np.sqrt(values[i*m+i]))
-                                             / np.sqrt(values[j*m+j])))
+                        uf = [Fraction(float(t)) for t in values]
+                        divisor = (decimal(uf[i*m+i]) * decimal(uf[j*m+j])).sqrt()
+                        ref = decimal(uf[i*m+j])/divisor
+                        scale = abs(ref)
+                        si, sj = np.sqrt(values[i*m+i]), np.sqrt(values[j*m+j])
+                        cross = float(values[i*m+j]) / math.sqrt(float(values[i*m+i]))
+                        cross /= math.sqrt(float(values[j*m+j]))
+                        mirror = 1.0 if i == j else float(dtype(
+                            dtype(values[i*m+j]/max(si, sj))/min(si, sj)))
                     bound = max(16.0, 4*abs(mirror-float(ref))/(eps*float(scale)))
                     k = 2 ** math.ceil(math.log2(bound))
                     args = ",".join(map(str, [i*m+j, m, *map(float, values)]))
