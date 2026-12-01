@@ -7,7 +7,9 @@ mod models;
 mod rng;
 
 use models::TestModel;
-use ricemath_gum::monte_carlo::{McResult, monte_carlo_adaptive, monte_carlo_fixed};
+use ricemath_gum::monte_carlo::{
+    McResult, monte_carlo_adaptive as mc_adaptive, monte_carlo_fixed as mc_fixed,
+};
 use ricemath_gum::sampling::{Distribution, RandomSource};
 use ricemath_gum::summary::McSummary;
 use ricemath_gum::{Error, Float, Model, Scalar};
@@ -83,7 +85,7 @@ fn replay<T: Float>() {
             };
             let mut values = vec![T::ZERO; capacity];
             let s = if adaptive {
-                monte_carlo_adaptive(
+                mc_adaptive(
                     &TestModel::from_name(variant),
                     &inputs,
                     &mut source,
@@ -94,7 +96,7 @@ fn replay<T: Float>() {
                 )?
                 .summary
             } else {
-                monte_carlo_fixed(
+                mc_fixed(
                     &TestModel::from_name(variant),
                     &inputs,
                     &mut source,
@@ -103,17 +105,10 @@ fn replay<T: Float>() {
                     &mut values,
                 )?
             };
-            let index = [
-                "mean",
-                "u",
-                "sym_low",
-                "sym_high",
-                "short_low",
-                "short_high",
-            ]
-            .iter()
-            .position(|name| *name == parts[4])
-            .unwrap();
+            let index = "mean u sym_low sym_high short_low short_high"
+                .split_whitespace()
+                .position(|name| name == parts[4])
+                .unwrap();
             Ok(fields(s)[index])
         });
         assert_eq!((r.rows, r.error_rows, r.x_rows), counts);
@@ -138,7 +133,7 @@ fn adaptive<T: Float, M: Model<T>>(
         standard_deviation: T::ONE,
     }];
     let mut values = vec![T::ZERO; capacity];
-    monte_carlo_adaptive(
+    mc_adaptive(
         model,
         &inputs,
         &mut rng::SplitMix64::new(21),
@@ -162,7 +157,7 @@ fn properties<T: Float>() {
     }];
     let fixed = || {
         let mut values = vec![T::ZERO; 1000];
-        monte_carlo_fixed(
+        mc_fixed(
             &TestModel::First,
             &inputs,
             &mut rng::SplitMix64::new(31),
@@ -198,7 +193,7 @@ fn properties<T: Float>() {
         })
     ));
     assert!(matches!(
-        monte_carlo_fixed(
+        mc_fixed(
             &Constant,
             &[],
             &mut rng::SplitMix64::new(1),
