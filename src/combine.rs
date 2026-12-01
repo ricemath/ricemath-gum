@@ -234,6 +234,119 @@ pub fn combined_standard_uncertainty_covariance<T: Float>(c: &[T], v: &[T]) -> R
     value(mc * (mv.sqrt() * s.sqrt()))
 }
 
+/// Restore a product of finite factors without overflowing intermediate products.
+fn covariance_product<T: Float>(factors: [T; 4]) -> Result<T, Error> {
+    let mut mantissa = 1.0;
+    let mut exponent = 0;
+    for factor in factors {
+        let (fraction, power) = libm::frexp(factor.to_f64());
+        mantissa *= fraction;
+        exponent += power;
+    }
+    value(T::from_f64(libm::scalbn(mantissa, exponent)))
+}
+/// Compute `out = c v c^T` in row-major order (`c` is `m x n`).
+/// Uses scaled nested sums, G6 diagonals, and bitwise symmetric output.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for zero `m`, empty, nonrectangular or nonfinite `c`,
+/// invalid `v` (as in [`combined_standard_uncertainty_covariance`]), or an `out`
+/// length other than `m * m`, checked in that order. [`Error::NoValue`] for a
+/// negative variance beyond G6 rounding tolerance or a nonfinite result.
+///
+/// # Examples
+///
+/// ```
+/// ricemath_gum::combine::output_covariance(&[1.0_f64], 1, &[3.0], &mut [0.0]).unwrap();
+/// ```
+pub fn output_covariance<T: Float>(c: &[T], m: usize, v: &[T], out: &mut [T]) -> Result<(), Error> {
+    if m == 0 {
+        return Err(invalid("m", "must be at least 1"));
+    }
+    check_not_empty("c", c)?;
+    if c.len() % m != 0 {
+        return Err(invalid("c", "must have m complete rows"));
+    }
+    check_all_finite("c", c)?;
+    let n = c.len() / m;
+    check_matrix("v", v, n, |d| d >= T::ZERO, "diagonal must be nonnegative")?;
+    let len = m.checked_mul(m).ok_or(invalid("out", "matrix too large"))?;
+    check_len("out", out, len)?;
+    let mv = v.iter().fold(T::ZERO, |a, b| a.max(b.abs()));
+    for (i, ci) in c.chunks_exact(n).enumerate() {
+        let mi = ci.iter().fold(T::ZERO, |a, b| a.max(b.abs()));
+        for (j, cj) in c.chunks_exact(n).enumerate().skip(i) {
+            let mj = cj.iter().fold(T::ZERO, |a, b| a.max(b.abs()));
+            let mut s = T::ZERO;
+            if mi > T::ZERO && mj > T::ZERO && mv > T::ZERO {
+                let e = |p: usize, q: usize| v.get(p * n + q).copied().unwrap_or(T::NAN) / mv;
+                if i == j {
+                    s = quadratic_form(|p| ci.get(p).copied().unwrap_or(T::NAN) / mi, e, n)?;
+                } else {
+                    for (p, cp) in ci.iter().enumerate() {
+                        let inner = cj
+                            .iter()
+                            .enumerate()
+                            .fold(T::ZERO, |a, (q, cq)| a + e(p, q) * (*cq / mj));
+                        s = s + (*cp / mi) * inner;
+                    }
+                }
+            }
+            let entry = covariance_product([s, mi, mj, mv])?;
+            for index in [i * m + j, j * m + i] {
+                if let Some(slot) = out.get_mut(index) {
+                    *slot = entry;
+                }
+            }
+        }
+    }
+    Ok(())
+}
+/// Convert row-major `m x m` covariance to bitwise symmetric correlation.
+/// Divide by the larger standard uncertainty first; the diagonal is exactly one.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for zero `m`, a wrong-sized, nonfinite or asymmetric
+/// `u_y`, or a wrong-sized `out`, in that order. [`Error::NoValue`] for any
+/// nonpositive diagonal or a nonfinite correlation.
+///
+/// # Examples
+///
+/// ```
+/// ricemath_gum::combine::output_correlation(&[4.0_f64], 1, &mut [0.0]).unwrap();
+/// ```
+pub fn output_correlation<T: Float>(u_y: &[T], m: usize, out: &mut [T]) -> Result<(), Error> {
+    if m == 0 {
+        return Err(invalid("m", "must be at least 1"));
+    }
+    check_matrix("u_y", u_y, m, |_| true, "finite diagonal required")?;
+    check_len("out", out, u_y.len())?;
+    if (0..m).any(|i| u_y.get(i * m + i).is_some_and(|d| *d <= T::ZERO)) {
+        return Err(Error::NoValue {
+            reason: "correlation requires positive variances",
+        });
+    }
+    for i in 0..m {
+        let si = u_y.get(i * m + i).copied().unwrap_or(T::NAN).sqrt();
+        for j in i..m {
+            let sj = u_y.get(j * m + j).copied().unwrap_or(T::NAN).sqrt();
+            let entry = if i == j {
+                T::ONE
+            } else {
+                value((u_y.get(i * m + j).copied().unwrap_or(T::NAN) / si.max(sj)) / si.min(sj))?
+            };
+            for index in [i * m + j, j * m + i] {
+                if let Some(slot) = out.get_mut(index) {
+                    *slot = entry;
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::{
