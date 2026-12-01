@@ -13,6 +13,9 @@ This preparation did not run a publish command or create a tag.
 
 ## Package contents observed during preparation
 
+The preparation gate passed, including host tests, report replay, documentation checks and the
+`thumbv7em-none-eabihf` build. Both README examples also compiled and passed.
+
 The following list is the output of `cargo package --offline --locked --list --allow-dirty`.
 
 - `.cargo/config.toml`
