@@ -4,6 +4,16 @@
 mod common;
 
 #[test]
+fn readme_quick_start_replays_reference_values() {
+    let report = common::replay::<f64, _>("combined_standard_uncertainty", |_, _, args| {
+        let (c, u) = args.split_at(args.len() / 2);
+        ricemath_gum::combined_standard_uncertainty(c, u)
+    });
+    assert_eq!((report.rows, report.error_rows, report.x_rows), (34, 7, 25));
+    assert!(report.worst <= 1.0);
+}
+
+#[test]
 fn readme_quick_start_block_1() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{combined_standard_uncertainty, expanded_uncertainty};
     // y = x1 * x2 at x1 = 2, x2 = 3; c = (3, 2).
