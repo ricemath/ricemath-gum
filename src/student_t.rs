@@ -72,7 +72,7 @@ fn log_beta(a: f64) -> f64 {
         * (-0.125
             + s * (1.0 / 192.0
                 + s * (-1.0 / 640.0
-                    + s * (17.0 / 14336.0 + s * (-31.0 / 18432.0 + s * 691.0 / 180224.0)))));
+                    + s * (17.0 / 14_336.0 + s * (-31.0 / 18_432.0 + s * 691.0 / 180_224.0)))));
     0.5 * Float::ln(core::f64::consts::PI) - (0.5 * Float::ln(a) + l)
 }
 
@@ -225,7 +225,7 @@ pub fn student_t_quantile<T: Float>(p: T, nu: T) -> Result<T, Error> {
         ));
     }
     check_nu(nu)?;
-    if p <= T::HALF && p >= T::HALF {
+    if p.to_f64().to_bits() == 0.5_f64.to_bits() {
         return value(T::ZERO);
     }
     let q = p.min(T::ONE - p).to_f64();
@@ -246,7 +246,7 @@ pub fn student_t_quantile<T: Float>(p: T, nu: T) -> Result<T, Error> {
             break;
         }
     }
-    let mut t = (lo + hi) * 0.5;
+    let mut t = lo * 0.5 + hi * 0.5;
     for _ in 0..200 {
         let tail = log_tail(t, nu)?;
         if tail > target {
@@ -255,7 +255,7 @@ pub fn student_t_quantile<T: Float>(p: T, nu: T) -> Result<T, Error> {
             hi = t;
         }
         let density =
-            -log_beta(nu * 0.5) - 0.5 * Float::ln(nu) - (nu + 1.0) * 0.5 * Float::ln_1p(t * t / nu);
+            -log_beta(nu * 0.5) - 0.5 * Float::ln(nu) - (nu * 0.5 + 0.5) * Float::ln_1p(t * t / nu);
         let newton = t + (tail - target) * Float::exp(tail - density);
         let next = if newton > lo && newton < hi {
             newton
