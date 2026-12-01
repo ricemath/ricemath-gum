@@ -173,17 +173,23 @@ impl<T: Float> Scalar<T> for Dual<T> {
 /// Uses one model evaluation per input, seeding that input's derivative with one.
 /// The caller supplies both buffers, each with the same length as `x`.
 ///
+/// # Usage
+///
+/// Use for exact first derivatives of a model; for higher orders use `mixed_derivatives`.
+/// `x` is non-empty and finite; `work` and `c` have its length.
+/// `c[i]` is in output unit per unit of `x[i]`. `f32` and `f64` are supported.
+/// Write the model generic over `Scalar`; a logarithm of a negative value fails.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for empty or nonfinite `x`, or a buffer with the
 /// wrong length, checked in argument order. Returns [`Error::NoValue`] when a
 /// model value or a sensitivity coefficient is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_gum::{Float, Model, Scalar};
-/// use ricemath_gum::dual::{Dual, sensitivity_coefficients};
+/// use ricemath_gum::{sensitivity_coefficients, Dual, Float, Model, Scalar};
 /// struct Square;
 /// impl<T: Float> Model<T> for Square {
 ///     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0] * x[0] }
@@ -195,6 +201,11 @@ impl<T: Float> Scalar<T> for Dual<T> {
 /// assert_eq!(c[0].to_bits(), 6.0_f64.to_bits());
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`mixed_derivatives`](crate::mixed_derivatives): derivatives up to third order in two inputs.
+/// - [`uncertainty_budget`](crate::uncertainty_budget): uses these coefficients for a whole budget.
 pub fn sensitivity_coefficients<T: Float, M: Model<T>>(
     model: &M,
     x: &[T],

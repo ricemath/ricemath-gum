@@ -69,20 +69,26 @@ pub struct Budget<T> {
 /// positive infinity. All-infinite degrees of freedom select normal coverage, including
 /// when the combined uncertainty is zero.
 ///
+/// # Usage
+///
+/// Use for a whole GUM budget in one call; call the parts for one quantity only.
+/// `x` and `u` share each input's unit; `nu > 0` or `+inf`; `p` is in `(0, 1)`, not percent.
+/// `r` is a row-major `n x n` correlation matrix; with `r`, every `nu` must be `+inf`.
+/// Do not pass variances or expanded uncertainties as `u`. `f32` and `f64` are supported.
+///
 /// # Errors
 ///
-/// Propagates errors from model differentiation, uncertainty propagation, effective
-/// degrees of freedom, and coverage unchanged. After differentiation, invalid `u`, `nu`,
-/// and `p` are checked in that order and return [`Error::InvalidInput`]. A correlation
-/// matrix with any finite `nu` then returns [`Error::InvalidInput`] naming `nu`.
-/// Returns [`Error::NoValue`] if the expanded uncertainty overflows.
+/// [`Error::InvalidInput`]: `x` empty or not finite; `work`, `c`, `u` or `nu` not of length `n`;
+/// `u` negative or not finite; `nu` not positive; `p` outside `(0, 1)`; `r` given with a finite
+/// `nu` (name `nu`); `r` not a correlation matrix (name `r`).
+/// [`Error::NoValue`]: a model value, coefficient or result is not finite, `r` gives a negative
+/// variance, or every contribution is zero while some `nu` is finite.
+/// [`Error::NoConvergence`]: the quantile iteration for the coverage factor fails.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_gum::{Float, Model, Scalar};
-/// use ricemath_gum::budget::uncertainty_budget;
-/// use ricemath_gum::dual::Dual;
+/// use ricemath_gum::{uncertainty_budget, Dual, Float, Model, Scalar};
 /// struct Product;
 /// impl<T: Float> Model<T> for Product {
 ///     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0] * x[1] }
@@ -95,6 +101,13 @@ pub struct Budget<T> {
 /// assert_eq!(c.map(f64::to_bits), [3.0_f64.to_bits(), 2.0_f64.to_bits()]);
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`sensitivity_coefficients`]: only the value and the coefficients.
+/// - [`effective_degrees_of_freedom`]: only `nu_eff`.
+/// - [`expanded_uncertainty`](crate::expanded_uncertainty): `U` from a known `u_c` and `nu`.
+/// - [`monte_carlo_adaptive`](crate::monte_carlo_adaptive): propagates distributions instead of first-order terms.
 pub fn uncertainty_budget<T: Float, M: Model<T>>(
     model: &M,
     x: &[T],

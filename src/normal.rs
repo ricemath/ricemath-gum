@@ -39,17 +39,31 @@ use crate::{Error, Float};
 /// Accepts every real value and both infinities, giving 0 at negative infinity and
 /// 1 at positive infinity. The complementary error function preserves the lower tail.
 ///
+/// # Usage
+///
+/// Use for `P(Z <= z)` of a standard normal; for finite `nu` use `student_t_cdf`.
+/// `z` is dimensionless, any value but NaN. `f32` and `f64` are supported.
+/// Standardize first: `z = (value - mean) / standard_deviation`.
+/// For an upper tail call `normal_cdf(-z)`; `1 - normal_cdf(z)` loses accuracy.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `z` when `z` is NaN.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let p = ricemath_gum::normal::normal_cdf(1.0_f64)?;
+/// use ricemath_gum::normal_cdf;
+/// let p = normal_cdf(1.0_f64)?;
 /// assert!((p - 0.841_344_746_068_542_9).abs() < 1e-15);
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`normal_quantile`]: the inverse.
+/// - [`student_t_cdf`](crate::student_t_cdf): t distribution.
+/// - [`coverage_probability`](crate::coverage_probability): two-sided probability of `k`.
 pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
     if z.is_nan() {
         return Err(invalid("z", "must not be NaN"));
@@ -63,18 +77,32 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
 /// by Newton iteration on `ln(Phi(x)) - ln(min(p, 1 - p))`, keeping a bracket
 /// and using bisection whenever a Newton step leaves it.
 ///
+/// # Usage
+///
+/// Use for `z` with `P(Z <= z) = p`; for a two-sided `k` use `coverage_factor`.
+/// `p` is finite in `(0, 1)`; the result is dimensionless. `f32` and `f64` are supported.
+/// For 95 % two-sided, `p` is 0.975, not 0.95.
+/// In `f32`, a `p` very near 1 can round to 1 and fail; use the lower tail and negate.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `p` outside the open unit interval
 /// or for nonfinite input, and [`Error::NoConvergence`] after 100 steps.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let z = ricemath_gum::normal::normal_quantile(0.975_f64)?;
+/// use ricemath_gum::normal_quantile;
+/// let z = normal_quantile(0.975_f64)?;
 /// assert!((z - 1.959_963_984_540_054).abs() < 1e-13);
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`normal_cdf`]: the inverse.
+/// - [`student_t_quantile`](crate::student_t_quantile): t distribution.
+/// - [`coverage_factor`](crate::coverage_factor): two-sided factor from a coverage probability.
 pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
         return Err(invalid("p", "must be finite and strictly between 0 and 1"));

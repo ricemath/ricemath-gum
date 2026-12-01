@@ -43,6 +43,13 @@ use crate::{Float, Model};
 /// second-order sum uses `d_i`, `d_ij` and `d_ijj` from that pair. Both sums run in the order
 /// of `i`, then `j`.
 ///
+/// # Usage
+///
+/// Use for a clearly nonlinear model with independent normal inputs.
+/// For a linear model use `combined_standard_uncertainty`.
+/// `x` and `u >= 0` share each input's unit; `x`, `u`, `work` have equal length `n >= 1`.
+/// Correlated inputs are not handled; cost is `n^2` model calls. `f32` and `f64` are supported.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `x` is empty or holds a non-finite value (name `"x"`), when
@@ -51,12 +58,10 @@ use crate::{Float, Model};
 /// derivative is not finite, when the variance total is negative, or when the square root is
 /// not a finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_gum::jet::Jet;
-/// use ricemath_gum::second_order::second_order_standard_uncertainty;
-/// use ricemath_gum::{Float, Model, Scalar};
+/// use ricemath_gum::{second_order_standard_uncertainty, Float, Jet, Model, Scalar};
 /// struct Product;
 /// impl<T: Float> Model<T> for Product {
 ///     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0] * x[1] }
@@ -67,6 +72,12 @@ use crate::{Float, Model};
 /// assert!((uc - 1.0).abs() <= 4.0 * f64::EPSILON);
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`combined_standard_uncertainty`](crate::combined_standard_uncertainty): first order, from coefficients.
+/// - [`mixed_derivatives`]: the derivatives used here.
+/// - [`monte_carlo_adaptive`](crate::monte_carlo_adaptive): propagates full distributions.
 pub fn second_order_standard_uncertainty<T: Float, M: Model<T>>(
     model: &M,
     x: &[T],
