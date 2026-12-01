@@ -6,3 +6,4 @@ Found five existing guides and two missing groups; added coverage and local-link
 - 2026-12-01T18:35:05Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-13fc944a0ec942b6a11db1bd8adb4207.md, tests/doc_examples.rs.
 Confirmed three expected failures for missing guides/index; wrote both remaining guides, all-seven index, and exact executable example copies.
 All local links and example execution pass; synchronized rustfmt layouts and added correlation, summary-size, adaptive-capacity and digit-range edge checks.
+Edge checks pass; shortened the Monte Carlo output to retain the existing 70-line guide limit after formatting. Running focused tests and full gate next.
