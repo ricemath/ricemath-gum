@@ -24,7 +24,7 @@ def delta_exact(u: float, digits: int) -> decimal.Decimal:
 
 def fields(args: list, kind: type | None = None) -> dict:
     """Compute exact decimal fields (O), or independent numpy fields (X and mirror)."""
-    y, big_u, low, high, u, digits = args
+    u, digits = args[4:]
     if kind is None:
         y, big_u, low, high = map(decimal.Decimal, args[:4])
         delta = delta_exact(u, digits)
@@ -47,8 +47,7 @@ def rows(kind: type) -> list[str]:
         args = [y, big_u, float(kind(y - big_u - a * delta)),
                 float(kind(y + big_u + b * delta)), u, digits]
         exact, mirror, other = fields(args), fields(args, kind), fields(args, np.float64)
-        if not exact["passed"] == mirror["passed"] == other["passed"]:
-            raise ValueError(args)
+        assert exact["passed"] == mirror["passed"] == other["passed"], args
         for field, value in exact.items():
             scale, k = 1.0, 0
             if field != "passed":
