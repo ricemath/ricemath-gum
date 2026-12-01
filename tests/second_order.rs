@@ -4,7 +4,6 @@ mod common;
 #[path = "common/models.rs"]
 mod models;
 
-use models::TestModel;
 use ricemath_gum::jet::Jet;
 use ricemath_gum::second_order::second_order_standard_uncertainty;
 use ricemath_gum::{Error, Float};
@@ -35,9 +34,13 @@ fn route_p<T: Float>() {
     }; 3];
     let linear_x = [T::ONE, T::TWO, T::from_u32(3)];
     let linear_u = [T::from_f64(0.1), T::from_f64(0.2), T::from_f64(0.3)];
-    let got =
-        second_order_standard_uncertainty(&TestModel::Linear, &linear_x, &linear_u, &mut work)
-            .unwrap();
+    let got = second_order_standard_uncertainty(
+        &models::TestModel::Linear,
+        &linear_x,
+        &linear_u,
+        &mut work,
+    )
+    .unwrap();
     let coefficients = [T::ONE, T::TWO, -T::from_u32(3)];
     let first_order =
         ricemath_gum::combined_standard_uncertainty(&coefficients, &linear_u).unwrap();
@@ -45,21 +48,33 @@ fn route_p<T: Float>() {
 
     let zeros = [T::ZERO, T::ZERO];
     let product_u = [T::from_f64(0.5), T::TWO];
-    let got =
-        second_order_standard_uncertainty(&TestModel::Product2, &zeros, &product_u, &mut work[..2])
-            .unwrap();
+    let got = second_order_standard_uncertainty(
+        &models::TestModel::Product2,
+        &zeros,
+        &product_u,
+        &mut work[..2],
+    )
+    .unwrap();
     assert!((got - T::ONE).abs() <= T::from_u32(4) * T::EPSILON);
 
     let point = [T::TWO, -T::from_u32(3)];
     let wide = [T::from_f64(0.1), T::from_f64(0.4)];
-    let got =
-        second_order_standard_uncertainty(&TestModel::Product2, &point, &wide, &mut work[..2])
-            .unwrap();
+    let got = second_order_standard_uncertainty(
+        &models::TestModel::Product2,
+        &point,
+        &wide,
+        &mut work[..2],
+    )
+    .unwrap();
     let floor = T::from_f64((9.0 * 0.01 + 4.0 * 0.16).sqrt());
     assert!(got >= floor);
 
-    let wrong_u =
-        second_order_standard_uncertainty(&TestModel::Linear, &linear_x, &linear_u[..2], &mut work);
+    let wrong_u = second_order_standard_uncertainty(
+        &models::TestModel::Linear,
+        &linear_x,
+        &linear_u[..2],
+        &mut work,
+    );
     assert!(matches!(
         wrong_u,
         Err(Error::InvalidInput { name: "u", .. })
@@ -67,7 +82,7 @@ fn route_p<T: Float>() {
 
     let negative_input = [-T::ONE, T::TWO, T::ONE];
     let no_value = second_order_standard_uncertainty(
-        &TestModel::LogRatio,
+        &models::TestModel::LogRatio,
         &negative_input,
         &linear_u,
         &mut work,
