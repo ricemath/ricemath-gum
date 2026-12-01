@@ -25,18 +25,15 @@
 //! `mixed_derivatives`, variant `<model>/i<i>/j<j>/<field>` (fields `value`, `d_i`, `d_j`,
 //! `d_ii`, `d_ij`, `d_jj`, `d_iii`, `d_iij`, `d_ijj`, `d_jjj`), the models of
 //! `tests/common/models.rs`; the arguments are `x`, column `n` its length.
-
 use crate::error::{check_all_finite, check_len, check_not_empty, invalid};
 use crate::{Error, Float, Model, Scalar};
 use core::ops::{Add, Div, Mul, Neg, Sub};
-
 /// A third-order Taylor polynomial in two directions, with factorial-scaled coefficients.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Jet<T> {
     /// Coefficients in the order `1, s, t, s², st, t², s³, s²t, st², t³`.
     pub coefficients: [T; 10],
 }
-
 impl<T: Float> Jet<T> {
     fn product(self, rhs: Self) -> Self {
         const POWERS: [(u32, u32); 10] = [
@@ -65,7 +62,6 @@ impl<T: Float> Jet<T> {
         }
         out
     }
-
     // The arguments are g(a), g'(a), g''(a)/2, and g'''(a)/6.
     fn compose(mut self, value: T, first: T, second: T, third: T) -> Self {
         if let Some(a) = self.coefficients.first_mut() {
@@ -86,13 +82,11 @@ impl<T: Float> Jet<T> {
         }
         out
     }
-
     fn reciprocal(self) -> Self {
         let r = T::ONE / self.value();
         self.compose(r, -r * r, r * r * r, -r * r * r * r)
     }
 }
-
 impl<T: Float> Add for Jet<T> {
     type Output = Self;
     fn add(mut self, rhs: Self) -> Self {
@@ -198,7 +192,6 @@ impl<T: Float> Scalar<T> for Jet<T> {
         )
     }
 }
-
 /// A model value and its partial derivatives through order three in inputs `i` and `j`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Derivatives<T> {
@@ -223,7 +216,6 @@ pub struct Derivatives<T> {
     /// Third derivative in input `j`.
     pub d_jjj: T,
 }
-
 /// Evaluate a model once in jets to obtain its derivatives in two input directions.
 ///
 /// # Errors
