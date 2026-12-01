@@ -288,6 +288,17 @@ fn covariance_product<T: Float>(factors: [T; 4]) -> Result<T, Error> {
 /// Compute `out = c v c^T` in row-major order (`c` is `m x n`).
 /// Uses scaled nested sums, G6 diagonals, and bitwise symmetric output.
 ///
+/// # Usage
+///
+/// Use for `m` outputs that share `n` inputs: `c` holds the sensitivity coefficients row by
+/// row, `v` is the `n x n` covariance matrix of the inputs, and `out` receives the `m x m`
+/// covariance matrix of the outputs.
+///
+/// # See also
+///
+/// - [`output_correlation`] converts the result to a correlation matrix.
+/// - [`combined_standard_uncertainty_covariance`] is the case of one output.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for zero `m`, empty, nonrectangular or nonfinite `c`,
@@ -345,6 +356,16 @@ pub fn output_covariance<T: Float>(c: &[T], m: usize, v: &[T], out: &mut [T]) ->
 }
 /// Convert row-major `m x m` covariance to bitwise symmetric correlation.
 /// Divide by the larger standard uncertainty first; the diagonal is exactly one.
+///
+/// # Usage
+///
+/// Use to read the correlation of outputs from their covariance matrix `u_y` (`m x m`,
+/// symmetric, positive diagonal); `out` receives `m * m` values.
+///
+/// # See also
+///
+/// - [`output_covariance`] computes the covariance matrix of the outputs.
+/// - [`combined_standard_uncertainty_correlated`] takes a correlation matrix of the inputs.
 ///
 /// # Errors
 ///
