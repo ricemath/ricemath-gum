@@ -75,9 +75,9 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
 ///
 /// # See also
 ///
-/// - [`coverage_probability`](crate::coverage_probability): the inverse: `p` from `k`.
-/// - [`expanded_uncertainty`](crate::expanded_uncertainty): `k` times `u_c`.
-/// - [`student_t_quantile`](crate::student_t_quantile): the one-sided quantile behind `k`.
+/// - [`coverage_probability`]: the inverse: `p` from `k`.
+/// - [`expanded_uncertainty`]: `k` times `u_c`.
+/// - [`student_t_quantile`]: the one-sided quantile behind `k`.
 pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error> {
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
         return Err(invalid("p", "must be finite and strictly between 0 and 1"));
@@ -121,7 +121,7 @@ pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`coverage_factor`](crate::coverage_factor): only the factor `k`.
+/// - [`coverage_factor`]: only the factor `k`.
 /// - [`uncertainty_budget`](crate::uncertainty_budget): computes `u_c`, `nu_eff` and `U` from a model.
 pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error> {
     if !u_c.is_finite() || u_c < T::ZERO {
@@ -159,9 +159,9 @@ pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`coverage_factor`](crate::coverage_factor): the inverse: `k` from `p`.
-/// - [`student_t_cdf`](crate::student_t_cdf): one-sided probability, finite `nu`.
-/// - [`normal_cdf`](crate::normal_cdf): one-sided probability, normal.
+/// - [`coverage_factor`]: the inverse: `k` from `p`.
+/// - [`student_t_cdf`]: one-sided probability, finite `nu`.
+/// - [`normal_cdf`]: one-sided probability, normal.
 pub fn coverage_probability<T: Float>(k: T, nu: T) -> Result<T, Error> {
     if k.is_nan() || k < T::ZERO {
         return Err(invalid("k", "must be nonnegative and not NaN"));

@@ -76,7 +76,7 @@ use crate::{Float, Model};
 /// # See also
 ///
 /// - [`combined_standard_uncertainty`](crate::combined_standard_uncertainty): first order, from coefficients.
-/// - [`mixed_derivatives`](crate::mixed_derivatives): the derivatives used here.
+/// - [`mixed_derivatives`]: the derivatives used here.
 /// - [`monte_carlo_adaptive`](crate::monte_carlo_adaptive): propagates full distributions.
 pub fn second_order_standard_uncertainty<T: Float, M: Model<T>>(
     model: &M,

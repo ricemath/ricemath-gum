@@ -207,7 +207,7 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
 ///
 /// # See also
 ///
-/// - [`student_t_quantile`](crate::student_t_quantile): the inverse.
+/// - [`student_t_quantile`]: the inverse.
 /// - [`normal_cdf`](crate::normal_cdf): infinite `nu`.
 /// - [`coverage_probability`](crate::coverage_probability): two-sided probability.
 pub fn student_t_cdf<T: Float>(t: T, nu: T) -> Result<T, Error> {
@@ -249,7 +249,7 @@ pub fn student_t_cdf<T: Float>(t: T, nu: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`student_t_cdf`](crate::student_t_cdf): the inverse.
+/// - [`student_t_cdf`]: the inverse.
 /// - [`normal_quantile`](crate::normal_quantile): infinite `nu`.
 /// - [`coverage_factor`](crate::coverage_factor): two-sided factor.
 pub fn student_t_quantile<T: Float>(p: T, nu: T) -> Result<T, Error> {

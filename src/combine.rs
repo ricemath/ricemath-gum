@@ -120,8 +120,8 @@ fn quadratic_form<T: Float>(
 ///
 /// # See also
 ///
-/// - [`combined_standard_uncertainty_correlated`](crate::combined_standard_uncertainty_correlated): takes a correlation matrix.
-/// - [`combined_standard_uncertainty_covariance`](crate::combined_standard_uncertainty_covariance): takes a covariance matrix.
+/// - [`combined_standard_uncertainty_correlated`]: takes a correlation matrix.
+/// - [`combined_standard_uncertainty_covariance`]: takes a covariance matrix.
 /// - [`second_order_standard_uncertainty`](crate::second_order_standard_uncertainty): adds second-order terms for a model.
 pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Error> {
     check_c_u(c, u)?;
@@ -176,8 +176,8 @@ pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Er
 ///
 /// # See also
 ///
-/// - [`combined_standard_uncertainty`](crate::combined_standard_uncertainty): independent inputs, no matrix.
-/// - [`combined_standard_uncertainty_covariance`](crate::combined_standard_uncertainty_covariance): takes covariances, not correlations.
+/// - [`combined_standard_uncertainty`]: independent inputs, no matrix.
+/// - [`combined_standard_uncertainty_covariance`]: takes covariances, not correlations.
 pub fn combined_standard_uncertainty_correlated<T: Float>(
     c: &[T],
     u: &[T],
@@ -248,7 +248,7 @@ pub fn combined_standard_uncertainty_correlated<T: Float>(
 ///
 /// # See also
 ///
-/// - [`combined_standard_uncertainty_correlated`](crate::combined_standard_uncertainty_correlated): takes `u` and correlations.
+/// - [`combined_standard_uncertainty_correlated`]: takes `u` and correlations.
 /// - [`output_covariance`](crate::combine::output_covariance): covariance matrix of several outputs.
 pub fn combined_standard_uncertainty_covariance<T: Float>(c: &[T], v: &[T]) -> Result<T, Error> {
     check_not_empty("c", c)?;

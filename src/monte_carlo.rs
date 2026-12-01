@@ -133,8 +133,8 @@ fn trials<T: Float, M: Model<T>, R: RandomSource>(
 ///
 /// # See also
 ///
-/// - [`monte_carlo_adaptive`](crate::monte_carlo_adaptive): chooses the number of trials.
-/// - [`mc_summary`](crate::mc_summary): summarizes values you already have.
+/// - [`monte_carlo_adaptive`]: chooses the number of trials.
+/// - [`mc_summary`]: summarizes values you already have.
 /// - [`uncertainty_budget`](crate::uncertainty_budget): first-order GUM method.
 pub fn monte_carlo_fixed<T: Float, M: Model<T>, R: RandomSource>(
     model: &M,
@@ -227,8 +227,8 @@ fn tolerance<T: Float>(values: &[T], digits: u32) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`monte_carlo_fixed`](crate::monte_carlo_fixed): fixed number of trials.
-/// - [`mc_summary`](crate::mc_summary): summarizes values you already have.
+/// - [`monte_carlo_fixed`]: fixed number of trials.
+/// - [`mc_summary`]: summarizes values you already have.
 pub fn monte_carlo_adaptive<T: Float, M: Model<T>, R: RandomSource>(
     model: &M,
     inputs: &[Distribution<T>],
