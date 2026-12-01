@@ -12,7 +12,10 @@ fn replay<T: Float>(text: &str) {
         let t = |i: usize| T::from_f64(a[i].parse().expect("float"));
         let result = gum_validation(t(0), t(1), t(2), t(3), t(4), a[5].parse().expect("digits"));
         if c[3] != "-" {
-            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == c[3]), "{line}");
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == c[3]),
+                "{line}"
+            );
             errors += 1;
             continue;
         }
