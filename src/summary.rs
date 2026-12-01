@@ -111,10 +111,8 @@ pub struct GumValidation<T> {
 }
 
 /// Validate a GUM coverage interval by Monte Carlo (JCGM 101, as recalled; text not read).
-///
-/// Compare `y -+ u_expanded` with `[low, high]` at the same coverage probability.
-/// Rounding `u_mc` to `significant_digits` gives integer `c` times `10^l`; delta is `10^l / 2`.
-/// Rounding uses the exact float (for example, `9.95_f64` rounds to `9.9` at two digits).
+/// At equal coverage probabilities, compare `y -+ u_expanded` with `[low, high]`.
+/// If rounding exact `u_mc` to `significant_digits` gives integer `c` times `10^l`, delta is `10^l / 2`.
 /// # Errors
 /// First invalid input gives [`Error::InvalidInput`]: `y`, `low` finite; `u_expanded`
 /// finite and nonnegative; `high` finite and >= `low`; `u_mc` finite and positive;

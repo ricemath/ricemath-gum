@@ -2,7 +2,6 @@
 #![cfg(test)]
 use ricemath_gum::summary::gum_validation;
 use ricemath_gum::{Error, Float};
-
 fn replay<T: Float>(text: &str) {
     let (mut rows, mut errors) = (0, 0);
     for line in text.lines().filter(|l| !l.starts_with('#')) {
