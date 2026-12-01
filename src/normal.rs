@@ -79,7 +79,7 @@ pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
         return Err(invalid("p", "must be finite and strictly between 0 and 1"));
     }
-    if p >= T::HALF && p <= T::HALF {
+    if p.to_f64().to_bits() == 0.5_f64.to_bits() {
         return value(T::ZERO);
     }
     let upper = p > T::HALF;
