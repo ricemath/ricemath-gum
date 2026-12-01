@@ -2,22 +2,10 @@
 //! standard uncertainty, the probabilistically symmetric coverage interval and the shortest
 //! coverage interval.
 //!
-//! Status: planned. Row `MC-SUMMARY` writes this module and its test file `tests/summary.rs`,
-//! and sets `status: implemented` in `spec/summary.yaml`. Nothing else is in this file yet.
+//! Status: implemented (row `MC-SUMMARY`, `spec/summary.yaml`). Design point G8 of `PLAN.md`.
 //!
-//! Items to write (keep each signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
-//!
-//! ```text
-//! #[derive(Clone, Copy, Debug, PartialEq)]
-//! pub struct McSummary<T> { pub mean: T, pub standard_uncertainty: T, pub symmetric_low: T,
-//!     pub symmetric_high: T, pub shortest_low: T, pub shortest_high: T }
-//! pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Error>
-//! ```
-//!
-//! Inputs: `values` finite (name `"values"`); `p` finite in `(0, 1)` (`"p"`). The function
-//! sorts `values` ascending in place (`sort_unstable_by` with a total order; no allocation).
-//! With `M` values (1-based order statistics `y_(1) <= ... <= y_(M)`):
+//! [`mc_summary`] sorts `values` ascending in place (`sort_unstable_by` with a total order;
+//! no allocation). With `M` values and 1-based order statistics `y_(1) <= ... <= y_(M)`:
 //!
 //! ```text
 //! q = floor(p M + 1/2), computed in f64 from p.to_f64() and M (exact integers below 2^53)
@@ -30,13 +18,192 @@
 //!   width y_(s + q) - y_(s) (computed in T) is the smallest
 //! ```
 //!
-//! Integer to float conversions: `T::from_u32` (an `M` above `u32::MAX` is
-//! `Error::InvalidInput` `"values"`); no `as` cast.
-//!
-//! Fixture rows: `tests/fixtures/values.tsv` and `values_f32.tsv`, function `mc_summary`,
-//! variant `<set>/<field>` with the fields `mean`, `u`, `sym_low`, `sym_high`, `short_low`,
-//! `short_high`. A set `e<M>` or `ties`: the arguments are the `M` values (column `n`), then
-//! `p`. A set `g<M>` (golden): the arguments are `M`, `a`, `b`, `p` and the test makes the
-//! values: for `k = 0 .. M - 1` in f64: `x = (k + 1) * 0.6180339887498949`,
-//! `w = x - floor(x)`, `v = a + b * ((w * w) * w)`, then `T::from_f64(v)`. The interval ends
-//! are exact (scale 0); mean and u have `16 eps scale`.
+//! Integer to float conversions use [`Float::from_u32`] (an `M` above `u32::MAX` is
+//! [`Error::InvalidInput`] `"values"`). There is no `as` cast.
+
+use crate::error::{Error, check_all_finite, invalid, value};
+use crate::float::Float;
+
+/// The estimate, the standard uncertainty and the two coverage intervals of Monte Carlo values.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct McSummary<T> {
+    /// The arithmetic mean of the model values (the estimate).
+    pub mean: T,
+    /// The standard uncertainty, the square root of the unbiased sample variance.
+    pub standard_uncertainty: T,
+    /// The low end of the probabilistically symmetric coverage interval.
+    pub symmetric_low: T,
+    /// The high end of the probabilistically symmetric coverage interval.
+    pub symmetric_high: T,
+    /// The low end of the shortest coverage interval.
+    pub shortest_low: T,
+    /// The high end of the shortest coverage interval.
+    pub shortest_high: T,
+}
+
+/// The estimate, the standard uncertainty and the coverage intervals of `values`.
+///
+/// `p` is the coverage probability. The function sorts `values` ascending in place.
+/// The interval ends are order statistics of that sorted slice (exact members of it).
+/// The mean and the standard uncertainty are compensated sums, as the module doc states.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with the name `"values"` when a value is not finite, when `M`
+/// does not fit in `u32`, or when there are too few values for `p` (`q` below 1, `r` below
+/// 1, or `r + q` above `M`). [`Error::InvalidInput`] with the name `"p"` when `p` is not
+/// finite and inside `(0, 1)`. [`Error::NoValue`] when the mean or the standard uncertainty
+/// is not a finite value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_gum::summary::mc_summary;
+/// // Six model values and p = 0.5. The ends are values of the sorted slice.
+/// let mut values = [10.0_f64, 0.0, 12.0, 0.0, 11.0, 0.0];
+/// let s = mc_summary(&mut values, 0.5).unwrap();
+/// assert_eq!((s.symmetric_low, s.symmetric_high), (0.0, 11.0));
+/// assert_eq!((s.shortest_low, s.shortest_high), (0.0, 10.0));
+/// ```
+pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Error> {
+    check_all_finite("values", values)?;
+    if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
+        return Err(invalid("p", "must be finite and in (0, 1)"));
+    }
+    let m = u32::try_from(values.len()).map_err(|_| invalid("values", "too many values"))?;
+    let (q, r) = coverage_counts(m, p.to_f64())?;
+    values.sort_unstable_by(total_order);
+    let mean = value(compensated_sum(values.iter().copied()) / T::from_u32(m))?;
+    let squares = compensated_sum(values.iter().copied().map(|y| {
+        let delta = y - mean;
+        delta * delta
+    }));
+    let divisor = m
+        .checked_sub(1)
+        .filter(|n| *n >= 1)
+        .ok_or(invalid("values", "too few values for p"))?;
+    let standard_uncertainty = value((squares / T::from_u32(divisor)).sqrt())?;
+    let (shortest_low, shortest_high) = shortest_ends(values, q, m)?;
+    let symmetric_high = r
+        .checked_add(q)
+        .ok_or(invalid("values", "too few values for p"))?;
+    Ok(McSummary {
+        mean,
+        standard_uncertainty,
+        symmetric_low: at(values, r)?,
+        symmetric_high: at(values, symmetric_high)?,
+        shortest_low,
+        shortest_high,
+    })
+}
+
+/// Total order of finite values (`NaN` is rejected before the sort).
+fn total_order<T: Float>(left: &T, right: &T) -> core::cmp::Ordering {
+    left.partial_cmp(right).unwrap_or(core::cmp::Ordering::Equal)
+}
+
+/// `floor(v)` as `u32`. Every `u32` is an exact `f64`, so no `as` cast is required.
+fn u32_floor(v: f64) -> Option<u32> {
+    if !v.is_finite() || v < 0.0 {
+        return None;
+    }
+    let limit = f64::from(u32::MAX);
+    if v >= limit {
+        return (v < limit + 1.0).then_some(u32::MAX);
+    }
+    let mut lo = 0u32;
+    let mut hi = u32::MAX;
+    while lo < hi {
+        let mid = hi - (hi - lo) / 2;
+        if f64::from(mid) <= v {
+            lo = mid;
+        } else {
+            hi = mid - 1;
+        }
+    }
+    Some(lo)
+}
+
+/// `(q, r)` of the module doc, or too few values for `p`.
+fn coverage_counts(m: u32, p: f64) -> Result<(u32, u32), Error> {
+    let q_f = Float::floor(p * f64::from(m) + 0.5);
+    let q = u32_floor(q_f).ok_or(invalid("values", "too few values for p"))?;
+    if q < 1 || q > m {
+        return Err(invalid("values", "too few values for p"));
+    }
+    let gap = m - q;
+    let r = if gap % 2 == 0 {
+        gap / 2
+    } else {
+        gap.checked_add(1)
+            .ok_or(invalid("values", "too few values for p"))?
+            / 2
+    };
+    let end = r
+        .checked_add(q)
+        .ok_or(invalid("values", "too few values for p"))?;
+    if r < 1 || end > m {
+        return Err(invalid("values", "too few values for p"));
+    }
+    Ok((q, r))
+}
+
+/// The 1-based order statistic `y_(index)`.
+fn at<T: Copy>(values: &[T], index: u32) -> Result<T, Error> {
+    let zero_based = index
+        .checked_sub(1)
+        .ok_or(invalid("values", "too few values for p"))?;
+    let offset = usize::try_from(zero_based).map_err(|_| invalid("values", "too few values for p"))?;
+    values
+        .get(offset)
+        .copied()
+        .ok_or(invalid("values", "too few values for p"))
+}
+
+/// Width `y_(s + q) - y_(s)` in `T`.
+fn width_at<T: Float>(values: &[T], s: u32, q: u32) -> Result<T, Error> {
+    let high = s
+        .checked_add(q)
+        .ok_or(invalid("values", "too few values for p"))?;
+    Ok(at(values, high)? - at(values, s)?)
+}
+
+/// Shortest interval. The smallest width wins; the smallest index breaks a tie.
+fn shortest_ends<T: Float>(values: &[T], q: u32, m: u32) -> Result<(T, T), Error> {
+    let last = m
+        .checked_sub(q)
+        .ok_or(invalid("values", "too few values for p"))?;
+    if last < 1 {
+        return Err(invalid("values", "too few values for p"));
+    }
+    let mut best = 1u32;
+    let mut best_width = width_at(values, best, q)?;
+    for s in 2..=last {
+        let width = width_at(values, s, q)?;
+        if width < best_width {
+            best_width = width;
+            best = s;
+        }
+    }
+    let high = best
+        .checked_add(q)
+        .ok_or(invalid("values", "too few values for p"))?;
+    Ok((at(values, best)?, at(values, high)?))
+}
+
+/// Kahan-Babuska / Neumaier compensated sum. No allocation.
+fn compensated_sum<T: Float>(values: impl Iterator<Item = T>) -> T {
+    let mut sum = T::ZERO;
+    let mut compensation = T::ZERO;
+    for value in values {
+        let next = sum + value;
+        let lost = if sum.abs() >= value.abs() {
+            (sum - next) + value
+        } else {
+            (value - next) + sum
+        };
+        compensation = compensation + lost;
+        sum = next;
+    }
+    sum + compensation
+}
