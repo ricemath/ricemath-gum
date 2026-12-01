@@ -618,9 +618,8 @@ class Gen:
                 except (ValueError, mpmath.libmp.NoConvergence):
                     self.dropped += 1
                     continue
-                scale = float(
-                    abs(o) + abs(tm * fm.tpdf(tm, num)) + abs(num * fm.dtcdf_dnu(tm, num))
-                )
+                nu_scale = 0 if nu0 == INF else abs(num * fm.dtcdf_dnu(tm, num))
+                scale = float(abs(o) + abs(tm * fm.tpdf(tm, num)) + nu_scale)
                 s = fm.tcdf_quad(tm, num) if nu0 in QUAD_NU and abs(t0) <= 6 else None
                 self.add(
                     "student_t_cdf",
@@ -708,7 +707,12 @@ class Gen:
                 o = fm.coverage_factor(pm, num)
                 q = (1 - pm) / 2
                 dens = fm.npdf(o) if nu0 == INF else fm.tpdf(o, num)
-                scale = float(abs(o) + q / dens + abs(num * fm.dtcdf_dnu(-o, num)) / dens)
+                # The derivative contribution has a zero limit as nu tends to infinity.
+                # Avoid forming infinity * zero in the oracle expression.
+                nu_scale = (
+                    0 if nu0 == INF else abs(num * fm.dtcdf_dnu(-o, num)) / dens
+                )
+                scale = float(abs(o) + q / dens + nu_scale)
                 x = (
                     scipy.stats.norm.ppf((1 + p) / 2)
                     if nu0 == INF
@@ -752,7 +756,10 @@ class Gen:
                 num = mpf(nu)
                 o = fm.coverage_probability(km, num)
                 dens = fm.npdf(km) if nu0 == INF else fm.tpdf(km, num)
-                scale = float(abs(o) + 2 * abs(km * dens) + 2 * abs(num * fm.dtcdf_dnu(-km, num)))
+                # The derivative contribution has a zero limit as nu tends to infinity.
+                # Avoid forming infinity * zero in the oracle expression.
+                nu_scale = 0 if nu0 == INF else abs(num * fm.dtcdf_dnu(-km, num))
+                scale = float(abs(o) + 2 * abs(km * dens) + 2 * nu_scale)
                 x = 1 - 2 * (scipy.stats.norm.cdf(-k) if nu0 == INF else scipy.stats.t.cdf(-k, nu))
                 self.add(
                     "coverage_probability", "-", None, [k, nu], o=o, scale=scale, k=K_ITER, x=x
@@ -952,6 +959,8 @@ class Gen:
                         }.get(dist)
                         if dist == "triangular":
                             loc = p[0] if dec and dec[-1] else p[2]
+                        if loc is None:
+                            raise ValueError("no location for distribution " + dist)
                         scale = float(abs(mpf(loc)) + abs(mag))
                         self.add(
                             "sample",
@@ -1068,7 +1077,7 @@ class Gen:
             "monte_carlo_fixed",
             "first/normal/s1/m10/mean",
             1,
-            [0.0, 1.0, 0.95],
+            [0.0, 1.0, 0.99],
             error="InvalidInput:values",
         )
         self.add(
