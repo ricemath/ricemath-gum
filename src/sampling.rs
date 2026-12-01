@@ -1,8 +1,8 @@
 //! Random samples of the input distributions of the Monte Carlo method (JCGM 101) from a
 //! random source that the caller gives.
 //!
-//! Status: planned. Row `SAMPLING` writes this module and its test file `tests/sampling.rs`,
-//! and sets `status: implemented` in `spec/sampling.yaml`. Nothing else is in this file yet.
+//! Implemented by row `SAMPLING`, with replay tests in `tests/sampling.rs` and the
+//! specification in `spec/sampling.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -68,3 +68,195 @@
 //! order above; the value is sample number `index` (from 0) of the generator
 //! `tests/common/rng.rs` with that seed (draw `index + 1` samples with one generator, keep
 //! the last). The test implements `RandomSource` for `SplitMix64` with `next`.
+
+use crate::error::{check_all_finite, check_all_non_negative, invalid, value};
+use crate::{Error, Float};
+
+/// A caller's source of uniformly distributed 64-bit words.
+pub trait RandomSource {
+    /// Returns the next word of random bits.
+    fn next_u64(&mut self) -> u64;
+}
+
+/// An input distribution, with parameters in the units of the input quantity.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub enum Distribution<T> {
+    /// A normal distribution.
+    Normal {
+        /// The mean.
+        mean: T,
+        /// The nonnegative standard deviation.
+        standard_deviation: T,
+    },
+    /// A uniform distribution between two bounds.
+    Rectangular {
+        /// The lower bound.
+        lower: T,
+        /// The upper bound, strictly above the lower bound.
+        upper: T,
+    },
+    /// A triangular distribution with its peak at the mode.
+    Triangular {
+        /// The lower bound.
+        lower: T,
+        /// The mode, between the bounds inclusive.
+        mode: T,
+        /// The upper bound, strictly above the lower bound.
+        upper: T,
+    },
+    /// An arcsine distribution between two bounds.
+    Arcsine {
+        /// The lower bound.
+        lower: T,
+        /// The upper bound, strictly above the lower bound.
+        upper: T,
+    },
+    /// A location and scale transform of a Student t variate.
+    StudentT {
+        /// The location parameter (the mean when it exists).
+        mean: T,
+        /// The nonnegative scale parameter.
+        scale: T,
+        /// The finite, positive degrees of freedom.
+        degrees_of_freedom: T,
+    },
+}
+
+/// Maps the highest significand bits to an exact value strictly between 0 and 1.
+#[must_use]
+pub fn uniform_open<T: Float>(bits: u64) -> T {
+    let shifted = bits >> (65 - T::MANTISSA_DIGITS);
+    // Each conversion is exact: the mask and shift bound the integer parts.
+    let low = T::from_u32(u32::try_from(shifted & 0xffff_ffff).unwrap_or(0));
+    let high = T::from_u32(u32::try_from(shifted >> 32).unwrap_or(0));
+    let factor = if T::MANTISSA_DIGITS == 53 {
+        T::from_f64(1.0 / 4_503_599_627_370_496.0)
+    } else {
+        T::from_f64(1.0 / 8_388_608.0)
+    };
+    (high * T::from_f64(4_294_967_296.0) + low + T::HALF) * factor
+}
+
+fn normal<T: Float, R: RandomSource>(rng: &mut R) -> T {
+    let u1 = uniform_open::<T>(rng.next_u64());
+    let u2 = uniform_open::<T>(rng.next_u64());
+    let r = (-(T::TWO * u1.ln())).sqrt();
+    r * ((T::TWO * T::PI) * u2).cos()
+}
+
+fn gamma<T: Float, R: RandomSource>(alpha: T, rng: &mut R) -> Result<T, Error> {
+    if alpha < T::ONE {
+        let g = gamma(alpha + T::ONE, rng)?;
+        let u = uniform_open::<T>(rng.next_u64());
+        return Ok(g * u.powf(T::ONE / alpha));
+    }
+    let d = alpha - T::ONE / T::from_u32(3);
+    let c = T::ONE / (T::from_u32(9) * d).sqrt();
+    for _ in 0..1000 {
+        let z = normal::<T, _>(rng);
+        let v = T::ONE + c * z;
+        if v <= T::ZERO {
+            continue;
+        }
+        let v = (v * v) * v;
+        let u = uniform_open::<T>(rng.next_u64());
+        if u.ln() < (((T::HALF * z) * z + d) - d * v) + d * v.ln() {
+            return Ok(d * v);
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "gamma sampler exceeded 1000 rounds",
+    })
+}
+
+fn bounds<T: Float>(lower: T, upper: T) -> Result<(), Error> {
+    check_all_finite("upper", &[upper])?;
+    if upper <= lower {
+        return Err(invalid("upper", "must be greater than lower"));
+    }
+    Ok(())
+}
+
+/// Draws one sample using the methods and draw order documented by this module.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for a nonfinite or out-of-domain parameter,
+/// checked in field order, [`Error::NoConvergence`] after 1000 gamma rounds,
+/// or [`Error::NoValue`] when the result is not finite.
+///
+/// # Example
+/// ```
+/// use ricemath_gum::sampling::{Distribution, RandomSource, sample};
+/// struct Counter(u64);
+/// impl RandomSource for Counter {
+///     fn next_u64(&mut self) -> u64 {
+///         self.0 = self.0.wrapping_add(1);
+///         self.0
+///     }
+/// }
+/// let mut source = Counter(0);
+/// let d = Distribution::Rectangular { lower: 2.0_f64, upper: 5.0 };
+/// let x = sample(&d, &mut source)?;
+/// assert!((2.0..=5.0).contains(&x));
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+pub fn sample<T: Float, R: RandomSource>(
+    distribution: &Distribution<T>,
+    rng: &mut R,
+) -> Result<T, Error> {
+    let result = match *distribution {
+        Distribution::Normal {
+            mean,
+            standard_deviation,
+        } => {
+            check_all_finite("mean", &[mean])?;
+            check_all_non_negative("standard_deviation", &[standard_deviation])?;
+            mean + standard_deviation * normal::<T, _>(rng)
+        }
+        Distribution::Rectangular { lower, upper } | Distribution::Arcsine { lower, upper } => {
+            check_all_finite("lower", &[lower])?;
+            bounds(lower, upper)?;
+            let u = uniform_open::<T>(rng.next_u64());
+            if matches!(distribution, Distribution::Rectangular { .. }) {
+                lower + (upper - lower) * u
+            } else {
+                let mid = T::HALF * (lower + upper);
+                let half = T::HALF * (upper - lower);
+                mid + half * (T::PI * (u - T::HALF)).sin()
+            }
+        }
+        Distribution::Triangular { lower, mode, upper } => {
+            check_all_finite("lower", &[lower])?;
+            check_all_finite("mode", &[mode])?;
+            if mode < lower || mode > upper {
+                return Err(invalid("mode", "must lie between lower and upper"));
+            }
+            bounds(lower, upper)?;
+            let u = uniform_open::<T>(rng.next_u64());
+            let fc = (mode - lower) / (upper - lower);
+            if u < fc {
+                lower + ((u * (upper - lower)) * (mode - lower)).sqrt()
+            } else {
+                upper - (((T::ONE - u) * (upper - lower)) * (upper - mode)).sqrt()
+            }
+        }
+        Distribution::StudentT {
+            mean,
+            scale,
+            degrees_of_freedom: nu,
+        } => {
+            check_all_finite("mean", &[mean])?;
+            check_all_non_negative("scale", &[scale])?;
+            check_all_finite("degrees_of_freedom", &[nu])?;
+            if nu <= T::ZERO {
+                return Err(invalid("degrees_of_freedom", "must be positive"));
+            }
+            let z = normal::<T, _>(rng);
+            let g = T::TWO * gamma(T::HALF * nu, rng)?;
+            let t = z / (g / nu).sqrt();
+            mean + scale * t
+        }
+    };
+    value(result)
+}
