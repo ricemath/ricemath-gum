@@ -215,16 +215,6 @@ fn distributions<T: Float>(names: &str, args: &[T]) -> Vec<Distribution<T>> {
         })
         .collect()
 }
-fn fields<T: Float>(s: McSummary<T>) -> [T; 6] {
-    [
-        s.mean,
-        s.standard_uncertainty,
-        s.symmetric_low,
-        s.symmetric_high,
-        s.shortest_low,
-        s.shortest_high,
-    ]
-}
 fn monte_carlo<T: Float>(adaptive: bool, variant: &str, n: usize, args: &[T]) -> Result<T, Error> {
     let parts: Vec<_> = variant.split('/').collect();
     let inputs = distributions(parts[1], args);
@@ -244,11 +234,7 @@ fn monte_carlo<T: Float>(adaptive: bool, variant: &str, n: usize, args: &[T]) ->
     } else {
         monte_carlo_fixed(&m, &inputs, &mut rng, p, &mut x, &mut y)?
     };
-    let index = "mean u sym_low sym_high short_low short_high"
-        .split_whitespace()
-        .position(|name| name == parts[4])
-        .unwrap();
-    Ok(fields(s)[index])
+    Ok(field_of(&s, parts[4]))
 }
 fn report_bits<T: Float>(value: T) -> u64 {
     value.to_f64().to_bits()
