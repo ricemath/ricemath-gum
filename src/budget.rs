@@ -104,8 +104,8 @@ pub struct Budget<T> {
 ///
 /// # See also
 ///
-/// - [`sensitivity_coefficients`](crate::sensitivity_coefficients): only the value and the coefficients.
-/// - [`effective_degrees_of_freedom`](crate::effective_degrees_of_freedom): only `nu_eff`.
+/// - [`sensitivity_coefficients`]: only the value and the coefficients.
+/// - [`effective_degrees_of_freedom`]: only `nu_eff`.
 /// - [`expanded_uncertainty`](crate::expanded_uncertainty): `U` from a known `u_c` and `nu`.
 /// - [`monte_carlo_adaptive`](crate::monte_carlo_adaptive): propagates distributions instead of first-order terms.
 pub fn uncertainty_budget<T: Float, M: Model<T>>(

@@ -142,8 +142,8 @@ pub enum Distribution<T> {
 ///
 /// # See also
 ///
-/// - [`sample`](crate::sample): draws from a distribution.
-/// - [`RandomSource`](crate::RandomSource): the caller's source of the bits.
+/// - [`sample`]: draws from a distribution.
+/// - [`RandomSource`]: the caller's source of the bits.
 #[must_use]
 pub fn uniform_open<T: Float>(bits: u64) -> T {
     let shifted = bits >> (65 - T::MANTISSA_DIGITS);
@@ -232,7 +232,7 @@ fn bounds<T: Float>(lower: T, upper: T) -> Result<(), Error> {
 ///
 /// # See also
 ///
-/// - [`uniform_open`](crate::uniform_open): the uniform value from raw bits.
+/// - [`uniform_open`]: the uniform value from raw bits.
 /// - [`monte_carlo_fixed`](crate::monte_carlo_fixed): many draws through a model.
 pub fn sample<T: Float, R: RandomSource>(
     distribution: &Distribution<T>,

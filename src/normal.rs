@@ -61,7 +61,7 @@ use crate::{Error, Float};
 ///
 /// # See also
 ///
-/// - [`normal_quantile`](crate::normal_quantile): the inverse.
+/// - [`normal_quantile`]: the inverse.
 /// - [`student_t_cdf`](crate::student_t_cdf): t distribution.
 /// - [`coverage_probability`](crate::coverage_probability): two-sided probability of `k`.
 pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
@@ -100,7 +100,7 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
 ///
 /// # See also
 ///
-/// - [`normal_cdf`](crate::normal_cdf): the inverse.
+/// - [`normal_cdf`]: the inverse.
 /// - [`student_t_quantile`](crate::student_t_quantile): t distribution.
 /// - [`coverage_factor`](crate::coverage_factor): two-sided factor from a coverage probability.
 pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
