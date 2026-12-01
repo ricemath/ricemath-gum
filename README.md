@@ -4,7 +4,7 @@ Compute measurement uncertainty, combined standard uncertainty and coverage inte
 
 ## What you can compute
 
-These guide links reserve the planned page names; the guide pages are not yet included in this checkout.
+Use the [guide index](docs/guide/index.md) to choose a function by question or synonym.
 
 - [Combine standard uncertainties with correlation or covariance](docs/guide/combine-standard-uncertainties.md): first-order propagation.
 - [Compute sensitivity coefficients and second-order uncertainty](docs/guide/sensitivity-coefficients-and-second-order-uncertainty.md): dual numbers and jets for independent normal inputs.

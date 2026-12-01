@@ -124,7 +124,11 @@ fn guide_pages_have_required_sections_and_exact_test_copies() {
         .map(|line| line.strip_prefix("    ").unwrap_or(line))
         .collect::<Vec<_>>()
         .join("\n");
-    for link in readme.split("](docs/guide/").skip(1) {
+    for link in readme
+        .split("](docs/guide/")
+        .skip(1)
+        .filter(|link| !link.starts_with("index.md)"))
+    {
         let name = link.split_once(')').unwrap().0;
         let path = format!("{}/docs/guide/{name}", env!("CARGO_MANIFEST_DIR"));
         let page = std::fs::read_to_string(path).unwrap();
@@ -264,12 +268,24 @@ fn guide_index_covers_readme_tasks_and_questions() {
     let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
     let readme = include_str!("../README.md");
     let (tasks, _) = readme.split_once("## Install").unwrap();
-    for link in tasks.split("](docs/guide/").skip(1) {
+    for link in tasks
+        .split("](docs/guide/")
+        .skip(1)
+        .filter(|link| !link.starts_with("index.md)"))
+    {
         let name = link.split_once(')').unwrap().0;
         assert!(index.contains(name), "unindexed task: {name}");
     }
     assert!(index.contains("## Which function do I need?"));
-    for question in ["correlation", "derivatives", "Type B", "quantile", "expanded", "budget", "Monte Carlo"] {
+    for question in [
+        "correlation",
+        "derivatives",
+        "Type B",
+        "quantile",
+        "expanded",
+        "budget",
+        "Monte Carlo",
+    ] {
         assert!(index.contains(question), "missing question: {question}");
     }
 }
@@ -278,7 +294,8 @@ fn guide_index_covers_readme_tasks_and_questions() {
 fn readme_and_guide_links_resolve_inside_repository() {
     // Given README and guide links, when resolved relative to each page, then every target exists locally.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .canonicalize().unwrap();
+        .canonicalize()
+        .unwrap();
     let mut pages = vec![root.join("README.md")];
     for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
         let path = entry.unwrap().path();
@@ -291,9 +308,94 @@ fn readme_and_guide_links_resolve_inside_repository() {
         for link in text.split("](").skip(1) {
             let target = link.split_once(')').unwrap().0;
             let target = target.split(['#', '?']).next().unwrap();
-            let resolved = page.parent().unwrap().join(target).canonicalize()
+            let resolved = page
+                .parent()
+                .unwrap()
+                .join(target)
+                .canonicalize()
                 .unwrap_or_else(|error| panic!("{}: {target}: {error}", page.display()));
-            assert!(resolved.starts_with(&root), "link leaves repository: {target}");
+            assert!(
+                resolved.starts_with(&root),
+                "link leaves repository: {target}"
+            );
         }
     }
+}
+
+#[test]
+fn measurement_uncertainty_budget_block_1() -> Result<(), ricemath_gum::Error> {
+    fn main() -> Result<(), ricemath_gum::Error> {
+        use ricemath_gum::{Dual, Model, Scalar, uncertainty_budget};
+        struct Product;
+        impl Model<f64> for Product {
+            fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
+                x[0] * x[1]
+            }
+        }
+        let x = [2.0_f64, 3.0]; // Chosen length estimates in m; output area in m².
+        let u = [0.1, 0.2]; // Chosen standard uncertainties in m.
+        let nu = [f64::INFINITY; 2]; // Exactly known standard uncertainties.
+        let mut work = [Dual::constant(0.0); 2];
+        let mut c = [0.0; 2]; // Sensitivities will have units m²/m.
+        let b = uncertainty_budget(&Product, &x, &u, &nu, None, 0.95, &mut work, &mut c)?;
+        println!(
+            "area = {} m²; u_c = {} m²; U = {} m²; c = {c:?} m",
+            b.y, b.combined_standard_uncertainty, b.expanded_uncertainty
+        );
+        assert!((b.y - x[0] * x[1]).abs() <= f64::EPSILON);
+        assert!((c[0] - x[1]).abs() <= f64::EPSILON);
+        assert!((c[1] - x[0]).abs() <= f64::EPSILON);
+        assert!(
+            (b.expanded_uncertainty - b.coverage_factor * b.combined_standard_uncertainty).abs()
+                <= f64::EPSILON
+        );
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn monte_carlo_uncertainty_propagation_block_1() -> Result<(), ricemath_gum::Error> {
+    fn main() -> Result<(), ricemath_gum::Error> {
+        use ricemath_gum::{
+            Distribution, Model, RandomSource, Scalar, mc_summary, monte_carlo_fixed,
+        };
+        struct First;
+        impl Model<f64> for First {
+            fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
+                x[0]
+            }
+        }
+        // A deterministic demonstration stream, as in the crate's rustdoc example.
+        struct Counter(u64);
+        impl RandomSource for Counter {
+            fn next_u64(&mut self) -> u64 {
+                self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+                self.0
+            }
+        }
+        let inputs = [Distribution::Rectangular {
+            lower: 0.0,
+            upper: 1.0,
+        }]; // m.
+        let mut rng = Counter(0); // Supply a tested random generator for actual measurements.
+        let mut x = [0.0]; // One input value in m.
+        let mut values = [0.0; 1000]; // Chosen trial count; output values in m.
+        let s = monte_carlo_fixed(&First, &inputs, &mut rng, 0.95, &mut x, &mut values)?;
+        let replay = mc_summary(&mut values, 0.95)?; // Summarize existing values directly.
+        println!(
+            "mean = {} m; u = {} m; symmetric = [{}, {}] m; shortest = [{}, {}] m",
+            s.mean,
+            s.standard_uncertainty,
+            s.symmetric_low,
+            s.symmetric_high,
+            s.shortest_low,
+            s.shortest_high
+        );
+        assert_eq!(s.mean.to_bits(), replay.mean.to_bits());
+        assert!(s.symmetric_low <= s.symmetric_high);
+        assert!(s.shortest_low <= s.shortest_high);
+        Ok(())
+    }
+    main()
 }
