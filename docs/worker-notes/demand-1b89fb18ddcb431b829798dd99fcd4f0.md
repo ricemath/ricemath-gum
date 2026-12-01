@@ -5,4 +5,6 @@ Review failed because `tools/gate.sh` exits 1. The diff points at `usize::try_fr
 Plan: read the module doc, the current implementation, and the lint that rejects that offset conversion. Fix only `src/summary.rs` (and tests or spec if the gate requires it). Then rerun the summary tests and `tools/gate.sh`.
 
 The interval ends stay exact values of the sorted slice. Mean and standard uncertainty stay on the compensated-sum method of the module doc.
+
+Tried `cargo fmt --check`: two lines in `src/summary.rs` were over the width (`at`'s `usize::try_from`, and `total_order`). `cargo fmt --all` cleaned them and `--check` is now clean. Next: clippy and `cargo test --test summary`.
 - 2026-12-01T07:39:30Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-1b89fb18ddcb431b829798dd99fcd4f0.md, spec/sampling.yaml, src/sampling.rs, src/summary.rs, tests/sampling.rs.
