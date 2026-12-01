@@ -42,8 +42,16 @@ fn bits<T: Float>(actual: T, expected: T) {
 fn properties<T: Float>() {
     let k = T::from_f64;
     for (model, x, expected) in [
-        (models::TestModel::Linear, vec![k(1.0), k(2.0), k(3.0)], vec![k(1.0), k(2.0), k(-3.0)]),
-        (models::TestModel::Product2, vec![k(2.0), k(-3.0)], vec![k(-3.0), k(2.0)]),
+        (
+            models::TestModel::Linear,
+            vec![k(1.0), k(2.0), k(3.0)],
+            vec![k(1.0), k(2.0), k(-3.0)],
+        ),
+        (
+            models::TestModel::Product2,
+            vec![k(2.0), k(-3.0)],
+            vec![k(-3.0), k(2.0)],
+        ),
     ] {
         let mut work = vec![Dual::constant(T::ZERO); x.len()];
         let mut c = vec![T::ZERO; x.len()];
@@ -53,7 +61,10 @@ fn properties<T: Float>() {
             bits(actual, expected);
         }
     }
-    let a = Dual { value: k(2.0), derivative: T::ONE };
+    let a = Dual {
+        value: k(2.0),
+        derivative: T::ONE,
+    };
     let b = Dual::constant(k(3.0));
     bits((a * b).value, k(6.0));
     bits((a * b).derivative, k(3.0));
@@ -67,15 +78,24 @@ fn properties<T: Float>() {
     bits(a.powi(0).value, T::ONE);
     bits(a.powi(0).derivative, T::ZERO);
     bits(a.powi(-2).derivative, k(-0.25));
-    let one = Dual { value: T::ONE, derivative: T::ONE };
+    let one = Dual {
+        value: T::ONE,
+        derivative: T::ONE,
+    };
     bits(one.powi(i32::MIN).derivative, k(f64::from(i32::MIN)));
 
     // Many reproducible points check the sum and product rules with both active seeds.
     for i in 1..33 {
         let x = T::from_u32(i) / k(8.0);
         let y = T::from_u32(33 - i) / k(4.0);
-        let left = Dual { value: x, derivative: k(2.0) };
-        let right = Dual { value: y, derivative: k(-3.0) };
+        let left = Dual {
+            value: x,
+            derivative: k(2.0),
+        };
+        let right = Dual {
+            value: y,
+            derivative: k(-3.0),
+        };
         bits((left + right).value, x + y);
         bits((left + right).derivative, -T::ONE);
         bits((left * right).derivative, k(2.0) * y - k(3.0) * x);
@@ -93,26 +113,38 @@ fn invalid_inputs<T: Float>() {
     let mut work = [Dual::constant(T::ZERO)];
     let mut c = [T::ZERO];
     for x in [&[][..], &[T::NAN], &[T::INFINITY], &[-T::INFINITY]] {
-        assert!(matches!(sensitivity_coefficients(&model, x, &mut [], &mut []),
-            Err(Error::InvalidInput { name: "x", .. })));
+        assert!(matches!(
+            sensitivity_coefficients(&model, x, &mut [], &mut []),
+            Err(Error::InvalidInput { name: "x", .. })
+        ));
     }
     for len in [0, 2] {
         let mut wrong_work = vec![Dual::constant(T::ZERO); len];
         let mut wrong_c = vec![T::ZERO; len];
-        assert!(matches!(sensitivity_coefficients(&model, &[T::ONE], &mut wrong_work, &mut []),
-            Err(Error::InvalidInput { name: "work", .. })));
-        assert!(matches!(sensitivity_coefficients(&model, &[T::ONE], &mut work, &mut wrong_c),
-            Err(Error::InvalidInput { name: "c", .. })));
+        assert!(matches!(
+            sensitivity_coefficients(&model, &[T::ONE], &mut wrong_work, &mut []),
+            Err(Error::InvalidInput { name: "work", .. })
+        ));
+        assert!(matches!(
+            sensitivity_coefficients(&model, &[T::ONE], &mut work, &mut wrong_c),
+            Err(Error::InvalidInput { name: "c", .. })
+        ));
     }
-    assert!(matches!(sensitivity_coefficients(&models::TestModel::Square, &[T::MAX], &mut work, &mut c),
-        Err(Error::NoValue { .. })));
+    assert!(matches!(
+        sensitivity_coefficients(&models::TestModel::Square, &[T::MAX], &mut work, &mut c),
+        Err(Error::NoValue { .. })
+    ));
     struct Root;
     impl<T: Float> Model<T> for Root {
-        fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0].sqrt() }
+        fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
+            x[0].sqrt()
+        }
     }
     // A finite value with an infinite derivative must also be rejected.
-    assert!(matches!(sensitivity_coefficients(&Root, &[T::ZERO], &mut work, &mut c),
-        Err(Error::NoValue { .. })));
+    assert!(matches!(
+        sensitivity_coefficients(&Root, &[T::ZERO], &mut work, &mut c),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]

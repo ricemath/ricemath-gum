@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: dual
 module: dual
-status: planned
+status: implemented
 row: DUAL-SENSITIVITY
 functions: [sensitivity_coefficients]
 signatures: |
