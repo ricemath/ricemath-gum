@@ -383,15 +383,7 @@ fn monte_carlo_uncertainty_propagation_block_1() -> Result<(), ricemath_gum::Err
         let mut values = [0.0; 1000]; // Chosen trial count; output values in m.
         let s = monte_carlo_fixed(&First, &inputs, &mut rng, 0.95, &mut x, &mut values)?;
         let replay = mc_summary(&mut values, 0.95)?; // Summarize existing values directly.
-        println!(
-            "mean = {} m; u = {} m; symmetric = [{}, {}] m; shortest = [{}, {}] m",
-            s.mean,
-            s.standard_uncertainty,
-            s.symmetric_low,
-            s.symmetric_high,
-            s.shortest_low,
-            s.shortest_high
-        );
+        println!("Monte Carlo summary (m): {s:?}");
         assert_eq!(s.mean.to_bits(), replay.mean.to_bits());
         assert!(s.symmetric_low <= s.symmetric_high);
         assert!(s.shortest_low <= s.shortest_high);
