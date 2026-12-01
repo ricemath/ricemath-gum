@@ -14,10 +14,18 @@
 //! The crate is unit-neutral: an uncertainty has the unit of its quantity, and a sensitivity
 //! coefficient has the unit of the output divided by the unit of the input.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the module [`combine`] is written. Each other function module holds the description
-//! of the functions that a row writes; functions are called by their module path, for example
-//! `ricemath_gum::welch::effective_degrees_of_freedom`.
+//! Public functions and types are available both at the crate root and in their modules.
+//!
+//! ```
+//! use ricemath_gum::{
+//!     effective_degrees_of_freedom, type_b_degrees_of_freedom, normal_cdf, normal_quantile,
+//!     student_t_cdf, student_t_quantile, coverage_factor, expanded_uncertainty,
+//!     coverage_probability, sensitivity_coefficients, mixed_derivatives,
+//!     second_order_standard_uncertainty, uncertainty_budget, uniform_open, sample, mc_summary,
+//!     monte_carlo_fixed, monte_carlo_adaptive, Dual, Jet, Derivatives, Budget, RandomSource,
+//!     Distribution, McSummary, McResult,
+//! };
+//! ```
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing: a function
 //! that needs room takes a slice from the caller. All transcendental math goes through
@@ -53,12 +61,23 @@ pub use error::Error;
 pub use float::Float;
 pub use scalar::{Model, Scalar};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions and types that the other rows wrote.
+// Public functions and types are also available at the crate root.
 pub use combine::{
     combined_standard_uncertainty, combined_standard_uncertainty_correlated,
     combined_standard_uncertainty_covariance,
 };
+
+pub use budget::{Budget, uncertainty_budget};
+pub use coverage::{coverage_factor, coverage_probability, expanded_uncertainty};
+pub use dual::{Dual, sensitivity_coefficients};
+pub use jet::{Derivatives, Jet, mixed_derivatives};
+pub use monte_carlo::{McResult, monte_carlo_adaptive, monte_carlo_fixed};
+pub use normal::{normal_cdf, normal_quantile};
+pub use sampling::{Distribution, RandomSource, sample, uniform_open};
+pub use second_order::second_order_standard_uncertainty;
+pub use student_t::{student_t_cdf, student_t_quantile};
+pub use summary::{McSummary, mc_summary};
+pub use welch::{effective_degrees_of_freedom, type_b_degrees_of_freedom};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
