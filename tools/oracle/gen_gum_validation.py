@@ -54,10 +54,11 @@ def rows(kind: type) -> list[str]:
             if field != "passed":
                 scale = float(value) if field == "delta" else max(abs(v) for v in args[:4])
                 error = abs(decimal.Decimal(float(mirror[field])) - value)
-                ratio = 4 * float(error) / (float(np.finfo(kind).eps) * scale)
-                k = 2 ** max(4, math.ceil(math.log2(max(1.0, ratio))))
+                k = 16
+                while k < 4 * float(error) / (float(np.finfo(kind).eps) * scale):
+                    k *= 2
             out.append("\t".join(map(str, ["gum_validation", field, ",".join(map(repr, args)),
-                                          "-", float(value), scale, k, float(other[field]) ])))
+                                          "-", float(value), scale, k, float(other[field])])))
     for name, index, bad in ERRORS:
         args = [1.0, 0.5, 0.0, 2.0, 0.1, 2]
         args[index] = bad
@@ -73,6 +74,6 @@ if __name__ == "__main__":
     for kind, name in ((np.float64, "gum_validation.tsv"), (np.float32, "gum_validation_f32.tsv")):
         header = [f"# made by tools/oracle/gen_gum_validation.py; do not edit; date {date}",
                   f"# mpmath {version('mpmath')}, numpy {np.__version__}",
-                  "# bound |y-o| <= k eps scale; k = least power of 2 >= 4x mirror error, >= 16; "
-                  "flag: k=0 equality; columns: function field args error o scale k x"]
+                  ("# bound |y-o| <= k eps scale; k = least power of 2 >= 4x mirror error, >= 16; "
+                   "flag: k=0 equality; columns: function field args error o scale k x")]
         (OUT / name).write_text("\n".join(header + rows(kind)) + "\n", encoding="utf-8")

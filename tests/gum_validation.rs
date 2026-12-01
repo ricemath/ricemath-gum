@@ -51,13 +51,9 @@ fn properties<T: Float>() {
 }
 
 #[test]
-fn replay_and_properties_f64() {
+fn replay_and_properties() {
     replay::<f64>(include_str!("data/gum_validation.tsv"));
-    properties::<f64>();
-}
-
-#[test]
-fn replay_and_properties_f32() {
     replay::<f32>(include_str!("data/gum_validation_f32.tsv"));
+    properties::<f64>();
     properties::<f32>();
 }
