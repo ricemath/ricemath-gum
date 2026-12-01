@@ -6,27 +6,53 @@ mod common;
 use ricemath_gum::coverage::{coverage_factor, coverage_probability, expanded_uncertainty};
 use ricemath_gum::{Error, Float};
 
-fn replay<T: Float>() -> [(usize, usize, usize); 3] {
+fn replay_factor<T: Float>() {
     let r = common::replay::<T, _>("coverage_factor", |_, _, a| coverage_factor(a[0], a[1]));
-    let factor = (r.rows, r.error_rows, r.x_rows);
+    assert_eq!((r.rows, r.error_rows, r.x_rows), (127, 7, 112));
+}
+
+fn replay_expanded<T: Float>() {
     let r = common::replay::<T, _>("expanded_uncertainty", |_, _, a| {
         expanded_uncertainty(a[0], a[1], a[2])
     });
-    let expanded = (r.rows, r.error_rows, r.x_rows);
+    assert_eq!((r.rows, r.error_rows, r.x_rows), (29, 5, 16));
+}
+
+fn replay_probability<T: Float>() {
     let r = common::replay::<T, _>("coverage_probability", |_, _, a| {
         coverage_probability(a[0], a[1])
     });
-    [factor, expanded, (r.rows, r.error_rows, r.x_rows)]
+    assert_eq!((r.rows, r.error_rows, r.x_rows), (75, 4, 60));
 }
 
 #[test]
-fn replay_f64() {
-    assert_eq!(replay::<f64>(), [(127, 7, 112), (29, 5, 16), (75, 4, 60)]);
+fn replay_factor_f64() {
+    replay_factor::<f64>();
 }
 
 #[test]
-fn replay_f32() {
-    assert_eq!(replay::<f32>(), [(127, 7, 112), (29, 5, 16), (75, 4, 60)]);
+fn replay_factor_f32() {
+    replay_factor::<f32>();
+}
+
+#[test]
+fn replay_expanded_f64() {
+    replay_expanded::<f64>();
+}
+
+#[test]
+fn replay_expanded_f32() {
+    replay_expanded::<f32>();
+}
+
+#[test]
+fn replay_probability_f64() {
+    replay_probability::<f64>();
+}
+
+#[test]
+fn replay_probability_f32() {
+    replay_probability::<f32>();
 }
 
 fn properties<T: Float>(bound: T) {
@@ -99,6 +125,10 @@ fn invalid_inputs<T: Float>() {
             Err(Error::InvalidInput { name: "nu", .. })
         ));
     }
+}
+
+fn invalid_uncertainty_and_factor<T: Float>() {
+    let p = T::from_f64(0.95);
     for bad in [-T::ONE, T::NAN, T::INFINITY, -T::INFINITY] {
         assert!(matches!(
             expanded_uncertainty(bad, T::ZERO, T::ZERO),
@@ -129,4 +159,6 @@ fn invalid_inputs<T: Float>() {
 fn validation_both_types() {
     invalid_inputs::<f64>();
     invalid_inputs::<f32>();
+    invalid_uncertainty_and_factor::<f64>();
+    invalid_uncertainty_and_factor::<f32>();
 }
