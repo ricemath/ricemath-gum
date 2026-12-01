@@ -113,3 +113,146 @@ fn package_and_repository_metadata_meet_search_limits() {
         .contains(category)
     }));
 }
+
+#[test]
+fn guide_pages_have_required_sections_and_exact_test_copies() {
+    // Given the first five README tasks, when read, then each guide has a tested example and input rules.
+    let readme = include_str!("../README.md");
+    let source = include_str!("doc_examples.rs");
+    let normalized = source
+        .lines()
+        .map(|line| line.strip_prefix("    ").unwrap_or(line))
+        .collect::<Vec<_>>()
+        .join("\n");
+    for link in readme.split("](docs/guide/").skip(1).take(5) {
+        let name = link.split_once(')').unwrap().0;
+        let path = format!("{}/docs/guide/{name}", env!("CARGO_MANIFEST_DIR"));
+        let page = std::fs::read_to_string(path).unwrap();
+        for section in ["Inputs", "Errors", "Accuracy", "Pitfalls", "Related"] {
+            let heading = format!("## {section}");
+            assert!(page.contains(&heading), "{name}: missing {section}");
+        }
+        assert!(page.lines().count() <= 70, "{name}: too long");
+        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+        assert!(!blocks.is_empty(), "{name}: no example");
+        for block in blocks {
+            let (body, _) = block.split_once("```").unwrap();
+            assert!(
+                normalized.contains(body.trim_end()),
+                "{name}: example differs from test"
+            );
+        }
+    }
+}
+
+#[test]
+fn combine_standard_uncertainties_block_1() -> Result<(), ricemath_gum::Error> {
+    fn main() -> Result<(), ricemath_gum::Error> {
+        use ricemath_gum::{
+            combined_standard_uncertainty, combined_standard_uncertainty_correlated,
+            combined_standard_uncertainty_covariance,
+        };
+        let c = [1.0_f64, 1.0]; // Add two lengths: sensitivities in m/m.
+        let u = [0.1, 0.2]; // Chosen standard uncertainties in m.
+        let r = [1.0, 0.0, 0.0, 1.0]; // Independent inputs, row-major.
+        let v = [u[0] * u[0], 0.0, 0.0, u[1] * u[1]]; // m².
+        let uc = combined_standard_uncertainty(&c, &u)?;
+        let correlated = combined_standard_uncertainty_correlated(&c, &u, &r)?;
+        let covariance = combined_standard_uncertainty_covariance(&c, &v)?;
+        println!(
+            "u_c = {uc} m; identity correlation = {correlated} m; covariance = {covariance} m"
+        );
+        assert!((uc - correlated).abs() <= f64::EPSILON);
+        assert!((uc - covariance).abs() <= f64::EPSILON);
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn sensitivity_coefficients_and_second_order_uncertainty_block_1() -> Result<(), ricemath_gum::Error>
+{
+    fn main() -> Result<(), ricemath_gum::Error> {
+        use ricemath_gum::{
+            Dual, Jet, Model, Scalar, mixed_derivatives, second_order_standard_uncertainty,
+            sensitivity_coefficients,
+        };
+        struct Product;
+        impl Model<f64> for Product {
+            fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
+                x[0] * x[1]
+            }
+        }
+        let x = [0.0_f64, 0.0]; // Two length estimates in m.
+        let u = [0.1, 0.2]; // Chosen standard uncertainties in m.
+        let mut dual = [Dual::constant(0.0); 2];
+        let mut jet = [Jet::constant(0.0); 2];
+        let mut c = [0.0; 2];
+        let y = sensitivity_coefficients(&Product, &x, &mut dual, &mut c)?;
+        let derivatives = mixed_derivatives(&Product, &x, 0, 1, &mut jet)?;
+        let uc = second_order_standard_uncertainty(&Product, &x, &u, &mut jet)?;
+        println!(
+            "area = {y} m²; c = {c:?} m; mixed derivative = {}; u_c = {uc} m²",
+            derivatives.d_ij
+        );
+        assert!((uc - u[0] * u[1]).abs() <= f64::EPSILON);
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn welch_satterthwaite_degrees_of_freedom_block_1() -> Result<(), ricemath_gum::Error> {
+    fn main() -> Result<(), ricemath_gum::Error> {
+        use ricemath_gum::{effective_degrees_of_freedom, type_b_degrees_of_freedom};
+        let c = [1.0_f64]; // Sensitivity in m/m.
+        let u = [0.1]; // Chosen standard uncertainty in m.
+        let nu = [10.0]; // Chosen input degrees of freedom, dimensionless.
+        let effective = effective_degrees_of_freedom(&c, &u, &nu)?;
+        let type_b = type_b_degrees_of_freedom(0.5_f64)?; // Relative uncertainty, not percent.
+        let known = type_b_degrees_of_freedom(0.0_f64)?;
+        println!("effective degrees of freedom = {effective}; Type B = {type_b}; known = {known}");
+        assert!((effective - nu[0]).abs() <= f64::EPSILON * effective);
+        assert!(known.is_infinite());
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn normal_and_student_t_quantiles_block_1() -> Result<(), ricemath_gum::Error> {
+    fn main() -> Result<(), ricemath_gum::Error> {
+        use ricemath_gum::{normal_cdf, normal_quantile, student_t_cdf, student_t_quantile};
+        let p = 0.5_f64; // Cumulative probability, dimensionless.
+        let nu = 1.0_f64; // Degrees of freedom, dimensionless.
+        let z = normal_quantile(p)?;
+        let t = student_t_quantile(p, nu)?;
+        let normal_probability = normal_cdf(z)?;
+        let t_probability = student_t_cdf(t, nu)?;
+        println!(
+            "normal quantile = {z}; t quantile = {t}; CDFs = {normal_probability}, {t_probability}"
+        );
+        assert!((normal_probability - p).abs() <= f64::EPSILON);
+        assert!((t_probability - p).abs() <= f64::EPSILON);
+        Ok(())
+    }
+    main()
+}
+
+#[test]
+fn coverage_factors_and_expanded_uncertainty_block_1() -> Result<(), ricemath_gum::Error> {
+    fn main() -> Result<(), ricemath_gum::Error> {
+        use ricemath_gum::{coverage_factor, coverage_probability, expanded_uncertainty};
+        let uc = 0.1_f64; // Chosen combined standard uncertainty in m.
+        let p = 0.95_f64; // Chosen central coverage probability, dimensionless.
+        let nu = f64::INFINITY; // Normal coverage; finite positive nu selects Student t.
+        let k = coverage_factor(p, nu)?;
+        let expanded = expanded_uncertainty(uc, p, nu)?;
+        let probability = coverage_probability(k, nu)?;
+        println!("k = {k}; expanded uncertainty = {expanded} m; coverage = {probability}");
+        assert!((expanded - k * uc).abs() <= f64::EPSILON);
+        assert!((probability - p).abs() <= f64::EPSILON);
+        Ok(())
+    }
+    main()
+}
