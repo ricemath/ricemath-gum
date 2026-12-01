@@ -1,6 +1,5 @@
 //! Replay of the correlated normal Monte Carlo rows and the diagonal and seed properties.
 #![cfg(test)]
-mod common;
 #[path = "common/rng.rs"]
 mod rng;
 use ricemath_gum::monte_carlo::{monte_carlo_fixed, monte_carlo_fixed_correlated};
