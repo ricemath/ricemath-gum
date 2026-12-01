@@ -17,8 +17,8 @@ def exact(c: np.ndarray, v: np.ndarray) -> tuple[list[list[Fraction]], list[list
     terms = [[[cf[i][p] * vf[p][q] * cf[j][q]
                for p in range(c.shape[1]) for q in range(c.shape[1])]
               for j in range(c.shape[0])] for i in range(c.shape[0])]
-    return ([[sum(t) for t in row] for row in terms],
-            [[sum(map(abs, t)) for t in row] for row in terms])
+    return ([[sum(t, Fraction(0)) for t in row] for row in terms],
+            [[sum(map(abs, t), Fraction(0)) for t in row] for row in terms])
 def decimal(x: Fraction) -> Decimal:
     """Convert an exact fraction at the caller's decimal precision."""
     return Decimal(x.numerator) / Decimal(x.denominator)
@@ -34,7 +34,7 @@ def mirror_entry(c: np.ndarray, v: np.ndarray, i: int, j: int) -> float:
     else:
         inner = np.cumsum(e*b, axis=1, dtype=t)[:, -1]
         total = np.cumsum(a*inner, dtype=t)[-1]
-    parts = [math.frexp(float(f)) for f in [total, mi, mj, mv]]
+    parts = [math.frexp(float(f)) for f in (total, mi, mj, mv)]
     return float(t(math.ldexp(math.prod(f for f, _ in parts), sum(p for _, p in parts))))
 def rows(dtype: type, date: str) -> list[str]:
     """Build both functions' rows from exact fractions and independent NumPy products."""
@@ -46,7 +46,7 @@ def rows(dtype: type, date: str) -> list[str]:
               "k=least power of 2 >= max(16, 4*mirror error/(eps*scale))"),
               ]
     eps = float(np.finfo(dtype).eps)
-    for m, n in [(1, 3), (2, 2), (3, 4)]:
+    for m, n in ((1, 3), (2, 2), (3, 4)):
         for kind in range(3):
             c = np.array([[(-1 if kind == 1 and (i+j) % 2 else 1) * (i+j+1)
                            for j in range(n)] for i in range(m)], dtype=dtype)
@@ -57,7 +57,7 @@ def rows(dtype: type, date: str) -> list[str]:
             o, scales = exact(c, v)
             x = c.astype(np.float64) @ v.astype(np.float64) @ c.astype(np.float64).T
             i, j = 0, m-1
-            for fn in ["output_covariance", "output_correlation"]:
+            for fn in ("output_covariance", "output_correlation"):
                 with localcontext(prec=80):
                     ref, scale = decimal(o[i][j]), decimal(scales[i][j])
                     values = list(c.flat) + list(v.flat)
@@ -78,7 +78,7 @@ def rows(dtype: type, date: str) -> list[str]:
                     k = 2 ** math.ceil(math.log2(bound))
                     args = ",".join(map(str, [i*m+j, m, *map(float, values)]))
                     result.append(f"{fn}\t{c.size}\t{args}\t-\t{ref}\t{scale}\t{k}\t{cross!r}")
-    for fn, n, args, error in [
+    for fn, n, args, error in (
         ("output_covariance", 1, "0,0,1,1", "m"),
         ("output_covariance", 0, "0,1,1", "c"),
         ("output_covariance", 1, "0,2,1,1", "c"),
@@ -87,17 +87,14 @@ def rows(dtype: type, date: str) -> list[str]:
         ("output_covariance", 1, "0,1,1,-1", "v"),
         ("output_covariance", 2, "0,1,1,1,1,0,1,1", "v"),
         ("output_correlation", 1, "0,1,0", "NoValue"),
-    ]:
+    ):
         result.append(f"{fn}\t{n}\t{args}\t{error}\t0\t1\t16\t0")
     return result
-def main() -> None:
-    """Write only the two task-owned data files."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
     args = parser.parse_args()
-    for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         path = ROOT / "tests" / "data" / f"multivariate{suffix}.tsv"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("\n".join(rows(dtype, str(args.date))) + "\n", encoding="utf-8")
-if __name__ == "__main__":
-    main()
