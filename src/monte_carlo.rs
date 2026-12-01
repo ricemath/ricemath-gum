@@ -58,12 +58,10 @@
 //! parameters of each input in order, then `p`; column `n` is the number of inputs; fields
 //! `mean`, `u`, `sym_low`, `sym_high`, `short_low`, `short_high`. The random source is
 //! `tests/common/rng.rs` with that seed; the adaptive test gives `values` a length of 400000.
-
 use crate::error::{check_len, check_not_empty, invalid, value};
 use crate::sampling::{Distribution, RandomSource, sample};
 use crate::summary::{McSummary, mc_summary};
 use crate::{Error, Float, Model};
-
 /// An adaptive run's summary, trial counts, and achieved numerical tolerance.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct McResult<T> {
@@ -76,7 +74,6 @@ pub struct McResult<T> {
     /// Tolerance derived from the uncertainty and requested significant digits.
     pub numerical_tolerance: T,
 }
-
 fn check<T: Float>(inputs: &[Distribution<T>], p: T, x: &[T]) -> Result<(), Error> {
     check_not_empty("inputs", inputs)?;
     check_len("x", x, inputs.len())?;
@@ -85,7 +82,6 @@ fn check<T: Float>(inputs: &[Distribution<T>], p: T, x: &[T]) -> Result<(), Erro
     }
     Ok(())
 }
-
 fn trials<T: Float, M: Model<T>, R: RandomSource>(
     model: &M,
     inputs: &[Distribution<T>],
@@ -101,7 +97,6 @@ fn trials<T: Float, M: Model<T>, R: RandomSource>(
     }
     Ok(())
 }
-
 /// Propagates independent inputs through `model` for `values.len()` trials.
 ///
 /// # Errors
@@ -140,13 +135,11 @@ pub fn monte_carlo_fixed<T: Float, M: Model<T>, R: RandomSource>(
     trials(model, inputs, rng, x, values)?;
     mc_summary(values, p)
 }
-
 fn full() -> Error {
     Error::NoConvergence {
         reason: "buffer cannot hold another complete batch",
     }
 }
-
 /// Compensated sum for the two-pass uncertainty of all completed trials.
 fn sum<T: Float>(values: impl Iterator<Item = T>) -> T {
     let (mut sum, mut correction) = (T::ZERO, T::ZERO);
@@ -162,7 +155,6 @@ fn sum<T: Float>(values: impl Iterator<Item = T>) -> T {
     }
     sum + correction
 }
-
 fn tolerance<T: Float>(values: &[T], digits: u32) -> Result<T, Error> {
     let n = u32::try_from(values.len()).map_err(|_| invalid("values", "too many values"))?;
     let mean = value(sum(values.iter().copied()) / T::from_u32(n))?;
@@ -176,16 +168,15 @@ fn tolerance<T: Float>(values: &[T], digits: u32) -> Result<T, Error> {
     }
     let ten = 10.0_f64;
     let mut e = 0;
-    while ten.powi(e) > u.to_f64() {
+    while Float::powi(ten, e) > u.to_f64() {
         e -= 1;
     }
-    while ten.powi(e + 1) <= u.to_f64() {
+    while Float::powi(ten, e + 1) <= u.to_f64() {
         e += 1;
     }
     let digits = i32::try_from(digits).map_err(|_| invalid("significant_digits", "too large"))?;
-    Ok(T::from_f64(0.5 * ten.powi(e - digits + 1)))
+    Ok(T::from_f64(0.5 * Float::powi(ten, e - digits + 1)))
 }
-
 /// Propagates independent inputs until the four batch statistics meet the stop rule.
 ///
 /// # Errors
