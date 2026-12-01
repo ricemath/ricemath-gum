@@ -4,7 +4,6 @@ use ricemath_gum::combine::{
     combined_standard_uncertainty_covariance, output_correlation, output_covariance,
 };
 use ricemath_gum::{Error, Float};
-
 fn replay<T: Float>(data: &str) {
     let mut errors = 0;
     for line in data.lines().filter(|s| !s.starts_with('#')) {
@@ -49,13 +48,11 @@ fn replay<T: Float>(data: &str) {
     }
     assert_eq!(errors, 8);
 }
-
 #[test]
 fn generated_bounds_and_errors() {
     replay::<f64>(include_str!("data/multivariate.tsv"));
     replay::<f32>(include_str!("data/multivariate_f32.tsv"));
 }
-
 fn properties<T: Float>() {
     let c = [1.5, -2.0, 0.25, 3.0].map(T::from_f64);
     let v = [4.0, -1.0, -1.0, 9.0].map(T::from_f64);
@@ -75,13 +72,11 @@ fn properties<T: Float>() {
     assert!(r.iter().all(|x| x.abs() <= T::ONE));
     assert_eq!(r[1].to_f64().to_bits(), r[2].to_f64().to_bits());
 }
-
 #[test]
 fn scalar_equivalence_and_correlation() {
     properties::<f64>();
     properties::<f32>();
 }
-
 #[test]
 fn boundaries_and_validation_order() {
     let mut out = [0.0_f64; 4];
@@ -105,12 +100,12 @@ fn boundaries_and_validation_order() {
             matches!(output_correlation(u, m, &mut out), Err(Error::InvalidInput { name: got, .. }) if got == name)
         );
     }
-    assert!(matches!(
+    for result in [
         output_correlation(&[-1.0], 1, &mut out[..1]),
-        Err(Error::NoValue { .. })
-    ));
-    assert!(matches!(
         output_covariance(&[1.0, -1.0], 1, &[1.0, 2.0, 2.0, 1.0], &mut out[..1]),
+        output_covariance(&[f64::MAX], 1, &[1.0], &mut out[..1]),
+    ] { assert!(matches!(result, Err(Error::NoValue { .. }))); }
+    output_covariance(&[1.0, -1.0], 1, &[1.0, 2.0, 2.0, 1.0], &mut out[..1]),
         Err(Error::NoValue { .. })
     ));
     assert!(matches!(

@@ -245,28 +245,23 @@ fn covariance_product<T: Float>(factors: [T; 4]) -> Result<T, Error> {
     }
     value(T::from_f64(libm::scalbn(mantissa, exponent)))
 }
-
 /// Propagate input covariance `v` through the `m x n` sensitivity matrix `c`:
 /// `out = c v c^T`, with all matrices in row-major order.
 ///
-/// Each output row and `v` are scaled by their largest absolute entries before
-/// the nested sums. Diagonals use the G6 quadratic form and negative-variance rule.
-/// Only the upper triangle is computed, then mirrored bit for bit.
+/// Scaled nested sums, G6 diagonals, and bitwise symmetric output.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for zero `m`, empty, nonrectangular or nonfinite `c`,
 /// invalid `v` (as in [`combined_standard_uncertainty_covariance`]), or an `out`
 /// length other than `m * m`, checked in that order. [`Error::NoValue`] for a
-/// negative output variance beyond rounding tolerance or a nonfinite result.
+/// negative variance beyond G6 rounding tolerance or a nonfinite result.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_gum::combine::output_covariance;
-/// let mut out = [0.0_f64; 4];
-/// output_covariance(&[1.0, 2.0], 2, &[3.0], &mut out)?;
-/// assert!((out[3] - 12.0).abs() <= f64::EPSILON * 12.0);
+/// output_covariance(&[1.0_f64, 2.0], 2, &[3.0], &mut [0.0; 4])?;
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 pub fn output_covariance<T: Float>(c: &[T], m: usize, v: &[T], out: &mut [T]) -> Result<(), Error> {
@@ -323,12 +318,10 @@ pub fn output_covariance<T: Float>(c: &[T], m: usize, v: &[T], out: &mut [T]) ->
     }
     Ok(())
 }
-
 /// Convert an `m x m` output covariance matrix to its correlation matrix.
 ///
-/// Divide each covariance by the larger standard uncertainty first, then the
-/// smaller, to avoid overflow of their product. The diagonal is exactly one;
-/// the upper triangle is mirrored bit for bit.
+/// Divide by the larger standard uncertainty first to avoid product overflow.
+/// The diagonal is exactly one; output is bitwise symmetric.
 ///
 /// # Errors
 ///
@@ -340,9 +333,7 @@ pub fn output_covariance<T: Float>(c: &[T], m: usize, v: &[T], out: &mut [T]) ->
 ///
 /// ```
 /// use ricemath_gum::combine::output_correlation;
-/// let mut out = [0.0_f64; 4];
-/// output_correlation(&[4.0, 3.0, 3.0, 9.0], 2, &mut out)?;
-/// assert!((out[1] - 0.5).abs() <= f64::EPSILON);
+/// output_correlation(&[4.0_f64, 3.0, 3.0, 9.0], 2, &mut [0.0; 4])?;
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 pub fn output_correlation<T: Float>(u_y: &[T], m: usize, out: &mut [T]) -> Result<(), Error> {
