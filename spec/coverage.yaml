@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: coverage
 module: coverage
-status: planned
+status: implemented
 row: COVERAGE-FACTOR
 functions: [coverage_factor, expanded_uncertainty, coverage_probability]
 signatures: |
