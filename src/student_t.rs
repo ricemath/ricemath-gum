@@ -77,21 +77,24 @@ fn nonzero(x: f64) -> f64 {
     if Float::abs(x) < 1e-300 { 1e-300 } else { x }
 }
 
-fn fraction(a: f64, b: f64, x: f64) -> Result<f64, Error> {
+fn fraction(a: f64, b: f64, x: f64, y: f64) -> Result<f64, Error> {
     let mut c = 1.0;
-    let mut d = 1.0 / nonzero(1.0 - (a + b) * x / (a + 1.0));
+    let mut d = 1.0 / nonzero(((1.0 - b) + (a + b) * y) / (a + 1.0));
     let mut h = d;
     for m in 1..=1000_u32 {
         let m = f64::from(m);
         let twice = 2.0 * m;
         let first = m * (b - m) * x / ((a + twice - 1.0) * (a + twice));
-        let second = -(a + m) * (a + b + m) * x / ((a + twice) * (a + twice + 1.0));
-        for coefficient in [first, second] {
-            d = 1.0 / nonzero(1.0 + coefficient * d);
-            c = nonzero(1.0 + coefficient / c);
-            h *= d * c;
-        }
-        if Float::abs(d * c - 1.0) <= f64::EPSILON {
+        d = 1.0 / nonzero(1.0 + first * d);
+        c = nonzero(1.0 + first / c);
+        h *= d * c;
+        let delta = (a * (twice + 1.0 - b) + m * (3.0 * m + 2.0 - b))
+            / ((a + twice) * (a + twice + 1.0));
+        let correction = if x < 0.5 { 1.0 - (1.0 - delta) * x } else { delta + (1.0 - delta) * y };
+        d = 1.0 / nonzero((1.0 - d) + correction * d);
+        c = nonzero(((c - 1.0) + correction) / c);
+        h *= d * c;
+        if Float::abs(d * c - 1.0) <= 4.0 * f64::EPSILON {
             return Ok(h);
         }
     }
@@ -112,9 +115,9 @@ fn log_tail(t: f64, nu: f64) -> Result<f64, Error> {
     let y = Float::exp(ly);
     let front = a * lx + 0.5 * ly - log_beta(a);
     let beta_log = if x < (a + 1.0) / (a + 2.5) {
-        front + Float::ln(fraction(a, 0.5, x)?) - Float::ln(a)
+        front + Float::ln(fraction(a, 0.5, x, y)?) - Float::ln(a)
     } else {
-        Float::ln_1p(-Float::exp(front + Float::ln(fraction(0.5, a, y)?) + Float::ln(2.0)))
+        Float::ln_1p(-Float::exp(front + Float::ln(fraction(0.5, a, y, x)?) + Float::ln(2.0)))
     };
     Ok(beta_log - Float::ln(2.0))
 }
