@@ -1,0 +1,20 @@
+description = "Rust measurement uncertainty by the GUM (JCGM 100) and Monte Carlo supplement (JCGM 101): correlated propagation, dual-number sensitivities, second-order terms, Welch-Satterthwaite degrees of freedom, coverage factors and coverage intervals. Supports f32, f64 and no_std without allocation."
+topics = ["rust", "measurement-uncertainty", "uncertainty-propagation", "metrology", "gum", "jcgm-100", "jcgm-101", "monte-carlo", "welch-satterthwaite", "coverage-factor", "expanded-uncertainty", "coverage-interval", "dual-numbers", "sensitivity-coefficients", "student-t", "normal-distribution", "no-std", "second-order"]
+search_phrases = [
+    "Rust measurement uncertainty GUM",
+    "JCGM 100 uncertainty propagation",
+    "JCGM 101 Monte Carlo uncertainty",
+    "combined standard uncertainty correlated inputs",
+    "uncertainty propagation covariance matrix Rust",
+    "Welch Satterthwaite effective degrees of freedom",
+    "Type B uncertainty degrees of freedom",
+    "coverage factor Student t distribution",
+    "expanded uncertainty coverage probability",
+    "dual number sensitivity coefficients Rust",
+    "second order uncertainty propagation normal inputs",
+    "Monte Carlo symmetric shortest coverage interval",
+    "adaptive Monte Carlo measurement uncertainty",
+    "normal and Student t quantile Rust",
+    "no_std uncertainty budget without allocation",
+    "Box Muller Marsaglia Tsang random sampling",
+]
