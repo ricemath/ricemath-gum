@@ -12,10 +12,12 @@ The files are written only when route X agrees with route O on every row.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import importlib.metadata
 import pathlib
 import statistics
 from fractions import Fraction
+from itertools import chain
 
 import numpy as np
 
@@ -30,19 +32,6 @@ CASES = [
     ([1.0, 2.0, 3.0], [1.0, 2.0, 3.0], 1.0, [1.0, -1.0, 1.0], 9),
 ]
 OUT = pathlib.Path(__file__).resolve().parent.parent.parent / "tests" / "data"
-
-
-def version(name: str) -> str:
-    """Return the installed version of a package, or 'absent'."""
-    try:
-        return importlib.metadata.version(name)
-    except importlib.metadata.PackageNotFoundError:
-        return "absent"
-
-
-def num(v: float) -> str:
-    """Return the text of a float that reads back exactly."""
-    return repr(float(v))
 
 
 def matrix(sd: list[float], r: float, dtype: type) -> list[list[float]]:
@@ -96,11 +85,6 @@ def numpy_run(
     }
 
 
-def join(values: list[float]) -> str:
-    """Return a comma-separated list of numbers."""
-    return ",".join(num(x) for x in values)
-
-
 def rows(dtype: type) -> list[str]:
     """Return the data rows of one type; stop when route X misses the bound."""
     out = []
@@ -111,44 +95,48 @@ def rows(dtype: type) -> list[str]:
         o = oracle(m, v, coef)
         s = scales(o)
         x = numpy_run(m, v, coef, seed)
-        args = join(m + [c for row in v for c in row] + coef + [P])
+        args = ",".join(map(repr, [*m, *chain.from_iterable(v), *coef, P]))
         for field in ("mean", "u", "low", "high"):
             if abs(x[field] - o[field]) > K * s[field]:
                 message = f"route X misses the bound: n={len(m)} r={r} {field}"
                 raise SystemExit(message)
             out.append(
-                f"monte_carlo_fixed_correlated\t{len(m)}\t{args}\t-\t{num(o[field])}\t"
-                f"{num(s[field])}\t{K}\ts{seed}/{field}"
+                f"monte_carlo_fixed_correlated\t{len(m)}\t{args}\t-\t{o[field]!r}\t"
+                f"{s[field]!r}\t{K}\ts{seed}/{field}"
             )
-    one = [1.0, 1.0]
-    errors = [
-        ("mean", 0, num(P), "InvalidInput:mean"),
-        (
-            "v",
-            2,
-            join([0.0, 0.0, 1.0, 0.5, 0.25, 1.0, one[0], one[1], P]),
-            "InvalidInput:v",
-        ),
-        (
-            "v",
-            2,
-            join([0.0, 0.0, -1.0, 0.0, 0.0, 1.0, one[0], one[1], P]),
-            "InvalidInput:v",
-        ),
-        (
-            "p",
-            2,
-            join([0.0, 0.0, 1.0, 0.0, 0.0, 1.0, one[0], one[1], 1.0]),
-            "InvalidInput:p",
-        ),
-        (
-            "work",
-            2,
-            join([0.0, 0.0, 1.0, 0.0, 0.0, 1.0, one[0], one[1], P]),
-            "InvalidInput:work",
-        ),
-        ("psd", 2, join([0.0, 0.0, 1.0, 2.0, 2.0, 1.0, one[0], one[1], P]), "NoValue"),
-    ]
+        errors = [
+            ("mean", 0, repr(P), "InvalidInput:mean"),
+            (
+                "v",
+                2,
+                ",".join(map(repr, [0.0, 0.0, 1.0, 0.5, 0.25, 1.0, 1.0, 1.0, P])),
+                "InvalidInput:v",
+            ),
+            (
+                "v",
+                2,
+                ",".join(map(repr, [0.0, 0.0, -1.0, 0.0, 0.0, 1.0, 1.0, 1.0, P])),
+                "InvalidInput:v",
+            ),
+            (
+                "p",
+                2,
+                ",".join(map(repr, [0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0])),
+                "InvalidInput:p",
+            ),
+            (
+                "work",
+                2,
+                ",".join(map(repr, [0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 1.0, 1.0, P])),
+                "InvalidInput:work",
+            ),
+            (
+                "psd",
+                2,
+                ",".join(map(repr, [0.0, 0.0, 1.0, 2.0, 2.0, 1.0, 1.0, 1.0, P])),
+                "NoValue",
+            ),
+        ]
     for label, n, args, error in errors:
         out.append(
             f"monte_carlo_fixed_correlated\t{n}\t{args}\t{error}\t-\t-\t{K}\ts1/{label}"
@@ -161,6 +149,9 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
+    mpmath = "absent"
+    with contextlib.suppress(importlib.metadata.PackageNotFoundError):
+        mpmath = importlib.metadata.version("mpmath")
     OUT.mkdir(exist_ok=True)
     for name, dtype, eps in (
         ("mc_correlated", np.float64, "2^-52"),
@@ -169,7 +160,7 @@ def main() -> None:
         head = [
             (
                 f"# generator: tools/oracle/gen_mc_correlated.py {VERSION};"
-                f" mpmath {version('mpmath')}"
+                f" mpmath {mpmath}"
                 f" (not used: exact fractions); numpy {np.__version__}; date {date}; eps {eps}"
             ),
             "# file: Monte Carlo, correlated normal inputs, model y = a . x; O analytic, X numpy",
