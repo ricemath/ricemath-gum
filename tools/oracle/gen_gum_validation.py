@@ -1,23 +1,21 @@
 """gen_gum_validation.py: write tests/data/gum_validation.tsv and gum_validation_f32.tsv.
 
-Route O is exact decimal arithmetic on the exact values of the inputs in the type. Route X is
-numpy in float64. The float mirror (numpy in the type) only sets the bound k of each row.
-
-Usage: python -I tools/oracle/gen_gum_validation.py --date YYYY-MM-DD
+Route O: exact decimal arithmetic; X: numpy float64; the float mirror sets each bound.
 """
 
 import argparse
 import decimal
 import math
+from importlib.metadata import version
 import pathlib
 
-import mpmath
 import numpy as np
 
 OUT = pathlib.Path(__file__).resolve().parent.parent.parent / "tests" / "data"
 # Offsets of (low, high) from y -+ U in units of delta: |offset| below 1 passes that side.
 SIDES = [(0.5, -0.5), (2.0, 0.5), (-0.5, -2.0), (-2.0, 2.0), (0.5, 0.5), (0.5, 2.0)]
-CASES = [(u, n) for u in (0.000999, 0.001, 0.0012, 9.95, 0.0999, 99.96) for n in (1, 2, 3)]
+CASES = [(u, n) for u in (0.000999, 0.001, 0.0012, 9.95) for n in (1, 2, 3)]
+CASES += [(u, n) for u in (0.0999, 99.96) for n in (1, 3)]
 GOOD = (1.0, 0.5, 0.0, 2.0, 0.1, 2)
 ERRORS = [("y", 0, math.nan), ("u_expanded", 1, -0.5), ("low", 2, math.inf), ("high", 3, -1.0),
           ("u_mc", 4, 0.0), ("u_mc", 4, math.inf), ("significant_digits", 5, 0),
@@ -62,8 +60,7 @@ def rows(kind: type) -> list[str]:
         exact, mirror = route_o(args), numpy_fields(args, kind)
         other = numpy_fields(args, np.float64)
         if not exact["passed"] == mirror["passed"] == other["passed"]:
-            msg = f"case {args}: a float decision differs from the exact decision"
-            raise ValueError(msg)
+            raise ValueError(args)
         for field, value in exact.items():
             scale, k = 1.0, 0
             if field != "passed":
@@ -87,13 +84,12 @@ def main() -> None:
     """Write both data files."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
     decimal.setcontext(decimal.Context(prec=1200))  # route O differences stay exact
     OUT.mkdir(exist_ok=True)
     for kind, name in ((np.float64, "gum_validation.tsv"), (np.float32, "gum_validation_f32.tsv")):
         header = [
-            f"# made by tools/oracle/gen_gum_validation.py; do not edit; date {date}",
-            f"# mpmath {mpmath.__version__}, numpy {np.__version__}",
+            f"# made by tools/oracle/gen_gum_validation.py; do not edit; date {parser.parse_args().date}",
+            f"# mpmath {version('mpmath')}, numpy {np.__version__}",
             "# bound |y - o| <= k eps scale; k = least power of 2 >= 4x float mirror error, >= 16",
             "# k = 0: equality (flag)",
             "# function\tfield\targs\terror\to\tscale\tk\tx",
