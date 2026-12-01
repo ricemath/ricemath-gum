@@ -7,7 +7,7 @@ mod models;
 mod rng;
 
 use models::TestModel;
-use ricemath_gum::monte_carlo::{monte_carlo_adaptive, monte_carlo_fixed};
+use ricemath_gum::monte_carlo::{McResult, monte_carlo_adaptive, monte_carlo_fixed};
 use ricemath_gum::sampling::{Distribution, RandomSource};
 use ricemath_gum::summary::McSummary;
 use ricemath_gum::{Error, Float, Model, Scalar};
@@ -76,6 +76,12 @@ fn replay<T: Float>() {
             let mut source = rng::SplitMix64::new(parts[2][1..].parse().unwrap());
             let mut x = vec![T::ZERO; n];
             let p = *args.last().unwrap();
+            let capacity = if adaptive {
+                400_000
+            } else {
+                parts[3][1..].parse().unwrap()
+            };
+            let mut values = vec![T::ZERO; capacity];
             let s = if adaptive {
                 monte_carlo_adaptive(
                     &TestModel::from_name(variant),
@@ -84,7 +90,7 @@ fn replay<T: Float>() {
                     p,
                     parts[3][1..].parse().unwrap(),
                     &mut x,
-                    &mut vec![T::ZERO; 400_000],
+                    &mut values,
                 )?
                 .summary
             } else {
@@ -94,7 +100,7 @@ fn replay<T: Float>() {
                     &mut source,
                     p,
                     &mut x,
-                    &mut vec![T::ZERO; parts[3][1..].parse().unwrap()],
+                    &mut values,
                 )?
             };
             let index = [
@@ -122,102 +128,85 @@ impl<T: Float> Model<T> for Constant {
     }
 }
 
-fn properties<T: Float>() {
+fn adaptive<T: Float, M: Model<T>>(
+    model: &M,
+    digits: u32,
+    capacity: usize,
+) -> Result<McResult<T>, Error> {
     let inputs = [Distribution::Normal {
         mean: T::ZERO,
         standard_deviation: T::ONE,
     }];
-    let p = T::from_f64(0.95);
+    let mut values = vec![T::ZERO; capacity];
+    monte_carlo_adaptive(
+        model,
+        &inputs,
+        &mut rng::SplitMix64::new(21),
+        T::from_f64(0.95),
+        digits,
+        &mut [T::ZERO],
+        &mut values,
+    )
+}
+
+fn same<T: Float>(a: McSummary<T>, b: McSummary<T>) {
+    for (a, b) in fields(a).into_iter().zip(fields(b)) {
+        assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+    }
+}
+
+fn properties<T: Float>() {
+    let inputs = [Distribution::Rectangular {
+        lower: T::ZERO,
+        upper: T::ONE,
+    }];
     let fixed = || {
+        let mut values = vec![T::ZERO; 1000];
         monte_carlo_fixed(
             &TestModel::First,
             &inputs,
             &mut rng::SplitMix64::new(31),
-            p,
+            T::from_f64(0.95),
             &mut [T::ZERO],
-            &mut vec![T::ZERO; 20_000],
+            &mut values,
         )
         .unwrap()
     };
-    for (a, b) in fields(fixed()).into_iter().zip(fields(fixed())) {
-        assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
-    }
-    let adaptive = || {
-        monte_carlo_adaptive(
-            &TestModel::First,
-            &inputs,
-            &mut rng::SplitMix64::new(21),
-            p,
-            1,
-            &mut [T::ZERO],
-            &mut vec![T::ZERO; 400_000],
-        )
-        .unwrap()
-    };
-    let a = adaptive();
-    let b = adaptive();
+    same(fixed(), fixed());
+    let a = adaptive::<T, _>(&TestModel::First, 1, 400_000).unwrap();
+    let b = adaptive::<T, _>(&TestModel::First, 1, 400_000).unwrap();
     assert_eq!(a.trials, a.batches * 10_000);
     assert!(a.batches >= 2);
     assert_eq!((a.trials, a.batches), (b.trials, b.batches));
-    for (a, b) in fields(a.summary).into_iter().zip(fields(b.summary)) {
-        assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
-    }
-    let constant = monte_carlo_adaptive(
-        &Constant,
-        &inputs,
-        &mut rng::SplitMix64::new(1),
-        p,
-        2,
-        &mut [T::ZERO],
-        &mut vec![T::ZERO; 20_000],
-    )
-    .unwrap();
-    assert_eq!(constant.batches, 2);
+    same(a.summary, b.summary);
+    let r = adaptive::<T, _>(&Constant, 2, 20_000).unwrap();
+    assert_eq!(r.batches, 2);
     assert_eq!(
-        constant.summary.standard_uncertainty.to_f64().to_bits(),
+        r.summary.standard_uncertainty.to_f64().to_bits(),
         0.0_f64.to_bits()
     );
-    assert_eq!(
-        constant.numerical_tolerance.to_f64().to_bits(),
-        0.0_f64.to_bits()
-    );
+    assert_eq!(r.numerical_tolerance.to_f64().to_bits(), 0.0_f64.to_bits());
     assert!(matches!(
-        monte_carlo_adaptive(
-            &Constant,
-            &inputs,
-            &mut rng::SplitMix64::new(1),
-            p,
-            2,
-            &mut [T::ZERO],
-            &mut vec![T::ZERO; 15_000]
-        ),
+        adaptive::<T, _>(&Constant, 2, 15_000),
         Err(Error::NoConvergence { .. })
+    ));
+    assert!(matches!(
+        adaptive::<T, _>(&Constant, 0, 0),
+        Err(Error::InvalidInput {
+            name: "significant_digits",
+            ..
+        })
     ));
     assert!(matches!(
         monte_carlo_fixed(
             &Constant,
             &[],
             &mut rng::SplitMix64::new(1),
-            p,
+            T::HALF,
             &mut [],
             &mut [T::ZERO; 100]
         ),
         Err(Error::InvalidInput { name: "inputs", .. })
-    ));
-    assert!(matches!(
-        monte_carlo_adaptive(
-            &Constant,
-            &inputs,
-            &mut rng::SplitMix64::new(1),
-            p,
-            0,
-            &mut [T::ZERO],
-            &mut []
-        ),
-        Err(Error::InvalidInput {
-            name: "significant_digits",
-            ..
-        })
     ));
 }
 
