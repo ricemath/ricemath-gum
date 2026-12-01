@@ -1,6 +1,5 @@
 """Generate independent multivariate O/X values; no library under test is called."""
 from __future__ import annotations
-
 import argparse
 import datetime as dt
 import importlib.metadata
@@ -8,12 +7,8 @@ import math
 import pathlib
 from decimal import Decimal, localcontext
 from fractions import Fraction
-
 import numpy as np
-
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-
-
 def exact(c: np.ndarray, v: np.ndarray) -> tuple[list[list[Fraction]], list[list[Fraction]]]:
     """Evaluate the definition and absolute term sums with exact input fractions."""
     cf = [[Fraction(float(x)) for x in row] for row in c]
@@ -23,13 +18,9 @@ def exact(c: np.ndarray, v: np.ndarray) -> tuple[list[list[Fraction]], list[list
               for j in range(c.shape[0])] for i in range(c.shape[0])]
     return ([[sum(t) for t in row] for row in terms],
             [[sum(map(abs, t)) for t in row] for row in terms])
-
-
 def decimal(x: Fraction) -> Decimal:
     """Convert an exact fraction at the caller's decimal precision."""
     return Decimal(x.numerator) / Decimal(x.denominator)
-
-
 def mirror_entry(c: np.ndarray, v: np.ndarray, i: int, j: int) -> float:
     """Mirror scaled sums in the target dtype to set the bound before Rust replay."""
     t = c.dtype.type
@@ -44,8 +35,6 @@ def mirror_entry(c: np.ndarray, v: np.ndarray, i: int, j: int) -> float:
         total = np.cumsum(a*inner, dtype=t)[-1]
     parts = [math.frexp(float(f)) for f in [total, mi, mj, mv]]
     return float(t(math.ldexp(math.prod(f for f, _ in parts), sum(p for _, p in parts))))
-
-
 def rows(dtype: type, date: str) -> list[str]:
     """Build both functions' rows from exact fractions and independent NumPy products."""
     try:
@@ -103,8 +92,6 @@ def rows(dtype: type, date: str) -> list[str]:
     ]:
         result.append(f"{fn}\t{n}\t{args}\t{error}\t0\t1\t16\t0")
     return result
-
-
 def main() -> None:
     """Write only the two task-owned data files."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -114,7 +101,5 @@ def main() -> None:
         path = ROOT / "tests" / "data" / f"multivariate{suffix}.tsv"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("\n".join(rows(dtype, str(args.date))) + "\n", encoding="utf-8")
-
-
 if __name__ == "__main__":
     main()

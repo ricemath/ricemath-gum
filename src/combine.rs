@@ -245,10 +245,8 @@ fn covariance_product<T: Float>(factors: [T; 4]) -> Result<T, Error> {
     }
     value(T::from_f64(libm::scalbn(mantissa, exponent)))
 }
-/// Propagate input covariance `v` through the `m x n` sensitivity matrix `c`:
-/// `out = c v c^T`, with all matrices in row-major order.
-///
-/// Scaled nested sums, G6 diagonals, and bitwise symmetric output.
+/// Compute `out = c v c^T` in row-major order (`c` is `m x n`).
+/// Uses scaled nested sums, G6 diagonals, and bitwise symmetric output.
 ///
 /// # Errors
 ///
@@ -274,19 +272,9 @@ pub fn output_covariance<T: Float>(c: &[T], m: usize, v: &[T], out: &mut [T]) ->
     }
     check_all_finite("c", c)?;
     let n = c.len() / m;
-    check_matrix(
-        "v",
-        v,
-        n,
-        |d| d >= T::ZERO,
-        "each diagonal entry must be at least 0",
-    )?;
-    check_len(
-        "out",
-        out,
-        m.checked_mul(m)
-            .ok_or(invalid("out", "the matrix is too large"))?,
-    )?;
+    check_matrix("v", v, n, |d| d >= T::ZERO, "diagonal must be nonnegative")?;
+    let len = m.checked_mul(m).ok_or(invalid("out", "matrix too large"))?;
+    check_len("out", out, len)?;
     let mv = v.iter().fold(T::ZERO, |a, b| a.max(b.abs()));
     for (i, ci) in c.chunks_exact(n).enumerate() {
         let mi = ci.iter().fold(T::ZERO, |a, b| a.max(b.abs()));
@@ -308,20 +296,17 @@ pub fn output_covariance<T: Float>(c: &[T], m: usize, v: &[T], out: &mut [T]) ->
                 }
             }
             let entry = covariance_product([s, mi, mj, mv])?;
-            if let Some(slot) = out.get_mut(i * m + j) {
-                *slot = entry;
-            }
-            if let Some(slot) = out.get_mut(j * m + i) {
-                *slot = entry;
+            for index in [i * m + j, j * m + i] {
+                if let Some(slot) = out.get_mut(index) {
+                    *slot = entry;
+                }
             }
         }
     }
     Ok(())
 }
-/// Convert an `m x m` output covariance matrix to its correlation matrix.
-///
-/// Divide by the larger standard uncertainty first to avoid product overflow.
-/// The diagonal is exactly one; output is bitwise symmetric.
+/// Convert row-major `m x m` covariance to bitwise symmetric correlation.
+/// Divide by the larger standard uncertainty first; the diagonal is exactly one.
 ///
 /// # Errors
 ///
@@ -356,11 +341,10 @@ pub fn output_correlation<T: Float>(u_y: &[T], m: usize, out: &mut [T]) -> Resul
             } else {
                 value((u_y.get(i * m + j).copied().unwrap_or(T::NAN) / si.max(sj)) / si.min(sj))?
             };
-            if let Some(slot) = out.get_mut(i * m + j) {
-                *slot = entry;
-            }
-            if let Some(slot) = out.get_mut(j * m + i) {
-                *slot = entry;
+            for index in [i * m + j, j * m + i] {
+                if let Some(slot) = out.get_mut(index) {
+                    *slot = entry;
+                }
             }
         }
     }
