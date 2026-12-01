@@ -8,21 +8,21 @@ use ricemath_gum::{Error, Float};
 
 fn replay_factor<T: Float>() {
     let r = common::replay::<T, _>("coverage_factor", |_, _, a| coverage_factor(a[0], a[1]));
-    assert_eq!((r.rows, r.error_rows, r.x_rows), (127, 7, 112));
+    assert_eq!((r.rows, r.error_rows, r.x_rows), (127, 7, 120));
 }
 
 fn replay_expanded<T: Float>() {
     let r = common::replay::<T, _>("expanded_uncertainty", |_, _, a| {
         expanded_uncertainty(a[0], a[1], a[2])
     });
-    assert_eq!((r.rows, r.error_rows, r.x_rows), (29, 5, 16));
+    assert_eq!((r.rows, r.error_rows, r.x_rows), (29, 5, 24));
 }
 
 fn replay_probability<T: Float>() {
     let r = common::replay::<T, _>("coverage_probability", |_, _, a| {
         coverage_probability(a[0], a[1])
     });
-    assert_eq!((r.rows, r.error_rows, r.x_rows), (75, 4, 60));
+    assert_eq!((r.rows, r.error_rows, r.x_rows), (75, 4, 70));
 }
 
 #[test]
