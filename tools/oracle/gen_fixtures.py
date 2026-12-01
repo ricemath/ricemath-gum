@@ -707,7 +707,11 @@ class Gen:
                 o = fm.coverage_factor(pm, num)
                 q = (1 - pm) / 2
                 dens = fm.npdf(o) if nu0 == INF else fm.tpdf(o, num)
-                nu_scale = 0 if nu0 == INF else abs(num * fm.dtcdf_dnu(-o, num)) / dens
+                # The derivative contribution has a zero limit as nu tends to infinity.
+                # Avoid forming infinity * zero in the oracle expression.
+                nu_scale = (
+                    0 if nu0 == INF else abs(num * fm.dtcdf_dnu(-o, num)) / dens
+                )
                 scale = float(abs(o) + q / dens + nu_scale)
                 x = (
                     scipy.stats.norm.ppf((1 + p) / 2)
@@ -752,6 +756,8 @@ class Gen:
                 num = mpf(nu)
                 o = fm.coverage_probability(km, num)
                 dens = fm.npdf(km) if nu0 == INF else fm.tpdf(km, num)
+                # The derivative contribution has a zero limit as nu tends to infinity.
+                # Avoid forming infinity * zero in the oracle expression.
                 nu_scale = 0 if nu0 == INF else abs(num * fm.dtcdf_dnu(-km, num))
                 scale = float(abs(o) + 2 * abs(km * dens) + 2 * nu_scale)
                 x = 1 - 2 * (scipy.stats.norm.cdf(-k) if nu0 == INF else scipy.stats.t.cdf(-k, nu))
