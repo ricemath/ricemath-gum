@@ -46,7 +46,6 @@ fn replay<T: Float>(text: &str) {
     let got = gum_validation(T::MAX, T::MAX, T::ZERO, T::ONE, T::ONE, 1);
     assert!(matches!(got, Err(Error::NoValue { .. })));
 }
-
 #[test]
 fn replay_and_properties() {
     replay::<f64>(include_str!("data/gum_validation.tsv"));
