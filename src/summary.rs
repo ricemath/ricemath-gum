@@ -143,7 +143,10 @@ pub fn gum_validation<T: Float>(
     // Check in argument order so the first failure names the error.
     for (ok, name) in [
         (y.is_finite(), "y"),
-        (u_expanded.is_finite() && u_expanded >= T::ZERO, "u_expanded"),
+        (
+            u_expanded.is_finite() && u_expanded >= T::ZERO,
+            "u_expanded",
+        ),
         (low.is_finite(), "low"),
         (high.is_finite() && high >= low, "high"),
         (u_mc.is_finite() && u_mc > T::ZERO, "u_mc"),
@@ -167,43 +170,35 @@ pub fn gum_validation<T: Float>(
 /// Reads the exponent of a number written in the `LowerExp` form (`d.ddde-x`).
 #[derive(Default)]
 struct Exponent {
-    seen: bool,
-    negative: bool,
-    magnitude: i32,
+    sign: i32,
+    value: i32,
 }
-
 impl core::fmt::Write for Exponent {
     fn write_str(&mut self, text: &str) -> core::fmt::Result {
         for byte in text.bytes() {
             match byte {
-                b'e' => self.seen = true,
-                b'-' if self.seen => self.negative = true,
-                b'0'..=b'9' if self.seen => {
-                    self.magnitude = self.magnitude * 10 + i32::from(byte - b'0');
-                }
+                b'e' => self.sign = 1,
+                b'-' => self.sign = -self.sign,
+                b'0'..=b'9' => self.value = self.value * 10 + self.sign * i32::from(byte - b'0'),
                 _ => {}
             }
         }
         Ok(())
     }
 }
-
-/// `10^l / 2`, where `u` (finite, above 0) written with `digits` digits (1 to 6) is `c 10^l`.
-/// The formatter of `core` rounds the exact value of `u`, without allocation.
+/// Round the exact float with the allocation-free core formatter and read its exponent.
 fn numerical_tolerance<T: Float>(u: T, digits: u32) -> Result<T, Error> {
-    let precision = usize::try_from(digits - 1).map_err(|_| invalid("significant_digits", "too big"))?;
-    let shift = i32::try_from(digits - 1).map_err(|_| invalid("significant_digits", "too big"))?;
+    let precision =
+        usize::try_from(digits - 1).map_err(|_| invalid("significant_digits", "too big"))?;
     let mut exponent = Exponent::default();
     core::fmt::Write::write_fmt(&mut exponent, format_args!("{:.*e}", precision, u.to_f64()))
         .map_err(|_| Error::NoValue {
-            reason: "the number could not be written",
+            reason: "format failed",
         })?;
-    let leading = if exponent.negative {
-        -exponent.magnitude
-    } else {
-        exponent.magnitude
-    };
-    Ok(T::from_f64(0.5 * Float::powi(10.0_f64, leading - shift)))
+    let shift = i32::try_from(digits - 1).map_err(|_| invalid("significant_digits", "too big"))?;
+    Ok(T::from_f64(
+        0.5 * Float::powi(10.0_f64, exponent.value - shift),
+    ))
 }
 
 /// Total order of finite values (`NaN` is rejected before the sort).
