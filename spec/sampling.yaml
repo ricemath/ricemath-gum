@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: sampling
 module: sampling
-status: planned
+status: implemented
 row: SAMPLING
 functions: [uniform_open, sample]
 signatures: |
