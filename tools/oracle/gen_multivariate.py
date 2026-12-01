@@ -35,23 +35,15 @@ def mirror_entry(c: np.ndarray, v: np.ndarray, i: int, j: int) -> float:
     t = c.dtype.type
     mi, mj, mv = max(abs(c[i])), max(abs(c[j])), np.max(abs(v))
     a, b, e = c[i]/mi, c[j]/mj, v/mv
-    total = t(0)
-    for p in range(c.shape[1]):
-        if i == j:
-            for q in range(p, c.shape[1]):
-                term = t(t(a[p]*b[q])*e[p, q])
-                total = t(total + (t(2)*term if q > p else term))
-        else:
-            inner = t(0)
-            for q in range(c.shape[1]):
-                inner = t(inner + t(e[p, q]*b[q]))
-            total = t(total + t(a[p]*inner))
-    mantissa, exponent = 1.0, 0
-    for factor in [total, mi, mj, mv]:
-        fraction, power = math.frexp(float(factor))
-        mantissa *= fraction
-        exponent += power
-    return float(t(math.ldexp(mantissa, exponent)))
+    if i == j:
+        terms = (a[:, None]*b[None, :])*e
+        terms *= np.where(np.eye(len(a), dtype=bool), t(1), t(2))
+        total = np.cumsum(terms[np.triu_indices(len(a))], dtype=t)[-1]
+    else:
+        inner = np.cumsum(e*b, axis=1, dtype=t)[:, -1]
+        total = np.cumsum(a*inner, dtype=t)[-1]
+    parts = [math.frexp(float(f)) for f in [total, mi, mj, mv]]
+    return float(t(math.ldexp(math.prod(f for f, _ in parts), sum(p for _, p in parts))))
 
 
 def rows(dtype: type, date: str) -> list[str]:
