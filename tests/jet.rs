@@ -73,7 +73,7 @@ fn algebra_and_model_properties() { properties::<f64>(); properties::<f32>(); }
 
 #[test]
 fn mixed_partials_are_symmetric() {
-    let x = [5.0_f64, 0.2, 3.0];
+    let x = [100.0_f64, 0.5, 2.0];
     let mut work = [Jet::constant(0.0); 3];
     let a = mixed_derivatives(&TestModel::Decay, &x, 1, 2, &mut work).unwrap();
     let b = mixed_derivatives(&TestModel::Decay, &x, 2, 1, &mut work).unwrap();
