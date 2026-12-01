@@ -1,12 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
 
-- Repository seeded (gate, rules, licences, lint standard v1 from the first commit).
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Error` with the input checks, and the traits
-  `Scalar` and `Model` for measurement models.
-- `combine`: the combined standard uncertainty of first order for uncorrelated inputs, a correlation
-  matrix and a covariance matrix. Unit tests and the replay of every fixture row (f64 and f32).
-- Stub modules and specs for the other 18 functions; fixtures for all 21 functions with an mpmath oracle,
-  an independent route (exact fractions, quadrature, numerical derivatives) and values of numpy and scipy;
-  fixture, spec and lint checks in the gate.
+- Measurement models use `Float`, `Scalar` and `Model`, for `f64` and `f32`, with `libm` as the only
+  dependency, no allocation, no unsafe code and `no_std` without the default `std` feature.
+- First-order propagation: `combined_standard_uncertainty`,
+  `combined_standard_uncertainty_correlated`, `combined_standard_uncertainty_covariance`.
+- Model derivatives: `sensitivity_coefficients` by dual numbers and `mixed_derivatives` by jets;
+  `second_order_standard_uncertainty` for independent normal inputs.
+- Degrees of freedom: `effective_degrees_of_freedom`, `type_b_degrees_of_freedom`.
+- Distributions: `normal_cdf`, `normal_quantile`, `student_t_cdf`, `student_t_quantile`.
+- Coverage and budgets: `coverage_factor`, `expanded_uncertainty`, `coverage_probability`,
+  `uncertainty_budget`.
+- Sampling and Monte Carlo: `uniform_open`, `sample`, `mc_summary`, `monte_carlo_fixed`,
+  `monte_carlo_adaptive`, using caller-provided random sources and buffers.
+- All 21 functions and their public types are re-exported at the crate root.
+- [Validation report](docs/validation-report.json): deterministic fixture replay for all 21 functions,
+  in both float types, with route O errors, error cases and route X counts; property tests supplement
+  the oracle checks. The README lists the measured agreement; the gate checks the committed report.
+- Release documentation and owner checklist prepared; `publish = false` remains set.
