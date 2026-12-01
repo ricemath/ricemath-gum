@@ -11,4 +11,6 @@ Tried `cargo fmt --check`: two lines in `src/summary.rs` were over the width (`a
 Clippy denied `unreadable_literal` on the golden constant in `tests/summary.rs`. Rewrote it as `0.618_033_988_749_894_9` (same value). Re-running clippy and the summary tests.
 
 Clippy is clean. `cargo test --test summary` passed (f64 and f32 replay and route P), the `mc_summary` doctest passed, and the same four tests passed with `--no-default-features`. Next: full `tools/gate.sh`.
+
+`tools/gate.sh` exited 0. Last line is `GATE GREEN`. Replay counts stayed (64, 4, 0) for f64 and f32. No fixture row failed, so no tolerance note was needed. Stop.
 - 2026-12-01T07:39:30Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-1b89fb18ddcb431b829798dd99fcd4f0.md, spec/sampling.yaml, src/sampling.rs, src/summary.rs, tests/sampling.rs.
