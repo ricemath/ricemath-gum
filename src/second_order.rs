@@ -1,12 +1,9 @@
 //! The law of propagation of uncertainty with the second-order terms, for uncorrelated inputs
 //! with symmetric (normal) distributions.
 //!
-//! Status: planned. Row `SECOND-ORDER` writes this module and its test file
-//! `tests/second_order.rs`, and sets `status: implemented` in `spec/second_order.yaml`.
-//! Nothing else is in this file yet. It calls `crate::jet` (row `JET-DERIVATIVES`).
-//!
-//! Function to write (keep the signature exactly; the spec file holds the formula, the input
-//! rules, the citations and the routes):
+//! Status: implemented. Row `SECOND-ORDER`; replay and property tests are in
+//! `tests/second_order.rs`, with the specification in `spec/second_order.yaml`.
+//! The derivatives come from `crate::jet::mixed_derivatives` (row `JET-DERIVATIVES`).
 //!
 //! ```text
 //! pub fn second_order_standard_uncertainty<T: Float, M: Model<T>>(model: &M, x: &[T], u: &[T], work: &mut [Jet<T>]) -> Result<T, Error>
@@ -27,3 +24,81 @@
 //! `tests/common/models.rs`); the arguments are `x` (column `n` values), then `u`. Route X:
 //! the exact standard deviation of the models `product2`, `square`, `linear` and `first` with
 //! normal inputs, where the second-order law is exact.
+
+use crate::error::{
+    Error, check_all_finite, check_all_non_negative, check_len, check_not_empty, value,
+};
+use crate::jet::{Jet, mixed_derivatives};
+use crate::{Float, Model};
+
+/// Combined standard uncertainty with the second-order terms for uncorrelated normal inputs:
+/// `u_c^2 = sum_i c_i^2 u_i^2 + sum_i sum_j (f_ij^2 / 2 + c_i f_ijj) u_i^2 u_j^2`.
+///
+/// `c_i = df/dx_i`, `f_ij = d²f / dx_i dx_j` and `f_ijj = d³f / dx_i dx_j²`. Both sums run
+/// over every index, including `i = j`. `x` holds the input estimates (length `n`), `u` their
+/// standard uncertainties and `work` one jet per input.
+///
+/// Checks run in argument order before any model call. Each pair `(i, j)` is one
+/// `mixed_derivatives` call. The first-order sum uses `d_i` from the pair `i = j`. The
+/// second-order sum uses `d_i`, `d_ij` and `d_ijj` from that pair. Both sums run in the order
+/// of `i`, then `j`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `x` is empty or holds a non-finite value (name `"x"`), when
+/// `u` has a length other than `n` or a value that is not finite and at least 0 (name `"u"`),
+/// or when `work` has a length other than `n` (name `"work"`). [`Error::NoValue`] when a
+/// derivative is not finite, when the variance total is negative, or when the square root is
+/// not a finite value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_gum::jet::Jet;
+/// use ricemath_gum::second_order::second_order_standard_uncertainty;
+/// use ricemath_gum::{Float, Model, Scalar};
+/// struct Product;
+/// impl<T: Float> Model<T> for Product {
+///     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0] * x[1] }
+/// }
+/// let mut work = [Jet { coefficients: [0.0_f64; 10] }; 2];
+/// // y = x0 x1 at (0, 0) with u = (0.5, 2): the second-order law gives u_c = 1.
+/// let uc = second_order_standard_uncertainty(&Product, &[0.0, 0.0], &[0.5, 2.0], &mut work)?;
+/// assert!((uc - 1.0).abs() <= 4.0 * f64::EPSILON);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+pub fn second_order_standard_uncertainty<T: Float, M: Model<T>>(
+    model: &M,
+    x: &[T],
+    u: &[T],
+    work: &mut [Jet<T>],
+) -> Result<T, Error> {
+    check_not_empty("x", x)?;
+    check_all_finite("x", x)?;
+    check_len("u", u, x.len())?;
+    check_all_non_negative("u", u)?;
+    check_len("work", work, x.len())?;
+    let mut first = T::ZERO;
+    let mut second = T::ZERO;
+    for (i, ui) in u.iter().enumerate() {
+        let ui2 = *ui * *ui;
+        let mut c_i = T::ZERO;
+        for (j, uj) in u.iter().enumerate() {
+            let d = mixed_derivatives(model, x, i, j, work)?;
+            if i == j {
+                c_i = d.d_i;
+            }
+            let slope = d.d_ij;
+            let uj2 = *uj * *uj;
+            second = second + (slope * slope / T::TWO + d.d_i * d.d_ijj) * ui2 * uj2;
+        }
+        first = first + c_i * c_i * ui2;
+    }
+    let total = first + second;
+    if total < T::ZERO {
+        return Err(Error::NoValue {
+            reason: "the second-order variance is negative",
+        });
+    }
+    value(Float::sqrt(total))
+}
