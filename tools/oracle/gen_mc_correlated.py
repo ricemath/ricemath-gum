@@ -60,7 +60,11 @@ def oracle(mean: list[float], v: list[list[float]], a: list[float]) -> dict[str,
     """Return the analytic mean, u and symmetric interval ends of y = a . x."""
     n = len(mean)
     m = sum(Fraction(a[i]) * Fraction(mean[i]) for i in range(n))
-    u2 = sum(Fraction(a[i]) * Fraction(v[i][j]) * Fraction(a[j]) for i in range(n) for j in range(n))
+    u2 = sum(
+        Fraction(a[i]) * Fraction(v[i][j]) * Fraction(a[j])
+        for i in range(n)
+        for j in range(n)
+    )
     u = float(u2) ** 0.5
     z = statistics.NormalDist().inv_cdf((1 + P) / 2)
     return {"mean": float(m), "u": u, "low": float(m) - z * u, "high": float(m) + z * u}
@@ -75,14 +79,21 @@ def scales(o: dict[str, float]) -> dict[str, float]:
     return {"mean": o["u"] / root, "u": o["u"] * 0.5**0.5 / root, "low": q, "high": q}
 
 
-def numpy_run(mean: list[float], v: list[list[float]], a: list[float], seed: int) -> dict[str, float]:
+def numpy_run(
+    mean: list[float], v: list[list[float]], a: list[float], seed: int
+) -> dict[str, float]:
     """Route X: numpy run of the method (the Cholesky factor of a semidefinite matrix by eigh)."""
     w, q = np.linalg.eigh(np.array(v))
     factor = q * np.sqrt(np.clip(w, 0.0, None))
     z = np.random.default_rng(seed).standard_normal((TRIALS, len(mean)))
     y = (np.array(mean) + z @ factor.T) @ np.array(a)
     lo, hi = np.quantile(y, [(1 - P) / 2, (1 + P) / 2])
-    return {"mean": float(y.mean()), "u": float(y.std(ddof=1)), "low": float(lo), "high": float(hi)}
+    return {
+        "mean": float(y.mean()),
+        "u": float(y.std(ddof=1)),
+        "low": float(lo),
+        "high": float(hi),
+    }
 
 
 def join(values: list[float]) -> str:
@@ -111,14 +122,36 @@ def rows(dtype: type) -> list[str]:
     one = [1.0, 1.0]
     errors = [
         ("mean", 0, num(P), "InvalidInput:mean"),
-        ("v", 2, join([0.0, 0.0, 1.0, 0.5, 0.25, 1.0, one[0], one[1], P]), "InvalidInput:v"),
-        ("v", 2, join([0.0, 0.0, -1.0, 0.0, 0.0, 1.0, one[0], one[1], P]), "InvalidInput:v"),
-        ("p", 2, join([0.0, 0.0, 1.0, 0.0, 0.0, 1.0, one[0], one[1], 1.0]), "InvalidInput:p"),
-        ("work", 2, join([0.0, 0.0, 1.0, 0.0, 0.0, 1.0, one[0], one[1], P]), "InvalidInput:work"),
+        (
+            "v",
+            2,
+            join([0.0, 0.0, 1.0, 0.5, 0.25, 1.0, one[0], one[1], P]),
+            "InvalidInput:v",
+        ),
+        (
+            "v",
+            2,
+            join([0.0, 0.0, -1.0, 0.0, 0.0, 1.0, one[0], one[1], P]),
+            "InvalidInput:v",
+        ),
+        (
+            "p",
+            2,
+            join([0.0, 0.0, 1.0, 0.0, 0.0, 1.0, one[0], one[1], 1.0]),
+            "InvalidInput:p",
+        ),
+        (
+            "work",
+            2,
+            join([0.0, 0.0, 1.0, 0.0, 0.0, 1.0, one[0], one[1], P]),
+            "InvalidInput:work",
+        ),
         ("psd", 2, join([0.0, 0.0, 1.0, 2.0, 2.0, 1.0, one[0], one[1], P]), "NoValue"),
     ]
     for label, n, args, error in errors:
-        out.append(f"monte_carlo_fixed_correlated\t{n}\t{args}\t{error}\t-\t-\t{K}\ts1/{label}")
+        out.append(
+            f"monte_carlo_fixed_correlated\t{n}\t{args}\t{error}\t-\t-\t{K}\ts1/{label}"
+        )
     return out
 
 
@@ -128,17 +161,27 @@ def main() -> None:
     parser.add_argument("--date", required=True)
     date = parser.parse_args().date
     OUT.mkdir(exist_ok=True)
-    for name, dtype, eps in (("mc_correlated", np.float64, "2^-52"), ("mc_correlated_f32", np.float32, "2^-23")):
+    for name, dtype, eps in (
+        ("mc_correlated", np.float64, "2^-52"),
+        ("mc_correlated_f32", np.float32, "2^-23"),
+    ):
         head = [
-            f"# generator: tools/oracle/gen_mc_correlated.py {VERSION}; mpmath {version('mpmath')} (not used: exact"
-            f" fractions); numpy {np.__version__}; date {date}; eps {eps}",
+            (
+                f"# generator: tools/oracle/gen_mc_correlated.py {VERSION}; mpmath {version('mpmath')}"
+                f" (not used: exact fractions); numpy {np.__version__}; date {date}; eps {eps}"
+            ),
             "# file: Monte Carlo with correlated normal inputs, model y = a . x; route O analytic, route X numpy run",
-            f"# bound: |y - o| <= k scale (unit abs); scale = standard error of the field for M = {TRIALS} trials"
-            " (u/sqrt(M); u sqrt(1/2)/sqrt(M); sqrt(t(1-t))/f(x_t) u/sqrt(M)); k = 6",
+            (
+                "# bound: |y - o| <= k scale (unit abs); scale = standard error of the field"
+                f" for M = {TRIALS} trials (u/sqrt(M); u sqrt(1/2)/sqrt(M);"
+                " sqrt(t(1-t))/f(x_t) u/sqrt(M)); k = 6"
+            ),
             "# args: mean (n), v (n*n, row by row), a (n), p; x: s<seed>/<field>; fields mean u low high (symmetric interval)",
             "function\tn\targs\terror\to\tscale\tk\tx",
         ]
-        (OUT / f"{name}.tsv").write_text("\n".join(head + rows(dtype)) + "\n", encoding="utf-8")
+        (OUT / f"{name}.tsv").write_text(
+            "\n".join(head + rows(dtype)) + "\n", encoding="utf-8"
+        )
 
 
 if __name__ == "__main__":
