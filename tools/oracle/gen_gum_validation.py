@@ -71,8 +71,8 @@ if __name__ == "__main__":
     date = parser.parse_args().date
     decimal.setcontext(decimal.Context(prec=1200))  # Exact differences even for subnormal inputs.
     for kind, name in ((np.float64, "gum_validation.tsv"), (np.float32, "gum_validation_f32.tsv")):
-        header = [f"# made by tools/oracle/gen_gum_validation.py; do not edit; date {date}",
-                  f"# mpmath {version('mpmath')}, numpy {np.__version__}",
+        header = [(f"# made by tools/oracle/gen_gum_validation.py; do not edit; date {date}; "
+                  f"mpmath {version('mpmath')}, numpy {np.__version__}"),
                   ("# bound |y-o| <= k eps scale; k = least power of 2 >= 4x mirror error, >= 16; "
                    "flag: k=0 equality; columns: function field args error o scale k x")]
         (OUT / name).write_text("\n".join(header + rows(kind)) + "\n", encoding="utf-8")

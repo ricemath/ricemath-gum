@@ -1,5 +1,4 @@
-# made by tools/oracle/gen_gum_validation.py; do not edit; date 2026-12-01
-# mpmath 1.4.1, numpy 2.5.5
+# made by tools/oracle/gen_gum_validation.py; do not edit; date 2026-12-01; mpmath 1.4.1, numpy 2.5.5
 # bound |y-o| <= k eps scale; k = least power of 2 >= 4x mirror error, >= 16; flag: k=0 equality; columns: function field args error o scale k x
 gum_validation	d_low	0.004995,0.001998,0.0027470000000000003,0.006743000000000001,0.000999,1	-	0.0002499999999999998	0.006743000000000001	16	0.0002499999999999998
 gum_validation	d_high	0.004995,0.001998,0.0027470000000000003,0.006743000000000001,0.000999,1	-	0.0002499999999999998	0.006743000000000001	16	0.0002500000000000002
