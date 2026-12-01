@@ -249,7 +249,7 @@ pub fn combined_standard_uncertainty_correlated<T: Float>(
 /// # See also
 ///
 /// - [`combined_standard_uncertainty_correlated`]: takes `u` and correlations.
-/// - [`output_covariance`](crate::combine::output_covariance): covariance matrix of several outputs.
+/// - [`output_covariance`]: covariance matrix of several outputs.
 pub fn combined_standard_uncertainty_covariance<T: Float>(c: &[T], v: &[T]) -> Result<T, Error> {
     check_not_empty("c", c)?;
     check_all_finite("c", c)?;
