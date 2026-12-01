@@ -43,28 +43,42 @@ pub struct McSummary<T> {
 
 /// The estimate, the standard uncertainty and the coverage intervals of `values`.
 ///
-/// `p` is the coverage probability. The function sorts `values` ascending in place.
-/// The interval ends are order statistics of that sorted slice (exact members of it).
-/// The mean and the standard uncertainty are compensated sums, as the module doc states.
+/// # Usage
+///
+/// Use this to summarize existing Monte Carlo model values; use
+/// [`monte_carlo_fixed`](crate::monte_carlo_fixed) to generate and summarize them together.
+/// `values` must be finite, contain at most `u32::MAX` entries, and have enough entries
+/// for the coverage probability `p`, which is dimensionless, finite, and in `(0, 1)`.
+/// Keep all values in the same output unit; the mean, uncertainty, and interval ends
+/// have that unit. The slice is sorted ascending in place: its original order is lost.
+/// Interval ends are sampled values, without interpolation; too few values for `p` fail.
+/// The mean and standard uncertainty use compensated sums as the module doc states.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with the name `"values"` when a value is not finite, when `M`
 /// does not fit in `u32`, or when there are too few values for `p` (`q` below 1, `r` below
 /// 1, or `r + q` above `M`). [`Error::InvalidInput`] with the name `"p"` when `p` is not
-/// finite and inside `(0, 1)`. [`Error::NoValue`] when the mean or the standard uncertainty
+/// finite or is outside `(0, 1)`. [`Error::NoValue`] when the mean or the standard uncertainty
 /// is not a finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_gum::summary::mc_summary;
-/// // Six model values and p = 0.5. The ends are values of the sorted slice.
+/// use ricemath_gum::mc_summary;
+/// // Six model values in the same measurement unit, with coverage probability 0.5.
 /// let mut values = [10.0_f64, 0.0, 12.0, 0.0, 11.0, 0.0];
 /// let s = mc_summary(&mut values, 0.5).unwrap();
-/// assert_eq!((s.symmetric_low, s.symmetric_high), (0.0, 11.0));
-/// assert_eq!((s.shortest_low, s.shortest_high), (0.0, 10.0));
+/// assert_eq!(s.symmetric_low.to_bits(), 0.0_f64.to_bits());
+/// assert_eq!(s.symmetric_high.to_bits(), 11.0_f64.to_bits());
+/// assert_eq!(s.shortest_low.to_bits(), 0.0_f64.to_bits());
+/// assert_eq!(s.shortest_high.to_bits(), 10.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`monte_carlo_fixed`](crate::monte_carlo_fixed) generates a fixed number of model values.
+/// - [`monte_carlo_adaptive`](crate::monte_carlo_adaptive) generates values until its stopping rule is met.
 pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Error> {
     check_all_finite("values", values)?;
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
