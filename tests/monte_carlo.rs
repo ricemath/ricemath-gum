@@ -22,29 +22,23 @@ fn distributions<T: Float>(names: &str, args: &[T]) -> Vec<Distribution<T>> {
     names
         .split('.')
         .map(|name| {
-            let first = a.next().unwrap();
-            let second = a.next().unwrap();
+            let lower = a.next().unwrap();
+            let upper = a.next().unwrap();
             match name {
                 "normal" => Distribution::Normal {
-                    mean: first,
-                    standard_deviation: second,
+                    mean: lower,
+                    standard_deviation: upper,
                 },
-                "rectangular" => Distribution::Rectangular {
-                    lower: first,
-                    upper: second,
-                },
+                "rectangular" => Distribution::Rectangular { lower, upper },
                 "triangular" => Distribution::Triangular {
-                    lower: first,
-                    mode: second,
+                    lower,
+                    mode: upper,
                     upper: a.next().unwrap(),
                 },
-                "arcsine" => Distribution::Arcsine {
-                    lower: first,
-                    upper: second,
-                },
+                "arcsine" => Distribution::Arcsine { lower, upper },
                 "student_t" => Distribution::StudentT {
-                    mean: first,
-                    scale: second,
+                    mean: lower,
+                    scale: upper,
                     degrees_of_freedom: a.next().unwrap(),
                 },
                 _ => panic!("unknown distribution {name}"),
@@ -112,11 +106,13 @@ fn adaptive<T: Float, M: Model<T>>(
         standard_deviation: T::ONE,
     }];
     let mut values = vec![T::ZERO; capacity];
+    let p = T::from_f64(0.95);
+    let mut rng = rng::SplitMix64::new(21);
     mc_adaptive(
         model,
         &inputs,
-        &mut rng::SplitMix64::new(21),
-        T::from_f64(0.95),
+        &mut rng,
+        p,
         digits,
         &mut [T::ZERO],
         &mut values,
@@ -184,18 +180,12 @@ fn properties<T: Float>() {
     ));
 }
 #[test]
-fn replay_f64() {
+fn replay_both_types() {
     replay::<f64>();
-}
-#[test]
-fn replay_f32() {
     replay::<f32>();
 }
 #[test]
-fn route_p_f64() {
+fn route_p_both_types() {
     properties::<f64>();
-}
-#[test]
-fn route_p_f32() {
     properties::<f32>();
 }
