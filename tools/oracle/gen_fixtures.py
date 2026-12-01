@@ -960,7 +960,7 @@ class Gen:
                         if dist == "triangular":
                             loc = p[0] if dec and dec[-1] else p[2]
                         if loc is None:
-                            raise ValueError(f"no location for distribution {dist}")
+                            raise ValueError("no location for distribution " + dist)
                         scale = float(abs(mpf(loc)) + abs(mag))
                         self.add(
                             "sample",
