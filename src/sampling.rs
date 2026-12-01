@@ -124,6 +124,26 @@ pub enum Distribution<T> {
 }
 
 /// Maps the highest significand bits to an exact value strictly between 0 and 1.
+///
+/// # Usage
+///
+/// Use to map 64 uniform random bits to `(0, 1)`; for a distribution use `sample`.
+/// Every `u64` is valid. Only the top 52 bits (`f64`) or 23 bits (`f32`) are used.
+/// The result is never 0 or 1: `f64` spans `2^-53` to `1 - 2^-53`, `f32` `2^-24` to `1 - 2^-24`.
+/// A counter or small integers are not random bits: small ones give values near 0.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_gum::uniform_open;
+/// let u: f64 = uniform_open(0);
+/// assert_eq!(u, f64::EPSILON / 2.0);
+/// ```
+///
+/// # See also
+///
+/// - [`sample`](crate::sample): draws from a distribution.
+/// - [`RandomSource`](crate::RandomSource): the caller's source of the bits.
 #[must_use]
 pub fn uniform_open<T: Float>(bits: u64) -> T {
     let shifted = bits >> (65 - T::MANTISSA_DIGITS);
@@ -180,14 +200,23 @@ fn bounds<T: Float>(lower: T, upper: T) -> Result<(), Error> {
 
 /// Draws one sample using the methods and draw order documented by this module.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for a nonfinite or out-of-domain parameter,
-/// checked in field order, [`Error::NoConvergence`] after 1000 gamma rounds,
-/// or [`Error::NoValue`] when the result is not finite.
+/// # Usage
 ///
-/// # Example
+/// Use for one draw from a `Distribution`; to propagate use `monte_carlo_fixed`.
+/// Parameters are finite and in the input unit; `standard_deviation`, `scale >= 0`.
+/// `upper > lower`; `mode` within them; `degrees_of_freedom > 0`, dimensionless.
+/// `standard_deviation` is not a variance. `f32` and `f64` are supported.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`], named by field: a parameter not finite or out of its range above.
+/// [`Error::NoConvergence`]: the gamma sampler (t distribution) exceeds 1000 rounds.
+/// [`Error::NoValue`]: the sample is not finite.
+///
+/// # Examples
+///
 /// ```
-/// use ricemath_gum::sampling::{Distribution, RandomSource, sample};
+/// use ricemath_gum::{sample, Distribution, RandomSource};
 /// struct Counter(u64);
 /// impl RandomSource for Counter {
 ///     fn next_u64(&mut self) -> u64 {
@@ -195,12 +224,16 @@ fn bounds<T: Float>(lower: T, upper: T) -> Result<(), Error> {
 ///         self.0
 ///     }
 /// }
-/// let mut source = Counter(0);
 /// let d = Distribution::Rectangular { lower: 2.0_f64, upper: 5.0 };
-/// let x = sample(&d, &mut source)?;
+/// let x = sample(&d, &mut Counter(0))?;
 /// assert!((2.0..=5.0).contains(&x));
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`uniform_open`](crate::uniform_open): the uniform value from raw bits.
+/// - [`monte_carlo_fixed`](crate::monte_carlo_fixed): many draws through a model.
 pub fn sample<T: Float, R: RandomSource>(
     distribution: &Distribution<T>,
     rng: &mut R,

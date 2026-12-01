@@ -184,15 +184,32 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
 /// The Student t CDF: the negative tail is half the regularized beta function.
 /// Accepts non-NaN t and finite positive nu; infinite t gives an endpoint.
 ///
-/// # Errors
-/// Returns invalid input for NaN t or invalid nu, or no convergence for the beta iteration.
+/// # Usage
 ///
-/// # Example
+/// Use for `P(T <= t)` with finite `nu`; for infinite `nu` use `normal_cdf`.
+/// `t` is dimensionless, not NaN (infinities give 0 or 1).
+/// `nu` is finite, `> 0`, need not be whole. `f32` and `f64` are supported.
+/// The result is one-sided; for `P(|T| <= k)` use `coverage_probability`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`]: `t` is NaN (name `t`), or `nu` is not finite and positive (name `nu`).
+/// [`Error::NoConvergence`]: the incomplete beta fraction exceeds its term limit.
+///
+/// # Examples
+///
 /// ```
-/// let p = ricemath_gum::student_t::student_t_cdf(0.0_f64, 3.0)?;
-/// assert!((p - 0.5).abs() < 1e-15);
+/// use ricemath_gum::student_t_cdf;
+/// let p = student_t_cdf(2.228_138_851_986_f64, 10.0)?;
+/// assert!((p - 0.975).abs() < 1e-9);
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`student_t_quantile`](crate::student_t_quantile): the inverse.
+/// - [`normal_cdf`](crate::normal_cdf): infinite `nu`.
+/// - [`coverage_probability`](crate::coverage_probability): two-sided probability.
 pub fn student_t_cdf<T: Float>(t: T, nu: T) -> Result<T, Error> {
     if t.is_nan() {
         return Err(invalid("t", "must not be NaN"));
@@ -208,15 +225,33 @@ pub fn student_t_cdf<T: Float>(t: T, nu: T) -> Result<T, Error> {
 /// Inverts F(t) = p in the smaller tail using bracketed logarithmic Newton steps.
 /// Requires finite p in (0, 1) and finite positive nu.
 ///
-/// # Errors
-/// Returns invalid input, no value for overflow, or no convergence after 200 steps.
+/// # Usage
 ///
-/// # Example
+/// Use for `t` with `P(T <= t) = p`; for a two-sided `k` use `coverage_factor`.
+/// `p` is in `(0, 1)`; `nu` is finite and `> 0`. For infinite `nu` use `normal_quantile`.
+/// For 95 % two-sided, `p` is 0.975, not 0.95. Both inputs are dimensionless.
+/// Extreme inputs can overflow, e.g. `nu = 0.5`, `p = 1e-10` in `f32`: use `f64`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`]: `p` outside `(0, 1)` (name `p`), or `nu` not finite and positive.
+/// [`Error::NoValue`]: the quantile is above the largest value of the type.
+/// [`Error::NoConvergence`]: no convergence after 200 steps, or in the beta fraction.
+///
+/// # Examples
+///
 /// ```
-/// let t = ricemath_gum::student_t::student_t_quantile(0.5_f64, 3.0)?;
-/// assert!(t.abs() < 1e-15);
+/// use ricemath_gum::student_t_quantile;
+/// let t = student_t_quantile(0.975_f64, 10.0)?;
+/// assert!((t - 2.228_138_851_986).abs() < 1e-9);
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`student_t_cdf`](crate::student_t_cdf): the inverse.
+/// - [`normal_quantile`](crate::normal_quantile): infinite `nu`.
+/// - [`coverage_factor`](crate::coverage_factor): two-sided factor.
 pub fn student_t_quantile<T: Float>(p: T, nu: T) -> Result<T, Error> {
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
         return Err(invalid(

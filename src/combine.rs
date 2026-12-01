@@ -94,6 +94,13 @@ fn quadratic_form<T: Float>(
 /// `u(x_i)`, both of length `n`. Method: `m = max_i |c_i| u_i`; `u_c = 0` when `m = 0`; else
 /// `u_c = m sqrt(sum_i (|c_i| u_i / m)^2)`, summed in the order of `i`.
 ///
+/// # Usage
+///
+/// Use for independent inputs; for correlated ones use the correlated or covariance form.
+/// `c[i]` is in output unit per input unit; `u[i] >= 0` is in the input unit.
+/// `c` is non-empty and finite; `u` has the same length. `f32` and `f64` are supported.
+/// Pass standard uncertainties, not variances or expanded uncertainties.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `c` is empty or holds a value that is not finite (name `"c"`),
@@ -101,14 +108,21 @@ fn quadratic_form<T: Float>(
 /// (name `"u"`). [`Error::NoValue`] when a term `|c_i| u_i` or the result is above the
 /// largest finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_gum::combine::combined_standard_uncertainty;
+/// use ricemath_gum::combined_standard_uncertainty;
 /// // y = x1 + 2 x2 with u(x1) = 3, u(x2) = 2: u_c = sqrt(9 + 16) = 5.
-/// let uc = combined_standard_uncertainty(&[1.0_f64, 2.0], &[3.0, 2.0]).unwrap();
+/// let uc = combined_standard_uncertainty(&[1.0_f64, 2.0], &[3.0, 2.0])?;
 /// assert_eq!(uc, 5.0);
+/// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`combined_standard_uncertainty_correlated`](crate::combined_standard_uncertainty_correlated): takes a correlation matrix.
+/// - [`combined_standard_uncertainty_covariance`](crate::combined_standard_uncertainty_covariance): takes a covariance matrix.
+/// - [`second_order_standard_uncertainty`](crate::second_order_standard_uncertainty): adds second-order terms for a model.
 pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Error> {
     check_c_u(c, u)?;
     let m = c
@@ -135,6 +149,13 @@ pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Er
 /// `j > i`) in the order of `i`, then `j`; a negative `s` follows the rule of design point G6
 /// (`PLAN.md`); `u_c = m sqrt(s)`.
 ///
+/// # Usage
+///
+/// Use with `u` and correlation coefficients; use the covariance form for covariances.
+/// `c[i]` is in output unit per input unit; `u[i] >= 0` is in the input unit.
+/// `r` is `n x n`, row-major, symmetric bit for bit, diagonal 1, entries in `[-1, 1]`.
+/// Do not pass a covariance matrix as `r`. `f32` and `f64` are supported.
+///
 /// # Errors
 ///
 /// As [`combined_standard_uncertainty`], and [`Error::InvalidInput`] (name `"r"`) when `r` has
@@ -142,15 +163,21 @@ pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Er
 /// entry other than 1, or is not symmetric. [`Error::NoValue`] when `r` gives a negative
 /// variance (it is not positive semidefinite).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_gum::combine::combined_standard_uncertainty_correlated;
+/// use ricemath_gum::combined_standard_uncertainty_correlated;
 /// // y = x1 - x2 with fully correlated inputs of equal uncertainty: u_c = 0.
 /// let r = [1.0_f64, 1.0, 1.0, 1.0];
-/// let uc = combined_standard_uncertainty_correlated(&[1.0, -1.0], &[0.5, 0.5], &r).unwrap();
+/// let uc = combined_standard_uncertainty_correlated(&[1.0, -1.0], &[0.5, 0.5], &r)?;
 /// assert_eq!(uc, 0.0);
+/// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`combined_standard_uncertainty`](crate::combined_standard_uncertainty): independent inputs, no matrix.
+/// - [`combined_standard_uncertainty_covariance`](crate::combined_standard_uncertainty_covariance): takes covariances, not correlations.
 pub fn combined_standard_uncertainty_correlated<T: Float>(
     c: &[T],
     u: &[T],
@@ -194,6 +221,13 @@ pub fn combined_standard_uncertainty_correlated<T: Float>(
 /// order of `i`, then `j`; a negative `s` follows the rule of design point G6 (`PLAN.md`);
 /// `u_c = mc (sqrt(mv) sqrt(s))`.
 ///
+/// # Usage
+///
+/// Use with a covariance matrix; with `u` and correlations use the correlated form.
+/// `c[i]` is in output unit per input unit; `v[i * n + j]` is in unit(i) times unit(j).
+/// `v` is `n x n`, row-major, symmetric bit for bit, diagonal `>= 0`.
+/// The diagonal holds variances `u^2`, not `u`. `f32` and `f64` are supported.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] as [`combined_standard_uncertainty`] for `c`, and (name `"v"`)
@@ -201,15 +235,21 @@ pub fn combined_standard_uncertainty_correlated<T: Float>(
 /// entry, or is not symmetric. [`Error::NoValue`] when `v` gives a negative variance or the
 /// result is above the largest finite value of the type.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_gum::combine::combined_standard_uncertainty_covariance;
+/// use ricemath_gum::combined_standard_uncertainty_covariance;
 /// // u(x1)^2 = 4, u(x2)^2 = 9, u(x1, x2) = 3; y = x1 + x2: u_c^2 = 4 + 9 + 6 = 19.
 /// let v = [4.0_f64, 3.0, 3.0, 9.0];
-/// let uc = combined_standard_uncertainty_covariance(&[1.0, 1.0], &v).unwrap();
+/// let uc = combined_standard_uncertainty_covariance(&[1.0, 1.0], &v)?;
 /// assert!((uc - 19.0_f64.sqrt()).abs() <= 4.0 * f64::EPSILON * uc);
+/// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`combined_standard_uncertainty_correlated`](crate::combined_standard_uncertainty_correlated): takes `u` and correlations.
+/// - [`output_covariance`](crate::combine::output_covariance): covariance matrix of several outputs.
 pub fn combined_standard_uncertainty_covariance<T: Float>(c: &[T], v: &[T]) -> Result<T, Error> {
     check_not_empty("c", c)?;
     check_all_finite("c", c)?;
