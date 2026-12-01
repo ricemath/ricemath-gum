@@ -3,10 +3,14 @@
 Propagate measurement uncertainty by Monte Carlo (JCGM 101) to estimate a mean, standard uncertainty, equal-tail and shortest coverage intervals in the output quantity unit.
 ```rust
 fn main() -> Result<(), ricemath_gum::Error> {
-    use ricemath_gum::{Distribution, Model, RandomSource, Scalar, mc_summary, monte_carlo_fixed};
+    use ricemath_gum::{
+        Distribution, Model, RandomSource, Scalar, mc_summary, monte_carlo_fixed,
+    };
     struct First;
     impl Model<f64> for First {
-        fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S { x[0] }
+        fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
+            x[0]
+        }
     }
     // A deterministic demonstration stream, as in the crate's rustdoc example.
     struct Counter(u64);
@@ -16,15 +20,24 @@ fn main() -> Result<(), ricemath_gum::Error> {
             self.0
         }
     }
-    let inputs = [Distribution::Rectangular { lower: 0.0, upper: 1.0 }]; // m.
+    let inputs = [Distribution::Rectangular {
+        lower: 0.0,
+        upper: 1.0,
+    }]; // m.
     let mut rng = Counter(0); // Supply a tested random generator for actual measurements.
     let mut x = [0.0]; // One input value in m.
     let mut values = [0.0; 1000]; // Chosen trial count; output values in m.
     let s = monte_carlo_fixed(&First, &inputs, &mut rng, 0.95, &mut x, &mut values)?;
     let replay = mc_summary(&mut values, 0.95)?; // Summarize existing values directly.
-    println!("mean = {} m; u = {} m; symmetric = [{}, {}] m; shortest = [{}, {}] m",
-        s.mean, s.standard_uncertainty, s.symmetric_low, s.symmetric_high,
-        s.shortest_low, s.shortest_high);
+    println!(
+        "mean = {} m; u = {} m; symmetric = [{}, {}] m; shortest = [{}, {}] m",
+        s.mean,
+        s.standard_uncertainty,
+        s.symmetric_low,
+        s.symmetric_high,
+        s.shortest_low,
+        s.shortest_high
+    );
     assert_eq!(s.mean.to_bits(), replay.mean.to_bits());
     assert!(s.symmetric_low <= s.symmetric_high);
     assert!(s.shortest_low <= s.shortest_high);

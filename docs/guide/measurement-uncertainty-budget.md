@@ -16,13 +16,17 @@ fn main() -> Result<(), ricemath_gum::Error> {
     let mut work = [Dual::constant(0.0); 2];
     let mut c = [0.0; 2]; // Sensitivities will have units m²/m.
     let b = uncertainty_budget(&Product, &x, &u, &nu, None, 0.95, &mut work, &mut c)?;
-    println!("area = {} m²; u_c = {} m²; U = {} m²; c = {c:?} m",
-        b.y, b.combined_standard_uncertainty, b.expanded_uncertainty);
+    println!(
+        "area = {} m²; u_c = {} m²; U = {} m²; c = {c:?} m",
+        b.y, b.combined_standard_uncertainty, b.expanded_uncertainty
+    );
     assert!((b.y - x[0] * x[1]).abs() <= f64::EPSILON);
     assert!((c[0] - x[1]).abs() <= f64::EPSILON);
     assert!((c[1] - x[0]).abs() <= f64::EPSILON);
-    assert!((b.expanded_uncertainty - b.coverage_factor * b.combined_standard_uncertainty)
-        .abs() <= f64::EPSILON);
+    assert!(
+        (b.expanded_uncertainty - b.coverage_factor * b.combined_standard_uncertainty).abs()
+            <= f64::EPSILON
+    );
     Ok(())
 }
 ```
