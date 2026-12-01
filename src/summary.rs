@@ -127,6 +127,12 @@ pub struct GumValidation<T> {
 /// Validate a GUM coverage interval by Monte Carlo (JCGM 101, as recalled; text not read).
 /// At equal coverage probabilities, compare `y -+ u_expanded` with `[low, high]`.
 /// If rounding exact `u_mc` to `significant_digits` gives integer `c` times `10^l`, delta is `10^l / 2`.
+/// # Usage
+/// Use after a first-order evaluation (estimate `y`, expanded uncertainty `u_expanded`) and a
+/// Monte Carlo run (interval `[low, high]`, standard uncertainty `u_mc`) of the same quantity.
+/// # See also
+/// - [`mc_summary`] gives the Monte Carlo interval and standard uncertainty.
+/// - [`expanded_uncertainty`](crate::expanded_uncertainty) gives `u_expanded`.
 /// # Errors
 /// First invalid input gives [`Error::InvalidInput`]: `y`, `low` finite; `u_expanded`
 /// finite and nonnegative; `high` finite and >= `low`; `u_mc` finite and positive;
