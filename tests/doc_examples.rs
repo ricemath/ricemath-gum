@@ -50,7 +50,7 @@ fn readme_indexes_every_root_function() {
     let readme = include_str!("../README.md");
     let mut count = 0;
     for export in root.split("pub use ").skip(1) {
-        let (declaration, _) = export.split_once(";").unwrap();
+        let (declaration, _) = export.split_once(';').unwrap();
         let (_, names) = declaration.split_once("::").unwrap();
         for name in names.split(['{', '}', ',']).map(str::trim) {
             if name.starts_with(char::is_lowercase) {
@@ -60,4 +60,56 @@ fn readme_indexes_every_root_function() {
         }
     }
     assert_eq!(count, 21);
+}
+
+fn quoted_values<'a>(document: &'a str, key: &str) -> Vec<&'a str> {
+    let (_, tail) = document.split_once(&format!("{key} = ")).unwrap();
+    let value = if tail.starts_with('[') {
+        tail.split_once(']').unwrap().0
+    } else {
+        tail.lines().next().unwrap()
+    };
+    value.split('"').skip(1).step_by(2).collect()
+}
+
+#[test]
+fn package_and_repository_metadata_meet_search_limits() {
+    // Given package and repository metadata, when inspected, then search fields meet their limits.
+    let package = include_str!("../Cargo.toml");
+    let metadata = include_str!("../docs/metadata.toml");
+    for (document, limit) in [(package, 200), (metadata, 350)] {
+        let descriptions = quoted_values(document, "description");
+        assert_eq!(descriptions.len(), 1);
+        assert!(
+            descriptions
+                .iter()
+                .all(|text| !text.is_empty() && text.len() <= limit)
+        );
+    }
+    for (document, key, limit) in [(package, "keywords", 5), (metadata, "topics", 20)] {
+        let values = quoted_values(document, key);
+        assert!(!values.is_empty() && values.len() <= limit);
+        assert!(values.iter().all(|value| {
+            !value.is_empty()
+                && value
+                    .chars()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        }));
+    }
+    let phrases = quoted_values(metadata, "search_phrases");
+    assert!((10..=20).contains(&phrases.len()));
+    assert!(phrases.iter().all(|phrase| !phrase.is_empty()));
+    let categories = quoted_values(package, "categories");
+    assert_ne!(categories.len(), 0);
+    assert!(categories.iter().all(|category| {
+        [
+            "science",
+            "mathematics",
+            "no-std",
+            "embedded",
+            "simulation",
+            "algorithms",
+        ]
+        .contains(category)
+    }));
 }
