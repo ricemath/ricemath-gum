@@ -129,19 +129,26 @@ pub fn monte_carlo_fixed<T: Float, M: Model<T>, R: RandomSource>(
     trials(model, inputs, rng, x, values)?;
     mc_summary(values, p)
 }
+/// The element `i * n + j` of a row-major slice (0 outside it).
+fn at<T: Float>(s: &[T], n: usize, i: usize, j: usize) -> T {
+    s.get(i * n + j).copied().unwrap_or(T::ZERO)
+}
+/// Sets the element `i * n + j` of a row-major slice.
+fn put<T: Float>(s: &mut [T], n: usize, i: usize, j: usize, x: T) {
+    if let Some(e) = s.get_mut(i * n + j) {
+        *e = x;
+    }
+}
 /// Lower Cholesky factor of `v` (row-major, `n` by `n`) into `l`; a pivot within
 /// `n eps max v_ii` of zero gives a zero column.
 fn cholesky<T: Float>(v: &[T], n: usize, l: &mut [T]) -> Result<(), Error> {
-    let mut top = T::ZERO;
-    for i in 0..n {
-        top = top.max(v[i * n + i]);
-    }
-    let tol =
-        T::from_u32(u32::try_from(n).map_err(|_| invalid("mean", "too long"))?) * T::EPSILON * top;
+    let top = (0..n).fold(T::ZERO, |m, i| m.max(at(v, n, i, i)));
+    let count = u32::try_from(n).map_err(|_| invalid("mean", "too long"))?;
+    let tol = T::from_u32(count) * T::EPSILON * top;
     for j in 0..n {
-        let mut pivot = v[j * n + j];
+        let mut pivot = at(v, n, j, j);
         for k in 0..j {
-            pivot = pivot - l[j * n + k] * l[j * n + k];
+            pivot = pivot - at(l, n, j, k) * at(l, n, j, k);
         }
         if pivot < -tol {
             return Err(Error::NoValue {
@@ -150,16 +157,16 @@ fn cholesky<T: Float>(v: &[T], n: usize, l: &mut [T]) -> Result<(), Error> {
         }
         let zero = pivot <= tol;
         let root = if zero { T::ZERO } else { pivot.sqrt() };
-        l[j * n + j] = root;
+        put(l, n, j, j, root);
         for i in j + 1..n {
-            let mut s = v[i * n + j];
+            let mut s = at(v, n, i, j);
             for k in 0..j {
-                s = s - l[i * n + k] * l[j * n + k];
+                s = s - at(l, n, i, k) * at(l, n, j, k);
             }
-            l[i * n + j] = if zero { T::ZERO } else { s / root };
+            put(l, n, i, j, if zero { T::ZERO } else { s / root });
         }
         for i in 0..j {
-            l[i * n + j] = T::ZERO;
+            put(l, n, i, j, T::ZERO);
         }
     }
     Ok(())
@@ -206,12 +213,12 @@ pub fn monte_carlo_fixed_correlated<T: Float, M: Model<T>, R: RandomSource>(
     check_all_finite("v", v)?;
     for i in 0..n {
         for j in 0..i {
-            if v[i * n + j].to_f64().to_bits() != v[j * n + i].to_f64().to_bits() {
+            if at(v, n, i, j).to_f64().to_bits() != at(v, n, j, i).to_f64().to_bits() {
                 return Err(invalid("v", "must be symmetric"));
             }
         }
     }
-    if (0..n).any(|i| v[i * n + i] < T::ZERO) {
+    if (0..n).any(|i| at(v, n, i, i) < T::ZERO) {
         return Err(invalid("v", "the diagonal must be at least 0"));
     }
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
@@ -223,7 +230,7 @@ pub fn monte_carlo_fixed_correlated<T: Float, M: Model<T>, R: RandomSource>(
     let (l, rest) = work.split_at_mut(nn);
     cholesky(v, n, l)?;
     let (z, x) = rest.split_at_mut(n);
-    let x = &mut x[..n];
+    let x = x.get_mut(..n).ok_or_else(|| invalid("work", "too short"))?;
     let unit = Distribution::Normal {
         mean: T::ZERO,
         standard_deviation: T::ONE,
@@ -233,11 +240,11 @@ pub fn monte_carlo_fixed_correlated<T: Float, M: Model<T>, R: RandomSource>(
             *slot = sample(&unit, rng)?;
         }
         for (i, slot) in x.iter_mut().enumerate() {
-            let mut s = T::ZERO;
+            let mut s = mean.get(i).copied().unwrap_or(T::ZERO);
             for (k, zk) in z.iter().enumerate().take(i + 1) {
-                s = s + l[i * n + k] * *zk;
+                s = s + at(l, n, i, k) * *zk;
             }
-            *slot = mean[i] + s;
+            *slot = s;
         }
         *y = value(model.eval(x))?;
     }
