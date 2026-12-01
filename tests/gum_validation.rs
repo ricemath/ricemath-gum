@@ -8,7 +8,12 @@ use ricemath_gum::{Error, Float};
 fn call<T: Float>(args: &str) -> Result<GumValidation<T>, Error> {
     let v: Vec<f64> = args.split(',').map(|a| a.parse().expect("arg")).collect();
     let t = |i: usize| T::from_f64(v[i]);
-    let digits: u32 = args.rsplit(',').next().expect("digits").parse().expect("u32");
+    let digits: u32 = args
+        .rsplit(',')
+        .next()
+        .expect("digits")
+        .parse()
+        .expect("u32");
     gum_validation(t(0), t(1), t(2), t(3), t(4), digits)
 }
 
