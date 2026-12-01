@@ -618,9 +618,8 @@ class Gen:
                 except (ValueError, mpmath.libmp.NoConvergence):
                     self.dropped += 1
                     continue
-                scale = float(
-                    abs(o) + abs(tm * fm.tpdf(tm, num)) + abs(num * fm.dtcdf_dnu(tm, num))
-                )
+                nu_scale = 0 if nu0 == INF else abs(num * fm.dtcdf_dnu(tm, num))
+                scale = float(abs(o) + abs(tm * fm.tpdf(tm, num)) + nu_scale)
                 s = fm.tcdf_quad(tm, num) if nu0 in QUAD_NU and abs(t0) <= 6 else None
                 self.add(
                     "student_t_cdf",
