@@ -136,9 +136,8 @@ fn cholesky<T: Float>(v: &[T], n: usize, l: &mut [T]) -> Result<(), Error> {
     for i in 0..n {
         top = top.max(v[i * n + i]);
     }
-    let tol = T::from_u32(u32::try_from(n).map_err(|_| invalid("mean", "too long"))?)
-        * T::EPSILON
-        * top;
+    let tol =
+        T::from_u32(u32::try_from(n).map_err(|_| invalid("mean", "too long"))?) * T::EPSILON * top;
     for j in 0..n {
         let mut pivot = v[j * n + j];
         for k in 0..j {
