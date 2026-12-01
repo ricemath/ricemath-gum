@@ -52,6 +52,8 @@ fn replay<T: Float>(data: &str) {
 fn generated_bounds_and_errors() {
     replay::<f64>(include_str!("data/multivariate.tsv"));
     replay::<f32>(include_str!("data/multivariate_f32.tsv"));
+    properties::<f64>();
+    properties::<f32>();
 }
 fn properties<T: Float>() {
     let c = [1.5, -2.0, 0.25, 3.0].map(T::from_f64);
@@ -69,11 +71,6 @@ fn properties<T: Float>() {
     assert_eq!(r[0].to_f64().to_bits(), 1.0_f64.to_bits());
     assert_eq!(r[3].to_f64().to_bits(), 1.0_f64.to_bits());
     assert!(r.iter().all(|x| x.abs() <= T::ONE));
-}
-#[test]
-fn scalar_equivalence_and_correlation() {
-    properties::<f64>();
-    properties::<f32>();
 }
 #[test]
 fn boundaries_and_validation_order() {

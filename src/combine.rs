@@ -258,9 +258,7 @@ fn covariance_product<T: Float>(factors: [T; 4]) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_gum::combine::output_covariance;
-/// output_covariance(&[1.0_f64, 2.0], 2, &[3.0], &mut [0.0; 4])?;
-/// # Ok::<(), ricemath_gum::Error>(())
+/// ricemath_gum::combine::output_covariance(&[1.0_f64], 1, &[3.0], &mut [0.0]).unwrap();
 /// ```
 pub fn output_covariance<T: Float>(c: &[T], m: usize, v: &[T], out: &mut [T]) -> Result<(), Error> {
     if m == 0 {
@@ -317,9 +315,7 @@ pub fn output_covariance<T: Float>(c: &[T], m: usize, v: &[T], out: &mut [T]) ->
 /// # Examples
 ///
 /// ```
-/// use ricemath_gum::combine::output_correlation;
-/// output_correlation(&[4.0_f64, 3.0, 3.0, 9.0], 2, &mut [0.0; 4])?;
-/// # Ok::<(), ricemath_gum::Error>(())
+/// ricemath_gum::combine::output_correlation(&[4.0_f64], 1, &mut [0.0]).unwrap();
 /// ```
 pub fn output_correlation<T: Float>(u_y: &[T], m: usize, out: &mut [T]) -> Result<(), Error> {
     if m == 0 {

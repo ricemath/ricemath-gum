@@ -1,6 +1,5 @@
 # gen_multivariate.py v1; Python 3.14.4; mpmath unavailable (Fraction/Decimal used); numpy 2.3.5; date 2026-12-01; Decimal precision 80
 # scale=sum |terms| (correlation: divided by standard uncertainties); k=least power of 2 >= max(16, 4*mirror error/(eps*scale))
-# function n args(entry,m,c,v; correlation:entry,m,u_y) error o scale k x
 output_covariance	3	0,1,1.0,2.0,3.0,1.0,0.25,0.25,0.25,1.0,0.25,0.25,0.25,1.0	-	19.5	19.5	16	19.5
 output_correlation	3	0,1,19.5	-	1	1	16	0.9999999999999998
 output_covariance	3	0,1,1.0,-2.0,3.0,1.0,0.25,0.25,0.25,1.0,0.25,0.25,0.25,1.0	-	11.5	19.5	16	11.5
