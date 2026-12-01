@@ -1,9 +1,7 @@
 //! Dual numbers (value and first derivative) and the sensitivity coefficients of a
 //! measurement model: exact first derivatives of the model, with no step size.
 //!
-//! Status: planned. Row `DUAL-SENSITIVITY` writes this module and its test file
-//! `tests/dual.rs`, and sets `status: implemented` in `spec/dual.yaml`. Nothing else is in this
-//! file yet.
+//! Implements row `DUAL-SENSITIVITY`; validated by `tests/dual.rs` and `spec/dual.yaml`.
 //!
 //! Items to write (keep each signature exactly; the spec file holds the formula, the input
 //! rules, the citations and the routes):
@@ -36,3 +34,188 @@
 //! `<model>/<point>/c<i>` (coefficient `i`), with the models of `tests/common/models.rs`
 //! (`TestModel::from_name`); the arguments are `x`, column `n` its length. Route X of the
 //! rows is the complex-step derivative of the same model in numpy.
+
+use core::ops::{Add, Div, Mul, Neg, Sub};
+
+use crate::error::{Error, check_all_finite, check_len, check_not_empty, value};
+use crate::{Float, Model, Scalar};
+
+/// A value and its first derivative with respect to one seeded direction.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Dual<T> {
+    /// The value of the expression.
+    pub value: T,
+    /// The derivative of the expression.
+    pub derivative: T,
+}
+
+impl<T: Float> Add for Dual<T> {
+    type Output = Self;
+    fn add(self, rhs: Self) -> Self {
+        Self {
+            value: self.value + rhs.value,
+            derivative: self.derivative + rhs.derivative,
+        }
+    }
+}
+
+impl<T: Float> Sub for Dual<T> {
+    type Output = Self;
+    fn sub(self, rhs: Self) -> Self {
+        Self {
+            value: self.value - rhs.value,
+            derivative: self.derivative - rhs.derivative,
+        }
+    }
+}
+
+/// The product rule for a pair of dual operands.
+fn product<T: Float>(a: Dual<T>, b: Dual<T>) -> Dual<T> {
+    Dual {
+        value: a.value * b.value,
+        derivative: a.derivative * b.value + a.value * b.derivative,
+    }
+}
+
+impl<T: Float> Mul for Dual<T> {
+    type Output = Self;
+    fn mul(self, rhs: Self) -> Self {
+        product(self, rhs)
+    }
+}
+
+/// The quotient rule without squaring the denominator.
+fn quotient<T: Float>(a: Dual<T>, b: Dual<T>) -> Dual<T> {
+    let value = a.value / b.value;
+    Dual {
+        value,
+        derivative: (a.derivative - value * b.derivative) / b.value,
+    }
+}
+
+impl<T: Float> Div for Dual<T> {
+    type Output = Self;
+    fn div(self, rhs: Self) -> Self {
+        quotient(self, rhs)
+    }
+}
+
+impl<T: Float> Neg for Dual<T> {
+    type Output = Self;
+    fn neg(self) -> Self {
+        Self {
+            value: -self.value,
+            derivative: -self.derivative,
+        }
+    }
+}
+
+impl<T: Float> Scalar<T> for Dual<T> {
+    fn constant(v: T) -> Self {
+        Self {
+            value: v,
+            derivative: T::ZERO,
+        }
+    }
+    fn value(self) -> T {
+        self.value
+    }
+    fn sqrt(self) -> Self {
+        let value = Float::sqrt(self.value);
+        Self {
+            value,
+            derivative: self.derivative / (T::TWO * value),
+        }
+    }
+    fn exp(self) -> Self {
+        let value = Float::exp(self.value);
+        Self {
+            value,
+            derivative: value * self.derivative,
+        }
+    }
+    fn ln(self) -> Self {
+        Self {
+            value: Float::ln(self.value),
+            derivative: self.derivative / self.value,
+        }
+    }
+    fn sin(self) -> Self {
+        Self {
+            value: Float::sin(self.value),
+            derivative: Float::cos(self.value) * self.derivative,
+        }
+    }
+    fn cos(self) -> Self {
+        Self {
+            value: Float::cos(self.value),
+            derivative: -Float::sin(self.value) * self.derivative,
+        }
+    }
+    fn powi(self, n: i32) -> Self {
+        // Convert before subtracting so even i32::MIN has a representable exponent.
+        let derivative = if n == 0 {
+            T::ZERO
+        } else {
+            T::from_f64(f64::from(n))
+                * Float::powf(self.value, T::from_f64(f64::from(n) - 1.0))
+                * self.derivative
+        };
+        Self {
+            value: Float::powi(self.value, n),
+            derivative,
+        }
+    }
+}
+
+/// Evaluates a model and its exact first derivatives at the input estimates `x`.
+///
+/// Uses one model evaluation per input, seeding that input's derivative with one.
+/// The caller supplies both buffers, each with the same length as `x`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for empty or nonfinite `x`, or a buffer with the
+/// wrong length, checked in argument order. Returns [`Error::NoValue`] when a
+/// model value or a sensitivity coefficient is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_gum::{Float, Model, Scalar};
+/// use ricemath_gum::dual::{Dual, sensitivity_coefficients};
+/// struct Square;
+/// impl<T: Float> Model<T> for Square {
+///     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0] * x[0] }
+/// }
+/// let mut work = [Dual { value: 0.0_f64, derivative: 0.0 }];
+/// let mut c = [0.0_f64];
+/// let y = sensitivity_coefficients(&Square, &[3.0], &mut work, &mut c)?;
+/// assert_eq!(y.to_bits(), 9.0_f64.to_bits());
+/// assert_eq!(c[0].to_bits(), 6.0_f64.to_bits());
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+pub fn sensitivity_coefficients<T: Float, M: Model<T>>(
+    model: &M,
+    x: &[T],
+    work: &mut [Dual<T>],
+    c: &mut [T],
+) -> Result<T, Error> {
+    check_not_empty("x", x)?;
+    check_all_finite("x", x)?;
+    check_len("work", work, x.len())?;
+    check_len("c", c, x.len())?;
+    let mut y = T::ZERO;
+    for (i, coefficient) in c.iter_mut().enumerate() {
+        for (j, (slot, &estimate)) in work.iter_mut().zip(x).enumerate() {
+            *slot = Dual {
+                value: estimate,
+                derivative: if i == j { T::ONE } else { T::ZERO },
+            };
+        }
+        let result = model.eval(work);
+        y = value(result.value)?;
+        *coefficient = value(result.derivative)?;
+    }
+    Ok(y)
+}
