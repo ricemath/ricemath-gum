@@ -204,22 +204,36 @@ pub struct Derivatives<T> {
 }
 /// Evaluate a model once in jets to obtain its derivatives in two input directions.
 ///
+/// # Usage
+///
+/// Use for derivatives up to third order in inputs `i` and `j` (from 0; `i == j` is allowed).
+/// For first derivatives of all inputs use `sensitivity_coefficients`.
+/// `x` is non-empty and finite; `work` has its length. `f32` and `f64` are supported.
+/// A derivative has the output unit divided by the units of the inputs differentiated.
+///
 /// # Errors
+///
 /// Returns [`Error::InvalidInput`] for empty or non-finite `x`, out-of-range `i` or `j`,
 /// or `work` whose length differs from `x`. Returns [`Error::NoValue`] for a non-finite field.
 ///
-/// # Example
+/// # Examples
+///
 /// ```
-/// use ricemath_gum::{Float, Model, Scalar};
+/// use ricemath_gum::{mixed_derivatives, Float, Jet, Model, Scalar};
 /// struct Square;
 /// impl<T: Float> Model<T> for Square {
 ///     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0] * x[0] }
 /// }
-/// let mut work = [ricemath_gum::jet::Jet { coefficients: [0.0_f64; 10] }];
-/// let d = ricemath_gum::jet::mixed_derivatives(&Square, &[1.5], 0, 0, &mut work)?;
+/// let mut work = [Jet { coefficients: [0.0_f64; 10] }];
+/// let d = mixed_derivatives(&Square, &[1.5], 0, 0, &mut work)?;
 /// assert_eq!(d.d_ii.to_bits(), 2.0_f64.to_bits());
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+///
+/// # See also
+///
+/// - [`sensitivity_coefficients`](crate::sensitivity_coefficients): first derivatives only, all inputs.
+/// - [`second_order_standard_uncertainty`](crate::second_order_standard_uncertainty): uses these derivatives for `u_c`.
 pub fn mixed_derivatives<T: Float, M: Model<T>>(
     model: &M,
     x: &[T],
