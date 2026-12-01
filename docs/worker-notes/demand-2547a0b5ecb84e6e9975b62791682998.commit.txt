@@ -1,0 +1,6 @@
+wip: GUM-VALIDATION-BY-MONTE-CARLO code, test, generator, spec; data not generated
+
+The generator command needed a permission approval, so tests/data is missing and the
+gate is not green.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
