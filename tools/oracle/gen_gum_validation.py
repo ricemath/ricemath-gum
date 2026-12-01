@@ -59,7 +59,8 @@ def rows(kind: type) -> list[str]:
         delta = float(delta_exact(u, digits))
         args = [y, big_u, float(kind(y - big_u - a * delta)),
                 float(kind(y + big_u + b * delta)), u, digits]
-        exact, mirror, other = route_o(args), numpy_fields(args, kind), numpy_fields(args, np.float64)
+        exact, mirror = route_o(args), numpy_fields(args, kind)
+        other = numpy_fields(args, np.float64)
         if not exact["passed"] == mirror["passed"] == other["passed"]:
             msg = f"case {args}: a float decision differs from the exact decision"
             raise ValueError(msg)
