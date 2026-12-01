@@ -3,9 +3,8 @@
 //! inputs), the effective degrees of freedom, the coverage factor and the expanded
 //! uncertainty.
 //!
-//! Status: planned. Row `UNCERTAINTY-BUDGET` writes this module and its test file
-//! `tests/budget.rs`, and sets `status: implemented` in `spec/budget.yaml`. Nothing else is in
-//! this file yet. It calls `crate::dual`, `crate::combine`, `crate::welch` and
+//! Implemented for row `UNCERTAINTY-BUDGET`, with replay and property tests in
+//! `tests/budget.rs` and the specification in `spec/budget.yaml`. It calls `crate::dual`, `crate::combine`, `crate::welch` and
 //! `crate::coverage` (rows `DUAL-SENSITIVITY`, `WELCH-SATTERTHWAITE`, `COVERAGE-FACTOR`).
 //!
 //! Items to write (keep each signature exactly; the spec file holds the formula, the input
@@ -35,3 +34,112 @@
 //! `n` values), `u` (n), `nu` (n), for `corr` then `r` (n * n), and last `p`. Tolerance
 //! `256 eps scale`; the scale of each field is `|o| + sum |a d o / d a|` over every argument
 //! (measured through the whole chain at 60 digits).
+
+use crate::combine::{combined_standard_uncertainty, combined_standard_uncertainty_correlated};
+use crate::coverage::coverage_factor;
+use crate::dual::{Dual, sensitivity_coefficients};
+use crate::error::{check_all_non_negative, check_len, invalid, value};
+use crate::welch::effective_degrees_of_freedom;
+use crate::{Error, Float, Model};
+
+/// The estimate and uncertainty summary of a measurement model.
+///
+/// Sensitivity coefficients remain in the caller's `c` buffer.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Budget<T> {
+    /// The model estimate at the input estimates.
+    pub y: T,
+    /// The combined standard uncertainty, in the unit of the output.
+    pub combined_standard_uncertainty: T,
+    /// The effective degrees of freedom, or positive infinity for exact input uncertainties.
+    pub effective_degrees_of_freedom: T,
+    /// The coverage factor for the requested probability.
+    pub coverage_factor: T,
+    /// The product of the coverage factor and the combined standard uncertainty.
+    pub expanded_uncertainty: T,
+}
+
+/// Evaluates the GUM uncertainty budget and writes the sensitivity coefficients into `c`.
+///
+/// `x` must be nonempty and finite. Both buffers, `u`, and `nu` have length `x.len()`.
+/// Standard uncertainties are finite and nonnegative; degrees of freedom are positive,
+/// including positive infinity; `p` is finite and strictly between zero and one.
+/// An optional correlation matrix is row-major and follows the rules of
+/// [`combined_standard_uncertainty_correlated`]. Correlation requires every `nu` to be
+/// positive infinity. All-infinite degrees of freedom select normal coverage, including
+/// when the combined uncertainty is zero.
+///
+/// # Errors
+///
+/// Propagates errors from model differentiation, uncertainty propagation, effective
+/// degrees of freedom, and coverage unchanged. After differentiation, invalid `u`, `nu`,
+/// and `p` are checked in that order and return [`Error::InvalidInput`]. A correlation
+/// matrix with any finite `nu` then returns [`Error::InvalidInput`] naming `nu`.
+/// Returns [`Error::NoValue`] if the expanded uncertainty overflows.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_gum::{Float, Model, Scalar};
+/// use ricemath_gum::budget::uncertainty_budget;
+/// use ricemath_gum::dual::Dual;
+/// struct Product;
+/// impl<T: Float> Model<T> for Product {
+///     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0] * x[1] }
+/// }
+/// let mut work = [Dual { value: 0.0_f64, derivative: 0.0 }; 2];
+/// let mut c = [0.0_f64; 2];
+/// let b = uncertainty_budget(&Product, &[2.0, 3.0], &[0.1, 0.2],
+///     &[f64::INFINITY; 2], None, 0.95, &mut work, &mut c)?;
+/// assert_eq!(b.y.to_bits(), 6.0_f64.to_bits());
+/// assert_eq!(c.map(f64::to_bits), [3.0_f64.to_bits(), 2.0_f64.to_bits()]);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+pub fn uncertainty_budget<T: Float, M: Model<T>>(
+    model: &M,
+    x: &[T],
+    u: &[T],
+    nu: &[T],
+    r: Option<&[T]>,
+    p: T,
+    work: &mut [Dual<T>],
+    c: &mut [T],
+) -> Result<Budget<T>, Error> {
+    let y = sensitivity_coefficients(model, x, work, c)?;
+    check_len("u", u, x.len())?;
+    check_all_non_negative("u", u)?;
+    check_len("nu", nu, x.len())?;
+    if !nu.iter().all(|v| *v > T::ZERO) {
+        return Err(invalid(
+            "nu",
+            "each value must be positive or positive infinity",
+        ));
+    }
+    if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
+        return Err(invalid("p", "must be finite and strictly between 0 and 1"));
+    }
+    let all_infinite = nu.iter().all(|v| !v.is_finite());
+    if r.is_some() && !all_infinite {
+        return Err(invalid(
+            "nu",
+            "correlated inputs require infinite degrees of freedom",
+        ));
+    }
+    let uc = match r {
+        Some(r) => combined_standard_uncertainty_correlated(c, u, r)?,
+        None => combined_standard_uncertainty(c, u)?,
+    };
+    let nu_eff = if all_infinite {
+        T::INFINITY
+    } else {
+        effective_degrees_of_freedom(c, u, nu)?
+    };
+    let k = coverage_factor(p, nu_eff)?;
+    Ok(Budget {
+        y,
+        combined_standard_uncertainty: uc,
+        effective_degrees_of_freedom: nu_eff,
+        coverage_factor: k,
+        expanded_uncertainty: value(k * uc)?,
+    })
+}
