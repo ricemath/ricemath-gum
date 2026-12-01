@@ -58,3 +58,137 @@
 //! Tolerances (fixture header): `256 eps scale` with `scale = |F| + |t f(t)| + |nu dF/dnu|`
 //! for the distribution function and `|t| + p / f(t) + |nu dt/dnu|` for the quantile (the
 //! rounding of the arguments).
+
+use crate::{Error, Float};
+use crate::error::{invalid, value};
+
+fn log_beta(a: f64) -> f64 {
+    if a < 16.0 {
+        return Float::ln_gamma(a) + Float::ln_gamma(0.5_f64) - Float::ln_gamma(a + 0.5);
+    }
+    let r = 1.0 / a;
+    let s = r * r;
+    let l = r * (-0.125 + s * (1.0 / 192.0 + s * (-1.0 / 640.0
+        + s * (17.0 / 14336.0 + s * (-31.0 / 18432.0 + s * 691.0 / 180224.0)))));
+    0.5 * Float::ln(core::f64::consts::PI) - (0.5 * Float::ln(a) + l)
+}
+
+fn nonzero(x: f64) -> f64 {
+    if Float::abs(x) < 1e-300 { 1e-300 } else { x }
+}
+
+fn fraction(a: f64, b: f64, x: f64) -> Result<f64, Error> {
+    let mut c = 1.0;
+    let mut d = 1.0 / nonzero(1.0 - (a + b) * x / (a + 1.0));
+    let mut h = d;
+    for m in 1..=1000_u32 {
+        let m = f64::from(m);
+        let twice = 2.0 * m;
+        let first = m * (b - m) * x / ((a + twice - 1.0) * (a + twice));
+        let second = -(a + m) * (a + b + m) * x / ((a + twice) * (a + twice + 1.0));
+        for coefficient in [first, second] {
+            d = 1.0 / nonzero(1.0 + coefficient * d);
+            c = nonzero(1.0 + coefficient / c);
+            h *= d * c;
+        }
+        if Float::abs(d * c - 1.0) <= f64::EPSILON {
+            return Ok(h);
+        }
+    }
+    Err(Error::NoConvergence { reason: "incomplete beta fraction" })
+}
+
+// Return the logarithm so quantile iteration also works below normal tail values.
+fn log_tail(t: f64, nu: f64) -> Result<f64, Error> {
+    if t <= 0.0 { return Ok(-Float::ln(2.0)); }
+    let a = nu * 0.5;
+    let log_ratio = 2.0 * Float::ln(t) - Float::ln(nu);
+    let (lx, ly) = if log_ratio > 0.0 {
+        (-log_ratio - Float::ln_1p(Float::exp(-log_ratio)), -Float::ln_1p(Float::exp(-log_ratio)))
+    } else {
+        (-Float::ln_1p(Float::exp(log_ratio)), log_ratio - Float::ln_1p(Float::exp(log_ratio)))
+    };
+    let x = Float::exp(lx);
+    let y = Float::exp(ly);
+    let front = a * lx + 0.5 * ly - log_beta(a);
+    let beta_log = if x < (a + 1.0) / (a + 2.5) {
+        front + Float::ln(fraction(a, 0.5, x)?) - Float::ln(a)
+    } else {
+        Float::ln_1p(-Float::exp(front + Float::ln(fraction(0.5, a, y)?) + Float::ln(2.0)))
+    };
+    Ok(beta_log - Float::ln(2.0))
+}
+
+fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
+    if !nu.is_finite() || nu <= T::ZERO {
+        Err(invalid("nu", "must be finite and positive"))
+    } else { Ok(()) }
+}
+
+/// The Student t CDF: the negative tail is half the regularized beta function.
+/// Accepts non-NaN t and finite positive nu; infinite t gives an endpoint.
+///
+/// # Errors
+/// Returns invalid input for NaN t or invalid nu, or no convergence for the beta iteration.
+///
+/// # Example
+/// ```
+/// let p = ricemath_gum::student_t::student_t_cdf(0.0_f64, 3.0)?;
+/// assert!((p - 0.5).abs() < 1e-15);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+pub fn student_t_cdf<T: Float>(t: T, nu: T) -> Result<T, Error> {
+    if t.is_nan() { return Err(invalid("t", "must not be NaN")); }
+    check_nu(nu)?;
+    if !t.is_finite() { return value(if t < T::ZERO { T::ZERO } else { T::ONE }); }
+    let tail = Float::exp(log_tail(t.abs().to_f64(), nu.to_f64())?);
+    value(T::from_f64(if t > T::ZERO { 1.0 - tail } else { tail }))
+}
+
+/// Inverts F(t) = p in the smaller tail using bracketed logarithmic Newton steps.
+/// Requires finite p in (0, 1) and finite positive nu.
+///
+/// # Errors
+/// Returns invalid input, no value for overflow, or no convergence after 200 steps.
+///
+/// # Example
+/// ```
+/// let t = ricemath_gum::student_t::student_t_quantile(0.5_f64, 3.0)?;
+/// assert!(t.abs() < 1e-15);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+pub fn student_t_quantile<T: Float>(p: T, nu: T) -> Result<T, Error> {
+    if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
+        return Err(invalid("p", "must be finite and strictly between zero and one"));
+    }
+    check_nu(nu)?;
+    if p <= T::HALF && p >= T::HALF { return value(T::ZERO); }
+    let q = p.min(T::ONE - p).to_f64();
+    let nu = nu.to_f64();
+    let target = Float::ln(q);
+    let mut lo = 0.0;
+    let mut hi = 1.0;
+    while log_tail(hi, nu)? > target {
+        lo = hi;
+        hi *= 4.0;
+        if hi > T::MAX.to_f64() {
+            hi = T::MAX.to_f64();
+            if log_tail(hi, nu)? > target { return Err(Error::NoValue { reason: "quantile overflows" }); }
+            break;
+        }
+    }
+    let mut t = (lo + hi) * 0.5;
+    for _ in 0..200 {
+        let tail = log_tail(t, nu)?;
+        if tail > target { lo = t; } else { hi = t; }
+        let density = -log_beta(nu * 0.5) - 0.5 * Float::ln(nu)
+            - (nu + 1.0) * 0.5 * Float::ln_1p(t * t / nu);
+        let newton = t + (tail - target) * Float::exp(tail - density);
+        let next = if newton > lo && newton < hi { newton } else { lo * 0.5 + hi * 0.5 };
+        if Float::abs(next - t) <= 4.0 * f64::EPSILON * t {
+            return value(T::from_f64(if p < T::HALF { -next } else { next }));
+        }
+        t = next;
+    }
+    Err(Error::NoConvergence { reason: "quantile iteration" })
+}
