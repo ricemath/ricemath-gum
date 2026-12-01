@@ -70,7 +70,7 @@ fn replay<T: Float>() {
         let r = common::replay::<T, _>(function, |variant, n, args| {
             let parts: Vec<_> = variant.split('/').collect();
             let inputs = distributions(parts[1], args);
-            let mut source = rng::SplitMix64::new(parts[2][1..].parse().unwrap());
+            let mut rng = rng::SplitMix64::new(parts[2][1..].parse().unwrap());
             let mut x = vec![T::ZERO; n];
             let p = *args.last().unwrap();
             let capacity = if adaptive {
@@ -78,27 +78,13 @@ fn replay<T: Float>() {
             } else {
                 parts[3][1..].parse().unwrap()
             };
-            let mut values = vec![T::ZERO; capacity];
+            let mut y = vec![T::ZERO; capacity];
+            let m = TestModel::from_name(variant);
             let s = if adaptive {
-                mc_adaptive(
-                    &TestModel::from_name(variant),
-                    &inputs,
-                    &mut source,
-                    p,
-                    parts[3][1..].parse().unwrap(),
-                    &mut x,
-                    &mut values,
-                )?
-                .summary
+                let digits = parts[3][1..].parse().unwrap();
+                mc_adaptive(&m, &inputs, &mut rng, p, digits, &mut x, &mut y)?.summary
             } else {
-                mc_fixed(
-                    &TestModel::from_name(variant),
-                    &inputs,
-                    &mut source,
-                    p,
-                    &mut x,
-                    &mut values,
-                )?
+                mc_fixed(&m, &inputs, &mut rng, p, &mut x, &mut y)?
             };
             let index = "mean u sym_low sym_high short_low short_high"
                 .split_whitespace()
@@ -146,13 +132,15 @@ fn properties<T: Float>() {
         lower: T::ZERO,
         upper: T::ONE,
     }];
+    let p = T::from_f64(0.95);
     let fixed = || {
+        let mut rng = rng::SplitMix64::new(31);
         let mut values = vec![T::ZERO; 1000];
         mc_fixed(
             &TestModel::First,
             &inputs,
-            &mut rng::SplitMix64::new(31),
-            T::from_f64(0.95),
+            &mut rng,
+            p,
             &mut [T::ZERO],
             &mut values,
         )

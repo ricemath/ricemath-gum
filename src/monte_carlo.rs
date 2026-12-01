@@ -98,25 +98,19 @@ fn trials<T: Float, M: Model<T>, R: RandomSource>(
     Ok(())
 }
 /// Propagates independent inputs through `model` for `values.len()` trials.
-///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for empty inputs, wrong `x` length, invalid `p`,
 /// invalid distribution parameters, or too few values for the summary.
 /// Sampling errors pass through; nonfinite model results give [`Error::NoValue`].
-///
 /// # Example
 /// ```
-/// use ricemath_gum::{Model, Scalar};
-/// use ricemath_gum::sampling::{Distribution, RandomSource};
-/// use ricemath_gum::monte_carlo::monte_carlo_fixed;
+/// use ricemath_gum::{Model, Scalar, sampling::{Distribution, RandomSource}, monte_carlo::monte_carlo_fixed};
 /// struct Counter(u64);
 /// impl RandomSource for Counter {
 ///     fn next_u64(&mut self) -> u64 { self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15); self.0 }
 /// }
 /// struct First;
-/// impl Model<f64> for First {
-///     fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S { x[0] }
-/// }
+/// impl Model<f64> for First { fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S { x[0] } }
 /// let s = monte_carlo_fixed(&First, &[Distribution::Rectangular { lower: 0.0, upper: 1.0 }],
 ///     &mut Counter(0), 0.95, &mut [0.0], &mut [0.0; 1000])?;
 /// // A broad statistical bound on the uniform mean (over ten standard errors).
@@ -178,25 +172,19 @@ fn tolerance<T: Float>(values: &[T], digits: u32) -> Result<T, Error> {
     Ok(T::from_f64(0.5 * Float::powi(ten, e - digits + 1)))
 }
 /// Propagates independent inputs until the four batch statistics meet the stop rule.
-///
 /// # Errors
 /// Input and sampling errors are as for [`monte_carlo_fixed`]. Significant digits
 /// outside `1..=15` give [`Error::InvalidInput`]. Insufficient buffer space for
 /// convergence gives [`Error::NoConvergence`]; nonfinite results give [`Error::NoValue`].
-///
 /// # Example
 /// ```
-/// use ricemath_gum::{Model, Scalar};
-/// use ricemath_gum::sampling::{Distribution, RandomSource};
-/// use ricemath_gum::monte_carlo::monte_carlo_adaptive;
+/// use ricemath_gum::{Model, Scalar, sampling::{Distribution, RandomSource}, monte_carlo::monte_carlo_adaptive};
 /// struct Counter(u64);
 /// impl RandomSource for Counter {
 ///     fn next_u64(&mut self) -> u64 { self.0 = self.0.wrapping_add(1); self.0 }
 /// }
 /// struct Constant;
-/// impl Model<f64> for Constant {
-///     fn eval<S: Scalar<f64>>(&self, _: &[S]) -> S { S::constant(2.0) }
-/// }
+/// impl Model<f64> for Constant { fn eval<S: Scalar<f64>>(&self, _: &[S]) -> S { S::constant(2.0) } }
 /// let mut values = [0.0; 20_000];
 /// let r = monte_carlo_adaptive(&Constant,
 ///     &[Distribution::Normal { mean: 0.0, standard_deviation: 1.0 }],
