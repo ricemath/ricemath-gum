@@ -1,0 +1,290 @@
+//! The law of propagation of uncertainty, first order: the combined standard uncertainty
+//! from the sensitivity coefficients and the standard uncertainties of the inputs, for
+//! uncorrelated inputs, for inputs with a correlation matrix and from a covariance matrix.
+//!
+//! Status: implemented in the seed (`spec/combine.yaml`). Design point G6 of `PLAN.md`.
+//!
+//! The textbook sums `sum (c_i u_i)^2` and `sum_i sum_j c_i c_j u(x_i, x_j)` overflow or
+//! underflow when a term is near the square root of the largest or the smallest value of
+//! the type. The functions here divide each term by the largest term `m` first, sum the
+//! squares of the quotients (each at most 1) and multiply the square root of the sum by `m`.
+//! A matrix is read in row-major order: the entry of row `i` and column `j` is
+//! `r[i * n + j]`.
+
+use crate::error::{
+    Error, check_all_finite, check_all_non_negative, check_len, check_not_empty, invalid, value,
+};
+use crate::float::Float;
+
+/// The checks of `c` and `u` that every function of the module makes; returns `n`.
+fn check_c_u<T: Float>(c: &[T], u: &[T]) -> Result<usize, Error> {
+    check_not_empty("c", c)?;
+    check_all_finite("c", c)?;
+    check_len("u", u, c.len())?;
+    check_all_non_negative("u", u)?;
+    Ok(c.len())
+}
+
+/// Checks a square matrix of `n * n` finite entries (row-major) that is symmetric (bit for
+/// bit) and has diagonal entries that `diagonal` accepts.
+fn check_matrix<T: Float>(
+    name: &'static str,
+    m: &[T],
+    n: usize,
+    diagonal: impl Fn(T) -> bool,
+    reason: &'static str,
+) -> Result<(), Error> {
+    let len = n
+        .checked_mul(n)
+        .ok_or(invalid(name, "the matrix is too large"))?;
+    check_len(name, m, len)?;
+    check_all_finite(name, m)?;
+    for (i, row) in m.chunks_exact(n).enumerate() {
+        if !row.get(i).is_some_and(|d| diagonal(*d)) {
+            return Err(invalid(name, reason));
+        }
+        for (j, mij) in row.iter().enumerate().skip(i + 1) {
+            if m.get(j * n + i) != Some(mij) {
+                return Err(invalid(name, "the matrix must be symmetric"));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// The sum `s = sum_i sum_(j >= i) g_ij` with `g_ij = (w_i w_j) e_ij`, doubled for `j > i`,
+/// over a symmetric matrix `e` (row-major, already scaled), and the rule for a negative sum
+/// (design point G6): a negative `s` with `|s| <= n^2 EPSILON sum |g_ij|` is 0 (rounding),
+/// a larger negative `s` is [`Error::NoValue`].
+fn quadratic_form<T: Float>(
+    w: impl Fn(usize) -> T,
+    e: impl Fn(usize, usize) -> T,
+    n: usize,
+) -> Result<T, Error> {
+    let mut s = T::ZERO;
+    let mut a = T::ZERO;
+    for i in 0..n {
+        let wi = w(i);
+        for j in i..n {
+            let mut g = (wi * w(j)) * e(i, j);
+            if j > i {
+                g = T::TWO * g;
+            }
+            s = s + g;
+            a = a + g.abs();
+        }
+    }
+    if s >= T::ZERO {
+        return Ok(s);
+    }
+    let nn = T::from_u32(u32::try_from(n).unwrap_or(u32::MAX));
+    if -s <= nn * nn * T::EPSILON * a {
+        Ok(T::ZERO)
+    } else {
+        Err(Error::NoValue {
+            reason: "the matrix gives a negative variance (it is not positive semidefinite)",
+        })
+    }
+}
+
+/// The combined standard uncertainty of uncorrelated inputs:
+/// `u_c = sqrt(sum_i (c_i u_i)^2)`.
+///
+/// `c` holds the sensitivity coefficients `c_i = df/dx_i`, `u` the standard uncertainties
+/// `u(x_i)`, both of length `n`. Method: `m = max_i |c_i| u_i`; `u_c = 0` when `m = 0`; else
+/// `u_c = m sqrt(sum_i (|c_i| u_i / m)^2)`, summed in the order of `i`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] when `c` is empty or holds a value that is not finite (name `"c"`),
+/// or when `u` has a length other than `n` or a value that is not finite and at least 0
+/// (name `"u"`). [`Error::NoValue`] when a term `|c_i| u_i` or the result is above the
+/// largest finite value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_gum::combine::combined_standard_uncertainty;
+/// // y = x1 + 2 x2 with u(x1) = 3, u(x2) = 2: u_c = sqrt(9 + 16) = 5.
+/// let uc = combined_standard_uncertainty(&[1.0_f64, 2.0], &[3.0, 2.0]).unwrap();
+/// assert_eq!(uc, 5.0);
+/// ```
+pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Error> {
+    check_c_u(c, u)?;
+    let m = c
+        .iter()
+        .zip(u)
+        .fold(T::ZERO, |m, (ci, ui)| m.max(ci.abs() * *ui));
+    let m = value(m)?;
+    if m <= T::ZERO {
+        return Ok(T::ZERO);
+    }
+    let s = c.iter().zip(u).fold(T::ZERO, |s, (ci, ui)| {
+        let t = (ci.abs() * *ui) / m;
+        s + t * t
+    });
+    value(m * s.sqrt())
+}
+
+/// The combined standard uncertainty of correlated inputs:
+/// `u_c^2 = sum_i sum_j c_i c_j u_i u_j r_ij`.
+///
+/// `c` and `u` as in [`combined_standard_uncertainty`]; `r` is the `n x n` correlation matrix
+/// in row-major order. Method: `t_i = c_i u_i`, `m = max_i |t_i|`, `u_c = 0` when `m = 0`;
+/// `w_i = t_i / m`; `s` is the sum of `g_ij = (w_i w_j) r_ij` over `j >= i` (doubled for
+/// `j > i`) in the order of `i`, then `j`; a negative `s` follows the rule of design point G6
+/// (`PLAN.md`); `u_c = m sqrt(s)`.
+///
+/// # Errors
+///
+/// As [`combined_standard_uncertainty`], and [`Error::InvalidInput`] (name `"r"`) when `r` has
+/// a length other than `n * n`, an entry that is not finite or not in `[-1, 1]`, a diagonal
+/// entry other than 1, or is not symmetric. [`Error::NoValue`] when `r` gives a negative
+/// variance (it is not positive semidefinite).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_gum::combine::combined_standard_uncertainty_correlated;
+/// // y = x1 - x2 with fully correlated inputs of equal uncertainty: u_c = 0.
+/// let r = [1.0_f64, 1.0, 1.0, 1.0];
+/// let uc = combined_standard_uncertainty_correlated(&[1.0, -1.0], &[0.5, 0.5], &r).unwrap();
+/// assert_eq!(uc, 0.0);
+/// ```
+pub fn combined_standard_uncertainty_correlated<T: Float>(
+    c: &[T],
+    u: &[T],
+    r: &[T],
+) -> Result<T, Error> {
+    let n = check_c_u(c, u)?;
+    check_matrix(
+        "r",
+        r,
+        n,
+        |d| d.to_f64().to_bits() == 1.0_f64.to_bits(),
+        "each diagonal entry must be 1",
+    )?;
+    if !r.iter().all(|v| v.abs() <= T::ONE) {
+        return Err(invalid("r", "each entry must be at least -1 and at most 1"));
+    }
+    let t = |i: usize| match (c.get(i), u.get(i)) {
+        (Some(ci), Some(ui)) => *ci * *ui,
+        _ => T::NAN,
+    };
+    let m = (0..n).fold(T::ZERO, |m, i| m.max(t(i).abs()));
+    let m = value(m)?;
+    if m <= T::ZERO {
+        return Ok(T::ZERO);
+    }
+    let s = quadratic_form(
+        |i| t(i) / m,
+        |i, j| r.get(i * n + j).copied().unwrap_or(T::NAN),
+        n,
+    )?;
+    value(m * s.sqrt())
+}
+
+/// The combined standard uncertainty from the covariance matrix of the inputs:
+/// `u_c^2 = sum_i sum_j c_i c_j v_ij`.
+///
+/// `c` as in [`combined_standard_uncertainty`]; `v` is the `n x n` covariance matrix in
+/// row-major order (`v_ii = u(x_i)^2`, `v_ij = u(x_i, x_j)`). Method: `mc = max_i |c_i|`,
+/// `mv = max_ij |v_ij|`, `u_c = 0` when one of them is 0; `s` is the sum of
+/// `g_ij = ((c_i / mc) (c_j / mc)) (v_ij / mv)` over `j >= i` (doubled for `j > i`) in the
+/// order of `i`, then `j`; a negative `s` follows the rule of design point G6 (`PLAN.md`);
+/// `u_c = mc (sqrt(mv) sqrt(s))`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] as [`combined_standard_uncertainty`] for `c`, and (name `"v"`)
+/// when `v` has a length other than `n * n`, an entry that is not finite, a negative diagonal
+/// entry, or is not symmetric. [`Error::NoValue`] when `v` gives a negative variance or the
+/// result is above the largest finite value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_gum::combine::combined_standard_uncertainty_covariance;
+/// // u(x1)^2 = 4, u(x2)^2 = 9, u(x1, x2) = 3; y = x1 + x2: u_c^2 = 4 + 9 + 6 = 19.
+/// let v = [4.0_f64, 3.0, 3.0, 9.0];
+/// let uc = combined_standard_uncertainty_covariance(&[1.0, 1.0], &v).unwrap();
+/// assert!((uc - 19.0_f64.sqrt()).abs() <= 4.0 * f64::EPSILON * uc);
+/// ```
+pub fn combined_standard_uncertainty_covariance<T: Float>(c: &[T], v: &[T]) -> Result<T, Error> {
+    check_not_empty("c", c)?;
+    check_all_finite("c", c)?;
+    let n = c.len();
+    check_matrix(
+        "v",
+        v,
+        n,
+        |d| d >= T::ZERO,
+        "each diagonal entry must be at least 0",
+    )?;
+    let mc = c.iter().fold(T::ZERO, |m, ci| m.max(ci.abs()));
+    let mv = v.iter().fold(T::ZERO, |m, vij| m.max(vij.abs()));
+    if mc <= T::ZERO || mv <= T::ZERO {
+        return Ok(T::ZERO);
+    }
+    let s = quadratic_form(
+        |i| c.get(i).copied().unwrap_or(T::NAN) / mc,
+        |i, j| v.get(i * n + j).copied().unwrap_or(T::NAN) / mv,
+        n,
+    )?;
+    value(mc * (mv.sqrt() * s.sqrt()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        combined_standard_uncertainty, combined_standard_uncertainty_correlated,
+        combined_standard_uncertainty_covariance,
+    };
+    use crate::error::Error;
+
+    #[test]
+    fn small_cases_are_exact() {
+        assert_eq!(combined_standard_uncertainty(&[3.0_f64], &[2.0]), Ok(6.0));
+        assert_eq!(combined_standard_uncertainty(&[-3.0_f32], &[2.0]), Ok(6.0));
+        assert_eq!(
+            combined_standard_uncertainty(&[0.0_f64, 0.0], &[1.0, 2.0]),
+            Ok(0.0)
+        );
+        let r = [1.0_f64, 0.0, 0.0, 1.0];
+        assert_eq!(
+            combined_standard_uncertainty_correlated(&[3.0, 4.0], &[1.0, 1.0], &r),
+            Ok(5.0)
+        );
+        let v = [9.0_f64, 0.0, 0.0, 16.0];
+        assert_eq!(
+            combined_standard_uncertainty_covariance(&[1.0, 1.0], &v),
+            Ok(5.0)
+        );
+    }
+
+    #[test]
+    fn errors() {
+        assert!(matches!(
+            combined_standard_uncertainty::<f64>(&[], &[]),
+            Err(Error::InvalidInput { name: "c", .. })
+        ));
+        assert!(matches!(
+            combined_standard_uncertainty(&[1.0_f64], &[-1.0]),
+            Err(Error::InvalidInput { name: "u", .. })
+        ));
+        let not_symmetric = [1.0_f64, 0.5, 0.25, 1.0];
+        assert!(matches!(
+            combined_standard_uncertainty_correlated(&[1.0, 1.0], &[1.0, 1.0], &not_symmetric),
+            Err(Error::InvalidInput { name: "r", .. })
+        ));
+        let not_psd = [1.0_f64, 2.0, 2.0, 1.0];
+        assert!(matches!(
+            combined_standard_uncertainty_covariance(&[1.0, -1.0], &not_psd),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            combined_standard_uncertainty(&[1e300_f64], &[1e300]),
+            Err(Error::NoValue { .. })
+        ));
+    }
+}

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-gum"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Measurement uncertainty by the GUM (JCGM 100) and its Monte Carlo supplement (JCGM 101) for f32 and f64: the law of propagation of uncertainty with correlations and second-order terms, exact sensitivity coefficients by dual numbers, Welch-Satterthwaite degrees of freedom, coverage factors from the t distribution, and adaptive Monte Carlo propagation."

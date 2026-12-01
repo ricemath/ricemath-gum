@@ -1,0 +1,32 @@
+ricemath-gum
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematical relations.
+
+1. The methods are the relations of the evaluation of measurement uncertainty as JCGM 100
+   (GUM) and JCGM 101 (its Monte Carlo supplement) and the statistics textbooks give them
+   (the law of propagation of uncertainty, the Welch-Satterthwaite formula, the t
+   distribution, the incomplete beta function, the propagation of distributions). No text
+   source was read for the seed: JCGM 100 and JCGM 101 are cited in spec/*.yaml as not read.
+
+2. mpmath (Python package), version 1.3.0, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (routes O and S). No code of it is
+   in this repository; the generator imports it.
+
+3. sympy (Python package), version 1.14.0, BSD-3-Clause
+   Used only for the exact derivatives of the test models in the oracle. No code of it is in
+   this repository.
+
+4. numpy (Python package), version 2.3.5, BSD-3-Clause
+   Used only by the generator, for route X values (float64 textbook forms, the complex-step
+   derivative, the float64 sampling mirror) and for the float64 and float32 mirror that sets
+   the tolerance factors of the fixtures. No code of it is in this repository.
+
+5. scipy (Python package), version 1.16.3, BSD-3-Clause
+   Called only for route X values (scipy.stats.norm and scipy.stats.t). Its source was not
+   read and no code of it is in this repository.
+
+6. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship with
+   the crate).
