@@ -129,7 +129,8 @@ fn guide_pages_have_required_sections_and_exact_test_copies() {
         let path = format!("{}/docs/guide/{name}", env!("CARGO_MANIFEST_DIR"));
         let page = std::fs::read_to_string(path).unwrap();
         for section in ["Inputs", "Errors", "Accuracy", "Pitfalls", "Related"] {
-            assert!(page.contains(&format!("## {section}")), "{name}: missing {section}");
+            let heading = format!("## {section}");
+            assert!(page.contains(&heading), "{name}: missing {section}");
         }
         assert!(page.lines().count() <= 70, "{name}: too long");
         let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();

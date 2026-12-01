@@ -31,12 +31,11 @@ Y is the output unit; Xᵢ is input i's unit; 1 means dimensionless.
 For `InvalidInput`, correct the named argument. `NoValue` occurs when all contributions vanish, or the Type B result overflows. An all-zero budget has no effective degrees of freedom; do not substitute zero. `Error` is non-exhaustive; include a fallback arm when matching it.
 ## Accuracy
 
-[Validation report](../validation-report.json) maximum fixture error in units of each row's `eps * scale`:
+[Validation report](../validation-report.json) maximum fixture error in units of each row's `eps * scale`; these are measured maxima, not universal relative-error bounds. Each fixture sets its own bound. See [validation limits](../../PLAN.md).
 | Function | f64 worst | f32 worst |
 |---|---|---|
 | `effective_degrees_of_freedom` | 0.6235 | 0.5947 |
 | `type_b_degrees_of_freedom` | 0.2963 | 0.1300 |
-These measured maxima are not universal relative-error bounds. Each fixture sets its own bound. See [validation limits](../../PLAN.md).
 ## Pitfalls
 
 Use independent contributions only. Type B takes the relative uncertainty of the standard uncertainty, not the measured quantity. Its formula is 1/(2r²). Infinite input degrees of freedom contribute no denominator term; all infinite gives +∞ when uncertainty is nonzero. Tiny nonzero `r` can overflow, sooner with `f32`.

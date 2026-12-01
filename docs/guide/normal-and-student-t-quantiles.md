@@ -32,14 +32,13 @@ All inputs are dimensionless (unit 1).
 Correct the named domain for `InvalidInput`. A t quantile that overflows returns `NoValue`. Iterative distribution calculations can return `NoConvergence`; retain that error instead of treating a failed result as a probability. `Error` is non-exhaustive; include a fallback arm when matching it.
 ## Accuracy
 
-[Validation report](../validation-report.json) maximum fixture error in units of each row's `eps * scale`:
+[Validation report](../validation-report.json) maximum fixture error in units of each row's `eps * scale`; these are measured maxima, not universal relative-error bounds. Each fixture sets its own bound. See [validation limits](../../PLAN.md).
 | Function | f64 worst | f32 worst |
 |---|---|---|
 | `normal_cdf` | 0.4668 | 0.3826 |
 | `normal_quantile` | 0.9919 | 1.463 |
 | `student_t_cdf` | 12.30 | 0.4756 |
 | `student_t_quantile` | 19.65 | 0.3914 |
-These measured maxima are not universal relative-error bounds. Each fixture sets its own bound. See [validation limits](../../PLAN.md).
 ## Pitfalls
 
 CDF probability is one-sided, not central coverage. Standardize a physical value before passing it as `z` or `t`; these functions take no location or scale. Student t rejects infinite `nu`; use normal functions for that limit. With `f32`, a tail probability can round to an excluded endpoint before the call.
