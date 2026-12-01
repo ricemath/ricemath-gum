@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: jet
 module: jet
-status: planned
+status: implemented
 row: JET-DERIVATIVES
 functions: [mixed_derivatives]
 signatures: |
