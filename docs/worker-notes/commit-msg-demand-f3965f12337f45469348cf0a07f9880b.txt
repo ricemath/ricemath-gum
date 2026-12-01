@@ -1,0 +1,20 @@
+GUM-GATE-LINT-STEP-STOPS-ON-A-LINT-FAULT: run each lint standard v1 command on its own line
+
+The lint step of tools/gate.sh joined its two commands with &&. Under set -e a failed
+first command of an && list does not stop the script, so a lint fault did not turn the
+gate red. The step now has two lines, one command each.
+
+No other step had a plain check command joined with &&: the remaining && uses are
+tool-presence tests (have ... && node --check) and an if condition, and they are kept.
+No file of tools/lint/ or no lint table was changed. tools/lint/baseline.txt was not changed.
+No fault was reported by check_lints.py on the base, so no source file was edited.
+
+Proof:
+- With a temporary "# noqa" comment on line 1 of tools/check_specs.py, check_lints.py
+  exits 1 (three faults: R4 noqa comment, PGH004, RUF100). The gate exits not 0 at this step.
+- The comment was removed. check_lints.py --self-test: "self-test ok (3 changes found)".
+- Also passing: check_specs.py, lint/check_fn_docs.py, check_fixtures.py.
+- Full tools/gate.sh run after the removal: not run in this session. The gate launch was
+  refused by the sandbox approval prompt, so the final GATE GREEN line is not shown here.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
