@@ -195,12 +195,20 @@ fn cholesky<T: Float>(v: &[T], n: usize, l: &mut [T]) -> Result<(), Error> {
 ///
 /// `mean` has `n` values, `v` is `n * n` values row by row (symmetric bit for bit, diagonal at
 /// least 0), `work` has at least `n * n + 2 * n` values.
+/// # Usage
+/// Use to propagate correlated normal inputs with a trial count you choose (`values.len()`).
+/// You supply the random source; `values` is left sorted.
+/// # See also
+/// - [`monte_carlo_fixed`]: independent inputs, each with its own distribution.
+/// - [`monte_carlo_adaptive`]: chooses the number of trials for independent inputs.
+/// - [`output_covariance`](crate::combine::output_covariance): first-order propagation of a
+///   covariance matrix.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for an empty or nonfinite `mean`, a `v` of the wrong length,
 /// nonfinite, not symmetric or with a negative diagonal, an invalid `p`, a short `work`, or too
 /// few values for the summary. A matrix that is not positive semidefinite (a pivot below
 /// `-n eps max v_ii`) and nonfinite model results give [`Error::NoValue`].
-/// # Example
+/// # Examples
 /// ```
 /// use ricemath_gum::{Model, Scalar, sampling::RandomSource, monte_carlo::monte_carlo_fixed_correlated};
 /// struct Counter(u64);
