@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: second_order
 module: second_order
-status: planned
+status: implemented
 row: SECOND-ORDER
 functions: [second_order_standard_uncertainty]
 signatures: |
