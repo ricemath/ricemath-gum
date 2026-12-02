@@ -35,7 +35,7 @@ fn replay<T: Float>(text: &str) {
                 let error = mc_coverage_region_factor(&y, m, &e, &c, p, &mut work).unwrap_err();
                 match error {
                     Error::InvalidInput { name, .. } => {
-                        assert_eq!(f[7], format!("InvalidInput:{name}"))
+                        assert_eq!(f[7], format!("InvalidInput:{name}"));
                     }
                     Error::NoValue { .. } => assert_eq!(f[7], "NoValue"),
                     other => panic!("unexpected {other:?}"),
