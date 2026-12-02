@@ -7,7 +7,7 @@ use ricemath_gum::welch::{
 };
 use ricemath_gum::{Error, Float};
 
-fn replay<T: Float>(text: &str) {
+fn check<T: Float>(text: &str) {
     let mut rows = 0;
     for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
@@ -41,8 +41,6 @@ fn replay<T: Float>(text: &str) {
         rows += 1;
     }
     assert!(rows >= 60);
-}
-fn properties<T: Float>() {
     for a in [T::ZERO, T::ONE, T::MAX, T::MIN_POSITIVE] {
         let rect = type_b_rectangular(a).unwrap();
         let tri = type_b_triangular(a).unwrap();
@@ -72,12 +70,7 @@ fn properties<T: Float>() {
     );
 }
 #[test]
-fn generated_f64() {
-    replay::<f64>(include_str!("data/type_b.tsv"));
-    properties::<f64>();
-}
-#[test]
-fn generated_f32() {
-    replay::<f32>(include_str!("data/type_b_f32.tsv"));
-    properties::<f32>();
+fn generated() {
+    check::<f64>(include_str!("data/type_b.tsv"));
+    check::<f32>(include_str!("data/type_b_f32.tsv"));
 }
