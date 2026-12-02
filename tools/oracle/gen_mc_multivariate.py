@@ -79,12 +79,14 @@ def generate(dtype: type, date: str) -> None:
         ("r", [1, 2], 1, [0], [1], [0.01], 3, "InvalidInput:values"),
     ):
         function = "mc_multivariate_summary" if fn == "s" else "mc_coverage_region_factor"
-        rows.append([function, m, y, e, c, p, work, error, [], [], 256, []])
+        for probability in p or [None]:
+            probabilities = [] if probability is None else [probability]
+            rows.append([function, m, y, e, c, probabilities, work, error, [], [], 256, []])
     versions = ", ".join(f"{v} {version(v)}" for v in ("mpmath", "sympy", "numpy", "scipy"))
     header = (f"# gen_mc_multivariate.py v1; Python {platform.python_version()}; "
               f"{versions}; {date}; 60 digits\n"
               "# O: fractions/mpmath; X: NumPy mean/cov, SciPy Cholesky/triangular solve.\n"
-              "# Joint row: | separates cases; both functions, both p; n <= m uses identity metric.\n"
+              "# Joint row: | separates cases; both functions/p; n <= m uses identity metric.\n"
               "# Bound k eps scale; scale = |o| + sum |a do/da|; G9 unmeasured coverage k=256.\n"
               "function\tm\tvalues\testimate\tcovariance\tp\twork\terror\to\tscale\tk\txref\n")
     def field(v: str | int | np.flatiter | list | np.ndarray) -> str:
