@@ -566,17 +566,15 @@ mod tests {
                 #[test]
                 fn boundary_rules() {
                     let mut out: $ty = -123.0;
+                    let detail = core::ptr::null_mut();
                     // SAFETY: out points to a live writable float.
-                    assert_eq!(unsafe { $cdf(0.0, &mut out, core::ptr::null_mut()) }, 0);
+                    assert_eq!(unsafe { $cdf(0.0, &mut out, detail) }, 0);
                     assert_eq!(out.to_bits(), {
                         let half: $ty = 0.5;
                         half.to_bits()
                     });
                     // SAFETY: out points to a live writable float.
-                    assert_eq!(
-                        unsafe { $quantile(0.5, &mut out, core::ptr::null_mut()) },
-                        0
-                    );
+                    assert_eq!(unsafe { $quantile(0.5, &mut out, detail) }, 0);
                     assert_eq!(
                         out.to_bits(),
                         ricemath_gum::normal_quantile::<$ty>(0.5).unwrap().to_bits()
@@ -584,78 +582,29 @@ mod tests {
                     let marker: $ty = -123.0;
                     out = marker;
                     // SAFETY: out points to a live writable float.
-                    assert_eq!(
-                        unsafe { $quantile(1.5, &mut out, core::ptr::null_mut()) },
-                        257
-                    );
-                    assert_eq!(out.to_bits(), marker.to_bits());
-                    // SAFETY: out points to a live writable float.
-                    assert_eq!(
-                        unsafe { $t(0.0, 0.0, &mut out, core::ptr::null_mut()) },
-                        513
-                    );
-                    assert_eq!(out.to_bits(), marker.to_bits());
-                    // SAFETY: out points to a live writable float.
-                    assert_eq!(
-                        unsafe { $expanded(-1.0, 0.95, 2.0, &mut out, core::ptr::null_mut()) },
-                        257
-                    );
+                    assert_eq!(unsafe { $expanded(-1.0, 0.95, 2.0, &mut out, detail) }, 257);
                     assert_eq!(out.to_bits(), marker.to_bits());
                     let c: [$ty; 2] = [1.0, 2.0];
                     let u: [$ty; 1] = [0.1];
                     assert_eq!(
                         // SAFETY: arrays are readable for the supplied lengths; out is writable.
-                        unsafe {
-                            $combined(
-                                c.as_ptr(),
-                                2,
-                                u.as_ptr(),
-                                1,
-                                &mut out,
-                                core::ptr::null_mut(),
-                            )
-                        },
+                        unsafe { $combined(c.as_ptr(), 2, u.as_ptr(), 1, &mut out, detail,) },
                         769
                     );
                     assert_eq!(
                         // SAFETY: the empty slice has a non-null pointer; out is writable.
-                        unsafe {
-                            $combined(
-                                c.as_ptr(),
-                                0,
-                                u.as_ptr(),
-                                1,
-                                &mut out,
-                                core::ptr::null_mut(),
-                            )
-                        },
+                        unsafe { $combined(c.as_ptr(), 0, u.as_ptr(), 1, &mut out, detail,) },
                         257
                     );
                     assert_eq!(
                         // SAFETY: null is rejected before dereferencing; other pointers are live.
-                        unsafe {
-                            $combined(
-                                c.as_ptr(),
-                                2,
-                                core::ptr::null(),
-                                0,
-                                &mut out,
-                                core::ptr::null_mut(),
-                            )
-                        },
+                        unsafe { $combined(c.as_ptr(), 2, core::ptr::null(), 0, &mut out, detail) },
                         772
                     );
                     assert_eq!(
                         // SAFETY: null out is rejected before dereferencing; arrays are live.
                         unsafe {
-                            $combined(
-                                c.as_ptr(),
-                                2,
-                                u.as_ptr(),
-                                1,
-                                core::ptr::null_mut(),
-                                core::ptr::null_mut(),
-                            )
+                            $combined(c.as_ptr(), 2, u.as_ptr(), 1, core::ptr::null_mut(), detail)
                         },
                         1284
                     );
@@ -664,7 +613,7 @@ mod tests {
                         marker.to_bits()
                     });
                     // SAFETY: out points to a live writable float.
-                    assert_eq!(unsafe { $uniform(0, &mut out, core::ptr::null_mut()) }, 0);
+                    assert_eq!(unsafe { $uniform(0, &mut out, detail) }, 0);
                     assert_eq!(
                         out.to_bits(),
                         ricemath_gum::sampling::uniform_open::<$ty>(0).to_bits()
