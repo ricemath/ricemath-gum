@@ -28,16 +28,12 @@ def factors(y: np.ndarray, e: np.ndarray, c: np.ndarray, p: np.ndarray) -> tuple
     distances.sort()
     return tuple(map(list, zip(*(distances[math.floor(float(p) * len(y) + 0.5) - 1]
                                 for p in p), strict=True)))
-
-
 def version(name: str) -> str:
     """Report optional package availability."""
     try:
         return importlib.metadata.version(name)
     except importlib.metadata.PackageNotFoundError:
         return "unavailable"
-
-
 def generate(dtype: type, date: str) -> None:
     """Generate all requested dimensions, trial counts, offsets and named errors."""
     rows, rng = [], np.random.default_rng(1022026)
@@ -85,8 +81,7 @@ def generate(dtype: type, date: str) -> None:
     versions = ", ".join(f"{v} {version(v)}" for v in ("mpmath", "sympy", "numpy", "scipy"))
     header = (f"# gen_mc_multivariate.py v1; Python {platform.python_version()}; "
               f"{versions}; {date}; 60 digits\n"
-              "# O: fractions/mpmath; X: NumPy mean/cov, SciPy Cholesky/triangular solve.\n"
-              "# Joint row: | separates cases; both functions/p; n <= m uses identity metric.\n"
+              "# O: fractions/mpmath; X: NumPy/SciPy; | groups cases; n <= m identity metric.\n"
               "# Bound k eps scale; scale = |o| + sum |a do/da|; G9 unmeasured coverage k=256.\n"
               "function\tm\tvalues\testimate\tcovariance\tp\twork\terror\to\tscale\tk\txref\n")
     def field(v: str | int | np.flatiter | list | np.ndarray) -> str:
@@ -98,9 +93,8 @@ def generate(dtype: type, date: str) -> None:
             "|".join(field(row[i]) for row in batch) for i in range(1, 12)) + "\n"
             for batch in [rows[:24],
                           [r for r in rows[24:] if r[0] == "mc_multivariate_summary"],
-                          [r for r in rows[24:] if r[0] == "mc_coverage_region_factor"]]), encoding="utf-8")
-
-
+                          [r for r in rows[24:] if r[0] == "mc_coverage_region_factor"]]),
+        encoding="utf-8")
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
