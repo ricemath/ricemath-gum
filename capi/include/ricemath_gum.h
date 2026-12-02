@@ -6,20 +6,18 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Status: 0 success; otherwise kind = code & 255, plus 256 * (position + 1),
- * position = zero-based named argument index (distribution parameters use its position).
- * Kinds: 0 ok, 1 invalid_input, 2 no_value, 3 no_convergence, 4 null_pointer,
- * 5 panic (std), 6 unknown_error. Distributions: 0 normal (a mean, b standard deviation),
- * 1 rectangular (a lower, b upper), 2 triangular (a lower, b mode, c upper),
- * 3 arcsine (a lower, b upper), 4 student t (a mean, b scale, c degrees of freedom).
- * Unused fields are ignored; RM_GUM_MAX_INPUTS limits model inputs. Success writes *out;
- * errors preserve *out. Work buffers, including values, retain core mutations.
- * Required NULL pointers: kind 4 with position, even for empty slices. NULL ctx and
- * detail are allowed; NULL detail never causes a pointer error. Buffers must be valid,
- * aligned and disjoint. Callbacks run on the calling thread and must not unwind.
- * No stored state; independent calls are thread-safe. Returned strings are static.
- * Rust sensitivity_coefficients, mixed_derivatives, second_order_standard_uncertainty
- * and uncertainty_budget (the four model-derivative functions) are not in this API. */
+/* Status 0 succeeds; else kind = code & 255 plus 256 * (position + 1), position zero-based.
+ * Distribution parameters use the distribution argument position. Kinds: 0 ok,
+ * 1 invalid_input, 2 no_value, 3 no_convergence, 4 null_pointer, 5 panic, 6 unknown_error.
+ * Distributions: 0 normal (a mean, b standard deviation); 1 rectangular (a lower, b upper);
+ * 2 triangular (a lower, b mode, c upper); 3 arcsine (a lower, b upper);
+ * 4 student t (a mean, b scale, c degrees of freedom). Other fields ignored.
+ * RM_GUM_MAX_INPUTS limits model inputs. Success writes *out; errors preserve it;
+ * values retains core mutations. NULL pointers: kind 4 with position, even empty slices.
+ * NULL ctx and detail allowed; NULL detail never errors. Buffers valid, aligned, disjoint.
+ * Callbacks run on calling thread, must not unwind. No state; calls thread-safe. Strings static.
+ * Rust sensitivity_coefficients, mixed_derivatives, second_order_standard_uncertainty,
+ * uncertainty_budget (four model-derivative functions) are absent. */
 #define RM_GUM_OK 0 /* Success. */
 #define RM_GUM_INVALID_INPUT 1 /* `InvalidInput` from the core. */
 #define RM_GUM_NO_VALUE 2 /* `NoValue` from the core. */

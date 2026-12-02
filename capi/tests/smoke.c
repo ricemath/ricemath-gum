@@ -15,9 +15,7 @@ static void check(int condition, const char *name) {
 #define FINITE(call) do { CHECK((call) == 0); CHECK(isfinite(out)); } while (0)
 static uint64_t splitmix(void *ctx) {
     uint64_t *state = ctx;
-    uint64_t z;
-    *state += UINT64_C(0x9E3779B97F4A7C15);
-    z = *state;
+    uint64_t z = (*state += UINT64_C(0x9E3779B97F4A7C15));
     z = (z ^ (z >> 30)) * UINT64_C(0xBF58476D1CE4E5B9);
     z = (z ^ (z >> 27)) * UINT64_C(0x94D049BB133111EB);
     return z ^ (z >> 31);
@@ -74,8 +72,7 @@ int main(void) {
     layout(); layout_f32(); scalar(); scalar_f32(); monte_carlo(); monte_carlo_f32();
     for (int32_t i = 0; i < 7; ++i) { CHECK(strcmp(rm_gum_error_kind_name(i), names[i]) == 0); }
     CHECK(rm_gum_error_kind(769) == 1); CHECK(strcmp(rm_gum_error_kind_name(257), "invalid_input") == 0);
-    CHECK(strcmp(rm_gum_error_kind_name(99), "unknown") == 0);
-    CHECK(rm_gum_version()[0] != '\0');
+    CHECK(strcmp(rm_gum_error_kind_name(99), "unknown") == 0); CHECK(rm_gum_version()[0] != '\0');
     printf("%u checks\n", checks);
     return failed;
 }
