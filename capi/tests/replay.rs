@@ -105,7 +105,14 @@ fn check<T: Bits>(
         && rm_gum_error_kind(status) == kind
         && buffers
         && out.bits() == output.bits()
-        && dirty == wanted;
+        && dirty.code == wanted.code
+        && dirty.set == wanted.set
+        && (dirty.expected, dirty.found, dirty.index)
+            == (wanted.expected, wanted.found, wanted.index)
+        && dirty.expected_value.to_bits() == wanted.expected_value.to_bits()
+        && dirty.found_value.to_bits() == wanted.found_value.to_bits()
+        && dirty.field == wanted.field
+        && dirty.reason == wanted.reason;
     if expected.is_err() {
         out = marker;
         let (status, buffers) = call(&raw mut out, ptr::null_mut());
@@ -176,13 +183,20 @@ macro_rules! pick32 {
     };
 }
 macro_rules! entry {
-    ($pick:ident, $core:path, $c64:ident, $c32:ident, ($($a:expr),*), ($($c:expr),*), $names:expr, $error:expr) => {{
+    ($pick:ident, $core:path, $c64:ident, $c32:ident, $mode:ident ($($a:expr),*), $names:expr, $error:expr) => {{
         let expected = $core($($a),*);
         check(&expected, $names, $error, -123.0, |out, detail| {
-            // SAFETY: inputs, output, and optional details are live, aligned, disjoint storage.
-            (unsafe { $pick!($c64, $c32)($($c,)* out, detail) }, true)
+            (entry!(@call $mode, $pick!($c64, $c32), out, detail; $($a),*), true)
         })
     }};
+    (@call scalar, $f:expr, $out:expr, $detail:expr; $($a:expr),*) => {
+        // SAFETY: outputs are live, aligned, disjoint storage; details may be null.
+        unsafe { $f($($a,)* $out, $detail) }
+    };
+    (@call slices, $f:expr, $out:expr, $detail:expr; $a:expr, $b:expr $(, $c:expr)?) => {
+        // SAFETY: slices and outputs are live, aligned, disjoint storage.
+        unsafe { $f(($a).as_ptr(), ($a).len(), ($b).as_ptr(), ($b).len() $(, ($c).as_ptr(), ($c).len())?, $out, $detail) }
+    };
 }
 macro_rules! suite {
     ($module:ident, $ty:ty, $pick:ident, $file:literal, $text:expr, $rows:literal) => {
@@ -202,18 +216,18 @@ macro_rules! suite {
             fn scalar(function: &str, a: &[F], n: usize, error: &str, variant: &str) -> Option<bool> {
                 let end = (2 * n).min(a.len());
                 Some(match function {
-                    "normal_cdf" => entry!($pick, gum::normal::normal_cdf, rm_gum_normal_cdf, rm_gum_normal_cdf_f32, (a[0]), (a[0]), &["z", "out"], error),
-                    "normal_quantile" => entry!($pick, gum::normal::normal_quantile, rm_gum_normal_quantile, rm_gum_normal_quantile_f32, (a[0]), (a[0]), &["p", "out"], error),
-                    "student_t_cdf" => entry!($pick, gum::student_t::student_t_cdf, rm_gum_student_t_cdf, rm_gum_student_t_cdf_f32, (a[0], a[1]), (a[0], a[1]), &["t", "nu", "out"], error),
-                    "student_t_quantile" => entry!($pick, gum::student_t::student_t_quantile, rm_gum_student_t_quantile, rm_gum_student_t_quantile_f32, (a[0], a[1]), (a[0], a[1]), &["p", "nu", "out"], error),
-                    "coverage_factor" => entry!($pick, gum::coverage::coverage_factor, rm_gum_coverage_factor, rm_gum_coverage_factor_f32, (a[0], a[1]), (a[0], a[1]), &["p", "nu", "out"], error),
-                    "expanded_uncertainty" => entry!($pick, gum::coverage::expanded_uncertainty, rm_gum_expanded_uncertainty, rm_gum_expanded_uncertainty_f32, (a[0], a[1], a[2]), (a[0], a[1], a[2]), &["u_c", "p", "nu", "out"], error),
-                    "coverage_probability" => entry!($pick, gum::coverage::coverage_probability, rm_gum_coverage_probability, rm_gum_coverage_probability_f32, (a[0], a[1]), (a[0], a[1]), &["k", "nu", "out"], error),
-                    "type_b_degrees_of_freedom" => entry!($pick, gum::welch::type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom_f32, (a[0]), (a[0]), &["relative_uncertainty", "out"], error),
-                    "combined_standard_uncertainty" => entry!($pick, gum::combine::combined_standard_uncertainty, rm_gum_combined_standard_uncertainty, rm_gum_combined_standard_uncertainty_f32, (&a[..n], &a[n..]), ((&a[..n]).as_ptr(), (&a[..n]).len(), (&a[n..]).as_ptr(), (&a[n..]).len()), &["c", "c_len", "u", "u_len", "out"], error),
-                    "combined_standard_uncertainty_correlated" => entry!($pick, gum::combine::combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated_f32, (&a[..n], &a[n..end], &a[end..]), ((&a[..n]).as_ptr(), (&a[..n]).len(), (&a[n..end]).as_ptr(), (&a[n..end]).len(), (&a[end..]).as_ptr(), (&a[end..]).len()), &["c", "c_len", "u", "u_len", "r", "r_len", "out"], error),
-                    "combined_standard_uncertainty_covariance" => entry!($pick, gum::combine::combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance_f32, (&a[..n], &a[n..]), ((&a[..n]).as_ptr(), (&a[..n]).len(), (&a[n..]).as_ptr(), (&a[n..]).len()), &["c", "c_len", "v", "v_len", "out"], error),
-                    "effective_degrees_of_freedom" => entry!($pick, gum::welch::effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom_f32, (&a[..n], &a[n..end], &a[end..]), ((&a[..n]).as_ptr(), (&a[..n]).len(), (&a[n..end]).as_ptr(), (&a[n..end]).len(), (&a[end..]).as_ptr(), (&a[end..]).len()), &["c", "c_len", "u", "u_len", "nu", "nu_len", "out"], error),
+                    "normal_cdf" => entry!($pick, gum::normal::normal_cdf, rm_gum_normal_cdf, rm_gum_normal_cdf_f32, scalar (a[0]), &["z", "out"], error),
+                    "normal_quantile" => entry!($pick, gum::normal::normal_quantile, rm_gum_normal_quantile, rm_gum_normal_quantile_f32, scalar (a[0]), &["p", "out"], error),
+                    "student_t_cdf" => entry!($pick, gum::student_t::student_t_cdf, rm_gum_student_t_cdf, rm_gum_student_t_cdf_f32, scalar (a[0], a[1]), &["t", "nu", "out"], error),
+                    "student_t_quantile" => entry!($pick, gum::student_t::student_t_quantile, rm_gum_student_t_quantile, rm_gum_student_t_quantile_f32, scalar (a[0], a[1]), &["p", "nu", "out"], error),
+                    "coverage_factor" => entry!($pick, gum::coverage::coverage_factor, rm_gum_coverage_factor, rm_gum_coverage_factor_f32, scalar (a[0], a[1]), &["p", "nu", "out"], error),
+                    "expanded_uncertainty" => entry!($pick, gum::coverage::expanded_uncertainty, rm_gum_expanded_uncertainty, rm_gum_expanded_uncertainty_f32, scalar (a[0], a[1], a[2]), &["u_c", "p", "nu", "out"], error),
+                    "coverage_probability" => entry!($pick, gum::coverage::coverage_probability, rm_gum_coverage_probability, rm_gum_coverage_probability_f32, scalar (a[0], a[1]), &["k", "nu", "out"], error),
+                    "type_b_degrees_of_freedom" => entry!($pick, gum::welch::type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom_f32, scalar (a[0]), &["relative_uncertainty", "out"], error),
+                    "combined_standard_uncertainty" => entry!($pick, gum::combine::combined_standard_uncertainty, rm_gum_combined_standard_uncertainty, rm_gum_combined_standard_uncertainty_f32, slices (&a[..n], &a[n..]), &["c", "c_len", "u", "u_len", "out"], error),
+                    "combined_standard_uncertainty_correlated" => entry!($pick, gum::combine::combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated_f32, slices (&a[..n], &a[n..end], &a[end..]), &["c", "c_len", "u", "u_len", "r", "r_len", "out"], error),
+                    "combined_standard_uncertainty_covariance" => entry!($pick, gum::combine::combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance_f32, slices (&a[..n], &a[n..]), &["c", "c_len", "v", "v_len", "out"], error),
+                    "effective_degrees_of_freedom" => entry!($pick, gum::welch::effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom_f32, slices (&a[..n], &a[n..end], &a[end..]), &["c", "c_len", "u", "u_len", "nu", "nu_len", "out"], error),
                     "uniform_open" => {
                         let bits = variant[1..].parse().unwrap();
                         let expected = Ok(gum::uniform_open::<F>(bits));
