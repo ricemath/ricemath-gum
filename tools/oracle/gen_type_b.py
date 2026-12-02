@@ -54,7 +54,8 @@ if __name__ == "__main__":
                         distributions = (
                             stats.uniform(loc=-1, scale=2), stats.triang(0.5, loc=-1, scale=2),
                             stats.arcsine(loc=-1, scale=2),
-                            stats.trapezoid((1 - b) / 2, (1 + b) / 2, loc=-1, scale=2))
+                            stats.trapezoid((1 - float(b)) / 2, (1 + float(b)) / 2,
+                                            loc=-1, scale=2))
                         x = float(distributions[kind].std()) * float(a)
                     elif not a or not b:
                         x = float(stats.uniform.std(loc=-1, scale=2)) * float(a)
