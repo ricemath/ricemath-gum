@@ -6,7 +6,7 @@ use ricemath_gum::coverage::{
 };
 use ricemath_gum::{Error, Float};
 
-fn replay<T: Float>(data: &str) {
+fn check_rows_and_properties<T: Float>(data: &str) {
     let (mut values, mut errors) = (0, 0);
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let f: Vec<&str> = line.split('\t').collect();
@@ -37,15 +37,6 @@ fn replay<T: Float>(data: &str) {
         assert!((y - x).abs() <= bound, "X: {line}: got {y}");
     }
     assert!(values >= 76 && errors >= 10);
-}
-
-#[test]
-fn generated_rows_both_types() {
-    replay::<f64>(include_str!("data/coverage_shapes.tsv"));
-    replay::<f32>(include_str!("data/coverage_shapes_f32.tsv"));
-}
-
-fn properties<T: Float>() {
     for beta in [0.0, 0.1, 0.5, 0.9, 1.0] {
         let b = T::from_f64(beta);
         let u = ((T::ONE + b * b) / T::from_f64(6.0)).sqrt();
@@ -69,9 +60,9 @@ fn properties<T: Float>() {
     }
 }
 #[test]
-fn route_p_both_types() {
-    properties::<f64>();
-    properties::<f32>();
+fn generated_rows_and_route_p_both_types() {
+    check_rows_and_properties::<f64>(include_str!("data/coverage_shapes.tsv"));
+    check_rows_and_properties::<f32>(include_str!("data/coverage_shapes_f32.tsv"));
     let report = common::replay::<f64, _>("coverage_factor", |_, _, a| {
         ricemath_gum::coverage::coverage_factor(a[0], a[1])
     });
