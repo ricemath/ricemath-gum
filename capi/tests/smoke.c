@@ -32,15 +32,10 @@ static void scalar##S(void) { \
     CHECK(rm_gum_normal_cdf##S(0, &out, NULL) == 0); CHECK(out == (T)0.5); CHECK(rm_gum_student_t_cdf##S(0, 3, &out, NULL) == 0); \
     CHECK(fabs((double)out - 0.5) <= (EPS)); CHECK(rm_gum_combined_standard_uncertainty##S(c, 2, u, 2, &out, NULL) == 0); \
     CHECK(fabs((double)out / 5 - 1) <= (EPS)); CHECK(rm_gum_coverage_factor##S((T)0.95, (T)1e6, &factor, NULL) == 0); \
-    CHECK(rm_gum_normal_quantile##S((T)0.975, &quantile, NULL) == 0); CHECK(fabs((double)factor - (double)quantile) <= 1e-5); \
-    FINITE(rm_gum_normal_cdf##S((T)(sizeof(T) == sizeof(float) ? -10 : -37.5), &out, NULL)); \
-    FINITE(rm_gum_normal_quantile##S((T)(sizeof(T) == sizeof(float) ? 1e-30 : 1e-300), &out, NULL)); \
-    FINITE(rm_gum_student_t_cdf##S((T)-1e8, (T)0.5, &out, NULL)); \
-    FINITE(rm_gum_student_t_quantile##S((T)1e-10, (T)0.5, &out, NULL)); \
-    FINITE(rm_gum_coverage_factor##S((T)0.5, 1, &out, NULL)); \
-    FINITE(rm_gum_expanded_uncertainty##S(0, (T)0.95, 2, &out, NULL)); \
-    FINITE(rm_gum_coverage_probability##S(0, 1, &out, NULL)); \
-    FINITE(rm_gum_type_b_degrees_of_freedom##S((T)0.5, &out, NULL)); \
+    CHECK(rm_gum_normal_quantile##S((T)0.975, &quantile, NULL) == 0); CHECK(fabs((double)factor - (double)quantile) <= 1e-5); FINITE(rm_gum_normal_cdf##S((T)(sizeof(T) == sizeof(float) ? -10 : -37.5), &out, NULL)); \
+    FINITE(rm_gum_normal_quantile##S((T)(sizeof(T) == sizeof(float) ? 1e-30 : 1e-300), &out, NULL)); FINITE(rm_gum_student_t_cdf##S((T)-1e8, (T)0.5, &out, NULL)); \
+    FINITE(rm_gum_student_t_quantile##S((T)1e-10, (T)0.5, &out, NULL)); FINITE(rm_gum_coverage_factor##S((T)0.5, 1, &out, NULL)); FINITE(rm_gum_expanded_uncertainty##S(0, (T)0.95, 2, &out, NULL)); \
+    FINITE(rm_gum_coverage_probability##S(0, 1, &out, NULL)); FINITE(rm_gum_type_b_degrees_of_freedom##S((T)0.5, &out, NULL)); \
     { const T a[] = {(T)1.0396036015931702}; const T b[] = {(T)3.8247319403238245}; const T nu[] = {50}; \
       FINITE(rm_gum_effective_degrees_of_freedom##S(a, 1, b, 1, nu, 1, &out, NULL)); } \
     { const T a[] = {(T)-0.002173083131720221}; const T b[] = {(T)0.008765454478991595}; \
@@ -48,8 +43,7 @@ static void scalar##S(void) { \
     { const T a[] = {(T)-0.11063790312305338}; const T b[] = {(T)0.0019507082519401692}; const T r[] = {1}; \
       FINITE(rm_gum_combined_standard_uncertainty_correlated##S(a, 1, b, 1, r, 1, &out, NULL)); } \
     { const T a[] = {(T)-0.018203144528501282}; const T v[] = {(T)0.16339077404284894}; \
-      FINITE(rm_gum_combined_standard_uncertainty_covariance##S(a, 1, v, 1, &out, NULL)); } \
-    FINITE(rm_gum_uniform_open##S(0, &out, NULL)); CHECK(out > 0 && out < 1); \
+      FINITE(rm_gum_combined_standard_uncertainty_covariance##S(a, 1, v, 1, &out, NULL)); } FINITE(rm_gum_uniform_open##S(0, &out, NULL)); CHECK(out > 0 && out < 1); \
     out = -123; CHECK(rm_gum_normal_quantile##S((T)1.5, &out, NULL) == 257); \
     CHECK(out == -123); CHECK(rm_gum_combined_standard_uncertainty##S(c, 2, u, 1, &out, NULL) == 769); \
 } \
@@ -59,10 +53,8 @@ static void layout##S(void) { \
     CHECK(sizeof(((rm_gum_distribution##S *)0)->kind) == sizeof(int32_t)); CHECK(sizeof(rm_gum_mc_summary_values##S) == 6 * sizeof(T)); \
     OFFSET(rm_gum_mc_summary_values##S, mean, 0); OFFSET(rm_gum_mc_summary_values##S, standard_uncertainty, sizeof(T)); \
     OFFSET(rm_gum_mc_summary_values##S, symmetric_low, 2 * sizeof(T)); OFFSET(rm_gum_mc_summary_values##S, symmetric_high, 3 * sizeof(T)); \
-    OFFSET(rm_gum_mc_summary_values##S, shortest_low, 4 * sizeof(T)); OFFSET(rm_gum_mc_summary_values##S, shortest_high, 5 * sizeof(T)); \
-    CHECK(sizeof(rm_gum_mc_result##S) == (RSIZE)); OFFSET(rm_gum_mc_result##S, summary, 0); \
-    OFFSET(rm_gum_mc_result##S, trials, 6 * sizeof(T)); OFFSET(rm_gum_mc_result##S, batches, 6 * sizeof(T) + 8); \
-    OFFSET(rm_gum_mc_result##S, numerical_tolerance, 6 * sizeof(T) + 16); \
+    OFFSET(rm_gum_mc_summary_values##S, shortest_low, 4 * sizeof(T)); OFFSET(rm_gum_mc_summary_values##S, shortest_high, 5 * sizeof(T)); CHECK(sizeof(rm_gum_mc_result##S) == (RSIZE)); OFFSET(rm_gum_mc_result##S, summary, 0); \
+    OFFSET(rm_gum_mc_result##S, trials, 6 * sizeof(T)); OFFSET(rm_gum_mc_result##S, batches, 6 * sizeof(T) + 8); OFFSET(rm_gum_mc_result##S, numerical_tolerance, 6 * sizeof(T) + 16); \
 } \
 static void monte_carlo##S(void) { \
     static T values[400000]; \
