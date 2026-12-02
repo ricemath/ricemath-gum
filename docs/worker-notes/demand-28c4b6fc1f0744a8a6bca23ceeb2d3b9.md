@@ -9,3 +9,4 @@ Race tests pass; lint assertions simplified and number/list tests split for comp
 Gate exit 1; total 6.08 seconds; Go steps not reached.
 Full gate caught the repository exception baseline rejecting the Go suppression. Replacing suppression with path normalization; no baseline or protected file changes.
 Scope verified from the base diff: only six Go files, gate additions, one AGENTS item, and required notes; 347 added lines. Full gate has passed Rust tests so far.
+Full gate continues through no_std tests after the default Rust and C API suites passed. Go lint passes without suppressions; writable lint caches are supplied only through the process environment.
