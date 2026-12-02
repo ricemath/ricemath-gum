@@ -98,12 +98,9 @@ pub fn type_a_correlation<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
             reason: "a mean has zero uncertainty",
         });
     }
-    Ok(value(
-        covariance_of_means(x, y, a.mean, b.mean, n)?
-            / (a.standard_uncertainty * b.standard_uncertainty),
-    )?
-    .max(-T::ONE)
-    .min(T::ONE))
+    let denominator = a.standard_uncertainty * b.standard_uncertainty;
+    let r = value(covariance_of_means(x, y, a.mean, b.mean, n)? / denominator)?;
+    Ok(r.max(-T::ONE).min(T::ONE))
 }
 
 fn observation_count<T: Float>(name: &'static str, x: &[T]) -> Result<u32, Error> {

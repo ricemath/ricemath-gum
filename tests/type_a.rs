@@ -5,11 +5,10 @@ use ricemath_gum::summary::{type_a_correlation, type_a_covariance_of_means, type
 use ricemath_gum::{Error, Float};
 
 fn numbers(s: &str) -> Vec<f64> {
-    if s == "-" {
-        Vec::new()
-    } else {
-        s.split(',').map(|v| v.parse().unwrap()).collect()
-    }
+    s.split(',')
+        .filter(|v| *v != "-")
+        .map(|v| v.parse().unwrap())
+        .collect()
 }
 fn replay<T: Float>(text: &str) {
     let mut rows = 0;
@@ -64,14 +63,9 @@ fn replay<T: Float>(text: &str) {
 }
 fn properties<T: Float>() {
     let constant = type_a_evaluation(&[T::from_u32(7); 5]).unwrap();
-    assert_eq!(
-        constant.standard_deviation.to_f64().to_bits(),
-        0.0_f64.to_bits()
-    );
-    assert_eq!(
-        constant.standard_uncertainty.to_f64().to_bits(),
-        0.0_f64.to_bits()
-    );
+    for zero in [constant.standard_deviation, constant.standard_uncertainty] {
+        assert_eq!(zero.to_f64().to_bits(), 0.0_f64.to_bits());
+    }
     let x = [T::from_u32(3), -T::ONE, T::TWO, T::ZERO, T::ONE];
     let y = x.map(|v| -v);
     for (other, expected) in [(&x, T::ONE), (&y, -T::ONE)] {
