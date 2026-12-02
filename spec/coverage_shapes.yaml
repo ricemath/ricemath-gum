@@ -17,10 +17,10 @@ citations:
     read: none
 validation:
   - route: O
-    what: "mpmath at 60 digits, inverse integrals of the densities; generated_rows_f64 and generated_rows_f32"
+    what: "mpmath at 60 digits, inverse integrals of the densities; generated_rows_both_types"
     test: tests/coverage_shapes.rs
   - route: X
-    what: "scipy.stats.trapezoid ppf/cdf and scipy.stats.arcsine ppf; both generated row tests"
+    what: "scipy.stats.trapezoid ppf/cdf and scipy.stats.arcsine ppf; generated_rows_both_types"
     test: tests/coverage_shapes.rs
   - route: P
     what: "route_p_both_types: rectangular limit, inverse pair, monotonicity, support bounds"

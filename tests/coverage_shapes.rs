@@ -40,11 +40,8 @@ fn replay<T: Float>(data: &str) {
 }
 
 #[test]
-fn generated_rows_f64() {
+fn generated_rows_both_types() {
     replay::<f64>(include_str!("data/coverage_shapes.tsv"));
-}
-#[test]
-fn generated_rows_f32() {
     replay::<f32>(include_str!("data/coverage_shapes_f32.tsv"));
 }
 
@@ -75,10 +72,6 @@ fn properties<T: Float>() {
 fn route_p_both_types() {
     properties::<f64>();
     properties::<f32>();
-}
-
-#[test]
-fn shared_reference_and_infinite_support() {
     let report = common::replay::<f64, _>("coverage_factor", |_, _, a| {
         ricemath_gum::coverage::coverage_factor(a[0], a[1])
     });
