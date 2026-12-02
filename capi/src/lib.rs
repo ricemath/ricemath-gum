@@ -2,8 +2,8 @@
 //! Status zero means success; otherwise the low byte is the error kind and the
 //! upper bytes encode the one-based argument position, if known. Outputs are
 //! written once on success and kept unchanged on error. Returned strings are static.
-//! The four model-derivative functions (sensitivity_coefficients, mixed_derivatives,
-//! second_order_standard_uncertainty, uncertainty_budget) require Rust Scalar models:
+//! The four model-derivative functions (`sensitivity_coefficients`, `mixed_derivatives`,
+//! `second_order_standard_uncertainty`, `uncertainty_budget`) require Rust `Scalar` models:
 //! C callbacks cannot evaluate dual numbers or jets. C callers supply coefficients.
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -21,11 +21,11 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
 
 /// Success.
 pub const RM_GUM_OK: i32 = 0;
-/// InvalidInput from the core.
+/// `InvalidInput` from the core.
 pub const RM_GUM_INVALID_INPUT: i32 = 1;
-/// NoValue from the core.
+/// `NoValue` from the core.
 pub const RM_GUM_NO_VALUE: i32 = 2;
-/// NoConvergence from the core.
+/// `NoConvergence` from the core.
 pub const RM_GUM_NO_CONVERGENCE: i32 = 3;
 /// A required pointer is null, including an empty slice pointer.
 pub const RM_GUM_NULL_POINTER: i32 = 4;
@@ -80,10 +80,12 @@ pub extern "C" fn rm_gum_error_kind_name(code: i32) -> *const c_char {
 pub extern "C" fn rm_gum_version() -> *const c_char {
     static VERSION: [u8; ricemath_gum::VERSION.len() + 1] = const {
         let mut bytes = [0; ricemath_gum::VERSION.len() + 1];
-        let mut i = 0;
-        while i < ricemath_gum::VERSION.len() {
-            bytes[i] = ricemath_gum::VERSION.as_bytes()[i];
-            i += 1;
+        let mut src = ricemath_gum::VERSION.as_bytes();
+        let mut dst: &mut [u8] = &mut bytes;
+        while let ([head, tail @ ..], [slot, rest @ ..]) = (src, dst) {
+            *slot = *head;
+            src = tail;
+            dst = rest;
         }
         bytes
     };
@@ -92,9 +94,8 @@ pub extern "C" fn rm_gum_version() -> *const c_char {
 
 fn call<T>(out: &mut T, names: &[&str], f: impl FnOnce() -> Result<T, Error>) -> i32 {
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
-        Ok(result) => result,
-        Err(_) => return RM_GUM_PANIC,
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
+        return RM_GUM_PANIC;
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -135,7 +136,7 @@ macro_rules! slices {
         #[doc = $doc]
         /// # Safety
         /// Non-null inputs must be aligned, readable for their lengths, and within
-        /// one allocation with byte size at most isize::MAX. Out must be aligned,
+        /// one allocation with byte size at most `isize::MAX`. Out must be aligned,
         /// writable for one result, and disjoint from all inputs.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f($($arg: *const $ty, $len: usize,)+ out: *mut $ty) -> i32 {
@@ -170,119 +171,19 @@ macro_rules! bits {
     };
 }
 
-scalar!(
-    "Standard normal CDF.",
-    rm_gum_normal_cdf,
-    rm_gum_normal_cdf_f32,
-    ricemath_gum::normal::normal_cdf,
-    z
-);
-scalar!(
-    "Standard normal quantile.",
-    rm_gum_normal_quantile,
-    rm_gum_normal_quantile_f32,
-    ricemath_gum::normal::normal_quantile,
-    p
-);
-scalar!(
-    "Student t CDF.",
-    rm_gum_student_t_cdf,
-    rm_gum_student_t_cdf_f32,
-    ricemath_gum::student_t::student_t_cdf,
-    t,
-    nu
-);
-scalar!(
-    "Student t quantile.",
-    rm_gum_student_t_quantile,
-    rm_gum_student_t_quantile_f32,
-    ricemath_gum::student_t::student_t_quantile,
-    p,
-    nu
-);
-scalar!(
-    "Coverage factor.",
-    rm_gum_coverage_factor,
-    rm_gum_coverage_factor_f32,
-    ricemath_gum::coverage::coverage_factor,
-    p,
-    nu
-);
-scalar!(
-    "Expanded uncertainty.",
-    rm_gum_expanded_uncertainty,
-    rm_gum_expanded_uncertainty_f32,
-    ricemath_gum::coverage::expanded_uncertainty,
-    u_c,
-    p,
-    nu
-);
-scalar!(
-    "Coverage probability.",
-    rm_gum_coverage_probability,
-    rm_gum_coverage_probability_f32,
-    ricemath_gum::coverage::coverage_probability,
-    k,
-    nu
-);
-scalar!(
-    "Type B degrees of freedom.",
-    rm_gum_type_b_degrees_of_freedom,
-    rm_gum_type_b_degrees_of_freedom_f32,
-    ricemath_gum::welch::type_b_degrees_of_freedom,
-    relative_uncertainty
-);
-slices!(
-    "Combined standard uncertainty.",
-    rm_gum_combined_standard_uncertainty,
-    rm_gum_combined_standard_uncertainty_f32,
-    ricemath_gum::combine::combined_standard_uncertainty,
-    c,
-    c_len,
-    u,
-    u_len
-);
-slices!(
-    "Combined uncertainty with correlations.",
-    rm_gum_combined_standard_uncertainty_correlated,
-    rm_gum_combined_standard_uncertainty_correlated_f32,
-    ricemath_gum::combine::combined_standard_uncertainty_correlated,
-    c,
-    c_len,
-    u,
-    u_len,
-    r,
-    r_len
-);
-slices!(
-    "Combined uncertainty with covariances.",
-    rm_gum_combined_standard_uncertainty_covariance,
-    rm_gum_combined_standard_uncertainty_covariance_f32,
-    ricemath_gum::combine::combined_standard_uncertainty_covariance,
-    c,
-    c_len,
-    v,
-    v_len
-);
-slices!(
-    "Effective degrees of freedom.",
-    rm_gum_effective_degrees_of_freedom,
-    rm_gum_effective_degrees_of_freedom_f32,
-    ricemath_gum::welch::effective_degrees_of_freedom,
-    c,
-    c_len,
-    u,
-    u_len,
-    nu,
-    nu_len
-);
-bits!(
-    "Uniform value in the open unit interval.",
-    rm_gum_uniform_open,
-    rm_gum_uniform_open_f32,
-    ricemath_gum::sampling::uniform_open,
-    bits
-);
+scalar! { "Standard normal CDF.", rm_gum_normal_cdf, rm_gum_normal_cdf_f32, ricemath_gum::normal::normal_cdf, z }
+scalar! { "Standard normal quantile.", rm_gum_normal_quantile, rm_gum_normal_quantile_f32, ricemath_gum::normal::normal_quantile, p }
+scalar! { "Student t CDF.", rm_gum_student_t_cdf, rm_gum_student_t_cdf_f32, ricemath_gum::student_t::student_t_cdf, t, nu }
+scalar! { "Student t quantile.", rm_gum_student_t_quantile, rm_gum_student_t_quantile_f32, ricemath_gum::student_t::student_t_quantile, p, nu }
+scalar! { "Coverage factor.", rm_gum_coverage_factor, rm_gum_coverage_factor_f32, ricemath_gum::coverage::coverage_factor, p, nu }
+scalar! { "Expanded uncertainty.", rm_gum_expanded_uncertainty, rm_gum_expanded_uncertainty_f32, ricemath_gum::coverage::expanded_uncertainty, u_c, p, nu }
+scalar! { "Coverage probability.", rm_gum_coverage_probability, rm_gum_coverage_probability_f32, ricemath_gum::coverage::coverage_probability, k, nu }
+scalar! { "Type B degrees of freedom.", rm_gum_type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom_f32, ricemath_gum::welch::type_b_degrees_of_freedom, relative_uncertainty }
+slices! { "Combined standard uncertainty.", rm_gum_combined_standard_uncertainty, rm_gum_combined_standard_uncertainty_f32, ricemath_gum::combine::combined_standard_uncertainty, c, c_len, u, u_len }
+slices! { "Combined uncertainty with correlations.", rm_gum_combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated_f32, ricemath_gum::combine::combined_standard_uncertainty_correlated, c, c_len, u, u_len, r, r_len }
+slices! { "Combined uncertainty with covariances.", rm_gum_combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance_f32, ricemath_gum::combine::combined_standard_uncertainty_covariance, c, c_len, v, v_len }
+slices! { "Effective degrees of freedom.", rm_gum_effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom_f32, ricemath_gum::welch::effective_degrees_of_freedom, c, c_len, u, u_len, nu, nu_len }
+bits! { "Uniform value in the open unit interval.", rm_gum_uniform_open, rm_gum_uniform_open_f32, ricemath_gum::sampling::uniform_open, bits }
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -322,82 +223,18 @@ mod tests {
             }
         };
     }
-    fixture!(
-        normal_cdf,
-        normal_cdf_f32,
-        ricemath_gum::normal::normal_cdf,
-        rm_gum_normal_cdf,
-        rm_gum_normal_cdf_f32,
-        (-37.5),
-        (-10.0)
-    );
-    fixture!(
-        normal_quantile,
-        normal_quantile_f32,
-        ricemath_gum::normal::normal_quantile,
-        rm_gum_normal_quantile,
-        rm_gum_normal_quantile_f32,
-        (1e-300),
-        (1.0000000031710769e-30)
-    );
-    fixture!(
-        student_t_cdf,
-        student_t_cdf_f32,
-        ricemath_gum::student_t::student_t_cdf,
-        rm_gum_student_t_cdf,
-        rm_gum_student_t_cdf_f32,
-        (-100000000.0, 0.5),
-        (-100000000.0, 0.5)
-    );
-    fixture!(
-        student_t_quantile,
-        student_t_quantile_f32,
-        ricemath_gum::student_t::student_t_quantile,
-        rm_gum_student_t_quantile,
-        rm_gum_student_t_quantile_f32,
-        (1e-10, 0.5),
-        (1.000000013351432e-10, 0.5)
-    );
-    fixture!(
-        coverage_factor,
-        coverage_factor_f32,
-        ricemath_gum::coverage::coverage_factor,
-        rm_gum_coverage_factor,
-        rm_gum_coverage_factor_f32,
-        (0.5, 1.0),
-        (0.5, 1.0)
-    );
-    fixture!(
-        expanded_uncertainty,
-        expanded_uncertainty_f32,
-        ricemath_gum::coverage::expanded_uncertainty,
-        rm_gum_expanded_uncertainty,
-        rm_gum_expanded_uncertainty_f32,
-        (0.0, 0.95, 2.0),
-        (0.0, 0.949999988079071, 2.0)
-    );
-    fixture!(
-        coverage_probability,
-        coverage_probability_f32,
-        ricemath_gum::coverage::coverage_probability,
-        rm_gum_coverage_probability,
-        rm_gum_coverage_probability_f32,
-        (0.0, 1.0),
-        (0.0, 1.0)
-    );
-    fixture!(
-        type_b_degrees_of_freedom,
-        type_b_degrees_of_freedom_f32,
-        ricemath_gum::welch::type_b_degrees_of_freedom,
-        rm_gum_type_b_degrees_of_freedom,
-        rm_gum_type_b_degrees_of_freedom_f32,
-        (0.5),
-        (0.5)
-    );
-    fixture!(@slice effective_degrees_of_freedom, effective_degrees_of_freedom_f32, ricemath_gum::welch::effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom_f32, ([1.0396036015931702], [3.8247319403238245], [50.0]), ([1.039603590965271], [3.8247318267822266], [50.0]));
-    fixture!(@slice combined_standard_uncertainty, combined_standard_uncertainty_f32, ricemath_gum::combine::combined_standard_uncertainty, rm_gum_combined_standard_uncertainty, rm_gum_combined_standard_uncertainty_f32, ([-0.002173083131720221], [0.008765454478991595]), ([-0.002173083135858178], [0.008765454404056072]));
-    fixture!(@slice combined_standard_uncertainty_correlated, combined_standard_uncertainty_correlated_f32, ricemath_gum::combine::combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated_f32, ([-0.11063790312305338], [0.0019507082519401692], [1.0]), ([-0.11063790321350098], [0.0019507082179188728], [1.0]));
-    fixture!(@slice combined_standard_uncertainty_covariance, combined_standard_uncertainty_covariance_f32, ricemath_gum::combine::combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance_f32, ([-0.018203144528501282], [0.16339077404284894]), ([-0.018203144893050194], [0.16339077055454254]));
+    fixture! { normal_cdf, normal_cdf_f32, ricemath_gum::normal::normal_cdf, rm_gum_normal_cdf, rm_gum_normal_cdf_f32, (-37.5), (ricemath_gum::Float::from_f64(-10.0)) }
+    fixture! { normal_quantile, normal_quantile_f32, ricemath_gum::normal::normal_quantile, rm_gum_normal_quantile, rm_gum_normal_quantile_f32, (1e-300), (ricemath_gum::Float::from_f64(1.000_000_003_171_076_9e-30)) }
+    fixture! { student_t_cdf, student_t_cdf_f32, ricemath_gum::student_t::student_t_cdf, rm_gum_student_t_cdf, rm_gum_student_t_cdf_f32, (-100_000_000.0, 0.5), (ricemath_gum::Float::from_f64(-100_000_000.0), ricemath_gum::Float::from_f64(0.5)) }
+    fixture! { student_t_quantile, student_t_quantile_f32, ricemath_gum::student_t::student_t_quantile, rm_gum_student_t_quantile, rm_gum_student_t_quantile_f32, (1e-10, 0.5), (ricemath_gum::Float::from_f64(1.000_000_013_351_432e-10), ricemath_gum::Float::from_f64(0.5)) }
+    fixture! { coverage_factor, coverage_factor_f32, ricemath_gum::coverage::coverage_factor, rm_gum_coverage_factor, rm_gum_coverage_factor_f32, (0.5, 1.0), (ricemath_gum::Float::from_f64(0.5), ricemath_gum::Float::from_f64(1.0)) }
+    fixture! { expanded_uncertainty, expanded_uncertainty_f32, ricemath_gum::coverage::expanded_uncertainty, rm_gum_expanded_uncertainty, rm_gum_expanded_uncertainty_f32, (0.0, 0.95, 2.0), (ricemath_gum::Float::from_f64(0.0), ricemath_gum::Float::from_f64(0.949_999_988_079_071), ricemath_gum::Float::from_f64(2.0)) }
+    fixture! { coverage_probability, coverage_probability_f32, ricemath_gum::coverage::coverage_probability, rm_gum_coverage_probability, rm_gum_coverage_probability_f32, (0.0, 1.0), (ricemath_gum::Float::from_f64(0.0), ricemath_gum::Float::from_f64(1.0)) }
+    fixture! { type_b_degrees_of_freedom, type_b_degrees_of_freedom_f32, ricemath_gum::welch::type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom_f32, (0.5), (ricemath_gum::Float::from_f64(0.5)) }
+    fixture!(@slice effective_degrees_of_freedom, effective_degrees_of_freedom_f32, ricemath_gum::welch::effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom_f32, ([1.039_603_601_593_170_2], [3.824_731_940_323_824_5], [50.0]), ([ricemath_gum::Float::from_f64(1.039_603_590_965_271)], [ricemath_gum::Float::from_f64(3.824_731_826_782_226_6)], [ricemath_gum::Float::from_f64(50.0)]));
+    fixture!(@slice combined_standard_uncertainty, combined_standard_uncertainty_f32, ricemath_gum::combine::combined_standard_uncertainty, rm_gum_combined_standard_uncertainty, rm_gum_combined_standard_uncertainty_f32, ([-0.002_173_083_131_720_221], [0.008_765_454_478_991_595]), ([ricemath_gum::Float::from_f64(-0.002_173_083_135_858_178)], [ricemath_gum::Float::from_f64(0.008_765_454_404_056_072)]));
+    fixture!(@slice combined_standard_uncertainty_correlated, combined_standard_uncertainty_correlated_f32, ricemath_gum::combine::combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated_f32, ([-0.110_637_903_123_053_38], [0.001_950_708_251_940_169_2], [1.0]), ([ricemath_gum::Float::from_f64(-0.110_637_903_213_500_98)], [ricemath_gum::Float::from_f64(0.001_950_708_217_918_872_8)], [ricemath_gum::Float::from_f64(1.0)]));
+    fixture!(@slice combined_standard_uncertainty_covariance, combined_standard_uncertainty_covariance_f32, ricemath_gum::combine::combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance_f32, ([-0.018_203_144_528_501_282], [0.163_390_774_042_848_94]), ([ricemath_gum::Float::from_f64(-0.018_203_144_893_050_194)], [ricemath_gum::Float::from_f64(0.163_390_770_554_542_54)]));
     macro_rules! checks {
         ($module:ident, $ty:ty, $cdf:ident, $quantile:ident, $t:ident, $expanded:ident, $combined:ident, $uniform:ident) => {
             mod $module {
@@ -426,23 +263,23 @@ mod tests {
                     assert_eq!(unsafe { $expanded(-1.0, 0.95, 2.0, &mut out) }, 257);
                     let c: [$ty; 2] = [1.0, 2.0];
                     let u: [$ty; 1] = [0.1];
-                    // SAFETY: arrays are readable for the supplied lengths; out is writable.
                     assert_eq!(
+                        // SAFETY: arrays are readable for the supplied lengths; out is writable.
                         unsafe { $combined(c.as_ptr(), 2, u.as_ptr(), 1, &mut out) },
                         769
                     );
-                    // SAFETY: the empty slice has a non-null pointer; out is writable.
                     assert_eq!(
+                        // SAFETY: the empty slice has a non-null pointer; out is writable.
                         unsafe { $combined(c.as_ptr(), 0, u.as_ptr(), 1, &mut out) },
                         257
                     );
-                    // SAFETY: null is rejected before dereferencing; other pointers are live.
                     assert_eq!(
+                        // SAFETY: null is rejected before dereferencing; other pointers are live.
                         unsafe { $combined(c.as_ptr(), 2, core::ptr::null(), 0, &mut out) },
                         772
                     );
-                    // SAFETY: null out is rejected before dereferencing; arrays are live.
                     assert_eq!(
+                        // SAFETY: null out is rejected before dereferencing; arrays are live.
                         unsafe { $combined(c.as_ptr(), 2, u.as_ptr(), 1, core::ptr::null_mut()) },
                         1284
                     );
@@ -505,14 +342,14 @@ mod tests {
             (6, c"unknown_error"),
             (99, c"unknown"),
         ] {
-            // SAFETY: each returned string is static and NUL-terminated.
             assert_eq!(
+                // SAFETY: each returned string is static and NUL-terminated.
                 unsafe { CStr::from_ptr(rm_gum_error_kind_name(code)) },
                 name
             );
         }
-        // SAFETY: the returned version is static and NUL-terminated.
         assert_eq!(
+            // SAFETY: the returned version is static and NUL-terminated.
             unsafe { CStr::from_ptr(rm_gum_version()) }
                 .to_str()
                 .unwrap(),
