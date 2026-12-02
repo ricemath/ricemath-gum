@@ -1,5 +1,6 @@
 """Generate independent multivariate O/X values; G9 unmeasured coverage bound 256."""
 import argparse
+import importlib
 import importlib.metadata
 import math
 import pathlib
@@ -7,9 +8,10 @@ import platform
 from fractions import Fraction
 from itertools import product
 
-import mpmath as mp
 import numpy as np
-from scipy.linalg import cholesky, solve_triangular
+
+mp = importlib.import_module("mpmath")
+linalg = importlib.import_module("scipy.linalg")
 
 
 def factors(y: np.ndarray, e: np.ndarray, c: np.ndarray, p: np.ndarray) -> tuple[list, list]:
@@ -26,8 +28,8 @@ def factors(y: np.ndarray, e: np.ndarray, c: np.ndarray, p: np.ndarray) -> tuple
                      for i, j in product(range(len(e)), repeat=2))
         distances.append((k, scale))
     distances.sort()
-    return tuple(map(list, zip(*(distances[math.floor(float(p) * len(y) + 0.5) - 1]
-                                for p in p), strict=True)))
+    selected = [distances[math.floor(float(v) * len(y) + 0.5) - 1] for v in p]
+    return [k for k, _ in selected], [scale for _, scale in selected]
 def version(name: str) -> str:
     """Report optional package availability."""
     try:
@@ -40,17 +42,17 @@ def generate(dtype: type, date: str) -> None:
     for m, n, offset in product((1, 2, 3), (2, 5, 10, 40), (0, 1e6)):
         y = (8 * rng.normal(size=(n, m)) @ (np.eye(m) + 0.3) + offset).astype(dtype)
         a = [[Fraction(float(v)) for v in row] for row in y]
-        mean = [sum(row[i] for row in a) / n for i in range(m)]
-        cov = [sum((row[i] - mean[i]) * (row[j] - mean[j]) for row in a) / (n - 1)
+        mean = [sum((row[i] for row in a), Fraction(0)) / n for i in range(m)]
+        cov = [sum(((row[i] - mean[i]) * (row[j] - mean[j]) for row in a), Fraction(0)) / (n - 1)
                for i, j in product(range(m), repeat=2)]
-        o = [mp.mpf(v.numerator) / v.denominator for v in [*mean, *cov]]
+        o = [mp.mpf(v.numerator) / v.denominator for v in (*mean, *cov)]
         e = np.array(list(map(float, mean)), dtype=dtype)
         c = np.array(list(map(float, cov)), dtype=dtype).reshape(m, m)
         if n <= m:
             c = np.eye(m, dtype=dtype)  # Explicit nonsingular metric for undersampled trials.
         p, xx = np.array([0.5, 0.95], dtype=dtype), y.astype(float)
         k, scales_k = factors(xx, e.astype(float), c.astype(float), p)
-        z = solve_triangular(cholesky(c.astype(float), lower=True), (xx - e).T, lower=True)
+        z = linalg.solve_triangular(linalg.cholesky(c.astype(float), lower=True), (xx - e).T, lower=True)
         d = np.sort(np.sum(z * z, axis=0))
         x = [*xx.mean(axis=0), *np.atleast_2d(np.cov(xx, rowvar=False, ddof=1)).flat,
              *(math.sqrt(d[math.floor(float(v) * n + 0.5) - 1]) for v in p)]
@@ -91,9 +93,9 @@ def generate(dtype: type, date: str) -> None:
     (path / f"mc_multivariate{suffix}.tsv").write_text(
         header + "".join(batch[0][0] + "\t" + "\t".join(
             "|".join(field(row[i]) for row in batch) for i in range(1, 12)) + "\n"
-            for batch in [rows[:24],
+            for batch in (rows[:24],
                           [r for r in rows[24:] if r[0] == "mc_multivariate_summary"],
-                          [r for r in rows[24:] if r[0] == "mc_coverage_region_factor"]]),
+                          [r for r in rows[24:] if r[0] == "mc_coverage_region_factor"])),
         encoding="utf-8")
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
