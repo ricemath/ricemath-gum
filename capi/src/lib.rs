@@ -249,13 +249,17 @@ mod tests {
                         out.to_bits(),
                         ricemath_gum::normal_quantile::<$ty>(0.5).unwrap().to_bits()
                     );
-                    out = -123.0;
+                    let marker: $ty = -123.0;
+                    out = marker;
                     // SAFETY: out points to a live writable float.
                     assert_eq!(unsafe { $quantile(1.5, &mut out) }, 257);
+                    assert_eq!(out.to_bits(), marker.to_bits());
                     // SAFETY: out points to a live writable float.
                     assert_eq!(unsafe { $t(0.0, 0.0, &mut out) }, 513);
+                    assert_eq!(out.to_bits(), marker.to_bits());
                     // SAFETY: out points to a live writable float.
                     assert_eq!(unsafe { $expanded(-1.0, 0.95, 2.0, &mut out) }, 257);
+                    assert_eq!(out.to_bits(), marker.to_bits());
                     let c: [$ty; 2] = [1.0, 2.0];
                     let u: [$ty; 1] = [0.1];
                     assert_eq!(
@@ -292,26 +296,21 @@ mod tests {
             }
         };
     }
-    checks!(
-        double,
-        f64,
-        rm_gum_normal_cdf,
-        rm_gum_normal_quantile,
-        rm_gum_student_t_cdf,
-        rm_gum_expanded_uncertainty,
-        rm_gum_combined_standard_uncertainty,
-        rm_gum_uniform_open
-    );
-    checks!(
-        single,
-        f32,
-        rm_gum_normal_cdf_f32,
-        rm_gum_normal_quantile_f32,
-        rm_gum_student_t_cdf_f32,
-        rm_gum_expanded_uncertainty_f32,
-        rm_gum_combined_standard_uncertainty_f32,
-        rm_gum_uniform_open_f32
-    );
+    checks! { double, f64, rm_gum_normal_cdf, rm_gum_normal_quantile, rm_gum_student_t_cdf, rm_gum_expanded_uncertainty, rm_gum_combined_standard_uncertainty, rm_gum_uniform_open }
+    checks! { single, f32, rm_gum_normal_cdf_f32, rm_gum_normal_quantile_f32, rm_gum_student_t_cdf_f32, rm_gum_expanded_uncertainty_f32, rm_gum_combined_standard_uncertainty_f32, rm_gum_uniform_open_f32 }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_keeps_output() {
+        let mut out = -123.0_f64;
+        assert_eq!(
+            call(&mut out, &[], || -> Result<f64, Error> {
+                panic!("boundary probe")
+            }),
+            RM_GUM_PANIC
+        );
+        assert_eq!(out.to_bits(), (-123.0_f64).to_bits());
+    }
 
     #[test]
     fn status_and_static_strings() {
@@ -326,6 +325,7 @@ mod tests {
             ),
             1
         );
+        assert_eq!(error_code(&Error::NoConvergence { reason: "r" }, &[]), 3);
         assert_eq!(rm_gum_error_kind(769), 1);
         for (code, name) in [
             (0, c"ok"),
