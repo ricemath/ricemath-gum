@@ -217,7 +217,11 @@ fn dirty() -> RmGumErrorDetail {
 }
 fn text(d: &RmGumErrorDetail) -> (String, String) {
     let f = |s: &[core::ffi::c_char]| {
-        let b: Vec<u8> = s.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+        let b: Vec<u8> = s
+            .iter()
+            .take_while(|c| **c != 0)
+            .map(|c| c.to_ne_bytes()[0])
+            .collect();
         String::from_utf8(b).unwrap()
     };
     (f(&d.field), f(&d.reason))
@@ -242,7 +246,11 @@ fn probe<T: Bits>(
     assert!(d == wanted, "{what}: detail differs from the core fault");
     if expected.is_err() {
         assert_eq!(out.bits(), marker.bits(), "{what}: out was written");
-        assert_eq!(call(&raw mut out, ptr::null_mut()), code, "{what}: null detail");
+        assert_eq!(
+            call(&raw mut out, ptr::null_mut()),
+            code,
+            "{what}: null detail"
+        );
         tick();
     }
     (status, d)
