@@ -24,6 +24,119 @@
 use crate::error::{Error, check_all_finite, invalid, value};
 use crate::float::Float;
 
+/// Type A evaluation of repeated observations, in their original measurement unit.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct TypeA<T> {
+    /// Arithmetic mean of the observations.
+    pub mean: T,
+    /// Unbiased sample standard deviation.
+    pub standard_deviation: T,
+    /// Standard deviation of the mean.
+    pub standard_uncertainty: T,
+    /// Number of observations minus one, dimensionless.
+    pub degrees_of_freedom: T,
+}
+
+/// Evaluate repeated observations with compensated mean and squared-deviation sums.
+/// # Usage
+/// Supply at least two finite observations in the same unit. Order is preserved.
+/// # Errors
+/// [`Error::InvalidInput`] names `values` for fewer than two observations, nonfinite
+/// entries, or a count above `u32::MAX`. Nonfinite arithmetic gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// let a = ricemath_gum::summary::type_a_evaluation(&[1.0_f64, 3.0]).unwrap();
+/// assert_eq!(a.mean.to_bits(), 2.0_f64.to_bits());
+/// ```
+/// # See also
+/// [`type_a_covariance_of_means`], [`type_a_correlation`], [`mc_summary`].
+pub fn type_a_evaluation<T: Float>(values: &[T]) -> Result<TypeA<T>, Error> {
+    let n = observation_count("values", values)?;
+    evaluate_observations(values, n)
+}
+
+/// Covariance of the means of paired observations, in the product of their units.
+/// # Usage
+/// Supply equally sized slices of at least two finite, paired observations.
+/// # Errors
+/// [`Error::InvalidInput`] names `x` for its count or nonfinite entries, then `y`
+/// for a different length or nonfinite entries. Nonfinite arithmetic gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// let c = ricemath_gum::summary::type_a_covariance_of_means(&[1.0_f64, 3.0], &[2.0, 6.0]).unwrap();
+/// assert!((c - 2.0).abs() <= f64::EPSILON);
+/// ```
+/// # See also
+/// [`type_a_evaluation`], [`type_a_correlation`].
+pub fn type_a_covariance_of_means<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
+    let n = paired_count(x, y)?;
+    let mx = value(compensated_sum(x.iter().copied()) / T::from_u32(n))?;
+    let my = value(compensated_sum(y.iter().copied()) / T::from_u32(n))?;
+    covariance_of_means(x, y, mx, my, n)
+}
+
+/// Dimensionless correlation of the means of paired observations.
+/// # Usage
+/// Supply paired finite observations with nonzero uncertainties; clamp rounding to `[-1, 1]`.
+/// # Errors
+/// Inputs are checked in order, as for [`type_a_covariance_of_means`]. A zero
+/// uncertainty or nonfinite arithmetic gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// let r = ricemath_gum::summary::type_a_correlation(&[1.0_f64, 3.0], &[2.0, 6.0]).unwrap();
+/// assert!((r - 1.0).abs() <= 8.0 * f64::EPSILON);
+/// ```
+/// # See also
+/// [`type_a_evaluation`], [`type_a_covariance_of_means`].
+pub fn type_a_correlation<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
+    let n = paired_count(x, y)?;
+    let a = evaluate_observations(x, n)?;
+    let b = evaluate_observations(y, n)?;
+    if a.standard_uncertainty <= T::ZERO || b.standard_uncertainty <= T::ZERO {
+        return Err(Error::NoValue {
+            reason: "a mean has zero uncertainty",
+        });
+    }
+    let denominator = a.standard_uncertainty * b.standard_uncertainty;
+    let r = value(covariance_of_means(x, y, a.mean, b.mean, n)? / denominator)?;
+    Ok(r.max(-T::ONE).min(T::ONE))
+}
+
+fn observation_count<T: Float>(name: &'static str, x: &[T]) -> Result<u32, Error> {
+    let n = u32::try_from(x.len()).map_err(|_| invalid(name, "too many observations"))?;
+    if n < 2 {
+        return Err(invalid(name, "at least two observations required"));
+    }
+    check_all_finite(name, x)?;
+    Ok(n)
+}
+fn paired_count<T: Float>(x: &[T], y: &[T]) -> Result<u32, Error> {
+    let n = observation_count("x", x)?;
+    crate::error::check_len("y", y, x.len())?;
+    check_all_finite("y", y)?;
+    Ok(n)
+}
+fn evaluate_observations<T: Float>(x: &[T], n: u32) -> Result<TypeA<T>, Error> {
+    let mean = value(compensated_sum(x.iter().copied()) / T::from_u32(n))?;
+    let squares = compensated_sum(x.iter().map(|v| {
+        let d = *v - mean;
+        d * d
+    }));
+    let standard_deviation = value((squares / T::from_u32(n - 1)).sqrt())?;
+    Ok(TypeA {
+        mean,
+        standard_deviation,
+        standard_uncertainty: value(standard_deviation / T::from_u32(n).sqrt())?,
+        degrees_of_freedom: T::from_u32(n - 1),
+    })
+}
+fn covariance_of_means<T: Float>(x: &[T], y: &[T], mx: T, my: T, n: u32) -> Result<T, Error> {
+    value(
+        compensated_sum(x.iter().zip(y).map(|(v, w)| (*v - mx) * (*w - my)))
+            / (T::from_u32(n) * T::from_u32(n - 1)),
+    )
+}
+
 /// The estimate, the standard uncertainty and the two coverage intervals of Monte Carlo values.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct McSummary<T> {
