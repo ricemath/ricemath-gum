@@ -65,7 +65,7 @@ TEST_TYPE(float, _f32, 1e-6, 16, 48)
 /* Given invalid inputs, details identify the core field; success clears every byte. */
 static void error_details(void) {
     rm_gum_error_detail detail;
-    static const unsigned char zero[208] = {0};
+    const unsigned char *bytes = (const unsigned char *)&detail;
     static const double c[] = {1, 2};
     static const double u[] = {0.1};
     double out = 0;
@@ -82,7 +82,7 @@ static void error_details(void) {
     CHECK(rm_gum_combined_standard_uncertainty(c, 2, u, 1, &out, &detail) == 769);
     CHECK(detail.code == 769); CHECK(strcmp(detail.field, "u") == 0);
     CHECK(rm_gum_normal_cdf(0, &out, &detail) == 0);
-    CHECK(memcmp(&detail, zero, sizeof(detail)) == 0);
+    for (size_t i = 0; i < sizeof(detail); ++i) { CHECK(bytes[i] == 0); }
 }
 int main(void) {
     error_details();

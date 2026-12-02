@@ -25,7 +25,12 @@ int main(void) {
         {1, 3, 0, RM_GUM_DIST_RECTANGULAR}
     };
     static double values[20000];
-    double x[2], uc, degrees, factor, expanded, out;
+    double x[2];
+    double uc;
+    double degrees;
+    double factor;
+    double expanded;
+    double out;
     float factor_f32;
     uint64_t seed = 1;
     rm_gum_mc_summary_values summary;
