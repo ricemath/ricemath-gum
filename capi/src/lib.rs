@@ -308,6 +308,153 @@ mod tests {
     use super::*;
     use core::ffi::CStr;
 
+    struct SplitMix(u64);
+    impl ricemath_gum::RandomSource for SplitMix {
+        fn next_u64(&mut self) -> u64 {
+            self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+            let mut z = self.0;
+            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+            z ^ (z >> 31)
+        }
+    }
+    unsafe extern "C" fn split_mix(ctx: *mut c_void) -> u64 {
+        // SAFETY: tests pass a live exclusively borrowed u64 as context.
+        let state = unsafe { &mut *ctx.cast::<u64>() };
+        let mut rng = SplitMix(*state);
+        let bits = rng.next_u64();
+        *state = rng.0;
+        bits
+    }
+    struct TestModel(bool);
+    impl<T: Float> Model<T> for TestModel {
+        fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
+            match x { [a] => *a, [a, b] if self.0 => *a + *b, _ => S::constant(T::NAN) }
+        }
+    }
+    macro_rules! summary_bits {
+        ($a:expr, $b:expr) => {
+            for (a, b) in [($a.mean, $b.mean), ($a.standard_uncertainty, $b.standard_uncertainty),
+                ($a.symmetric_low, $b.symmetric_low), ($a.symmetric_high, $b.symmetric_high),
+                ($a.shortest_low, $b.shortest_low), ($a.shortest_high, $b.shortest_high)] {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        };
+    }
+    macro_rules! mc_tests {
+        ($module:ident, $ty:ty, $sample:ident, $summary:ident, $fixed:ident, $adaptive:ident, $sizes:expr) => {
+            mod $module {
+                use super::*;
+                unsafe extern "C" fn first(x: *const $ty, n: usize, _: *mut c_void) -> $ty {
+                    assert_eq!(n, 1);
+                    // SAFETY: the adapter passes one readable input.
+                    unsafe { x.read() }
+                }
+                unsafe extern "C" fn sum2(x: *const $ty, n: usize, _: *mut c_void) -> $ty {
+                    assert_eq!(n, 2);
+                    // SAFETY: the adapter passes two readable inputs.
+                    let x = unsafe { core::slice::from_raw_parts(x, n) };
+                    TestModel(true).eval(x)
+                }
+                unsafe extern "C" fn nan(_: *const $ty, _: usize, _: *mut c_void) -> $ty { <$ty>::NAN }
+                fn empty() -> RmGumMcSummary<$ty> {
+                    RmGumMcSummary { mean: -123.0, standard_uncertainty: -123.0, symmetric_low: -123.0,
+                        symmetric_high: -123.0, shortest_low: -123.0, shortest_high: -123.0 }
+                }
+                #[test]
+                fn sampling_and_summary() {
+                    for (kind, a, b, c) in [(0, 0.0, 1.0, <$ty>::NAN), (1, -1.0, 1.0, <$ty>::NAN),
+                        (2, 0.0, 1.0, 3.0), (3, 0.0, 2.0, <$ty>::NAN), (4, 1.0, 2.0, 5.0)] {
+                        let d = RmGumDistribution { a, b, c, kind };
+                        let mut seed = 1_u64;
+                        let mut rng = SplitMix(1);
+                        for _ in 0..3 {
+                            let mut out: $ty = 0.0;
+                            // SAFETY: live disjoint arguments; callback context is a u64.
+                            assert_eq!(unsafe { $sample(&d, Some(split_mix), (&raw mut seed).cast(), &mut out, core::ptr::null_mut()) }, 0);
+                            assert_eq!(out.to_bits(), ricemath_gum::sample(&distribution_of(&d).unwrap(), &mut rng).unwrap().to_bits());
+                        }
+                    }
+                    let mut values: [$ty; 5] = [3.0, 1.0, 2.0, 5.0, 4.0];
+                    let mut reference = values;
+                    let expected = summary_of(&ricemath_gum::mc_summary(&mut reference, 0.5).unwrap());
+                    let mut out = empty();
+                    // SAFETY: values and output are writable disjoint storage.
+                    assert_eq!(unsafe { $summary(values.as_mut_ptr(), 5, 0.5, &mut out, core::ptr::null_mut()) }, 0);
+                    summary_bits!(out, expected);
+                    assert_eq!(values.map(<$ty>::to_bits), reference.map(<$ty>::to_bits));
+                }
+                #[test]
+                fn monte_carlo_matches_core() {
+                    let d = [RmGumDistribution { a: 10.0, b: 2.0, c: 0.0, kind: 0 }];
+                    let mut seed = 11_u64;
+                    let mut x = [0.0];
+                    let mut values = [0.0; 2000];
+                    let mut out = empty();
+                    // SAFETY: buffers are valid and disjoint; callbacks cannot unwind for these inputs.
+                    assert_eq!(unsafe { $fixed(Some(first), core::ptr::null_mut(), d.as_ptr(), 1, Some(split_mix), (&raw mut seed).cast(), 0.95, x.as_mut_ptr(), 1, values.as_mut_ptr(), values.len(), &mut out, core::ptr::null_mut()) }, 0);
+                    let expected = ricemath_gum::monte_carlo_fixed(&TestModel(false), &[distribution_of(&d[0]).unwrap()], &mut SplitMix(11), 0.95, &mut x, &mut values).unwrap();
+                    summary_bits!(out, summary_of(&expected));
+                    let d = [RmGumDistribution { a: 0.0, b: 1.0, c: 0.0, kind: 1 }; 2];
+                    let mut x = [0.0; 2];
+                    let mut values = std::vec![0.0; 400_000];
+                    let mut out = RmGumMcResult { summary: empty(), trials: 0, batches: 0, numerical_tolerance: 0.0 };
+                    seed = 21;
+                    // SAFETY: buffers are valid and disjoint; callback contexts and inputs match their types.
+                    assert_eq!(unsafe { $adaptive(Some(sum2), core::ptr::null_mut(), d.as_ptr(), 2, Some(split_mix), (&raw mut seed).cast(), 0.95, 1, x.as_mut_ptr(), 2, values.as_mut_ptr(), values.len(), &mut out, core::ptr::null_mut()) }, 0);
+                    let expected = mc_result_of(&ricemath_gum::monte_carlo_adaptive(&TestModel(true), &[distribution_of(&d[0]).unwrap(); 2], &mut SplitMix(21), 0.95, 1, &mut x, &mut values).unwrap());
+                    summary_bits!(out.summary, expected.summary);
+                    assert_eq!((out.trials, out.batches, out.numerical_tolerance.to_bits()), (expected.trials, expected.batches, expected.numerical_tolerance.to_bits()));
+                }
+                #[test]
+                fn errors_and_details() {
+                    let mut seed = 1_u64;
+                    let mut detail = dirty_detail();
+                    for (kind, b, callback, code, field, reason) in [
+                        (7, 1.0, Some(split_mix as unsafe extern "C" fn(*mut c_void) -> u64), 257, "kind", "must be 0 (normal), 1 (rectangular), 2 (triangular), 3 (arcsine) or 4 (student t)"),
+                        (0, -1.0, Some(split_mix), 257, "standard_deviation", "each value must be finite and at least 0"),
+                        (0, 1.0, None, 516, "rng", "the pointer is null")] {
+                        let d = RmGumDistribution { a: 0.0, b, c: 0.0, kind };
+                        let mut out: $ty = -123.0;
+                        for ptr in [&raw mut detail, core::ptr::null_mut()] {
+                            // SAFETY: live disjoint buffers and valid context; null callback is checked.
+                            assert_eq!(unsafe { $sample(&d, callback, (&raw mut seed).cast(), &mut out, ptr) }, code);
+                            assert_eq!(out.to_bits(), (-123.0 as $ty).to_bits());
+                        }
+                        check_detail(&detail, code, field, reason);
+                    }
+                    let d = [RmGumDistribution { a: 0.0, b: 1.0, c: 0.0, kind: 0 }; 65];
+                    let mut x = [0.0];
+                    let mut values = [0.0; 10];
+                    for (n, digits, code, field, reason) in [(65, 1, 769, "inputs", "more than 64 inputs in the C library"), (1, 0, 2049, "significant_digits", "must be from 1 to 15"), (1, 1, 3, "", "buffer cannot hold another complete batch")] {
+                        let mut out = RmGumMcResult { summary: empty(), trials: 123, batches: 456, numerical_tolerance: -123.0 };
+                        for ptr in [&raw mut detail, core::ptr::null_mut()] {
+                            // SAFETY: all buffers are disjoint and valid for their lengths.
+                            assert_eq!(unsafe { $adaptive(Some(first), core::ptr::null_mut(), d.as_ptr(), n, Some(split_mix), (&raw mut seed).cast(), 0.95, digits, x.as_mut_ptr(), 1, values.as_mut_ptr(), 10, &mut out, ptr) }, code);
+                            summary_bits!(out.summary, empty());
+                            assert_eq!((out.trials, out.batches, out.numerical_tolerance.to_bits()), (123, 456, (-123.0 as $ty).to_bits()));
+                        }
+                        check_detail(&detail, code, field, reason);
+                    }
+                    for (model, null_out, code) in [(None, false, 260), (Some(nan as unsafe extern "C" fn(*const $ty, usize, *mut c_void) -> $ty), false, 2), (Some(first), true, 3076)] {
+                        let mut out = empty();
+                        let ptr = if null_out { core::ptr::null_mut() } else { &raw mut out };
+                        // SAFETY: buffers are valid; null callbacks and output are checked.
+                        assert_eq!(unsafe { $fixed(model, core::ptr::null_mut(), d.as_ptr(), 1, Some(split_mix), (&raw mut seed).cast(), 0.95, x.as_mut_ptr(), 1, values.as_mut_ptr(), 10, ptr, core::ptr::null_mut()) }, code);
+                        summary_bits!(out, empty());
+                    }
+                }
+                #[test]
+                fn layouts() {
+                    use core::mem::{size_of, offset_of};
+                    assert_eq!([size_of::<RmGumDistribution<$ty>>(), offset_of!(RmGumDistribution<$ty>, kind), size_of::<RmGumMcSummary<$ty>>(), size_of::<RmGumMcResult<$ty>>(), offset_of!(RmGumMcResult<$ty>, trials), offset_of!(RmGumMcResult<$ty>, batches), offset_of!(RmGumMcResult<$ty>, numerical_tolerance)], $sizes);
+                }
+            }
+        };
+    }
+    mc_tests!(mc_double, f64, rm_gum_sample, rm_gum_mc_summary, rm_gum_monte_carlo_fixed, rm_gum_monte_carlo_adaptive, [32, 24, 48, 72, 48, 56, 64]);
+    mc_tests!(mc_single, f32, rm_gum_sample_f32, rm_gum_mc_summary_f32, rm_gum_monte_carlo_fixed_f32, rm_gum_monte_carlo_adaptive_f32, [16, 12, 24, 48, 24, 32, 40]);
+
     fn check_detail(d: &RmGumErrorDetail, code: i32, field: &str, reason: &str) {
         assert_eq!(d.code, code);
         assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
