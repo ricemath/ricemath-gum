@@ -60,8 +60,9 @@ def row(fn: str, a: float, b: float) -> str:
 
 def rows(dtype: type, date: str) -> list[str]:
     """Build both precision tables from rounded inputs, with reproducible metadata."""
-    out = [f"# gen_coverage_shapes.py v1; Python {platform.python_version()}; mpmath {mp.__version__}; "
-           f"numpy {np.__version__}; scipy {scipy.__version__}; sympy unused; {date}; precision 60 digits",
+    out = [(f"# gen_coverage_shapes.py v1; Python {platform.python_version()}; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
+            f"sympy unused; {date}; precision 60 digits"),
            "# fn, arg, beta, error, O, X, scale (G9 derivatives), k; bound = k eps scale"]
     with mp.workdps(60):
         for beta in BS:
@@ -71,11 +72,11 @@ def rows(dtype: type, date: str) -> list[str]:
                 out.append(row("factor", a, b))
                 k = float(dtype(float(factor(mp.mpf(a), mp.mpf(b)))))
                 out.append(row("probability", k, b))
-            for k in (0.0, 10.0):
-                out.append(row("probability", k, b))
+            out.extend(row("probability", k, b) for k in (0.0, 10.0))
         out.extend(row("arcsine", float(dtype(p)), 0.0) for p in PS)
     names = {"factor": "coverage_factor_trapezoidal",
-             "probability": "coverage_probability_trapezoidal", "arcsine": "coverage_factor_arcsine"}
+             "probability": "coverage_probability_trapezoidal",
+             "arcsine": "coverage_factor_arcsine"}
     out.extend(f"{names[f]}\t{a}\t{b}\t{err}\t0\t0\t1\t32" for f, a, b, err in BAD)
     return out
 
