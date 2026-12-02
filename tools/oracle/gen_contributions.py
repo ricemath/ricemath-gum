@@ -32,7 +32,7 @@ def floats(fn, c, x, u, typ, *, mirror):
     norm = m * np.sqrt(s) if mirror else np.hypot.reduce(a)
     if fn == FUNCTIONS[2]:
         return [float(norm)]
-    out = (a / m) ** typ(2) / s if mirror else (a / norm) ** 2
+    out = ((a / m) ** typ(2) / s if mirror else (a / norm) ** 2) if fn == FUNCTIONS[1] else a
     return [float(norm), *(float(v) for v in (out if fn == FUNCTIONS[1] else a))]
 
 
@@ -57,8 +57,8 @@ def generate(date, typ):
             o = references(fn, c, x, u)
             scale = [abs(v) for v in o]
             mirror = floats(fn, c, x, u, typ, mirror=True)
-            k = max(8, *(math.ceil(float(abs(mp.mpf(v) - r) / (mp.mpf(float(np.finfo(typ).eps)) * s))) + 4
-                         for v, r, s in zip(mirror, o, scale, strict=True) if s))
+            k = max([8, *(math.ceil(float(abs(mp.mpf(v) - r) / (mp.mpf(float(np.finfo(typ).eps)) * s))) + 4
+                         for v, r, s in zip(mirror, o, scale, strict=True) if s)])
             assert k <= 32
             fields += [','.join(mp.nstr(v, 65) for v in o),
                        ','.join(mp.nstr(v, 65) for v in scale), str(k),
