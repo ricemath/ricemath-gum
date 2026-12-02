@@ -280,7 +280,7 @@ macro_rules! slice_case {
         slice_case!(@run $pick, $c64, $c32, $name, &a[..n], &a[n..2 * n - 1], &a[n..2 * n], (c, u, &a[2 * n..]) -> (c.as_ptr(), c.len(), u.as_ptr(), u.len(), a[2 * n..].as_ptr(), a.len() - 2 * n));
     }};
     (@run $pick:ident, $c64:ident, $c32:ident, $name:literal, $c:expr, $short:expr, $full:expr, ($c1:ident, $u1:ident $(, $t:expr)?) -> ($($arg:expr),+)) => {{
-        let mut run = |$c1: &[_], $u1: &[_]| {
+        let run = |$c1: &[_], $u1: &[_]| {
             let mut out = -123.0;
             let mut d = dirty();
             // SAFETY: slices and outputs are live, aligned, disjoint storage.
@@ -449,8 +449,8 @@ macro_rules! suite {
                 let mut values = vec![0.0; if adaptive { 400_000 } else { 1000 }];
                 let mut out = RmGumMcResult { summary: empty(), trials: 0, batches: 0, numerical_tolerance: 0.0 };
                 let mut sum = empty();
-                let model = if null == 0 { None } else { Some(first_input as unsafe extern "C" fn(*const F, usize, *mut c_void) -> F) };
-                let rng = if null == 4 { None } else { Some(draw as unsafe extern "C" fn(*mut c_void) -> u64) };
+                let model: RmGumModelFn<F> = if null == 0 { None } else { Some(first_input) };
+                let rng: RmGumRandomFn = if null == 4 { None } else { Some(draw) };
                 let ip = if null == 2 { ptr::null() } else { inputs.as_ptr() };
                 let xp = if null == 7 + s { ptr::null_mut() } else { x.as_mut_ptr() };
                 let vp = if null == 9 + s { ptr::null_mut() } else { values.as_mut_ptr() };
@@ -518,7 +518,7 @@ macro_rules! suite {
                 let mut o = -123.0;
                 for (k, which) in [(0, 0), (1, 1), (3, 2)] {
                     let dp = if which == 0 { ptr::null() } else { &raw const dist };
-                    let f = if which == 1 { None } else { Some(draw as unsafe extern "C" fn(*mut c_void) -> u64) };
+                    let f: RmGumRandomFn = if which == 1 { None } else { Some(draw) };
                     let op = if which == 2 { ptr::null_mut() } else { &raw mut o };
                     // SAFETY: non-null pointers are live; the RNG reads no context.
                     let s = unsafe { $pick!(rm_gum_sample, rm_gum_sample_f32)(dp, f, ptr::null_mut(), op, ptr::null_mut()) };
