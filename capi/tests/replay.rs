@@ -289,12 +289,13 @@ macro_rules! slice_case {
     }};
     (@run $pick:ident, $c64:ident, $c32:ident, $name:literal, $c:expr, $short:expr, $full:expr, ($c1:ident, $u1:ident $(, $t:expr)?) -> ($($arg:expr),+)) => {{
         let run = |$c1: &[_], $u1: &[_]| {
-            let mut out = -123.0;
+            let marker = -123.0;
+            let mut out = marker;
             let mut d = dirty();
             // SAFETY: slices and outputs are live, aligned, disjoint storage.
             let s = unsafe { $pick!($c64, $c32)($($arg,)+ &raw mut out, &raw mut d) };
             tick();
-            (s, out == -123.0)
+            (s, out.to_bits() == marker.to_bits())
         };
         let (s, kept) = run($c, $short);
         assert!(kept && rm_gum_error_kind(s) == RM_GUM_INVALID_INPUT && (s >> 8) - 1 == 2, "{}: short second slice gives {s}", $name);
@@ -556,7 +557,7 @@ macro_rules! suite {
                     // SAFETY: all storage is live and disjoint; the RNG reads no context.
                     let s = unsafe { $pick!(rm_gum_sample, rm_gum_sample_f32)(&c[0], Some(draw), ptr::null_mut(), &raw mut o, ptr::null_mut()) };
                     tick();
-                    assert!(rm_gum_error_kind(s) == RM_GUM_INVALID_INPUT && s >> 8 == 1 && o == -123.0, "sample {line}: {s}");
+                    assert!(rm_gum_error_kind(s) == RM_GUM_INVALID_INPUT && s >> 8 == 1 && o.to_bits() == F::from_f64(-123.0).to_bits(), "sample {line}: {s}");
                     let s = mc_call(false, usize::MAX, 1, 1, Some(c[0]));
                     assert!(rm_gum_error_kind(s) == RM_GUM_INVALID_INPUT && s >> 8 == 3, "monte carlo {line}: {s}");
                     bad += 1;

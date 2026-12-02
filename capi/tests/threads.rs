@@ -20,13 +20,10 @@ unsafe extern "C" fn random(ctx: *mut c_void) -> u64 {
     s.rng.next()
 }
 unsafe extern "C" fn model(x: *const f64, n: usize, ctx: *mut c_void) -> f64 {
-    // SAFETY: the adapter passes n readable numbers; the context is a live TestModel.
-    let (x, m) = unsafe {
-        (
-            core::slice::from_raw_parts(x, n),
-            &*ctx.cast::<models::TestModel>(),
-        )
-    };
+    // SAFETY: the adapter passes n readable numbers.
+    let x = unsafe { core::slice::from_raw_parts(x, n) };
+    // SAFETY: the context is a live TestModel.
+    let m = unsafe { &*ctx.cast::<models::TestModel>() };
     m.eval(x)
 }
 enum Call {
@@ -135,7 +132,7 @@ fn run(call: &Call) -> Outcome {
             // SAFETY: all storage and the context are live and disjoint.
             let s = unsafe {
                 rm_gum_sample(
-                    &dist[0],
+                    &raw const dist[0],
                     Some(random),
                     ptr::from_mut(&mut src).cast(),
                     &raw mut out,
