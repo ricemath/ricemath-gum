@@ -92,7 +92,7 @@ pub extern "C" fn rm_gum_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
 
-fn call<T>(out: &mut T, names: &[&str], f: impl FnOnce() -> Result<T, Error>) -> i32 {
+fn call<T>(out: *mut T, names: &[&str], f: impl FnOnce() -> Result<T, Error>) -> i32 {
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
         return RM_GUM_PANIC;
@@ -101,7 +101,8 @@ fn call<T>(out: &mut T, names: &[&str], f: impl FnOnce() -> Result<T, Error>) ->
     let result = f();
     match result {
         Ok(value) => {
-            *out = value;
+            // SAFETY: every caller checks null and requires aligned, writable storage.
+            unsafe { out.write(value) };
             RM_GUM_OK
         }
         Err(e) => error_code(&e, names),
@@ -121,8 +122,6 @@ macro_rules! scalar {
         pub unsafe extern "C" fn $f($($arg: $ty,)+ out: *mut $ty) -> i32 {
             let names = &[$(stringify!($arg),)+ "out"];
             if out.is_null() { return RM_GUM_NULL_POINTER + 256 * i32::try_from(names.len()).unwrap_or(0); }
-            // SAFETY: the caller guarantees an aligned, writable result pointer.
-            let out = unsafe { &mut *out };
             call(out, names, || $core($($arg),+))
         }
     };
@@ -146,8 +145,6 @@ macro_rules! slices {
             }
             $(// SAFETY: the caller guarantees a readable allocation and valid slice size; null was checked.
             let $arg = unsafe { core::slice::from_raw_parts($arg, $len) };)+
-            // SAFETY: the caller guarantees a writable result disjoint from the inputs.
-            let out = unsafe { &mut *out };
             call(out, names, || $core($($arg),+))
         }
     };
@@ -164,8 +161,6 @@ macro_rules! bits {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f($arg: u64, out: *mut $ty) -> i32 {
             if out.is_null() { return RM_GUM_NULL_POINTER + 512; }
-            // SAFETY: the caller guarantees an aligned, writable result pointer.
-            let out = unsafe { &mut *out };
             call(out, &[stringify!($arg), "out"], || Ok($core($arg)))
         }
     };
@@ -223,18 +218,18 @@ mod tests {
             }
         };
     }
-    fixture! { normal_cdf, normal_cdf_f32, ricemath_gum::normal::normal_cdf, rm_gum_normal_cdf, rm_gum_normal_cdf_f32, (-37.5), (ricemath_gum::Float::from_f64(-10.0)) }
-    fixture! { normal_quantile, normal_quantile_f32, ricemath_gum::normal::normal_quantile, rm_gum_normal_quantile, rm_gum_normal_quantile_f32, (1e-300), (ricemath_gum::Float::from_f64(1.000_000_003_171_076_9e-30)) }
-    fixture! { student_t_cdf, student_t_cdf_f32, ricemath_gum::student_t::student_t_cdf, rm_gum_student_t_cdf, rm_gum_student_t_cdf_f32, (-100_000_000.0, 0.5), (ricemath_gum::Float::from_f64(-100_000_000.0), ricemath_gum::Float::from_f64(0.5)) }
-    fixture! { student_t_quantile, student_t_quantile_f32, ricemath_gum::student_t::student_t_quantile, rm_gum_student_t_quantile, rm_gum_student_t_quantile_f32, (1e-10, 0.5), (ricemath_gum::Float::from_f64(1.000_000_013_351_432e-10), ricemath_gum::Float::from_f64(0.5)) }
-    fixture! { coverage_factor, coverage_factor_f32, ricemath_gum::coverage::coverage_factor, rm_gum_coverage_factor, rm_gum_coverage_factor_f32, (0.5, 1.0), (ricemath_gum::Float::from_f64(0.5), ricemath_gum::Float::from_f64(1.0)) }
-    fixture! { expanded_uncertainty, expanded_uncertainty_f32, ricemath_gum::coverage::expanded_uncertainty, rm_gum_expanded_uncertainty, rm_gum_expanded_uncertainty_f32, (0.0, 0.95, 2.0), (ricemath_gum::Float::from_f64(0.0), ricemath_gum::Float::from_f64(0.949_999_988_079_071), ricemath_gum::Float::from_f64(2.0)) }
-    fixture! { coverage_probability, coverage_probability_f32, ricemath_gum::coverage::coverage_probability, rm_gum_coverage_probability, rm_gum_coverage_probability_f32, (0.0, 1.0), (ricemath_gum::Float::from_f64(0.0), ricemath_gum::Float::from_f64(1.0)) }
-    fixture! { type_b_degrees_of_freedom, type_b_degrees_of_freedom_f32, ricemath_gum::welch::type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom_f32, (0.5), (ricemath_gum::Float::from_f64(0.5)) }
-    fixture!(@slice effective_degrees_of_freedom, effective_degrees_of_freedom_f32, ricemath_gum::welch::effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom_f32, ([1.039_603_601_593_170_2], [3.824_731_940_323_824_5], [50.0]), ([ricemath_gum::Float::from_f64(1.039_603_590_965_271)], [ricemath_gum::Float::from_f64(3.824_731_826_782_226_6)], [ricemath_gum::Float::from_f64(50.0)]));
-    fixture!(@slice combined_standard_uncertainty, combined_standard_uncertainty_f32, ricemath_gum::combine::combined_standard_uncertainty, rm_gum_combined_standard_uncertainty, rm_gum_combined_standard_uncertainty_f32, ([-0.002_173_083_131_720_221], [0.008_765_454_478_991_595]), ([ricemath_gum::Float::from_f64(-0.002_173_083_135_858_178)], [ricemath_gum::Float::from_f64(0.008_765_454_404_056_072)]));
-    fixture!(@slice combined_standard_uncertainty_correlated, combined_standard_uncertainty_correlated_f32, ricemath_gum::combine::combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated_f32, ([-0.110_637_903_123_053_38], [0.001_950_708_251_940_169_2], [1.0]), ([ricemath_gum::Float::from_f64(-0.110_637_903_213_500_98)], [ricemath_gum::Float::from_f64(0.001_950_708_217_918_872_8)], [ricemath_gum::Float::from_f64(1.0)]));
-    fixture!(@slice combined_standard_uncertainty_covariance, combined_standard_uncertainty_covariance_f32, ricemath_gum::combine::combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance_f32, ([-0.018_203_144_528_501_282], [0.163_390_774_042_848_94]), ([ricemath_gum::Float::from_f64(-0.018_203_144_893_050_194)], [ricemath_gum::Float::from_f64(0.163_390_770_554_542_54)]));
+    fixture! { normal_cdf, normal_cdf_f32, ricemath_gum::normal::normal_cdf, rm_gum_normal_cdf, rm_gum_normal_cdf_f32, (-37.5), (<f32 as ricemath_gum::Float>::from_f64(-10.0)) }
+    fixture! { normal_quantile, normal_quantile_f32, ricemath_gum::normal::normal_quantile, rm_gum_normal_quantile, rm_gum_normal_quantile_f32, (1e-300), (<f32 as ricemath_gum::Float>::from_f64(1.000_000_003_171_076_9e-30)) }
+    fixture! { student_t_cdf, student_t_cdf_f32, ricemath_gum::student_t::student_t_cdf, rm_gum_student_t_cdf, rm_gum_student_t_cdf_f32, (-100_000_000.0, 0.5), (<f32 as ricemath_gum::Float>::from_f64(-100_000_000.0), <f32 as ricemath_gum::Float>::from_f64(0.5)) }
+    fixture! { student_t_quantile, student_t_quantile_f32, ricemath_gum::student_t::student_t_quantile, rm_gum_student_t_quantile, rm_gum_student_t_quantile_f32, (1e-10, 0.5), (<f32 as ricemath_gum::Float>::from_f64(1.000_000_013_351_432e-10), <f32 as ricemath_gum::Float>::from_f64(0.5)) }
+    fixture! { coverage_factor, coverage_factor_f32, ricemath_gum::coverage::coverage_factor, rm_gum_coverage_factor, rm_gum_coverage_factor_f32, (0.5, 1.0), (<f32 as ricemath_gum::Float>::from_f64(0.5), <f32 as ricemath_gum::Float>::from_f64(1.0)) }
+    fixture! { expanded_uncertainty, expanded_uncertainty_f32, ricemath_gum::coverage::expanded_uncertainty, rm_gum_expanded_uncertainty, rm_gum_expanded_uncertainty_f32, (0.0, 0.95, 2.0), (<f32 as ricemath_gum::Float>::from_f64(0.0), <f32 as ricemath_gum::Float>::from_f64(0.949_999_988_079_071), <f32 as ricemath_gum::Float>::from_f64(2.0)) }
+    fixture! { coverage_probability, coverage_probability_f32, ricemath_gum::coverage::coverage_probability, rm_gum_coverage_probability, rm_gum_coverage_probability_f32, (0.0, 1.0), (<f32 as ricemath_gum::Float>::from_f64(0.0), <f32 as ricemath_gum::Float>::from_f64(1.0)) }
+    fixture! { type_b_degrees_of_freedom, type_b_degrees_of_freedom_f32, ricemath_gum::welch::type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom_f32, (0.5), (<f32 as ricemath_gum::Float>::from_f64(0.5)) }
+    fixture!(@slice effective_degrees_of_freedom, effective_degrees_of_freedom_f32, ricemath_gum::welch::effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom_f32, ([1.039_603_601_593_170_2], [3.824_731_940_323_824_5], [50.0]), ([<f32 as ricemath_gum::Float>::from_f64(1.039_603_590_965_271)], [<f32 as ricemath_gum::Float>::from_f64(3.824_731_826_782_226_6)], [<f32 as ricemath_gum::Float>::from_f64(50.0)]));
+    fixture!(@slice combined_standard_uncertainty, combined_standard_uncertainty_f32, ricemath_gum::combine::combined_standard_uncertainty, rm_gum_combined_standard_uncertainty, rm_gum_combined_standard_uncertainty_f32, ([-0.002_173_083_131_720_221], [0.008_765_454_478_991_595]), ([<f32 as ricemath_gum::Float>::from_f64(-0.002_173_083_135_858_178)], [<f32 as ricemath_gum::Float>::from_f64(0.008_765_454_404_056_072)]));
+    fixture!(@slice combined_standard_uncertainty_correlated, combined_standard_uncertainty_correlated_f32, ricemath_gum::combine::combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated_f32, ([-0.110_637_903_123_053_38], [0.001_950_708_251_940_169_2], [1.0]), ([<f32 as ricemath_gum::Float>::from_f64(-0.110_637_903_213_500_98)], [<f32 as ricemath_gum::Float>::from_f64(0.001_950_708_217_918_872_8)], [<f32 as ricemath_gum::Float>::from_f64(1.0)]));
+    fixture!(@slice combined_standard_uncertainty_covariance, combined_standard_uncertainty_covariance_f32, ricemath_gum::combine::combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance_f32, ([-0.018_203_144_528_501_282], [0.163_390_774_042_848_94]), ([<f32 as ricemath_gum::Float>::from_f64(-0.018_203_144_893_050_194)], [<f32 as ricemath_gum::Float>::from_f64(0.163_390_770_554_542_54)]));
     macro_rules! checks {
         ($module:ident, $ty:ty, $cdf:ident, $quantile:ident, $t:ident, $expanded:ident, $combined:ident, $uniform:ident) => {
             mod $module {
