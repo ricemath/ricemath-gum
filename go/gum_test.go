@@ -19,7 +19,7 @@ func TestModule(t *testing.T) {
 	check(t, strings.Contains(string(data), "version = \""+Version+"\""))
 	data, err = os.ReadFile("go.mod")
 	check(t, err == nil)
-	check(t, !(string(data) != "module github.com/ricemath/ricemath-gum-rust/go\n\ngo 1.24\n"))
+	check(t, string(data) == "module github.com/ricemath/ricemath-gum-rust/go\n\ngo 1.24\n")
 	_, err = os.Stat("go.sum")
 	check(t, errors.Is(err, os.ErrNotExist))
 }
@@ -39,9 +39,9 @@ func TestErrors(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.text, func(t *testing.T) {
 			wrapped := fmt.Errorf("context: %w", tc.err)
-			check(t, !(tc.err.Error() != tc.text))
+			check(t, tc.err.Error() == tc.text)
 			for _, sentinel := range []error{ErrInvalidInput, ErrNoValue, ErrNoConvergence} {
-				check(t, !(errors.Is(wrapped, sentinel) != (sentinel == tc.sentinel)))
+				check(t, errors.Is(wrapped, sentinel) == errors.Is(sentinel, tc.sentinel))
 			}
 			check(t, !errors.Is(wrapped, errors.New("unrelated")))
 		})
@@ -49,9 +49,9 @@ func TestErrors(t *testing.T) {
 	var gotInvalid *InvalidInputError
 	var gotNoValue *NoValueError
 	var gotNoConvergence *NoConvergenceError
-	check(t, !(!errors.As(fmt.Errorf("wrapped: %w", invalid), &gotInvalid) || *gotInvalid != *invalid))
-	check(t, !(!errors.As(fmt.Errorf("wrapped: %w", noValue), &gotNoValue) || *gotNoValue != *noValue))
-	check(t, !(!errors.As(fmt.Errorf("wrapped: %w", noConvergence), &gotNoConvergence) || *gotNoConvergence != *noConvergence))
+	check(t, errors.As(fmt.Errorf("wrapped: %w", invalid), &gotInvalid) && *gotInvalid == *invalid)
+	check(t, errors.As(fmt.Errorf("wrapped: %w", noValue), &gotNoValue) && *gotNoValue == *noValue)
+	check(t, errors.As(fmt.Errorf("wrapped: %w", noConvergence), &gotNoConvergence) && *gotNoConvergence == *noConvergence)
 }
 
 func TestFixtureTables(t *testing.T) {
@@ -60,11 +60,11 @@ func TestFixtureTables(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			table, err := fixture.Read("../tests/fixtures/" + name)
 			check(t, err == nil)
-			check(t, !(len(table.Rows) != count || !reflect.DeepEqual(table.Columns, columns)))
+			check(t, len(table.Rows) == count && reflect.DeepEqual(table.Columns, columns))
 			for i, column := range columns {
-				check(t, !(table.Col(column) != i))
+				check(t, table.Col(column) == i)
 			}
-			check(t, !(table.Col("absent") != -1))
+			check(t, table.Col("absent") == -1)
 		})
 	}
 }
@@ -80,7 +80,7 @@ func TestFixtureReadErrors(t *testing.T) {
 	}
 	check(t, os.WriteFile(path, []byte("# comment\r\na\tb\r\n1\t\r\n"), 0o600) == nil)
 	table, err := fixture.Read(path)
-	check(t, !(err != nil || len(table.Rows) != 1 || table.Rows[0][1] != ""))
+	check(t, err == nil && len(table.Rows) == 1 && table.Rows[0][1] == "")
 }
 
 func TestFixtureNumbers(t *testing.T) {
@@ -88,25 +88,28 @@ func TestFixtureNumbers(t *testing.T) {
 		v, ok, err := fixture.Float(field)
 		switch field {
 		case "-":
-			check(t, !(ok || err != nil))
+			check(t, !ok && err == nil)
 		case "nan":
-			check(t, !(!ok || err != nil || !math.IsNaN(v)))
+			check(t, ok && err == nil && math.IsNaN(v))
 		case "inf", "-inf":
 			sign := 1
 			if field == "-inf" {
 				sign = -1
 			}
-			check(t, !(!ok || err != nil || !math.IsInf(v, sign)))
+			check(t, ok && err == nil && math.IsInf(v, sign))
 		case "1.25":
-			check(t, !(!ok || err != nil || math.Float64bits(v) != math.Float64bits(1.25)))
+			check(t, ok && err == nil && math.Float64bits(v) == math.Float64bits(1.25))
 		case "bad":
 			check(t, err != nil)
 		}
 	}
+}
+
+func TestFixtureLists(t *testing.T) {
 	values, err := fixture.Floats("1.25;inf;nan", ";")
-	check(t, !(err != nil || len(values) != 3 || math.Float64bits(values[0]) != math.Float64bits(1.25) || !math.IsInf(values[1], 1) || !math.IsNaN(values[2])))
+	check(t, err == nil && len(values) == 3 && math.Float64bits(values[0]) == math.Float64bits(1.25) && math.IsInf(values[1], 1) && math.IsNaN(values[2]))
 	values, err = fixture.Floats("-", ",")
-	check(t, !(err != nil || len(values) != 0))
+	check(t, err == nil && len(values) == 0)
 	for _, field := range []string{"1,bad", "1,-", ""} {
 		_, err := fixture.Floats(field, ",")
 		check(t, err != nil)
