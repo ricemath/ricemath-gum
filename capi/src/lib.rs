@@ -145,17 +145,17 @@ pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
                 .position(|input| {
                     input == name
                         || (matches!(*input, "distribution" | "inputs")
-                            && matches!(
-                                *name,
-                                "kind"
-                                    | "mean"
-                                    | "standard_deviation"
-                                    | "lower"
-                                    | "mode"
-                                    | "upper"
-                                    | "scale"
-                                    | "degrees_of_freedom"
-                            ))
+                            && [
+                                "kind",
+                                "mean",
+                                "standard_deviation",
+                                "lower",
+                                "mode",
+                                "upper",
+                                "scale",
+                                "degrees_of_freedom",
+                            ]
+                            .contains(name))
                 })
                 .and_then(|k| i32::try_from(k).ok())
                 .and_then(|k| k.checked_add(1))
@@ -523,8 +523,8 @@ macro_rules! sample {
 }
 macro_rules! monte_carlo {
     ($f:ident, $f32:ident, $core:ident, $result:ident, $convert:ident $(, $digits:ident)?) => {
-        monte_carlo!(@one $f, f64, $core, $result, $convert $(, $digits)?);
-        monte_carlo!(@one $f32, f32, $core, $result, $convert $(, $digits)?);
+        monte_carlo! { @one $f, f64, $core, $result, $convert $(, $digits)? }
+        monte_carlo! { @one $f32, f32, $core, $result, $convert $(, $digits)? }
     };
     (@one $f:ident, $ty:ty, $core:ident, $result:ident, $convert:ident $(, $digits:ident)?) => {
         /// Propagate independent inputs through a C model; work buffers retain core mutations on error.
@@ -560,21 +560,8 @@ macro_rules! monte_carlo {
 }
 summary!(rm_gum_mc_summary, rm_gum_mc_summary_f32);
 sample!(rm_gum_sample, rm_gum_sample_f32);
-monte_carlo!(
-    rm_gum_monte_carlo_fixed,
-    rm_gum_monte_carlo_fixed_f32,
-    monte_carlo_fixed,
-    RmGumMcSummary,
-    summary_of
-);
-monte_carlo!(
-    rm_gum_monte_carlo_adaptive,
-    rm_gum_monte_carlo_adaptive_f32,
-    monte_carlo_adaptive,
-    RmGumMcResult,
-    mc_result_of,
-    significant_digits
-);
+monte_carlo! { rm_gum_monte_carlo_fixed, rm_gum_monte_carlo_fixed_f32, monte_carlo_fixed, RmGumMcSummary, summary_of }
+monte_carlo! { rm_gum_monte_carlo_adaptive, rm_gum_monte_carlo_adaptive_f32, monte_carlo_adaptive, RmGumMcResult, mc_result_of, significant_digits }
 
 #[cfg(test)]
 mod tests {
@@ -737,24 +724,8 @@ mod tests {
             }
         };
     }
-    mc_tests!(
-        mc_double,
-        f64,
-        rm_gum_sample,
-        rm_gum_mc_summary,
-        rm_gum_monte_carlo_fixed,
-        rm_gum_monte_carlo_adaptive,
-        [32, 24, 48, 72, 48, 56, 64]
-    );
-    mc_tests!(
-        mc_single,
-        f32,
-        rm_gum_sample_f32,
-        rm_gum_mc_summary_f32,
-        rm_gum_monte_carlo_fixed_f32,
-        rm_gum_monte_carlo_adaptive_f32,
-        [16, 12, 24, 48, 24, 32, 40]
-    );
+    mc_tests! { mc_double, f64, rm_gum_sample, rm_gum_mc_summary, rm_gum_monte_carlo_fixed, rm_gum_monte_carlo_adaptive, [32, 24, 48, 72, 48, 56, 64] }
+    mc_tests! { mc_single, f32, rm_gum_sample_f32, rm_gum_mc_summary_f32, rm_gum_monte_carlo_fixed_f32, rm_gum_monte_carlo_adaptive_f32, [16, 12, 24, 48, 24, 32, 40] }
 
     fn check_detail(d: &RmGumErrorDetail, code: i32, field: &str, reason: &str) {
         assert_eq!(d.code, code);
