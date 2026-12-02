@@ -333,7 +333,7 @@ record! { "Tagged distribution; unused parameter fields are ignored.", RmGumDist
     a: T => "Mean for normal and t, lower bound otherwise.",
     b: T => "Standard deviation for normal, scale for t, mode for triangular, upper bound otherwise.",
     c: T => "Upper bound for triangular, degrees of freedom for t, ignored otherwise.",
-    kind: i32 => "One of the RM_GUM_DIST_* tags.",
+    kind: i32 => "One of the `RM_GUM_DIST_*` tags.",
 }
 record! { "Summary of Monte Carlo model values.", RmGumMcSummary,
     mean: T => "Estimate.", standard_uncertainty: T => "Standard uncertainty.",
@@ -541,24 +541,6 @@ mod tests {
     use super::*;
     use core::ffi::CStr;
 
-    struct SplitMix(u64);
-    impl RandomSource for SplitMix {
-        fn next_u64(&mut self) -> u64 {
-            self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-            let mut z = self.0;
-            z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
-            z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
-            z ^ (z >> 31)
-        }
-    }
-    unsafe extern "C" fn split_mix(ctx: *mut c_void) -> u64 {
-        // SAFETY: tests pass a live exclusively borrowed u64 as context.
-        let state = unsafe { &mut *ctx.cast::<u64>() };
-        let mut rng = SplitMix(*state);
-        let bits = rng.next_u64();
-        *state = rng.0;
-        bits
-    }
     macro_rules! summary_bits {
         ($a:expr, $b:expr) => {
             for (a, b) in [
@@ -577,6 +559,24 @@ mod tests {
         ($module:ident, $ty:ty, $sample:ident, $summary:ident, $fixed:ident, $adaptive:ident, $sizes:expr) => {
             mod $module {
                 use super::*;
+                struct SplitMix(u64);
+                impl RandomSource for SplitMix {
+                    fn next_u64(&mut self) -> u64 {
+                        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+                        let mut z = self.0;
+                        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+                        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+                        z ^ (z >> 31)
+                    }
+                }
+                unsafe extern "C" fn split_mix(ctx: *mut c_void) -> u64 {
+                    // SAFETY: tests pass a live exclusively borrowed u64 as context.
+                    let state = unsafe { &mut *ctx.cast::<u64>() };
+                    let mut rng = SplitMix(*state);
+                    let bits = rng.next_u64();
+                    *state = rng.0;
+                    bits
+                }
                 struct TestModel(bool);
                 impl<T: Float> Model<T> for TestModel {
                     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
