@@ -101,27 +101,33 @@ class Generator:
         ctype = self.ctype(rust, suffix)
         return ctype + ("" if ctype.endswith("*") else " ") + name
 
-    def exports(self) -> list[str]:
-        """Read fixed functions and expand invocations using their Rust signatures."""
+    def fixed(self) -> list[str]:
+        """Read fixed functions and collect the Rust macro signatures."""
         result = []
         signature = r'pub (?:unsafe )?extern "C" fn (\$?\w+)\((.*)\) -> ([^{]+) \{'
-        for match in re.finditer(r"#\[unsafe\(no_mangle\)\]\s*(" + signature + ")", self.source):
-            self.offset = match.start()
-            _, name, args, returns = match.groups()
+        for marker in re.finditer(r"#\[unsafe\(no_mangle\)\]", self.source):
+            self.offset = marker.start()
+            match = re.match(r"\s*" + signature, self.source[marker.end():])
+            if match is None:
+                self.fail("unparsed export signature")
+            name, args, returns = match.groups()
             if name == "$f":
                 if not args.endswith("detail: *mut RmGumErrorDetail"):
                     self.fail("export missing final detail argument")
                 macro = re.findall(
-                    r"^macro_rules! (\w+)", self.source[: match.start()], re.MULTILINE
+                    r"^macro_rules! (\w+)", self.source[: self.offset], re.MULTILINE
                 )[-1]
-                block = self.source[: match.start()].rsplit("macro_rules!", 1)[-1]
+                block = self.source[: self.offset].rsplit("macro_rules!", 1)[-1]
                 docs = re.findall(r"/// (.+)", block)
                 doc = docs[0]
                 self.templates[macro] = (args, returns, doc)
             else:
                 result.append(self.function(name, args, returns, ""))
-        if self.source.count("#[unsafe(no_mangle)]") != len(result) + len(self.templates):
-            self.fail("unparsed export signature")
+        return result
+
+    def exports(self) -> list[str]:
+        """Expand export invocations using the Rust signatures."""
+        result = self.fixed()
         for match in re.finditer(
             r"^(\w+)!\s*[{(](.*?)[})];?\s*$", self.source, re.MULTILINE | re.DOTALL
         ):
@@ -188,7 +194,7 @@ class Generator:
             body = re.sub(r"///[^\n]*\n\s*", "", body or fields)
             body = re.sub(r'\s*=> "[^"]*"', "", body).replace("pub ", "")
             for suffix in ("", "_f32") if generic else ("",):
-                name = NAMES[generic or direct] + suffix
+                name = self.ctype(generic or direct, suffix) + suffix
                 declarations = [
                     self.declaration(f, suffix) + ";" for f in body.split(",") if f.strip()
                 ]
@@ -205,7 +211,7 @@ class Generator:
             parsed = re.fullmatch(r"pub const (\w+): (?:i32|u32|usize) = (\d+);", match[0])
             if parsed is None:
                 self.fail("unparsed constant")
-            doc = self.source[: match.start()].splitlines()[-1].removeprefix("/// ")
+            doc = self.source[: self.offset].splitlines()[-1].removeprefix("/// ")
             constants.append(f"#define {parsed[1]} {parsed[2]} /* {doc} */")
         callbacks = []
         for match in re.finditer(
@@ -218,7 +224,7 @@ class Generator:
                 params = ", ".join(self.declaration(f, suffix) for f in match[3].split(","))
                 callbacks.append(
                     f"typedef {self.ctype(match[4], suffix)} "
-                    f"(*{NAMES[match[1]]}{suffix})({params});"
+                    f"(*{self.ctype(match[1], suffix)}{suffix})({params});"
                 )
         if len(callbacks) != 3:
             self.fail("unparsed callback")
