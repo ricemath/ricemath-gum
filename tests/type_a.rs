@@ -8,13 +8,13 @@ fn numbers(s: &str) -> Vec<f64> {
     if s == "-" {
         Vec::new()
     } else {
-        s.split(",").map(|v| v.parse().unwrap()).collect()
+        s.split(',').map(|v| v.parse().unwrap()).collect()
     }
 }
 fn replay<T: Float>(text: &str) {
     let mut rows = 0;
-    for line in text.lines().filter(|s| !s.starts_with("#")).skip(1) {
-        let f: Vec<_> = line.split("\t").collect();
+    for line in text.lines().filter(|s| !s.starts_with('#')).skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
         let x: Vec<T> = numbers(f[2]).into_iter().map(T::from_f64).collect();
         let y: Vec<T> = numbers(f[3]).into_iter().map(T::from_f64).collect();
         let original: Vec<_> = x.iter().map(|v| v.to_f64().to_bits()).collect();
@@ -52,7 +52,7 @@ fn replay<T: Float>(text: &str) {
         } else {
             match result {
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(f[4], format!("InvalidInput:{name}"))
+                    assert_eq!(f[4], format!("InvalidInput:{name}"));
                 }
                 Err(Error::NoValue { .. }) => assert_eq!(f[4], "NoValue"),
                 other => panic!("{line}: unexpected {other:?}"),
