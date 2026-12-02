@@ -3,3 +3,4 @@ Read the repository plan and API contracts before writing; preserve existing gat
 Verify error-detail layout and behavior, then compare static and shared example output with the document.
 Run the intentional expected-output mismatch check and the full gate; record results and timing here for the launcher.
 Added the gate comparison before implementation; it failed on the missing example as expected. Added the example, preserved smoke checks while adding detail checks, and made the three narrowly scoped release-document edits. README has “Citations and licence”, so the new section precedes that existing heading.
+Focused checks passed: static/shared example output and C smoke detail checks. Deliberately changed one expected number; the new step failed with a diff, then passed after restoring the document. New gate step measured 1.732 seconds (compile both programs, run and compare).
