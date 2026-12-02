@@ -5,3 +5,4 @@ The checkout already contains the complete implementation. CodeGraph has no inde
 The ten added Rust functions are four implementation functions and six test functions; I will merge two test wrappers while retaining every assertion.
 Merged the generated-row wrappers and folded shared-reference/support checks into the property test; both focused tests pass in 0.04 seconds.
 The Rust addition now has eight functions, with no assertions or fixture rows removed. The full project gate is running.
+The gate has passed fixture integrity, spec coverage, rustdoc checks, formatting, clippy, and lint checks; the full Rust suite is still running.
