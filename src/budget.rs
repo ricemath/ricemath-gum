@@ -156,3 +156,122 @@ pub fn uncertainty_budget<T: Float, M: Model<T>>(
         expanded_uncertainty: value(k * uc)?,
     })
 }
+
+/// Writes `out[i] = |c[i]| u[i]` and returns the combined standard uncertainty.
+///
+/// # Errors
+///
+/// `InvalidInput` for empty or nonfinite `c`, mismatched or invalid `u` (finite and
+/// nonnegative required), or a mismatched `out`, checked in that order. `NoValue`
+/// when a contribution or the combined uncertainty is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let mut out = [0.0; 2];
+/// let uc = ricemath_gum::budget::uncertainty_contributions(&[-1.0, 2.0], &[3.0, 2.0], &mut out)?;
+/// assert!((uc - 5.0_f64).abs() < 1e-14);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`contribution_shares`], [`combined_standard_uncertainty`].
+pub fn uncertainty_contributions<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> Result<T, Error> {
+    check_contributions(c, u, out)?;
+    let uc = combined_standard_uncertainty(c, u)?;
+    for ((ci, ui), oi) in c.iter().zip(u).zip(out) {
+        *oi = ci.abs() * *ui;
+    }
+    Ok(uc)
+}
+
+/// Writes the independent variance shares `(a[i]/m)^2 / sum (a[j]/m)^2`.
+///
+/// Here `a[i] = |c[i]| u[i]` and `m = max a[i]`; returns the combined standard uncertainty.
+///
+/// # Errors
+///
+/// Input errors follow [`uncertainty_contributions`]. `NoValue` also occurs when
+/// the combined uncertainty is zero, since its shares are undefined.
+///
+/// # Examples
+///
+/// ```
+/// let mut out = [0.0; 2];
+/// ricemath_gum::budget::contribution_shares(&[1.0, 1.0], &[1.0, 1.0], &mut out)?;
+/// assert!((out[0] - 0.5_f64).abs() < 1e-14);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`uncertainty_contributions`].
+pub fn contribution_shares<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> Result<T, Error> {
+    check_contributions(c, u, out)?;
+    let uc = combined_standard_uncertainty(c, u)?;
+    if uc <= T::ZERO {
+        return Err(Error::NoValue { reason: "zero uncertainty has no variance shares" });
+    }
+    let m = c.iter().zip(u).fold(T::ZERO, |m, (ci, ui)| m.max(ci.abs() * *ui));
+    let mut sum = T::ZERO;
+    for ((ci, ui), oi) in c.iter().zip(u).zip(out.iter_mut()) {
+        let t = ci.abs() * *ui / m;
+        *oi = t * t;
+        sum = sum + *oi;
+    }
+    for oi in out { *oi = *oi / sum; }
+    Ok(uc)
+}
+
+fn check_contributions<T: Float>(c: &[T], u: &[T], out: &[T]) -> Result<(), Error> {
+    crate::error::check_not_empty("c", c)?;
+    crate::error::check_all_finite("c", c)?;
+    check_len("u", u, c.len())?;
+    check_all_non_negative("u", u)?;
+    check_len("out", out, c.len())
+}
+
+/// Relative combined uncertainty `sqrt(sum (p[i] u[i] / x[i])^2)` of a power model.
+///
+/// For independent inputs of `Y = constant * product X[i]^p[i]`, terms are divided
+/// by their largest magnitude before squaring. All zero terms return zero.
+///
+/// # Errors
+///
+/// `InvalidInput` for empty or nonfinite `p`, then mismatched, nonfinite or zero
+/// `x`, then mismatched or nonfinite/negative `u`, with those argument names.
+/// `NoValue` when a computed term or the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// let r = ricemath_gum::budget::relative_uncertainty_power_model(&[2.0], &[4.0], &[0.1])?;
+/// assert!((r - 0.05_f64).abs() < 1e-14);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`combined_standard_uncertainty`], [`uncertainty_contributions`].
+pub fn relative_uncertainty_power_model<T: Float>(p: &[T], x: &[T], u: &[T]) -> Result<T, Error> {
+    crate::error::check_not_empty("p", p)?;
+    crate::error::check_all_finite("p", p)?;
+    check_len("x", x, p.len())?;
+    crate::error::check_all_finite("x", x)?;
+    if x.iter().any(|xi| xi.abs() <= T::ZERO) {
+        return Err(invalid("x", "each value must be nonzero"));
+    }
+    check_len("u", u, p.len())?;
+    check_all_non_negative("u", u)?;
+    let term = |((pi, xi), ui): ((&T, &T), &T)| value((*pi * *ui / *xi).abs());
+    let mut m = T::ZERO;
+    for a in p.iter().zip(x).zip(u) { m = m.max(term(a)?); }
+    if m <= T::ZERO { return Ok(T::ZERO); }
+    let mut sum = T::ZERO;
+    for a in p.iter().zip(x).zip(u) {
+        let t = term(a)? / m;
+        sum = sum + t * t;
+    }
+    value(m * sum.sqrt())
+}
