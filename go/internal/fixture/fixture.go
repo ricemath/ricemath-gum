@@ -4,6 +4,7 @@ package fixture
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -17,8 +18,7 @@ type Table struct {
 
 // Read reads a tab-separated table, skipping lines that start with #.
 func Read(path string) (*Table, error) {
-	//nolint:gosec // Fixture paths are supplied by tests, not external users.
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}

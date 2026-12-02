@@ -73,7 +73,7 @@ func TestFixtureReadErrors(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "table.tsv")
 	_, err := fixture.Read(path)
 	check(t, err != nil)
-	for _, text := range []string{"a\tb\n1\n", "a\tb\n1\t2\t3\n", "# comment\n"} {
+	for _, text := range []string{"", "a\tb\n1\n", "a\tb\n1\t2\t3\n", "# comment\n"} {
 		check(t, os.WriteFile(path, []byte(text), 0o600) == nil)
 		_, err = fixture.Read(path)
 		check(t, err != nil)

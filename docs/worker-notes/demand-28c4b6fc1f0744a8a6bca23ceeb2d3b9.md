@@ -7,3 +7,4 @@ Base failure confirmed: Go tests cannot run without the module. Module, error ty
 All requested code and gate steps are written. Focused race tests and strict lint are running; next fix findings and measure the full gate.
 Race tests pass; lint assertions simplified and number/list tests split for complexity. No-Go gate branch confirms all five SKIPPED lines and GATE GREEN.
 Gate exit 1; total 6.08 seconds; Go steps not reached.
+Full gate caught the repository exception baseline rejecting the Go suppression. Replacing suppression with path normalization; no baseline or protected file changes.
