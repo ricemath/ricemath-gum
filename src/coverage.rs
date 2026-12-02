@@ -181,3 +181,152 @@ pub fn coverage_probability<T: Float>(k: T, nu: T) -> Result<T, Error> {
     })?;
     value(T::ONE - T::TWO * tail)
 }
+
+/// The upper tail `Q` of the chi-square distribution at `x = 2h` for `m` degrees of freedom.
+fn region_tail<T: Float>(h: T, m: u32) -> T {
+    let ln_h = h.ln();
+    let mut sum = T::ZERO;
+    if m % 2 == 0 {
+        for j in (0..m / 2).rev() {
+            let jf = T::from_u32(j);
+            sum = sum + (-h + jf * ln_h - (jf + T::ONE).ln_gamma()).exp();
+        }
+    } else {
+        for j in (1..=(m - 1) / 2).rev() {
+            let jf = T::from_u32(j) - T::HALF;
+            sum = sum + (-h + jf * ln_h - (jf + T::ONE).ln_gamma()).exp();
+        }
+        sum = sum + h.sqrt().erfc();
+    }
+    sum
+}
+
+fn check_region_m(m: u32) -> Result<(), Error> {
+    if (1..=100).contains(&m) {
+        Ok(())
+    } else {
+        Err(invalid("m", "must be in 1..=100"))
+    }
+}
+
+/// The probability `P(chi2_m <= k^2)` that a normal `m`-output vector lies in the
+/// hyperellipsoid of coverage factor `k`.
+///
+/// Requires `k >= 0` (not NaN; `+inf` gives 1) and `m` in `1..=100`.
+///
+/// # Usage
+///
+/// Use to find the coverage probability of a region for `m` outputs; `coverage_region_factor`
+/// is the inverse. `k` is dimensionless, the result is a fraction. `f32` and `f64` are supported.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with name `k` or `m`, checked in that order, and
+/// [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_gum::coverage::coverage_region_probability;
+/// let p = coverage_region_probability(1.0_f64, 2)?;
+/// assert!((p - (1.0 - (-0.5_f64).exp())).abs() < 1e-12);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`coverage_region_factor`]: the inverse: `k` from `p`.
+/// - [`coverage_probability`]: the interval for one output.
+pub fn coverage_region_probability<T: Float>(k: T, m: u32) -> Result<T, Error> {
+    if k.is_nan() || k < T::ZERO {
+        return Err(invalid("k", "must be nonnegative and not NaN"));
+    }
+    check_region_m(m)?;
+    if k == T::ZERO {
+        return Ok(T::ZERO);
+    }
+    if !k.is_finite() {
+        return Ok(T::ONE);
+    }
+    let h = k * k * T::HALF;
+    value(T::ONE - region_tail(h, m))
+}
+
+/// The coverage factor `k >= 0` of a hyperellipsoidal region with probability `p` for `m` outputs,
+/// so that `P(chi2_m <= k^2) = p`.
+///
+/// Requires finite `0 < p < 1` and `m` in `1..=100`. Solves on the small tail `1 - p`.
+///
+/// # Usage
+///
+/// Use for the region factor of a normal output vector; `m = 1` gives the same value as
+/// `coverage_factor(p, +inf)`. `p` is a fraction, not percent. `f32` and `f64` are supported.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] with name `p` or `m`, checked in that order,
+/// [`Error::NoConvergence`] if the search fails within 200 steps, and [`Error::NoValue`] if
+/// the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_gum::coverage::coverage_region_factor;
+/// let k = coverage_region_factor(0.95_f64, 2)?;
+/// assert!((k - (-2.0 * (0.05_f64).ln()).sqrt()).abs() < 1e-12);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+///
+/// # See also
+///
+/// - [`coverage_region_probability`]: the inverse: `p` from `k`.
+/// - [`coverage_factor`]: the factor for one output.
+pub fn coverage_region_factor<T: Float>(p: T, m: u32) -> Result<T, Error> {
+    if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
+        return Err(invalid("p", "must be finite and strictly between 0 and 1"));
+    }
+    check_region_m(m)?;
+    let q = T::ONE - p;
+    let mf = T::from_u32(m);
+    let ln2 = T::TWO.ln();
+    let ln_norm = ln2 * (T::ONE - mf * T::HALF) - (mf * T::HALF).ln_gamma();
+    let mut lo = T::ZERO;
+    let mut hi = T::ONE;
+    let mut doublings = 0_u32;
+    while region_tail(hi * hi * T::HALF, m) > q {
+        lo = hi;
+        hi = hi * T::TWO;
+        doublings += 1;
+        if doublings > 200 || !hi.is_finite() {
+            return Err(Error::NoConvergence {
+                reason: "coverage region factor bracket",
+            });
+        }
+    }
+    let mut x = (lo + hi) * T::HALF;
+    for step in 0..200_u32 {
+        let h = x * x * T::HALF;
+        let f = region_tail(h, m) - q;
+        if f > T::ZERO {
+            lo = x;
+        } else {
+            hi = x;
+        }
+        // Density of k: dQ/dk = -2 k^(m-1) e^-h / (2^(m/2) Gamma(m/2)).
+        let density = (ln_norm + ln2 + (mf - T::ONE) * x.ln() - h).exp();
+        let newton = x + f / density;
+        let next = if step % 3 == 2 || !(newton > lo && newton < hi) {
+            (lo + hi) * T::HALF
+        } else {
+            newton
+        };
+        let done = (next - x).abs() <= T::TWO * T::EPSILON * next || (hi - lo) <= T::EPSILON * hi;
+        x = next;
+        if done || f == T::ZERO {
+            return value(x);
+        }
+    }
+    Err(Error::NoConvergence {
+        reason: "coverage region factor iteration",
+    })
+}
