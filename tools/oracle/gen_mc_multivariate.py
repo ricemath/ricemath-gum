@@ -66,6 +66,14 @@ def mirror(y, e, c, probabilities, dtype):
                               for p in probabilities)]
 
 
+def version(name):
+    """Report optional oracle package availability accurately."""
+    try:
+        return importlib.metadata.version(name)
+    except importlib.metadata.PackageNotFoundError:
+        return "unavailable"
+
+
 def generate(dtype, date):
     """Write each combination as a joint summary/region replay row."""
     rows, rng = [], np.random.default_rng(1022026)
@@ -115,7 +123,7 @@ def generate(dtype, date):
     ):
         rows.append(["mc_multivariate_summary" if function == "s" else "mc_coverage_region_factor",
                      m, y, e, c, p, work, error, [], [], 16, []])
-    versions = ", ".join(f"{v} {importlib.metadata.version(v)}" for v in ("mpmath", "sympy", "numpy", "scipy"))
+    versions = ", ".join(f"{v} {version(v)}" for v in ("mpmath", "sympy", "numpy", "scipy"))
     header = (f"# gen_mc_multivariate.py v1; Python {platform.python_version()}; {versions}; {date}; 60 digits\n"
               "# O: fractions and mpmath; X: NumPy mean/cov, SciPy Cholesky/triangular solve.\n"
               "# Joint rows check summary then factors at both p; n <= m uses supplied identity covariance for factors.\n"
