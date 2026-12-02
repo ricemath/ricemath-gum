@@ -5,3 +5,4 @@ Run focused C crate tests and tools/gate.sh; record findings and final validatio
 The current C layer has the part 7 Fault/finish boundary but no summary or Monte Carlo exports; tests will compare directly with core results and check error details.
 - 2026-12-02T10:07:06Z launcher: no commit for 60 s; 185 s elapsed. Files changed so far: capi/src/lib.rs, docs/worker-notes/demand-4f66ff281cdb4a2ca7cf01d882a4f8b3.md.
 Added the tests first and observed compilation fail for missing API symbols. Added C layouts, callbacks and all eight precision-specific exports; running the focused tests now.
+Focused C crate tests pass (41 tests, 0.21 s); both precisions match core sampling and Monte Carlo results. Resolving strict clippy findings before the full gate.

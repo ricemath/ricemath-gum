@@ -479,7 +479,7 @@ macro_rules! summary {
     (@one $f:ident, $ty:ty) => {
         /// Summarize values, sorting them in place; buffers retain core mutations on error.
         /// # Safety
-        /// Values must be writable for values_len elements in one allocation of at most isize::MAX bytes.
+        /// Values must be writable for `values_len` elements in one allocation of at most `isize::MAX` bytes.
         /// All non-null pointers must be aligned and disjoint. Out is writable for one result.
         /// Detail may be null, otherwise it is writable for one detail struct.
         #[unsafe(no_mangle)]
@@ -529,8 +529,8 @@ macro_rules! monte_carlo {
     (@one $f:ident, $ty:ty, $core:ident, $result:ident, $convert:ident $(, $digits:ident)?) => {
         /// Propagate independent inputs through a C model; work buffers retain core mutations on error.
         /// # Safety
-        /// Inputs are readable for inputs_len structs; x and values are writable for their lengths.
-        /// Each slice lies in one allocation of at most isize::MAX bytes. Out is writable for one result.
+        /// Inputs are readable for `inputs_len` structs; x and values are writable for their lengths.
+        /// Each slice lies in one allocation of at most `isize::MAX` bytes. Out is writable for one result.
         /// All non-null pointers are aligned and buffers disjoint, including detail when supplied.
         /// Callbacks must not unwind, retain input pointers, or access the buffers; contexts may be null.
         /// Contexts must be valid for their callbacks. Detail may be null or writable for one detail struct.
@@ -551,7 +551,7 @@ macro_rules! monte_carlo {
                     let x = unsafe { core::slice::from_raw_parts_mut(x, x_len) };
                     // SAFETY: caller guarantees exclusive writable storage and valid length; null was checked.
                     let values = unsafe { core::slice::from_raw_parts_mut(values, values_len) };
-                    ricemath_gum::$core(&model, &converted[..inputs_len], &mut rng, p, $($digits,)? x, values).map(|r| $convert(&r))
+                    ricemath_gum::$core(&model, converted.get(..inputs_len).unwrap_or(&[]), &mut rng, p, $($digits,)? x, values).map(|r| $convert(&r))
                 })
             })();
             finish(result, detail)
@@ -692,8 +692,10 @@ mod tests {
                 fn errors_and_details() {
                     let mut seed = 1_u64;
                     let mut detail = dirty_detail();
+                    let callback: RmGumRandomFn = Some(split_mix);
+                    let marker: $ty = -123.0;
                     for (kind, b, callback, code, field, reason) in [
-                        (7, 1.0, Some(split_mix as unsafe extern "C" fn(*mut c_void) -> u64), 257, "kind", "must be 0 (normal), 1 (rectangular), 2 (triangular), 3 (arcsine) or 4 (student t)"),
+                        (7, 1.0, callback, 257, "kind", "must be 0 (normal), 1 (rectangular), 2 (triangular), 3 (arcsine) or 4 (student t)"),
                         (0, -1.0, Some(split_mix), 257, "standard_deviation", "each value must be finite and at least 0"),
                         (0, 1.0, None, 516, "rng", "the pointer is null")] {
                         let d = RmGumDistribution { a: 0.0, b, c: 0.0, kind };
@@ -701,7 +703,7 @@ mod tests {
                         for ptr in [&raw mut detail, core::ptr::null_mut()] {
                             // SAFETY: live disjoint buffers and valid context; null callback is checked.
                             assert_eq!(unsafe { $sample(&d, callback, (&raw mut seed).cast(), &mut out, ptr) }, code);
-                            assert_eq!(out.to_bits(), (-123.0 as $ty).to_bits());
+                            assert_eq!(out.to_bits(), marker.to_bits());
                         }
                         check_detail(&detail, code, field, reason);
                     }
@@ -714,11 +716,12 @@ mod tests {
                             // SAFETY: all buffers are disjoint and valid for their lengths.
                             assert_eq!(unsafe { $adaptive(Some(first), core::ptr::null_mut(), d.as_ptr(), n, Some(split_mix), (&raw mut seed).cast(), 0.95, digits, x.as_mut_ptr(), 1, values.as_mut_ptr(), 10, &mut out, ptr) }, code);
                             summary_bits!(out.summary, empty());
-                            assert_eq!((out.trials, out.batches, out.numerical_tolerance.to_bits()), (123, 456, (-123.0 as $ty).to_bits()));
+                            assert_eq!((out.trials, out.batches, out.numerical_tolerance.to_bits()), (123, 456, marker.to_bits()));
                         }
                         check_detail(&detail, code, field, reason);
                     }
-                    for (model, null_out, code) in [(None, false, 260), (Some(nan as unsafe extern "C" fn(*const $ty, usize, *mut c_void) -> $ty), false, 2), (Some(first), true, 3076)] {
+                    let bad_model: RmGumModelFn<$ty> = Some(nan);
+                    for (model, null_out, code) in [(None, false, 260), (bad_model, false, 2), (Some(first), true, 3076)] {
                         let mut out = empty();
                         let ptr = if null_out { core::ptr::null_mut() } else { &raw mut out };
                         // SAFETY: buffers are valid; null callbacks and output are checked.
