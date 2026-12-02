@@ -22,8 +22,7 @@ PREAMBLE = (
     ' * values retains core mutations. NULL pointers: kind 4 with position, even empty slices.\n'
     ' * NULL ctx/detail allowed; NULL detail never errors. Buffers valid, aligned, disjoint.\n'
     ' * Callbacks run on caller thread; no unwinding. No state; thread-safe. Strings static.\n'
-    ' * Rust model-derivative functions (sensitivity_coefficients, mixed_derivatives,\n'
-    ' * second_order_standard_uncertainty, uncertainty_budget) are absent. */\n'
+    ' * The four Rust model-derivative functions are absent from this C API. */\n'
 )
 
 

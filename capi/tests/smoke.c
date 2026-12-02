@@ -13,8 +13,7 @@ static void check(int condition, const char *name) {
 #define OFFSET(record, field, bytes) CHECK(offsetof(record, field) == (bytes))
 #define FINITE(call) do { CHECK((call) == 0); CHECK(isfinite(out)); } while (0)
 static uint64_t splitmix(void *ctx) {
-    uint64_t *state = ctx;
-    uint64_t z = (*state += UINT64_C(0x9E3779B97F4A7C15));
+    uint64_t *state = ctx, z = (*state += UINT64_C(0x9E3779B97F4A7C15));
     z = (z ^ (z >> 30)) * UINT64_C(0xBF58476D1CE4E5B9);
     z = (z ^ (z >> 27)) * UINT64_C(0x94D049BB133111EB);
     return z ^ (z >> 31);
