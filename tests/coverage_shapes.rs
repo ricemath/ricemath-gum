@@ -7,8 +7,8 @@ use ricemath_gum::{Error, Float};
 
 fn replay<T: Float>(data: &str) {
     let (mut values, mut errors) = (0, 0);
-    for line in data.lines().filter(|s| !s.starts_with(#)) {
-        let f: Vec<&str> = line.split(t).collect();
+    for line in data.lines().filter(|s| !s.starts_with('#')) {
+        let f: Vec<&str> = line.split('\t').collect();
         let a = T::from_f64(f[1].parse().unwrap());
         let b = T::from_f64(f[2].parse().unwrap());
         let result = match f[0] {
