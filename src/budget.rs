@@ -206,7 +206,8 @@ pub fn contribution_shares<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> Result<
     let m = c
         .iter()
         .zip(u)
-        .fold(T::ZERO, |m, (ci, ui)| m.max(ci.abs() * *ui));
+        .map(|(ci, ui)| ci.abs() * *ui)
+        .fold(T::ZERO, Float::max);
     let mut sum = T::ZERO;
     for ((ci, ui), oi) in c.iter().zip(u).zip(out.iter_mut()) {
         let t = ci.abs() * *ui / m;

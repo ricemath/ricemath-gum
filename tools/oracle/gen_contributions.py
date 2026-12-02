@@ -1,12 +1,14 @@
 """Generate contribution references: mpmath O, numpy X and a typed float mirror."""
 
 import argparse
+import importlib.metadata
 import math
 import pathlib
 import platform
 
 import mpmath as mp
 import numpy as np
+import scipy
 
 VERSION = "1"
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -44,14 +46,18 @@ def floats(fn: str, args: Args, typ: Typ, *, mirror: bool) -> list[float]:
 
 def generate(date: str, typ: Typ) -> None:
     """Write both precisions, including named validation and range errors."""
-    narrow = typ == np.float32
-    small, large = (1e-20, 1e18) if narrow else (1e-160, 1e150)
+    small, large = (1e-20, 1e18) if typ == np.float32 else (1e-160, 1e150)
     cases = [([(-1.0) ** i * (i + 1) for i in range(n)], [2.0] * n,
               [0.125 * (i + 1) for i in range(n)]) for n in (1, 2, 3, 5, 10)]
     cases += [([1.0, -2.0], [1.0, -1.0], [v, v]) for v in (small, large)]
     cases += [([-2.0, 0.0, 3.0], [-2.0, 1.0, 4.0], [0.0, 2.0, 0.5])]
+    try:
+        sympy_version = importlib.metadata.version("sympy")
+    except importlib.metadata.PackageNotFoundError:
+        sympy_version = "not installed (unused)"
     lines = [f"# gen_contributions.py v{VERSION}; date {date}; Python {platform.python_version()}",
              f"# mpmath {mp.__version__}; numpy {np.__version__}; precision 60 digits",
+             f"# sympy {sympy_version}; scipy {scipy.__version__} (unused)",
              "# O defining formulas; X float64 hypot; k = max(8, ceil(mirror error/eps/scale)+4)",
              "# scale = |O|; bound k eps scale per output; errors checked by name",
              "function\tvariant\tc\tx\tu\toutlen\terror\to\tscale\tk\txref"]
@@ -77,8 +83,8 @@ def generate(date: str, typ: Typ) -> None:
 
     for fn in FUNCTIONS:
         for i, (c0, x0, u0) in enumerate(cases):
-            c, x, u = [[float(typ(v)) for v in a] for a in (c0, x0, u0)]
-            emit(fn, f"case{i}", (c, x, u), len(c))
+            data = tuple([float(typ(v)) for v in a] for a in (c0, x0, u0))
+            emit(fn, f"case{i}", data, len(c0))
         name = "p" if fn == FUNCTIONS[2] else "c"
         errors = [([], [], [], 0, f"InvalidInput:{name}"),
                   ([math.nan], [0.0], [-1.0], 0, f"InvalidInput:{name}"),
@@ -95,8 +101,8 @@ def generate(date: str, typ: Typ) -> None:
             emit(fn, f"error{i}", (c, x, u), size, error)
         emit(fn, "zero", ([1.0], [1.0], [0.0]), 1,
              "NoValue" if fn == FUNCTIONS[1] else "-")
-    path = ROOT / "tests" / "data" / ("contributions_f32.tsv" if narrow else "contributions.tsv")
-    path.parent.mkdir(parents=True, exist_ok=True)
+    name = "contributions_f32.tsv" if typ == np.float32 else "contributions.tsv"
+    path = ROOT / "tests" / "data" / name
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -105,8 +111,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     mp.mp.dps = 60
+    date = parser.parse_args().date
     for typ in (np.float64, np.float32):
-        generate(parser.parse_args().date, typ)
+        generate(date, typ)
 
 
 if __name__ == "__main__":
