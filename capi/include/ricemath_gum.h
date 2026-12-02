@@ -15,7 +15,7 @@ extern "C" {
  * RM_GUM_MAX_INPUTS limits model inputs. Success writes *out; errors preserve it;
  * values retains core mutations. NULL pointers: kind 4 with position, even empty slices.
  * NULL ctx and detail allowed; NULL detail never errors. Buffers valid, aligned, disjoint.
- * Callbacks run on calling thread, must not unwind. No state; calls thread-safe. Strings static.
+ * Callbacks run on calling thread; no unwinding. No state; calls thread-safe. Strings static.
  * Rust sensitivity_coefficients, mixed_derivatives, second_order_standard_uncertainty,
  * uncertainty_budget (four model-derivative functions) are absent. */
 #define RM_GUM_OK 0 /* Success. */
