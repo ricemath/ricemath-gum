@@ -11,8 +11,8 @@
 #[cfg(all(not(feature = "std"), not(target_os = "none")))]
 extern crate std;
 
-use core::ffi::c_char;
-use ricemath_gum::Error;
+use core::ffi::{c_char, c_void};
+use ricemath_gum::{Distribution, Error, Float, McResult, McSummary, Model, RandomSource, Scalar};
 
 // The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -140,9 +140,15 @@ fn finish(result: Result<(), Fault>, detail: *mut RmGumErrorDetail) -> i32 {
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     match e {
         Error::InvalidInput { name, .. } => {
+            let distribution_field =
+                matches!(*name, "kind" | "mean" | "standard_deviation" | "lower")
+                    || matches!(*name, "mode" | "upper" | "scale" | "degrees_of_freedom");
             let position = inputs
                 .iter()
-                .position(|input| input == name)
+                .position(|input| {
+                    input == name
+                        || (distribution_field && matches!(*input, "distribution" | "inputs"))
+                })
                 .and_then(|k| i32::try_from(k).ok())
                 .and_then(|k| k.checked_add(1))
                 .and_then(|k| k.checked_mul(256))
@@ -303,10 +309,389 @@ slices! { "Combined uncertainty with correlations.", rm_gum_combined_standard_un
 slices! { "Combined uncertainty with covariances.", rm_gum_combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance_f32, ricemath_gum::combine::combined_standard_uncertainty_covariance, c, c_len, v, v_len }
 slices! { "Effective degrees of freedom.", rm_gum_effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom_f32, ricemath_gum::welch::effective_degrees_of_freedom, c, c_len, u, u_len, nu, nu_len }
 bits! { "Uniform value in the open unit interval.", rm_gum_uniform_open, rm_gum_uniform_open_f32, ricemath_gum::sampling::uniform_open, bits }
+/// Normal distribution tag.
+pub const RM_GUM_DIST_NORMAL: i32 = 0;
+/// Rectangular distribution tag.
+pub const RM_GUM_DIST_RECTANGULAR: i32 = 1;
+/// Triangular distribution tag.
+pub const RM_GUM_DIST_TRIANGULAR: i32 = 2;
+/// Arcsine distribution tag.
+pub const RM_GUM_DIST_ARCSINE: i32 = 3;
+/// Student t distribution tag.
+pub const RM_GUM_DIST_STUDENT_T: i32 = 4;
+/// Maximum number of independent inputs at the C boundary.
+pub const RM_GUM_MAX_INPUTS: usize = 64;
+macro_rules! record {
+    ($doc:literal, $name:ident, $($field:ident: $ty:ty => $field_doc:literal),+ $(,)?) => {
+        #[doc = $doc]
+        #[repr(C)]
+        #[derive(Clone, Copy, Debug, PartialEq)]
+        pub struct $name<T> { $(#[doc = $field_doc] pub $field: $ty,)+ }
+    };
+}
+record! { "Tagged distribution; unused parameter fields are ignored.", RmGumDistribution,
+    a: T => "Mean for normal and t, lower bound otherwise.",
+    b: T => "Standard deviation for normal, scale for t, mode for triangular, upper bound otherwise.",
+    c: T => "Upper bound for triangular, degrees of freedom for t, ignored otherwise.",
+    kind: i32 => "One of the `RM_GUM_DIST_*` tags.",
+}
+record! { "Summary of Monte Carlo model values.", RmGumMcSummary,
+    mean: T => "Estimate.", standard_uncertainty: T => "Standard uncertainty.",
+    symmetric_low: T => "Low symmetric interval endpoint.", symmetric_high: T => "High symmetric interval endpoint.",
+    shortest_low: T => "Low shortest interval endpoint.", shortest_high: T => "High shortest interval endpoint.",
+}
+record! { "Adaptive Monte Carlo result.", RmGumMcResult,
+    summary: RmGumMcSummary<T> => "Summary of completed trials.",
+    trials: u64 => "Completed trial count.", batches: u64 => "Completed batch count.",
+    numerical_tolerance: T => "Achieved numerical tolerance.",
+}
+/// Convert the tag and used fields; the core validates parameters when sampling.
+/// # Errors
+/// Returns `InvalidInput` for an unknown kind.
+pub fn distribution_of<T: Float>(d: &RmGumDistribution<T>) -> Result<Distribution<T>, Error> {
+    match d.kind {
+        RM_GUM_DIST_NORMAL => Ok(Distribution::Normal {
+            mean: d.a,
+            standard_deviation: d.b,
+        }),
+        RM_GUM_DIST_RECTANGULAR => Ok(Distribution::Rectangular {
+            lower: d.a,
+            upper: d.b,
+        }),
+        RM_GUM_DIST_TRIANGULAR => Ok(Distribution::Triangular {
+            lower: d.a,
+            mode: d.b,
+            upper: d.c,
+        }),
+        RM_GUM_DIST_ARCSINE => Ok(Distribution::Arcsine {
+            lower: d.a,
+            upper: d.b,
+        }),
+        RM_GUM_DIST_STUDENT_T => Ok(Distribution::StudentT {
+            mean: d.a,
+            scale: d.b,
+            degrees_of_freedom: d.c,
+        }),
+        _ => Err(Error::InvalidInput {
+            name: "kind",
+            reason: "must be 0 (normal), 1 (rectangular), 2 (triangular), 3 (arcsine) or 4 (student t)",
+        }),
+    }
+}
+/// Copy the core summary without changing floating point bits.
+#[must_use]
+pub fn summary_of<T: Float>(s: &McSummary<T>) -> RmGumMcSummary<T> {
+    RmGumMcSummary {
+        mean: s.mean,
+        standard_uncertainty: s.standard_uncertainty,
+        symmetric_low: s.symmetric_low,
+        symmetric_high: s.symmetric_high,
+        shortest_low: s.shortest_low,
+        shortest_high: s.shortest_high,
+    }
+}
+/// Copy the core adaptive result; supported targets have at most 64-bit usize.
+#[must_use]
+pub fn mc_result_of<T: Float>(r: &McResult<T>) -> RmGumMcResult<T> {
+    RmGumMcResult {
+        summary: summary_of(&r.summary),
+        trials: u64::try_from(r.trials).unwrap_or(u64::MAX),
+        batches: u64::try_from(r.batches).unwrap_or(u64::MAX),
+        numerical_tolerance: r.numerical_tolerance,
+    }
+}
+/// Next random word callback. Must not unwind; context may be null.
+pub type RmGumRandomFn = Option<unsafe extern "C" fn(ctx: *mut c_void) -> u64>;
+/// Model callback over n readable values. Must not unwind or retain x; context may be null.
+pub type RmGumModelFn<T> =
+    Option<unsafe extern "C" fn(x: *const T, n: usize, ctx: *mut c_void) -> T>;
+struct RandomCallback {
+    f: unsafe extern "C" fn(*mut c_void) -> u64,
+    ctx: *mut c_void,
+}
+impl RandomSource for RandomCallback {
+    fn next_u64(&mut self) -> u64 {
+        // SAFETY: exports require a callable function and its valid context for the call duration.
+        unsafe { (self.f)(self.ctx) }
+    }
+}
+/// Gives no derivatives. Used only by the two Monte Carlo functions, on plain numbers.
+struct ModelCallback<T> {
+    f: unsafe extern "C" fn(*const T, usize, *mut c_void) -> T,
+    ctx: *mut c_void,
+}
+impl<T: Float> Model<T> for ModelCallback<T> {
+    fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
+        let mut plain = [T::ZERO; RM_GUM_MAX_INPUTS];
+        for (slot, v) in plain.iter_mut().zip(x) {
+            *slot = v.value();
+        }
+        // SAFETY: exports limit inputs to 64 and require a valid callback/context; storage lives through this call.
+        S::constant(unsafe { (self.f)(plain.as_ptr(), x.len(), self.ctx) })
+    }
+}
+fn null_fault(names: &[&str], field: &'static str) -> Fault {
+    let position = names
+        .iter()
+        .position(|n| *n == field)
+        .and_then(|n| i32::try_from(n + 1).ok())
+        .unwrap_or(0);
+    Fault {
+        code: RM_GUM_NULL_POINTER + 256 * position,
+        field,
+        reason: "the pointer is null",
+    }
+}
+macro_rules! pointers {
+    ($names:expr, $($name:ident => $null:expr),+) => {
+        $(if $null { return Err(null_fault($names, stringify!($name))); })+
+    };
+}
+macro_rules! summary {
+    ($f:ident, $f32:ident) => { summary!(@one $f, f64); summary!(@one $f32, f32); };
+    (@one $f:ident, $ty:ty) => {
+        /// Summarize values, sorting them in place; buffers retain core mutations on error.
+        /// # Safety
+        /// Values must be writable for `values_len` elements in one allocation of at most `isize::MAX` bytes.
+        /// All non-null pointers must be aligned and disjoint. Out is writable for one result.
+        /// Detail may be null, otherwise it is writable for one detail struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(values: *mut $ty, values_len: usize, p: $ty, out: *mut RmGumMcSummary<$ty>, detail: *mut RmGumErrorDetail) -> i32 {
+            let names = &["values", "values_len", "p", "out"];
+            let result = (|| {
+                pointers!(names, values => values.is_null(), out => out.is_null());
+                call(out, names, || {
+                    // SAFETY: caller guarantees writable storage and valid length; null was checked.
+                    let values = unsafe { core::slice::from_raw_parts_mut(values, values_len) };
+                    ricemath_gum::mc_summary(values, p).map(|s| summary_of(&s))
+                })
+            })();
+            finish(result, detail)
+        }
+    };
+}
+macro_rules! sample {
+    ($f:ident, $f32:ident) => { sample!(@one $f, f64); sample!(@one $f32, f32); };
+    (@one $f:ident, $ty:ty) => {
+        /// Draw one sample; unused distribution fields are ignored.
+        /// # Safety
+        /// Distribution is readable for one struct; out is writable for one float.
+        /// All non-null pointers are aligned and disjoint. Rng must not unwind and its context must be valid.
+        /// Context and detail may be null; otherwise detail is writable for one detail struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(distribution: *const RmGumDistribution<$ty>, rng: RmGumRandomFn, rng_ctx: *mut c_void, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
+            let names = &["distribution", "rng", "rng_ctx", "out"];
+            let result = (|| {
+                pointers!(names, distribution => distribution.is_null(), rng => rng.is_none(), out => out.is_null());
+                let f = rng.ok_or_else(|| null_fault(names, "rng"))?;
+                call(out, names, || {
+                    // SAFETY: caller guarantees a readable aligned struct; null was checked.
+                    let d = unsafe { &*distribution };
+                    ricemath_gum::sample(&distribution_of(d)?, &mut RandomCallback { f, ctx: rng_ctx })
+                })
+            })();
+            finish(result, detail)
+        }
+    };
+}
+macro_rules! monte_carlo {
+    ($f:ident, $f32:ident, $core:ident, $result:ident, $convert:ident $(, $digits:ident)?) => {
+        monte_carlo! { @one $f, f64, $core, $result, $convert $(, $digits)? }
+        monte_carlo! { @one $f32, f32, $core, $result, $convert $(, $digits)? }
+    };
+    (@one $f:ident, $ty:ty, $core:ident, $result:ident, $convert:ident $(, $digits:ident)?) => {
+        /// Propagate independent inputs through a C model; work buffers retain core mutations on error.
+        /// # Safety
+        /// Inputs are readable for `inputs_len` structs; x and values are writable for their lengths.
+        /// Each slice lies in one allocation of at most `isize::MAX` bytes. Out is writable for one result.
+        /// All non-null pointers are aligned and buffers disjoint, including detail when supplied.
+        /// Callbacks must not unwind, retain input pointers, or access the buffers; contexts may be null.
+        /// Contexts must be valid for their callbacks. Detail may be null or writable for one detail struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(model: RmGumModelFn<$ty>, model_ctx: *mut c_void, inputs: *const RmGumDistribution<$ty>, inputs_len: usize, rng: RmGumRandomFn, rng_ctx: *mut c_void, p: $ty, $($digits: u32,)? x: *mut $ty, x_len: usize, values: *mut $ty, values_len: usize, out: *mut $result<$ty>, detail: *mut RmGumErrorDetail) -> i32 {
+            let names = &["model", "model_ctx", "inputs", "inputs_len", "rng", "rng_ctx", "p", $(stringify!($digits),)? "x", "x_len", "values", "values_len", "out"];
+            let result = (|| {
+                pointers!(names, model => model.is_none(), inputs => inputs.is_null(), rng => rng.is_none(), x => x.is_null(), values => values.is_null(), out => out.is_null());
+                let model = ModelCallback { f: model.ok_or_else(|| null_fault(names, "model"))?, ctx: model_ctx };
+                let mut rng = RandomCallback { f: rng.ok_or_else(|| null_fault(names, "rng"))?, ctx: rng_ctx };
+                call(out, names, || {
+                    if inputs_len > RM_GUM_MAX_INPUTS { return Err(Error::InvalidInput { name: "inputs", reason: "more than 64 inputs in the C library" }); }
+                    // SAFETY: caller guarantees readable storage and valid length; null was checked.
+                    let inputs = unsafe { core::slice::from_raw_parts(inputs, inputs_len) };
+                    let mut converted = [Distribution::Normal { mean: 0.0, standard_deviation: 0.0 }; RM_GUM_MAX_INPUTS];
+                    for (slot, d) in converted.iter_mut().zip(inputs) { *slot = distribution_of(d)?; }
+                    // SAFETY: caller guarantees exclusive writable storage and valid length; null was checked.
+                    let x = unsafe { core::slice::from_raw_parts_mut(x, x_len) };
+                    // SAFETY: caller guarantees exclusive writable storage and valid length; null was checked.
+                    let values = unsafe { core::slice::from_raw_parts_mut(values, values_len) };
+                    ricemath_gum::$core(&model, converted.get(..inputs_len).unwrap_or(&[]), &mut rng, p, $($digits,)? x, values).map(|r| $convert(&r))
+                })
+            })();
+            finish(result, detail)
+        }
+    };
+}
+summary!(rm_gum_mc_summary, rm_gum_mc_summary_f32);
+sample!(rm_gum_sample, rm_gum_sample_f32);
+monte_carlo! { rm_gum_monte_carlo_fixed, rm_gum_monte_carlo_fixed_f32, monte_carlo_fixed, RmGumMcSummary, summary_of }
+monte_carlo! { rm_gum_monte_carlo_adaptive, rm_gum_monte_carlo_adaptive_f32, monte_carlo_adaptive, RmGumMcResult, mc_result_of, significant_digits }
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use core::ffi::CStr;
+
+    macro_rules! summary_bits {
+        ($a:expr, $b:expr) => {
+            for (a, b) in [
+                ($a.mean, $b.mean),
+                ($a.standard_uncertainty, $b.standard_uncertainty),
+                ($a.symmetric_low, $b.symmetric_low),
+                ($a.symmetric_high, $b.symmetric_high),
+                ($a.shortest_low, $b.shortest_low),
+                ($a.shortest_high, $b.shortest_high),
+            ] {
+                assert_eq!(a.to_bits(), b.to_bits());
+            }
+        };
+    }
+    macro_rules! mc_tests {
+        ($module:ident, $ty:ty, $sample:ident, $summary:ident, $fixed:ident, $adaptive:ident, $sizes:expr) => {
+            mod $module {
+                use super::*;
+                struct SplitMix(u64);
+                impl RandomSource for SplitMix {
+                    fn next_u64(&mut self) -> u64 {
+                        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+                        let mut z = self.0;
+                        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+                        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+                        z ^ (z >> 31)
+                    }
+                }
+                unsafe extern "C" fn split_mix(ctx: *mut c_void) -> u64 {
+                    // SAFETY: tests pass a live exclusively borrowed u64 as context.
+                    let state = unsafe { &mut *ctx.cast::<u64>() };
+                    let mut rng = SplitMix(*state); let bits = rng.next_u64();
+                    *state = rng.0;
+                    bits
+                }
+                struct TestModel(bool);
+                impl<T: Float> Model<T> for TestModel {
+                    fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
+                        match x { [a] => *a, [a, b] if self.0 => *a + *b, _ => S::constant(T::NAN) }
+                    }
+                }
+                unsafe extern "C" fn first(x: *const $ty, n: usize, _: *mut c_void) -> $ty {
+                    assert_eq!(n, 1);
+                    // SAFETY: the adapter passes one readable input.
+                    unsafe { x.read() }
+                }
+                unsafe extern "C" fn sum2(x: *const $ty, n: usize, _: *mut c_void) -> $ty {
+                    assert_eq!(n, 2);
+                    // SAFETY: the adapter passes two readable inputs.
+                    let x = unsafe { core::slice::from_raw_parts(x, n) };
+                    TestModel(true).eval(x)
+                }
+                unsafe extern "C" fn nan(_: *const $ty, _: usize, _: *mut c_void) -> $ty { <$ty>::NAN }
+                fn empty() -> RmGumMcSummary<$ty> {
+                    RmGumMcSummary { mean: -123.0, standard_uncertainty: -123.0, symmetric_low: -123.0,
+                        symmetric_high: -123.0, shortest_low: -123.0, shortest_high: -123.0 }
+                }
+                #[test]
+                fn sampling_and_summary() {
+                    for (kind, a, b, c) in [(0, 0.0, 1.0, <$ty>::NAN), (1, -1.0, 1.0, <$ty>::NAN),
+                        (2, 0.0, 1.0, 3.0), (3, 0.0, 2.0, <$ty>::NAN), (4, 1.0, 2.0, 5.0)] {
+                        let d = RmGumDistribution { a, b, c, kind };
+                        let (mut seed, mut rng) = (1_u64, SplitMix(1));
+                        for _ in 0..3 {
+                            let mut out: $ty = 0.0;
+                            // SAFETY: live disjoint arguments; callback context is a u64.
+                            assert_eq!(unsafe { $sample(&d, Some(split_mix), (&raw mut seed).cast(), &mut out, core::ptr::null_mut()) }, 0);
+                            assert_eq!(out.to_bits(), ricemath_gum::sample(&distribution_of(&d).unwrap(), &mut rng).unwrap().to_bits());
+                        }
+                    }
+                    let mut values: [$ty; 5] = [3.0, 1.0, 2.0, 5.0, 4.0];
+                    let mut reference = values; let expected = summary_of(&ricemath_gum::mc_summary(&mut reference, 0.5).unwrap());
+                    let mut out = empty();
+                    // SAFETY: values and output are writable disjoint storage.
+                    assert_eq!(unsafe { $summary(values.as_mut_ptr(), 5, 0.5, &mut out, core::ptr::null_mut()) }, 0);
+                    summary_bits!(out, expected);
+                    assert_eq!(values.map(<$ty>::to_bits), reference.map(<$ty>::to_bits));
+                }
+                #[test]
+                fn monte_carlo_matches_core() {
+                    let d = [RmGumDistribution { a: 10.0, b: 2.0, c: 0.0, kind: 0 }];
+                    let (mut seed, mut x, mut values, mut out) = (11_u64, [0.0], [0.0; 2000], empty());
+                    // SAFETY: buffers are valid and disjoint; callbacks cannot unwind for these inputs.
+                    assert_eq!(unsafe { $fixed(Some(first), core::ptr::null_mut(), d.as_ptr(), 1, Some(split_mix), (&raw mut seed).cast(), 0.95, x.as_mut_ptr(), 1, values.as_mut_ptr(), values.len(), &mut out, core::ptr::null_mut()) }, 0);
+                    let expected = ricemath_gum::monte_carlo_fixed(&TestModel(false), &[distribution_of(&d[0]).unwrap()], &mut SplitMix(11), 0.95, &mut x, &mut values).unwrap();
+                    summary_bits!(out, summary_of(&expected));
+                    let d = [RmGumDistribution { a: 0.0, b: 1.0, c: 0.0, kind: 1 }; 2];
+                    let (mut x, mut values) = ([0.0; 2], std::vec![0.0; 400_000]);
+                    let mut out = RmGumMcResult { summary: empty(), trials: 0, batches: 0, numerical_tolerance: 0.0 };
+                    seed = 21;
+                    // SAFETY: buffers are valid and disjoint; callback contexts and inputs match their types.
+                    assert_eq!(unsafe { $adaptive(Some(sum2), core::ptr::null_mut(), d.as_ptr(), 2, Some(split_mix), (&raw mut seed).cast(), 0.95, 1, x.as_mut_ptr(), 2, values.as_mut_ptr(), values.len(), &mut out, core::ptr::null_mut()) }, 0);
+                    let expected = mc_result_of(&ricemath_gum::monte_carlo_adaptive(&TestModel(true), &[distribution_of(&d[0]).unwrap(); 2], &mut SplitMix(21), 0.95, 1, &mut x, &mut values).unwrap());
+                    summary_bits!(out.summary, expected.summary);
+                    assert_eq!((out.trials, out.batches, out.numerical_tolerance.to_bits()), (expected.trials, expected.batches, expected.numerical_tolerance.to_bits()));
+                }
+                #[test]
+                fn errors_and_details() {
+                    let (mut seed, mut detail) = (1_u64, dirty_detail());
+                    let callback: RmGumRandomFn = Some(split_mix);
+                    let marker: $ty = -123.0;
+                    for (kind, b, callback, code, field, reason) in [
+                        (7, 1.0, callback, 257, "kind", "must be 0 (normal), 1 (rectangular), 2 (triangular), 3 (arcsine) or 4 (student t)"),
+                        (0, -1.0, Some(split_mix), 257, "standard_deviation", "each value must be finite and at least 0"),
+                        (0, 1.0, None, 516, "rng", "the pointer is null")] {
+                        let d = RmGumDistribution { a: 0.0, b, c: 0.0, kind };
+                        let mut out: $ty = -123.0;
+                        for ptr in [&raw mut detail, core::ptr::null_mut()] {
+                            // SAFETY: live disjoint buffers and valid context; null callback is checked.
+                            assert_eq!(unsafe { $sample(&d, callback, (&raw mut seed).cast(), &mut out, ptr) }, code);
+                            assert_eq!(out.to_bits(), marker.to_bits());
+                        }
+                        check_detail(&detail, code, field, reason);
+                    }
+                    let mut d = [RmGumDistribution { a: 0.0, b: 1.0, c: 0.0, kind: 0 }; 65]; d[1].kind = 7;
+                    let (mut x, mut values) = ([0.0], [0.0; 10]);
+                    for (n, digits, code, field, reason) in [(65, 1, 769, "inputs", "more than 64 inputs in the C library"), (2, 1, 769, "kind", "must be 0 (normal), 1 (rectangular), 2 (triangular), 3 (arcsine) or 4 (student t)"), (1, 0, 2049, "significant_digits", "must be from 1 to 15"), (1, 1, 3, "", "buffer cannot hold another complete batch")] {
+                        let mut out = RmGumMcResult { summary: empty(), trials: 123, batches: 456, numerical_tolerance: -123.0 };
+                        for ptr in [&raw mut detail, core::ptr::null_mut()] {
+                            // SAFETY: all buffers are disjoint and valid for their lengths.
+                            assert_eq!(unsafe { $adaptive(Some(first), core::ptr::null_mut(), d.as_ptr(), n, Some(split_mix), (&raw mut seed).cast(), 0.95, digits, x.as_mut_ptr(), 1, values.as_mut_ptr(), 10, &mut out, ptr) }, code);
+                            summary_bits!(out.summary, empty());
+                            assert_eq!((out.trials, out.batches, out.numerical_tolerance.to_bits()), (123, 456, marker.to_bits()));
+                        }
+                        check_detail(&detail, code, field, reason);
+                    }
+                    let bad_model: RmGumModelFn<$ty> = Some(nan);
+                    for (model, null_out, code) in [(None, false, 260), (bad_model, false, 2), (Some(first), true, 3076)] {
+                        let mut out = empty();
+                        let ptr = if null_out { core::ptr::null_mut() } else { &raw mut out };
+                        // SAFETY: buffers are valid; null callbacks and output are checked.
+                        assert_eq!(unsafe { $fixed(model, core::ptr::null_mut(), d.as_ptr(), 1, Some(split_mix), (&raw mut seed).cast(), 0.95, x.as_mut_ptr(), 1, values.as_mut_ptr(), 10, ptr, core::ptr::null_mut()) }, code);
+                        summary_bits!(out, empty());
+                    }
+                    // SAFETY: null output is checked; all other arguments are live disjoint storage.
+                    assert_eq!(unsafe { $sample(d.as_ptr(), Some(split_mix), (&raw mut seed).cast(), core::ptr::null_mut(), core::ptr::null_mut()) }, 1028);
+                    // SAFETY: null output is checked; values is valid writable storage.
+                    assert_eq!(unsafe { $summary(values.as_mut_ptr(), 10, 0.5, core::ptr::null_mut(), core::ptr::null_mut()) }, 1028);
+                    // SAFETY: null output is checked; callbacks and buffers are valid.
+                    assert_eq!(unsafe { $adaptive(Some(first), core::ptr::null_mut(), d.as_ptr(), 1, Some(split_mix), (&raw mut seed).cast(), 0.95, 1, x.as_mut_ptr(), 1, values.as_mut_ptr(), 10, core::ptr::null_mut(), core::ptr::null_mut()) }, 3332);
+                }
+                #[test]
+                fn layouts() {
+                    use core::mem::{size_of, offset_of};
+                    assert_eq!([size_of::<RmGumDistribution<$ty>>(), offset_of!(RmGumDistribution<$ty>, kind), size_of::<RmGumMcSummary<$ty>>(), size_of::<RmGumMcResult<$ty>>(), offset_of!(RmGumMcResult<$ty>, trials), offset_of!(RmGumMcResult<$ty>, batches), offset_of!(RmGumMcResult<$ty>, numerical_tolerance)], $sizes);
+                }
+            }
+        };
+    }
+    mc_tests! { mc_double, f64, rm_gum_sample, rm_gum_mc_summary, rm_gum_monte_carlo_fixed, rm_gum_monte_carlo_adaptive, [32, 24, 48, 72, 48, 56, 64] }
+    mc_tests! { mc_single, f32, rm_gum_sample_f32, rm_gum_mc_summary_f32, rm_gum_monte_carlo_fixed_f32, rm_gum_monte_carlo_adaptive_f32, [16, 12, 24, 48, 24, 32, 40] }
 
     fn check_detail(d: &RmGumErrorDetail, code: i32, field: &str, reason: &str) {
         assert_eq!(d.code, code);
@@ -547,18 +932,18 @@ mod tests {
             }
         };
     }
-    fixture! { normal_cdf, normal_cdf_f32, ricemath_gum::normal::normal_cdf, rm_gum_normal_cdf, rm_gum_normal_cdf_f32, (-37.5), (<f32 as ricemath_gum::Float>::from_f64(-10.0)) }
-    fixture! { normal_quantile, normal_quantile_f32, ricemath_gum::normal::normal_quantile, rm_gum_normal_quantile, rm_gum_normal_quantile_f32, (1e-300), (<f32 as ricemath_gum::Float>::from_f64(1.000_000_003_171_076_9e-30)) }
-    fixture! { student_t_cdf, student_t_cdf_f32, ricemath_gum::student_t::student_t_cdf, rm_gum_student_t_cdf, rm_gum_student_t_cdf_f32, (-100_000_000.0, 0.5), (<f32 as ricemath_gum::Float>::from_f64(-100_000_000.0), <f32 as ricemath_gum::Float>::from_f64(0.5)) }
-    fixture! { student_t_quantile, student_t_quantile_f32, ricemath_gum::student_t::student_t_quantile, rm_gum_student_t_quantile, rm_gum_student_t_quantile_f32, (1e-10, 0.5), (<f32 as ricemath_gum::Float>::from_f64(1.000_000_013_351_432e-10), <f32 as ricemath_gum::Float>::from_f64(0.5)) }
-    fixture! { coverage_factor, coverage_factor_f32, ricemath_gum::coverage::coverage_factor, rm_gum_coverage_factor, rm_gum_coverage_factor_f32, (0.5, 1.0), (<f32 as ricemath_gum::Float>::from_f64(0.5), <f32 as ricemath_gum::Float>::from_f64(1.0)) }
-    fixture! { expanded_uncertainty, expanded_uncertainty_f32, ricemath_gum::coverage::expanded_uncertainty, rm_gum_expanded_uncertainty, rm_gum_expanded_uncertainty_f32, (0.0, 0.95, 2.0), (<f32 as ricemath_gum::Float>::from_f64(0.0), <f32 as ricemath_gum::Float>::from_f64(0.949_999_988_079_071), <f32 as ricemath_gum::Float>::from_f64(2.0)) }
-    fixture! { coverage_probability, coverage_probability_f32, ricemath_gum::coverage::coverage_probability, rm_gum_coverage_probability, rm_gum_coverage_probability_f32, (0.0, 1.0), (<f32 as ricemath_gum::Float>::from_f64(0.0), <f32 as ricemath_gum::Float>::from_f64(1.0)) }
-    fixture! { type_b_degrees_of_freedom, type_b_degrees_of_freedom_f32, ricemath_gum::welch::type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom_f32, (0.5), (<f32 as ricemath_gum::Float>::from_f64(0.5)) }
-    fixture!(@slice effective_degrees_of_freedom, effective_degrees_of_freedom_f32, ricemath_gum::welch::effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom_f32, ([1.039_603_601_593_170_2], [3.824_731_940_323_824_5], [50.0]), ([<f32 as ricemath_gum::Float>::from_f64(1.039_603_590_965_271)], [<f32 as ricemath_gum::Float>::from_f64(3.824_731_826_782_226_6)], [<f32 as ricemath_gum::Float>::from_f64(50.0)]));
-    fixture!(@slice combined_standard_uncertainty, combined_standard_uncertainty_f32, ricemath_gum::combine::combined_standard_uncertainty, rm_gum_combined_standard_uncertainty, rm_gum_combined_standard_uncertainty_f32, ([-0.002_173_083_131_720_221], [0.008_765_454_478_991_595]), ([<f32 as ricemath_gum::Float>::from_f64(-0.002_173_083_135_858_178)], [<f32 as ricemath_gum::Float>::from_f64(0.008_765_454_404_056_072)]));
-    fixture!(@slice combined_standard_uncertainty_correlated, combined_standard_uncertainty_correlated_f32, ricemath_gum::combine::combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated_f32, ([-0.110_637_903_123_053_38], [0.001_950_708_251_940_169_2], [1.0]), ([<f32 as ricemath_gum::Float>::from_f64(-0.110_637_903_213_500_98)], [<f32 as ricemath_gum::Float>::from_f64(0.001_950_708_217_918_872_8)], [<f32 as ricemath_gum::Float>::from_f64(1.0)]));
-    fixture!(@slice combined_standard_uncertainty_covariance, combined_standard_uncertainty_covariance_f32, ricemath_gum::combine::combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance_f32, ([-0.018_203_144_528_501_282], [0.163_390_774_042_848_94]), ([<f32 as ricemath_gum::Float>::from_f64(-0.018_203_144_893_050_194)], [<f32 as ricemath_gum::Float>::from_f64(0.163_390_770_554_542_54)]));
+    fixture! { normal_cdf, normal_cdf_f32, ricemath_gum::normal::normal_cdf, rm_gum_normal_cdf, rm_gum_normal_cdf_f32, (-37.5), (<f32 as Float>::from_f64(-10.0)) }
+    fixture! { normal_quantile, normal_quantile_f32, ricemath_gum::normal::normal_quantile, rm_gum_normal_quantile, rm_gum_normal_quantile_f32, (1e-300), (<f32 as Float>::from_f64(1.000_000_003_171_076_9e-30)) }
+    fixture! { student_t_cdf, student_t_cdf_f32, ricemath_gum::student_t::student_t_cdf, rm_gum_student_t_cdf, rm_gum_student_t_cdf_f32, (-100_000_000.0, 0.5), (<f32 as Float>::from_f64(-100_000_000.0), <f32 as Float>::from_f64(0.5)) }
+    fixture! { student_t_quantile, student_t_quantile_f32, ricemath_gum::student_t::student_t_quantile, rm_gum_student_t_quantile, rm_gum_student_t_quantile_f32, (1e-10, 0.5), (<f32 as Float>::from_f64(1.000_000_013_351_432e-10), <f32 as Float>::from_f64(0.5)) }
+    fixture! { coverage_factor, coverage_factor_f32, ricemath_gum::coverage::coverage_factor, rm_gum_coverage_factor, rm_gum_coverage_factor_f32, (0.5, 1.0), (<f32 as Float>::from_f64(0.5), <f32 as Float>::from_f64(1.0)) }
+    fixture! { expanded_uncertainty, expanded_uncertainty_f32, ricemath_gum::coverage::expanded_uncertainty, rm_gum_expanded_uncertainty, rm_gum_expanded_uncertainty_f32, (0.0, 0.95, 2.0), (<f32 as Float>::from_f64(0.0), <f32 as Float>::from_f64(0.949_999_988_079_071), <f32 as Float>::from_f64(2.0)) }
+    fixture! { coverage_probability, coverage_probability_f32, ricemath_gum::coverage::coverage_probability, rm_gum_coverage_probability, rm_gum_coverage_probability_f32, (0.0, 1.0), (<f32 as Float>::from_f64(0.0), <f32 as Float>::from_f64(1.0)) }
+    fixture! { type_b_degrees_of_freedom, type_b_degrees_of_freedom_f32, ricemath_gum::welch::type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom_f32, (0.5), (<f32 as Float>::from_f64(0.5)) }
+    fixture!(@slice effective_degrees_of_freedom, effective_degrees_of_freedom_f32, ricemath_gum::welch::effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom_f32, ([1.039_603_601_593_170_2], [3.824_731_940_323_824_5], [50.0]), ([<f32 as Float>::from_f64(1.039_603_590_965_271)], [<f32 as Float>::from_f64(3.824_731_826_782_226_6)], [<f32 as Float>::from_f64(50.0)]));
+    fixture!(@slice combined_standard_uncertainty, combined_standard_uncertainty_f32, ricemath_gum::combine::combined_standard_uncertainty, rm_gum_combined_standard_uncertainty, rm_gum_combined_standard_uncertainty_f32, ([-0.002_173_083_131_720_221], [0.008_765_454_478_991_595]), ([<f32 as Float>::from_f64(-0.002_173_083_135_858_178)], [<f32 as Float>::from_f64(0.008_765_454_404_056_072)]));
+    fixture!(@slice combined_standard_uncertainty_correlated, combined_standard_uncertainty_correlated_f32, ricemath_gum::combine::combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated_f32, ([-0.110_637_903_123_053_38], [0.001_950_708_251_940_169_2], [1.0]), ([<f32 as Float>::from_f64(-0.110_637_903_213_500_98)], [<f32 as Float>::from_f64(0.001_950_708_217_918_872_8)], [<f32 as Float>::from_f64(1.0)]));
+    fixture!(@slice combined_standard_uncertainty_covariance, combined_standard_uncertainty_covariance_f32, ricemath_gum::combine::combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance_f32, ([-0.018_203_144_528_501_282], [0.163_390_774_042_848_94]), ([<f32 as Float>::from_f64(-0.018_203_144_893_050_194)], [<f32 as Float>::from_f64(0.163_390_770_554_542_54)]));
     macro_rules! checks {
         ($module:ident, $ty:ty, $cdf:ident, $quantile:ident, $t:ident, $expanded:ident, $combined:ident, $uniform:ident) => {
             mod $module {
