@@ -6,29 +6,24 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Status: 0 is success; otherwise kind = code & 255, plus
- * 256 * (position + 1), where position is the zero-based named argument index.
- * A distribution parameter error names the distribution argument position.
- * Kinds: 0 ok, 1 invalid_input, 2 no_value, 3 no_convergence,
- * 4 null_pointer, 5 panic (caught with std), 6 unknown_error.
- * Distribution tags: 0 normal (a mean, b standard deviation),
- * 1 rectangular (a lower, b upper), 2 triangular (a lower, b mode, c upper),
- * 3 arcsine (a lower, b upper), 4 student t (a mean, b scale, c degrees of freedom).
- * Unused distribution fields are ignored. RM_GUM_MAX_INPUTS limits C model inputs.
- * Status 0 writes *out; any other status leaves *out unchanged. Work buffers,
- * including values, retain what the core left in them (summary sorts values).
- * Required NULL pointers give kind 4 with their argument position. Slice pointers
- * must not be NULL even with length 0. Callback ctx may be NULL. NULL detail is
- * allowed and is never a null pointer error. A supplied detail must be writable
- * and disjoint from other arguments; each call in progress uses its own struct.
- * Non-null pointers must be aligned and valid for their lengths; buffers must be
- * disjoint, each slice within one allocation of at most PTRDIFF_MAX bytes.
- * Callbacks run on the calling thread and must not unwind or retain pointers.
- * Contexts must be valid for callbacks, which must not access the work buffers.
- * No stored state: independent calls can run on different threads.
- * Returned strings are static and NUL-terminated.
- * Rust model-derivative functions sensitivity_coefficients, mixed_derivatives,
- * second_order_standard_uncertainty and uncertainty_budget are not in this API.
+/* Status 0 succeeds; otherwise kind = code & 255 and the named argument's
+ * zero-based position contributes 256 * (position + 1). Distribution parameter
+ * errors use the distribution argument position. Kinds: 0 ok, 1 invalid_input,
+ * 2 no_value, 3 no_convergence, 4 null_pointer, 5 panic (std), 6 unknown_error.
+ * Distribution codes and fields: 0 normal (a mean, b standard deviation);
+ * 1 rectangular (a lower, b upper); 2 triangular (a lower, b mode, c upper);
+ * 3 arcsine (a lower, b upper); 4 student t (a mean, b scale, c degrees of freedom).
+ * Unused fields are ignored. RM_GUM_MAX_INPUTS limits independent model inputs.
+ * Status 0 writes *out; errors leave it unchanged. Work buffers, including values,
+ * retain core mutations (summary sorts values). Required NULL pointers give kind 4
+ * with their position, even for empty slices. NULL ctx and detail are allowed;
+ * NULL detail is never an error. Non-null pointers must be aligned and valid;
+ * buffers and detail must be disjoint, each slice in one allocation <= PTRDIFF_MAX.
+ * Callbacks run on the calling thread, must not unwind, retain pointers, or access
+ * work buffers. Contexts must be valid. Each call uses its own writable detail.
+ * No stored state; independent calls can run on different threads. Strings are static.
+ * Rust sensitivity_coefficients, mixed_derivatives, second_order_standard_uncertainty
+ * and uncertainty_budget (the four model-derivative functions) are not in this API.
  */
 #define RM_GUM_OK 0 /* Success. */
 #define RM_GUM_INVALID_INPUT 1 /* `InvalidInput` from the core. */
