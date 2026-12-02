@@ -1,4 +1,4 @@
-"""Generate O/X values for the chi-square coverage region factor; no library under test is called."""
+"""Generate O/X chi-square coverage region values without calling the library under test."""
 import argparse
 import datetime as dt
 import math
@@ -41,12 +41,13 @@ def mirror_tail(h: float, m: int, dtype: type) -> float:
 
 
 def rows(dtype: type, date: str) -> list[str]:
-    """Build the rows of one precision; bound factor is the least power of 2 >= 8 err / (eps scale)."""
+    """Build rows; bound factor is the least power of 2 >= 8 err / (eps scale)."""
     eps = float(np.finfo(dtype).eps)
     head = (f"# gen_coverage_region.py v1; Python {platform.python_version()}; "
             f"mpmath {mpmath.__version__}; scipy {scipy.__version__}; numpy {np.__version__}; "
             f"date {date}; precision 60 digits")
-    out = [head, "# columns: fn, arg (p or k), m, error or -, ref, x (scipy), scale, k (bound = k eps scale)"]
+    out = [head, "# columns: fn, arg (p or k), m, error or -, ref, x (scipy), scale, "
+           "k (bound = k eps scale)"]
     with mpmath.workdps(60):
         for m in MS:
             half = mpmath.mpf(m) / 2
@@ -59,13 +60,15 @@ def rows(dtype: type, date: str) -> list[str]:
                 err_q = abs(mirror_tail(float(kref) ** 2 / 2, m, dtype) - float(1 - pm))
                 slope = mpmath.exp(mpmath.log(2) + (m - 1) * mpmath.log(kref) - kref**2 / 2
                                    - half * mpmath.log(2) - mpmath.loggamma(half))
-                mult = 2 ** math.ceil(math.log2(max(64.0, 8.0 * err_q / float(slope) / (eps * float(kref)))))
+                mult = 2 ** math.ceil(math.log2(max(
+                    64.0, 8.0 * err_q / float(slope) / (eps * float(kref)))))
                 out.append(f"coverage_region_factor\t{float(p)!r}\t{m}\t-\t{mpmath.nstr(kref, 40)}"
                            f"\t{kx!r}\t{float(kref)!r}\t{mult}")
                 ref_p = oracle_probability(mpmath.mpf(float(k)), m)
                 err_p = abs(mirror_tail(float(k) ** 2 / 2, m, dtype) - float(1 - ref_p))
                 mult_p = 2 ** math.ceil(math.log2(max(64.0, 8.0 * err_p / eps)))
-                out.append(f"coverage_region_probability\t{float(k)!r}\t{m}\t-\t{mpmath.nstr(ref_p, 40)}"
+                out.append(f"coverage_region_probability\t{float(k)!r}\t{m}\t-\t"
+                           f"{mpmath.nstr(ref_p, 40)}"
                            f"\t{float(scipy.stats.chi2.cdf(float(k) ** 2, m))!r}\t1\t{mult_p}")
     out += [f"coverage_region_{fn}\t{arg}\t{m}\t{name}\t0\t0\t1\t1" for fn, arg, m, name in BAD]
     return out
