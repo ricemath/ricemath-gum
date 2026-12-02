@@ -27,8 +27,7 @@ static T first##S(const T *x, size_t n, void *ctx) { \
     (void)n; (void)ctx; return x[0]; \
 } \
 static void scalar##S(void) { \
-    T out = 0; T factor = 0; T quantile = 0; \
-    const T c[] = {3, 4}; const T u[] = {1, 1}; \
+    T out = 0, factor = 0, quantile = 0; const T c[] = {3, 4}, u[] = {1, 1}; \
     CHECK(rm_gum_normal_cdf##S(0, &out, NULL) == 0); CHECK(out == (T)0.5); CHECK(rm_gum_student_t_cdf##S(0, 3, &out, NULL) == 0); \
     CHECK(fabs((double)out - 0.5) <= (EPS)); CHECK(rm_gum_combined_standard_uncertainty##S(c, 2, u, 2, &out, NULL) == 0); \
     CHECK(fabs((double)out / 5 - 1) <= (EPS)); CHECK(rm_gum_coverage_factor##S((T)0.95, (T)1e6, &factor, NULL) == 0); \
@@ -36,16 +35,11 @@ static void scalar##S(void) { \
     FINITE(rm_gum_normal_quantile##S((T)(sizeof(T) == sizeof(float) ? 1e-30 : 1e-300), &out, NULL)); FINITE(rm_gum_student_t_cdf##S((T)-1e8, (T)0.5, &out, NULL)); \
     FINITE(rm_gum_student_t_quantile##S((T)1e-10, (T)0.5, &out, NULL)); FINITE(rm_gum_coverage_factor##S((T)0.5, 1, &out, NULL)); FINITE(rm_gum_expanded_uncertainty##S(0, (T)0.95, 2, &out, NULL)); \
     FINITE(rm_gum_coverage_probability##S(0, 1, &out, NULL)); FINITE(rm_gum_type_b_degrees_of_freedom##S((T)0.5, &out, NULL)); \
-    { const T a[] = {(T)1.0396036015931702}; const T b[] = {(T)3.8247319403238245}; const T nu[] = {50}; \
-      FINITE(rm_gum_effective_degrees_of_freedom##S(a, 1, b, 1, nu, 1, &out, NULL)); } \
-    { const T a[] = {(T)-0.002173083131720221}; const T b[] = {(T)0.008765454478991595}; \
-      FINITE(rm_gum_combined_standard_uncertainty##S(a, 1, b, 1, &out, NULL)); } \
-    { const T a[] = {(T)-0.11063790312305338}; const T b[] = {(T)0.0019507082519401692}; const T r[] = {1}; \
-      FINITE(rm_gum_combined_standard_uncertainty_correlated##S(a, 1, b, 1, r, 1, &out, NULL)); } \
-    { const T a[] = {(T)-0.018203144528501282}; const T v[] = {(T)0.16339077404284894}; \
-      FINITE(rm_gum_combined_standard_uncertainty_covariance##S(a, 1, v, 1, &out, NULL)); } FINITE(rm_gum_uniform_open##S(0, &out, NULL)); CHECK(out > 0 && out < 1); \
-    out = -123; CHECK(rm_gum_normal_quantile##S((T)1.5, &out, NULL) == 257); \
-    CHECK(out == -123); CHECK(rm_gum_combined_standard_uncertainty##S(c, 2, u, 1, &out, NULL) == 769); \
+    { const T a[] = {(T)1.0396036015931702}; const T b[] = {(T)3.8247319403238245}; const T nu[] = {50}; FINITE(rm_gum_effective_degrees_of_freedom##S(a, 1, b, 1, nu, 1, &out, NULL)); } \
+    { const T a[] = {(T)-0.002173083131720221}; const T b[] = {(T)0.008765454478991595}; FINITE(rm_gum_combined_standard_uncertainty##S(a, 1, b, 1, &out, NULL)); } \
+    { const T a[] = {(T)-0.11063790312305338}; const T b[] = {(T)0.0019507082519401692}; const T r[] = {1}; FINITE(rm_gum_combined_standard_uncertainty_correlated##S(a, 1, b, 1, r, 1, &out, NULL)); } \
+    { const T a[] = {(T)-0.018203144528501282}; const T v[] = {(T)0.16339077404284894}; FINITE(rm_gum_combined_standard_uncertainty_covariance##S(a, 1, v, 1, &out, NULL)); } FINITE(rm_gum_uniform_open##S(0, &out, NULL)); CHECK(out > 0 && out < 1); \
+    out = -123; CHECK(rm_gum_normal_quantile##S((T)1.5, &out, NULL) == 257); CHECK(out == -123); CHECK(rm_gum_combined_standard_uncertainty##S(c, 2, u, 1, &out, NULL) == 769); \
 } \
 static void layout##S(void) { \
     CHECK(sizeof(rm_gum_distribution##S) == (DSIZE)); OFFSET(rm_gum_distribution##S, a, 0); OFFSET(rm_gum_distribution##S, b, sizeof(T)); \
@@ -57,19 +51,14 @@ static void layout##S(void) { \
     OFFSET(rm_gum_mc_result##S, trials, 6 * sizeof(T)); OFFSET(rm_gum_mc_result##S, batches, 6 * sizeof(T) + 8); OFFSET(rm_gum_mc_result##S, numerical_tolerance, 6 * sizeof(T) + 16); \
 } \
 static void monte_carlo##S(void) { \
-    static T values[400000]; \
-    T small[] = {3, 1, 2, 5, 4}; T x[1]; T out = 0; \
+    static T values[400000]; T small[] = {3, 1, 2, 5, 4}, x[1], out = 0; \
     rm_gum_mc_summary_values##S summary; rm_gum_mc_result##S result; \
     rm_gum_distribution##S d = {10, 2, 0, RM_GUM_DIST_NORMAL}; \
-    uint64_t seed = 11; \
-    CHECK(rm_gum_mc_summary##S(small, 5, (T)0.5, &summary, NULL) == 0); CHECK(summary.mean == 3); \
+    uint64_t seed = 11; CHECK(rm_gum_mc_summary##S(small, 5, (T)0.5, &summary, NULL) == 0); CHECK(summary.mean == 3); \
     for (size_t i = 0; i < 5; ++i) { CHECK(small[i] == (T)(i + 1)); } \
-    CHECK(rm_gum_monte_carlo_fixed##S(first##S, NULL, &d, 1, splitmix, &seed, \
-          (T)0.95, x, 1, values, 20000, &summary, NULL) == 0); \
+    CHECK(rm_gum_monte_carlo_fixed##S(first##S, NULL, &d, 1, splitmix, &seed, (T)0.95, x, 1, values, 20000, &summary, NULL) == 0); \
     CHECK(fabs((double)summary.mean - 10) < 0.1); CHECK(fabs((double)summary.standard_uncertainty - 2) < 0.1); \
-    seed = 21; \
-    CHECK(rm_gum_monte_carlo_adaptive##S(first##S, NULL, &d, 1, splitmix, &seed, \
-          (T)0.95, 2, x, 1, values, 400000, &result, NULL) == 0); \
+    seed = 21; CHECK(rm_gum_monte_carlo_adaptive##S(first##S, NULL, &d, 1, splitmix, &seed, (T)0.95, 2, x, 1, values, 400000, &result, NULL) == 0); \
     for (int32_t kind = RM_GUM_DIST_RECTANGULAR; kind <= RM_GUM_DIST_ARCSINE; ++kind) { \
         d.a = -1; d.b = kind == RM_GUM_DIST_TRIANGULAR ? 0 : 1; d.c = 1; d.kind = kind; \
         CHECK(rm_gum_sample##S(&d, splitmix, &seed, &out, NULL) == 0); CHECK(out >= -1 && out <= 1); \
@@ -84,8 +73,7 @@ int main(void) {
                                        "null_pointer", "panic", "unknown_error"};
     layout(); layout_f32(); scalar(); scalar_f32(); monte_carlo(); monte_carlo_f32();
     for (int32_t i = 0; i < 7; ++i) { CHECK(strcmp(rm_gum_error_kind_name(i), names[i]) == 0); }
-    CHECK(rm_gum_error_kind(769) == 1);
-    CHECK(strcmp(rm_gum_error_kind_name(257), "invalid_input") == 0);
+    CHECK(rm_gum_error_kind(769) == 1); CHECK(strcmp(rm_gum_error_kind_name(257), "invalid_input") == 0);
     CHECK(strcmp(rm_gum_error_kind_name(99), "unknown") == 0);
     CHECK(rm_gum_version()[0] != '\0');
     printf("%u checks\n", checks);
