@@ -1,6 +1,7 @@
 """Generate Type A O/X fixtures and mirror-derived bounds; no crate calls."""
 
 import argparse
+import importlib.metadata
 import math
 import pathlib
 import platform
@@ -9,7 +10,6 @@ from fractions import Fraction
 import mpmath as mp
 import numpy as np
 import scipy
-import sympy
 
 FUNCTIONS = ("type_a_evaluation", "type_a_covariance_of_means", "type_a_correlation")
 
@@ -59,7 +59,8 @@ def generate(dtype: type, date: str) -> None:
     rng = np.random.default_rng(1002026)
     for n in (2, 3, 5, 10, 100, 1000):
         for offset in (0, 1e6, 1e12, None):
-            x = np.full(n, 7, dtype=dtype) if offset is None else (rng.normal(size=n) + offset).astype(dtype)
+            x = (np.full(n, 7, dtype=dtype) if offset is None
+                 else (rng.normal(size=n) + offset).astype(dtype))
             y = (0.6 * x.astype(np.float64) + rng.normal(size=n)).astype(dtype)
             o, ref, mirror = outputs(x, y)
             magnitude = max(1.0, float(np.max(np.abs(x))), float(np.max(np.abs(y))))
@@ -94,8 +95,12 @@ def generate(dtype: type, date: str) -> None:
     path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     path.mkdir(exist_ok=True)
     suffix = "_f32" if dtype is np.float32 else ""
+    try:
+        sympy_version = importlib.metadata.version("sympy")
+    except importlib.metadata.PackageNotFoundError:
+        sympy_version = "unavailable (not used)"
     header = (f"# gen_type_a.py v1; {date}; Python {platform.python_version()}; "
-              f"mpmath {mp.__version__}; sympy {sympy.__version__}; numpy {np.__version__}; "
+              f"mpmath {mp.__version__}; sympy {sympy_version}; numpy {np.__version__}; "
               f"scipy {scipy.__version__}; 60 digits\n"
               "# O exact fractions then 60-digit roots; X NumPy float64; bound k eps scale.\n"
               "# scale: input magnitude for mean/s, magnitude/sqrt(n) for u, n for nu; "
