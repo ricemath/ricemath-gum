@@ -1,0 +1,354 @@
+//! Thin C layer over ricemath-gum, with no formulas or mutable state of its own.
+//! Status zero means success; otherwise the low byte is the error kind and the
+//! upper bytes encode the one-based argument position, if known. Outputs are
+//! written once on success and kept unchanged on error. Returned strings are static.
+//! The four model-derivative functions (`sensitivity_coefficients`, `mixed_derivatives`,
+//! `second_order_standard_uncertainty`, `uncertainty_budget`) require Rust `Scalar` models:
+//! C callbacks cannot evaluate dual numbers or jets. C callers supply coefficients.
+#![cfg_attr(not(feature = "std"), no_std)]
+
+use core::ffi::c_char;
+use ricemath_gum::Error;
+
+// The core functions return errors and do not panic. A static library is the last Rust artifact of a firmware image, so it must hold the handler.
+#[cfg(all(not(feature = "std"), target_os = "none"))]
+#[panic_handler]
+fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
+    loop {
+        core::hint::spin_loop();
+    }
+}
+
+/// Success.
+pub const RM_GUM_OK: i32 = 0;
+/// `InvalidInput` from the core.
+pub const RM_GUM_INVALID_INPUT: i32 = 1;
+/// `NoValue` from the core.
+pub const RM_GUM_NO_VALUE: i32 = 2;
+/// `NoConvergence` from the core.
+pub const RM_GUM_NO_CONVERGENCE: i32 = 3;
+/// A required pointer is null, including an empty slice pointer.
+pub const RM_GUM_NULL_POINTER: i32 = 4;
+/// A panic caught with the std feature.
+pub const RM_GUM_PANIC: i32 = 5;
+/// An error variant unknown to this version.
+pub const RM_GUM_UNKNOWN_ERROR: i32 = 6;
+
+/// Encode a core error and its position among the C argument names.
+#[must_use]
+pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
+    match e {
+        Error::InvalidInput { name, .. } => {
+            let position = inputs
+                .iter()
+                .position(|input| input == name)
+                .and_then(|k| i32::try_from(k).ok())
+                .and_then(|k| k.checked_add(1))
+                .and_then(|k| k.checked_mul(256))
+                .and_then(|k| k.checked_add(RM_GUM_INVALID_INPUT));
+            position.unwrap_or(RM_GUM_INVALID_INPUT)
+        }
+        Error::NoValue { .. } => RM_GUM_NO_VALUE,
+        Error::NoConvergence { .. } => RM_GUM_NO_CONVERGENCE,
+        _ => RM_GUM_UNKNOWN_ERROR,
+    }
+}
+
+/// Return the low-byte status kind.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_gum_error_kind(code: i32) -> i32 {
+    code & 255
+}
+
+/// Return the static NUL-terminated name of the status kind.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_gum_error_kind_name(code: i32) -> *const c_char {
+    match rm_gum_error_kind(code) {
+        RM_GUM_OK => c"ok".as_ptr(),
+        RM_GUM_INVALID_INPUT => c"invalid_input".as_ptr(),
+        RM_GUM_NO_VALUE => c"no_value".as_ptr(),
+        RM_GUM_NO_CONVERGENCE => c"no_convergence".as_ptr(),
+        RM_GUM_NULL_POINTER => c"null_pointer".as_ptr(),
+        RM_GUM_PANIC => c"panic".as_ptr(),
+        RM_GUM_UNKNOWN_ERROR => c"unknown_error".as_ptr(),
+        _ => c"unknown".as_ptr(),
+    }
+}
+
+/// Return the static NUL-terminated core version.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_gum_version() -> *const c_char {
+    static VERSION: [u8; ricemath_gum::VERSION.len() + 1] = const {
+        let mut bytes = [0; ricemath_gum::VERSION.len() + 1];
+        let mut src = ricemath_gum::VERSION.as_bytes();
+        let mut dst: &mut [u8] = &mut bytes;
+        while let ([head, tail @ ..], [slot, rest @ ..]) = (src, dst) {
+            *slot = *head;
+            src = tail;
+            dst = rest;
+        }
+        bytes
+    };
+    VERSION.as_ptr().cast()
+}
+
+fn call<T>(out: *mut T, names: &[&str], f: impl FnOnce() -> Result<T, Error>) -> i32 {
+    #[cfg(feature = "std")]
+    let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
+        return RM_GUM_PANIC;
+    };
+    #[cfg(not(feature = "std"))]
+    let result = f();
+    match result {
+        Ok(value) => {
+            // SAFETY: every caller checks null and requires aligned, writable storage.
+            unsafe { out.write(value) };
+            RM_GUM_OK
+        }
+        Err(e) => error_code(&e, names),
+    }
+}
+
+macro_rules! scalar {
+    ($doc:literal, $f:ident, $f32:ident, $core:path, $($arg:ident),+) => {
+        scalar!(@one $doc, $f, f64, $core, $($arg),+);
+        scalar!(@one $doc, $f32, f32, $core, $($arg),+);
+    };
+    (@one $doc:literal, $f:ident, $ty:ty, $core:path, $($arg:ident),+) => {
+        #[doc = $doc]
+        /// # Safety
+        /// A non-null out must be aligned and writable for one result.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f($($arg: $ty,)+ out: *mut $ty) -> i32 {
+            let names = &[$(stringify!($arg),)+ "out"];
+            if out.is_null() { return RM_GUM_NULL_POINTER + 256 * i32::try_from(names.len()).unwrap_or(0); }
+            call(out, names, || $core($($arg),+))
+        }
+    };
+}
+macro_rules! slices {
+    ($doc:literal, $f:ident, $f32:ident, $core:path, $($arg:ident, $len:ident),+) => {
+        slices!(@one $doc, $f, f64, $core, $($arg, $len),+);
+        slices!(@one $doc, $f32, f32, $core, $($arg, $len),+);
+    };
+    (@one $doc:literal, $f:ident, $ty:ty, $core:path, $($arg:ident, $len:ident),+) => {
+        #[doc = $doc]
+        /// # Safety
+        /// Non-null inputs must be aligned, readable for their lengths, and within
+        /// one allocation with byte size at most `isize::MAX`. Out must be aligned,
+        /// writable for one result, and disjoint from all inputs.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f($($arg: *const $ty, $len: usize,)+ out: *mut $ty) -> i32 {
+            let names = &[$(stringify!($arg), stringify!($len),)+ "out"];
+            for (k, null) in [$($arg.is_null(), false,)+ out.is_null()].iter().enumerate() {
+                if *null { return RM_GUM_NULL_POINTER + 256 * (i32::try_from(k).unwrap_or(0) + 1); }
+            }
+            $(// SAFETY: the caller guarantees a readable allocation and valid slice size; null was checked.
+            let $arg = unsafe { core::slice::from_raw_parts($arg, $len) };)+
+            call(out, names, || $core($($arg),+))
+        }
+    };
+}
+macro_rules! bits {
+    ($doc:literal, $f:ident, $f32:ident, $core:path, $arg:ident) => {
+        bits!(@one $doc, $f, f64, $core, $arg);
+        bits!(@one $doc, $f32, f32, $core, $arg);
+    };
+    (@one $doc:literal, $f:ident, $ty:ty, $core:path, $arg:ident) => {
+        #[doc = $doc]
+        /// # Safety
+        /// A non-null out must be aligned and writable for one result.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f($arg: u64, out: *mut $ty) -> i32 {
+            if out.is_null() { return RM_GUM_NULL_POINTER + 512; }
+            call(out, &[stringify!($arg), "out"], || Ok($core($arg)))
+        }
+    };
+}
+
+scalar! { "Standard normal CDF.", rm_gum_normal_cdf, rm_gum_normal_cdf_f32, ricemath_gum::normal::normal_cdf, z }
+scalar! { "Standard normal quantile.", rm_gum_normal_quantile, rm_gum_normal_quantile_f32, ricemath_gum::normal::normal_quantile, p }
+scalar! { "Student t CDF.", rm_gum_student_t_cdf, rm_gum_student_t_cdf_f32, ricemath_gum::student_t::student_t_cdf, t, nu }
+scalar! { "Student t quantile.", rm_gum_student_t_quantile, rm_gum_student_t_quantile_f32, ricemath_gum::student_t::student_t_quantile, p, nu }
+scalar! { "Coverage factor.", rm_gum_coverage_factor, rm_gum_coverage_factor_f32, ricemath_gum::coverage::coverage_factor, p, nu }
+scalar! { "Expanded uncertainty.", rm_gum_expanded_uncertainty, rm_gum_expanded_uncertainty_f32, ricemath_gum::coverage::expanded_uncertainty, u_c, p, nu }
+scalar! { "Coverage probability.", rm_gum_coverage_probability, rm_gum_coverage_probability_f32, ricemath_gum::coverage::coverage_probability, k, nu }
+scalar! { "Type B degrees of freedom.", rm_gum_type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom_f32, ricemath_gum::welch::type_b_degrees_of_freedom, relative_uncertainty }
+slices! { "Combined standard uncertainty.", rm_gum_combined_standard_uncertainty, rm_gum_combined_standard_uncertainty_f32, ricemath_gum::combine::combined_standard_uncertainty, c, c_len, u, u_len }
+slices! { "Combined uncertainty with correlations.", rm_gum_combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated_f32, ricemath_gum::combine::combined_standard_uncertainty_correlated, c, c_len, u, u_len, r, r_len }
+slices! { "Combined uncertainty with covariances.", rm_gum_combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance_f32, ricemath_gum::combine::combined_standard_uncertainty_covariance, c, c_len, v, v_len }
+slices! { "Effective degrees of freedom.", rm_gum_effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom_f32, ricemath_gum::welch::effective_degrees_of_freedom, c, c_len, u, u_len, nu, nu_len }
+bits! { "Uniform value in the open unit interval.", rm_gum_uniform_open, rm_gum_uniform_open_f32, ricemath_gum::sampling::uniform_open, bits }
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use core::ffi::CStr;
+
+    macro_rules! fixture {
+        ($test:ident, $test32:ident, $core:path, $c:ident, $c32:ident, ($($a:expr),*), ($($b:expr),*)) => {
+            fixture!(@one $test, f64, $core, $c, ($($a),*));
+            fixture!(@one $test32, f32, $core, $c32, ($($b),*));
+        };
+        (@one $test:ident, $ty:ty, $core:path, $c:ident, ($($a:expr),*)) => {
+            #[test]
+            fn $test() {
+                use $core as function;
+                let expected = function::<$ty>($($a),*).unwrap();
+                let mut out: $ty = -123.0;
+                // SAFETY: arguments are live arrays or values, and out is writable.
+                let status = unsafe { $c($($a),*, &mut out) };
+                assert_eq!(status, RM_GUM_OK);
+                assert_eq!(out.to_bits(), expected.to_bits());
+            }
+        };
+        (@slice $test:ident, $test32:ident, $core:path, $c:ident, $c32:ident, ($($a:expr),*), ($($b:expr),*)) => {
+            fixture!(@slice_one $test, f64, $core, $c, ($($a),*));
+            fixture!(@slice_one $test32, f32, $core, $c32, ($($b),*));
+        };
+        (@slice_one $test:ident, $ty:ty, $core:path, $c:ident, ($($a:expr),*)) => {
+            #[test]
+            fn $test() {
+                use $core as function;
+                let expected = function::<$ty>($(&$a),*).unwrap();
+                let mut out: $ty = -123.0;
+                // SAFETY: the arrays are readable for their lengths and out is writable.
+                let status = unsafe { $c($($a.as_ptr(), $a.len()),*, &mut out) };
+                assert_eq!(status, RM_GUM_OK);
+                assert_eq!(out.to_bits(), expected.to_bits());
+            }
+        };
+    }
+    fixture! { normal_cdf, normal_cdf_f32, ricemath_gum::normal::normal_cdf, rm_gum_normal_cdf, rm_gum_normal_cdf_f32, (-37.5), (<f32 as ricemath_gum::Float>::from_f64(-10.0)) }
+    fixture! { normal_quantile, normal_quantile_f32, ricemath_gum::normal::normal_quantile, rm_gum_normal_quantile, rm_gum_normal_quantile_f32, (1e-300), (<f32 as ricemath_gum::Float>::from_f64(1.000_000_003_171_076_9e-30)) }
+    fixture! { student_t_cdf, student_t_cdf_f32, ricemath_gum::student_t::student_t_cdf, rm_gum_student_t_cdf, rm_gum_student_t_cdf_f32, (-100_000_000.0, 0.5), (<f32 as ricemath_gum::Float>::from_f64(-100_000_000.0), <f32 as ricemath_gum::Float>::from_f64(0.5)) }
+    fixture! { student_t_quantile, student_t_quantile_f32, ricemath_gum::student_t::student_t_quantile, rm_gum_student_t_quantile, rm_gum_student_t_quantile_f32, (1e-10, 0.5), (<f32 as ricemath_gum::Float>::from_f64(1.000_000_013_351_432e-10), <f32 as ricemath_gum::Float>::from_f64(0.5)) }
+    fixture! { coverage_factor, coverage_factor_f32, ricemath_gum::coverage::coverage_factor, rm_gum_coverage_factor, rm_gum_coverage_factor_f32, (0.5, 1.0), (<f32 as ricemath_gum::Float>::from_f64(0.5), <f32 as ricemath_gum::Float>::from_f64(1.0)) }
+    fixture! { expanded_uncertainty, expanded_uncertainty_f32, ricemath_gum::coverage::expanded_uncertainty, rm_gum_expanded_uncertainty, rm_gum_expanded_uncertainty_f32, (0.0, 0.95, 2.0), (<f32 as ricemath_gum::Float>::from_f64(0.0), <f32 as ricemath_gum::Float>::from_f64(0.949_999_988_079_071), <f32 as ricemath_gum::Float>::from_f64(2.0)) }
+    fixture! { coverage_probability, coverage_probability_f32, ricemath_gum::coverage::coverage_probability, rm_gum_coverage_probability, rm_gum_coverage_probability_f32, (0.0, 1.0), (<f32 as ricemath_gum::Float>::from_f64(0.0), <f32 as ricemath_gum::Float>::from_f64(1.0)) }
+    fixture! { type_b_degrees_of_freedom, type_b_degrees_of_freedom_f32, ricemath_gum::welch::type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom, rm_gum_type_b_degrees_of_freedom_f32, (0.5), (<f32 as ricemath_gum::Float>::from_f64(0.5)) }
+    fixture!(@slice effective_degrees_of_freedom, effective_degrees_of_freedom_f32, ricemath_gum::welch::effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom, rm_gum_effective_degrees_of_freedom_f32, ([1.039_603_601_593_170_2], [3.824_731_940_323_824_5], [50.0]), ([<f32 as ricemath_gum::Float>::from_f64(1.039_603_590_965_271)], [<f32 as ricemath_gum::Float>::from_f64(3.824_731_826_782_226_6)], [<f32 as ricemath_gum::Float>::from_f64(50.0)]));
+    fixture!(@slice combined_standard_uncertainty, combined_standard_uncertainty_f32, ricemath_gum::combine::combined_standard_uncertainty, rm_gum_combined_standard_uncertainty, rm_gum_combined_standard_uncertainty_f32, ([-0.002_173_083_131_720_221], [0.008_765_454_478_991_595]), ([<f32 as ricemath_gum::Float>::from_f64(-0.002_173_083_135_858_178)], [<f32 as ricemath_gum::Float>::from_f64(0.008_765_454_404_056_072)]));
+    fixture!(@slice combined_standard_uncertainty_correlated, combined_standard_uncertainty_correlated_f32, ricemath_gum::combine::combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated, rm_gum_combined_standard_uncertainty_correlated_f32, ([-0.110_637_903_123_053_38], [0.001_950_708_251_940_169_2], [1.0]), ([<f32 as ricemath_gum::Float>::from_f64(-0.110_637_903_213_500_98)], [<f32 as ricemath_gum::Float>::from_f64(0.001_950_708_217_918_872_8)], [<f32 as ricemath_gum::Float>::from_f64(1.0)]));
+    fixture!(@slice combined_standard_uncertainty_covariance, combined_standard_uncertainty_covariance_f32, ricemath_gum::combine::combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance, rm_gum_combined_standard_uncertainty_covariance_f32, ([-0.018_203_144_528_501_282], [0.163_390_774_042_848_94]), ([<f32 as ricemath_gum::Float>::from_f64(-0.018_203_144_893_050_194)], [<f32 as ricemath_gum::Float>::from_f64(0.163_390_770_554_542_54)]));
+    macro_rules! checks {
+        ($module:ident, $ty:ty, $cdf:ident, $quantile:ident, $t:ident, $expanded:ident, $combined:ident, $uniform:ident) => {
+            mod $module {
+                use super::*;
+                #[test]
+                fn boundary_rules() {
+                    let mut out: $ty = -123.0;
+                    // SAFETY: out points to a live writable float.
+                    assert_eq!(unsafe { $cdf(0.0, &mut out) }, 0);
+                    assert_eq!(out.to_bits(), {
+                        let half: $ty = 0.5;
+                        half.to_bits()
+                    });
+                    // SAFETY: out points to a live writable float.
+                    assert_eq!(unsafe { $quantile(0.5, &mut out) }, 0);
+                    assert_eq!(
+                        out.to_bits(),
+                        ricemath_gum::normal_quantile::<$ty>(0.5).unwrap().to_bits()
+                    );
+                    let marker: $ty = -123.0;
+                    out = marker;
+                    // SAFETY: out points to a live writable float.
+                    assert_eq!(unsafe { $quantile(1.5, &mut out) }, 257);
+                    assert_eq!(out.to_bits(), marker.to_bits());
+                    // SAFETY: out points to a live writable float.
+                    assert_eq!(unsafe { $t(0.0, 0.0, &mut out) }, 513);
+                    assert_eq!(out.to_bits(), marker.to_bits());
+                    // SAFETY: out points to a live writable float.
+                    assert_eq!(unsafe { $expanded(-1.0, 0.95, 2.0, &mut out) }, 257);
+                    assert_eq!(out.to_bits(), marker.to_bits());
+                    let c: [$ty; 2] = [1.0, 2.0];
+                    let u: [$ty; 1] = [0.1];
+                    assert_eq!(
+                        // SAFETY: arrays are readable for the supplied lengths; out is writable.
+                        unsafe { $combined(c.as_ptr(), 2, u.as_ptr(), 1, &mut out) },
+                        769
+                    );
+                    assert_eq!(
+                        // SAFETY: the empty slice has a non-null pointer; out is writable.
+                        unsafe { $combined(c.as_ptr(), 0, u.as_ptr(), 1, &mut out) },
+                        257
+                    );
+                    assert_eq!(
+                        // SAFETY: null is rejected before dereferencing; other pointers are live.
+                        unsafe { $combined(c.as_ptr(), 2, core::ptr::null(), 0, &mut out) },
+                        772
+                    );
+                    assert_eq!(
+                        // SAFETY: null out is rejected before dereferencing; arrays are live.
+                        unsafe { $combined(c.as_ptr(), 2, u.as_ptr(), 1, core::ptr::null_mut()) },
+                        1284
+                    );
+                    assert_eq!(out.to_bits(), {
+                        let marker: $ty = -123.0;
+                        marker.to_bits()
+                    });
+                    // SAFETY: out points to a live writable float.
+                    assert_eq!(unsafe { $uniform(0, &mut out) }, 0);
+                    assert_eq!(
+                        out.to_bits(),
+                        ricemath_gum::sampling::uniform_open::<$ty>(0).to_bits()
+                    );
+                }
+            }
+        };
+    }
+    checks! { double, f64, rm_gum_normal_cdf, rm_gum_normal_quantile, rm_gum_student_t_cdf, rm_gum_expanded_uncertainty, rm_gum_combined_standard_uncertainty, rm_gum_uniform_open }
+    checks! { single, f32, rm_gum_normal_cdf_f32, rm_gum_normal_quantile_f32, rm_gum_student_t_cdf_f32, rm_gum_expanded_uncertainty_f32, rm_gum_combined_standard_uncertainty_f32, rm_gum_uniform_open_f32 }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_keeps_output() {
+        let mut out = -123.0_f64;
+        assert_eq!(
+            call(&raw mut out, &[], || -> Result<f64, Error> {
+                panic!("boundary probe")
+            }),
+            RM_GUM_PANIC
+        );
+        assert_eq!(out.to_bits(), (-123.0_f64).to_bits());
+    }
+
+    #[test]
+    fn status_and_static_strings() {
+        assert_eq!(error_code(&Error::NoValue { reason: "r" }, &["z"]), 2);
+        assert_eq!(
+            error_code(
+                &Error::InvalidInput {
+                    name: "zz",
+                    reason: "r"
+                },
+                &["z"]
+            ),
+            1
+        );
+        assert_eq!(error_code(&Error::NoConvergence { reason: "r" }, &[]), 3);
+        assert_eq!(rm_gum_error_kind(769), 1);
+        for (code, name) in [
+            (0, c"ok"),
+            (1, c"invalid_input"),
+            (2, c"no_value"),
+            (3, c"no_convergence"),
+            (4, c"null_pointer"),
+            (5, c"panic"),
+            (6, c"unknown_error"),
+            (99, c"unknown"),
+        ] {
+            assert_eq!(
+                // SAFETY: each returned string is static and NUL-terminated.
+                unsafe { CStr::from_ptr(rm_gum_error_kind_name(code)) },
+                name
+            );
+        }
+        assert_eq!(
+            // SAFETY: the returned version is static and NUL-terminated.
+            unsafe { CStr::from_ptr(rm_gum_version()) }
+                .to_str()
+                .unwrap(),
+            ricemath_gum::VERSION
+        );
+    }
+}
