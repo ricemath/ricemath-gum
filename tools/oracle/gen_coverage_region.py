@@ -46,8 +46,8 @@ def rows(dtype: type, date: str) -> list[str]:
     head = (f"# gen_coverage_region.py v1; Python {platform.python_version()}; "
             f"mpmath {mpmath.__version__}; scipy {scipy.__version__}; numpy {np.__version__}; "
             f"date {date}; precision 60 digits")
-    out = [head, "# columns: fn, arg (p or k), m, error or -, ref, x (scipy), scale, "
-           "k (bound = k eps scale)"]
+    out = [head, ("# columns: fn, arg (p or k), m, error or -, ref, x (scipy), scale, "
+                  "k (bound = k eps scale)")]
     with mpmath.workdps(60):
         for m in MS:
             half = mpmath.mpf(m) / 2
