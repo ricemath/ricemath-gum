@@ -16,8 +16,7 @@ extern "C" {
  * values retains core mutations. NULL pointers: kind 4 with position, even empty slices.
  * NULL ctx/detail allowed; NULL detail never errors. Buffers valid, aligned, disjoint.
  * Callbacks run on caller thread; no unwinding. No state; thread-safe. Strings static.
- * Rust model-derivative functions (sensitivity_coefficients, mixed_derivatives,
- * second_order_standard_uncertainty, uncertainty_budget) are absent. */
+ * The four Rust model-derivative functions are absent from this C API. */
 #define RM_GUM_OK 0 /* Success. */
 #define RM_GUM_INVALID_INPUT 1 /* `InvalidInput` from the core. */
 #define RM_GUM_NO_VALUE 2 /* `NoValue` from the core. */
