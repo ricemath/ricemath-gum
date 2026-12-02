@@ -34,6 +34,103 @@ pub const RM_GUM_PANIC: i32 = 5;
 /// An error variant unknown to this version.
 pub const RM_GUM_UNKNOWN_ERROR: i32 = 6;
 
+/// Caller-owned details, shared by the f64 and f32 entry points.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmGumErrorDetail {
+    /// Encoded status, or zero on success.
+    pub code: i32,
+    /// Bits indicating which numeric fields are valid.
+    pub set: u32,
+    /// Expected count, valid only with `RM_GUM_DETAIL_EXPECTED`.
+    pub expected: u64,
+    /// Actual count, valid only with `RM_GUM_DETAIL_FOUND`.
+    pub found: u64,
+    /// Element index, valid only with `RM_GUM_DETAIL_INDEX`.
+    pub index: u64,
+    /// Expected value, valid only with `RM_GUM_DETAIL_EXPECTED_VALUE`.
+    pub expected_value: f64,
+    /// Actual value, valid only with `RM_GUM_DETAIL_FOUND_VALUE`.
+    pub found_value: f64,
+    /// Core input name as NUL-terminated UTF-8.
+    pub field: [c_char; 32],
+    /// Reason as NUL-terminated UTF-8.
+    pub reason: [c_char; 128],
+}
+/// The expected count is valid.
+pub const RM_GUM_DETAIL_EXPECTED: u32 = 1;
+/// The actual count is valid.
+pub const RM_GUM_DETAIL_FOUND: u32 = 2;
+/// The element index is valid.
+pub const RM_GUM_DETAIL_INDEX: u32 = 4;
+/// The expected value is valid.
+pub const RM_GUM_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// The actual value is valid.
+pub const RM_GUM_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Compact error for C boundary operations, with no stored state.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+impl Fault {
+    /// Expand this fault to a fully initialized caller detail value.
+    #[must_use]
+    pub fn detail(&self) -> RmGumErrorDetail {
+        let mut d = RmGumErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        };
+        copy_text(self.field, &mut d.field);
+        copy_text(self.reason, &mut d.reason);
+        d
+    }
+}
+fn copy_text(text: &str, dst: &mut [c_char]) {
+    let mut end = text.len().min(dst.len().saturating_sub(1));
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    for (byte, slot) in text.bytes().take(end).zip(dst.iter_mut()) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+}
+/// Preserve the core name and reason alongside the existing C status code.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+fn finish(result: Result<(), Fault>, detail: *mut RmGumErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault {
+        code: 0,
+        field: "",
+        reason: "",
+    });
+    if !detail.is_null() {
+        // SAFETY: the export requires aligned writable storage disjoint from other arguments.
+        unsafe { detail.write(fault.detail()) };
+    }
+    fault.code
+}
+
 /// Encode a core error and its position among the C argument names.
 #[must_use]
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
@@ -92,10 +189,14 @@ pub extern "C" fn rm_gum_version() -> *const c_char {
     VERSION.as_ptr().cast()
 }
 
-fn call<T>(out: *mut T, names: &[&str], f: impl FnOnce() -> Result<T, Error>) -> i32 {
+fn call<T>(out: *mut T, names: &[&str], f: impl FnOnce() -> Result<T, Error>) -> Result<(), Fault> {
     #[cfg(feature = "std")]
     let Ok(result) = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) else {
-        return RM_GUM_PANIC;
+        return Err(Fault {
+            code: RM_GUM_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        });
     };
     #[cfg(not(feature = "std"))]
     let result = f();
@@ -103,9 +204,9 @@ fn call<T>(out: *mut T, names: &[&str], f: impl FnOnce() -> Result<T, Error>) ->
         Ok(value) => {
             // SAFETY: every caller checks null and requires aligned, writable storage.
             unsafe { out.write(value) };
-            RM_GUM_OK
+            Ok(())
         }
-        Err(e) => error_code(&e, names),
+        Err(e) => Err(fault_of(&e, names)),
     }
 }
 
@@ -118,11 +219,17 @@ macro_rules! scalar {
         #[doc = $doc]
         /// # Safety
         /// A non-null out must be aligned and writable for one result.
+        /// `detail` is null, or aligned and valid for a write of one struct, and
+        /// does not overlap another argument. The library does not check overlap.
+        /// A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f($($arg: $ty,)+ out: *mut $ty) -> i32 {
+        pub unsafe extern "C" fn $f($($arg: $ty,)+ out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &[$(stringify!($arg),)+ "out"];
-            if out.is_null() { return RM_GUM_NULL_POINTER + 256 * i32::try_from(names.len()).unwrap_or(0); }
-            call(out, names, || $core($($arg),+))
+            let result = if out.is_null() {
+                Err(Fault { code: RM_GUM_NULL_POINTER + 256 * i32::try_from(names.len()).unwrap_or(0),
+                    field: "out", reason: "the pointer is null" })
+            } else { call(out, names, || $core($($arg),+)) };
+            finish(result, detail)
         }
     };
 }
@@ -137,15 +244,23 @@ macro_rules! slices {
         /// Non-null inputs must be aligned, readable for their lengths, and within
         /// one allocation with byte size at most `isize::MAX`. Out must be aligned,
         /// writable for one result, and disjoint from all inputs.
+        /// `detail` is null, or aligned and valid for a write of one struct, and
+        /// does not overlap another argument. The library does not check overlap.
+        /// A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f($($arg: *const $ty, $len: usize,)+ out: *mut $ty) -> i32 {
+        pub unsafe extern "C" fn $f($($arg: *const $ty, $len: usize,)+ out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &[$(stringify!($arg), stringify!($len),)+ "out"];
-            for (k, null) in [$($arg.is_null(), false,)+ out.is_null()].iter().enumerate() {
-                if *null { return RM_GUM_NULL_POINTER + 256 * (i32::try_from(k).unwrap_or(0) + 1); }
-            }
-            $(// SAFETY: the caller guarantees a readable allocation and valid slice size; null was checked.
-            let $arg = unsafe { core::slice::from_raw_parts($arg, $len) };)+
-            call(out, names, || $core($($arg),+))
+            let result = (|| {
+                for ((k, name), null) in names.iter().enumerate().zip([$($arg.is_null(), false,)+ out.is_null()]) {
+                    if null { return Err(Fault {
+                        code: RM_GUM_NULL_POINTER + 256 * (i32::try_from(k).unwrap_or(0) + 1),
+                        field: name, reason: "the pointer is null" }); }
+                }
+                $(// SAFETY: the caller guarantees a readable allocation and valid slice size; null was checked.
+                let $arg = unsafe { core::slice::from_raw_parts($arg, $len) };)+
+                call(out, names, || $core($($arg),+))
+            })();
+            finish(result, detail)
         }
     };
 }
@@ -158,10 +273,15 @@ macro_rules! bits {
         #[doc = $doc]
         /// # Safety
         /// A non-null out must be aligned and writable for one result.
+        /// `detail` is null, or aligned and valid for a write of one struct, and
+        /// does not overlap another argument. The library does not check overlap.
+        /// A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $f($arg: u64, out: *mut $ty) -> i32 {
-            if out.is_null() { return RM_GUM_NULL_POINTER + 512; }
-            call(out, &[stringify!($arg), "out"], || Ok($core($arg)))
+        pub unsafe extern "C" fn $f($arg: u64, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
+            let result = if out.is_null() {
+                Err(Fault { code: RM_GUM_NULL_POINTER + 512, field: "out", reason: "the pointer is null" })
+            } else { call(out, &[stringify!($arg), "out"], || Ok($core($arg))) };
+            finish(result, detail)
         }
     };
 }
@@ -187,28 +307,59 @@ mod tests {
     fn check_detail(d: &RmGumErrorDetail, code: i32, field: &str, reason: &str) {
         assert_eq!(d.code, code);
         assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
-        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        assert_eq!(
+            (d.expected_value.to_bits(), d.found_value.to_bits()),
+            (0, 0)
+        );
         for (bytes, text) in [(d.field.as_slice(), field), (d.reason.as_slice(), reason)] {
             let mut expected = text.bytes().map(|b| c_char::from_ne_bytes([b]));
-            for byte in bytes { assert_eq!(*byte, expected.next().unwrap_or(0)); }
+            for byte in bytes {
+                assert_eq!(*byte, expected.next().unwrap_or(0));
+            }
             assert!(expected.next().is_none());
         }
     }
     fn dirty_detail() -> RmGumErrorDetail {
-        RmGumErrorDetail { code: -1, set: 31, expected: 1, found: 2, index: 3,
-            expected_value: 4.0, found_value: 5.0, field: [1; 32], reason: [1; 128] }
+        RmGumErrorDetail {
+            code: -1,
+            set: 31,
+            expected: 1,
+            found: 2,
+            index: 3,
+            expected_value: 4.0,
+            found_value: 5.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
     }
     #[test]
     fn detail_layout() {
         use core::mem::{offset_of, size_of};
         assert_eq!(size_of::<RmGumErrorDetail>(), 208);
-        assert_eq!([offset_of!(RmGumErrorDetail, code), offset_of!(RmGumErrorDetail, set),
-            offset_of!(RmGumErrorDetail, expected), offset_of!(RmGumErrorDetail, found),
-            offset_of!(RmGumErrorDetail, index), offset_of!(RmGumErrorDetail, expected_value),
-            offset_of!(RmGumErrorDetail, found_value), offset_of!(RmGumErrorDetail, field),
-            offset_of!(RmGumErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
-        assert_eq!([RM_GUM_DETAIL_EXPECTED, RM_GUM_DETAIL_FOUND, RM_GUM_DETAIL_INDEX,
-            RM_GUM_DETAIL_EXPECTED_VALUE, RM_GUM_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+        assert_eq!(
+            [
+                offset_of!(RmGumErrorDetail, code),
+                offset_of!(RmGumErrorDetail, set),
+                offset_of!(RmGumErrorDetail, expected),
+                offset_of!(RmGumErrorDetail, found),
+                offset_of!(RmGumErrorDetail, index),
+                offset_of!(RmGumErrorDetail, expected_value),
+                offset_of!(RmGumErrorDetail, found_value),
+                offset_of!(RmGumErrorDetail, field),
+                offset_of!(RmGumErrorDetail, reason)
+            ],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]
+        );
+        assert_eq!(
+            [
+                RM_GUM_DETAIL_EXPECTED,
+                RM_GUM_DETAIL_FOUND,
+                RM_GUM_DETAIL_INDEX,
+                RM_GUM_DETAIL_EXPECTED_VALUE,
+                RM_GUM_DETAIL_FOUND_VALUE
+            ],
+            [1, 2, 4, 8, 16]
+        );
     }
     macro_rules! detail_calls {
         ($test:ident, $ty:ty, $quantile:ident, $t:ident, $combined:ident, $uniform:ident) => {
@@ -229,13 +380,17 @@ mod tests {
                     };
                     for detail in [&raw mut d, core::ptr::null_mut()] {
                         // SAFETY: non-null pointers refer to live disjoint storage; nulls are checked.
-                        let status = unsafe { match case {
-                            0 => $quantile(1.5, &mut out, detail),
-                            1 => $t(0.0, 0.0, &mut out, detail),
-                            2 => $combined(c.as_ptr(), 2, u.as_ptr(), 1, &mut out, detail),
-                            3 => $combined(c.as_ptr(), 2, core::ptr::null(), 1, &mut out, detail),
-                            _ => $uniform(0, core::ptr::null_mut(), detail),
-                        }};
+                        let status = unsafe {
+                            match case {
+                                0 => $quantile(1.5, &mut out, detail),
+                                1 => $t(0.0, 0.0, &mut out, detail),
+                                2 => $combined(c.as_ptr(), 2, u.as_ptr(), 1, &mut out, detail),
+                                3 => {
+                                    $combined(c.as_ptr(), 2, core::ptr::null(), 1, &mut out, detail)
+                                }
+                                _ => $uniform(0, core::ptr::null_mut(), detail),
+                            }
+                        };
                         assert_eq!(status, code);
                         assert_eq!(out.to_bits(), marker.to_bits());
                     }
@@ -247,47 +402,147 @@ mod tests {
             }
         };
     }
-    detail_calls!(details_double, f64, rm_gum_normal_quantile, rm_gum_student_t_cdf,
-        rm_gum_combined_standard_uncertainty, rm_gum_uniform_open);
-    detail_calls!(details_single, f32, rm_gum_normal_quantile_f32, rm_gum_student_t_cdf_f32,
-        rm_gum_combined_standard_uncertainty_f32, rm_gum_uniform_open_f32);
+    detail_calls!(
+        details_double,
+        f64,
+        rm_gum_normal_quantile,
+        rm_gum_student_t_cdf,
+        rm_gum_combined_standard_uncertainty,
+        rm_gum_uniform_open
+    );
+    detail_calls!(
+        details_single,
+        f32,
+        rm_gum_normal_quantile_f32,
+        rm_gum_student_t_cdf_f32,
+        rm_gum_combined_standard_uncertainty_f32,
+        rm_gum_uniform_open_f32
+    );
     #[test]
     fn core_faults_and_text() {
         for (e, inputs, code, field, reason) in [
-            (Error::InvalidInput { name: "nu", reason: "r" }, &["t", "nu", "out"][..], 513, "nu", "r"),
-            (Error::InvalidInput { name: "zz", reason: "r" }, &["z"][..], 1, "zz", "r"),
-            (Error::NoValue { reason: "the result is not a finite value of the type" }, &[][..], 2, "", "the result is not a finite value of the type"),
-            (Error::NoConvergence { reason: "quantile iteration" }, &[][..], 3, "", "quantile iteration"),
-        ] { check_detail(&fault_of(&e, inputs).detail(), code, field, reason); }
-        for (text, cut) in [("1234567890123456789012345678901", "1234567890123456789012345678901"),
-            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
-            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
-            ("123456789012345678901234567890é", "123456789012345678901234567890")] {
-            check_detail(&Fault { code: 1, field: text, reason: text }.detail(), 1, cut, text);
+            (
+                Error::InvalidInput {
+                    name: "nu",
+                    reason: "r",
+                },
+                &["t", "nu", "out"][..],
+                513,
+                "nu",
+                "r",
+            ),
+            (
+                Error::InvalidInput {
+                    name: "zz",
+                    reason: "r",
+                },
+                &["z"][..],
+                1,
+                "zz",
+                "r",
+            ),
+            (
+                Error::NoValue {
+                    reason: "the result is not a finite value of the type",
+                },
+                &[][..],
+                2,
+                "",
+                "the result is not a finite value of the type",
+            ),
+            (
+                Error::NoConvergence {
+                    reason: "quantile iteration",
+                },
+                &[][..],
+                3,
+                "",
+                "quantile iteration",
+            ),
+        ] {
+            check_detail(&fault_of(&e, inputs).detail(), code, field, reason);
+        }
+        for (text, cut) in [
+            (
+                "1234567890123456789012345678901",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "12345678901234567890123456789012",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "1234567890123456789012345678901234567890",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "123456789012345678901234567890é",
+                "123456789012345678901234567890",
+            ),
+        ] {
+            check_detail(
+                &Fault {
+                    code: 1,
+                    field: text,
+                    reason: text,
+                }
+                .detail(),
+                1,
+                cut,
+                text,
+            );
         }
     }
     #[cfg(feature = "std")]
     #[test]
     fn independent_threads() {
-        let handles = [(0, 257, "p"), (1, 513, "nu"), (2, 769, "u"), (3, 772, "u")]
-            .map(|(case, code, field)| std::thread::spawn(move || {
-                let mut d = dirty_detail();
-                let mut out = -123.0;
-                let c = [1.0, 2.0];
-                let u = [0.1];
-                // SAFETY: each thread owns all storage; null inputs are checked.
-                let status = unsafe { match case {
-                    0 => rm_gum_normal_quantile(1.5, &mut out, &mut d),
-                    1 => rm_gum_student_t_cdf_f32(0.0, 0.0, &mut 0.0, &mut d),
-                    2 => rm_gum_combined_standard_uncertainty(c.as_ptr(), 2, u.as_ptr(), 1, &mut out, &mut d),
-                    _ => rm_gum_combined_standard_uncertainty_f32([1.0, 2.0].as_ptr(), 2, core::ptr::null(), 1, &mut 0.0, &mut d),
-                }};
-                assert_eq!(status, code);
-                let expected = fault_of(&Error::InvalidInput { name: field, reason: "" }, &[]).detail();
-                assert_eq!(d.field, expected.field);
-                assert_eq!(d.code, code);
-            }));
-        for handle in handles { handle.join().unwrap(); }
+        let handles = [(0, 257, "p"), (1, 513, "nu"), (2, 769, "u"), (3, 772, "u")].map(
+            |(case, code, field)| {
+                std::thread::spawn(move || {
+                    let mut d = dirty_detail();
+                    let mut out = -123.0;
+                    let c = [1.0, 2.0];
+                    let u = [0.1];
+                    // SAFETY: each thread owns all storage; null inputs are checked.
+                    let status = unsafe {
+                        match case {
+                            0 => rm_gum_normal_quantile(1.5, &mut out, &mut d),
+                            1 => rm_gum_student_t_cdf_f32(0.0, 0.0, &mut 0.0, &mut d),
+                            2 => rm_gum_combined_standard_uncertainty(
+                                c.as_ptr(),
+                                2,
+                                u.as_ptr(),
+                                1,
+                                &mut out,
+                                &mut d,
+                            ),
+                            _ => rm_gum_combined_standard_uncertainty_f32(
+                                [1.0, 2.0].as_ptr(),
+                                2,
+                                core::ptr::null(),
+                                1,
+                                &mut 0.0,
+                                &mut d,
+                            ),
+                        }
+                    };
+                    assert_eq!(status, code);
+                    let expected = fault_of(
+                        &Error::InvalidInput {
+                            name: field,
+                            reason: "",
+                        },
+                        &[],
+                    )
+                    .detail();
+                    assert_eq!(d.field, expected.field);
+                    assert_eq!(d.code, code);
+                })
+            },
+        );
+        for handle in handles {
+            handle.join().unwrap();
+        }
     }
 
     macro_rules! fixture {
@@ -302,7 +557,7 @@ mod tests {
                 let expected = function::<$ty>($($a),*).unwrap();
                 let mut out: $ty = -123.0;
                 // SAFETY: arguments are live arrays or values, and out is writable.
-                let status = unsafe { $c($($a),*, &mut out) };
+                let status = unsafe { $c($($a),*, &mut out, core::ptr::null_mut()) };
                 assert_eq!(status, RM_GUM_OK);
                 assert_eq!(out.to_bits(), expected.to_bits());
             }
@@ -318,7 +573,7 @@ mod tests {
                 let expected = function::<$ty>($(&$a),*).unwrap();
                 let mut out: $ty = -123.0;
                 // SAFETY: the arrays are readable for their lengths and out is writable.
-                let status = unsafe { $c($($a.as_ptr(), $a.len()),*, &mut out) };
+                let status = unsafe { $c($($a.as_ptr(), $a.len()),*, &mut out, core::ptr::null_mut()) };
                 assert_eq!(status, RM_GUM_OK);
                 assert_eq!(out.to_bits(), expected.to_bits());
             }
@@ -344,13 +599,16 @@ mod tests {
                 fn boundary_rules() {
                     let mut out: $ty = -123.0;
                     // SAFETY: out points to a live writable float.
-                    assert_eq!(unsafe { $cdf(0.0, &mut out) }, 0);
+                    assert_eq!(unsafe { $cdf(0.0, &mut out, core::ptr::null_mut()) }, 0);
                     assert_eq!(out.to_bits(), {
                         let half: $ty = 0.5;
                         half.to_bits()
                     });
                     // SAFETY: out points to a live writable float.
-                    assert_eq!(unsafe { $quantile(0.5, &mut out) }, 0);
+                    assert_eq!(
+                        unsafe { $quantile(0.5, &mut out, core::ptr::null_mut()) },
+                        0
+                    );
                     assert_eq!(
                         out.to_bits(),
                         ricemath_gum::normal_quantile::<$ty>(0.5).unwrap().to_bits()
@@ -358,34 +616,79 @@ mod tests {
                     let marker: $ty = -123.0;
                     out = marker;
                     // SAFETY: out points to a live writable float.
-                    assert_eq!(unsafe { $quantile(1.5, &mut out) }, 257);
+                    assert_eq!(
+                        unsafe { $quantile(1.5, &mut out, core::ptr::null_mut()) },
+                        257
+                    );
                     assert_eq!(out.to_bits(), marker.to_bits());
                     // SAFETY: out points to a live writable float.
-                    assert_eq!(unsafe { $t(0.0, 0.0, &mut out) }, 513);
+                    assert_eq!(
+                        unsafe { $t(0.0, 0.0, &mut out, core::ptr::null_mut()) },
+                        513
+                    );
                     assert_eq!(out.to_bits(), marker.to_bits());
                     // SAFETY: out points to a live writable float.
-                    assert_eq!(unsafe { $expanded(-1.0, 0.95, 2.0, &mut out) }, 257);
+                    assert_eq!(
+                        unsafe { $expanded(-1.0, 0.95, 2.0, &mut out, core::ptr::null_mut()) },
+                        257
+                    );
                     assert_eq!(out.to_bits(), marker.to_bits());
                     let c: [$ty; 2] = [1.0, 2.0];
                     let u: [$ty; 1] = [0.1];
                     assert_eq!(
                         // SAFETY: arrays are readable for the supplied lengths; out is writable.
-                        unsafe { $combined(c.as_ptr(), 2, u.as_ptr(), 1, &mut out) },
+                        unsafe {
+                            $combined(
+                                c.as_ptr(),
+                                2,
+                                u.as_ptr(),
+                                1,
+                                &mut out,
+                                core::ptr::null_mut(),
+                            )
+                        },
                         769
                     );
                     assert_eq!(
                         // SAFETY: the empty slice has a non-null pointer; out is writable.
-                        unsafe { $combined(c.as_ptr(), 0, u.as_ptr(), 1, &mut out) },
+                        unsafe {
+                            $combined(
+                                c.as_ptr(),
+                                0,
+                                u.as_ptr(),
+                                1,
+                                &mut out,
+                                core::ptr::null_mut(),
+                            )
+                        },
                         257
                     );
                     assert_eq!(
                         // SAFETY: null is rejected before dereferencing; other pointers are live.
-                        unsafe { $combined(c.as_ptr(), 2, core::ptr::null(), 0, &mut out) },
+                        unsafe {
+                            $combined(
+                                c.as_ptr(),
+                                2,
+                                core::ptr::null(),
+                                0,
+                                &mut out,
+                                core::ptr::null_mut(),
+                            )
+                        },
                         772
                     );
                     assert_eq!(
                         // SAFETY: null out is rejected before dereferencing; arrays are live.
-                        unsafe { $combined(c.as_ptr(), 2, u.as_ptr(), 1, core::ptr::null_mut()) },
+                        unsafe {
+                            $combined(
+                                c.as_ptr(),
+                                2,
+                                u.as_ptr(),
+                                1,
+                                core::ptr::null_mut(),
+                                core::ptr::null_mut(),
+                            )
+                        },
                         1284
                     );
                     assert_eq!(out.to_bits(), {
@@ -393,7 +696,7 @@ mod tests {
                         marker.to_bits()
                     });
                     // SAFETY: out points to a live writable float.
-                    assert_eq!(unsafe { $uniform(0, &mut out) }, 0);
+                    assert_eq!(unsafe { $uniform(0, &mut out, core::ptr::null_mut()) }, 0);
                     assert_eq!(
                         out.to_bits(),
                         ricemath_gum::sampling::uniform_open::<$ty>(0).to_bits()
@@ -409,12 +712,12 @@ mod tests {
     #[test]
     fn panic_keeps_output() {
         let mut out = -123.0_f64;
-        assert_eq!(
-            call(&raw mut out, &[], || -> Result<f64, Error> {
-                panic!("boundary probe")
-            }),
-            RM_GUM_PANIC
-        );
+        let mut d = dirty_detail();
+        let result = call(&raw mut out, &[], || -> Result<f64, Error> {
+            panic!("boundary probe")
+        });
+        assert_eq!(finish(result, &raw mut d), RM_GUM_PANIC);
+        check_detail(&d, 5, "", "the library had an internal error");
         assert_eq!(out.to_bits(), (-123.0_f64).to_bits());
     }
 
