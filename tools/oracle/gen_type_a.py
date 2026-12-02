@@ -8,7 +8,6 @@ import pathlib
 import platform
 from collections.abc import Iterable
 from fractions import Fraction
-from typing import Any
 
 import numpy as np
 
@@ -17,7 +16,7 @@ mp = importlib.import_module("mpmath")
 FUNCTIONS = ("type_a_evaluation", "type_a_covariance_of_means", "type_a_correlation")
 
 
-def compensated(values: Iterable[Any], dtype: type) -> Any:
+def compensated(values: Iterable[np.floating], dtype: type) -> np.floating:
     """Mirror Neumaier summation in the target type."""
     total, correction = dtype(0), dtype(0)
     for v in values:
@@ -37,16 +36,17 @@ def generate(dtype: type, date: str) -> None:
             x = (np.full(n, 7, dtype=dtype) if offset is None
                  else (rng.normal(size=n) + offset).astype(dtype))
             y = (0.6 * x.astype(np.float64) + rng.normal(size=n)).astype(dtype)
-            n, dtype = len(x), x.dtype.type
             a, b = [list(map(Fraction.from_float, map(float, v))) for v in (x, y)]
-            ma, mb = sum(a) / n, sum(b) / n
-            va = sum((v - ma) ** 2 for v in a) / (n - 1)
-            vb = sum((v - mb) ** 2 for v in b) / (n - 1)
-            cov = sum((v - ma) * (w - mb) for v, w in zip(a, b, strict=True)) / (n * (n - 1))
+            ma, mb = sum(a, Fraction(0)) / n, sum(b, Fraction(0)) / n
+            va = sum(((v - ma) * (v - ma) for v in a), Fraction(0)) / (n - 1)
+            vb = sum(((v - mb) * (v - mb) for v in b), Fraction(0)) / (n - 1)
+            cov = sum(((v - ma) * (w - mb) for v, w in zip(a, b, strict=True)),
+                      Fraction(0)) / (n * (n - 1))
             product = va * vb
-            ma, va, vb, cov = [mp.mpf(v.numerator) / v.denominator for v in (ma, va, vb, cov)]
+            ma, va, cov, product = [mp.mpf(v.numerator) / v.denominator
+                                    for v in (ma, va, cov, product)]
             o = [ma, mp.sqrt(va), mp.sqrt(va / n), n - 1,
-                 cov, cov * n / mp.sqrt(mp.mpf(product.numerator) / product.denominator) if va * vb else None]
+                 cov, cov * n / mp.sqrt(product) if product else None]
             xx, yy = x.astype(np.float64), y.astype(np.float64)
             with np.errstate(invalid="ignore", divide="ignore"):
                 ref = [np.mean(xx), np.std(xx, ddof=1), np.std(xx, ddof=1) / math.sqrt(n),
