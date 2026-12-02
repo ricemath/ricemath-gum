@@ -13,7 +13,7 @@ static void check(int condition, const char *name) {
 #define OFFSET(record, field, bytes) CHECK(offsetof(record, field) == (bytes))
 #define FINITE(call) do { CHECK((call) == 0); CHECK(isfinite(out)); } while (0)
 static uint64_t splitmix(void *ctx) {
-    uint64_t *state = ctx, z = (*state += UINT64_C(0x9E3779B97F4A7C15));
+    uint64_t *state = ctx; uint64_t z = (*state += UINT64_C(0x9E3779B97F4A7C15));
     z = (z ^ (z >> 30)) * UINT64_C(0xBF58476D1CE4E5B9);
     z = (z ^ (z >> 27)) * UINT64_C(0x94D049BB133111EB);
     return z ^ (z >> 31);
@@ -21,7 +21,7 @@ static uint64_t splitmix(void *ctx) {
 #define TEST_TYPE(T, S, EPS, DSIZE, RSIZE) \
 static T first##S(const T *x, size_t n, void *ctx) { (void)n; (void)ctx; return x[0]; } \
 static void scalar##S(void) { \
-    T out = 0, factor = 0, quantile = 0; const T c[] = {3, 4}, u[] = {1, 1}; \
+    T out = 0; T factor = 0; T quantile = 0; const T c[] = {3, 4}; const T u[] = {1, 1}; \
     CHECK(rm_gum_normal_cdf##S(0, &out, NULL) == 0); CHECK(out == (T)0.5); CHECK(rm_gum_student_t_cdf##S(0, 3, &out, NULL) == 0); \
     CHECK(fabs((double)out - 0.5) <= (EPS)); CHECK(rm_gum_combined_standard_uncertainty##S(c, 2, u, 2, &out, NULL) == 0); \
     CHECK(fabs((double)out / 5 - 1) <= (EPS)); CHECK(rm_gum_coverage_factor##S((T)0.95, (T)1e6, &factor, NULL) == 0); \
@@ -45,7 +45,7 @@ static void layout##S(void) { \
     OFFSET(rm_gum_mc_result##S, trials, 6 * sizeof(T)); OFFSET(rm_gum_mc_result##S, batches, 6 * sizeof(T) + 8); OFFSET(rm_gum_mc_result##S, numerical_tolerance, 6 * sizeof(T) + 16); \
 } \
 static void monte_carlo##S(void) { \
-    static T values[400000]; T small[] = {3, 1, 2, 5, 4}, x[1], out = 0; \
+    static T values[400000]; T small[] = {3, 1, 2, 5, 4}; T x[1]; T out = 0; \
     rm_gum_mc_summary_values##S summary; rm_gum_mc_result##S result; \
     rm_gum_distribution##S d = {10, 2, 0, RM_GUM_DIST_NORMAL}; \
     uint64_t seed = 11; CHECK(rm_gum_mc_summary##S(small, 5, (T)0.5, &summary, NULL) == 0); CHECK(summary.mean == 3); \
