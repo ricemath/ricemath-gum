@@ -6,3 +6,4 @@ Added the gate comparison before implementation; it failed on the missing exampl
 Focused checks passed: static/shared example output and C smoke detail checks. Deliberately changed one expected number; the new step failed with a diff, then passed after restoring the document. New gate step measured 1.732 seconds (compile both programs, run and compare).
 Verified the new step with cc discovery disabled: it prints the exact skip message and reaches GATE GREEN. Full gate is running; no existing gate step was changed.
 Full gate caught readability-isolate-declaration and suspicious-memory-comparison in the new C code. Split scalar declarations and replaced struct memcmp with unsigned-byte checks, preserving the all-zero assertion; rerunning the gate.
+The second full gate passed all lint stages, including C static analysis and sanitizer smoke checks; workspace tests are now running. Documentation is 205 lines and the C example 58 lines, within the task limits.
