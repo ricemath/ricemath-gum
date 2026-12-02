@@ -21,7 +21,7 @@ PREAMBLE = (
     ' * RM_GUM_MAX_INPUTS limits model inputs. Success writes *out; errors preserve it;\n'
     ' * values retains core mutations. NULL pointers: kind 4 with position, even empty slices.\n'
     ' * NULL ctx and detail allowed; NULL detail never errors. Buffers valid, aligned, disjoint.\n'
-    ' * Callbacks run on calling thread, must not unwind. No state; calls thread-safe. Strings static.\n'
+    ' * Callbacks run on caller thread; no unwinding. No state; calls thread-safe. Strings static.\n'
     ' * Rust sensitivity_coefficients, mixed_derivatives, second_order_standard_uncertainty,\n'
     ' * uncertainty_budget (four model-derivative functions) are absent. */\n'
 )
@@ -81,9 +81,8 @@ class Generator:
             ):
                 self.fail("export missing final detail argument")
             if name == "$f":
-                block = self.source[: self.offset].rsplit("macro_rules! ", 1)[-1]
-                doc = re.findall(r"/// (.+)", block)[0]
-                self.templates[block.split()[0]] = (args, returns, doc)
+                text = self.source[: self.offset].rsplit("macro_rules! ", 1)[-1]
+                self.templates[text.split()[0]] = (args, returns, re.findall(r"/// (.+)", text)[0])
             else:
                 result.append(self.function(name, args, returns, ""))
         return result
@@ -93,8 +92,7 @@ class Generator:
         pattern = r"^(\w+)!\s*[{(](.*?)[})];?\s*$"
         for match in re.finditer(pattern, self.source, re.MULTILINE | re.DOTALL):
             self.offset = match.start()
-            macro, body = match.groups()
-            body = body.strip()
+            macro, body = match[1], match[2].strip()
             if macro == "record":
                 continue
             if macro not in self.templates:
@@ -116,14 +114,14 @@ class Generator:
         return result
     def expand(self, macro: str, args: str, words: list[str]) -> str:
         """Expand the three repetition forms used by the boundary macros."""
-        if macro in {"scalar", "slices", "bits"}:
+        if macro in {"scalar", "slices"}:
             step = 2 if macro == "slices" else 1
             pieces = [f"{words[i]}: $ty," for i in range(3, len(words), step)]
             if macro == "slices":
                 pieces = [f"{words[i]}: *const $ty, {words[i+1]}: usize,"
                           for i in range(3, len(words), step)]
             args = re.sub(r"\$\(.*?\)\+", " ".join(pieces), args)
-            args = args.replace("$arg", words[-1])
+        args = args.replace("$arg", words[-1])
         if macro == "monte_carlo":
             args = args.replace("$result", words[3])
             args = args.replace("$($digits: u32,)?", f"{words[5]}: u32," if len(words) == 6 else "")

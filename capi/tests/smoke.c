@@ -3,7 +3,6 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-
 static unsigned checks;
 static int failed;
 static void check(int condition, const char *name) {
@@ -21,9 +20,7 @@ static uint64_t splitmix(void *ctx) {
     return z ^ (z >> 31);
 }
 #define TEST_TYPE(T, S, EPS, DSIZE, RSIZE) \
-static T first##S(const T *x, size_t n, void *ctx) { \
-    (void)n; (void)ctx; return x[0]; \
-} \
+static T first##S(const T *x, size_t n, void *ctx) { (void)n; (void)ctx; return x[0]; } \
 static void scalar##S(void) { \
     T out = 0, factor = 0, quantile = 0; const T c[] = {3, 4}, u[] = {1, 1}; \
     CHECK(rm_gum_normal_cdf##S(0, &out, NULL) == 0); CHECK(out == (T)0.5); CHECK(rm_gum_student_t_cdf##S(0, 3, &out, NULL) == 0); \
@@ -73,6 +70,5 @@ int main(void) {
     for (int32_t i = 0; i < 7; ++i) { CHECK(strcmp(rm_gum_error_kind_name(i), names[i]) == 0); }
     CHECK(rm_gum_error_kind(769) == 1); CHECK(strcmp(rm_gum_error_kind_name(257), "invalid_input") == 0);
     CHECK(strcmp(rm_gum_error_kind_name(99), "unknown") == 0); CHECK(rm_gum_version()[0] != '\0');
-    printf("%u checks\n", checks);
-    return failed;
+    printf("%u checks\n", checks); return failed;
 }
