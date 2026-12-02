@@ -245,18 +245,19 @@ macro_rules! suite {
                 let seed = parts[2][1..].parse().unwrap();
                 let index: usize = parts[3][1..].parse().unwrap();
                 let mut rng = rng::SplitMix64::new(seed);
+                let mut c_rng = rng::SplitMix64::new(seed);
                 let mut ok = true;
                 for i in 0..=index {
                     let expected = gum::sample(&d[0], &mut rng);
+                    let mut first = true;
                     ok &= check(&expected, &["distribution", "rng", "rng_ctx", "out"], error, -123.0, |out, detail| {
                         let mut fresh = rng::SplitMix64::new(seed);
-                        let mut scratch = -123.0;
-                        for _ in 0..i {
-                            // SAFETY: all storage and the RNG context are live and disjoint.
-                            unsafe { $pick!(rm_gum_sample, rm_gum_sample_f32)(&c[0], Some(random), (&raw mut fresh).cast(), &raw mut scratch, ptr::null_mut()) };
-                        }
+                        let source = if first { first = false; &mut c_rng } else {
+                            for _ in 0..i { gum::sample(&d[0], &mut fresh).unwrap(); }
+                            &mut fresh
+                        };
                         // SAFETY: all storage and the RNG context are live and disjoint.
-                        (unsafe { $pick!(rm_gum_sample, rm_gum_sample_f32)(&c[0], Some(random), (&raw mut fresh).cast(), out, detail) }, true)
+                        (unsafe { $pick!(rm_gum_sample, rm_gum_sample_f32)(&c[0], Some(random), ptr::from_mut(source).cast(), out, detail) }, true)
                     });
                     if expected.is_err() { break; }
                 }
