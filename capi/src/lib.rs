@@ -7,6 +7,10 @@
 //! C callbacks cannot evaluate dual numbers or jets. C callers supply coefficients.
 #![cfg_attr(not(feature = "std"), no_std)]
 
+// Hosted C artifacts need the host panic runtime even when the core is no_std.
+#[cfg(all(not(feature = "std"), not(target_os = "none")))]
+extern crate std;
+
 use core::ffi::c_char;
 use ricemath_gum::Error;
 
@@ -361,6 +365,22 @@ mod tests {
             [1, 2, 4, 8, 16]
         );
     }
+    macro_rules! failed_call {
+        ($case:expr, $q:ident, $t:ident, $c:ident, $u:ident, $out:expr, $d:expr, $coef:expr, $unc:expr) => {
+            match $case {
+                // SAFETY: non-null pointers are live, aligned and disjoint; nulls are checked.
+                0 => unsafe { $q(1.5, $out, $d) },
+                // SAFETY: non-null pointers are live, aligned and disjoint; nulls are checked.
+                1 => unsafe { $t(0.0, 0.0, $out, $d) },
+                // SAFETY: arrays are readable for their lengths and outputs are disjoint.
+                2 => unsafe { $c($coef.as_ptr(), 2, $unc.as_ptr(), 1, $out, $d) },
+                // SAFETY: null is checked; other pointers refer to live disjoint storage.
+                3 => unsafe { $c($coef.as_ptr(), 2, core::ptr::null(), 1, $out, $d) },
+                // SAFETY: null output is checked; detail is null or writable.
+                _ => unsafe { $u(0, core::ptr::null_mut(), $d) },
+            }
+        };
+    }
     macro_rules! detail_calls {
         ($test:ident, $ty:ty, $quantile:ident, $t:ident, $combined:ident, $uniform:ident) => {
             #[test]
@@ -379,119 +399,76 @@ mod tests {
                         _ => (516, "out", "the pointer is null"),
                     };
                     for detail in [&raw mut d, core::ptr::null_mut()] {
-                        // SAFETY: non-null pointers refer to live disjoint storage; nulls are checked.
-                        let status = unsafe {
-                            match case {
-                                0 => $quantile(1.5, &mut out, detail),
-                                1 => $t(0.0, 0.0, &mut out, detail),
-                                2 => $combined(c.as_ptr(), 2, u.as_ptr(), 1, &mut out, detail),
-                                3 => {
-                                    $combined(c.as_ptr(), 2, core::ptr::null(), 1, &mut out, detail)
-                                }
-                                _ => $uniform(0, core::ptr::null_mut(), detail),
-                            }
-                        };
+                        let status = failed_call!(
+                            case,
+                            $quantile,
+                            $t,
+                            $combined,
+                            $uniform,
+                            &raw mut out,
+                            detail,
+                            c,
+                            u
+                        );
                         assert_eq!(status, code);
                         assert_eq!(out.to_bits(), marker.to_bits());
                     }
                     check_detail(&d, code, field, reason);
                     // SAFETY: out and detail are writable and disjoint.
-                    assert_eq!(unsafe { $uniform(0, &mut out, &mut d) }, 0);
+                    assert_eq!(unsafe { $uniform(0, &raw mut out, &raw mut d) }, 0);
                     check_detail(&d, 0, "", "");
                 }
             }
         };
     }
-    detail_calls!(
-        details_double,
-        f64,
-        rm_gum_normal_quantile,
-        rm_gum_student_t_cdf,
-        rm_gum_combined_standard_uncertainty,
-        rm_gum_uniform_open
-    );
-    detail_calls!(
-        details_single,
-        f32,
-        rm_gum_normal_quantile_f32,
-        rm_gum_student_t_cdf_f32,
-        rm_gum_combined_standard_uncertainty_f32,
-        rm_gum_uniform_open_f32
-    );
+    detail_calls! { details_double, f64, rm_gum_normal_quantile, rm_gum_student_t_cdf, rm_gum_combined_standard_uncertainty, rm_gum_uniform_open }
+    detail_calls! { details_single, f32, rm_gum_normal_quantile_f32, rm_gum_student_t_cdf_f32, rm_gum_combined_standard_uncertainty_f32, rm_gum_uniform_open_f32 }
     #[test]
     fn core_faults_and_text() {
-        for (e, inputs, code, field, reason) in [
-            (
-                Error::InvalidInput {
-                    name: "nu",
-                    reason: "r",
-                },
-                &["t", "nu", "out"][..],
-                513,
-                "nu",
-                "r",
-            ),
-            (
-                Error::InvalidInput {
-                    name: "zz",
-                    reason: "r",
-                },
-                &["z"][..],
-                1,
-                "zz",
-                "r",
-            ),
-            (
-                Error::NoValue {
-                    reason: "the result is not a finite value of the type",
-                },
-                &[][..],
-                2,
-                "",
-                "the result is not a finite value of the type",
-            ),
-            (
-                Error::NoConvergence {
-                    reason: "quantile iteration",
-                },
-                &[][..],
-                3,
-                "",
-                "quantile iteration",
-            ),
+        let invalid = |name| Error::InvalidInput { name, reason: "r" };
+        check_detail(
+            &fault_of(&invalid("nu"), &["t", "nu", "out"]).detail(),
+            513,
+            "nu",
+            "r",
+        );
+        check_detail(&fault_of(&invalid("zz"), &["z"]).detail(), 1, "zz", "r");
+        let reason = "the result is not a finite value of the type";
+        check_detail(
+            &fault_of(&Error::NoValue { reason }, &[]).detail(),
+            2,
+            "",
+            reason,
+        );
+        let reason = "quantile iteration";
+        check_detail(
+            &fault_of(&Error::NoConvergence { reason }, &[]).detail(),
+            3,
+            "",
+            reason,
+        );
+        let ascii = "1234567890123456789012345678901";
+        for text in [
+            ascii,
+            "12345678901234567890123456789012",
+            "1234567890123456789012345678901234567890",
         ] {
-            check_detail(&fault_of(&e, inputs).detail(), code, field, reason);
+            let d = Fault {
+                code: 1,
+                field: text,
+                reason: text,
+            }
+            .detail();
+            check_detail(&d, 1, ascii, text);
         }
-        for (text, cut) in [
-            (
-                "1234567890123456789012345678901",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "12345678901234567890123456789012",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "1234567890123456789012345678901234567890",
-                "1234567890123456789012345678901",
-            ),
-            (
-                "123456789012345678901234567890é",
-                "123456789012345678901234567890",
-            ),
-        ] {
-            check_detail(
-                &Fault {
-                    code: 1,
-                    field: text,
-                    reason: text,
-                }
-                .detail(),
-                1,
-                cut,
-                text,
-            );
+        let text = "123456789012345678901234567890é";
+        let d = Fault {
+            code: 1,
+            field: text,
+            reason: text,
         }
+        .detail();
+        check_detail(&d, 1, "123456789012345678901234567890", text);
     }
     #[cfg(feature = "std")]
     #[test]
@@ -503,40 +480,31 @@ mod tests {
                     let mut out = -123.0;
                     let c = [1.0, 2.0];
                     let u = [0.1];
-                    // SAFETY: each thread owns all storage; null inputs are checked.
-                    let status = unsafe {
+                    assert_eq!(
+                        failed_call!(
+                            case,
+                            rm_gum_normal_quantile,
+                            rm_gum_student_t_cdf,
+                            rm_gum_combined_standard_uncertainty,
+                            rm_gum_uniform_open,
+                            &raw mut out,
+                            &raw mut d,
+                            c,
+                            u
+                        ),
+                        code
+                    );
+                    check_detail(
+                        &d,
+                        code,
+                        field,
                         match case {
-                            0 => rm_gum_normal_quantile(1.5, &mut out, &mut d),
-                            1 => rm_gum_student_t_cdf_f32(0.0, 0.0, &mut 0.0, &mut d),
-                            2 => rm_gum_combined_standard_uncertainty(
-                                c.as_ptr(),
-                                2,
-                                u.as_ptr(),
-                                1,
-                                &mut out,
-                                &mut d,
-                            ),
-                            _ => rm_gum_combined_standard_uncertainty_f32(
-                                [1.0, 2.0].as_ptr(),
-                                2,
-                                core::ptr::null(),
-                                1,
-                                &mut 0.0,
-                                &mut d,
-                            ),
-                        }
-                    };
-                    assert_eq!(status, code);
-                    let expected = fault_of(
-                        &Error::InvalidInput {
-                            name: field,
-                            reason: "",
+                            0 => "must be finite and strictly between 0 and 1",
+                            1 => "must be finite and positive",
+                            2 => "has the wrong length",
+                            _ => "the pointer is null",
                         },
-                        &[],
-                    )
-                    .detail();
-                    assert_eq!(d.field, expected.field);
-                    assert_eq!(d.code, code);
+                    );
                 })
             },
         );
