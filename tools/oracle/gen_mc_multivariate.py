@@ -10,7 +10,15 @@ import mpmath as mp
 import numpy as np
 from scipy.linalg import cholesky, solve_triangular
 
-from gen_type_a import compensated
+def compensated(values, dtype):
+    """Neumaier sum in target arithmetic, independent of the crate."""
+    total, correction = dtype(0), dtype(0)
+    for v in values:
+        added = dtype(total + v)
+        correction = dtype(correction + ((total - added) + v if abs(total) >= abs(v)
+                                         else (v - added) + total))
+        total = added
+    return dtype(total + correction)
 
 
 def factors(y, e, c, probabilities):

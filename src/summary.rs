@@ -448,7 +448,10 @@ fn compensated_sum<T: Float>(values: impl Iterator<Item = T>) -> T {
 /// # See also
 /// [`mc_summary`], [`mc_coverage_region_factor`].
 pub fn mc_multivariate_summary<T: Float>(
-    values: &[T], m: usize, estimate: &mut [T], covariance: &mut [T],
+    values: &[T],
+    m: usize,
+    estimate: &mut [T],
+    covariance: &mut [T],
 ) -> Result<(), Error> {
     let (n, mm) = multivariate_shape(values, m)?;
     crate::error::check_len("estimate", estimate, m)?;
@@ -458,9 +461,11 @@ pub fn mc_multivariate_summary<T: Float>(
     }
     for (ij, c) in covariance.iter_mut().enumerate() {
         let (i, j) = (ij / m, ij % m);
-        *c = value(compensated_sum(values.chunks_exact(m).map(|row| {
-            (entry(row, i) - entry(estimate, i)) * (entry(row, j) - entry(estimate, j))
-        })) / T::from_u32(n - 1))?;
+        *c = value(
+            compensated_sum(values.chunks_exact(m).map(|row| {
+                (entry(row, i) - entry(estimate, i)) * (entry(row, j) - entry(estimate, j))
+            })) / T::from_u32(n - 1),
+        )?;
     }
     Ok(())
 }
@@ -483,7 +488,12 @@ pub fn mc_multivariate_summary<T: Float>(
 /// # See also
 /// [`mc_multivariate_summary`], [`mc_summary`].
 pub fn mc_coverage_region_factor<T: Float>(
-    values: &[T], m: usize, estimate: &[T], covariance: &[T], p: T, work: &mut [T],
+    values: &[T],
+    m: usize,
+    estimate: &[T],
+    covariance: &[T],
+    p: T,
+    work: &mut [T],
 ) -> Result<T, Error> {
     let (n, mm) = multivariate_shape(values, m)?;
     crate::error::check_len("estimate", estimate, m)?;
@@ -494,7 +504,9 @@ pub fn mc_coverage_region_factor<T: Float>(
         return Err(invalid("p", "must be finite and in (0, 1)"));
     }
     let trials = values.len() / m;
-    let size = mm.checked_add(trials).ok_or(invalid("work", "length overflow"))?;
+    let size = mm
+        .checked_add(trials)
+        .ok_or(invalid("work", "length overflow"))?;
     crate::error::check_len("work", work, size)?;
     let q = u32_floor(p.to_f64() * f64::from(n) + 0.5)
         .filter(|q| *q >= 1 && *q <= n)
@@ -503,12 +515,19 @@ pub fn mc_coverage_region_factor<T: Float>(
     lower.fill(T::ZERO);
     for i in 0..m {
         for j in 0..=i {
-            let sum = compensated_sum((0..j).map(|k| entry(lower, i * m + k) * entry(lower, j * m + k)));
+            let sum =
+                compensated_sum((0..j).map(|k| entry(lower, i * m + k) * entry(lower, j * m + k)));
             let pivot = value(entry(covariance, i * m + j) - sum)?;
             if i == j && pivot <= T::ZERO {
-                return Err(Error::NoValue { reason: "covariance is not positive definite" });
+                return Err(Error::NoValue {
+                    reason: "covariance is not positive definite",
+                });
             }
-            let v = if i == j { pivot.sqrt() } else { pivot / entry(lower, j * m + j) };
+            let v = if i == j {
+                pivot.sqrt()
+            } else {
+                pivot / entry(lower, j * m + j)
+            };
             put(lower, i * m + j, value(v)?)?;
         }
     }
@@ -516,9 +535,12 @@ pub fn mc_coverage_region_factor<T: Float>(
         let mut square = T::ZERO;
         for i in 0..m {
             // The first row's upper triangle stores solved components, leaving L intact.
-            let sum = compensated_sum((0..i).map(|j| entry(lower, i * m + j) * entry(lower, j + 1)));
+            let sum =
+                compensated_sum((0..i).map(|j| entry(lower, i * m + j) * entry(lower, j + 1)));
             let z = value((entry(row, i) - entry(estimate, i) - sum) / entry(lower, i * m + i))?;
-            if i + 1 < m { put(lower, i + 1, z)?; }
+            if i + 1 < m {
+                put(lower, i + 1, z)?;
+            }
             square = square + z * z;
         }
         *distance = value(square)?;
@@ -529,13 +551,28 @@ pub fn mc_coverage_region_factor<T: Float>(
 
 fn multivariate_shape<T: Float>(values: &[T], m: usize) -> Result<(u32, usize), Error> {
     check_all_finite("values", values)?;
-    if m == 0 || values.len() % m != 0 { return Err(invalid("m", "must divide the trial storage and be positive")); }
+    if m == 0 || values.len() % m != 0 {
+        return Err(invalid(
+            "m",
+            "must divide the trial storage and be positive",
+        ));
+    }
     let n = u32::try_from(values.len() / m).map_err(|_| invalid("values", "too many trials"))?;
-    if n < 2 { return Err(invalid("values", "at least two trials required")); }
-    Ok((n, m.checked_mul(m).ok_or(invalid("m", "matrix length overflow"))?))
+    if n < 2 {
+        return Err(invalid("values", "at least two trials required"));
+    }
+    Ok((
+        n,
+        m.checked_mul(m)
+            .ok_or(invalid("m", "matrix length overflow"))?,
+    ))
 }
-fn entry<T: Float>(slice: &[T], i: usize) -> T { slice.get(i).copied().unwrap_or(T::NAN) }
+fn entry<T: Float>(slice: &[T], i: usize) -> T {
+    slice.get(i).copied().unwrap_or(T::NAN)
+}
 fn put<T>(slice: &mut [T], i: usize, v: T) -> Result<(), Error> {
-    *slice.get_mut(i).ok_or(invalid("work", "has the wrong length"))? = v;
+    *slice
+        .get_mut(i)
+        .ok_or(invalid("work", "has the wrong length"))? = v;
     Ok(())
 }
