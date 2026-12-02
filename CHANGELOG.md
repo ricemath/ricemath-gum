@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, generated header `capi/include/ricemath_gum.h`, 17 functions in f64 and f32 with C callbacks, optional caller-owned error details, no_std static library, not published).
+
 ## 0.1.0 (not yet published)
 
 - Measurement models use `Float`, `Scalar` and `Model`, for `f64` and `f32`, with `libm` as the only

@@ -75,7 +75,7 @@ Later, not in 0.1: Monte Carlo with correlated inputs; more input distributions 
 exponential, multivariate t); the validation of the GUM result by Monte Carlo (the JCGM 101 comparison
 with its tolerance); multivariate models (JCGM 102); the worked examples of the JCGM documents (not read
 in the seed session); the complex step as a second derivative method; an adapter to `ricemath-uncertain`;
-the Python package, calculator pages, a C ABI and other languages, the platform matrix of the owner
+the Python package, calculator pages, other languages, the platform matrix of the owner
 decision of 2026-11-28 (a row of its own after 0.1).
 
 ## Design points
@@ -146,6 +146,7 @@ owner then decides on a new generator run.
 | MONTE-CARLO | `monte_carlo`: `McResult<T>` and 2 functions | SAMPLING, MC-SUMMARY |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/`: C functions for 17 functions in f64 and f32 (not the 4 that differentiate a model), error details, generated header, C smoke test, fixture replay through C, input checks and thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows without a dependency run in parallel without conflicts.

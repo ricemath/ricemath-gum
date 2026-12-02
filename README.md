@@ -112,6 +112,12 @@ Route X has 1,081 comparisons for `f64` and 1,069 for `f32`, using numpy/scipy v
 The report's `worst` is the largest route O error in units of each row's `eps * scale`, not a universal relative error or the allowed multiplier `k`; each fixture sets its own bound.
 Monte Carlo propagation uses statistical absolute bounds; its reported zero `worst` does not mean zero error. See [PLAN.md](PLAN.md) for validation limits, including no comparison with JCGM worked examples and no speed measurement.
 
+## C library
+
+The C library `capi/` gives C callers 17 functions with the bits of the Rust result, excluding the four functions that differentiate a model.
+It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
+It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and an example.
+
 ## Citations and licence
 
 [PROVENANCE.md](PROVENANCE.md) and [spec/](spec/) record the sources and read states:
