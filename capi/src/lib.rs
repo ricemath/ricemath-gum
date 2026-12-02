@@ -184,6 +184,112 @@ mod tests {
     use super::*;
     use core::ffi::CStr;
 
+    fn check_detail(d: &RmGumErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        assert_eq!((d.expected_value.to_bits(), d.found_value.to_bits()), (0, 0));
+        for (bytes, text) in [(d.field.as_slice(), field), (d.reason.as_slice(), reason)] {
+            let mut expected = text.bytes().map(|b| c_char::from_ne_bytes([b]));
+            for byte in bytes { assert_eq!(*byte, expected.next().unwrap_or(0)); }
+            assert!(expected.next().is_none());
+        }
+    }
+    fn dirty_detail() -> RmGumErrorDetail {
+        RmGumErrorDetail { code: -1, set: 31, expected: 1, found: 2, index: 3,
+            expected_value: 4.0, found_value: 5.0, field: [1; 32], reason: [1; 128] }
+    }
+    #[test]
+    fn detail_layout() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmGumErrorDetail>(), 208);
+        assert_eq!([offset_of!(RmGumErrorDetail, code), offset_of!(RmGumErrorDetail, set),
+            offset_of!(RmGumErrorDetail, expected), offset_of!(RmGumErrorDetail, found),
+            offset_of!(RmGumErrorDetail, index), offset_of!(RmGumErrorDetail, expected_value),
+            offset_of!(RmGumErrorDetail, found_value), offset_of!(RmGumErrorDetail, field),
+            offset_of!(RmGumErrorDetail, reason)], [0, 4, 8, 16, 24, 32, 40, 48, 80]);
+        assert_eq!([RM_GUM_DETAIL_EXPECTED, RM_GUM_DETAIL_FOUND, RM_GUM_DETAIL_INDEX,
+            RM_GUM_DETAIL_EXPECTED_VALUE, RM_GUM_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+    macro_rules! detail_calls {
+        ($test:ident, $ty:ty, $quantile:ident, $t:ident, $combined:ident, $uniform:ident) => {
+            #[test]
+            fn $test() {
+                let c: [$ty; 2] = [1.0, 2.0];
+                let u: [$ty; 1] = [0.1];
+                let marker: $ty = -123.0;
+                for case in 0..5 {
+                    let mut d = dirty_detail();
+                    let mut out = marker;
+                    let (code, field, reason) = match case {
+                        0 => (257, "p", "must be finite and strictly between 0 and 1"),
+                        1 => (513, "nu", "must be finite and positive"),
+                        2 => (769, "u", "has the wrong length"),
+                        3 => (772, "u", "the pointer is null"),
+                        _ => (516, "out", "the pointer is null"),
+                    };
+                    for detail in [&raw mut d, core::ptr::null_mut()] {
+                        // SAFETY: non-null pointers refer to live disjoint storage; nulls are checked.
+                        let status = unsafe { match case {
+                            0 => $quantile(1.5, &mut out, detail),
+                            1 => $t(0.0, 0.0, &mut out, detail),
+                            2 => $combined(c.as_ptr(), 2, u.as_ptr(), 1, &mut out, detail),
+                            3 => $combined(c.as_ptr(), 2, core::ptr::null(), 1, &mut out, detail),
+                            _ => $uniform(0, core::ptr::null_mut(), detail),
+                        }};
+                        assert_eq!(status, code);
+                        assert_eq!(out.to_bits(), marker.to_bits());
+                    }
+                    check_detail(&d, code, field, reason);
+                    // SAFETY: out and detail are writable and disjoint.
+                    assert_eq!(unsafe { $uniform(0, &mut out, &mut d) }, 0);
+                    check_detail(&d, 0, "", "");
+                }
+            }
+        };
+    }
+    detail_calls!(details_double, f64, rm_gum_normal_quantile, rm_gum_student_t_cdf,
+        rm_gum_combined_standard_uncertainty, rm_gum_uniform_open);
+    detail_calls!(details_single, f32, rm_gum_normal_quantile_f32, rm_gum_student_t_cdf_f32,
+        rm_gum_combined_standard_uncertainty_f32, rm_gum_uniform_open_f32);
+    #[test]
+    fn core_faults_and_text() {
+        for (e, inputs, code, field, reason) in [
+            (Error::InvalidInput { name: "nu", reason: "r" }, &["t", "nu", "out"][..], 513, "nu", "r"),
+            (Error::InvalidInput { name: "zz", reason: "r" }, &["z"][..], 1, "zz", "r"),
+            (Error::NoValue { reason: "the result is not a finite value of the type" }, &[][..], 2, "", "the result is not a finite value of the type"),
+            (Error::NoConvergence { reason: "quantile iteration" }, &[][..], 3, "", "quantile iteration"),
+        ] { check_detail(&fault_of(&e, inputs).detail(), code, field, reason); }
+        for (text, cut) in [("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890")] {
+            check_detail(&Fault { code: 1, field: text, reason: text }.detail(), 1, cut, text);
+        }
+    }
+    #[cfg(feature = "std")]
+    #[test]
+    fn independent_threads() {
+        let handles = [(0, 257, "p"), (1, 513, "nu"), (2, 769, "u"), (3, 772, "u")]
+            .map(|(case, code, field)| std::thread::spawn(move || {
+                let mut d = dirty_detail();
+                let mut out = -123.0;
+                let c = [1.0, 2.0];
+                let u = [0.1];
+                // SAFETY: each thread owns all storage; null inputs are checked.
+                let status = unsafe { match case {
+                    0 => rm_gum_normal_quantile(1.5, &mut out, &mut d),
+                    1 => rm_gum_student_t_cdf_f32(0.0, 0.0, &mut 0.0, &mut d),
+                    2 => rm_gum_combined_standard_uncertainty(c.as_ptr(), 2, u.as_ptr(), 1, &mut out, &mut d),
+                    _ => rm_gum_combined_standard_uncertainty_f32([1.0, 2.0].as_ptr(), 2, core::ptr::null(), 1, &mut 0.0, &mut d),
+                }};
+                assert_eq!(status, code);
+                let expected = fault_of(&Error::InvalidInput { name: field, reason: "" }, &[]).detail();
+                assert_eq!(d.field, expected.field);
+                assert_eq!(d.code, code);
+            }));
+        for handle in handles { handle.join().unwrap(); }
+    }
+
     macro_rules! fixture {
         ($test:ident, $test32:ident, $core:path, $c:ident, $c32:ident, ($($a:expr),*), ($($b:expr),*)) => {
             fixture!(@one $test, f64, $core, $c, ($($a),*));
