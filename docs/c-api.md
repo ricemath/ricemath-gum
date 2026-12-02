@@ -195,4 +195,11 @@ outputs with the following block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+combined_standard_uncertainty: 0.509901951359279
+effective_degrees_of_freedom: 10.284323337503
+coverage_factor: 2.21981725366741
+expanded_uncertainty: 1.13188914930601
+monte_carlo_fixed: 19.9579258558221 5.8078261391498 10.4555324919106 29.6068260313873
+coverage_factor_f32: 2.22814
+normal_quantile: 257 1 invalid_input 0 p
 ```
