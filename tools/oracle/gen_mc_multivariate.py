@@ -52,7 +52,8 @@ def generate(dtype: type, date: str) -> None:
             c = np.eye(m, dtype=dtype)  # Explicit nonsingular metric for undersampled trials.
         p, xx = np.array([0.5, 0.95], dtype=dtype), y.astype(float)
         k, scales_k = factors(xx, e.astype(float), c.astype(float), p)
-        z = linalg.solve_triangular(linalg.cholesky(c.astype(float), lower=True), (xx - e).T, lower=True)
+        z = linalg.solve_triangular(linalg.cholesky(c.astype(float), lower=True),
+                                   (xx - e).T, lower=True)
         d = np.sort(np.sum(z * z, axis=0))
         x = [*xx.mean(axis=0), *np.atleast_2d(np.cov(xx, rowvar=False, ddof=1)).flat,
              *(math.sqrt(d[math.floor(float(v) * n + 0.5) - 1]) for v in p)]
