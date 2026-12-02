@@ -17,7 +17,6 @@ sys.path.insert(0, str(ROOT / "tools/oracle"))
 float_mirror = importlib.import_module("mirror")
 FUNCTIONS = ("uncertainty_contributions", "contribution_shares", "relative_uncertainty_power_model")
 
-
 Args = tuple[list[float], list[float], list[float]]
 Typ = type[np.float32] | type[np.float64]
 
@@ -40,7 +39,6 @@ def generate(date: str, typ: Typ) -> None:
              "# O defining formulas; X float64 hypot; k = max(8, ceil(mirror error/eps/scale)+4)",
              "# scale = |O|; bound k eps scale per output; errors checked by name",
              "function\tvariant\tc\tx\tu\toutlen\terror\to\tscale\tk\txref"]
-
 
     for fn in FUNCTIONS:
         for i, (c0, x0, u0) in enumerate(cases):
