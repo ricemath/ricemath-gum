@@ -3,3 +3,4 @@ Write Go acceptance tests first and confirm they fail before implementation.
 Append the five Go gate steps and the single quality rule without changing existing steps.
 Run focused Go checks and the project gate; record the added Go duration here for the launcher commit.
 Acceptance tests written before implementation; next confirm failure and add the six requested Go files.
+Base failure confirmed: Go tests cannot run without the module. Module, error types, reader, and lint configuration are now written; fixing test syntax before focused checks.
