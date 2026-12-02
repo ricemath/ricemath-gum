@@ -6,3 +6,4 @@ Generated and independently checked O/X tables before implementation; base test 
 Focused tests pass: both independent tables, both float property checks, and shared-reference replay. Fixed generator scalar serialization and lint.
 Gate reached Clippy; corrected the required digit separators in one test literal. Rerunning the full gate.
 Clippy, all lint checks, and the focused tests pass in the full gate; waiting for remaining std/no_std suites and docs.
+Full std suite and doctests passed. The new coverage-shape tests also pass in no_std mode; remaining gate checks continue.
