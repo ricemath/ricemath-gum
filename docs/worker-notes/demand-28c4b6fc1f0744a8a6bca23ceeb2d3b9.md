@@ -5,3 +5,5 @@ Run focused Go checks and the project gate; record the added Go duration here fo
 Acceptance tests written before implementation; next confirm failure and add the six requested Go files.
 Base failure confirmed: Go tests cannot run without the module. Module, error types, reader, and lint configuration are now written; fixing test syntax before focused checks.
 All requested code and gate steps are written. Focused race tests and strict lint are running; next fix findings and measure the full gate.
+Race tests pass; lint assertions simplified and number/list tests split for complexity. No-Go gate branch confirms all five SKIPPED lines and GATE GREEN.
+Gate exit 1; total 6.08 seconds; Go steps not reached.
