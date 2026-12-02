@@ -329,48 +329,29 @@ pub const RM_GUM_DIST_ARCSINE: i32 = 3;
 pub const RM_GUM_DIST_STUDENT_T: i32 = 4;
 /// Maximum number of independent inputs at the C boundary.
 pub const RM_GUM_MAX_INPUTS: usize = 64;
-/// Tagged distribution; unused parameter fields are ignored.
-#[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RmGumDistribution<T> {
-    /// Mean for normal and t, lower bound otherwise.
-    pub a: T,
-    /// Standard deviation for normal, scale for t, mode for triangular, upper bound otherwise.
-    pub b: T,
-    /// Upper bound for triangular, degrees of freedom for t, ignored otherwise.
-    pub c: T,
-    /// One of the `RM_GUM_DIST_*` tags.
-    pub kind: i32,
+macro_rules! record {
+    ($doc:literal, $name:ident, $($field:ident: $ty:ty => $field_doc:literal),+ $(,)?) => {
+        #[doc = $doc]
+        #[repr(C)]
+        #[derive(Clone, Copy, Debug, PartialEq)]
+        pub struct $name<T> { $(#[doc = $field_doc] pub $field: $ty,)+ }
+    };
 }
-/// Summary of Monte Carlo model values.
-#[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RmGumMcSummary<T> {
-    /// Estimate.
-    pub mean: T,
-    /// Standard uncertainty.
-    pub standard_uncertainty: T,
-    /// Low symmetric interval endpoint.
-    pub symmetric_low: T,
-    /// High symmetric interval endpoint.
-    pub symmetric_high: T,
-    /// Low shortest interval endpoint.
-    pub shortest_low: T,
-    /// High shortest interval endpoint.
-    pub shortest_high: T,
+record! { "Tagged distribution; unused parameter fields are ignored.", RmGumDistribution,
+    a: T => "Mean for normal and t, lower bound otherwise.",
+    b: T => "Standard deviation for normal, scale for t, mode for triangular, upper bound otherwise.",
+    c: T => "Upper bound for triangular, degrees of freedom for t, ignored otherwise.",
+    kind: i32 => "One of the RM_GUM_DIST_* tags.",
 }
-/// Adaptive Monte Carlo result.
-#[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RmGumMcResult<T> {
-    /// Summary of completed trials.
-    pub summary: RmGumMcSummary<T>,
-    /// Completed trial count.
-    pub trials: u64,
-    /// Completed batch count.
-    pub batches: u64,
-    /// Achieved numerical tolerance.
-    pub numerical_tolerance: T,
+record! { "Summary of Monte Carlo model values.", RmGumMcSummary,
+    mean: T => "Estimate.", standard_uncertainty: T => "Standard uncertainty.",
+    symmetric_low: T => "Low symmetric interval endpoint.", symmetric_high: T => "High symmetric interval endpoint.",
+    shortest_low: T => "Low shortest interval endpoint.", shortest_high: T => "High shortest interval endpoint.",
+}
+record! { "Adaptive Monte Carlo result.", RmGumMcResult,
+    summary: RmGumMcSummary<T> => "Summary of completed trials.",
+    trials: u64 => "Completed trial count.", batches: u64 => "Completed batch count.",
+    numerical_tolerance: T => "Achieved numerical tolerance.",
 }
 /// Convert the tag and used fields; the core validates parameters when sampling.
 /// # Errors
@@ -586,16 +567,6 @@ mod tests {
         *state = rng.0;
         bits
     }
-    struct TestModel(bool);
-    impl<T: Float> Model<T> for TestModel {
-        fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
-            match x {
-                [a] => *a,
-                [a, b] if self.0 => *a + *b,
-                _ => S::constant(T::NAN),
-            }
-        }
-    }
     macro_rules! summary_bits {
         ($a:expr, $b:expr) => {
             for (a, b) in [
@@ -614,6 +585,12 @@ mod tests {
         ($module:ident, $ty:ty, $sample:ident, $summary:ident, $fixed:ident, $adaptive:ident, $sizes:expr) => {
             mod $module {
                 use super::*;
+                struct TestModel(bool);
+                impl<T: Float> Model<T> for TestModel {
+                    fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
+                        match x { [a] => *a, [a, b] if self.0 => *a + *b, _ => S::constant(T::NAN) }
+                    }
+                }
                 unsafe extern "C" fn first(x: *const $ty, n: usize, _: *mut c_void) -> $ty {
                     assert_eq!(n, 1);
                     // SAFETY: the adapter passes one readable input.
