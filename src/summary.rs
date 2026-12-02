@@ -77,8 +77,7 @@ pub fn type_a_covariance_of_means<T: Float>(x: &[T], y: &[T]) -> Result<T, Error
 
 /// Dimensionless correlation of the means of paired observations.
 /// # Usage
-/// Supply equally sized finite observations with nonzero uncertainties of both means.
-/// Divide covariance by the uncertainties' product; clamp rounding to `[-1, 1]`.
+/// Supply paired finite observations with nonzero uncertainties; clamp rounding to `[-1, 1]`.
 /// # Errors
 /// Inputs are checked in order, as for [`type_a_covariance_of_means`]. A zero
 /// uncertainty or nonfinite arithmetic gives [`Error::NoValue`].
