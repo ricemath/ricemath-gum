@@ -49,7 +49,7 @@ def outputs(x: np.ndarray, y: np.ndarray) -> tuple[list, list, list]:
     c = dtype(compensated((dtype((v - mx) * (w - my))
                            for v, w in zip(x, y, strict=True)), dtype)
               / dtype(dtype(n) * dtype(n - 1)))
-    r = dtype(c / dtype(ux * uy)) if ux * uy else None
+    r = dtype(np.clip(dtype(c / dtype(ux * uy)), -1, 1)) if ux * uy else None
     return o, ref, [mx, sx, ux, dtype(n - 1), c, r]
 
 

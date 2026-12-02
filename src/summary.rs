@@ -40,7 +40,6 @@ pub struct TypeA<T> {
 /// Evaluate repeated observations with compensated mean and squared-deviation sums.
 /// # Usage
 /// Supply at least two finite observations in the same unit. Order is preserved.
-/// The mean, sample standard deviation and uncertainty of the mean have that unit.
 /// # Errors
 /// [`Error::InvalidInput`] names `values` for fewer than two observations, nonfinite
 /// entries, or a count above `u32::MAX`. Nonfinite arithmetic gives [`Error::NoValue`].
@@ -59,7 +58,6 @@ pub fn type_a_evaluation<T: Float>(values: &[T]) -> Result<TypeA<T>, Error> {
 /// Covariance of the means of paired observations, in the product of their units.
 /// # Usage
 /// Supply equally sized slices of at least two finite, paired observations.
-/// The compensated sum of centered products is divided by `n * (n - 1)`.
 /// # Errors
 /// [`Error::InvalidInput`] names `x` for its count or nonfinite entries, then `y`
 /// for a different length or nonfinite entries. Nonfinite arithmetic gives [`Error::NoValue`].
@@ -80,7 +78,7 @@ pub fn type_a_covariance_of_means<T: Float>(x: &[T], y: &[T]) -> Result<T, Error
 /// Dimensionless correlation of the means of paired observations.
 /// # Usage
 /// Supply equally sized finite observations with nonzero uncertainties of both means.
-/// Divide their covariance by the product of their standard uncertainties.
+/// Divide covariance by the uncertainties' product; clamp rounding to `[-1, 1]`.
 /// # Errors
 /// Inputs are checked in order, as for [`type_a_covariance_of_means`]. A zero
 /// uncertainty or nonfinite arithmetic gives [`Error::NoValue`].
@@ -100,10 +98,12 @@ pub fn type_a_correlation<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
             reason: "a mean has zero uncertainty",
         });
     }
-    value(
+    Ok(value(
         covariance_of_means(x, y, a.mean, b.mean, n)?
             / (a.standard_uncertainty * b.standard_uncertainty),
-    )
+    )?
+    .max(-T::ONE)
+    .min(T::ONE))
 }
 
 fn observation_count<T: Float>(name: &'static str, x: &[T]) -> Result<u32, Error> {
