@@ -7,3 +7,4 @@ Focused tests pass: both independent tables, both float property checks, and sha
 Gate reached Clippy; corrected the required digit separators in one test literal. Rerunning the full gate.
 Clippy, all lint checks, and the focused tests pass in the full gate; waiting for remaining std/no_std suites and docs.
 Full std suite and doctests passed. The new coverage-shape tests also pass in no_std mode; remaining gate checks continue.
+Completed: all three documented APIs, generated f32/f64 O/X tables, property tests, and implemented spec. Full gate ended GATE GREEN, including std, no_std, doctests, lint, and microcontroller build.
