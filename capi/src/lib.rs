@@ -655,8 +655,7 @@ mod tests {
                         }
                         check_detail(&detail, code, field, reason);
                     }
-                    let mut d = [RmGumDistribution { a: 0.0, b: 1.0, c: 0.0, kind: 0 }; 65];
-                    d[1].kind = 7;
+                    let mut d = [RmGumDistribution { a: 0.0, b: 1.0, c: 0.0, kind: 0 }; 65]; d[1].kind = 7;
                     let (mut x, mut values) = ([0.0], [0.0; 10]);
                     for (n, digits, code, field, reason) in [(65, 1, 769, "inputs", "more than 64 inputs in the C library"), (2, 1, 769, "kind", "must be 0 (normal), 1 (rectangular), 2 (triangular), 3 (arcsine) or 4 (student t)"), (1, 0, 2049, "significant_digits", "must be from 1 to 15"), (1, 1, 3, "", "buffer cannot hold another complete batch")] {
                         let mut out = RmGumMcResult { summary: empty(), trials: 123, batches: 456, numerical_tolerance: -123.0 };
@@ -676,6 +675,12 @@ mod tests {
                         assert_eq!(unsafe { $fixed(model, core::ptr::null_mut(), d.as_ptr(), 1, Some(split_mix), (&raw mut seed).cast(), 0.95, x.as_mut_ptr(), 1, values.as_mut_ptr(), 10, ptr, core::ptr::null_mut()) }, code);
                         summary_bits!(out, empty());
                     }
+                    // SAFETY: null output is checked; all other arguments are live disjoint storage.
+                    assert_eq!(unsafe { $sample(d.as_ptr(), Some(split_mix), (&raw mut seed).cast(), core::ptr::null_mut(), core::ptr::null_mut()) }, 1028);
+                    // SAFETY: null output is checked; values is valid writable storage.
+                    assert_eq!(unsafe { $summary(values.as_mut_ptr(), 10, 0.5, core::ptr::null_mut(), core::ptr::null_mut()) }, 1028);
+                    // SAFETY: null output is checked; callbacks and buffers are valid.
+                    assert_eq!(unsafe { $adaptive(Some(first), core::ptr::null_mut(), d.as_ptr(), 1, Some(split_mix), (&raw mut seed).cast(), 0.95, 1, x.as_mut_ptr(), 1, values.as_mut_ptr(), 10, core::ptr::null_mut(), core::ptr::null_mut()) }, 3332);
                 }
                 #[test]
                 fn layouts() {
