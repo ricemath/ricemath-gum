@@ -30,15 +30,7 @@ fn replay<T: Float>(text: &str) {
             "relative_uncertainty_power_model" => relative_uncertainty_power_model(c, x, u),
             _ => panic!("unknown function"),
         };
-        if f[6] != "-" {
-            match result {
-                Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(f[6], format!("InvalidInput:{name}"))
-                }
-                Err(Error::NoValue { .. }) => assert_eq!(f[6], "NoValue"),
-                other => panic!("{line}: unexpected {other:?}"),
-            }
-        } else {
+        if f[6] == "-" {
             let mut got = vec![result.unwrap().to_f64()];
             if f[0] != "relative_uncertainty_power_model" {
                 got.extend(out.iter().map(|v| v.to_f64()));
@@ -54,6 +46,14 @@ fn replay<T: Float>(text: &str) {
                         "{line}: {g} != {w}"
                     );
                 }
+            }
+        } else {
+            match result {
+                Err(Error::InvalidInput { name, .. }) => {
+                    assert_eq!(f[6], format!("InvalidInput:{name}"));
+                }
+                Err(Error::NoValue { .. }) => assert_eq!(f[6], "NoValue"),
+                other => panic!("{line}: unexpected {other:?}"),
             }
         }
         rows += 1;
