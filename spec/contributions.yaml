@@ -1,4 +1,3 @@
-# Contribution tables and the relative power-law form.
 name: contributions
 module: budget
 status: implemented
@@ -18,7 +17,7 @@ citations:
     read: none
 validation:
   - route: O
-    what: "mpmath defining formulas at 60 digits; named errors; f32 and f64"
+    what: "mpmath at 60 digits; named errors; f32 and f64"
     test: tests/contributions.rs
   - route: X
     what: "independent numpy float64 hypot norm and normalized variance shares"
