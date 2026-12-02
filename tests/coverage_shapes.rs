@@ -65,3 +65,11 @@ fn properties<T: Float>() {
 }
 #[test]
 fn route_p_both_types() { properties::<f64>(); properties::<f32>(); }
+
+#[test]
+fn shared_reference_and_infinite_support() {
+    let report = common::replay::<f64, _>("coverage_factor", |_, _, a|
+        ricemath_gum::coverage::coverage_factor(a[0], a[1]));
+    assert!(report.x_rows > 0);
+    assert!((coverage_probability_trapezoidal(f64::INFINITY, 0.5).unwrap() - 1.0).abs() <= 0.0);
+}
