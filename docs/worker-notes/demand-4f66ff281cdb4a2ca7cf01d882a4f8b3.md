@@ -9,3 +9,4 @@ Focused C crate tests pass (41 tests, 0.21 s); both precisions match core sampli
 Strict workspace clippy passes without exceptions. The full gate is running; compact record declarations keep the row within its code line budget.
 The gate has passed fixtures, specs and lint checks and is running the workspace tests. The boundary now uses compact generated C records; correcting its doc lint before final gate verification.
 The first full gate ended GATE GREEN. Added checks for the first bad input kind and null output positions on every new shape; rerunning the final gate and C crate no_std tests.
+C crate no-default-features tests pass (39 tests, 0.26 s). Confirmed 37 shared-library C symbols, including all four new precision pairs; final gate is progressing through the core suite.
