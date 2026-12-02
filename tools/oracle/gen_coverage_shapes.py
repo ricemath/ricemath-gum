@@ -54,7 +54,7 @@ def row(fn: str, a: float, b: float) -> str:
     assert abs(float(ref)-x) <= 32*np.finfo(float).eps*float(scale), (fn, a, b)
     name = {"factor": "coverage_factor_trapezoidal",
             "probability": "coverage_probability_trapezoidal", "arcsine": "coverage_factor_arcsine"}
-    return (f"{name[fn]}\t{a!r}\t{b!r}\t-\t{mp.nstr(ref, 40)}\t{x!r}\t"
+    return (f"{name[fn]}\t{a!r}\t{b!r}\t-\t{mp.nstr(ref, 40)}\t{float(x)!r}\t"
             f"{mp.nstr(scale, 25)}\t32")
 
 

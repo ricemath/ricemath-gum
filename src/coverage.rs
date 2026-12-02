@@ -35,6 +35,124 @@ use crate::normal::{normal_cdf, normal_quantile};
 use crate::student_t::{student_t_cdf, student_t_quantile};
 use crate::{Error, Float};
 
+fn check_beta<T: Float>(beta: T) -> Result<(), Error> {
+    if !beta.is_finite() || beta < T::ZERO || beta > T::ONE {
+        return Err(invalid("beta", "must be finite and between 0 and 1 inclusive"));
+    }
+    Ok(())
+}
+
+/// Coverage factor of a symmetric trapezoid with unit base half-width.
+///
+/// # Usage
+///
+/// `p` is the central probability; `beta` is top/base half-width in `[0, 1]`.
+/// The standard uncertainty is `sqrt((1 + beta^2) / 6)`.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for nonfinite `p` or `p` outside `(0, 1)`,
+/// then for nonfinite `beta` or `beta` outside `[0, 1]`, with that argument's name.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_gum::coverage::coverage_factor_trapezoidal;
+/// let k = coverage_factor_trapezoidal(0.95_f64, 1.0)?;
+/// assert!((k - 0.95 * 3.0_f64.sqrt()).abs() < 1e-14);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`coverage_probability_trapezoidal`] is the inverse; [`coverage_factor_arcsine`]
+/// handles an arcsine output.
+pub fn coverage_factor_trapezoidal<T: Float>(p: T, beta: T) -> Result<T, Error> {
+    if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
+        return Err(invalid("p", "must be finite and strictly between 0 and 1"));
+    }
+    check_beta(beta)?;
+    let b2 = beta * beta;
+    let u = ((T::ONE + b2) / T::from_f64(6.0)).sqrt();
+    let central = p * ((T::ONE + beta) * T::HALF);
+    let x = if central <= beta {
+        central
+    } else {
+        let tail = ((T::ONE - p) * (T::ONE - beta) * (T::ONE + beta)).sqrt();
+        // Rationalize 1 - tail so tiny p at beta = 0 retains relative accuracy.
+        (p + (T::ONE - p) * b2) / (T::ONE + tail)
+    };
+    Ok(x / u)
+}
+
+/// Central coverage probability of a symmetric trapezoidal output.
+///
+/// # Usage
+///
+/// Supply a nonnegative factor `k` and top/base half-width `beta` in `[0, 1]`.
+/// Factors at or beyond the support, including positive infinity, give one.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for NaN or negative `k`, then for nonfinite
+/// `beta` or `beta` outside `[0, 1]`, with that argument's name.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_gum::coverage::coverage_probability_trapezoidal;
+/// assert!(coverage_probability_trapezoidal(10.0_f64, 0.5)? > 0.999);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`coverage_factor_trapezoidal`] gives the inverse.
+pub fn coverage_probability_trapezoidal<T: Float>(k: T, beta: T) -> Result<T, Error> {
+    if k.is_nan() || k < T::ZERO {
+        return Err(invalid("k", "must be nonnegative and not NaN"));
+    }
+    check_beta(beta)?;
+    let x = k * ((T::ONE + beta * beta) / T::from_f64(6.0)).sqrt();
+    if x >= T::ONE {
+        Ok(T::ONE)
+    } else if x <= beta {
+        Ok(T::TWO * x / (T::ONE + beta))
+    } else {
+        // Integrated linear side, factored to avoid cancellation near x = 0.
+        Ok(((x - beta) + x * (T::ONE - x) + beta * (T::ONE - beta))
+            / ((T::ONE - beta) * (T::ONE + beta)))
+    }
+}
+
+/// Coverage factor `sqrt(2) sin(pi p / 2)` of a symmetric arcsine output.
+///
+/// # Usage
+///
+/// Supply central probability `p` in `(0, 1)`; the factor is dimensionless.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] named `p` for nonfinite `p` or `p` outside `(0, 1)`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_gum::coverage::coverage_factor_arcsine;
+/// assert!((coverage_factor_arcsine(0.5_f64)? - 1.0).abs() < 1e-14);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+///
+/// # See also
+///
+/// [`coverage_factor_trapezoidal`] handles a trapezoidal output.
+pub fn coverage_factor_arcsine<T: Float>(p: T) -> Result<T, Error> {
+    if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
+        return Err(invalid("p", "must be finite and strictly between 0 and 1"));
+    }
+    Ok(T::TWO.sqrt() * (p * (T::PI * T::HALF)).sin())
+}
+
 fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
     if nu.is_nan() || nu <= T::ZERO {
         Err(invalid(
