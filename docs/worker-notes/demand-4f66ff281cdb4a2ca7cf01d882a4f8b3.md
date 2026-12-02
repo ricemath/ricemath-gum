@@ -11,3 +11,4 @@ The gate has passed fixtures, specs and lint checks and is running the workspace
 The first full gate ended GATE GREEN. Added checks for the first bad input kind and null output positions on every new shape; rerunning the final gate and C crate no_std tests.
 C crate no-default-features tests pass (39 tests, 0.26 s). Confirmed 37 shared-library C symbols, including all four new precision pairs; final gate is progressing through the core suite.
 Final boundary checks pass in both precisions, including null outputs and an invalid second input kind. No dependency, fixture, core, or lint-baseline changes were needed; awaiting the final gate completion.
+Complete: the final tools/gate.sh exited 0 and ended GATE GREEN. C crate tests pass (41 with std, 39 without); all 37 C exports verified and git diff --check is clean.
