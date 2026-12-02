@@ -11,6 +11,7 @@ static void check(int condition, const char *name) {
     if (!condition) { printf("FAIL: %s\n", name); failed = 1; }
 }
 #define CHECK(expr) check((expr), #expr)
+#define OFFSET(record, field, bytes) CHECK(offsetof(record, field) == (bytes))
 #define FINITE(call) do { CHECK((call) == 0); CHECK(isfinite(out)); } while (0)
 static uint64_t splitmix(void *ctx) {
     uint64_t *state = ctx;
@@ -28,14 +29,10 @@ static T first##S(const T *x, size_t n, void *ctx) { \
 static void scalar##S(void) { \
     T out = 0; T factor = 0; T quantile = 0; \
     const T c[] = {3, 4}; const T u[] = {1, 1}; \
-    CHECK(rm_gum_normal_cdf##S(0, &out, NULL) == 0); CHECK(out == (T)0.5); \
-    CHECK(rm_gum_student_t_cdf##S(0, 3, &out, NULL) == 0); \
-    CHECK(fabs((double)out - 0.5) <= (EPS)); \
-    CHECK(rm_gum_combined_standard_uncertainty##S(c, 2, u, 2, &out, NULL) == 0); \
-    CHECK(fabs((double)out / 5 - 1) <= (EPS)); \
-    CHECK(rm_gum_coverage_factor##S((T)0.95, (T)1e6, &factor, NULL) == 0); \
-    CHECK(rm_gum_normal_quantile##S((T)0.975, &quantile, NULL) == 0); \
-    CHECK(fabs((double)factor - (double)quantile) <= 1e-5); \
+    CHECK(rm_gum_normal_cdf##S(0, &out, NULL) == 0); CHECK(out == (T)0.5); CHECK(rm_gum_student_t_cdf##S(0, 3, &out, NULL) == 0); \
+    CHECK(fabs((double)out - 0.5) <= (EPS)); CHECK(rm_gum_combined_standard_uncertainty##S(c, 2, u, 2, &out, NULL) == 0); \
+    CHECK(fabs((double)out / 5 - 1) <= (EPS)); CHECK(rm_gum_coverage_factor##S((T)0.95, (T)1e6, &factor, NULL) == 0); \
+    CHECK(rm_gum_normal_quantile##S((T)0.975, &quantile, NULL) == 0); CHECK(fabs((double)factor - (double)quantile) <= 1e-5); \
     FINITE(rm_gum_normal_cdf##S((T)(sizeof(T) == sizeof(float) ? -10 : -37.5), &out, NULL)); \
     FINITE(rm_gum_normal_quantile##S((T)(sizeof(T) == sizeof(float) ? 1e-30 : 1e-300), &out, NULL)); \
     FINITE(rm_gum_student_t_cdf##S((T)-1e8, (T)0.5, &out, NULL)); \
@@ -54,28 +51,18 @@ static void scalar##S(void) { \
       FINITE(rm_gum_combined_standard_uncertainty_covariance##S(a, 1, v, 1, &out, NULL)); } \
     FINITE(rm_gum_uniform_open##S(0, &out, NULL)); CHECK(out > 0 && out < 1); \
     out = -123; CHECK(rm_gum_normal_quantile##S((T)1.5, &out, NULL) == 257); \
-    CHECK(out == -123); \
-    CHECK(rm_gum_combined_standard_uncertainty##S(c, 2, u, 1, &out, NULL) == 769); \
+    CHECK(out == -123); CHECK(rm_gum_combined_standard_uncertainty##S(c, 2, u, 1, &out, NULL) == 769); \
 } \
 static void layout##S(void) { \
-    CHECK(sizeof(rm_gum_distribution##S) == (DSIZE)); \
-    CHECK(offsetof(rm_gum_distribution##S, a) == 0); \
-    CHECK(offsetof(rm_gum_distribution##S, b) == sizeof(T)); \
-    CHECK(offsetof(rm_gum_distribution##S, c) == 2 * sizeof(T)); \
-    CHECK(offsetof(rm_gum_distribution##S, kind) == 3 * sizeof(T)); \
-    CHECK(sizeof(((rm_gum_distribution##S *)0)->kind) == sizeof(int32_t)); \
-    CHECK(sizeof(rm_gum_mc_summary_values##S) == 6 * sizeof(T)); \
-    CHECK(offsetof(rm_gum_mc_summary_values##S, mean) == 0); \
-    CHECK(offsetof(rm_gum_mc_summary_values##S, standard_uncertainty) == sizeof(T)); \
-    CHECK(offsetof(rm_gum_mc_summary_values##S, symmetric_low) == 2 * sizeof(T)); \
-    CHECK(offsetof(rm_gum_mc_summary_values##S, symmetric_high) == 3 * sizeof(T)); \
-    CHECK(offsetof(rm_gum_mc_summary_values##S, shortest_low) == 4 * sizeof(T)); \
-    CHECK(offsetof(rm_gum_mc_summary_values##S, shortest_high) == 5 * sizeof(T)); \
-    CHECK(sizeof(rm_gum_mc_result##S) == (RSIZE)); \
-    CHECK(offsetof(rm_gum_mc_result##S, summary) == 0); \
-    CHECK(offsetof(rm_gum_mc_result##S, trials) == 6 * sizeof(T)); \
-    CHECK(offsetof(rm_gum_mc_result##S, batches) == 6 * sizeof(T) + 8); \
-    CHECK(offsetof(rm_gum_mc_result##S, numerical_tolerance) == 6 * sizeof(T) + 16); \
+    CHECK(sizeof(rm_gum_distribution##S) == (DSIZE)); OFFSET(rm_gum_distribution##S, a, 0); OFFSET(rm_gum_distribution##S, b, sizeof(T)); \
+    OFFSET(rm_gum_distribution##S, c, 2 * sizeof(T)); OFFSET(rm_gum_distribution##S, kind, 3 * sizeof(T)); \
+    CHECK(sizeof(((rm_gum_distribution##S *)0)->kind) == sizeof(int32_t)); CHECK(sizeof(rm_gum_mc_summary_values##S) == 6 * sizeof(T)); \
+    OFFSET(rm_gum_mc_summary_values##S, mean, 0); OFFSET(rm_gum_mc_summary_values##S, standard_uncertainty, sizeof(T)); \
+    OFFSET(rm_gum_mc_summary_values##S, symmetric_low, 2 * sizeof(T)); OFFSET(rm_gum_mc_summary_values##S, symmetric_high, 3 * sizeof(T)); \
+    OFFSET(rm_gum_mc_summary_values##S, shortest_low, 4 * sizeof(T)); OFFSET(rm_gum_mc_summary_values##S, shortest_high, 5 * sizeof(T)); \
+    CHECK(sizeof(rm_gum_mc_result##S) == (RSIZE)); OFFSET(rm_gum_mc_result##S, summary, 0); \
+    OFFSET(rm_gum_mc_result##S, trials, 6 * sizeof(T)); OFFSET(rm_gum_mc_result##S, batches, 6 * sizeof(T) + 8); \
+    OFFSET(rm_gum_mc_result##S, numerical_tolerance, 6 * sizeof(T) + 16); \
 } \
 static void monte_carlo##S(void) { \
     static T values[400000]; \
@@ -83,20 +70,17 @@ static void monte_carlo##S(void) { \
     rm_gum_mc_summary_values##S summary; rm_gum_mc_result##S result; \
     rm_gum_distribution##S d = {10, 2, 0, RM_GUM_DIST_NORMAL}; \
     uint64_t seed = 11; \
-    CHECK(rm_gum_mc_summary##S(small, 5, (T)0.5, &summary, NULL) == 0); \
-    CHECK(summary.mean == 3); \
+    CHECK(rm_gum_mc_summary##S(small, 5, (T)0.5, &summary, NULL) == 0); CHECK(summary.mean == 3); \
     for (size_t i = 0; i < 5; ++i) { CHECK(small[i] == (T)(i + 1)); } \
     CHECK(rm_gum_monte_carlo_fixed##S(first##S, NULL, &d, 1, splitmix, &seed, \
           (T)0.95, x, 1, values, 20000, &summary, NULL) == 0); \
-    CHECK(fabs((double)summary.mean - 10) < 0.1); \
-    CHECK(fabs((double)summary.standard_uncertainty - 2) < 0.1); \
+    CHECK(fabs((double)summary.mean - 10) < 0.1); CHECK(fabs((double)summary.standard_uncertainty - 2) < 0.1); \
     seed = 21; \
     CHECK(rm_gum_monte_carlo_adaptive##S(first##S, NULL, &d, 1, splitmix, &seed, \
           (T)0.95, 2, x, 1, values, 400000, &result, NULL) == 0); \
     for (int32_t kind = RM_GUM_DIST_RECTANGULAR; kind <= RM_GUM_DIST_ARCSINE; ++kind) { \
         d.a = -1; d.b = kind == RM_GUM_DIST_TRIANGULAR ? 0 : 1; d.c = 1; d.kind = kind; \
-        CHECK(rm_gum_sample##S(&d, splitmix, &seed, &out, NULL) == 0); \
-        CHECK(out >= -1 && out <= 1); \
+        CHECK(rm_gum_sample##S(&d, splitmix, &seed, &out, NULL) == 0); CHECK(out >= -1 && out <= 1); \
     } \
     CHECK(rm_gum_sample##S(&d, NULL, NULL, &out, NULL) == 516); \
     d.kind = 7; CHECK(rm_gum_sample##S(&d, splitmix, &seed, &out, NULL) == 257); \
