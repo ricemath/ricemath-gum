@@ -159,6 +159,10 @@ pub fn uncertainty_budget<T: Float, M: Model<T>>(
 
 /// Writes `out[i] = |c[i]| u[i]` and returns the combined standard uncertainty.
 ///
+/// # Usage
+///
+/// Pass independent sensitivity coefficients and standard uncertainties with a caller buffer.
+///
 /// # Errors
 ///
 /// `InvalidInput` for empty or nonfinite `c`, mismatched or invalid `u` (finite and
@@ -188,6 +192,8 @@ pub fn uncertainty_contributions<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> R
 
 /// Writes the independent variance shares `(a[i]/m)^2 / sum (a[j]/m)^2`.
 ///
+/// # Usage
+///
 /// Here `a[i] = |c[i]| u[i]` and `m = max a[i]`; returns the combined standard uncertainty.
 ///
 /// # Errors
@@ -211,16 +217,23 @@ pub fn contribution_shares<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> Result<
     check_contributions(c, u, out)?;
     let uc = combined_standard_uncertainty(c, u)?;
     if uc <= T::ZERO {
-        return Err(Error::NoValue { reason: "zero uncertainty has no variance shares" });
+        return Err(Error::NoValue {
+            reason: "zero uncertainty has no variance shares",
+        });
     }
-    let m = c.iter().zip(u).fold(T::ZERO, |m, (ci, ui)| m.max(ci.abs() * *ui));
+    let m = c
+        .iter()
+        .zip(u)
+        .fold(T::ZERO, |m, (ci, ui)| m.max(ci.abs() * *ui));
     let mut sum = T::ZERO;
     for ((ci, ui), oi) in c.iter().zip(u).zip(out.iter_mut()) {
         let t = ci.abs() * *ui / m;
         *oi = t * t;
         sum = sum + *oi;
     }
-    for oi in out { *oi = *oi / sum; }
+    for oi in out {
+        *oi = *oi / sum;
+    }
     Ok(uc)
 }
 
@@ -233,6 +246,8 @@ fn check_contributions<T: Float>(c: &[T], u: &[T], out: &[T]) -> Result<(), Erro
 }
 
 /// Relative combined uncertainty `sqrt(sum (p[i] u[i] / x[i])^2)` of a power model.
+///
+/// # Usage
 ///
 /// For independent inputs of `Y = constant * product X[i]^p[i]`, terms are divided
 /// by their largest magnitude before squaring. All zero terms return zero.
@@ -266,8 +281,12 @@ pub fn relative_uncertainty_power_model<T: Float>(p: &[T], x: &[T], u: &[T]) -> 
     check_all_non_negative("u", u)?;
     let term = |((pi, xi), ui): ((&T, &T), &T)| value((*pi * *ui / *xi).abs());
     let mut m = T::ZERO;
-    for a in p.iter().zip(x).zip(u) { m = m.max(term(a)?); }
-    if m <= T::ZERO { return Ok(T::ZERO); }
+    for a in p.iter().zip(x).zip(u) {
+        m = m.max(term(a)?);
+    }
+    if m <= T::ZERO {
+        return Ok(T::ZERO);
+    }
     let mut sum = T::ZERO;
     for a in p.iter().zip(x).zip(u) {
         let t = term(a)? / m;
