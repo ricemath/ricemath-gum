@@ -469,7 +469,6 @@ pub fn mc_multivariate_summary<T: Float>(
     }
     Ok(())
 }
-
 /// Empirical hyperellipsoidal coverage factor, dimensionless.
 /// # Usage
 /// Row-major trials, estimate, covariance, `0 < p < 1`, and `m*m + M` scratch entries.
@@ -545,7 +544,6 @@ pub fn mc_coverage_region_factor<T: Float>(
     distances.sort_unstable_by(total_order);
     value(at(distances, q)?.sqrt())
 }
-
 fn multivariate_shape<T: Float>(values: &[T], m: usize) -> Result<(u32, usize), Error> {
     check_all_finite("values", values)?;
     if m == 0 || values.len() % m != 0 {
