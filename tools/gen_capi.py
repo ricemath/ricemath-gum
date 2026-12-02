@@ -25,7 +25,7 @@ PREAMBLE = (
     ' * aligned and disjoint. Callbacks run on the calling thread and must not unwind.\n'
     ' * No stored state; independent calls are thread-safe. Returned strings are static.\n'
     ' * Rust sensitivity_coefficients, mixed_derivatives, second_order_standard_uncertainty\n'
-    ' * and uncertainty_budget (the four model-derivative functions) are not in this API. */'
+    ' * and uncertainty_budget (the four model-derivative functions) are not in this API. */\n'
 )
 
 
@@ -70,8 +70,8 @@ class Generator:
             return f"char {name}[{array[1]}]"
         ctype = self.ctype(rust, suffix)
         return ctype + ("" if ctype.endswith("*") else " ") + name
-    def exports(self) -> list[str]:
-        """Read fixed exports and expand macro invocations from Rust signatures."""
+    def fixed(self) -> list[str]:
+        """Read fixed exports and collect the Rust macro signatures."""
         result = []
         signature = r'pub (?:unsafe )?extern "C" fn (\$?\w+)\((.*)\) -> ([^{]+) \{'
         for marker in re.finditer(r"#\[unsafe\(no_mangle\)\]", self.source):
@@ -88,6 +88,10 @@ class Generator:
                 self.templates[block.split()[0]] = (args, returns, doc)
             else:
                 result.append(self.function(name, args, returns, ""))
+        return result
+    def exports(self) -> list[str]:
+        """Expand invocations using the collected Rust signatures."""
+        result = self.fixed()
         pattern = r"^(\w+)!\s*[{(](.*?)[})];?\s*$"
         for match in re.finditer(pattern, self.source, re.MULTILINE | re.DOTALL):
             self.offset = match.start()
@@ -102,12 +106,12 @@ class Generator:
             if quoted:
                 doc, body = quoted[1], body[quoted.end() :]
             words = [word.strip() for word in body.split(",")]
-            if not all(re.fullmatch(r"[\w:]+", word) for word in words):
-                self.fail("unparsed export invocation")
             sizes = {"summary": {2}, "sample": {2}, "monte_carlo": {5, 6},
                      "bits": {4}, "scalar": {4, 5, 6}, "slices": {7, 9}}
-            if len(words) not in sizes[macro]:
-                self.fail("unsupported macro argument count")
+            if len(words) not in sizes[macro] or not all(
+                re.fullmatch(r"[\w:]+", word) for word in words
+            ):
+                self.fail("unparsed export invocation")
             result.append(f"/* {doc} */")
             for name, suffix in zip(words[:2], ("", "_f32"), strict=True):
                 result.append(self.function(name, self.expand(macro, args, words), returns, suffix))
@@ -134,8 +138,7 @@ class Generator:
         ):
             self.fail(f"{name}: missing final detail argument")
         params = ", ".join(self.declaration(field, suffix) for field in fields) or "void"
-        ctype = self.ctype(returns, suffix)
-        return ctype + ("" if ctype.endswith("*") else " ") + name + f"({params});"
+        return self.declaration(f"{name}: {returns}", suffix) + f"({params});"
     def records(self) -> list[str]:
         """Read the direct detail record and the three generic record invocations."""
         result = []

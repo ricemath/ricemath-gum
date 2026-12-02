@@ -19,7 +19,8 @@ extern "C" {
  * aligned and disjoint. Callbacks run on the calling thread and must not unwind.
  * No stored state; independent calls are thread-safe. Returned strings are static.
  * Rust sensitivity_coefficients, mixed_derivatives, second_order_standard_uncertainty
- * and uncertainty_budget (the four model-derivative functions) are not in this API. */#define RM_GUM_OK 0 /* Success. */
+ * and uncertainty_budget (the four model-derivative functions) are not in this API. */
+#define RM_GUM_OK 0 /* Success. */
 #define RM_GUM_INVALID_INPUT 1 /* `InvalidInput` from the core. */
 #define RM_GUM_NO_VALUE 2 /* `NoValue` from the core. */
 #define RM_GUM_NO_CONVERGENCE 3 /* `NoConvergence` from the core. */
