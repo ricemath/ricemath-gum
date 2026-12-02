@@ -109,6 +109,8 @@ class Generator:
             self.offset = match.start()
             _, name, args, returns = match.groups()
             if name == "$f":
+                if not args.endswith("detail: *mut RmGumErrorDetail"):
+                    self.fail("export missing final detail argument")
                 macro = re.findall(
                     r"^macro_rules! (\w+)", self.source[: match.start()], re.MULTILINE
                 )[-1]
@@ -137,6 +139,10 @@ class Generator:
             words = [word.strip() for word in body.split(",")]
             if not all(re.fullmatch(r"[\w:]+", word) for word in words):
                 self.fail("unparsed export invocation")
+            sizes = {"summary": {2}, "sample": {2}, "monte_carlo": {5, 6},
+                     "bits": {4}, "scalar": {4, 5, 6}, "slices": {7, 9}}
+            if len(words) not in sizes[macro]:
+                self.fail("unsupported macro argument count")
             result.append(f"/* {doc} */")
             for name, suffix in zip(words[:2], ("", "_f32"), strict=True):
                 expanded = self.expand(macro, args, words)
@@ -187,6 +193,8 @@ class Generator:
                     self.declaration(f, suffix) + ";" for f in body.split(",") if f.strip()
                 ]
                 result.append(f"typedef struct {name} {{ {' '.join(declarations)} }} {name};")
+        if len(result) != 7:
+            self.fail("unparsed ABI record")
         return result
 
     def generate(self) -> str:
@@ -212,6 +220,8 @@ class Generator:
                     f"typedef {self.ctype(match[4], suffix)} "
                     f"(*{NAMES[match[1]]}{suffix})({params});"
                 )
+        if len(callbacks) != 3:
+            self.fail("unparsed callback")
         return (
             PREAMBLE
             + "\n".join(constants + self.records() + callbacks + self.exports())
