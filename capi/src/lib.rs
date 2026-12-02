@@ -304,7 +304,7 @@ mod tests {
     fn panic_keeps_output() {
         let mut out = -123.0_f64;
         assert_eq!(
-            call(&mut out, &[], || -> Result<f64, Error> {
+            call(&raw mut out, &[], || -> Result<f64, Error> {
                 panic!("boundary probe")
             }),
             RM_GUM_PANIC
