@@ -1,20 +1,23 @@
 """Generate Type A O/X fixtures and mirror-derived bounds; no crate calls."""
 
 import argparse
+import importlib
 import importlib.metadata
 import math
 import pathlib
 import platform
+from collections.abc import Iterable
 from fractions import Fraction
+from typing import Any
 
-import mpmath as mp
 import numpy as np
-import scipy
+
+mp = importlib.import_module("mpmath")
 
 FUNCTIONS = ("type_a_evaluation", "type_a_covariance_of_means", "type_a_correlation")
 
 
-def compensated(values: object, dtype: type) -> object:
+def compensated(values: Iterable[Any], dtype: type) -> Any:
     """Mirror Neumaier summation in the target type."""
     total, correction = dtype(0), dtype(0)
     for v in values:
@@ -23,34 +26,6 @@ def compensated(values: object, dtype: type) -> object:
                                          else (v - added) + total))
         total = added
     return dtype(total + correction)
-
-
-def outputs(x: np.ndarray, y: np.ndarray) -> tuple[list, list, list]:
-    """Return exact-fraction O, independent NumPy X, and target mirror outputs."""
-    n, dtype = len(x), x.dtype.type
-    a, b = [list(map(Fraction.from_float, map(float, v))) for v in (x, y)]
-    ma, mb = sum(a) / n, sum(b) / n
-    va = sum((v - ma) ** 2 for v in a) / (n - 1)
-    vb = sum((v - mb) ** 2 for v in b) / (n - 1)
-    cov = sum((v - ma) * (w - mb) for v, w in zip(a, b, strict=True)) / (n * (n - 1))
-    def real(v: Fraction) -> mp.mpf:
-        return mp.mpf(v.numerator) / v.denominator
-    o = [real(ma), mp.sqrt(real(va)), mp.sqrt(real(va) / n), n - 1,
-         real(cov), real(cov) * n / mp.sqrt(real(va * vb)) if va * vb else None]
-    xx, yy = x.astype(np.float64), y.astype(np.float64)
-    with np.errstate(invalid="ignore", divide="ignore"):
-        ref = [np.mean(xx), np.std(xx, ddof=1), np.std(xx, ddof=1) / math.sqrt(n),
-               n - 1, np.cov(xx, yy, ddof=1)[0, 1] / n, np.corrcoef(xx, yy)[0, 1]]
-    mx, my = [dtype(compensated(v, dtype) / dtype(n)) for v in (x, y)]
-    sx, sy = [dtype(np.sqrt(dtype(compensated((dtype((v - m) * (v - m)) for v in z),
-                                            dtype) / dtype(n - 1))))
-              for z, m in ((x, mx), (y, my))]
-    ux, uy = dtype(sx / np.sqrt(dtype(n))), dtype(sy / np.sqrt(dtype(n)))
-    c = dtype(compensated((dtype((v - mx) * (w - my))
-                           for v, w in zip(x, y, strict=True)), dtype)
-              / dtype(dtype(n) * dtype(n - 1)))
-    r = dtype(np.clip(dtype(c / dtype(ux * uy)), -1, 1)) if ux * uy else None
-    return o, ref, [mx, sx, ux, dtype(n - 1), c, r]
 
 
 def generate(dtype: type, date: str) -> None:
@@ -62,7 +37,30 @@ def generate(dtype: type, date: str) -> None:
             x = (np.full(n, 7, dtype=dtype) if offset is None
                  else (rng.normal(size=n) + offset).astype(dtype))
             y = (0.6 * x.astype(np.float64) + rng.normal(size=n)).astype(dtype)
-            o, ref, mirror = outputs(x, y)
+            n, dtype = len(x), x.dtype.type
+            a, b = [list(map(Fraction.from_float, map(float, v))) for v in (x, y)]
+            ma, mb = sum(a) / n, sum(b) / n
+            va = sum((v - ma) ** 2 for v in a) / (n - 1)
+            vb = sum((v - mb) ** 2 for v in b) / (n - 1)
+            cov = sum((v - ma) * (w - mb) for v, w in zip(a, b, strict=True)) / (n * (n - 1))
+            product = va * vb
+            ma, va, vb, cov = [mp.mpf(v.numerator) / v.denominator for v in (ma, va, vb, cov)]
+            o = [ma, mp.sqrt(va), mp.sqrt(va / n), n - 1,
+                 cov, cov * n / mp.sqrt(mp.mpf(product.numerator) / product.denominator) if va * vb else None]
+            xx, yy = x.astype(np.float64), y.astype(np.float64)
+            with np.errstate(invalid="ignore", divide="ignore"):
+                ref = [np.mean(xx), np.std(xx, ddof=1), np.std(xx, ddof=1) / math.sqrt(n),
+                       n - 1, np.cov(xx, yy, ddof=1)[0, 1] / n, np.corrcoef(xx, yy)[0, 1]]
+            mx, my = [dtype(compensated(v, dtype) / dtype(n)) for v in (x, y)]
+            sx, sy = [dtype(np.sqrt(dtype(compensated((dtype((v - m) * (v - m)) for v in z),
+                                                    dtype) / dtype(n - 1))))
+                      for z, m in ((x, mx), (y, my))]
+            ux, uy = dtype(sx / np.sqrt(dtype(n))), dtype(sy / np.sqrt(dtype(n)))
+            c = dtype(compensated((dtype((v - mx) * (w - my))
+                                   for v, w in zip(x, y, strict=True)), dtype)
+                      / dtype(dtype(n) * dtype(n - 1)))
+            r = dtype(np.clip(dtype(c / dtype(ux * uy)), -1, 1)) if ux * uy else None
+            mirror = [mx, sx, ux, dtype(n - 1), c, r]
             magnitude = max(1.0, float(np.max(np.abs(x))), float(np.max(np.abs(y))))
             scales = [magnitude, magnitude, magnitude / math.sqrt(n), n,
                       magnitude * max(1.0, float(o[1])) / n, magnitude / max(1.0, float(o[1]))]
@@ -88,10 +86,6 @@ def generate(dtype: type, date: str) -> None:
         (FUNCTIONS[2], [1, 2], [1, 1], "NoValue"),
     ):
         rows.append((function, "error", x, y, error, [], [1], 8, []))
-    def field(v: object) -> str:
-        if isinstance(v, (list, np.ndarray)):
-            return ",".join(str(float(a)) for a in v) or "-"
-        return str(v)
     path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     path.mkdir(exist_ok=True)
     suffix = "_f32" if dtype is np.float32 else ""
@@ -101,19 +95,23 @@ def generate(dtype: type, date: str) -> None:
         sympy_version = "unavailable (not used)"
     header = (f"# gen_type_a.py v1; {date}; Python {platform.python_version()}; "
               f"mpmath {mp.__version__}; sympy {sympy_version}; numpy {np.__version__}; "
-              f"scipy {scipy.__version__}; 60 digits\n"
+              f"scipy {importlib.metadata.version("scipy")}; 60 digits\n"
               "# O exact fractions then 60-digit roots; X NumPy float64; bound k eps scale.\n"
               "# scale: input magnitude for mean/s, magnitude/sqrt(n) for u, n for nu; "
               "magnitude*max(1,s)/n for cov; magnitude/max(1,s) for r.\n"
               "# k: twice worst mirror discrepancy against O/X in eps scale, plus 4; floor 8.\n"
               "function\tvariant\tx\ty\terror\to\tscale\tk\txref\n")
     (path / f"type_a{suffix}.tsv").write_text(
-        header + "".join("\t".join(map(field, row)) + "\n" for row in rows), encoding="utf-8")
+        header + "".join("\t".join(
+            (",".join(str(float(a)) for a in v) or "-")
+            if isinstance(v, (list, np.ndarray)) else str(v)
+            for v in row) + "\n" for row in rows), encoding="utf-8")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
-    mp.mp.dps = 60
-    for target_type in (np.float64, np.float32):
-        generate(target_type, parser.parse_args().date)
+    date = parser.parse_args().date
+    with mp.workdps(60):
+        for target_type in (np.float64, np.float32):
+            generate(target_type, date)
