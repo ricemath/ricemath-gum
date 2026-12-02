@@ -84,7 +84,7 @@ def generate(dtype: type, date: str) -> None:
     header = (f"# gen_mc_multivariate.py v1; Python {platform.python_version()}; "
               f"{versions}; {date}; 60 digits\n"
               "# O: fractions/mpmath; X: NumPy mean/cov, SciPy Cholesky/triangular solve.\n"
-              "# Joint rows check both functions at both p; n <= m uses identity metric.\n"
+              "# Joint row: | separates cases; both functions, both p; n <= m uses identity metric.\n"
               "# Bound k eps scale; scale = |o| + sum |a do/da|; G9 unmeasured coverage k=256.\n"
               "function\tm\tvalues\testimate\tcovariance\tp\twork\terror\to\tscale\tk\txref\n")
     def field(v: str | int | np.flatiter | list | np.ndarray) -> str:
@@ -92,7 +92,9 @@ def generate(dtype: type, date: str) -> None:
     path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     suffix = "_f32" if dtype == np.float32 else ""
     (path / f"mc_multivariate{suffix}.tsv").write_text(
-        header + "".join("\t".join(map(field, row)) + "\n" for row in rows), encoding="utf-8")
+        header + "".join(batch[0][0] + "\t" + "\t".join(
+            "|".join(field(row[i]) for row in batch) for i in range(1, 12)) + "\n"
+            for batch in [rows[:24], *[[row] for row in rows[24:]]]), encoding="utf-8")
 
 
 if __name__ == "__main__":
