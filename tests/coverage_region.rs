@@ -27,10 +27,18 @@ fn replay<T: Float>(data: &str) {
             continue;
         }
         ok += 1;
-        let (o, scale, k): (f64, f64, f64) =
-            (f[4].parse().unwrap(), f[6].parse().unwrap(), f[7].parse().unwrap());
+        let (o, scale, k): (f64, f64, f64) = (
+            f[4].parse().unwrap(),
+            f[6].parse().unwrap(),
+            f[7].parse().unwrap(),
+        );
         let y = result.unwrap().to_f64();
         assert!((y - o).abs() <= k * eps * scale, "{line}: got {y}");
+        let x: f64 = f[5].parse().unwrap();
+        assert!(
+            (y - x).abs() <= k * eps * scale + (x - o).abs(),
+            "X: {line}: got {y}"
+        );
     }
     assert!(ok >= 100 && errors >= 8);
 }
@@ -47,6 +55,9 @@ fn generated_rows_f32() {
 
 #[test]
 fn m1_equals_normal_factor() {
+    // Replay the one-output reference through the shared O/X validation helper.
+    let report = common::replay::<f64, _>("coverage_factor", |_, _, a| coverage_factor(a[0], a[1]));
+    assert!(report.x_rows > 0);
     for p in [0.5_f64, 0.6827, 0.95, 0.999] {
         let a = coverage_region_factor(p, 1).unwrap();
         let b = coverage_factor(p, f64::INFINITY).unwrap();
