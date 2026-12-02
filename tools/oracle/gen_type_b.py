@@ -35,7 +35,7 @@ def crosscheck(kind, a, b):
                          stats.trapezoid((1 - b) / 2, (1 + b) / 2, loc=-1, scale=2))
         return float(distributions[kind].std()) * a
     if not a or not b:
-        return float(stats.uniform.std(loc=-a, scale=2 * a))
+        return float(stats.uniform.std(loc=-1, scale=2)) * a
     ratio = b / a
     variance, _ = integrate.dblquad(
         lambda z, t: z * z / (4 * t * ratio), 1 - ratio, 1 + ratio,
@@ -80,10 +80,14 @@ def generate(dtype, date):
             rows.append((NAMES[kind], a, math.nan, "half_width", "-", 0, 16, "-"))
     for kind, name in [(3, "beta"), (4, "d")]:
         for a, b in [(1, -1), (1, math.nan), (1, math.inf), (1, 1.01),
-                     (0, 0.1), (0, math.nan)]:
+                     (0, 1.1), (0, math.nan)]:
             rows.append((NAMES[kind], a, b, name, "-", 0, 16, "-"))
+    try:
+        sympy_version = importlib.metadata.version("sympy")
+    except importlib.metadata.PackageNotFoundError:
+        sympy_version = "unavailable (not used)"
     header = (f"# gen_type_b.py v1; {date}; Python {platform.python_version()}; "
-              f"mpmath {mp.__version__}; sympy {importlib.metadata.version('sympy')}; "
+              f"mpmath {mp.__version__}; sympy {sympy_version}; "
               f"numpy {np.__version__}; scipy {importlib.metadata.version('scipy')}; 60 digits\n"
               "# O closed forms; X SciPy moments/dblquad in unit-width coordinates.\n"
               "# Target-rounded inputs; scale=|o|+sum |arg*d(o)/d(arg)|.\n"
