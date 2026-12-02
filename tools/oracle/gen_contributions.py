@@ -13,8 +13,13 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 FUNCTIONS = ("uncertainty_contributions", "contribution_shares", "relative_uncertainty_power_model")
 
 
-def references(fn, c, x, u):
+Args = tuple[list[float], list[float], list[float]]
+Typ = type[np.float32] | type[np.float64]
+
+
+def references(fn: str, args: Args) -> list[mp.mpf]:
     """Evaluate the defining formulas at 60 digits without the Rust implementation."""
+    c, x, u = args
     a = [abs(mp.mpf(ci) * mp.mpf(ui)) for ci, ui in zip(c, u, strict=True)]
     if fn == FUNCTIONS[2]:
         return [mp.sqrt(sum((ai / mp.mpf(xi)) ** 2 for ai, xi in zip(a, x, strict=True)))]
@@ -22,8 +27,9 @@ def references(fn, c, x, u):
     return [mp.sqrt(variance), *([ai**2 / variance for ai in a] if fn == FUNCTIONS[1] else a)]
 
 
-def floats(fn, c, x, u, typ, *, mirror):
+def floats(fn: str, args: Args, typ: Typ, *, mirror: bool) -> list[float]:
     """Independent X uses hypot; the mirror follows the specified scaled summation."""
+    c, x, u = args
     a = np.abs(np.array(c, dtype=typ)) * np.array(u, dtype=typ)
     if fn == FUNCTIONS[2]:
         a = a / np.abs(np.array(x, dtype=typ))
@@ -36,7 +42,7 @@ def floats(fn, c, x, u, typ, *, mirror):
     return [float(norm), *(float(v) for v in (out if fn == FUNCTIONS[1] else a))]
 
 
-def generate(date, typ):
+def generate(date: str, typ: Typ) -> None:
     """Write both precisions, including named validation and range errors."""
     narrow = typ == np.float32
     small, large = (1e-20, 1e18) if narrow else (1e-160, 1e150)
@@ -50,27 +56,29 @@ def generate(date, typ):
              "# scale = |O|; bound k eps scale per output; errors checked by name",
              "function\tvariant\tc\tx\tu\toutlen\terror\to\tscale\tk\txref"]
 
-    def emit(fn, variant, c, x, u, outlen, error="-"):
-        args = [','.join(repr(float(v)) for v in a) or '-' for a in (c, x, u)]
+    def emit(fn: str, variant: str, data: Args, outlen: int, error: str = "-") -> None:
+        c, x, u = data
+        args = [",".join(repr(float(v)) for v in a) or "-" for a in (c, x, u)]
         fields = [fn, variant, *args, str(outlen), error]
         if error == "-":
-            o = references(fn, c, x, u)
+            o = references(fn, data)
             scale = [abs(v) for v in o]
-            mirror = floats(fn, c, x, u, typ, mirror=True)
-            k = max([8, *(math.ceil(float(abs(mp.mpf(v) - r) / (mp.mpf(float(np.finfo(typ).eps)) * s))) + 4
+            mirror = floats(fn, data, typ, mirror=True)
+            eps = mp.mpf(float(np.finfo(typ).eps))
+            k = max([8, *(math.ceil(float(abs(mp.mpf(v) - r) / (eps * s))) + 4
                          for v, r, s in zip(mirror, o, scale, strict=True) if s)])
             assert k <= 32
-            fields += [','.join(mp.nstr(v, 65) for v in o),
-                       ','.join(mp.nstr(v, 65) for v in scale), str(k),
-                       ','.join(repr(v) for v in floats(fn, c, x, u, np.float64, mirror=False))]
+            fields += [",".join(mp.nstr(v, 65) for v in o),
+                       ",".join(mp.nstr(v, 65) for v in scale), str(k),
+                       ",".join(repr(v) for v in floats(fn, data, np.float64, mirror=False))]
         else:
-            fields += ['-', '-', '-', '-']
-        lines.append('\t'.join(fields))
+            fields += ["-", "-", "-", "-"]
+        lines.append("\t".join(fields))
 
     for fn in FUNCTIONS:
         for i, (c0, x0, u0) in enumerate(cases):
             c, x, u = [[float(typ(v)) for v in a] for a in (c0, x0, u0)]
-            emit(fn, f"case{i}", c, x, u, len(c))
+            emit(fn, f"case{i}", (c, x, u), len(c))
         name = "p" if fn == FUNCTIONS[2] else "c"
         errors = [([], [], [], 0, f"InvalidInput:{name}"),
                   ([math.nan], [0.0], [-1.0], 0, f"InvalidInput:{name}"),
@@ -84,15 +92,15 @@ def generate(date, typ):
             errors += [([1.0], [1.0], [1.0], 0, "InvalidInput:out")]
         errors += [([float(np.finfo(typ).max)], [1.0], [2.0], 1, "NoValue")]
         for i, (c, x, u, size, error) in enumerate(errors):
-            emit(fn, f"error{i}", c, x, u, size, error)
-        emit(fn, "zero", [1.0], [1.0], [0.0], 1,
+            emit(fn, f"error{i}", (c, x, u), size, error)
+        emit(fn, "zero", ([1.0], [1.0], [0.0]), 1,
              "NoValue" if fn == FUNCTIONS[1] else "-")
     path = ROOT / "tests" / "data" / ("contributions_f32.tsv" if narrow else "contributions.tsv")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text('\n'.join(lines) + '\n', encoding="utf-8")
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def main():
+def main() -> None:
     """Generate deterministic fixtures for the supplied date."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
