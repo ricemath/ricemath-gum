@@ -161,9 +161,8 @@ pub fn uncertainty_budget<T: Float, M: Model<T>>(
 /// # Usage
 /// Pass independent sensitivity coefficients and standard uncertainties with a caller buffer.
 /// # Errors
-/// `InvalidInput` for empty or nonfinite `c`, mismatched or invalid `u` (finite and
-/// nonnegative required), or a mismatched `out`, checked in that order. `NoValue`
-/// when a contribution or the combined uncertainty is not finite.
+/// `InvalidInput`: empty/nonfinite `c`, mismatched/invalid `u`, then mismatched `out`.
+/// Require finite nonnegative `u`. `NoValue`: nonfinite contribution or result.
 /// # Examples
 /// ```
 /// let mut out = [0.0; 2];
@@ -185,8 +184,7 @@ pub fn uncertainty_contributions<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> R
 /// # Usage
 /// Here `a[i] = |c[i]| u[i]` and `m = max a[i]`; returns the combined standard uncertainty.
 /// # Errors
-/// Input errors follow [`uncertainty_contributions`]. `NoValue` also occurs when
-/// the combined uncertainty is zero, since its shares are undefined.
+/// As [`uncertainty_contributions`]; zero combined uncertainty also gives `NoValue`.
 /// # Examples
 /// ```
 /// let mut out = [0.0; 2];
@@ -230,12 +228,10 @@ fn check_contributions<T: Float>(c: &[T], u: &[T], out: &[T]) -> Result<(), Erro
 
 /// Relative combined uncertainty `sqrt(sum (p[i] u[i] / x[i])^2)` of a power model.
 /// # Usage
-/// For independent inputs of `Y = constant * product X[i]^p[i]`, terms are divided
-/// by their largest magnitude before squaring. All zero terms return zero.
+/// Independent `Y = constant * product X[i]^p[i]`; scale terms before squaring; zero gives zero.
 /// # Errors
-/// `InvalidInput` for empty or nonfinite `p`, then mismatched, nonfinite or zero
-/// `x`, then mismatched or nonfinite/negative `u`, with those argument names.
-/// `NoValue` when a computed term or the result is not finite.
+/// `InvalidInput`: empty/nonfinite `p`, mismatched/nonfinite/zero `x`, then invalid `u`.
+/// Require matching finite nonnegative `u`. `NoValue`: nonfinite term or result.
 /// # Examples
 /// ```
 /// ricemath_gum::budget::relative_uncertainty_power_model(&[2.0], &[4.0], &[0.1])?;
