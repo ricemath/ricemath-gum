@@ -37,7 +37,10 @@ use crate::{Error, Float};
 
 fn check_beta<T: Float>(beta: T) -> Result<(), Error> {
     if !beta.is_finite() || beta < T::ZERO || beta > T::ONE {
-        return Err(invalid("beta", "must be finite and between 0 and 1 inclusive"));
+        return Err(invalid(
+            "beta",
+            "must be finite and between 0 and 1 inclusive",
+        ));
     }
     Ok(())
 }

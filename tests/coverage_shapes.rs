@@ -1,8 +1,9 @@
 //! Generated O/X rows and properties for symmetric trapezoidal and arcsine coverage.
 #![cfg(test)]
 mod common;
-use ricemath_gum::coverage::{coverage_factor_arcsine, coverage_factor_trapezoidal,
-    coverage_probability_trapezoidal};
+use ricemath_gum::coverage::{
+    coverage_factor_arcsine, coverage_factor_trapezoidal, coverage_probability_trapezoidal,
+};
 use ricemath_gum::{Error, Float};
 
 fn replay<T: Float>(data: &str) {
@@ -19,7 +20,10 @@ fn replay<T: Float>(data: &str) {
         };
         if f[3] != "-" {
             errors += 1;
-            assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == f[3]), "{line}");
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == f[3]),
+                "{line}"
+            );
             continue;
         }
         values += 1;
@@ -36,9 +40,13 @@ fn replay<T: Float>(data: &str) {
 }
 
 #[test]
-fn generated_rows_f64() { replay::<f64>(include_str!("data/coverage_shapes.tsv")); }
+fn generated_rows_f64() {
+    replay::<f64>(include_str!("data/coverage_shapes.tsv"));
+}
 #[test]
-fn generated_rows_f32() { replay::<f32>(include_str!("data/coverage_shapes_f32.tsv")); }
+fn generated_rows_f32() {
+    replay::<f32>(include_str!("data/coverage_shapes_f32.tsv"));
+}
 
 fn properties<T: Float>() {
     for beta in [0.0, 0.1, 0.5, 0.9, 1.0] {
@@ -46,7 +54,7 @@ fn properties<T: Float>() {
         let u = ((T::ONE + b * b) / T::from_f64(6.0)).sqrt();
         let mut last = T::ZERO;
         let mut last_arc = T::ZERO;
-        for p in [1e-12, 0.1, 0.5, 0.6827, 0.9, 0.99, 0.999999] {
+        for p in [1e-12, 0.1, 0.5, 0.6827, 0.9, 0.99, 0.999_999] {
             let p = T::from_f64(p);
             let k = coverage_factor_trapezoidal(p, b).unwrap();
             let arc = coverage_factor_arcsine(p).unwrap();
@@ -64,12 +72,16 @@ fn properties<T: Float>() {
     }
 }
 #[test]
-fn route_p_both_types() { properties::<f64>(); properties::<f32>(); }
+fn route_p_both_types() {
+    properties::<f64>();
+    properties::<f32>();
+}
 
 #[test]
 fn shared_reference_and_infinite_support() {
-    let report = common::replay::<f64, _>("coverage_factor", |_, _, a|
-        ricemath_gum::coverage::coverage_factor(a[0], a[1]));
+    let report = common::replay::<f64, _>("coverage_factor", |_, _, a| {
+        ricemath_gum::coverage::coverage_factor(a[0], a[1])
+    });
     assert!(report.x_rows > 0);
     assert!((coverage_probability_trapezoidal(f64::INFINITY, 0.5).unwrap() - 1.0).abs() <= 0.0);
 }
