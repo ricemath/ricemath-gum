@@ -12,7 +12,7 @@ import numpy as np
 from scipy.linalg import cholesky, solve_triangular
 
 
-def factors(y: np.ndarray, e: np.ndarray, c: np.ndarray) -> tuple[list, list]:
+def factors(y: np.ndarray, e: np.ndarray, c: np.ndarray, p: np.ndarray) -> tuple[list, list]:
     """60-digit distances and analytic input sensitivities at the selected trials."""
     matrix, center = mp.matrix(c.tolist()), mp.matrix(e.tolist())
     lower, distances = mp.cholesky(matrix), []
@@ -27,7 +27,7 @@ def factors(y: np.ndarray, e: np.ndarray, c: np.ndarray) -> tuple[list, list]:
         distances.append((k, scale))
     distances.sort()
     return tuple(map(list, zip(*(distances[math.floor(float(p) * len(y) + 0.5) - 1]
-                                for p in (0.5, float(np.float32(0.95)))), strict=True)))
+                                for p in p), strict=True)))
 
 
 def version(name: str) -> str:
@@ -53,7 +53,7 @@ def generate(dtype: type, date: str) -> None:
         if n <= m:
             c = np.eye(m, dtype=dtype)  # Explicit nonsingular metric for undersampled trials.
         p, xx = np.array([0.5, 0.95], dtype=dtype), y.astype(float)
-        k, scales_k = factors(xx, e.astype(float), c.astype(float))
+        k, scales_k = factors(xx, e.astype(float), c.astype(float), p)
         z = solve_triangular(cholesky(c.astype(float), lower=True), (xx - e).T, lower=True)
         d = np.sort(np.sum(z * z, axis=0))
         x = [*xx.mean(axis=0), *np.atleast_2d(np.cov(xx, rowvar=False, ddof=1)).flat,
