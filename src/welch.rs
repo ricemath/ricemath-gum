@@ -158,3 +158,109 @@ pub fn type_b_degrees_of_freedom<T: Float>(relative_uncertainty: T) -> Result<T,
     }
     value(T::ONE / (T::TWO * (relative_uncertainty * relative_uncertainty)))
 }
+
+/// Standard uncertainty of rectangular bounds: `a / sqrt(3)`.
+///
+/// # Usage
+/// Pass the finite, nonnegative half-width in the quantity's unit; zero gives zero.
+/// # Errors
+/// [`Error::InvalidInput`] names `"half_width"` for a nonfinite or negative width.
+/// # Examples
+/// ```
+/// let u = ricemath_gum::welch::type_b_rectangular(1.0_f64).unwrap();
+/// assert!(u > 0.57 && u < 0.58);
+/// ```
+/// # See also
+/// [`type_b_trapezoidal`] includes rectangular bounds at `beta = 1`.
+pub fn type_b_rectangular<T: Float>(half_width: T) -> Result<T, Error> {
+    check_all_non_negative("half_width", &[half_width])?;
+    Ok(half_width / T::from_u32(3).sqrt())
+}
+
+/// Standard uncertainty of symmetric triangular bounds: `a / sqrt(6)`.
+///
+/// # Usage
+/// Pass the finite, nonnegative half-width in the quantity's unit; zero gives zero.
+/// # Errors
+/// [`Error::InvalidInput`] names `"half_width"` for a nonfinite or negative width.
+/// # Examples
+/// ```
+/// let u = ricemath_gum::welch::type_b_triangular(1.0_f64).unwrap();
+/// assert!(u > 0.40 && u < 0.41);
+/// ```
+/// # See also
+/// [`type_b_trapezoidal`] includes triangular bounds at `beta = 0`.
+pub fn type_b_triangular<T: Float>(half_width: T) -> Result<T, Error> {
+    check_all_non_negative("half_width", &[half_width])?;
+    Ok(half_width / T::from_u32(6).sqrt())
+}
+
+/// Standard uncertainty of symmetric arcsine bounds: `a / sqrt(2)`.
+///
+/// # Usage
+/// Pass the finite, nonnegative half-width in the quantity's unit; zero gives zero.
+/// # Errors
+/// [`Error::InvalidInput`] names `"half_width"` for a nonfinite or negative width.
+/// # Examples
+/// ```
+/// let u = ricemath_gum::welch::type_b_arcsine(1.0_f64).unwrap();
+/// assert!(u > 0.70 && u < 0.71);
+/// ```
+/// # See also
+/// [`type_b_rectangular`] uses a uniform density within the bounds.
+pub fn type_b_arcsine<T: Float>(half_width: T) -> Result<T, Error> {
+    check_all_non_negative("half_width", &[half_width])?;
+    Ok(half_width / T::TWO.sqrt())
+}
+
+/// Standard uncertainty of symmetric trapezoidal bounds: `a sqrt((1 + beta^2)/6)`.
+///
+/// # Usage
+/// `half_width` is finite and nonnegative, in the quantity's unit. `beta` is the
+/// dimensionless top/base half-width ratio in `[0, 1]`; zero width gives zero.
+/// # Errors
+/// [`Error::InvalidInput`] names `"half_width"` for a nonfinite or negative width,
+/// then `"beta"` for a nonfinite ratio or one outside `[0, 1]`.
+/// # Examples
+/// ```
+/// let u = ricemath_gum::welch::type_b_trapezoidal(1.0_f64, 0.5).unwrap();
+/// assert!(u > 0.45 && u < 0.46);
+/// ```
+/// # See also
+/// [`type_b_triangular`] and [`type_b_rectangular`] are the endpoint shapes.
+pub fn type_b_trapezoidal<T: Float>(half_width: T, beta: T) -> Result<T, Error> {
+    check_all_non_negative("half_width", &[half_width])?;
+    if !beta.is_finite() || beta < T::ZERO || beta > T::ONE {
+        return Err(invalid("beta", "must be finite and in [0, 1]"));
+    }
+    Ok(half_width * ((T::ONE + beta * beta) / T::from_u32(6)).sqrt())
+}
+
+/// Standard uncertainty for a rectangular density whose half-width is uniform
+/// in `[a - d, a + d]`: `sqrt(a^2/3 + d^2/9)`.
+///
+/// # Usage
+/// `half_width = a` and `d` have the quantity's unit and satisfy `0 <= d <= a`.
+/// Both must be finite. The scaled form avoids squaring large or tiny widths;
+/// zero width gives zero after validating both inputs.
+/// # Errors
+/// [`Error::InvalidInput`] names `"half_width"` for a nonfinite or negative width,
+/// then `"d"` for a nonfinite value or one outside `[0, half_width]`.
+/// # Examples
+/// ```
+/// let u = ricemath_gum::welch::type_b_curvilinear_trapezoidal(1.0_f64, 1.0).unwrap();
+/// assert!(u > 0.66 && u < 0.67);
+/// ```
+/// # See also
+/// [`type_b_rectangular`] is the limiting case `d = 0`.
+pub fn type_b_curvilinear_trapezoidal<T: Float>(half_width: T, d: T) -> Result<T, Error> {
+    check_all_non_negative("half_width", &[half_width])?;
+    if !d.is_finite() || d < T::ZERO || d > half_width {
+        return Err(invalid("d", "must be finite and in [0, half_width]"));
+    }
+    if half_width <= T::ZERO {
+        return Ok(T::ZERO);
+    }
+    let r = d / half_width;
+    Ok(half_width * (T::ONE / T::from_u32(3) + r * r / T::from_u32(9)).sqrt())
+}
