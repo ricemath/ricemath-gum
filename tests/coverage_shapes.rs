@@ -12,9 +12,9 @@ fn replay<T: Float>(data: &str) {
         let a = T::from_f64(f[1].parse().unwrap());
         let b = T::from_f64(f[2].parse().unwrap());
         let result = match f[0] {
-            "factor" => coverage_factor_trapezoidal(a, b),
-            "probability" => coverage_probability_trapezoidal(a, b),
-            "arcsine" => coverage_factor_arcsine(a),
+            "coverage_factor_trapezoidal" => coverage_factor_trapezoidal(a, b),
+            "coverage_probability_trapezoidal" => coverage_probability_trapezoidal(a, b),
+            "coverage_factor_arcsine" => coverage_factor_arcsine(a),
             other => panic!("unknown function {other}"),
         };
         if f[3] != "-" {
