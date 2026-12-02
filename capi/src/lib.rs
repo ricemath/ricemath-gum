@@ -140,22 +140,14 @@ fn finish(result: Result<(), Fault>, detail: *mut RmGumErrorDetail) -> i32 {
 pub fn error_code(e: &Error, inputs: &[&str]) -> i32 {
     match e {
         Error::InvalidInput { name, .. } => {
+            let distribution_field =
+                matches!(*name, "kind" | "mean" | "standard_deviation" | "lower")
+                    || matches!(*name, "mode" | "upper" | "scale" | "degrees_of_freedom");
             let position = inputs
                 .iter()
                 .position(|input| {
                     input == name
-                        || (matches!(*input, "distribution" | "inputs")
-                            && [
-                                "kind",
-                                "mean",
-                                "standard_deviation",
-                                "lower",
-                                "mode",
-                                "upper",
-                                "scale",
-                                "degrees_of_freedom",
-                            ]
-                            .contains(name))
+                        || (distribution_field && matches!(*input, "distribution" | "inputs"))
                 })
                 .and_then(|k| i32::try_from(k).ok())
                 .and_then(|k| k.checked_add(1))
