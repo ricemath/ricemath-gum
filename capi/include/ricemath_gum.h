@@ -12,12 +12,12 @@ extern "C" {
  * Distributions: 0 normal (a mean, b standard deviation); 1 rectangular (a lower, b upper);
  * 2 triangular (a lower, b mode, c upper); 3 arcsine (a lower, b upper);
  * 4 student t (a mean, b scale, c degrees of freedom). Other fields ignored.
- * RM_GUM_MAX_INPUTS limits model inputs. Success writes *out; errors preserve it;
+ * RM_GUM_MAX_INPUTS limits inputs. Success writes *out; errors preserve it.
  * values retains core mutations. NULL pointers: kind 4 with position, even empty slices.
- * NULL ctx and detail allowed; NULL detail never errors. Buffers valid, aligned, disjoint.
- * Callbacks run on calling thread; no unwinding. No state; calls thread-safe. Strings static.
- * Rust sensitivity_coefficients, mixed_derivatives, second_order_standard_uncertainty,
- * uncertainty_budget (four model-derivative functions) are absent. */
+ * NULL ctx/detail allowed; NULL detail never errors. Buffers valid, aligned, disjoint.
+ * Callbacks run on caller thread; no unwinding. No state; thread-safe. Strings static.
+ * Rust model-derivative functions (sensitivity_coefficients, mixed_derivatives,
+ * second_order_standard_uncertainty, uncertainty_budget) are absent. */
 #define RM_GUM_OK 0 /* Success. */
 #define RM_GUM_INVALID_INPUT 1 /* `InvalidInput` from the core. */
 #define RM_GUM_NO_VALUE 2 /* `NoValue` from the core. */
