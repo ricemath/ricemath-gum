@@ -112,7 +112,9 @@ class Generator:
                 macro = re.findall(
                     r"^macro_rules! (\w+)", self.source[: match.start()], re.MULTILINE
                 )[-1]
-                doc = re.findall(r"/// (.+)", self.source[: match.start()])[-1]
+                block = self.source[: match.start()].rsplit("macro_rules!", 1)[-1]
+                docs = re.findall(r"/// (.+)", block)
+                doc = docs[0]
                 self.templates[macro] = (args, returns, doc)
             else:
                 result.append(self.function(name, args, returns, ""))
@@ -123,6 +125,7 @@ class Generator:
         ):
             self.offset = match.start()
             macro, body = match.groups()
+            body = body.strip()
             if macro == "record":
                 continue
             if macro not in self.templates:
@@ -151,7 +154,7 @@ class Generator:
                     piece = "$arg: *const $ty, $len: usize,"
                     piece = piece.replace("$len", words[index + 1])
                 pieces.append(piece.replace("$arg", words[index]))
-            args = re.sub(r"\$\(.*?\)\+", " ".join(pieces), args) if step or pieces else args
+            args = re.sub(r"\$\(.*?\)\+", " ".join(pieces), args)
             args = args.replace("$arg", words[-1])
         if macro == "monte_carlo":
             args = args.replace("$result", words[3])
@@ -206,7 +209,8 @@ class Generator:
             for suffix in ("", "_f32") if match[2] else ("",):
                 params = ", ".join(self.declaration(f, suffix) for f in match[3].split(","))
                 callbacks.append(
-                    f"typedef {self.ctype(match[4], suffix)} (*{NAMES[match[1]]}{suffix})({params});"
+                    f"typedef {self.ctype(match[4], suffix)} "
+                    f"(*{NAMES[match[1]]}{suffix})({params});"
                 )
         return (
             PREAMBLE
