@@ -8,3 +8,4 @@ All requested code and gate steps are written. Focused race tests and strict lin
 Race tests pass; lint assertions simplified and number/list tests split for complexity. No-Go gate branch confirms all five SKIPPED lines and GATE GREEN.
 Gate exit 1; total 6.08 seconds; Go steps not reached.
 Full gate caught the repository exception baseline rejecting the Go suppression. Replacing suppression with path normalization; no baseline or protected file changes.
+Scope verified from the base diff: only six Go files, gate additions, one AGENTS item, and required notes; 347 added lines. Full gate has passed Rust tests so far.
