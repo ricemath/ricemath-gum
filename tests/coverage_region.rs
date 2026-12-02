@@ -87,7 +87,7 @@ fn factor_and_probability_are_inverse() {
 
 #[test]
 fn factor_rises_with_m_and_p() {
-    let mut last_row = vec![0.0_f64; 4];
+    let mut last_row = [0.0_f64; 4];
     for m in 1..=20_u32 {
         let mut last = 0.0;
         for (i, p) in [0.5_f64, 0.9, 0.95, 0.99].into_iter().enumerate() {
