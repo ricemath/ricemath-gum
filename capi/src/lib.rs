@@ -572,8 +572,7 @@ mod tests {
                 unsafe extern "C" fn split_mix(ctx: *mut c_void) -> u64 {
                     // SAFETY: tests pass a live exclusively borrowed u64 as context.
                     let state = unsafe { &mut *ctx.cast::<u64>() };
-                    let mut rng = SplitMix(*state);
-                    let bits = rng.next_u64();
+                    let mut rng = SplitMix(*state); let bits = rng.next_u64();
                     *state = rng.0;
                     bits
                 }
@@ -604,8 +603,7 @@ mod tests {
                     for (kind, a, b, c) in [(0, 0.0, 1.0, <$ty>::NAN), (1, -1.0, 1.0, <$ty>::NAN),
                         (2, 0.0, 1.0, 3.0), (3, 0.0, 2.0, <$ty>::NAN), (4, 1.0, 2.0, 5.0)] {
                         let d = RmGumDistribution { a, b, c, kind };
-                        let mut seed = 1_u64;
-                        let mut rng = SplitMix(1);
+                        let (mut seed, mut rng) = (1_u64, SplitMix(1));
                         for _ in 0..3 {
                             let mut out: $ty = 0.0;
                             // SAFETY: live disjoint arguments; callback context is a u64.
@@ -614,8 +612,7 @@ mod tests {
                         }
                     }
                     let mut values: [$ty; 5] = [3.0, 1.0, 2.0, 5.0, 4.0];
-                    let mut reference = values;
-                    let expected = summary_of(&ricemath_gum::mc_summary(&mut reference, 0.5).unwrap());
+                    let mut reference = values; let expected = summary_of(&ricemath_gum::mc_summary(&mut reference, 0.5).unwrap());
                     let mut out = empty();
                     // SAFETY: values and output are writable disjoint storage.
                     assert_eq!(unsafe { $summary(values.as_mut_ptr(), 5, 0.5, &mut out, core::ptr::null_mut()) }, 0);
@@ -625,17 +622,13 @@ mod tests {
                 #[test]
                 fn monte_carlo_matches_core() {
                     let d = [RmGumDistribution { a: 10.0, b: 2.0, c: 0.0, kind: 0 }];
-                    let mut seed = 11_u64;
-                    let mut x = [0.0];
-                    let mut values = [0.0; 2000];
-                    let mut out = empty();
+                    let (mut seed, mut x, mut values, mut out) = (11_u64, [0.0], [0.0; 2000], empty());
                     // SAFETY: buffers are valid and disjoint; callbacks cannot unwind for these inputs.
                     assert_eq!(unsafe { $fixed(Some(first), core::ptr::null_mut(), d.as_ptr(), 1, Some(split_mix), (&raw mut seed).cast(), 0.95, x.as_mut_ptr(), 1, values.as_mut_ptr(), values.len(), &mut out, core::ptr::null_mut()) }, 0);
                     let expected = ricemath_gum::monte_carlo_fixed(&TestModel(false), &[distribution_of(&d[0]).unwrap()], &mut SplitMix(11), 0.95, &mut x, &mut values).unwrap();
                     summary_bits!(out, summary_of(&expected));
                     let d = [RmGumDistribution { a: 0.0, b: 1.0, c: 0.0, kind: 1 }; 2];
-                    let mut x = [0.0; 2];
-                    let mut values = std::vec![0.0; 400_000];
+                    let (mut x, mut values) = ([0.0; 2], std::vec![0.0; 400_000]);
                     let mut out = RmGumMcResult { summary: empty(), trials: 0, batches: 0, numerical_tolerance: 0.0 };
                     seed = 21;
                     // SAFETY: buffers are valid and disjoint; callback contexts and inputs match their types.
@@ -646,8 +639,7 @@ mod tests {
                 }
                 #[test]
                 fn errors_and_details() {
-                    let mut seed = 1_u64;
-                    let mut detail = dirty_detail();
+                    let (mut seed, mut detail) = (1_u64, dirty_detail());
                     let callback: RmGumRandomFn = Some(split_mix);
                     let marker: $ty = -123.0;
                     for (kind, b, callback, code, field, reason) in [
@@ -663,10 +655,10 @@ mod tests {
                         }
                         check_detail(&detail, code, field, reason);
                     }
-                    let d = [RmGumDistribution { a: 0.0, b: 1.0, c: 0.0, kind: 0 }; 65];
-                    let mut x = [0.0];
-                    let mut values = [0.0; 10];
-                    for (n, digits, code, field, reason) in [(65, 1, 769, "inputs", "more than 64 inputs in the C library"), (1, 0, 2049, "significant_digits", "must be from 1 to 15"), (1, 1, 3, "", "buffer cannot hold another complete batch")] {
+                    let mut d = [RmGumDistribution { a: 0.0, b: 1.0, c: 0.0, kind: 0 }; 65];
+                    d[1].kind = 7;
+                    let (mut x, mut values) = ([0.0], [0.0; 10]);
+                    for (n, digits, code, field, reason) in [(65, 1, 769, "inputs", "more than 64 inputs in the C library"), (2, 1, 769, "kind", "must be 0 (normal), 1 (rectangular), 2 (triangular), 3 (arcsine) or 4 (student t)"), (1, 0, 2049, "significant_digits", "must be from 1 to 15"), (1, 1, 3, "", "buffer cannot hold another complete batch")] {
                         let mut out = RmGumMcResult { summary: empty(), trials: 123, batches: 456, numerical_tolerance: -123.0 };
                         for ptr in [&raw mut detail, core::ptr::null_mut()] {
                             // SAFETY: all buffers are disjoint and valid for their lengths.
