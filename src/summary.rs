@@ -508,7 +508,6 @@ pub fn mc_coverage_region_factor<T: Float>(
         .filter(|q| *q >= 1 && *q <= n)
         .ok_or(invalid("values", "too few values for p"))?;
     let (lower, distances) = work.split_at_mut(mm);
-    lower.fill(T::ZERO);
     for i in 0..m {
         for j in 0..=i {
             let sum =
