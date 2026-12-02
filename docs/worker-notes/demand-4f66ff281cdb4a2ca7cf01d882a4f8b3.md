@@ -7,3 +7,4 @@ The current C layer has the part 7 Fault/finish boundary but no summary or Monte
 Added the tests first and observed compilation fail for missing API symbols. Added C layouts, callbacks and all eight precision-specific exports; running the focused tests now.
 Focused C crate tests pass (41 tests, 0.21 s); both precisions match core sampling and Monte Carlo results. Resolving strict clippy findings before the full gate.
 Strict workspace clippy passes without exceptions. The full gate is running; compact record declarations keep the row within its code line budget.
+The gate has passed fixtures, specs and lint checks and is running the workspace tests. The boundary now uses compact generated C records; correcting its doc lint before final gate verification.
