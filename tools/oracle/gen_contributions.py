@@ -46,7 +46,7 @@ def generate(date: str, typ: Typ) -> None:
         for i, (c0, x0, u0) in enumerate(cases):
             data = ([float(typ(v)) for v in c0], [float(typ(v)) for v in x0],
                     [float(typ(v)) for v in u0])
-            emit(fn, f"case{i}", data, len(c0), typ=typ, lines=lines)
+            emit(fn, (f"case{i}", data, len(c0), "-"), typ, lines)
         name = "p" if fn == FUNCTIONS[2] else "c"
         errors = [([], [], [], 0, f"InvalidInput:{name}"),
                   ([math.nan], [0.0], [-1.0], 0, f"InvalidInput:{name}"),
@@ -60,17 +60,17 @@ def generate(date: str, typ: Typ) -> None:
             errors += [([1.0], [1.0], [1.0], 0, "InvalidInput:out")]
         errors += [([float(info.max)], [1.0], [2.0], 1, "NoValue")]
         for i, (c, x, u, size, error) in enumerate(errors):
-            emit(fn, f"error{i}", (c, x, u), size, error, typ=typ, lines=lines)
-        emit(fn, "zero", ([1.0], [1.0], [0.0]), 1,
-             "NoValue" if fn == FUNCTIONS[1] else "-", typ=typ, lines=lines)
+            emit(fn, (f"error{i}", (c, x, u), size, error), typ, lines)
+        emit(fn, ("zero", ([1.0], [1.0], [0.0]), 1,
+                  "NoValue" if fn == FUNCTIONS[1] else "-"), typ, lines)
     path = ROOT / "tests/data" / f"contributions{'_f32' if typ == np.float32 else ''}.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def emit(fn: str, variant: str, data: Args, outlen: int, error: str = "-",
-         *, typ: Typ, lines: list[str]) -> None:
+def emit(fn: str, row: tuple[str, Args, int, str], typ: Typ, lines: list[str]) -> None:
     """Append a reference row using independent formulas and the shared float mirror."""
     info = np.finfo("float32" if typ == np.float32 else "float64")
+    variant, data, outlen, error = row
     c, x, u = data
     args = [",".join(repr(v) for v in a) or "-" for a in (c, x, u)]
     fields = [fn, variant, *args, str(outlen), error]
