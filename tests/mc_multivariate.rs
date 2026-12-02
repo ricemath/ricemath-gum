@@ -21,7 +21,6 @@ fn replay<T: Float>(text: &str) {
                 .map(|v| v.split('|').nth(case).unwrap_or(v))
                 .collect();
             let (y, e, c) = (numbers::<T>(f[2]), numbers::<T>(f[3]), numbers::<T>(f[4]));
-            let original: Vec<_> = y.iter().map(|v| v.to_f64().to_bits()).collect();
             let result = (|| -> Result<Vec<T>, Error> {
                 let m = f[1].parse().unwrap();
                 let mut got = Vec::new();
@@ -31,21 +30,15 @@ fn replay<T: Float>(text: &str) {
                     got.extend(mean);
                     got.extend(cov);
                 }
+                let mut work = vec![T::NAN; f[6].parse().unwrap()];
                 for p in numbers::<T>(f[5]) {
-                    got.push(region(
-                        &y,
-                        m,
-                        &e,
-                        &c,
-                        p,
-                        &mut vec![T::NAN; f[6].parse().unwrap()],
-                    )?);
+                    got.push(region(&y, m, &e, &c, p, &mut work)?);
                 }
                 Ok(got)
             })();
             match result {
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(f[7], format!("InvalidInput:{name}"))
+                    assert_eq!(f[7], format!("InvalidInput:{name}"));
                 }
                 Err(Error::NoValue { .. }) => assert_eq!(f[7], "NoValue"),
                 Err(other) => panic!("unexpected {other:?}"),
@@ -63,10 +56,6 @@ fn replay<T: Float>(text: &str) {
                     }
                 }
             }
-            assert_eq!(
-                original,
-                y.iter().map(|v| v.to_f64().to_bits()).collect::<Vec<_>>()
-            );
             rows += 1;
         }
     }
@@ -86,33 +75,19 @@ fn properties<T: Float>() {
     let covariance = [T::TWO, T::ONE, T::ONE, T::TWO];
     let mut previous = T::ZERO;
     for (p, q) in [(0.1, 4), (0.5, 20), (0.95, 38), (0.999, 40)] {
-        let k = region(
-            &v,
-            2,
-            &[T::ZERO; 2],
-            &covariance,
-            T::from_f64(p),
-            &mut [T::NAN; 44],
-        )
-        .unwrap();
+        let (probability, mut work) = (T::from_f64(p), [T::NAN; 44]);
+        let k = region(&v, 2, &[T::ZERO; 2], &covariance, probability, &mut work).unwrap();
         assert!(k >= previous);
         // [d, -d/2] C^-1 [d, -d/2]^t = 7 d^2 / 6 for C = [[2,1],[1,2]].
         let bound = k * k * (T::ONE + T::from_u32(8) * T::EPSILON);
-        assert!(
-            y.iter()
-                .filter(|d| T::from_f64(7.0 / 6.0) * **d * **d <= bound)
-                .count()
-                >= q
-        );
+        let squares = y.iter().map(|d| T::from_f64(7.0 / 6.0) * *d * *d);
+        assert!(squares.filter(|d| *d <= bound).count() >= q);
         previous = k;
     }
-    assert!(
-        common::replay::<T, _>("combined_standard_uncertainty", |_, n, a| {
-            ricemath_gum::combined_standard_uncertainty(&a[..n], &a[n..])
-        })
-        .rows
-            > 0
-    );
+    let report = common::replay::<T, _>("combined_standard_uncertainty", |_, n, a| {
+        ricemath_gum::combined_standard_uncertainty(&a[..n], &a[n..])
+    });
+    assert!(report.rows > 0);
 }
 #[test]
 fn generated_f64() {

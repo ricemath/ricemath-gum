@@ -436,9 +436,9 @@ fn compensated_sum<T: Float>(values: impl Iterator<Item = T>) -> T {
 
 /// Estimates and unbiased covariance of row-major Monte Carlo output trials.
 /// # Usage
-/// `m` is the output count; buffers have lengths `m` and `m * m`.
+/// `m` outputs; buffers have lengths `m` and `m * m`.
 /// # Errors
-/// Invalid inputs are named in argument order; nonfinite results give `NoValue`.
+/// Named invalid inputs or `NoValue` for nonfinite results.
 /// # Examples
 /// ```
 /// let (mut e, mut c) = ([0.0_f64], [0.0]);
@@ -472,12 +472,10 @@ pub fn mc_multivariate_summary<T: Float>(
 
 /// Empirical hyperellipsoidal coverage factor, dimensionless.
 /// # Usage
-/// Supply row-major trials, their estimate and covariance, `0 < p < 1`, and
-/// `m * m + M` scratch entries. Returns the square root of squared Mahalanobis
-/// distance at 1-based rank `floor(p M + 1/2)`; a zero rank is invalid `values`.
+/// Row-major trials, estimate, covariance, `0 < p < 1`, and `m*m + M` scratch entries.
+/// Returns distance at rank `floor(p M + 1/2)`; zero rank is invalid `values`.
 /// # Errors
-/// Invalid inputs are named in argument order. A nonpositive Cholesky pivot or
-/// nonfinite arithmetic gives `NoValue`. Scratch contents are overwritten.
+/// Named invalid inputs; nonpositive Cholesky pivots or nonfinite results give `NoValue`.
 /// # Examples
 /// ```
 /// let k = ricemath_gum::summary::mc_coverage_region_factor(
@@ -503,9 +501,8 @@ pub fn mc_coverage_region_factor<T: Float>(
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
         return Err(invalid("p", "must be finite and in (0, 1)"));
     }
-    let trials = values.len() / m;
     let size = mm
-        .checked_add(trials)
+        .checked_add(values.len() / m)
         .ok_or(invalid("work", "length overflow"))?;
     crate::error::check_len("work", work, size)?;
     let q = u32_floor(p.to_f64() * f64::from(n) + 0.5)
@@ -552,20 +549,16 @@ pub fn mc_coverage_region_factor<T: Float>(
 fn multivariate_shape<T: Float>(values: &[T], m: usize) -> Result<(u32, usize), Error> {
     check_all_finite("values", values)?;
     if m == 0 || values.len() % m != 0 {
-        return Err(invalid(
-            "m",
-            "must divide the trial storage and be positive",
-        ));
+        return Err(invalid("m", "must be positive and divide values.len()"));
     }
     let n = u32::try_from(values.len() / m).map_err(|_| invalid("values", "too many trials"))?;
     if n < 2 {
         return Err(invalid("values", "at least two trials required"));
     }
-    Ok((
-        n,
-        m.checked_mul(m)
-            .ok_or(invalid("m", "matrix length overflow"))?,
-    ))
+    let mm = m
+        .checked_mul(m)
+        .ok_or(invalid("m", "matrix length overflow"))?;
+    Ok((n, mm))
 }
 fn entry<T: Float>(slice: &[T], i: usize) -> T {
     slice.get(i).copied().unwrap_or(T::NAN)

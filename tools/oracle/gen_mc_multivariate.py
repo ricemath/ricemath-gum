@@ -96,7 +96,9 @@ def generate(dtype: type, date: str) -> None:
     (path / f"mc_multivariate{suffix}.tsv").write_text(
         header + "".join(batch[0][0] + "\t" + "\t".join(
             "|".join(field(row[i]) for row in batch) for i in range(1, 12)) + "\n"
-            for batch in [rows[:24], *[[row] for row in rows[24:]]]), encoding="utf-8")
+            for batch in [rows[:24],
+                          [r for r in rows[24:] if r[0] == "mc_multivariate_summary"],
+                          [r for r in rows[24:] if r[0] == "mc_coverage_region_factor"]]), encoding="utf-8")
 
 
 if __name__ == "__main__":
