@@ -101,8 +101,7 @@ def generate(date: str, typ: Typ) -> None:
             emit(fn, f"error{i}", (c, x, u), size, error)
         emit(fn, "zero", ([1.0], [1.0], [0.0]), 1,
              "NoValue" if fn == FUNCTIONS[1] else "-")
-    name = "contributions_f32.tsv" if typ == np.float32 else "contributions.tsv"
-    path = ROOT / "tests" / "data" / name
+    path = ROOT / "tests/data" / f"contributions{'_f32' if typ == np.float32 else ''}.tsv"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
