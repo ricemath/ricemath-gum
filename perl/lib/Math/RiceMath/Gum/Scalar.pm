@@ -56,8 +56,8 @@ sub new {
     return bless { 'eval' => $arg{'eval'} }, $class;
 }
 
+## no critic (ErrorHandling::RequireCheckingReturnValueOfEval) -- model method is not builtin eval
 sub eval {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Model method name
-    ## no critic (ErrorHandling::RequireCheckingReturnValueOfEval) -- model evaluation is not builtin eval
     my ( $self, $x ) = @_;
     return $self->{eval}->($x);
 }
