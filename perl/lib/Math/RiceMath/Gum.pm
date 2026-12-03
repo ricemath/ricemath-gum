@@ -23,10 +23,12 @@ our @EXPORT_OK = qw(
 
 {
     my %home = (
-        sensitivity_coefficients => 'Dual',
-        mixed_derivatives        => 'Jet',
-        normal_cdf => 'Normal', normal_quantile => 'Normal',
-        uniform_open => 'Sampling', sample => 'Sampling',
+        sensitivity_coefficients          => 'Dual',
+        mixed_derivatives                 => 'Jet',
+        normal_cdf                        => 'Normal',
+        normal_quantile                   => 'Normal',
+        uniform_open                      => 'Sampling',
+        sample                            => 'Sampling',
         second_order_standard_uncertainty => 'SecondOrder',
     );
     for my $name (@EXPORT_OK) {

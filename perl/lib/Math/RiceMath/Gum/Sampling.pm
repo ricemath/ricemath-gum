@@ -6,84 +6,114 @@ use Math::RiceMath::Gum::Combine;
 use Math::RiceMath::Gum::Scalar;
 use Exporter 'import';
 our @EXPORT_OK = qw(uniform_open sample);
-our $VERSION = '0.1.0';
-sub _r { return Math::RiceMath::Gum::Combine::_round($_[0]) }
+our $VERSION   = '0.1.0';
+sub _r   { return Math::RiceMath::Gum::Combine::_round( $_[0] ) }
 sub _bad { return Math::RiceMath::Gum::Combine::_bad(@_) }
+
 sub uniform_open {
     my ($bits) = @_;
     my $shift = $Math::RiceMath::Gum::Combine::PRECISION == 32 ? 41 : 12;
-    return (($bits >> $shift)+0.5)*2**(-64+$shift);
+    return ( ( $bits >> $shift ) + 0.5 ) * 2**( -64 + $shift );
 }
-sub _u { return uniform_open($_[0]->next_u64) }
+sub _u { return uniform_open( $_[0]->next_u64 ) }
+
 sub _normal {
     my ($rng) = @_;
-    my ($u1,$u2) = (_u($rng),_u($rng));
-    my $r = _r(sqrt(-_r(2*_r(log $u1))));
-    return _r($r*_r(cos(_r(_r(2*_r(atan2(0,-1)))*$u2))));
+    my ( $u1, $u2 ) = ( _u($rng), _u($rng) );
+    my $r = _r( sqrt( -_r( 2 * _r( log $u1 ) ) ) );
+    return _r( $r * _r( cos( _r( _r( 2 * _r( atan2( 0, -1 ) ) ) * $u2 ) ) ) );
 }
+
 sub _gamma {
-    my ($alpha,$rng) = @_;
-    if ($alpha < 1) {
-        my $g=_gamma(_r($alpha+1),$rng);
-        my $u=_u($rng);
-        return _r($g*_r(pow($u,_r(1/$alpha))));
+    my ( $alpha, $rng ) = @_;
+    if ( $alpha < 1 ) {
+        my $g = _gamma( _r( $alpha + 1 ), $rng );
+        my $u = _u($rng);
+        return _r( $g * _r( pow( $u, _r( 1 / $alpha ) ) ) );
     }
-    my $d=_r($alpha-_r(1/3)); my $c=_r(1/_r(sqrt(_r(9*$d))));
-    for (1..1000) {
-        my $z=_normal($rng); my $v=_r(1+_r($c*$z));
-        next if $v<=0;
-        $v=_r(_r($v*$v)*$v);
-        my $u=_u($rng);
-        return _r($d*$v) if _r(log $u)<_r(_r(_r(_r(_r(0.5*$z)*$z)+$d)-_r($d*$v))+_r($d*_r(log $v)));
+    my $d = _r( $alpha - _r( 1 / 3 ) );
+    my $c = _r( 1 / _r( sqrt( _r( 9 * $d ) ) ) );
+    for ( 1 .. 1000 ) {
+        my $z = _normal($rng);
+        my $v = _r( 1 + _r( $c * $z ) );
+        next if $v <= 0;
+        $v = _r( _r( $v * $v ) * $v );
+        my $u = _u($rng);
+        return _r( $d * $v )
+            if _r( log $u )
+            < _r(
+            _r( _r( _r( _r( 0.5 * $z ) * $z ) + $d ) - _r( $d * $v ) ) + _r( $d * _r( log $v ) ) );
     }
     return Math::RiceMath::Gum::Error::NoConvergence->throw('gamma sampler exceeded 1000 rounds');
 }
+
 sub _validate {
     my ($d) = @_;
-    my $kind=$d->{kind};
-    my @names = $kind eq 'normal' ? qw(mean standard_deviation)
-        : $kind eq 'student_t' ? qw(mean scale degrees_of_freedom)
-        : $kind eq 'triangular' ? qw(lower mode upper) : qw(lower upper);
+    my $kind = $d->{kind};
+    my @names
+        = $kind eq 'normal'     ? qw(mean standard_deviation)
+        : $kind eq 'student_t'  ? qw(mean scale degrees_of_freedom)
+        : $kind eq 'triangular' ? qw(lower mode upper)
+        :                         qw(lower upper);
     for my $name (@names) {
-        my $v=$d->{$name};
-        Math::RiceMath::Gum::Combine::_all_finite($name,[$v]);
-        _bad($name,'must be nonnegative') if ($name eq 'scale' || $name eq 'standard_deviation') && $v<0;
-        _bad($name,'must be positive') if $name eq 'degrees_of_freedom' && $v<=0;
-        _bad($name,'must lie between lower and upper') if $name eq 'mode' && ($v<$d->{lower} || $v>$d->{upper});
-        _bad($name,'must be greater than lower') if $name eq 'upper' && $v<=$d->{lower};
+        my $v = $d->{$name};
+        Math::RiceMath::Gum::Combine::_all_finite( $name, [$v] );
+        _bad( $name, 'must be nonnegative' )
+            if ( $name eq 'scale' || $name eq 'standard_deviation' ) && $v < 0;
+        _bad( $name, 'must be positive' ) if $name eq 'degrees_of_freedom' && $v <= 0;
+        _bad( $name, 'must lie between lower and upper' )
+            if $name eq 'mode' && ( $v < $d->{lower} || $v > $d->{upper} );
+        _bad( $name, 'must be greater than lower' ) if $name eq 'upper' && $v <= $d->{lower};
     }
     return;
 }
+
 sub sample {
-    my ($distribution,$rng) = @_;
+    my ( $distribution, $rng ) = @_;
     _validate($distribution);
-    my $d=$distribution; my $kind=$d->{kind}; my $y;
-    if ($kind eq 'normal') {
-        $y=_r($d->{mean}+_r($d->{standard_deviation}*_normal($rng)));
-    } elsif ($kind eq 'student_t') {
-        my $z=_normal($rng); my $nu=$d->{degrees_of_freedom};
-        my $g=_r(2*_gamma(_r(0.5*$nu),$rng));
-        my $t=_r(Math::RiceMath::Gum::Scalar::_divide($z,_r(sqrt(_r($g/$nu)))));
-        $y=_r($d->{mean}+_r($d->{scale}*$t));
-    } else {
-        my $u=_u($rng); my ($lo,$hi)=@{$d}{qw(lower upper)};
-        my $width=_r($hi-$lo);
-        if ($kind eq 'rectangular') { $y=_r($lo+_r($width*$u)); }
-        elsif ($kind eq 'arcsine') {
-            $y=_r(_r(0.5*_r($lo+$hi))+_r(_r(0.5*$width)*_r(sin(_r(_r(atan2(0,-1))*_r($u-0.5))))));
-        } else {
-            my $mode=$d->{mode}; my $fc=_r(_r($mode-$lo)/$width);
-            $y=$u<$fc ? _r($lo+_r(sqrt(_r(_r($u*$width)*_r($mode-$lo)))))
-                : _r($hi-_r(sqrt(_r(_r(_r(1-$u)*$width)*_r($hi-$mode)))));
+    my $d    = $distribution;
+    my $kind = $d->{kind};
+    my $y;
+    if ( $kind eq 'normal' ) {
+        $y = _r( $d->{mean} + _r( $d->{standard_deviation} * _normal($rng) ) );
+    }
+    elsif ( $kind eq 'student_t' ) {
+        my $z  = _normal($rng);
+        my $nu = $d->{degrees_of_freedom};
+        my $g  = _r( 2 * _gamma( _r( 0.5 * $nu ), $rng ) );
+        my $t  = _r( Math::RiceMath::Gum::Scalar::_divide( $z, _r( sqrt( _r( $g / $nu ) ) ) ) );
+        $y = _r( $d->{mean} + _r( $d->{scale} * $t ) );
+    }
+    else {
+        my $u = _u($rng);
+        my ( $lo, $hi ) = @{$d}{qw(lower upper)};
+        my $width = _r( $hi - $lo );
+        if    ( $kind eq 'rectangular' ) { $y = _r( $lo + _r( $width * $u ) ); }
+        elsif ( $kind eq 'arcsine' ) {
+            $y = _r(
+                _r( 0.5 * _r( $lo + $hi ) ) + _r(
+                    _r( 0.5 * $width ) * _r( sin( _r( _r( atan2( 0, -1 ) ) * _r( $u - 0.5 ) ) ) )
+                )
+            );
+        }
+        else {
+            my $mode = $d->{mode};
+            my $fc   = _r( _r( $mode - $lo ) / $width );
+            $y
+                = $u < $fc
+                ? _r( $lo + _r( sqrt( _r( _r( $u * $width ) * _r( $mode - $lo ) ) ) ) )
+                : _r( $hi - _r( sqrt( _r( _r( _r( 1 - $u ) * $width ) * _r( $hi - $mode ) ) ) ) );
         }
     }
     return Math::RiceMath::Gum::Combine::_value($y);
 }
-package Math::RiceMath::Gum::Distribution; ## no critic (Modules::ProhibitMultiplePackages) -- one file per Rust module
-sub new { my ($class,%arg)=@_; return bless {%arg},$class; }
-package Math::RiceMath::Gum::RandomSource; ## no critic (Modules::ProhibitMultiplePackages) -- one file per Rust module
-sub new { my ($class,%arg)=@_; return bless {%arg},$class; }
-sub next_u64 { my ($self)=@_; return $self->{next_u64}->(); }
+
+package Math::RiceMath::Gum::Distribution;    ## no critic (Modules::ProhibitMultiplePackages) -- one file per Rust module
+sub new { my ( $class, %arg ) = @_; return bless {%arg}, $class; }
+
+package Math::RiceMath::Gum::RandomSource;    ## no critic (Modules::ProhibitMultiplePackages) -- one file per Rust module
+sub new { my ( $class, %arg ) = @_; return bless {%arg}, $class; }
+sub next_u64 { my ($self) = @_; return $self->{next_u64}->(); }
 1;
 __END__
 

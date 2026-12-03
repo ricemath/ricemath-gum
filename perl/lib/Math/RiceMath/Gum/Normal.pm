@@ -5,39 +5,44 @@ use POSIX qw(erfc);
 use Math::RiceMath::Gum::Combine;
 use Exporter 'import';
 our @EXPORT_OK = qw(normal_cdf normal_quantile);
-our $VERSION = '0.1.0';
-sub _r { return Math::RiceMath::Gum::Combine::_round($_[0]) }
+our $VERSION   = '0.1.0';
+sub _r { return Math::RiceMath::Gum::Combine::_round( $_[0] ) }
+
 sub normal_cdf {
     my ($z) = @_;
-    Math::RiceMath::Gum::Combine::_bad('z','must not be NaN') if $z != $z;
-    return Math::RiceMath::Gum::Combine::_value(0.5 * _r(erfc(_r(-$z * _r(sqrt(0.5))))));
+    Math::RiceMath::Gum::Combine::_bad( 'z', 'must not be NaN' ) if $z != $z;
+    return Math::RiceMath::Gum::Combine::_value( 0.5 * _r( erfc( _r( -$z * _r( sqrt(0.5) ) ) ) ) );
 }
+
 sub normal_quantile {
     my ($p) = @_;
-    Math::RiceMath::Gum::Combine::_bad('p','must be finite and strictly between 0 and 1')
+    Math::RiceMath::Gum::Combine::_bad( 'p', 'must be finite and strictly between 0 and 1' )
         if !Math::RiceMath::Gum::Combine::_finite($p) || $p <= 0 || $p >= 1;
     return 0 if $p == 0.5;
     my $upper = $p > 0.5;
-    my $q = $upper ? _r(1-$p) : $p;
-    my $log_q = _r(log $q);
-    my ($lo,$hi) = (-_r(sqrt(_r(-2*$log_q))),0);
-    my $x = _r($lo*0.5);
-    my $density_factor = _r(1/_r(sqrt(_r(2*_r(atan2(0,-1))))));
-    my $tol = 4*Math::RiceMath::Gum::Combine::_epsilon();
-    for (1..100) {
-        my $cdf = normal_cdf($x);
-        my $residual = _r(log($cdf)) - $log_q;
+    my $q     = $upper ? _r( 1 - $p ) : $p;
+    my $log_q = _r( log $q );
+    my ( $lo, $hi ) = ( -_r( sqrt( _r( -2 * $log_q ) ) ), 0 );
+    my $x              = _r( $lo * 0.5 );
+    my $density_factor = _r( 1 / _r( sqrt( _r( 2 * _r( atan2( 0, -1 ) ) ) ) ) );
+    my $tol            = 4 * Math::RiceMath::Gum::Combine::_epsilon();
+
+    for ( 1 .. 100 ) {
+        my $cdf      = normal_cdf($x);
+        my $residual = _r( log($cdf) ) - $log_q;
         $residual = _r($residual);
-        if ($residual < 0) { $lo=$x } else { $hi=$x }
-        my $density = _r(_r(exp(_r(_r(-0.5*$x)*$x)))*$density_factor);
-        my $step = _r($residual*_r($cdf/$density));
-        return $upper ? -$x : $x if abs($step) <= _r($tol*abs($x));
-        my $next = _r($x-$step);
-        $next = _r($lo+_r(_r($hi-$lo)*0.5)) if $next <= $lo || $next >= $hi;
-        return $upper ? -$next : $next if abs(_r($next-$x)) <= _r($tol*abs($x));
-        $x=$next;
+        if   ( $residual < 0 ) { $lo = $x }
+        else                   { $hi = $x }
+        my $density = _r( _r( exp( _r( _r( -0.5 * $x ) * $x ) ) ) * $density_factor );
+        my $step    = _r( $residual * _r( $cdf / $density ) );
+        return $upper ? -$x : $x if abs($step) <= _r( $tol * abs($x) );
+        my $next = _r( $x - $step );
+        $next = _r( $lo + _r( _r( $hi - $lo ) * 0.5 ) ) if $next <= $lo || $next >= $hi;
+        return $upper ? -$next : $next if abs( _r( $next - $x ) ) <= _r( $tol * abs($x) );
+        $x = $next;
     }
-    return Math::RiceMath::Gum::Error::NoConvergence->throw('normal quantile did not converge in 100 steps');
+    return Math::RiceMath::Gum::Error::NoConvergence->throw(
+        'normal quantile did not converge in 100 steps');
 }
 1;
 __END__
