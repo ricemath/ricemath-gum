@@ -1,12 +1,12 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Type stubs of ricemath_gum."""
 
 import enum
 from collections.abc import Callable, MutableSequence, Sequence
 from dataclasses import dataclass
+from typing import TypeAlias
 
 __version__: str
-Taylor = Callable[[list[float]], tuple[float, Sequence[float]]]
+Taylor: TypeAlias = Callable[[list[float]], tuple[float, Sequence[float]]]
 
 class DistributionKind(enum.IntEnum):
     NORMAL: int
@@ -61,14 +61,19 @@ def coverage_probability_f32(k: float, nu: float) -> float: ...
 def combined_standard_uncertainty(c: Sequence[float], u: Sequence[float]) -> float: ...
 def combined_standard_uncertainty_f32(c: Sequence[float], u: Sequence[float]) -> float: ...
 def combined_standard_uncertainty_correlated(
-    c: Sequence[float], u: Sequence[float], r: Sequence[float]
+    c: Sequence[float],
+    u: Sequence[float],
+    r: Sequence[float],
 ) -> float: ...
 def combined_standard_uncertainty_correlated_f32(
-    c: Sequence[float], u: Sequence[float], r: Sequence[float]
+    c: Sequence[float],
+    u: Sequence[float],
+    r: Sequence[float],
 ) -> float: ...
 def combined_standard_uncertainty_covariance(c: Sequence[float], v: Sequence[float]) -> float: ...
 def combined_standard_uncertainty_covariance_f32(
-    c: Sequence[float], v: Sequence[float]
+    c: Sequence[float],
+    v: Sequence[float],
 ) -> float: ...
 def uniform_open(bits: int) -> float: ...
 def uniform_open_f32(bits: int) -> float: ...
@@ -76,11 +81,16 @@ def sample(distribution: Distribution, rng: Callable[[], int]) -> float: ...
 def sample_f32(distribution: Distribution, rng: Callable[[], int]) -> float: ...
 def sensitivity_coefficients(model: Taylor, x: Sequence[float], c: Sequence[float]) -> float: ...
 def sensitivity_coefficients_f32(
-    model: Taylor, x: Sequence[float], c: Sequence[float]
+    model: Taylor,
+    x: Sequence[float],
+    c: Sequence[float],
 ) -> float: ...
 def mixed_derivatives(model: Taylor, x: Sequence[float], i: int, j: int) -> tuple[float, ...]: ...
 def mixed_derivatives_f32(
-    model: Taylor, x: Sequence[float], i: int, j: int
+    model: Taylor,
+    x: Sequence[float],
+    i: int,
+    j: int,
 ) -> tuple[float, ...]: ...
 def coverage_factor_trapezoidal(p: float, beta: float) -> float: ...
 def coverage_factor_trapezoidal_f32(p: float, beta: float) -> float: ...
@@ -93,16 +103,26 @@ def coverage_region_probability_f32(k: float, m: int) -> float: ...
 def coverage_region_factor(p: float, m: int) -> float: ...
 def coverage_region_factor_f32(p: float, m: int) -> float: ...
 def output_covariance(
-    c: Sequence[float], m: int, v: Sequence[float], out: MutableSequence[float]
+    c: Sequence[float],
+    m: int,
+    v: Sequence[float],
+    out: MutableSequence[float],
 ) -> int: ...
 def output_covariance_f32(
-    c: Sequence[float], m: int, v: Sequence[float], out: MutableSequence[float]
+    c: Sequence[float],
+    m: int,
+    v: Sequence[float],
+    out: MutableSequence[float],
 ) -> int: ...
 def output_correlation(u_y: Sequence[float], m: int, out: MutableSequence[float]) -> int: ...
 def output_correlation_f32(u_y: Sequence[float], m: int, out: MutableSequence[float]) -> int: ...
 def second_order_standard_uncertainty(
-    model: Taylor, x: Sequence[float], u: Sequence[float]
+    model: Taylor,
+    x: Sequence[float],
+    u: Sequence[float],
 ) -> float: ...
 def second_order_standard_uncertainty_f32(
-    model: Taylor, x: Sequence[float], u: Sequence[float]
+    model: Taylor,
+    x: Sequence[float],
+    u: Sequence[float],
 ) -> float: ...
