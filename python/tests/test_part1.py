@@ -11,16 +11,15 @@ from __future__ import annotations
 import ast
 import copy
 import inspect
-import os
+import multiprocessing
 import re
 import struct
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 import ricemath_gum as g
 
+EXIT_NOT_FOUND = 7
 ROOT = Path(__file__).resolve().parents[2]
 Kind = g.DistributionKind
 UNIT = g.Distribution(Kind.NORMAL, 0.0, 1.0)
@@ -427,14 +426,7 @@ ERRORS = (
     ("sensitivity_coefficients", (product, [1.0, 2.0], [0.0]), (1281, "c", 4)),
     ("mixed_derivatives", (first, [1.0, 2.0], 5, 0), (1281, "i", 4)),
     ("sample", (BAD, rng), (257, "standard_deviation", 0)),
-    (
-        "second_order_standard_uncertainty",
-        (first, [1.0, 2.0], [0.1]),
-        g.InvalidInputError,
-        1281,
-        "u",
-        4,
-    ),
+    ("second_order_standard_uncertainty", (first, [1.0, 2.0], [0.1]), (1281, "u", 4)),
 )
 
 
@@ -447,7 +439,9 @@ def test_bits_of_the_core(name: str, args: tuple[object, ...], f64: str, f32: st
 
 @pytest.mark.parametrize(("name", "args", "want"), ERRORS)
 def test_error_of_the_c_code(
-    name: str, args: tuple[object, ...], want: tuple[int, str, int]
+    name: str,
+    args: tuple[object, ...],
+    want: tuple[int, str, int],
 ) -> None:
     """An error input raises the class with the status, name, reason and position of the call."""
     for suffix in ("", "_f32"):
@@ -473,9 +467,12 @@ def test_stubs_match_the_functions() -> None:
     for name in g.__all__:
         if name not in stub:
             pytest.fail(f"{name} is not in the stub")
-        if inspect.isfunction(getattr(g, name)):
-            if list(inspect.signature(getattr(g, name)).parameters) != stub[name]:
-                pytest.fail(f"{name}: parameter names differ")
+        function = getattr(g, name)
+        if (
+            inspect.isfunction(function)
+            and list(inspect.signature(function).parameters) != stub[name]
+        ):
+            pytest.fail(f"{name}: parameter names differ")
 
 
 def test_version_is_the_crate_version() -> None:
@@ -485,16 +482,15 @@ def test_version_is_the_crate_version() -> None:
         pytest.fail("version differs from Cargo.toml")
 
 
-def test_missing_library_fails_the_import() -> None:
-    """A missing `RICEMATH_GUM_LIB` file makes the import fail with `LibraryNotFoundError`."""
-    env = {**os.environ, "RICEMATH_GUM_LIB": str(ROOT / "target/none.so")}
-    code = "import ricemath_gum"
-    done = subprocess.run(
-        [sys.executable, "-c", code],
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
+def test_missing_library_fails_the_import(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A missing `RICEMATH_GUM_LIB` file makes the import of a fresh process fail."""
+    monkeypatch.setenv("RICEMATH_GUM_LIB", str(ROOT / "target/none.so"))
+    code = (
+        "import sys\ntry:\n    import ricemath_gum\nexcept OSError as error:\n"
+        "    sys.exit(7 if type(error).__name__ == 'LibraryNotFoundError' else 1)"
     )
-    if "LibraryNotFoundError" not in done.stderr:
-        pytest.fail(done.stderr)
+    process = multiprocessing.get_context("spawn").Process(target=exec, args=(code,))
+    process.start()
+    process.join()
+    if process.exitcode != EXIT_NOT_FOUND:
+        pytest.fail(f"exit code {process.exitcode}")
