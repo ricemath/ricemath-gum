@@ -15,7 +15,6 @@ our @EXPORT_OK = qw(
 
 my $INF   = 9**9**9;
 my $LIMIT = 4_294_967_295;
-my $C     = 'Math::RiceMath::Gum::Combine';
 
 sub _r { return Math::RiceMath::Gum::Combine::_round( $_[0] ) }
 
@@ -239,9 +238,9 @@ sub _distance {
 sub mc_coverage_region_factor {
     my ( $values, $m, $estimate, $covariance, $p, $work ) = @_;
     my ( $n, $mm ) = _shape( $values, $m );
-    for my $a ( [ 'estimate', $estimate, $m ], [ 'covariance', $covariance, $mm ] ) {
-        Math::RiceMath::Gum::Combine::_check_len(@{$a});
-        Math::RiceMath::Gum::Combine::_all_finite( $a->[0], $a->[1] );
+    for my $c ( [ 'estimate', $estimate, $m ], [ 'covariance', $covariance, $mm ] ) {
+        Math::RiceMath::Gum::Combine::_check_len( @{$c} );
+        Math::RiceMath::Gum::Combine::_all_finite( $c->[0], $c->[1] );
     }
     _prob($p);
     Math::RiceMath::Gum::Combine::_check_len( 'work', $work, $mm + $n );

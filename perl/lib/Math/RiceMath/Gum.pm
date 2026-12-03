@@ -15,6 +15,7 @@ use Math::RiceMath::Gum::Sampling;
 use Math::RiceMath::Gum::SecondOrder;
 use Math::RiceMath::Gum::StudentT;
 use Math::RiceMath::Gum::Coverage;
+use Math::RiceMath::Gum::Summary;
 use Exporter 'import';
 our @EXPORT_OK = qw(
     combined_standard_uncertainty combined_standard_uncertainty_correlated
@@ -25,6 +26,8 @@ our @EXPORT_OK = qw(
     coverage_factor_trapezoidal coverage_probability_trapezoidal coverage_factor_arcsine
     coverage_factor expanded_uncertainty coverage_probability
     coverage_region_probability coverage_region_factor
+    type_a_evaluation type_a_covariance_of_means type_a_correlation mc_summary
+    gum_validation mc_multivariate_summary mc_coverage_region_factor
 );
 
 {
@@ -38,6 +41,11 @@ our @EXPORT_OK = qw(
         second_order_standard_uncertainty => 'SecondOrder',
         student_t_cdf                     => 'StudentT',
         student_t_quantile                => 'StudentT',
+        map { $_ => 'Summary' }
+            qw(
+            type_a_evaluation type_a_covariance_of_means type_a_correlation mc_summary
+            gum_validation mc_multivariate_summary mc_coverage_region_factor
+            ),
         map { $_ => 'Coverage' }
             qw(
             coverage_factor_trapezoidal coverage_probability_trapezoidal coverage_factor_arcsine
@@ -115,6 +123,12 @@ Both classes live under C<Math::RiceMath::Gum>; precision follows C<Combine::PRE
 =head2 second_order_standard_uncertainty($model, $x, $u, $work)
 
 Independent normal uncertainty. See L<Math::RiceMath::Gum::SecondOrder>.
+
+=head2 type_a_evaluation, type_a_covariance_of_means, type_a_correlation, mc_summary
+
+=head2 gum_validation, mc_multivariate_summary, mc_coverage_region_factor
+
+The seven summary functions. See L<Math::RiceMath::Gum::Summary>.
 
 All twelve functions are available through C<@EXPORT_OK>. Matrices use row-major
 array references. See L<Math::RiceMath::Gum::Combine> for argument details.
