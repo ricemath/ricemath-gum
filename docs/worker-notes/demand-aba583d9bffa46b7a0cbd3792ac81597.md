@@ -15,3 +15,4 @@ Gate stopped at Staticcheck because its default cache is read-only in this sandb
 Gate rerun with writable temporary caches has passed formatting, lint checks and workspace Rust tests again; C replay is in progress.
 Writable cache rerun passed Staticcheck and golangci-lint (0 issues). Gate continues with Go race tests, cross builds, and Perl checks.
 - 2026-12-03T11:34:00Z launcher: no commit for 60 s; 572 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-aba583d9bffa46b7a0cbd3792ac81597.md, wasm/src/lib.rs.
+Go and cgo race tests and one-shot benchmarks passed. Gate is completing the existing cross-platform Go builds; no new failures.
