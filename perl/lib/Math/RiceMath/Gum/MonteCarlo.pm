@@ -4,8 +4,9 @@ use warnings;
 use Math::RiceMath::Gum::Sampling;
 use Math::RiceMath::Gum::Summary;
 our $VERSION='0.1.0';
+my $PROB=Math::RiceMath::Gum::Summary->can('_prob');
 my ($R,$BAD,$VAL,$LEN,$ALL,$EPS)=map {Math::RiceMath::Gum::Combine->can($_)} qw(_round _bad _value _check_len _all_finite _epsilon);
-sub _check {my ($inputs,$p,$x)=@_; $BAD->('inputs','must not be empty') if !@{$inputs}; $LEN->('x',$x,scalar @{$inputs}); Math::RiceMath::Gum::Summary::_prob($p); return}
+sub _check {my ($inputs,$p,$x)=@_; $BAD->('inputs','must not be empty') if !@{$inputs}; $LEN->('x',$x,scalar @{$inputs}); $PROB->($p); return}
 sub _trials {
  my ($model,$inputs,$rng,$x,$values)=@_;
  for my $y (@{$values}) {for my $i (0..$#{$inputs}) {$x->[$i]=Math::RiceMath::Gum::Sampling::sample($inputs->[$i],$rng)} $y=$VAL->($model->eval($x))} return;
@@ -27,7 +28,7 @@ sub monte_carlo_fixed_correlated { ## no critic (Subroutines::ProhibitManyArgs) 
  my ($model,$mean,$v,$rng,$p,$work,$values)=@_; $BAD->('mean','must not be empty') if !@{$mean}; $ALL->('mean',$mean); my $n=@{$mean}; $LEN->('v',$v,$n*$n); $ALL->('v',$v);
  for my $i (0..$n-1) {for my $j (0..$i-1) {$BAD->('v','must be symmetric') if pack('d',$v->[$i*$n+$j]) ne pack('d',$v->[$j*$n+$i])}}
  $BAD->('v','negative diagonal') if grep {$v->[$_*$n+$_]<0} 0..$n-1;
- Math::RiceMath::Gum::Summary::_prob($p); $BAD->('work','too short') if @{$work}<$n*$n+2*$n; _cholesky($v,$n,$work);
+ $PROB->($p); $BAD->('work','too short') if @{$work}<$n*$n+2*$n; _cholesky($v,$n,$work);
  my $unit=Math::RiceMath::Gum::Distribution->new(kind=>'normal',mean=>0,standard_deviation=>1);
  for my $y (@{$values}) {my @z=map {Math::RiceMath::Gum::Sampling::sample($unit,$rng)} 1..$n; my @x;
  for my $i (0..$n-1) {my $s=$mean->[$i]; for my $j (0..$i) {$s=$R->($s+$R->($work->[$i*$n+$j]*$z[$j]))} $x[$i]=$s}
@@ -37,12 +38,16 @@ sub monte_carlo_fixed_correlated { ## no critic (Subroutines::ProhibitManyArgs) 
 sub _full {return Math::RiceMath::Gum::Error::NoConvergence->throw('buffer cannot hold another batch')}
 sub _tolerance {
  my ($v,$digits)=@_; my $sum=Math::RiceMath::Gum::Summary->can('_sum'); my $n=@{$v}; $BAD->('values','too many values') if $n>4_294_967_295;
- my $mean=$VAL->($R->($sum->($v)/$R->($n))); my $sq=$sum->([map {my $d=$R->($_-$mean); $R->($d*$d)} @{$v}]); my $u=$VAL->(sqrt($R->($sq/$R->($n-1)))); return 0 if $u<=0;
+ my $mean=$VAL->($R->($sum->($v)/$R->($n))); my $sq=$sum->([map {$R->($R->($_-$mean)*$R->($_-$mean))} @{$v}]); my $u=$VAL->(sqrt($R->($sq/$R->($n-1)))); return 0 if $u<=0;
  my $e=0; $e-- while 10**$e>$u; $e++ while 10**($e+1)<=$u; return $R->(0.5*10**($e-$digits+1));
 }
 sub monte_carlo_adaptive { ## no critic (Subroutines::ProhibitManyArgs) -- Rust signature
  my ($model,$inputs,$rng,$p,$digits,$x,$values)=@_; _check($inputs,$p,$x); $BAD->('significant_digits','must be from 1 to 15') if $digits<1||$digits>15;
  my $m=10_000; while ($R->($R->($m)*$R->(1-$p))<100) {$m+=10_000; _full() if $m>4_294_967_295||$m>@{$values}}
+ return _adaptive_loop($model,$inputs,$rng,$p,$digits,$x,$values,$m);
+}
+sub _adaptive_loop { ## no critic (Subroutines::ProhibitManyArgs) -- adaptive state
+ my ($model,$inputs,$rng,$p,$digits,$x,$values,$m)=@_;
  my (@means,@sq); @means=(0)x4; @sq=(0)x4; my ($h,$end)=(0,0);
  while (1) {
  my $next=$end+$m; _full() if $next>@{$values}; my @batch=(0)x$m; _trials($model,$inputs,$rng,$x,\@batch); my $s=Math::RiceMath::Gum::Summary::mc_summary(\@batch,$p); @{$values}[$end..$next-1]=@batch; $h++;
@@ -53,6 +58,7 @@ sub monte_carlo_adaptive { ## no critic (Subroutines::ProhibitManyArgs) -- Rust 
  my $summary=Math::RiceMath::Gum::Summary::mc_summary(\@all,$p); @{$values}[0..$end-1]=@all;
  return Math::RiceMath::Gum::MonteCarlo::McResult->new(summary=>$summary,trials=>$end,batches=>$h,numerical_tolerance=>$delta);
  }
+ return;
 }
 package Math::RiceMath::Gum::MonteCarlo::McResult; ## no critic (Modules::ProhibitMultiplePackages) -- one file per Rust module
 sub new {my ($class,%arg)=@_; return bless {%arg},$class}
