@@ -1,0 +1,164 @@
+/** C status kinds; encoded statuses also contain the argument position. */
+export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2,
+  NO_CONVERGENCE: 3, NULL_POINTER: 4, PANIC: 5, UNKNOWN_ERROR: 6, BAD_CALL: 100 });
+
+/** An encoded C status and the module's input name and reason. */
+export class GumError extends Error {
+  /** @param {number} status @param {string} code @param {string} input @param {string} reason */
+  constructor(status, code, input, reason) {
+    super(`${code}${input ? ` (${input})` : ''}: ${reason}`);
+    this.name = 'GumError';
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+  }
+}
+
+// A [] argument is prefixed by its length; a * argument consumes the remaining slots.
+/** @type {ReadonlyArray<readonly [string, string, string]>} */
+const members = [
+  ['normalCdf', 'normal_cdf', 'z'],
+  ['normalQuantile', 'normal_quantile', 'p'],
+  ['studentTCdf', 'student_t_cdf', 't nu'],
+  ['studentTQuantile', 'student_t_quantile', 'p nu'],
+  ['coverageFactor', 'coverage_factor', 'p nu'],
+  ['expandedUncertainty', 'expanded_uncertainty', 'u_c p nu'],
+  ['coverageProbability', 'coverage_probability', 'k nu'],
+  ['typeBDegreesOfFreedom', 'type_b_degrees_of_freedom', 'relative_uncertainty'],
+  ['combinedStandardUncertainty', 'combined_standard_uncertainty', 'c[] u*'],
+  ['combinedStandardUncertaintyCorrelated', 'combined_standard_uncertainty_correlated', 'c[] u[] r*'],
+  ['combinedStandardUncertaintyCovariance', 'combined_standard_uncertainty_covariance', 'c[] v*'],
+  ['effectiveDegreesOfFreedom', 'effective_degrees_of_freedom', 'c[] u[] nu*'],
+  ['uniformOpen', 'uniform_open', 'bits'],
+  ['mcSummary', 'mc_summary', 'p values*'],
+  ['sample', 'sample', 'kind a b c seed'],
+  ['monteCarloFixed', 'monte_carlo_fixed', 'model p seed trials distributions[]'],
+  ['monteCarloAdaptive', 'monte_carlo_adaptive', 'model p seed capacity significant_digits distributions[]'],
+  ['uncertaintyBudget', 'uncertainty_budget', 'model p x[] u[] nu[] r*'],
+  ['sensitivityCoefficients', 'sensitivity_coefficients', 'model x*'],
+  ['mixedDerivatives', 'mixed_derivatives', 'model i j x*'],
+  ['secondOrderStandardUncertainty', 'second_order_standard_uncertainty', 'model x[] u*'],
+  ['uncertaintyContributions', 'uncertainty_contributions', 'c[] u*'],
+  ['contributionShares', 'contribution_shares', 'c[] u*'],
+  ['relativeUncertaintyPowerModel', 'relative_uncertainty_power_model', 'p[] x[] u*'],
+  ['outputCovariance', 'output_covariance', 'm c[] v*'],
+  ['outputCorrelation', 'output_correlation', 'm u_y*'],
+  ['coverageFactorTrapezoidal', 'coverage_factor_trapezoidal', 'p beta'],
+  ['coverageProbabilityTrapezoidal', 'coverage_probability_trapezoidal', 'k beta'],
+  ['coverageFactorArcsine', 'coverage_factor_arcsine', 'p'],
+  ['coverageRegionProbability', 'coverage_region_probability', 'k m'],
+  ['coverageRegionFactor', 'coverage_region_factor', 'p m'],
+  ['monteCarloFixedCorrelated', 'monte_carlo_fixed_correlated', 'model p seed trials mean[] v*'],
+  ['typeAEvaluation', 'type_a_evaluation', 'values*'],
+  ['typeACovarianceOfMeans', 'type_a_covariance_of_means', 'x[] y*'],
+  ['typeACorrelation', 'type_a_correlation', 'x[] y*'],
+  ['gumValidation', 'gum_validation', 'y u_expanded low high u_mc significant_digits'],
+  ['mcMultivariateSummary', 'mc_multivariate_summary', 'm values*'],
+  ['mcCoverageRegionFactor', 'mc_coverage_region_factor', 'm p estimate[] covariance[] values*'],
+  ['typeBRectangular', 'type_b_rectangular', 'half_width'],
+  ['typeBTriangular', 'type_b_triangular', 'half_width'],
+  ['typeBArcsine', 'type_b_arcsine', 'half_width'],
+  ['typeBTrapezoidal', 'type_b_trapezoidal', 'half_width beta'],
+  ['typeBCurvilinearTrapezoidal', 'type_b_curvilinear_trapezoidal', 'half_width d'],
+];
+const summaryFields = 'mean standard_uncertainty symmetric_low symmetric_high shortest_low shortest_high';
+/** @param {string} fields @param {readonly number[]} values */
+function record(fields, values) {
+  return Object.freeze(Object.fromEntries(fields.split(' ').map((key, i) => [key, values[i]])));
+}
+/** @param {string} name @param {readonly number[]} v @param {unknown[]} args */
+function result(name, v, args) {
+  switch (name) {
+    case 'mc_summary': case 'monte_carlo_fixed': case 'monte_carlo_fixed_correlated':
+      return record(summaryFields, v);
+    case 'monte_carlo_adaptive':
+      return Object.freeze({ summary: record(summaryFields, v), trials: v[6], batches: v[7], numerical_tolerance: v[8] });
+    case 'uncertainty_budget':
+      return Object.freeze({ ...record('y combined_standard_uncertainty effective_degrees_of_freedom coverage_factor expanded_uncertainty', v), c: Object.freeze(v.slice(5)) });
+    case 'sensitivity_coefficients': return Object.freeze({ value: v[0], c: Object.freeze(v.slice(1)) });
+    case 'mixed_derivatives': return record('value d_i d_j d_ii d_ij d_jj', v);
+    case 'type_a_evaluation': return record('mean standard_deviation standard_uncertainty degrees_of_freedom', v);
+    case 'gum_validation': return Object.freeze({ ...record('d_low d_high delta', v), passed: v[3] !== 0 });
+    case 'uncertainty_contributions': return Object.freeze({ combined_standard_uncertainty: v[0], contributions: Object.freeze(v.slice(1)) });
+    case 'contribution_shares': return Object.freeze({ combined_standard_uncertainty: v[0], shares: Object.freeze(v.slice(1)) });
+    case 'mc_multivariate_summary': {
+      const m = Number(args[0]);
+      return Object.freeze({ estimate: Object.freeze(v.slice(0, m)), covariance: Object.freeze(v.slice(m)) });
+    }
+    case 'output_covariance': case 'output_correlation': return v;
+    default: return v[0];
+  }
+}
+
+/** Load caller-supplied bytes or a compiled module, without I/O.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * @returns {Promise<import('./gum.js').GumModule>}
+ */
+export async function load(source) {
+  const bytes = ArrayBuffer.isView(source) ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
+  const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);
+  const instance = await WebAssembly.instantiate(module, {});
+  const exports = instance.exports;
+  const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
+  /** @param {string} name @param {number[]} args */
+  function invoke(name, ...args) {
+    return /** @type {(...a: number[]) => number} */ (exports[`rm_gum_wasm_${name}`])(...args) >>> 0;
+  }
+  /** @param {number} ptr */
+  function string(ptr) {
+    const bytes = new Uint8Array(memory.buffer);
+    let end = ptr;
+    while (bytes[end] !== 0 && end < bytes.length) end++;
+    return new TextDecoder().decode(bytes.subarray(ptr, end));
+  }
+  const count = invoke('function_count');
+  const functionNames = Object.freeze(Array.from({ length: count }, (_, i) => string(invoke('function_name', i))));
+  /** @param {string} name @param {readonly (number | bigint)[]} args @param {boolean} single */
+  function call(name, args, single) {
+    const number = functionNames.indexOf(name);
+    if (number < 0) throw new GumError(STATUS.BAD_CALL, 'bad_call', '', `unknown function: ${name}`);
+    if (args.length > 16777216) throw new GumError(STATUS.BAD_CALL, 'bad_call', '', 'too many arguments');
+    const ptr = invoke('args', args.length);
+    const view = new DataView(memory.buffer);
+    args.forEach((v, i) => {
+      if (typeof v === 'bigint') view.setBigUint64(ptr + 8 * i, v, true);
+      else view.setFloat64(ptr + 8 * i, v, true);
+    });
+    const status = invoke(single ? 'call_f32' : 'call', number);
+    if (status !== STATUS.OK) {
+      const detail = invoke('error_ptr');
+      const code = string(invoke('status_name', status));
+      throw new GumError(status, code, string(detail + 48), string(detail + 80));
+    }
+    const start = invoke('result_ptr');
+    const length = invoke('result_len');
+    return Object.freeze(Array.from(new Float64Array(memory.buffer, start, length)));
+  }
+  /** @param {boolean} single */
+  function precision(single) {
+    /** @type {Record<string, unknown>} */
+    const functions = { call: (/** @type {string} */ name, /** @type {readonly (number | bigint)[]} */ args) => call(name, args, single) };
+    for (const [member, name, schema] of members) {
+      const names = schema.split(' ');
+      functions[member] = (.../** @type {unknown[]} */ args) => {
+        if (args.length !== names.length) throw new GumError(STATUS.BAD_CALL, 'bad_call', '', 'wrong argument count');
+        /** @type {(number | bigint)[]} */
+        const slots = [];
+        names.forEach((arg, i) => {
+          const value = args[i];
+          if (arg.endsWith('[]') || arg.endsWith('*')) {
+            const values = /** @type {ArrayLike<number>} */ (value);
+            if (arg.endsWith('[]')) slots.push(arg === 'distributions[]' ? values.length / 4 : values.length);
+            for (let j = 0; j < values.length; j++) slots.push(values[j]);
+          } else slots.push(/** @type {number | bigint} */ (value));
+        });
+        return result(name, call(name, slots, single), args);
+      };
+    }
+    return /** @type {unknown} */ (Object.freeze(functions));
+  }
+  return { version: string(invoke('version')), exports, functionNames,
+    f64: /** @type {import('./gum.js').Functions} */ (precision(false)),
+    f32: /** @type {import('./gum.js').Functions} */ (precision(true)) };
+}

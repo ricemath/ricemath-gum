@@ -135,7 +135,40 @@ The export writes ten values to `out`, ordered `value, d_i, d_j, d_ii, d_ij, d_j
 d_iii, d_iij, d_ijj, d_jjj`. Both direction indices start at zero; equal indices
 are allowed. Errors preserve all output buffers. Detail may be null.
 
-`second_order_standard_uncertainty` and `uncertainty_budget` remain Rust-only.
+The second-order and budget exports also accept Taylor callbacks. Second-order
+callbacks use the jet layout; budgets use the dual layout. Stack work supports
+up to 64 inputs. Budget `r_len = 0` selects independent inputs.
+
+## Additional C exports
+
+Each function below also has an `_f32` export. Input slices have a pointer and
+length, mutable slices have a pointer and capacity, and detail is last.
+The generated header gives the full signatures. No numerical formula is
+implemented at the boundary. Work and mutable slices retain core mutations
+on error; scalar and fixed-record `out` are written only on success.
+
+| Functions (prefix `rm_gum_`) | Result and buffers |
+|---|---|
+| `coverage_factor_trapezoidal`, `coverage_probability_trapezoidal`, `coverage_factor_arcsine` | scalar factor or probability |
+| `coverage_region_probability`, `coverage_region_factor` | scalar, with `uint32_t m` dimension |
+| `type_b_rectangular`, `type_b_triangular`, `type_b_arcsine`, `type_b_trapezoidal`, `type_b_curvilinear_trapezoidal` | scalar standard uncertainty |
+| `relative_uncertainty_power_model` | scalar relative uncertainty from p, x, u |
+| `uncertainty_contributions`, `contribution_shares` | combined uncertainty in out; caller contributions slice |
+| `output_covariance`, `output_correlation` | caller matrix slice; uint32_t out set to zero |
+| `type_a_evaluation` | out covers mean, standard_deviation, standard_uncertainty, degrees_of_freedom |
+| `type_a_covariance_of_means`, `type_a_correlation` | scalar from paired x and y |
+| `gum_validation` | out covers d_low, d_high, delta, passed (0 or 1) |
+| `mc_multivariate_summary` | caller estimate and covariance slices; uint32_t out set to zero |
+| `mc_coverage_region_factor` | scalar; caller work slice, as in Rust |
+| `second_order_standard_uncertainty` | scalar; Taylor jet callback |
+| `uncertainty_budget` | out covers y, combined_standard_uncertainty, effective_degrees_of_freedom, coverage_factor, expanded_uncertainty; caller c slice |
+| `monte_carlo_fixed_correlated` | MC summary; numeric model and random callbacks, mean, covariance v, work and values slices |
+
+Matrices are row-major. Multivariate observations contain m outputs per trial.
+Work lengths follow the Rust APIs: correlated Monte Carlo needs n*n + 2*n
+entries; MC region work needs m*m + n entries for n trials.
+All non-context input pointers are required even for empty slices.
+
 
 ## Status and error details
 

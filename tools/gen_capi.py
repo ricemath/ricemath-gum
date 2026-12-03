@@ -104,7 +104,7 @@ class Generator:
             sizes = {"summary": {2}, "sample": {2}, "monte_carlo": {5, 6},
                      "sensitivities": {2}, "derivatives": {2}, "bits": {4},
                      "scalar": {4, 5, 6}, "slices": {7, 9}}
-            if len(words) not in sizes[macro] or not all(
+            if len(words) not in ({2} if macro.startswith("extra_") else sizes[macro]) or not all(
                 re.fullmatch(r"[\w:]+", word) for word in words
             ):
                 self.fail("unparsed export invocation")
