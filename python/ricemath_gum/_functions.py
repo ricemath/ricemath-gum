@@ -91,7 +91,7 @@ KINDS = {name: (kinds, result) for name, kinds, result in _native.PROTOTYPES}
 KINDS.update({name: (kinds, result) for name, _, kinds, result in EXTRA})
 
 
-def _records(real: type[ctypes.c_double] | type[ctypes.c_float]) -> tuple[type, type]:
+def _records(real: type[ctypes.c_double | ctypes.c_float]) -> tuple[type, type]:
     summary = real * 6
 
     class Adaptive(ctypes.Structure):
@@ -134,7 +134,7 @@ for _name, _, _kinds, _result_kind in EXTRA:
         _function.argtypes, _function.restype = _args, ctypes.c_int32
 
 
-def _taylor(model: Callable[..., object], width: int, errors: list[BaseException]) -> Callable:
+def _taylor(model: Callable[..., tuple[float, Sequence[float]]], width: int, errors: list[BaseException]) -> Callable:
     def call(x: Sequence[float], n: int, _context: object, out: MutableSequence[float]) -> float:
         try:
             value, coefficients = model(list(x[: n * width]))
