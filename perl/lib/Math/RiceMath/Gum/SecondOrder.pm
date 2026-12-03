@@ -30,12 +30,8 @@ sub second_order_standard_uncertainty {
             $ci = $d->{d_i} if $i == $j;
             my $s   = $d->{d_ij};
             my $uj2 = _r( $u->[$j] * $u->[$j] );
-            $correction = _r(
-                $correction + _r(
-                    _r( _r( _r( _r( $s * $s ) / 2 ) + _r( $d->{d_i} * $d->{d_ijj} ) ) * $ui2 )
-                        * $uj2
-                )
-            );
+            my $term = _r(_r(_r($s*$s)/2) + _r($d->{d_i}*$d->{d_ijj}));
+            $correction = _r($correction + _r(_r($term*$ui2)*$uj2));
         }
         $first = _r( $first + _r( _r( $ci * $ci ) * $ui2 ) );
     }
