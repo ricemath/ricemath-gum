@@ -15,3 +15,5 @@ The final focused race suite passed in 1.217 seconds including race-detector ove
 The gate reached Go staticcheck, then stopped because its default cache is read-only. No code failure occurred; rerun the unchanged gate with staticcheck and lint caches in /tmp.
 Rerunning the unchanged gate with writable /tmp cache paths. Standard-library-only Go build/vet already passed; waiting for the remaining full-suite run and cross builds.
 Staticcheck passed with the writable cache. Full gate rerun remains green through the repeated standard suite and is advancing through no_std; implementation is finished.
+The gate rerun passed Go build/vet, formatting, staticcheck, golangci-lint, and all race tests; only cross builds remain. Embedded Rust target checks were skipped because the target is not installed.
+Finished: tools/gate.sh exited 0 with final line GATE GREEN, including every Go cross build. All APIs, 551 replay rows, and Rust property-test ports are complete; no ports omitted, no fixtures or existing project files changed.
