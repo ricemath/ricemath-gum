@@ -87,8 +87,8 @@ for my $case ( [ 'values.tsv', 64, 278 ], [ 'values_f32.tsv', 32, 273 ] ) {
             : check_value( $row, $y, 2**( 1 - $case->[1] + ( $case->[1] == 64 ? 11 : 8 ) ) );
         push @fail, "$row->{function} $row->{variant}: $why" if $why;
     }
-    is( \@fail, [], "$case->[0]: every row and error class passes" );
-    is($rows, $case->[2], 'all five functions replayed');
+    is( \@fail, [],         "$case->[0]: every row and error class passes" );
+    is( $rows,  $case->[2], 'all five functions replayed' );
 }
 diag("rows replayed: $total");
 is( normal_cdf( num('-inf') ),            0,            'normal_cdf: negative infinity' );
