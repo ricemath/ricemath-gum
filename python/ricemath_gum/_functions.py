@@ -91,29 +91,18 @@ KINDS = {name: (kinds, result) for name, kinds, result in _native.PROTOTYPES}
 KINDS.update({name: (kinds, result) for name, _, kinds, result in EXTRA})
 
 
-SUMMARY_FIELDS = [
-    "mean",
-    "standard_uncertainty",
-    "symmetric_low",
-    "symmetric_high",
-    "shortest_low",
-    "shortest_high",
-]
-
-
 def _records(real: type) -> tuple[type, type]:
-    class Summary(ctypes.Structure):
-        _fields_ = [(name, real) for name in SUMMARY_FIELDS]
+    summary = real * 6
 
     class Adaptive(ctypes.Structure):
         _fields_ = [
-            ("summary", Summary),
+            ("summary", summary),
             ("trials", ctypes.c_uint64),
             ("batches", ctypes.c_uint64),
             ("numerical_tolerance", real),
         ]
 
-    return Summary, Adaptive
+    return summary, Adaptive
 
 
 RECORDS = {real: _records(real) for real in (ctypes.c_double, ctypes.c_float)}
@@ -171,11 +160,9 @@ def _plain(model: Callable, errors: list[BaseException]) -> Callable:
 
 
 def _result(out: object, result: str) -> object:
-    if result == "s":
-        return tuple(getattr(out, field) for field, _ in out._fields_)
     if result == "h":
         return (*_result(out.summary, "s"), out.trials, out.batches, out.numerical_tolerance)
-    return tuple(out) if result in "t45" else out.value
+    return tuple(out) if result in "st45" else out.value
 
 
 def _call(name: str, suffix: str, args: tuple[object, ...]) -> object:
