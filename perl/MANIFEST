@@ -16,3 +16,6 @@ lib/Math/RiceMath/Gum/Normal.pm
 lib/Math/RiceMath/Gum/Sampling.pm
 lib/Math/RiceMath/Gum/SecondOrder.pm
 t/14-normal.t
+lib/Math/RiceMath/Gum/StudentT.pm
+lib/Math/RiceMath/Gum/Coverage.pm
+t/15-student_t.t
