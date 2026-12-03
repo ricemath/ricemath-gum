@@ -88,7 +88,6 @@ EXTRA = (
 )
 TABLE += tuple((name, params) for name, params, _, _ in EXTRA)
 KINDS = {name: (kinds, result) for name, kinds, result in _native.PROTOTYPES}
-
 KINDS.update({name: (kinds, result) for name, _, kinds, result in EXTRA})
 
 
@@ -175,12 +174,7 @@ def _result(out: object, result: str) -> object:
     if result == "s":
         return tuple(getattr(out, field) for field, _ in out._fields_)
     if result == "h":
-        return (
-            *(getattr(out.summary, field) for field, _ in out.summary._fields_),
-            out.trials,
-            out.batches,
-            out.numerical_tolerance,
-        )
+        return (*_result(out.summary, "s"), out.trials, out.batches, out.numerical_tolerance)
     return tuple(out) if result in "t45" else out.value
 
 
