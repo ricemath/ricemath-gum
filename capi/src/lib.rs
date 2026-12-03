@@ -553,23 +553,30 @@ impl<T: Float> Model<T> for TaylorCallback<T> {
         self.seed.set(i + 1);
         let mut inputs = [T::ZERO; RM_GUM_MAX_INPUTS * 10];
         for (k, (input, v)) in inputs.chunks_mut(stride).zip(x).enumerate() {
-            input[0] = v.value();
-            input[1] = if k == i { T::ONE } else { T::ZERO };
-            if stride == 10 {
-                input[2] = if k == j { T::ONE } else { T::ZERO };
+            for (degree, coefficient) in input.iter_mut().enumerate() {
+                *coefficient = match degree {
+                    0 => v.value(),
+                    1 if k == i => T::ONE,
+                    2 if k == j => T::ONE,
+                    _ => T::ZERO,
+                };
             }
         }
         let mut c = [T::NAN; 9];
         // SAFETY: exports bound n and require a valid callback/context; arrays live throughout the callback.
         let value = unsafe { (self.f)(inputs.as_ptr(), x.len(), self.ctx, c.as_mut_ptr()) };
-        let s = x[i] - S::constant(x[i].value());
+        let a = x.get(i).copied().unwrap_or_else(|| S::constant(T::NAN));
+        let s = a - S::constant(a.value());
         if stride == 2 {
             return S::constant(value) + S::constant(c[0]) * s;
         }
         let t = if i == j {
             S::constant(T::ZERO)
         } else {
-            x[j] - S::constant(x[j].value())
+            {
+                let b = x.get(j).copied().unwrap_or_else(|| S::constant(T::NAN));
+                b - S::constant(b.value())
+            }
         };
         // Reconstruct the returned Taylor polynomial in the core's seeded scalar type.
         S::constant(value)
@@ -604,7 +611,7 @@ macro_rules! sensitivities {
                     let x = unsafe { core::slice::from_raw_parts(x, x_len) };
                     let mut work = [ricemath_gum::Dual::constant(0.0); RM_GUM_MAX_INPUTS];
                     let mut coefficients = [0.0; RM_GUM_MAX_INPUTS];
-                    let y = ricemath_gum::sensitivity_coefficients(&model, x, &mut work[..x_len], &mut coefficients[..x_len])?;
+                    let y = ricemath_gum::sensitivity_coefficients(&model, x, work.get_mut(..x_len).unwrap_or(&mut []), coefficients.get_mut(..x_len).unwrap_or(&mut []))?;
                     // SAFETY: caller guarantees writable disjoint c storage for c_len entries; lengths match.
                     unsafe { core::ptr::copy_nonoverlapping(coefficients.as_ptr(), c, c_len) };
                     Ok(y)
@@ -619,7 +626,7 @@ macro_rules! derivatives {
     (@one $f:ident, $ty:ty) => {
         /// Evaluate a jet callback, writing ten derivative fields in Rust field order.
         /// # Safety
-        /// X must cover x_len entries; out covers ten values; pointers are aligned and disjoint.
+        /// X must cover `x_len` entries; out covers ten values; pointers are aligned and disjoint.
         /// Callback writes nine coefficients; detail may be null or writable for one record.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(model: RmGumTaylorFn<$ty>, model_ctx: *mut c_void, x: *const $ty, x_len: usize, i: usize, j: usize, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
@@ -632,7 +639,7 @@ macro_rules! derivatives {
                     // SAFETY: caller guarantees readable storage; null and input cap were checked.
                     let x = unsafe { core::slice::from_raw_parts(x, x_len) };
                     let mut work = [ricemath_gum::Jet::constant(0.0); RM_GUM_MAX_INPUTS];
-                    let d = ricemath_gum::mixed_derivatives(&model, x, i, j, &mut work[..x_len])?;
+                    let d = ricemath_gum::mixed_derivatives(&model, x, i, j, work.get_mut(..x_len).unwrap_or(&mut []))?;
                     Ok([d.value, d.d_i, d.d_j, d.d_ii, d.d_ij, d.d_jj, d.d_iii, d.d_iij, d.d_ijj, d.d_jjj])
                 })
             })();
