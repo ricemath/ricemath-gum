@@ -75,8 +75,7 @@ for my $case ( [ 'values.tsv', 64, 278 ], [ 'values_f32.tsv', 32, 273 ] ) {
     my $rows = 0;
     for my $row ( @{ read_rows("$Bin/../../tests/fixtures/$case->[0]") } ) {
         next
-            if !Math::RiceMath::Gum->can( $row->{function} )
-            || $row->{function} =~ /(?:combined|output|sensitivity|mixed)/x;
+            if !$wanted{ $row->{function} };
         $rows++;
         $total++;
         my $y   = eval { run_row($row) };
