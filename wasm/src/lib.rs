@@ -330,17 +330,11 @@ macro_rules! direct {
     ($f:path; $($arg:expr),*) => { $f($($arg),*) };
 }
 macro_rules! fields {
+    ($record:expr; $($field:ident),+) => { [$($record.$field),+] };
     ($out:expr => $($v:expr),+ $(,)?) => { $out.extend([$($v),+].map(Float::to_f64)) };
 }
 fn summary_values<T: Float>(s: summary::McSummary<T>) -> [T; 6] {
-    [
-        s.mean,
-        s.standard_uncertainty,
-        s.symmetric_low,
-        s.symmetric_high,
-        s.shortest_low,
-        s.shortest_high,
-    ]
+    fields!(s; mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high)
 }
 fn room(a: usize, b: usize) -> Result<usize, Fault> {
     a.checked_add(b)
