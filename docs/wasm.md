@@ -8,7 +8,7 @@ a plain C ABI. It uses no wasm-bindgen and requires no WebAssembly imports.
 | Part | Content | Status |
 |---|---|---|
 | 1 | Crate, numbered ABI, 22 calls, ABI reference | Implemented |
-| 2 | Remaining numbered calls | Pending |
+| 2 | Remaining numbered calls | Implemented |
 | 3 | JavaScript wrapper | Pending |
 | 4 | Gate integration, types check, fixture replay | Pending |
 | 5 | Wrapper documentation and example | Pending |
@@ -55,7 +55,7 @@ pattern, not its numerical conversion to f64; JavaScript can write it with
 `DataView.setBigUint64(offset, value, true)`. Preserve these bits even when the
 corresponding floating-point value would be a NaN.
 
-Status 0 means success. Status 100 means `bad_call`: unknown or pending number,
+Status 0 means success. Status 100 means `bad_call`: unknown number,
 wrong scalar argument count, invalid integer, unknown model, or oversized list.
 Errors leave the result list empty. Core errors use the C library's status
 encoding: kind plus `256 * (position + 1)` when a position is known. Positions
@@ -88,8 +88,7 @@ For sampling, `kind, a, b, c` uses the
 SplitMix64 for that call.
 
 Numbers 0–16 follow the C export declaration order. The remaining numbers append
-core functions. Pending entries have names but return status 100; their argument
-and result layouts will be defined when implemented.
+core functions. All 43 numbered calls are implemented.
 
 | Number | Function | Argument slots | Result slots |
 |---|---|---|---|
@@ -100,23 +99,23 @@ and result layouts will be defined when implemented.
 | 4 | `coverage_factor` | `p, nu` | factor |
 | 5 | `expanded_uncertainty` | `u_c, p, nu` | expanded uncertainty |
 | 6 | `coverage_probability` | `k, nu` | probability |
-| 7 | `type_b_degrees_of_freedom` | pending | pending |
+| 7 | `type_b_degrees_of_freedom` | `relative_uncertainty` | degrees of freedom |
 | 8 | `combined_standard_uncertainty` | `n, c[n], u[]` | standard uncertainty |
 | 9 | `combined_standard_uncertainty_correlated` | `n, c[n], q, u[q], r[]` | standard uncertainty |
 | 10 | `combined_standard_uncertainty_covariance` | `n, c[n], v[]` | standard uncertainty |
-| 11 | `effective_degrees_of_freedom` | pending | pending |
+| 11 | `effective_degrees_of_freedom` | `n, c[n], q, u[q], nu[]` | degrees of freedom |
 | 12 | `uniform_open` | `bits` | uniform value |
-| 13 | `mc_summary` | pending | pending |
+| 13 | `mc_summary` | `p, values[]` | MC summary |
 | 14 | `sample` | `kind, a, b, c, seed` | sample |
-| 15 | `monte_carlo_fixed` | pending | pending |
-| 16 | `monte_carlo_adaptive` | pending | pending |
-| 17 | `uncertainty_budget` | pending | pending |
+| 15 | `monte_carlo_fixed` | `model, p, seed, trials, n, distributions[4*n]` | MC summary |
+| 16 | `monte_carlo_adaptive` | `model, p, seed, capacity, significant_digits, n, distributions[4*n]` | MC summary, trials, batches, numerical_tolerance |
+| 17 | `uncertainty_budget` | `model, p, n, x[n], q, u[q], s, nu[s], r[]` | y, combined_standard_uncertainty, effective_degrees_of_freedom, coverage_factor, expanded_uncertainty, c[] |
 | 18 | `sensitivity_coefficients` | `model, x[]` | `value, c[]` |
 | 19 | `mixed_derivatives` | `model, i, j, x[]` | `value, d_i, d_j, d_ii, d_ij, d_jj` |
 | 20 | `second_order_standard_uncertainty` | `model, n, x[n], u[]` | standard uncertainty |
-| 21 | `uncertainty_contributions` | pending | pending |
-| 22 | `contribution_shares` | pending | pending |
-| 23 | `relative_uncertainty_power_model` | pending | pending |
+| 21 | `uncertainty_contributions` | `n, c[n], u[]` | combined uncertainty, contributions[] |
+| 22 | `contribution_shares` | `n, c[n], u[]` | combined uncertainty, shares[] |
+| 23 | `relative_uncertainty_power_model` | `n, p[n], q, x[q], u[]` | relative uncertainty |
 | 24 | `output_covariance` | `m, n, c[n], v[]` | output covariance matrix |
 | 25 | `output_correlation` | `m, u_y[]` | output correlation matrix |
 | 26 | `coverage_factor_trapezoidal` | `p, beta` | factor |
@@ -124,15 +123,21 @@ and result layouts will be defined when implemented.
 | 28 | `coverage_factor_arcsine` | `p` | factor |
 | 29 | `coverage_region_probability` | `k, m` | probability |
 | 30 | `coverage_region_factor` | `p, m` | factor |
-| 31 | `monte_carlo_fixed_correlated` | pending | pending |
-| 32 | `type_a_evaluation` | pending | pending |
-| 33 | `type_a_covariance_of_means` | pending | pending |
-| 34 | `type_a_correlation` | pending | pending |
-| 35 | `gum_validation` | pending | pending |
-| 36 | `mc_multivariate_summary` | pending | pending |
-| 37 | `mc_coverage_region_factor` | pending | pending |
-| 38 | `type_b_rectangular` | pending | pending |
-| 39 | `type_b_triangular` | pending | pending |
-| 40 | `type_b_arcsine` | pending | pending |
-| 41 | `type_b_trapezoidal` | pending | pending |
-| 42 | `type_b_curvilinear_trapezoidal` | pending | pending |
+| 31 | `monte_carlo_fixed_correlated` | `model, p, seed, trials, n, mean[n], v[]` | MC summary |
+| 32 | `type_a_evaluation` | `values[]` | mean, standard_deviation, standard_uncertainty, degrees_of_freedom |
+| 33 | `type_a_covariance_of_means` | `n, x[n], y[]` | covariance of means |
+| 34 | `type_a_correlation` | `n, x[n], y[]` | correlation |
+| 35 | `gum_validation` | `y, u_expanded, low, high, u_mc, significant_digits` | d_low, d_high, delta, passed (0 or 1) |
+| 36 | `mc_multivariate_summary` | `m, values[]` | estimate[m], covariance[m*m] |
+| 37 | `mc_coverage_region_factor` | `m, p, n, estimate[n], q, covariance[q], values[]` | coverage factor |
+| 38 | `type_b_rectangular` | `half_width` | standard uncertainty |
+| 39 | `type_b_triangular` | `half_width` | standard uncertainty |
+| 40 | `type_b_arcsine` | `half_width` | standard uncertainty |
+| 41 | `type_b_trapezoidal` | `half_width, beta` | standard uncertainty |
+| 42 | `type_b_curvilinear_trapezoidal` | `half_width, d` | standard uncertainty |
+
+MC summary slots: `mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low,
+shortest_high`. Distributions use `kind, a, b, c`; each call initializes SplitMix64 with `seed`.
+`trials` or adaptive `capacity` sizes the internal values buffer. Empty budget `r[]` means
+independent inputs; otherwise it is the full correlation matrix. Multivariate values contain
+one row of `m` outputs per trial. Work and output buffers are allocated internally.
