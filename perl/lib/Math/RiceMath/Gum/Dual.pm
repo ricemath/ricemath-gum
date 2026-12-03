@@ -13,6 +13,7 @@ our @EXPORT_OK = qw(sensitivity_coefficients);
 
 my $INF = 9**9**9;
 my $S   = 'Math::RiceMath::Gum::Scalar';
+my $DIV = $S->can('_divide');
 
 use overload
     '+'      => sub { _bin( @_, sub { $_[0] + $_[1] } ) },
@@ -56,10 +57,10 @@ sub _div {
     my ( $x, $y, $swap ) = @_;
     ( $x, $y ) = ( _lift($y), $x ) if $swap;
     $y = _lift($y);
-    my $v = Math::RiceMath::Gum::Scalar::_divide( $x->{value}, $y->{value} );
+    my $v = $DIV->( $x->{value}, $y->{value} );
     return $x->new(
         value      => $v,
-        derivative => Math::RiceMath::Gum::Scalar::_divide(
+        derivative => $DIV->(
             $x->{derivative} - $v * $y->{derivative}, $y->{value}
         )
     );
@@ -77,7 +78,7 @@ sub sqrt {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar
     my ($self) = @_;
     my $v = $self->_fn('sqrt');
     return $self->_chain( $v,
-        Math::RiceMath::Gum::Scalar::_divide( $self->{derivative}, 2 * $v ) );
+        $DIV->( $self->{derivative}, 2 * $v ) );
 }
 
 sub exp {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
@@ -89,7 +90,7 @@ sub exp {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar 
 sub ln {
     my ($self) = @_;
     return $self->_chain( $self->_fn('ln'),
-        Math::RiceMath::Gum::Scalar::_divide( $self->{derivative}, $self->{value} ) );
+        $DIV->( $self->{derivative}, $self->{value} ) );
 }
 
 sub sin {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name

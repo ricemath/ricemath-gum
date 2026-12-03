@@ -13,6 +13,7 @@ our @EXPORT_OK = qw(mixed_derivatives);
 
 my $INF = 9**9**9;
 my $S   = 'Math::RiceMath::Gum::Scalar';
+my $DIV = $S->can('_divide');
 
 # Powers of s and t of the ten coefficients, and the index of each pair.
 my @PS = ( 0, 1, 0, 2, 1, 0, 3, 2, 1, 0 );
@@ -46,7 +47,7 @@ sub value { my ($self) = @_; return $self->{coefficients}[0] }
 
 sub _lift { my ($x) = @_; return ref $x ? $x : Math::RiceMath::Gum::Jet->constant($x) }
 
-sub _div { return Math::RiceMath::Gum::Scalar::_divide(@_) }
+sub _div { return $DIV->(@_) }
 
 sub _lin {
     my ( $x, $y, $swap, $op ) = @_;
