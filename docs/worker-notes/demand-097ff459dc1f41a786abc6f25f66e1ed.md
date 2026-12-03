@@ -12,3 +12,4 @@ Expanded packed multivariate cases, retained early-validation errors, and added 
 - 2026-12-03T15:48:23Z launcher: no commit for 62 s; 614 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-097ff459dc1f41a786abc6f25f66e1ed.md, perl/MANIFEST, perl/lib/Math/RiceMath/Gum.pm, perl/lib/Math/RiceMath/Gum/Coverage.pm, perl/lib/Math/RiceMath/Gum/StudentT.pm, perl/t/14-normal.t, perl/t/15-student_t.t, tools/gate.sh, wasm/examples/fixture_results.rs, wasm/tests/replay.mjs.
 Mutation checks: removed declaration rejected; wasm32-only argument swap compiled separately and rejected; original binding sources untouched.
 Focused checks rerun after packed-case coverage additions; full gate has passed workspace tests and reached no_std tests.
+Refined proof covers all packed summary and region calls; both negative checks passed. Reducing adapter repetition while retaining all fixture and error checks.

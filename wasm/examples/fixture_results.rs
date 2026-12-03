@@ -44,16 +44,10 @@ fn model(name: &str) -> Result<Option<f64>> {
         .transpose()
 }
 fn kind(name: &str) -> Result<i32> {
-    let n = [
-        "normal",
-        "rectangular",
-        "triangular",
-        "arcsine",
-        "student_t",
-    ]
-    .iter()
-    .position(|v| *v == name)
-    .ok_or("distribution")?;
+    let n = "normal rectangular triangular arcsine student_t"
+        .split_whitespace()
+        .position(|v| v == name)
+        .ok_or("distribution")?;
     Ok(i32::try_from(n)?)
 }
 struct Random(u64);
@@ -86,6 +80,14 @@ fn sample_args<T: Float>(v: &[&str], a: &[f64]) -> Result<Vec<f64>> {
     out.push(f64::from_bits(rng.0));
     Ok(out)
 }
+fn number(f: &str) -> Result<u32> {
+    Ok(u32::try_from(
+        FUNCTION_NAMES
+            .iter()
+            .position(|n| n.to_str() == Ok(f))
+            .ok_or("numbered function")?,
+    )?)
+}
 fn original<T: Float>(r: &[&str]) -> Result<Option<Vec<f64>>> {
     let (f, v, n, a) = (
         field(r, 0),
@@ -94,11 +96,13 @@ fn original<T: Float>(r: &[&str]) -> Result<Option<Vec<f64>>> {
         numbers(field(r, 3))?,
     );
     let mut out = Vec::new();
-    match f {
-        "model_value" | "splitmix64" | "uncertainty_budget" => return Ok(None),
-        "uniform_open" => out.push(word(field(&v, 0).trim_start_matches('b'))?),
-        "sample" => return sample_args::<T>(&v, &a).map(Some),
-        "mc_summary" => {
+    if matches!(f, "model_value" | "splitmix64" | "uncertainty_budget") {
+        return Ok(None);
+    }
+    match number(f)? {
+        12 => out.push(word(field(&v, 0).trim_start_matches('b'))?),
+        14 => return sample_args::<T>(&v, &a).map(Some),
+        13 => {
             out.extend(a.last());
             if let Some(m) = field(&v, 0).strip_prefix('g') {
                 let (offset, scale) = (
@@ -114,39 +118,35 @@ fn original<T: Float>(r: &[&str]) -> Result<Option<Vec<f64>>> {
                 out.extend(part(&a, 0, n)?);
             }
         }
-        "combined_standard_uncertainty" | "combined_standard_uncertainty_covariance" => {
+        8 | 10 => {
             return pack(&a, &[n], &[]).map(Some);
         }
-        "combined_standard_uncertainty_correlated" | "effective_degrees_of_freedom" => {
+        9 | 11 => {
             return pack(&a, &[n, n], &[]).map(Some);
         }
-        "sensitivity_coefficients"
-        | "mixed_derivatives"
-        | "second_order_standard_uncertainty"
-        | "monte_carlo_fixed"
-        | "monte_carlo_adaptive" => return modeled(f, &v, n, &a),
+        15 | 16 | 18 | 19 | 20 => return modeled(number(f)?, &v, n, &a),
         _ => out.extend(a),
     }
     Ok(Some(out))
 }
-fn modeled(f: &str, v: &[&str], n: usize, a: &[f64]) -> Result<Option<Vec<f64>>> {
+fn modeled(f: u32, v: &[&str], n: usize, a: &[f64]) -> Result<Option<Vec<f64>>> {
     let mut out = Vec::new();
     let Some(m) = model(field(v, 0))? else {
         return Ok(None);
     };
     out.push(m);
     match f {
-        "mixed_derivatives" => {
+        19 => {
             out.push(parse(field(v, 1).trim_start_matches('i'))?);
             out.push(parse(field(v, 2).trim_start_matches('j'))?);
             out.extend_from_slice(a);
         }
-        "sensitivity_coefficients" => out.extend_from_slice(a),
-        "second_order_standard_uncertainty" => return pack(a, &[n], &[m]).map(Some),
+        18 => out.extend_from_slice(a),
+        20 => return pack(a, &[n], &[m]).map(Some),
         _ => {
             out.extend(a.last());
             out.push(word(field(v, 2).trim_start_matches('s'))?);
-            let adaptive = f == "monte_carlo_adaptive";
+            let adaptive = f == 16;
             out.push(if adaptive {
                 400_000.0
             } else {
@@ -301,13 +301,9 @@ fn record<T: Float>(
     a: &[f64],
     error: &str,
 ) -> Result<()> {
-    let f = field(r, 0);
-    let number = FUNCTION_NAMES
-        .iter()
-        .position(|name| name.to_str() == Ok(f))
-        .ok_or("missing numbered function")?;
+    let number = number(field(r, 0))?;
     let mut out = Vec::new();
-    let (status, detail, got) = match call::<T>(u32::try_from(number)?, a, &mut out) {
+    let (status, detail, got) = match call::<T>(number, a, &mut out) {
         Ok(()) => (0, String::new(), "-".to_string()),
         Err(Fault::Core(fault)) => {
             let d = fault.detail();
@@ -369,28 +365,13 @@ fn replay<T: Float>(w: &mut impl Write, name: &str, text: &str) -> Result<(usize
                     && error == "-"
                 {
                     for p in field(&r, 5).split(',') {
-                        let region: Vec<_> = r
-                            .iter()
-                            .enumerate()
-                            .map(|(i, v)| {
-                                if i == 0 {
-                                    "mc_coverage_region_factor"
-                                } else if i == 5 {
-                                    p
-                                } else {
-                                    v
-                                }
-                            })
-                            .collect();
+                        let mut region = r.clone();
+                        *region.first_mut().ok_or("function")? = "mc_coverage_region_factor";
+                        *region.get_mut(5).ok_or("p")? = p;
                         let (args, expected) =
                             additional(name, &region)?.ok_or("region fixture")?;
-                        record::<T>(
-                            w,
-                            &region,
-                            &format!("{name}:{line}:{case}:p{p}"),
-                            &args,
-                            &expected,
-                        )?;
+                        let id = format!("{name}:{line}:{case}:p{p}");
+                        record::<T>(w, &region, &id, &args, &expected)?;
                         rows += 1;
                     }
                 }
