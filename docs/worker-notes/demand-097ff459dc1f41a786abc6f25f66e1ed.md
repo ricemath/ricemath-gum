@@ -3,3 +3,4 @@ Complete only the authorized replay, type-check, gate and documentation changes.
 Run focused checks, exercise failure detection, then run tools/gate.sh.
 Record fixture counts, timings and any remaining limitation here for the launcher.
 Inspection: declaration checker exists; producer and replay missing. Current numbered ABI stays unchanged; native-only cases will be counted.
+Added Node replay with strict bit/error/count/function checks; its initial run failed because the module has not been built. Added native fixture conversion and gate integration; running producer next.

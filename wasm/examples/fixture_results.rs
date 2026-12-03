@@ -1,5 +1,5 @@
 //! Native bits for fixture calls expressible by the numbered WebAssembly ABI.
-use core::{ffi::CStr, str::FromStr};
+use core::str::FromStr;
 use ricemath_gum::{Float, RandomSource, sample};
 use ricemath_gum_capi::{RmGumDistribution, distribution_of};
 use ricemath_gum_wasm::{FUNCTION_NAMES, Fault, call};
