@@ -118,6 +118,11 @@ The C library `capi/` gives C callers 17 functions with the bits of the Rust res
 It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
 It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and an example.
 
+## JavaScript and WebAssembly
+
+The `wasm/` workspace member builds a WebAssembly module with all 43 numbered calls, and `wasm/js/gum.js` wraps it for Node 22 and browsers.
+It is not published; see [docs/wasm.md](docs/wasm.md) for building, the rules and an example.
+
 A pure Go port of every function is in `go/` (package `gum`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
 ## Citations and licence
