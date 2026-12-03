@@ -174,40 +174,31 @@ fn additional(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
     let (f, mut out) = (field(r, 0), Vec::new());
     let error;
     match name {
-        "contributions" => {
-            let (c, x, u) = (
-                numbers(field(r, 2))?,
-                numbers(field(r, 3))?,
-                numbers(field(r, 4))?,
-            );
-            error = field(r, 6);
-            if f != "relative_uncertainty_power_model" && parse::<usize>(field(r, 5))? != c.len() {
+        "contributions" | "type_a" => {
+            error = field(r, if name == "type_a" { 4 } else { 6 });
+            let c = numbers(field(r, 2))?;
+            let last = if name == "type_a" { 3 } else { 4 };
+            if name == "contributions"
+                && f != "relative_uncertainty_power_model"
+                && parse::<usize>(field(r, 5))? != c.len()
+            {
                 return Ok(None);
             }
-            let cuts = if f == "relative_uncertainty_power_model" {
-                vec![c.len(), x.len()]
-            } else {
-                vec![c.len()]
+            let columns: &[usize] = match f {
+                "relative_uncertainty_power_model" => &[2, 3, 4],
+                "type_a_evaluation" => &[2],
+                _ => &[2, last],
             };
-            let a = if cuts.len() == 2 {
-                [c, x, u].concat()
-            } else {
-                [c, u].concat()
-            };
-            out = pack(&a, &cuts, &[])?;
-        }
-        "type_a" => {
-            let x = numbers(field(r, 2))?;
-            error = field(r, 4);
-            if f == "type_a_evaluation" {
-                out.extend(x);
-            } else {
-                out = pack(
-                    &[x.clone(), numbers(field(r, 3))?].concat(),
-                    &[x.len()],
-                    &[],
-                )?;
-            }
+            let arrays = columns
+                .iter()
+                .map(|i| numbers(field(r, *i)))
+                .collect::<Result<Vec<_>>>()?;
+            let cuts = arrays
+                .iter()
+                .take(arrays.len() - 1)
+                .map(Vec::len)
+                .collect::<Vec<_>>();
+            out = pack(&arrays.concat(), &cuts, &[])?;
         }
         "gum_validation" => {
             out = numbers(field(r, 2))?;
@@ -320,13 +311,13 @@ fn record<T: Float>(
         Ok(()) => (0, String::new(), "-".to_string()),
         Err(Fault::Core(fault)) => {
             let d = fault.detail();
-            let bytes: Vec<_> = d
+            let name: String = d
                 .field
                 .iter()
                 .map(|c| c.to_ne_bytes()[0])
                 .take_while(|c| *c != 0)
+                .map(char::from)
                 .collect();
-            let name = String::from_utf8(bytes)?;
             let got = match d.code & 255 {
                 1 => format!("InvalidInput:{name}"),
                 2 => "NoValue".into(),
