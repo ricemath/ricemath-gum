@@ -1,7 +1,0 @@
-GUM-PERL-1: pure-Perl dist perl/, Perl lint configs and gate steps
-
-Adds perl/ (Makefile.PL, MANIFEST, .perlcriticrc, .perltidyrc, Gum.pm, t/00-dist.t),
-the Perl steps of tools/gate.sh and AGENTS.md quality item 8.
-No named public function changed; none is gone.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
