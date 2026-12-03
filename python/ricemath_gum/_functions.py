@@ -63,7 +63,88 @@ TABLE = (
     ("output_correlation", "u_y m out"),
     ("second_order_standard_uncertainty", "model x u"),
 )
+EXTRA = (
+    ("type_a_evaluation", "values", "a", "4"),
+    ("type_a_covariance_of_means", "x y", "aa", "x"),
+    ("type_a_correlation", "x y", "aa", "x"),
+    ("mc_summary", "values p", "ox", "s"),
+    ("gum_validation", "y u_expanded low high u_mc significant_digits", "xxxxxm", "4"),
+    ("mc_multivariate_summary", "values m estimate covariance", "anoo", "u"),
+    ("mc_coverage_region_factor", "values m estimate covariance p work", "anaaxo", "x"),
+    ("monte_carlo_fixed", "model inputs rng p x values", "qgrxoo", "s"),
+    ("monte_carlo_fixed_correlated", "model mean v rng p work values", "qaarxoo", "s"),
+    ("monte_carlo_adaptive", "model inputs rng p significant_digits x values", "qgrxmoo", "h"),
+    ("effective_degrees_of_freedom", "c u nu", "aaa", "x"),
+    ("type_b_degrees_of_freedom", "relative_uncertainty", "x", "x"),
+    ("type_b_rectangular", "half_width", "x", "x"),
+    ("type_b_triangular", "half_width", "x", "x"),
+    ("type_b_arcsine", "half_width", "x", "x"),
+    ("type_b_trapezoidal", "half_width beta", "xx", "x"),
+    ("type_b_curvilinear_trapezoidal", "half_width d", "xx", "x"),
+    ("uncertainty_budget", "model x u nu r p work c", "faaaaxwo", "5"),
+    ("uncertainty_contributions", "c u out", "aao", "x"),
+    ("contribution_shares", "c u out", "aao", "x"),
+    ("relative_uncertainty_power_model", "p x u", "aaa", "x"),
+)
+TABLE += tuple((name, params) for name, params, _, _ in EXTRA)
 KINDS = {name: (kinds, result) for name, kinds, result in _native.PROTOTYPES}
+
+KINDS.update({name: (kinds, result) for name, _, kinds, result in EXTRA})
+
+
+def _records(real: type) -> tuple[type, type]:
+    class Summary(ctypes.Structure):
+        _fields_ = [
+            (name, real)
+            for name in (
+                "mean",
+                "standard_uncertainty",
+                "symmetric_low",
+                "symmetric_high",
+                "shortest_low",
+                "shortest_high",
+            )
+        ]
+
+    class Adaptive(ctypes.Structure):
+        _fields_ = [
+            ("summary", Summary),
+            ("trials", ctypes.c_uint64),
+            ("batches", ctypes.c_uint64),
+            ("numerical_tolerance", real),
+        ]
+
+    return Summary, Adaptive
+
+
+RECORDS = {real: _records(real) for real in (ctypes.c_double, ctypes.c_float)}
+
+
+def _model(real: type) -> type:
+    return ctypes.CFUNCTYPE(real, ctypes.POINTER(real), ctypes.c_size_t, ctypes.c_void_p)
+
+
+for _name, _, _kinds, _result in EXTRA:
+    for _suffix, _real in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
+        _pointer = ctypes.POINTER(_real)
+        _types = {
+            "g": [
+                ctypes.POINTER(_native.DistributionF32 if _suffix else _native.Distribution),
+                ctypes.c_size_t,
+            ],
+            "q": [_model(_real), ctypes.c_void_p],
+            "w": [],
+        }
+        _args = []
+        for _kind in _kinds:
+            _args += _types[_kind] if _kind in _types else _native.argtypes(_kind, "x", _real)[:-2]
+        _out = RECORDS[_real][0 if _result == "s" else 1] if _result in "sh" else _real
+        _args += [
+            ctypes.POINTER(ctypes.c_uint32) if _result == "u" else ctypes.POINTER(_out),
+            ctypes.POINTER(_native.Detail),
+        ]
+        _function = getattr(_native.LIB, f"rm_gum_{_name}{_suffix}")
+        _function.argtypes, _function.restype = _args, ctypes.c_int32
 
 
 def _taylor(model: Callable[..., object], width: int, errors: list[BaseException]) -> Callable:
@@ -88,10 +169,32 @@ def _call(name: str, suffix: str, args: tuple[object, ...]) -> object:
     outs: list[tuple[list[float], Any]] = []
     errors: list[BaseException] = []
     for kind, value in zip(kinds, args, strict=True):
+        if kind == "w":
+            continue  # The C budget manages its derivative workspace internally.
         if kind in "ao":
             buffer = (real * len(value))(*value)
             cargs += [buffer, len(value)]
             outs += [(value, buffer)] if kind == "o" else []
+        elif kind == "q":
+
+            def call(x: Any, n: int, _context: object, model: Callable = value) -> float:
+                try:
+                    return float(model(list(x[:n])))
+                except (
+                    ArithmeticError,
+                    LookupError,
+                    TypeError,
+                    ValueError,
+                    AttributeError,
+                ) as error:
+                    errors.append(error)
+                    return 0.0
+
+            cargs += [_model(real)(call), None]
+        elif kind == "g":
+            record_type = _native.DistributionF32 if suffix else _native.Distribution
+            records = [record_type(d.a, d.b, d.c, int(d.kind)) for d in value]
+            cargs += [(record_type * len(records))(*records), len(records)]
         elif kind == "d":
             record = (_native.DistributionF32 if suffix else _native.Distribution)(
                 value.a,
@@ -103,19 +206,36 @@ def _call(name: str, suffix: str, args: tuple[object, ...]) -> object:
         elif kind == "r":
             cargs += [_native.RANDOM(lambda _c, v=value: v()), None]
         elif kind == "f":
-            width = 2 if name == "sensitivity_coefficients" else 10
+            width = 2 if name in ("sensitivity_coefficients", "uncertainty_budget") else 10
             cargs += [_native.taylor(real)(_taylor(value, width, errors)), None]
         else:
             cargs.append(value)
-    out = {"x": real, "u": ctypes.c_uint32, "t": real * 10}[result]()
+    out = {
+        "x": real,
+        "u": ctypes.c_uint32,
+        "t": real * 10,
+        "4": real * 4,
+        "5": real * 5,
+        "s": RECORDS[real][0],
+        "h": RECORDS[real][1],
+    }[result]()
     detail = _native.Detail()
-    code = function(*cargs, out if result == "t" else ctypes.byref(out), ctypes.byref(detail))
+    code = function(*cargs, out if result in "t45" else ctypes.byref(out), ctypes.byref(detail))
     if errors:
         raise errors[0]
     check(code, detail)
     for value, buffer in outs:
         value[:] = buffer
-    return tuple(out) if result == "t" else out.value
+    if result == "s":
+        return tuple(getattr(out, field) for field, _ in out._fields_)
+    if result == "h":
+        return (
+            *(getattr(out.summary, field) for field, _ in out.summary._fields_),
+            out.trials,
+            out.batches,
+            out.numerical_tolerance,
+        )
+    return tuple(out) if result in "t45" else out.value
 
 
 def _make(name: str, params: str, suffix: str) -> Callable[..., object]:
