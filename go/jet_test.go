@@ -12,8 +12,10 @@ func jetModel[T Float](name string) Model[Jet[T]] {
 }
 
 func (d Derivatives[T]) field(name string) T {
-	return map[string]T{"value": d.Value, "d_i": d.DI, "d_j": d.DJ, "d_ii": d.DIi, "d_ij": d.DIj,
-		"d_jj": d.DJj, "d_iii": d.DIii, "d_iij": d.DIij, "d_ijj": d.DIjj, "d_jjj": d.DJjj}[name]
+	return map[string]T{
+		"value": d.Value, "d_i": d.DI, "d_j": d.DJ, "d_ii": d.DIi, "d_ij": d.DIj,
+		"d_jj": d.DJj, "d_iii": d.DIii, "d_iij": d.DIij, "d_ijj": d.DIjj, "d_jjj": d.DJjj,
+	}[name]
 }
 
 func replayMixed[T Float](t *testing.T) {
@@ -43,8 +45,17 @@ func jetProperties[T Float](t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, p := range []struct{ got, want T }{{d.DI, 3}, {d.DJ, 2}, {d.DIj, 1}, {d.DIi, 0},
-		{d.DJj, 0}, {d.DIii, 0}, {d.DIij, 0}, {d.DIjj, 0}, {d.DJjj, 0}} {
+	for _, p := range []struct{ got, want T }{
+		{d.DI, 3},
+		{d.DJ, 2},
+		{d.DIj, 1},
+		{d.DIi, 0},
+		{d.DJj, 0},
+		{d.DIii, 0},
+		{d.DIij, 0},
+		{d.DIjj, 0},
+		{d.DJjj, 0},
+	} {
 		bitsEq(t, p.got, p.want)
 	}
 	d, err = MixedDerivatives(jetModel[T]("square"), []T{1.5}, 0, 0, work[:1])
