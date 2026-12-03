@@ -8,7 +8,7 @@ Only the seven entries explicitly marked equivalent have an equivalence argument
 | 413:23 | * with + | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 413:55 | * with + | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 413:55 | * with / | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
-| 417:45 | > with >= | Killed by exponential_probability_bounds_the_radius: the changed result exceeds a radius that already covers the requested exponential probability.
+| 417:45 | > with >= | Killed by exponential_probability_bounds_the_radius: the changed result exceeds a radius that already covers the requested exponential probability. |
 | 419:17 | * with + | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 420:19 | += with *= | Equivalent: the bracket reaches a zero tail by hi=64 for m<=100, so neither 200 doublings nor a nonfinite hi is reached. |
 | 421:28 | || with && | Equivalent: the bracket reaches a zero tail by hi=64 for m<=100, so neither 200 doublings nor a nonfinite hi is reached. |
@@ -16,7 +16,7 @@ Only the seven entries explicitly marked equivalent have an equivalence argument
 | 421:22 | > with >= | Equivalent: the bracket reaches a zero tail by hi=64 for m<=100, so neither 200 doublings nor a nonfinite hi is reached. |
 | 427:27 | * with + | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 427:27 | * with / | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
-| 431:14 | > with >= | Killed by exponential_probability_bounds_the_radius: the changed result exceeds a radius that already covers the requested exponential probability.
+| 431:14 | > with >= | Killed by exponential_probability_bounds_the_radius: the changed result exceeds a radius that already covers the requested exponential probability. |
 | 437:38 | + with - | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 437:54 | * with + | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 437:44 | - with / | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
