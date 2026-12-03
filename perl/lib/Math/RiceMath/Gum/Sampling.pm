@@ -7,8 +7,8 @@ use Math::RiceMath::Gum::Scalar;
 use Exporter 'import';
 our @EXPORT_OK = qw(uniform_open sample);
 my $DIVIDE = Math::RiceMath::Gum::Scalar->can('_divide');
-my ( $ROUND, $BAD, $VALUE, $CHECK ) = map { Math::RiceMath::Gum::Combine->can($_) }
-    qw(_round _bad _value _all_finite);
+my ( $ROUND, $BAD, $VALUE, $CHECK )
+    = map { Math::RiceMath::Gum::Combine->can($_) } qw(_round _bad _value _all_finite);
 our $VERSION = '0.1.0';
 sub _r { my ($v) = @_; return $ROUND->($v) }
 sub _bad { my ( $name, $reason ) = @_; return $BAD->( $name, $reason ) }

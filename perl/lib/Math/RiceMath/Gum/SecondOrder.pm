@@ -5,7 +5,8 @@ use Math::RiceMath::Gum::Combine;
 use Math::RiceMath::Gum::Jet qw(mixed_derivatives);
 use Exporter 'import';
 our @EXPORT_OK = qw(second_order_standard_uncertainty);
-my ( $ROUND, $BAD, $VALUE, $FINITE, $CHECK, $LENGTH ) = map { Math::RiceMath::Gum::Combine->can($_) }
+my ( $ROUND, $BAD, $VALUE, $FINITE, $CHECK, $LENGTH )
+    = map { Math::RiceMath::Gum::Combine->can($_) }
     qw(_round _bad _value _finite _all_finite _check_len);
 our $VERSION = '0.1.0';
 sub _r { my ($v) = @_; return $ROUND->($v) }

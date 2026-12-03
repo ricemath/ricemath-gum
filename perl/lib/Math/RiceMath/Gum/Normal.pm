@@ -5,8 +5,8 @@ use POSIX qw(erfc);
 use Math::RiceMath::Gum::Combine;
 use Exporter 'import';
 our @EXPORT_OK = qw(normal_cdf normal_quantile);
-my ( $ROUND, $BAD, $VALUE, $FINITE, $EPS ) = map { Math::RiceMath::Gum::Combine->can($_) }
-    qw(_round _bad _value _finite _epsilon);
+my ( $ROUND, $BAD, $VALUE, $FINITE, $EPS )
+    = map { Math::RiceMath::Gum::Combine->can($_) } qw(_round _bad _value _finite _epsilon);
 our $VERSION = '0.1.0';
 sub _r { my ($v) = @_; return $ROUND->($v) }
 
