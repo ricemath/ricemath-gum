@@ -330,3 +330,27 @@ cargo run --offline --locked -j 2 --quiet -p ricemath-gum-wasm --example fixture
 node wasm/tests/check-types.mjs
 node wasm/tests/replay.mjs
 ```
+
+## Example
+
+[wasm/js/example.mjs](../wasm/js/example.mjs) calls five members from different
+modules and reports an invalid probability with its status and error details.
+Run it from the repository root after building the module:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_gum_wasm.wasm
+```
+
+The gate runs this program and compares its output with the following block.
+Every result and error detail below comes from the module.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+version 0.1.0
+normalCdf(0) = 0.5
+studentTQuantile(0.975, 10) = 2.228138851986275
+combinedStandardUncertainty([3, 4], [1, 1]) = 5
+typeBRectangular(1) = 0.5773502691896258
+typeAEvaluation([1, 2, 3, 4, 5]) = {"mean":3,"standard_deviation":1.5811388300841898,"standard_uncertainty":0.7071067811865476,"degrees_of_freedom":4}
+error: status 257, code invalid_input, input p, reason must be finite and strictly between 0 and 1
+```
