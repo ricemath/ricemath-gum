@@ -22,7 +22,7 @@ PREAMBLE = (
     ' * values retains core mutations. NULL pointers: kind 4 with position, even empty slices.\n'
     ' * NULL ctx/detail allowed; NULL detail never errors. Buffers valid, aligned, disjoint.\n'
     ' * Callbacks run on caller thread; no unwinding. No state; thread-safe. Strings static.\n'
-    ' * The four Rust model-derivative functions are absent from this C API. */\n'
+    ' * Derivative callbacks use flattened dual or jet coefficients; see docs/c-api.md. */\n'
 )
 
 
@@ -52,7 +52,7 @@ class Generator:
                  "c_void": "void", "c_char": "char", "RmGumDistribution": "rm_gum_distribution",
                  "RmGumMcSummary": "rm_gum_mc_summary_values", "RmGumMcResult": "rm_gum_mc_result",
                  "RmGumErrorDetail": "rm_gum_error_detail", "RmGumRandomFn": "rm_gum_random_fn",
-                 "RmGumModelFn": "rm_gum_model_fn"}
+                 "RmGumModelFn": "rm_gum_model_fn", "RmGumTaylorFn": "rm_gum_taylor_fn"}
         return types[rust] if rust in types else self.fail(f"unsupported type: {rust}")
     def declaration(self, field: str, suffix: str) -> str:
         """Convert one named argument or struct field to C."""
@@ -102,7 +102,8 @@ class Generator:
                 doc, body = quoted[1], body[quoted.end() :]
             words = [word.strip() for word in body.split(",")]
             sizes = {"summary": {2}, "sample": {2}, "monte_carlo": {5, 6},
-                     "bits": {4}, "scalar": {4, 5, 6}, "slices": {7, 9}}
+                     "sensitivities": {2}, "derivatives": {2}, "bits": {4},
+                     "scalar": {4, 5, 6}, "slices": {7, 9}}
             if len(words) not in sizes[macro] or not all(
                 re.fullmatch(r"[\w:]+", word) for word in words
             ):
@@ -165,7 +166,7 @@ class Generator:
                 params = ", ".join(self.declaration(f, suffix) for f in match[3].split(","))
                 name = self.ctype(match[1], suffix) + suffix
                 callbacks.append(f"typedef {self.ctype(match[4], suffix)} (*{name})({params});")
-        if len(callbacks) != 3:
+        if len(callbacks) != 5:
             self.fail("unparsed callback")
         body = "\n".join(constants + self.records() + callbacks + self.exports())
         return PREAMBLE + body + "\n#ifdef __cplusplus\n}\n#endif\n#endif\n"

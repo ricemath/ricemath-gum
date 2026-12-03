@@ -60,6 +60,58 @@ static void monte_carlo##S(void) { \
     CHECK(rm_gum_sample##S(&d, NULL, NULL, &out, NULL) == 516); \
     d.kind = 7; CHECK(rm_gum_sample##S(&d, splitmix, &seed, &out, NULL) == 257); \
 }
+/* Given a square model, both exports return exact derivatives in both types. */
+#define DERIVATIVE_TEST(T, S) \
+static T dual_square##S(const T *x, size_t n, void *ctx, T d[]) { \
+    (void)ctx; size_t j = n == 1 ? 0 : 2; \
+    d[0] = x[1] * x[j] + x[0] * x[j+1]; return x[0] * x[j]; \
+} \
+static T jet_square##S(const T *x, size_t n, void *ctx, T d[]) { \
+    (void)n; (void)ctx; \
+    const unsigned ps[] = {0,1,0,2,1,0,3,2,1,0}; const unsigned pt[] = {0,0,1,0,1,2,0,1,2,3}; \
+    for (size_t k = 1; k < 10; ++k) { d[k-1] = 0; \
+        for (size_t i = 0; i < 10; ++i) { for (size_t j = 0; j < 10; ++j) { \
+            if (ps[i]+ps[j] == ps[k] && pt[i]+pt[j] == pt[k]) { d[k-1] += x[i]*x[j]; } \
+        } } \
+    } return x[0]*x[0]; \
+} \
+static T jet_polynomial##S(const T *x, size_t n, void *ctx, T d[]) { \
+    T a[10]; a[0] = jet_square##S(x, n, ctx, &a[1]); const T *b = n == 1 ? x : x+10; \
+    const unsigned ps[] = {0,1,0,2,1,0,3,2,1,0}; const unsigned pt[] = {0,0,1,0,1,2,0,1,2,3}; \
+    for (size_t k = 1; k < 10; ++k) { d[k-1] = 0; \
+        for (size_t i = 0; i < 10; ++i) { for (size_t j = 0; j < 10; ++j) { \
+            if (ps[i]+ps[j] == ps[k] && pt[i]+pt[j] == pt[k]) { d[k-1] += a[i]*b[j]; } \
+        } } \
+    } return a[0]*b[0]; \
+} \
+static T no_value##S(const T *x, size_t n, void *ctx, T d[]) { \
+    (void)x; (void)n; (void)ctx; d[0] = (T)NAN; return 1; \
+} \
+static void derivatives##S(void) { \
+    const T x[] = {3}; T c[] = {-1}; T y = -1; T out[10] = {0}; rm_gum_error_detail detail; \
+    CHECK(rm_gum_sensitivity_coefficients##S(dual_square##S, NULL, x, 1, c, 1, &y, &detail) == 0); \
+    CHECK(y == 9 && c[0] == 6); \
+    CHECK(rm_gum_mixed_derivatives##S(jet_square##S, NULL, x, 1, 0, 0, out, &detail) == 0); \
+    CHECK(out[0] == 9 && out[1] == 6 && out[2] == 6 && out[3] == 2 && out[4] == 2 && out[9] == 0); \
+    CHECK(rm_gum_sensitivity_coefficients##S(NULL, NULL, x, 1, c, 1, &y, &detail) == 260); \
+    CHECK(rm_gum_sensitivity_coefficients##S(dual_square##S, NULL, x, 1, c, 0, &y, &detail) == 1281); \
+    CHECK(rm_gum_mixed_derivatives##S(jet_square##S, NULL, x, 1, 1, 0, out, &detail) == 1281); \
+    CHECK(strcmp(detail.field, "i") == 0); \
+    CHECK(rm_gum_mixed_derivatives##S(jet_polynomial##S, NULL, x, 1, 0, 0, out, &detail) == 0); \
+    CHECK(out[0] == 27 && out[3] == 18 && out[6] == 6 && out[7] == 6 && out[8] == 6 && out[9] == 6); \
+    { const T pair[] = {2, 3}; T cs[2]; \
+      CHECK(rm_gum_sensitivity_coefficients##S(dual_square##S, NULL, pair, 2, cs, 2, &y, &detail) == 0); \
+      CHECK(y == 6 && cs[0] == 3 && cs[1] == 2); \
+      CHECK(rm_gum_mixed_derivatives##S(jet_polynomial##S, NULL, pair, 2, 0, 1, out, &detail) == 0); \
+      CHECK(out[0] == 12 && out[1] == 12 && out[2] == 4 && out[3] == 6 && out[4] == 4 && out[7] == 2 && out[8] == 0); } \
+    y = -1; c[0] = -2; out[0] = -3; \
+    CHECK(rm_gum_sensitivity_coefficients##S(no_value##S, NULL, x, 1, c, 1, &y, &detail) == 2); \
+    CHECK(y == -1 && c[0] == -2); \
+    CHECK(rm_gum_mixed_derivatives##S(no_value##S, NULL, x, 1, 0, 0, out, &detail) == 2); \
+    CHECK(out[0] == -3); \
+}
+DERIVATIVE_TEST(double, )
+DERIVATIVE_TEST(float, _f32)
 TEST_TYPE(double, , 1e-14, 32, 72)
 TEST_TYPE(float, _f32, 1e-6, 16, 48)
 /* Given invalid inputs, details identify the core field; success clears every byte. */
@@ -85,7 +137,7 @@ static void error_details(void) {
     for (size_t i = 0; i < sizeof(detail); ++i) { CHECK(bytes[i] == 0); }
 }
 int main(void) {
-    error_details();
+    error_details(); derivatives(); derivatives_f32();
     static const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence",
                                        "null_pointer", "panic", "unknown_error"};
     layout(); layout_f32(); scalar(); scalar_f32(); monte_carlo(); monte_carlo_f32();
