@@ -16,22 +16,12 @@ func welchReplay[T Float](t *testing.T) {
 	var report replayReport
 	for _, f := range summaryData[T](t, "type_b", true) {
 		a, b := T(number(t, f[1])), T(number(t, f[2]))
-		var y T
-		var err error
-		switch f[0] {
-		case "type_b_rectangular":
-			y, err = TypeBRectangular(a)
-		case "type_b_triangular":
-			y, err = TypeBTriangular(a)
-		case "type_b_arcsine":
-			y, err = TypeBArcsine(a)
-		case "type_b_trapezoidal":
-			y, err = TypeBTrapezoidal(a, b)
-		case "type_b_curvilinear_trapezoidal":
-			y, err = TypeBCurvilinearTrapezoidal(a, b)
-		default:
-			t.Fatal(f[0])
+		unary := func(fn func(T) (T, error)) func(T, T) (T, error) { return func(a, _ T) (T, error) { return fn(a) } }
+		functions := map[string]func(T, T) (T, error){
+			"type_b_rectangular": unary(TypeBRectangular[T]), "type_b_triangular": unary(TypeBTriangular[T]), "type_b_arcsine": unary(TypeBArcsine[T]),
+			"type_b_trapezoidal": TypeBTrapezoidal[T], "type_b_curvilinear_trapezoidal": TypeBCurvilinearTrapezoidal[T],
 		}
+		y, err := functions[f[0]](a, b)
 		summaryCheck(t, []T{y}, err, f[3], f[4], f[5], f[6], f[7], &report)
 	}
 	check(t, report.rows == 109)
@@ -54,6 +44,10 @@ func TestEffectiveDegreesOfFreedomInputChecks(t *testing.T) {
 }
 
 func TestEffectiveDegreesOfFreedomScaledOverflow(t *testing.T) {
- a,e:=EffectiveDegreesOfFreedom([]float64{1e100,1e100},[]float64{1,1},[]float64{3,3});check(t,e==nil);closeTo(t,a,6,96*float64(epsilon[float64]()))
- b,e:=EffectiveDegreesOfFreedom([]float32{1e30,1e30},[]float32{1,1},[]float32{3,3});check(t,e==nil);closeTo(t,float64(b),6,96*float64(epsilon[float32]()))
+	a, e := EffectiveDegreesOfFreedom([]float64{1e100, 1e100}, []float64{1, 1}, []float64{3, 3})
+	check(t, e == nil)
+	closeTo(t, a, 6, 96*float64(epsilon[float64]()))
+	b, e := EffectiveDegreesOfFreedom([]float32{1e30, 1e30}, []float32{1, 1}, []float32{3, 3})
+	check(t, e == nil)
+	closeTo(t, float64(b), 6, 96*float64(epsilon[float32]()))
 }

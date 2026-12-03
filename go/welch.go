@@ -2,8 +2,7 @@ package gum
 
 import "math"
 
-// EffectiveDegreesOfFreedom returns (sum (c u)^2)^2 / sum ((c u)^4/nu), dimensionless.
-// InvalidInputError names c, u, then nu; NoValueError reports zero or overflowing contributions/results.
+// EffectiveDegreesOfFreedom returns (sum (c u)^2)^2 / sum ((c u)^4/nu), dimensionless. InvalidInputError names c, u, then nu; NoValueError reports zero or overflowing contributions/results.
 func EffectiveDegreesOfFreedom[T Float](c, u, nu []T) (T, error) {
 	if err := firstInputError(checkCU(c, u), checkNu(nu, len(c))); err != nil {
 		return 0, err
@@ -44,8 +43,7 @@ func checkNu[T Float](nu []T, n int) error {
 	return nil
 }
 
-// TypeBDegreesOfFreedom returns 1/(2 r^2), dimensionless; zero r gives infinity.
-// InvalidInputError names relative_uncertainty; NoValueError reports overflow.
+// TypeBDegreesOfFreedom returns 1/(2 r^2), dimensionless; zero r gives infinity. InvalidInputError names relative_uncertainty; NoValueError reports overflow.
 func TypeBDegreesOfFreedom[T Float](relativeUncertainty T) (T, error) {
 	if err := checkAllNonNegative("relative_uncertainty", []T{relativeUncertainty}); err != nil {
 		return 0, err
@@ -56,16 +54,13 @@ func TypeBDegreesOfFreedom[T Float](relativeUncertainty T) (T, error) {
 	return value(T(1) / T(2*T(relativeUncertainty*relativeUncertainty)))
 }
 
-// TypeBRectangular returns a/sqrt(3) in the half-width's unit.
-// InvalidInputError names half_width for nonfinite or negative input.
+// TypeBRectangular returns a/sqrt(3) in the half-width's unit. InvalidInputError names half_width for nonfinite or negative input.
 func TypeBRectangular[T Float](halfWidth T) (T, error) { return typeBWidth(halfWidth, 3) }
 
-// TypeBTriangular returns a/sqrt(6) in the half-width's unit.
-// InvalidInputError names half_width for nonfinite or negative input.
+// TypeBTriangular returns a/sqrt(6) in the half-width's unit. InvalidInputError names half_width for nonfinite or negative input.
 func TypeBTriangular[T Float](halfWidth T) (T, error) { return typeBWidth(halfWidth, 6) }
 
-// TypeBArcsine returns a/sqrt(2) in the half-width's unit.
-// InvalidInputError names half_width for nonfinite or negative input.
+// TypeBArcsine returns a/sqrt(2) in the half-width's unit. InvalidInputError names half_width for nonfinite or negative input.
 func TypeBArcsine[T Float](halfWidth T) (T, error) { return typeBWidth(halfWidth, 2) }
 
 func typeBWidth[T Float](halfWidth, divisor T) (T, error) {
@@ -75,8 +70,7 @@ func typeBWidth[T Float](halfWidth, divisor T) (T, error) {
 	return halfWidth / sqrt(divisor), nil
 }
 
-// TypeBTrapezoidal returns a sqrt((1+beta^2)/6) in the half-width's unit.
-// InvalidInputError names half_width, then beta (finite in [0,1]).
+// TypeBTrapezoidal returns a sqrt((1+beta^2)/6) in the half-width's unit. InvalidInputError names half_width, then beta (finite in [0,1]).
 func TypeBTrapezoidal[T Float](halfWidth, beta T) (T, error) {
 	if err := checkAllNonNegative("half_width", []T{halfWidth}); err != nil {
 		return 0, err
@@ -87,8 +81,7 @@ func TypeBTrapezoidal[T Float](halfWidth, beta T) (T, error) {
 	return halfWidth * sqrt(T(1+T(beta*beta))/6), nil
 }
 
-// TypeBCurvilinearTrapezoidal returns sqrt(a^2/3+d^2/9), in the widths' unit.
-// InvalidInputError names half_width, then d (finite in [0,half_width]).
+// TypeBCurvilinearTrapezoidal returns sqrt(a^2/3+d^2/9), in the widths' unit. InvalidInputError names half_width, then d (finite in [0,half_width]).
 func TypeBCurvilinearTrapezoidal[T Float](halfWidth, d T) (T, error) {
 	if err := checkAllNonNegative("half_width", []T{halfWidth}); err != nil {
 		return 0, err

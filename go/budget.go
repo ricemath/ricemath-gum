@@ -2,16 +2,12 @@ package gum
 
 import "math"
 
-// Budget holds y=f(x), uc, nu_eff, k and U=k uc. Y, uc and U have output units;
-// nu_eff and k are dimensionless. UncertaintyBudget reports calculation errors.
+// Budget holds y=f(x), uc, nu_eff, k and U=k uc. Y, uc and U have output units; nu_eff and k are dimensionless. UncertaintyBudget reports calculation errors.
 type Budget[T Float] struct {
 	Y, CombinedStandardUncertainty, EffectiveDegreesOfFreedom, CoverageFactor, ExpandedUncertainty T
 }
 
-// UncertaintyBudget evaluates y=f(x), uc, Welch nu_eff, k and U=k uc, writing dy/dx to c.
-// Y, uc and U have output units; r and nu are dimensionless. Nil r selects independence.
-// InvalidInputError names x, work, c, u, nu, p, then r; finite nu with r is invalid.
-// NoValueError reports nonfinite model/results or zero uc with finite nu; NoConvergenceError reports quantile failure.
+// UncertaintyBudget evaluates y=f(x), uc, Welch nu_eff, k and U=k uc, writing dy/dx to c. Y, uc and U have output units; r and nu are dimensionless. Nil r selects independence. InvalidInputError names x, work, c, u, nu, p, then r; finite nu with r is invalid. NoValueError reports nonfinite model/results or zero uc with finite nu; NoConvergenceError reports quantile failure.
 func UncertaintyBudget[T Float](model Model[Dual[T]], x, u, nu, r []T, p T, work []Dual[T], c []T) (Budget[T], error) {
 	var b Budget[T]
 	y, err := SensitivityCoefficients(model, x, work, c)
@@ -58,8 +54,7 @@ func UncertaintyBudget[T Float](model Model[Dual[T]], x, u, nu, r []T, p T, work
 	return Budget[T]{Y: y, CombinedStandardUncertainty: uc, EffectiveDegreesOfFreedom: ne, CoverageFactor: k, ExpandedUncertainty: expanded}, nil
 }
 
-// UncertaintyContributions writes |c[i]| u[i] and returns uc=sqrt(sum (c u)^2), in output units.
-// InvalidInputError names c, u, then out; NoValueError reports nonfinite contributions/results.
+// UncertaintyContributions writes |c[i]| u[i] and returns uc=sqrt(sum (c u)^2), in output units. InvalidInputError names c, u, then out; NoValueError reports nonfinite contributions/results.
 func UncertaintyContributions[T Float](c, u, out []T) (T, error) {
 	if err := checkContributions(c, u, out); err != nil {
 		return 0, err
@@ -74,8 +69,7 @@ func UncertaintyContributions[T Float](c, u, out []T) (T, error) {
 	return uc, nil
 }
 
-// ContributionShares writes (|c[i]|u[i]/m)^2 / sum (|c|u/m)^2, dimensionless, and returns uc in output units.
-// InvalidInputError names c, u, then out; NoValueError reports zero uc or nonfinite contributions/results.
+// ContributionShares writes (|c[i]|u[i]/m)^2 / sum (|c|u/m)^2, dimensionless, and returns uc in output units. InvalidInputError names c, u, then out; NoValueError reports zero uc or nonfinite contributions/results.
 func ContributionShares[T Float](c, u, out []T) (T, error) {
 	if err := checkContributions(c, u, out); err != nil {
 		return 0, err
@@ -109,9 +103,7 @@ func checkContributions[T Float](c, u, out []T) error {
 	return checkLen("out", out, len(c))
 }
 
-// RelativeUncertaintyPowerModel returns sqrt(sum (p[i] u[i]/x[i])^2), dimensionless.
-// For Y=constant product X^p, x and u share input units. InvalidInputError names p, x, then u;
-// x must be nonzero. NoValueError reports nonfinite terms/results.
+// RelativeUncertaintyPowerModel returns sqrt(sum (p[i] u[i]/x[i])^2), dimensionless. For Y=constant product X^p, x and u share input units. InvalidInputError names p, x, then u; x must be nonzero. NoValueError reports nonfinite terms/results.
 func RelativeUncertaintyPowerModel[T Float](p, x, u []T) (T, error) {
 	if err := firstInputError(checkNotEmpty("p", p), checkAllFinite("p", p), checkLen("x", x, len(p)), checkAllFinite("x", x)); err != nil {
 		return 0, err
