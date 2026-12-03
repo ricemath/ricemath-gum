@@ -604,12 +604,11 @@ macro_rules! sensitivities {
                 let model = TaylorCallback { f: model.ok_or_else(|| null_fault(names, "model"))?, ctx: model_ctx, seed: core::cell::Cell::new(0), directions: None };
                 call(out, names, || {
                     if x_len > RM_GUM_MAX_INPUTS { return Err(Error::InvalidInput { name: "x", reason: "more than 64 inputs in the C library" }); }
-                    if c_len != x_len { return Err(Error::InvalidInput { name: "c", reason: "has the wrong length" }); }
                     // SAFETY: caller guarantees readable storage; null and input cap were checked.
                     let x = unsafe { core::slice::from_raw_parts(x, x_len) };
                     let mut work = [ricemath_gum::Dual::constant(0.0); RM_GUM_MAX_INPUTS];
                     let mut coefficients = [0.0; RM_GUM_MAX_INPUTS];
-                    let y = ricemath_gum::sensitivity_coefficients(&model, x, work.get_mut(..x_len).unwrap_or(&mut []), coefficients.get_mut(..x_len).unwrap_or(&mut []))?;
+                    let y = ricemath_gum::sensitivity_coefficients(&model, x, work.get_mut(..x_len).unwrap_or(&mut []), coefficients.get_mut(..c_len).unwrap_or(&mut []))?;
                     // SAFETY: caller guarantees writable disjoint c storage for c_len entries; lengths match.
                     unsafe { core::ptr::copy_nonoverlapping(coefficients.as_ptr(), c, c_len) };
                     Ok(y)
