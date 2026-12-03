@@ -2,7 +2,7 @@ package Fixture;
 
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp         qw(croak);
 use Scalar::Util qw(blessed);
 use Exporter 'import';
 our @EXPORT_OK = qw(read_rows num opt within check_error check_value);
