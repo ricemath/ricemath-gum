@@ -19,15 +19,15 @@ my %wanted = map { $_ => 1 } qw(
 );
 
 sub call_fn {
-    my ( $fn, @a ) = @_;
-    return Math::RiceMath::Gum->can($fn)->(@a);
+    my ( $fn, @args ) = @_;
+    return Math::RiceMath::Gum->can($fn)->(@args);
 }
 
 # values.tsv rows: columns function, args, error, o, scale, k, x.
 sub values_row {
     my ( $row, $eps ) = @_;
-    my @a = map { $ROUND->( num($_) ) } split /,/x, $row->{args};
-    my $y = eval { call_fn( $row->{function}, @a ) };
+    my @args = map { $ROUND->( num($_) ) } split /,/x, $row->{args};
+    my $y = eval { call_fn( $row->{function}, @args ) };
     my $e = $@;
     return $row->{error} ne q{-} ? check_error( $row->{error}, $e )
         : $e ne q{}              ? "unexpected error $e"
@@ -37,10 +37,10 @@ sub values_row {
 # Data files with the columns function, arg, second, error, o, x, scale, k.
 sub data_row {
     my ( $row, $eps ) = @_;
-    my @a = ( $ROUND->( num( $row->{arg} ) ), $row->{second} );
-    $a[1] = $ROUND->( num( $a[1] ) ) if $row->{function} !~ /region/x;
-    pop @a if $row->{function} eq 'coverage_factor_arcsine';
-    my $y = eval { call_fn( $row->{function}, @a ) };
+    my @args = ( $ROUND->( num( $row->{arg} ) ), $row->{second} );
+    $args[1] = $ROUND->( num( $args[1] ) ) if $row->{function} !~ /region/x;
+    pop @args if $row->{function} eq 'coverage_factor_arcsine';
+    my $y = eval { call_fn( $row->{function}, @args ) };
     my $e = $@;
     return check_error( $row->{error}, $e ) if $row->{error} ne q{-};
     return "unexpected error $e"            if $e ne q{};
