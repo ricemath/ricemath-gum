@@ -19,3 +19,5 @@ t/14-normal.t
 lib/Math/RiceMath/Gum/StudentT.pm
 lib/Math/RiceMath/Gum/Coverage.pm
 t/15-student_t.t
+lib/Math/RiceMath/Gum/Summary.pm
+t/16-summary.t
