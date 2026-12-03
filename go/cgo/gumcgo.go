@@ -14,8 +14,7 @@ static inline rm_gum_model_fn model_callback(void) { return (rm_gum_model_fn)goG
 static inline rm_gum_model_fn_f32 model_callback_f32(void) { return (rm_gum_model_fn_f32)goGumModelF32; }
 #define SCALAR(NAME, TYPE, SUFFIX) \
 static inline int32_t NAME(int op, TYPE a, TYPE b, TYPE c, const TYPE *x, size_t xn, const TYPE *y, size_t yn, const TYPE *z, size_t zn, TYPE *out, rm_gum_error_detail *d) { \
- switch(op) { \
- case 0: return rm_gum_normal_cdf##SUFFIX(a,out,d); \
+ switch(op) { case 0: return rm_gum_normal_cdf##SUFFIX(a,out,d); \
  case 1: return rm_gum_normal_quantile##SUFFIX(a,out,d); \
  case 2: return rm_gum_type_b_degrees_of_freedom##SUFFIX(a,out,d); \
  case 3: return rm_gum_student_t_cdf##SUFFIX(a,b,out,d); \
@@ -27,9 +26,7 @@ static inline int32_t NAME(int op, TYPE a, TYPE b, TYPE c, const TYPE *x, size_t
  case 9: return rm_gum_combined_standard_uncertainty_correlated##SUFFIX(x,xn,y,yn,z,zn,out,d); \
  case 10: return rm_gum_combined_standard_uncertainty_covariance##SUFFIX(x,xn,y,yn,out,d); \
  case 11: return rm_gum_effective_degrees_of_freedom##SUFFIX(x,xn,y,yn,z,zn,out,d); \
- default: return RM_GUM_UNKNOWN_ERROR; \
- } \
-}
+ default: return RM_GUM_UNKNOWN_ERROR; } }
 SCALAR(scalar, double, )
 SCALAR(scalarF32, float, _f32)
 #undef SCALAR
