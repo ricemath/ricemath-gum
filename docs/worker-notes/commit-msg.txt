@@ -1,0 +1,5 @@
+GUM-WASM-5: docs/wasm.md Build, Use from Node, Rules; parts done
+
+The Example section and the changed-number try are not done: no module could be built here.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
