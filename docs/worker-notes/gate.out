@@ -377,3 +377,417 @@ test threads_match_single_thread ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.14s
 
    Doc-tests ricemath_gum
+
+running 46 tests
+test src/budget.rs - budget::relative_uncertainty_power_model (line 236) ... ok
+test src/budget.rs - budget::contribution_shares (line 189) ... ok
+test src/budget.rs - budget::uncertainty_contributions (line 167) ... ok
+test src/budget.rs - budget::uncertainty_budget (line 90) ... ok
+test src/combine.rs - combine::combined_standard_uncertainty (line 113) ... ok
+test src/combine.rs - combine::combined_standard_uncertainty_covariance (line 240) ... ok
+test src/combine.rs - combine::combined_standard_uncertainty_correlated (line 168) ... ok
+test src/combine.rs - combine::output_correlation (line 378) ... ok
+test src/combine.rs - combine::output_covariance (line 311) ... ok
+test src/coverage.rs - coverage::coverage_factor (line 190) ... ok
+test src/coverage.rs - coverage::coverage_factor_arcsine (line 143) ... ok
+test src/coverage.rs - coverage::coverage_probability (line 274) ... ok
+test src/coverage.rs - coverage::coverage_factor_trapezoidal (line 62) ... ok
+test src/coverage.rs - coverage::coverage_probability_trapezoidal (line 105) ... ok
+test src/coverage.rs - coverage::coverage_region_factor (line 394) ... ok
+test src/coverage.rs - coverage::coverage_region_probability (line 350) ... ok
+test src/coverage.rs - coverage::expanded_uncertainty (line 236) ... ok
+test src/dual.rs - dual::sensitivity_coefficients (line 191) ... ok
+test src/jet.rs - jet::mixed_derivatives (line 221) ... ok
+test src/lib.rs - (line 34) ... ok
+test src/lib.rs - (line 19) ... ok
+test src/monte_carlo.rs - monte_carlo::monte_carlo_fixed (line 119) ... ok
+test src/monte_carlo.rs - monte_carlo::monte_carlo_fixed_correlated (line 212) ... ok
+test src/normal.rs - normal::normal_cdf (line 55) ... ok
+test src/normal.rs - normal::normal_quantile (line 94) ... ok
+test src/sampling.rs - sampling::sample (line 218) ... ok
+test src/monte_carlo.rs - monte_carlo::monte_carlo_adaptive (line 339) ... ok
+test src/sampling.rs - sampling::uniform_open (line 137) ... ok
+test src/scalar.rs - scalar (line 10) ... ok
+test src/second_order.rs - second_order::second_order_standard_uncertainty (line 63) ... ok
+test src/student_t.rs - student_t::student_t_cdf (line 201) ... ok
+test src/student_t.rs - student_t::student_t_quantile (line 243) ... ok
+test src/summary.rs - summary::gum_validation (line 254) ... ok
+test src/summary.rs - summary::mc_coverage_region_factor (line 479) ... ok
+test src/summary.rs - summary::mc_multivariate_summary (line 443) ... ok
+test src/summary.rs - summary::mc_summary (line 180) ... ok
+test src/summary.rs - summary::type_a_correlation (line 85) ... ok
+test src/summary.rs - summary::type_a_evaluation (line 47) ... ok
+test src/summary.rs - summary::type_a_covariance_of_means (line 65) ... ok
+test src/welch.rs - welch::effective_degrees_of_freedom (line 72) ... ok
+test src/welch.rs - welch::type_b_arcsine (line 205) ... ok
+test src/welch.rs - welch::type_b_curvilinear_trapezoidal (line 250) ... ok
+test src/welch.rs - welch::type_b_degrees_of_freedom (line 143) ... ok
+test src/welch.rs - welch::type_b_rectangular (line 169) ... ok
+test src/welch.rs - welch::type_b_trapezoidal (line 225) ... ok
+test src/welch.rs - welch::type_b_triangular (line 187) ... ok
+
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+all doctests ran in 0.81s; merged doctests compilation took 0.71s
+   Doc-tests ricemath_gum_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/build/ricemath-gum/e5980a841ff6d4fb/out/ricemath_gum-e5980a841ff6d4fb)
+
+running 7 tests
+test combine::tests::errors ... ok
+test combine::tests::small_cases_are_exact ... ok
+test error::tests::checks ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test scalar::tests::plain_values_use_the_float_operations ... ok
+test tests::version_is_set ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/budget.rs (target/debug/build/ricemath-gum/df4206ea3e4b5b0e/out/budget-df4206ea3e4b5b0e)
+
+running 4 tests
+test properties_f32 ... ok
+test properties_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/check_fn_docs.rs (target/debug/build/ricemath-gum/bdd705d13dd2b7fe/out/check_fn_docs-bdd705d13dd2b7fe)
+
+running 5 tests
+test fails_when_it_finds_no_function ... ok
+test fails_with_file_line_and_missing_sections ... ok
+test ignores_a_heading_in_a_code_fence ... ok
+test passes_on_the_crate ... ok
+test requires_errors_only_for_a_result ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/combine.rs (target/debug/build/ricemath-gum/fda1a1b5d58c0bb3/out/combine-fda1a1b5d58c0bb3)
+
+running 6 tests
+test full_correlation ... ok
+test no_overflow_and_f32_agrees ... ok
+test order_and_scale ... ok
+test replay_f64 ... ok
+test three_forms_agree ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/contributions.rs (target/debug/build/ricemath-gum/5dc8e58b8ab0f42f/out/contributions-5dc8e58b8ab0f42f)
+
+running 2 tests
+test generated_f64 ... ok
+test generated_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/coverage.rs (target/debug/build/ricemath-gum/e1bf1314ec7708f9/out/coverage-e1bf1314ec7708f9)
+
+running 9 tests
+test properties_f32 ... ok
+test properties_f64 ... ok
+test replay_expanded_f32 ... ok
+test replay_expanded_f64 ... ok
+test replay_factor_f32 ... ok
+test replay_factor_f64 ... ok
+test replay_probability_f32 ... ok
+test validation_both_types ... ok
+test replay_probability_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/coverage_region.rs (target/debug/build/ricemath-gum/e883f38cd635341e/out/coverage_region-e883f38cd635341e)
+
+running 7 tests
+test boundaries ... ok
+test factor_and_probability_are_inverse ... ok
+test factor_rises_with_m_and_p ... ok
+test generated_rows_f32 ... ok
+test generated_rows_f64 ... ok
+test m2_closed_form ... ok
+test m1_equals_normal_factor ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/coverage_shapes.rs (target/debug/build/ricemath-gum/176282d83e32e542/out/coverage_shapes-176282d83e32e542)
+
+running 1 test
+test generated_rows_and_route_p_both_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-gum/622f6483229e3d38/out/doc_examples-622f6483229e3d38)
+
+running 16 tests
+test combine_standard_uncertainties_block_1 ... ok
+test coverage_factors_and_expanded_uncertainty_block_1 ... ok
+test guide_errors_identify_correlation_and_buffer_limits ... ok
+test guide_index_covers_readme_tasks_and_questions ... ok
+test measurement_uncertainty_budget_block_1 ... ok
+test monte_carlo_uncertainty_propagation_block_1 ... ok
+test guide_pages_have_required_sections_and_exact_test_copies ... ok
+test normal_and_student_t_quantiles_block_1 ... ok
+test package_and_repository_metadata_meet_search_limits ... ok
+test readme_indexes_every_root_function ... ok
+test readme_quick_start_block_1 ... ok
+test readme_and_guide_links_resolve_inside_repository ... ok
+test readme_rust_blocks_have_exact_test_copies ... ok
+test sensitivity_coefficients_and_second_order_uncertainty_block_1 ... ok
+test welch_satterthwaite_degrees_of_freedom_block_1 ... ok
+test readme_quick_start_replays_reference_values ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/dual.rs (target/debug/build/ricemath-gum/7a5b9c597b8f0215/out/dual-7a5b9c597b8f0215)
+
+running 4 tests
+test algebra_and_coefficients ... ok
+test errors_and_validation_order ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/gum_validation.rs (target/debug/build/ricemath-gum/6ef4a782a7566cca/out/gum_validation-6ef4a782a7566cca)
+
+running 1 test
+test replay_and_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/jet.rs (target/debug/build/ricemath-gum/4c6122804e8433b3/out/jet-4c6122804e8433b3)
+
+running 3 tests
+test mixed_partials_are_symmetric ... ok
+test algebra_and_model_properties ... ok
+test replay_both_types ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.40s
+
+     Running tests/mc_correlated.rs (target/debug/build/ricemath-gum/ee664f3eb611a811/out/mc_correlated-ee664f3eb611a811)
+
+running 4 tests
+test diagonal_matches_independent_f64 ... ok
+test diagonal_matches_independent_f32 ... ok
+test rows_f32 ... ok
+test rows_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.02s
+
+     Running tests/mc_multivariate.rs (target/debug/build/ricemath-gum/33635888936201b9/out/mc_multivariate-33635888936201b9)
+
+running 2 tests
+test generated_f64 ... ok
+test generated_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/models.rs (target/debug/build/ricemath-gum/4e46e80538b7b448/out/models-4e46e80538b7b448)
+
+running 3 tests
+test splitmix64_is_deterministic ... ok
+test splitmix64_matches_the_oracle ... ok
+test models_match_the_oracle ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/monte_carlo.rs (target/debug/build/ricemath-gum/bdbcf41496a05b92/out/monte_carlo-bdbcf41496a05b92)
+
+running 2 tests
+test route_p_both_types ... ok
+test replay_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.43s
+
+     Running tests/multivariate.rs (target/debug/build/ricemath-gum/fe96514c4a2adf8b/out/multivariate-fe96514c4a2adf8b)
+
+running 2 tests
+test boundaries_and_validation_order ... ok
+test generated_bounds_and_errors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/normal.rs (target/debug/build/ricemath-gum/ffd0fef330b4341e/out/normal-ffd0fef330b4341e)
+
+running 5 tests
+test properties_f32 ... ok
+test monotonic_both_types ... ok
+test properties_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-gum/948b137f0bb10faf/out/replay_guard-948b137f0bb10faf)
+
+running 5 tests
+test a_function_without_rows_fails ... ok
+test a_missing_or_wrong_error_fails ... ok
+test a_small_error_fails ... ok
+test the_correct_function_passes ... ok
+test the_textbook_form_fails_the_hard_rows ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/sampling.rs (target/debug/build/ricemath-gum/dc86694bdb464ede/out/sampling-dc86694bdb464ede)
+
+running 7 tests
+test invalid_bounds ... ok
+test gamma_rejection_limit ... ok
+test normal_moments ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+test uniform_endpoints_exact ... ok
+test support_and_determinism ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/second_order.rs (target/debug/build/ricemath-gum/24a7a4eab6fb744b/out/second_order-24a7a4eab6fb744b)
+
+running 2 tests
+test route_p_both_types ... ok
+test replay_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/student_t.rs (target/debug/build/ricemath-gum/fc6f27f99c06017d/out/student_t-fc6f27f99c06017d)
+
+running 4 tests
+test properties_f32 ... ok
+test properties_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/summary.rs (target/debug/build/ricemath-gum/909b3beb123fdee4/out/summary-909b3beb123fdee4)
+
+running 4 tests
+test replay_f32 ... ok
+test route_p_f32 ... ok
+test route_p_f64 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+     Running tests/type_a.rs (target/debug/build/ricemath-gum/3e5251e3b3a6634a/out/type_a-3e5251e3b3a6634a)
+
+running 2 tests
+test generated_f64 ... ok
+test generated_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/type_b.rs (target/debug/build/ricemath-gum/113e6822756f6a4b/out/type_b-113e6822756f6a4b)
+
+running 1 test
+test generated ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-gum/7e4aa2e397da0244/out/validation_report-7e4aa2e397da0244)
+
+running 1 test
+test report_matches_the_committed_file ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.27s
+
+     Running tests/welch.rs (target/debug/build/ricemath-gum/1ad0f23c31657842/out/welch-1ad0f23c31657842)
+
+running 6 tests
+test input_checks_precede_arithmetic ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+test replay_f32 ... ok
+test scaled_form_avoids_fourth_power_overflow ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests ricemath_gum
+
+running 46 tests
+test src/budget.rs - budget::relative_uncertainty_power_model (line 236) ... ok
+test src/budget.rs - budget::contribution_shares (line 189) ... ok
+test src/budget.rs - budget::uncertainty_budget (line 90) ... ok
+test src/combine.rs - combine::combined_standard_uncertainty (line 113) ... ok
+test src/budget.rs - budget::uncertainty_contributions (line 167) ... ok
+test src/combine.rs - combine::combined_standard_uncertainty_correlated (line 168) ... ok
+test src/combine.rs - combine::combined_standard_uncertainty_covariance (line 240) ... ok
+test src/combine.rs - combine::output_correlation (line 378) ... ok
+test src/combine.rs - combine::output_covariance (line 311) ... ok
+test src/coverage.rs - coverage::coverage_factor (line 190) ... ok
+test src/coverage.rs - coverage::coverage_factor_arcsine (line 143) ... ok
+test src/coverage.rs - coverage::coverage_factor_trapezoidal (line 62) ... ok
+test src/coverage.rs - coverage::coverage_probability (line 274) ... ok
+test src/coverage.rs - coverage::coverage_probability_trapezoidal (line 105) ... ok
+test src/coverage.rs - coverage::coverage_region_factor (line 394) ... ok
+test src/coverage.rs - coverage::coverage_region_probability (line 350) ... ok
+test src/coverage.rs - coverage::expanded_uncertainty (line 236) ... ok
+test src/dual.rs - dual::sensitivity_coefficients (line 191) ... ok
+test src/jet.rs - jet::mixed_derivatives (line 221) ... ok
+test src/lib.rs - (line 19) ... ok
+test src/lib.rs - (line 34) ... ok
+test src/monte_carlo.rs - monte_carlo::monte_carlo_fixed (line 119) ... ok
+test src/monte_carlo.rs - monte_carlo::monte_carlo_fixed_correlated (line 212) ... ok
+test src/normal.rs - normal::normal_cdf (line 55) ... ok
+test src/monte_carlo.rs - monte_carlo::monte_carlo_adaptive (line 339) ... ok
+test src/normal.rs - normal::normal_quantile (line 94) ... ok
+test src/sampling.rs - sampling::sample (line 218) ... ok
+test src/sampling.rs - sampling::uniform_open (line 137) ... ok
+test src/scalar.rs - scalar (line 10) ... ok
+test src/student_t.rs - student_t::student_t_cdf (line 201) ... ok
+test src/second_order.rs - second_order::second_order_standard_uncertainty (line 63) ... ok
+test src/student_t.rs - student_t::student_t_quantile (line 243) ... ok
+test src/summary.rs - summary::gum_validation (line 254) ... ok
+test src/summary.rs - summary::mc_coverage_region_factor (line 479) ... ok
+test src/summary.rs - summary::mc_multivariate_summary (line 443) ... ok
+test src/summary.rs - summary::mc_summary (line 180) ... ok
+test src/summary.rs - summary::type_a_correlation (line 85) ... ok
+test src/summary.rs - summary::type_a_covariance_of_means (line 65) ... ok
+test src/summary.rs - summary::type_a_evaluation (line 47) ... ok
+test src/welch.rs - welch::type_b_arcsine (line 205) ... ok
+test src/welch.rs - welch::type_b_curvilinear_trapezoidal (line 250) ... ok
+test src/welch.rs - welch::effective_degrees_of_freedom (line 72) ... ok
+test src/welch.rs - welch::type_b_degrees_of_freedom (line 143) ... ok
+test src/welch.rs - welch::type_b_rectangular (line 169) ... ok
+test src/welch.rs - welch::type_b_trapezoidal (line 225) ... ok
+test src/welch.rs - welch::type_b_triangular (line 187) ... ok
+
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+all doctests ran in 0.79s; merged doctests compilation took 0.71s
+
+== cargo doc, warnings are errors
+ Documenting ricemath-gum v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-70791-b0d7cf11b4b840e890f43a65fd35d1ea/demand-c1be6f3cf12745ddbf4e647c620b13c2-20261203-050723/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-70791-b0d7cf11b4b840e890f43a65fd35d1ea/demand-c1be6f3cf12745ddbf4e647c620b13c2-20261203-050723/work/target/doc/ricemath_gum/index.html and 1 other file
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+390 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
