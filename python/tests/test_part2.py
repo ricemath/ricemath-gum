@@ -7,7 +7,6 @@ struct.pack('<f', v) for f32 and struct.pack('<d', v) for f64.
 
 from __future__ import annotations
 
-import copy
 import struct
 
 import pytest
@@ -117,7 +116,6 @@ def expand(encoded: str) -> str:
 
 def words(name: str, args: tuple, suffix: str) -> str:
     """Call the binding and pack the result and the small public output buffers."""
-    args = copy.deepcopy(args)
     result = getattr(g, name + suffix)(*args)
     out = list(result) if isinstance(result, tuple) else [result]
     if name == "mc_multivariate_summary":
