@@ -13,6 +13,10 @@ use ricemath_gum::coverage::{
     coverage_probability_trapezoidal, coverage_region_factor, coverage_region_probability,
     expanded_uncertainty,
 };
+use ricemath_gum::budget::{uncertainty_budget, uncertainty_contributions, contribution_shares, relative_uncertainty_power_model};
+use ricemath_gum::summary::{type_a_evaluation, type_a_covariance_of_means, type_a_correlation, mc_summary, gum_validation, mc_multivariate_summary, mc_coverage_region_factor, McSummary};
+use ricemath_gum::monte_carlo::{monte_carlo_fixed, monte_carlo_fixed_correlated, monte_carlo_adaptive};
+use ricemath_gum::welch::{effective_degrees_of_freedom, type_b_degrees_of_freedom, type_b_rectangular, type_b_triangular, type_b_arcsine, type_b_trapezoidal, type_b_curvilinear_trapezoidal};
 use ricemath_gum::normal::{normal_cdf, normal_quantile};
 use ricemath_gum::student_t::{student_t_cdf, student_t_quantile};
 use ricemath_gum::{
@@ -613,6 +617,65 @@ mod tests {
             same(20, &[f64::from(id), 2.0, x[0], x[1], u[0], u[1]], &[s]);
         }
     }
+    fn remaining_calls<T: Float>() {
+        let t = T::from_f64;
+        let (x, u, nu) = ([1.0, 2.0, 4.0].map(t), [0.2, 0.3, 0.4].map(t), [8.0, 9.0, 10.0].map(t));
+        same(7, &[0.2], &one(type_b_degrees_of_freedom(t(0.2))));
+        same(11, &[3.0, 1.0, 2.0, 4.0, 3.0, 0.2, 0.3, 0.4, 8.0, 9.0, 10.0], &one(effective_degrees_of_freedom(&x, &u, &nu)));
+        let a = type_a_evaluation(&x).unwrap();
+        same(32, &[1.0, 2.0, 4.0], &[a.mean, a.standard_deviation, a.standard_uncertainty, a.degrees_of_freedom]);
+        for (id, result) in [(33, type_a_covariance_of_means(&x, &u)), (34, type_a_correlation(&x, &u))] {
+            same(id, &[3.0, 1.0, 2.0, 4.0, 0.2, 0.3, 0.4], &one(result));
+        }
+        let summary = |s: McSummary<T>| [s.mean, s.standard_uncertainty, s.symmetric_low, s.symmetric_high, s.shortest_low, s.shortest_high];
+        same(13, &[0.5, 1.0, 2.0, 4.0], &summary(mc_summary(&mut x.clone(), t(0.5)).unwrap()));
+        let g = gum_validation(t(2.0), t(1.0), t(1.0), t(3.0), t(0.5), 2).unwrap();
+        same(35, &[2.0, 1.0, 1.0, 3.0, 0.5, 2.0], &[g.d_low, g.d_high, g.delta, if g.passed {T::ONE} else {T::ZERO}]);
+        let (mut e, mut c) = ([T::ZERO; 1], [T::ZERO; 1]);
+        mc_multivariate_summary(&x, 1, &mut e, &mut c).unwrap();
+        same(36, &[1.0, 1.0, 2.0, 4.0], &[e[0], c[0]]);
+        let mut args = vec![1.0, 0.5, 1.0, e[0].to_f64(), 1.0, c[0].to_f64()];
+        args.extend([1.0, 2.0, 4.0]);
+        same(37, &args, &one(mc_coverage_region_factor(&x, 1, &e, &c, t(0.5), &mut [T::ZERO; 4])));
+        for (id, result) in [(38, type_b_rectangular(t(2.0))), (39, type_b_triangular(t(2.0))), (40, type_b_arcsine(t(2.0)))] { same(id, &[2.0], &one(result)); }
+        same(41, &[2.0, 0.5], &one(type_b_trapezoidal(t(2.0), t(0.5))));
+        same(42, &[2.0, 0.5], &one(type_b_curvilinear_trapezoidal(t(2.0), t(0.5))));
+        for id in [21, 22] {
+            let mut out = [T::ZERO; 3];
+            let value = if id == 21 { uncertainty_contributions(&x, &u, &mut out) } else { contribution_shares(&x, &u, &mut out) }.unwrap();
+            same(id, &[3.0, 1.0, 2.0, 4.0, 0.2, 0.3, 0.4], &[value, out[0], out[1], out[2]]);
+        }
+        same(23, &[3.0, 1.0, 2.0, 4.0, 3.0, 1.0, 2.0, 4.0, 0.2, 0.3, 0.4], &one(relative_uncertainty_power_model(&x, &x, &u)));
+        let mut cs = [T::ZERO; 3];
+        let b = uncertainty_budget(&Builtin(1), &x, &u, &nu, None, t(0.9), &mut [Dual::constant(T::ZERO); 3], &mut cs).unwrap();
+        same(17, &[1.0, 0.9, 3.0, 1.0, 2.0, 4.0, 3.0, 0.2, 0.3, 0.4, 3.0, 8.0, 9.0, 10.0], &[b.y, b.combined_standard_uncertainty, b.effective_degrees_of_freedom, b.coverage_factor, b.expanded_uncertainty, cs[0], cs[1], cs[2]]);
+        let d = ricemath_gum::Distribution::Normal {mean: t(2.0), standard_deviation: T::ZERO};
+        let mut values = vec![T::ZERO; 20_000];
+        let s = monte_carlo_fixed(&Builtin(0), &[d], &mut SplitMix(42), t(0.9), &mut [T::ZERO], &mut values[..20]).unwrap();
+        same(15, &[0.0, 0.9, f64::from_bits(42), 20.0, 1.0, 0.0, 2.0, 0.0, 0.0], &summary(s));
+        let s = monte_carlo_fixed_correlated(&Builtin(0), &[t(2.0)], &[t(0.5)], &mut SplitMix(42), t(0.9), &mut [T::ZERO; 3], &mut values[..20]).unwrap();
+        same(31, &[0.0, 0.9, f64::from_bits(42), 20.0, 1.0, 2.0, 0.5], &summary(s));
+        let r = monte_carlo_adaptive(&Builtin(0), &[d], &mut SplitMix(42), t(0.9), 2, &mut [T::ZERO], &mut values).unwrap();
+        let mut expected = summary(r.summary).to_vec();
+        expected.extend([t(20_000.0), t(2.0), r.numerical_tolerance]);
+        same(16, &[0.0, 0.9, f64::from_bits(42), 20_000.0, 2.0, 1.0, 0.0, 2.0, 0.0, 0.0], &expected);
+    }
+    #[test]
+    fn remaining_functions_give_core_bits() { remaining_calls::<f64>(); remaining_calls::<f32>(); }
+    fn remaining_errors<T: Float>() {
+        for (f, args, code, field) in [(32, &[][..], 257, "values"), (15, &[0.0, 2.0, 0.0, 2.0, 1.0, 0.0, 2.0, 0.0, 0.0], 1025, "p"), (38, &[-1.0], 257, "half_width"), (21, &[1.0, 1.0, -1.0], 513, "u")] {
+            STATE.with(|s| s.borrow_mut().args = args.to_vec());
+            assert_eq!(run::<T>(f), code, "function {f}");
+            STATE.with(|s| { let s = s.borrow(); assert!(s.result.is_empty()); assert_eq!(&s.detail.field[..field.len()], field.as_bytes().iter().map(|b| c_char::from_ne_bytes([*b])).collect::<Vec<_>>()); });
+        }
+        for f in [7, 11, 13, 15, 16, 17, 21, 22, 23, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 31, 99] {
+            STATE.with(|s| { let mut s = s.borrow_mut(); s.args.clear(); s.result.push(1.0); });
+            assert_eq!(run::<T>(f), 100, "function {f}");
+            assert_eq!(rm_gum_wasm_result_len(), 0);
+        }
+    }
+    #[test]
+    fn remaining_errors_and_bad_counts() { remaining_errors::<f64>(); remaining_errors::<f32>(); }
     #[test]
     fn each_function_gives_the_core_bits() {
         all::<f64>();
@@ -655,7 +718,7 @@ mod tests {
             (0_u32, &[][..]),
             (0, &[1.0, 2.0]),
             (99, &[1.0]),
-            (7, &[1.0]),
+            (7, &[1.0, 2.0]),
             (8, &[5.0, 1.0]),
             (24, &[-1.0]),
         ] {
