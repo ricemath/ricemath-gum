@@ -1,0 +1,5 @@
+I will port the summary API into the two assigned Go files with tests written first.
+I will preserve Rust validation order, arithmetic order, and error field names.
+I will use existing fixture replays and Go helpers, then run focused tests and the project gate.
+The required notes file records progress; no task plan or fixture will be changed.
+Read the Rust summary implementation and fixture formats; tests will cover validation order and both precisions.
