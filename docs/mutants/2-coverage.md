@@ -1,22 +1,22 @@
-Previously missed: 32; killed by this row: 1; equivalent: 5; unresolved: 26.
+Previously missed: 32; killed by this row: 3; equivalent: 5; unresolved: 24.
 
 Only the five entries explicitly marked equivalent have an equivalence argument. Other survivors are unresolved, not equivalent. Counts are limited to the original 32 mutations.
 
 | Location in src/coverage.rs | Mutation | Result and reason |
 |---|---|---|
 | 316:26 | - with / | Equivalent: the odd branch has odd m, so integer (m - 1) / 2 equals (m / 1) / 2. |
-| 413:23 | * with + | Pending: Changes the Newton density normalization; the present accuracy checks do not establish equivalence. |
+| 413:23 | * with + | Killed by tests/mutants_2_coverage.rs against the unmodified independent references or the m=1/m=2 identities. |
 | 413:55 | * with + | Killed by tests/mutants_2_coverage.rs against the unmodified independent references or the m=1/m=2 identities. |
-| 413:55 | * with / | Pending: Changes the Newton density normalization; the present accuracy checks do not establish equivalence. |
-| 417:45 | > with >= | Pending: Changes bracketing at an exact tail equality; exact-root behavior has an existing defect. |
-| 419:17 | * with + | Pending: Changes the bracket sequence and therefore the iterates; equivalence is not established. |
+| 413:55 | * with / | Killed by tests/mutants_2_coverage.rs against the unmodified independent references or the m=1/m=2 identities. |
+| 417:45 | > with >= | MISSED: Changes bracketing at an exact tail equality; exact-root behavior has an existing defect. |
+| 419:17 | * with + | MISSED: Changes the bracket sequence and therefore the iterates; equivalence is not established. |
 | 420:19 | += with *= | Equivalent: the bracket reaches a zero tail by hi=64 for m<=100, so neither 200 doublings nor a nonfinite hi is reached. |
 | 421:28 | || with && | Equivalent: the bracket reaches a zero tail by hi=64 for m<=100, so neither 200 doublings nor a nonfinite hi is reached. |
 | 421:22 | > with == | Equivalent: the bracket reaches a zero tail by hi=64 for m<=100, so neither 200 doublings nor a nonfinite hi is reached. |
 | 421:22 | > with >= | Equivalent: the bracket reaches a zero tail by hi=64 for m<=100, so neither 200 doublings nor a nonfinite hi is reached. |
-| 427:27 | * with + | Pending: Changes the initial iterate; equivalence is not established. |
-| 427:27 | * with / | Pending: Changes the initial iterate; equivalence is not established. |
-| 431:14 | > with >= | Pending: Changes which endpoint receives a zero residual; the existing exact-root return defect can change the result. |
+| 427:27 | * with + | MISSED: Changes the initial iterate; equivalence is not established. |
+| 427:27 | * with / | MISSED: Changes the initial iterate; equivalence is not established. |
+| 431:14 | > with >= | MISSED: Changes which endpoint receives a zero residual; the existing exact-root return defect can change the result. |
 | 437:38 | + with - | Pending: Changes the density used by the Newton step; equivalence is not established. |
 | 437:54 | * with + | Pending: Changes the density used by the Newton step; equivalence is not established. |
 | 437:44 | - with / | Pending: Changes the density used by the Newton step; equivalence is not established. |
