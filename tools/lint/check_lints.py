@@ -319,8 +319,8 @@ def self_test() -> list[str]:
         ("src/lib.rs", lambda t: t + "\n#[cfg_attr(test, deny(dead_code), expect(unused))]\n"),
         ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, deny(dead_code), '
          'expect(unused, reason = "x"))]\n'),
-        ("src/float.rs", lambda t: t.replace("#[expect(", "#[cfg_attr(test, expect(").replace(
-            ")]\nfn f32_from_f64", "), expect(unused))]\nfn f32_from_f64")),
+        ("src/lint_self_test.rs", lambda _: '#[cfg_attr(test, expect(unused, reason = "x"), '
+         'expect(dead_code))]\nfn f() {}\n'),
         ("tools/lint/ruff-baseline.toml", lambda t: t + '\n"extra-setting" = "ignored"\n'),
     ]
     with tempfile.TemporaryDirectory() as tmp:
@@ -332,7 +332,12 @@ def self_test() -> list[str]:
             work = pathlib.Path(tmp) / f"case{k}"
             shutil.copytree(base, work)
             path = work / rel
-            path.write_text(change(path.read_text(encoding="utf-8")), encoding="utf-8")
+            original = path.read_text(encoding="utf-8") if path.exists() else ""
+            path.write_text(change(original), encoding="utf-8")
+            if rel == "src/lint_self_test.rs":
+                # Account for the first expect; the second must still be detected.
+                with (work / "tools/lint/baseline.txt").open("a", encoding="utf-8") as listing:
+                    listing.write("\nsrc/lint_self_test.rs 1\n")
             if not check(work)[0]:
                 faults.append(f"self-test: change {k + 1} ({rel}) is not found")
     return faults
