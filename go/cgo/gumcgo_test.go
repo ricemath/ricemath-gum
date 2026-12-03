@@ -273,10 +273,33 @@ func benchmark(b *testing.B, name string, a api[float64]) {
 	b.Helper()
 	for _, r := range rows(b, "values.tsv") {
 		if r["function"] == name && r["error"] == "-" {
+			args := parsed(fixture.Floats(r["args"], ","))
+			n := integer(b, r["n"])
+			call := func() error { _, e := a.two[name](args[:n], args[n:]); return e }
+			if name == "monte_carlo_fixed" {
+				parts := strings.Split(r["variant"], "/")
+				inputs := make([]gum.Distribution[float64], 0, n)
+				offset := 0
+				for _, d := range strings.Split(parts[1], ".") {
+					inputs = append(inputs, dist(d, args[offset:]))
+					offset += 2
+					if d == "triangular" || d == "student_t" {
+						offset++
+					}
+				}
+				seed := word(b, parts[2][1:])
+				values := make([]float64, integer(b, parts[3][1:]))
+				x := make([]float64, n)
+				m := model[float64](r["variant"])
+				call = func() error {
+					rng := source{seed}
+					_, e := a.fixed(m, inputs, &rng, args[len(args)-1], x, values)
+					return e
+				}
+			}
 			b.ResetTimer()
 			for range b.N {
-				_, e := evaluate(b, a, r)
-				if e != nil {
+				if e := call(); e != nil {
 					b.Fatal(e)
 				}
 			}
