@@ -55,3 +55,36 @@ func TestSecondOrderStandardUncertaintyRouteP(t *testing.T) {
 	secondOrderProperties[float64](t)
 	secondOrderProperties[float32](t)
 }
+
+func secondOrderInvalid[T Float](t *testing.T) {
+	t.Helper()
+	calls := 0
+	model := ModelFunc[Jet[T]](func(x []Jet[T]) Jet[T] { calls++; return x[0].Sub(x[0].Powi(3)) })
+	for _, c := range []struct {
+		x, u []T
+		n    int
+		name string
+	}{
+		{nil, nil, 0, "x"},
+		{[]T{T(math.NaN())}, nil, 0, "x"},
+		{[]T{0}, nil, 0, "u"},
+		{[]T{0}, []T{-1}, 0, "u"},
+		{[]T{0}, []T{T(math.Inf(1))}, 0, "u"},
+		{[]T{0}, []T{1}, 0, "work"},
+	} {
+		_, err := SecondOrderStandardUncertainty(model, c.x, c.u, make([]Jet[T], c.n))
+		wantInvalid(t, err, c.name)
+	}
+	if calls != 0 {
+		t.Fatal("invalid input evaluated model")
+	}
+	_, err := SecondOrderStandardUncertainty(model, []T{0}, []T{1}, make([]Jet[T], 1))
+	if !errors.Is(err, ErrNoValue) {
+		t.Fatalf("negative variance: %v", err)
+	}
+}
+
+func TestSecondOrderStandardUncertaintyInvalidOrderAndNegativeVariance(t *testing.T) {
+	secondOrderInvalid[float64](t)
+	secondOrderInvalid[float32](t)
+}

@@ -6,3 +6,5 @@ Tests now cover all five fixture functions, both float types, Rust properties, a
 - 2026-12-03T05:07:21Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-2f1f2e212d6147cca31a39effef36b15.md, go/normal_test.go, go/sampling_test.go, go/second_order_test.go.
 The test-first run failed on the absent APIs as expected. Implementations now preserve Rust arithmetic and draw order with explicit rounding before sums; next compile and replay.
 All six files are implemented and formatted (632 lines); the focused race replay is running for every Rust fixture and property port.
+Focused race tests passed all 278 float64 and 273 float32 rows and every Rust property port. Lint found exhaustive-switch and test-size issues; split the monotonic check and made enum handling explicit, with no exceptions.
+Added second-order invalid-input precedence and negative-variance checks for both types. The full gate is running; adjusted accumulator syntax to satisfy gocritic while retaining arithmetic order.

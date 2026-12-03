@@ -35,9 +35,9 @@ func SecondOrderStandardUncertainty[T Float](model Model[Jet[T]], x, u []T, work
 			}
 			slope := d.DIj
 			uj2 := T(uj * uj)
-			second = T(T(T(T(T(slope*slope)/2)+T(d.DI*d.DIjj))*ui2)*uj2) + second
+			second += T(T(T(T(T(slope*slope)/2)+T(d.DI*d.DIjj))*ui2) * uj2)
 		}
-		first = T(T(ci*ci)*ui2) + first
+		first += T(T(ci*ci) * ui2)
 	}
 	total := first + second
 	if total < 0 {
