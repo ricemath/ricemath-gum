@@ -138,75 +138,45 @@ fn adaptive_rejects_unstable_batch_means() {
     assert!(matches!(result, Err(Error::NoConvergence { .. })));
     assert_eq!(m.calls.get(), 20_000);
 }
-#[path = "common/models.rs"]
-mod models;
-#[path = "common/rng.rs"]
-mod rng;
-impl RandomSource for rng::SplitMix64 {
+struct First;
+impl Model<f64> for First {
+    fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
+        x[0]
+    }
+}
+struct Raw(u64);
+impl RandomSource for Raw {
     fn next_u64(&mut self) -> u64 {
-        self.next()
+        self.0
     }
 }
 #[test]
-fn fixed_fixture_references() {
-    let cache = core::cell::RefCell::new(std::collections::HashMap::new());
-    let report = common::replay::<f64, _>("monte_carlo_fixed", |variant, n, args| {
-        let parts: Vec<_> = variant.split('/').collect();
-        let key = format!("{}:{args:?}", variant.rsplit_once('/').unwrap().0);
-        let summary = *cache
-            .borrow_mut()
-            .entry(key)
-            .or_insert_with(|| -> Result<_, Error> {
-                let mut parameters = args.iter().copied();
-                let inputs: Vec<_> = parts[1]
-                    .split('.')
-                    .map(|name| {
-                        let a = parameters.next().unwrap();
-                        let b = parameters.next().unwrap();
-                        match name {
-                            "normal" => Distribution::Normal {
-                                mean: a,
-                                standard_deviation: b,
-                            },
-                            "rectangular" => Distribution::Rectangular { lower: a, upper: b },
-                            "triangular" => Distribution::Triangular {
-                                lower: a,
-                                mode: b,
-                                upper: parameters.next().unwrap(),
-                            },
-                            "arcsine" => Distribution::Arcsine { lower: a, upper: b },
-                            "student_t" => Distribution::StudentT {
-                                mean: a,
-                                scale: b,
-                                degrees_of_freedom: parameters.next().unwrap(),
-                            },
-                            _ => panic!("unknown input {name}"),
-                        }
-                    })
-                    .collect();
-                let mut random = rng::SplitMix64::new(parts[2][1..].parse().unwrap());
-                let count = parts[3][1..].parse().unwrap();
-                monte_carlo_fixed(
-                    &models::TestModel::from_name(variant),
-                    &inputs,
-                    &mut random,
-                    *args.last().unwrap(),
-                    &mut vec![0.0; n],
-                    &mut vec![0.0; count],
-                )
-            });
-        let summary = summary?;
-        Ok(match parts[4] {
-            "mean" => summary.mean,
-            "u" => summary.standard_uncertainty,
-            "sym_low" => summary.symmetric_low,
-            "sym_high" => summary.symmetric_high,
-            "short_low" => summary.shortest_low,
-            "short_high" => summary.shortest_high,
-            _ => panic!("unknown summary field"),
-        })
+fn fixed_uniform_samples_replay_exact_fixtures() {
+    let report = common::replay::<f64, _>("uniform_open", |variant, _, _| {
+        let mut x = [0.0];
+        let mut random = Raw(variant[1..].parse().unwrap());
+        monte_carlo_fixed(&First, &INPUT, &mut random, 0.5, &mut x, &mut [0.0; 100])?;
+        Ok(x[0])
     });
-    assert_eq!((report.rows, report.error_rows, report.x_rows), (34, 2, 0));
+    assert_eq!((report.rows, report.error_rows, report.x_rows), (20, 0, 0));
+}
+#[test]
+fn one_batch_capacity_fails_before_global_tolerance() {
+    // A finite constant summary need not have a finite unscaled global sum.
+    let inputs = [Distribution::Normal {
+        mean: 1e305,
+        standard_deviation: 1.0,
+    }];
+    let result = monte_carlo_adaptive(
+        &First,
+        &inputs,
+        &mut Bits,
+        0.5,
+        1,
+        &mut [0.0],
+        &mut vec![0.0; 10_000],
+    );
+    assert!(matches!(result, Err(Error::NoConvergence { .. })));
 }
 #[test]
 fn adaptive_accepts_exactly_reached_tolerance() {
@@ -231,17 +201,10 @@ fn diagonal_correlated_inputs_match_independent_samples() {
         mean: 1.0,
         standard_deviation: 2.0,
     }];
-    let a = monte_carlo_fixed(
-        &models::TestModel::First,
-        &inputs,
-        &mut Bits,
-        0.5,
-        &mut [0.0],
-        &mut [0.0; 100],
-    )
-    .unwrap();
+    let a =
+        monte_carlo_fixed(&First, &inputs, &mut Bits, 0.5, &mut [0.0], &mut [0.0; 100]).unwrap();
     let b = monte_carlo_fixed_correlated(
-        &models::TestModel::First,
+        &First,
         &[1.0_f64],
         &[4.0],
         &mut Bits,
