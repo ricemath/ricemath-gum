@@ -901,11 +901,9 @@ class Gen:
             args = x + u + nu + r + [p]
             vals = budget_chain(
                 name,
-                [mpf(v) for v in x],
-                [mpf(v) for v in u],
-                [mpf(v) for v in nu],
+                ([mpf(v) for v in x], [mpf(v) for v in u], [mpf(v) for v in nu]),
                 [mpf(v) for v in r],
-                p=mpf(p),
+                mpf(p),
             )
             scales = budget_scales(name, args, n, vals, corr=bool(r))
             for field, o in vals.items():
@@ -945,9 +943,15 @@ class Gen:
                 for seed in (1, 42, 2026):
                     for index in (0, 1, 5, 17):
                         with mpmath.workdps(DPS):
-                            o, mag, dec = sampling.draw(dist, p, seed, index, "mp", mantissa=typ.mantissa)
-                        xv, _m, fdec = sampling.draw(dist, p, seed, index, kind, mantissa=typ.mantissa)
-                        x64, _m2, d64 = sampling.draw(dist, p, seed, index, "f64", mantissa=typ.mantissa)
+                            o, mag, dec = sampling.draw(
+                                dist, p, seed, index, ("mp", typ.mantissa)
+                            )
+                        xv, _m, fdec = sampling.draw(
+                            dist, p, seed, index, (kind, typ.mantissa)
+                        )
+                        x64, _m2, d64 = sampling.draw(
+                            dist, p, seed, index, ("f64", typ.mantissa)
+                        )
                         if fdec != dec or d64 != dec:
                             self.flips += 1
                             continue
@@ -1258,9 +1262,10 @@ def exact_moment_sd(name: str, x: list[float], u: list[float]) -> float | None:
 
 
 def budget_chain(
-    name: str, x: list[Any], u: list[Any], nu: list[Any], r: list[Any], *, p: Num
+    name: str, inputs: tuple[list[Any], list[Any], list[Any]], r: list[Any], p: Num
 ) -> dict[str, Any]:
-    """Return the five fields of the budget at 60 digits (sympy derivatives)."""
+    """Return the five budget fields for inputs (x, u, nu) at 60 digits."""
+    x, u, nu = inputs
     n = len(x)
     y = fm.model_value(name, x)
     c = [fm.sym_derivative(name, x, fm.unit_orders(n, i)) for i in range(n)]
@@ -1280,7 +1285,7 @@ def budget_scales(
     def split(a: list[Any]) -> dict[str, Any]:
         x, u, nu = a[:n], a[n : 2 * n], a[2 * n : 3 * n]
         r = a[3 * n : 3 * n + n * n] if corr else []
-        return budget_chain(name, x, u, nu, r, p=a[-1])
+        return budget_chain(name, (x, u, nu), r, a[-1])
 
     h = mpmath.mpf(10) ** -25
     for k, a in enumerate(am):

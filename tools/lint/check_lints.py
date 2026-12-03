@@ -284,9 +284,11 @@ def rule_5(root: pathlib.Path, faults: list[str]) -> None:
           if (root / d).is_dir()]
     if not py:
         return
+    # The fixed launcher treats the resolved Ruff path and repository paths as arguments.
     run = subprocess.run(
-        [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *py],
-        cwd=root, capture_output=True, text=True, check=False, shell=False)
+        ["/usr/bin/env", "--", ruff, "check", "--config", "tools/lint/ruff.toml",
+         "--output-format", "json", *py],
+        cwd=root, capture_output=True, text=True, check=False)
     found = {(str(pathlib.Path(r["filename"]).resolve().relative_to(root.resolve())), r["code"])
              for r in json.loads(run.stdout or "[]") if r.get("code")}
     want = ruff_pairs_of_baseline(text)
