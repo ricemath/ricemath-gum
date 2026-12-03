@@ -5,10 +5,7 @@ import "math"
 // EffectiveDegreesOfFreedom returns (sum (c u)^2)^2 / sum ((c u)^4/nu), dimensionless.
 // InvalidInputError names c, u, then nu; NoValueError reports zero or overflowing contributions/results.
 func EffectiveDegreesOfFreedom[T Float](c, u, nu []T) (T, error) {
-	if err := checkCU(c, u); err != nil {
-		return 0, err
-	}
-	if err := checkNu(nu, len(c)); err != nil {
+	if err := firstInputError(checkCU(c, u), checkNu(nu, len(c))); err != nil {
 		return 0, err
 	}
 	var m, s, d T

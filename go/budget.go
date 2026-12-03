@@ -18,13 +18,7 @@ func UncertaintyBudget[T Float](model Model[Dual[T]], x, u, nu, r []T, p T, work
 	if err != nil {
 		return b, err
 	}
-	if err = checkLen("u", u, len(x)); err != nil {
-		return b, err
-	}
-	if err = checkAllNonNegative("u", u); err != nil {
-		return b, err
-	}
-	if err = checkNu(nu, len(x)); err != nil {
+	if err := firstInputError(checkLen("u", u, len(x)), checkAllNonNegative("u", u), checkNu(nu, len(x))); err != nil {
 		return b, err
 	}
 	if !isFinite(p) || p <= 0 || p >= 1 {
@@ -119,16 +113,7 @@ func checkContributions[T Float](c, u, out []T) error {
 // For Y=constant product X^p, x and u share input units. InvalidInputError names p, x, then u;
 // x must be nonzero. NoValueError reports nonfinite terms/results.
 func RelativeUncertaintyPowerModel[T Float](p, x, u []T) (T, error) {
-	if err := checkNotEmpty("p", p); err != nil {
-		return 0, err
-	}
-	if err := checkAllFinite("p", p); err != nil {
-		return 0, err
-	}
-	if err := checkLen("x", x, len(p)); err != nil {
-		return 0, err
-	}
-	if err := checkAllFinite("x", x); err != nil {
+	if err := firstInputError(checkNotEmpty("p", p), checkAllFinite("p", p), checkLen("x", x, len(p)), checkAllFinite("x", x)); err != nil {
 		return 0, err
 	}
 	for _, xi := range x {
@@ -136,10 +121,7 @@ func RelativeUncertaintyPowerModel[T Float](p, x, u []T) (T, error) {
 			return 0, invalid("x", "each value must be nonzero")
 		}
 	}
-	if err := checkLen("u", u, len(p)); err != nil {
-		return 0, err
-	}
-	if err := checkAllNonNegative("u", u); err != nil {
+	if err := firstInputError(checkLen("u", u, len(p)), checkAllNonNegative("u", u)); err != nil {
 		return 0, err
 	}
 	var m, sum T
@@ -158,4 +140,13 @@ func RelativeUncertaintyPowerModel[T Float](p, x, u []T) (T, error) {
 		sum += T(v * v)
 	}
 	return value(T(m * sqrt(sum)))
+}
+
+func firstInputError(checks ...error) error {
+	for _, err := range checks {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
 }

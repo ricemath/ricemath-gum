@@ -101,7 +101,39 @@ func TestMonteCarloFixedAdaptiveReplay(t *testing.T) {
 	monteCarloReplay[float64](t)
 	monteCarloReplay[float32](t)
 }
+
 func TestMcResultMonteCarloProperties(t *testing.T) {
 	monteCarloProperties[float64](t)
 	monteCarloProperties[float32](t)
+}
+
+func correlatedChecks[T Float](t *testing.T) {
+	t.Helper()
+	model := mcModel[T]("first")
+	mean := []T{2}
+	covariance := []T{4}
+	p := T(0.95)
+	a, err := MonteCarloFixedCorrelated(model, mean, covariance, &sampleSource{9}, p, make([]T, 3), make([]T, 1000))
+	check(t, err == nil)
+	b, err := MonteCarloFixed(model, []Distribution[T]{NewNormal[T](2, 2)}, &sampleSource{9}, p, make([]T, 1), make([]T, 1000))
+	check(t, err == nil)
+	for _, f := range []string{"mean", "u", "sym_low", "sym_high", "short_low", "short_high"} {
+		bitsEq(t, summaryField(a, f), summaryField(b, f))
+	}
+	for _, tt := range []struct {
+		mean, v []T
+		p       T
+		work    int
+		want    string
+	}{
+		{nil, nil, 0, 0, "InvalidInput:mean"}, {[]T{T(math.NaN())}, nil, 0, 0, "InvalidInput:mean"}, {mean, nil, 0, 0, "InvalidInput:v"}, {mean, []T{-1}, 0, 0, "InvalidInput:v"}, {mean, covariance, 0, 0, "InvalidInput:p"}, {mean, covariance, p, 2, "InvalidInput:work"}, {[]T{0, 0}, []T{1, 2, 2, 1}, p, 8, "NoValue"}, {[]T{0, 0}, []T{1, 0, T(math.Copysign(0, -1)), 1}, p, 8, "InvalidInput:v"},
+	} {
+		_, err = MonteCarloFixedCorrelated(model, tt.mean, tt.v, &sampleSource{1}, tt.p, make([]T, tt.work), make([]T, 100))
+		check(t, errorMatches(tt.want, err))
+	}
+}
+
+func TestMonteCarloFixedCorrelated(t *testing.T) {
+	correlatedChecks[float64](t)
+	correlatedChecks[float32](t)
 }

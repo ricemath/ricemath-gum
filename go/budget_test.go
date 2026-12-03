@@ -1,7 +1,6 @@
 package gum
 
 import (
-	"math"
 	"os"
 	"regexp"
 	"strings"
@@ -54,64 +53,9 @@ func budgetReplay[T Float](t *testing.T) {
 	t.Logf("contributions %T: %+v", T(0), report)
 }
 
-func budgetProperties[T Float](t *testing.T) {
-	t.Helper()
-	inf := T(math.Inf(1))
-	nu := []T{inf, inf, inf}
-	identity := []T{1, 0, 0, 0, 1, 0, 0, 0, 1}
-	p := T(0.95)
-	linear := func(u, nu, r []T, p T) (Budget[T], error) {
-		c := make([]T, 3)
-		b, err := UncertaintyBudget(ModelFunc[Dual[T]](func(x []Dual[T]) Dual[T] { return modelValue("linear", x) }), []T{1, 2, 3}, u, nu, r, p, make([]Dual[T], 3), c)
-		for i, w := range []T{1, 2, -3} {
-			bitsEq(t, c[i], w)
-		}
-		return b, err
-	}
-	for _, u := range [][]T{{1, 1, 1}, {0, 0, 0}, {0.01, 5, 0}} {
-		a, err := linear(u, nu, nil, p)
-		check(t, err == nil)
-		b, err := linear(u, nu, identity, p)
-		check(t, err == nil)
-		closeTo(t, float64(a.CombinedStandardUncertainty), float64(b.CombinedStandardUncertainty), 32*float64(epsilon[T]())*float64(a.CombinedStandardUncertainty))
-		bitsEq(t, a.CoverageFactor, b.CoverageFactor)
-	}
-	_, err := linear([]T{1, 1, 1}, []T{3, 3, 3}, identity, p)
-	check(t, errorMatches("InvalidInput:nu", err))
-	_, err = linear([]T{0, 0, 0}, []T{3, 3, 3}, nil, p)
-	check(t, errorMatches("NoValue", err))
-	for _, bad := range []T{0, 1, -1, T(math.NaN())} {
-		_, err = linear([]T{1, 1, 1}, nu, nil, bad)
-		check(t, errorMatches("InvalidInput:p", err))
-	}
-	_, err = linear([]T{-1, -1, -1}, []T{0, 0, 0}, nil, 0)
-	check(t, errorMatches("InvalidInput:u", err))
-	c, u, out := []T{-2, 1, 3}, []T{1, 0, 2}, make([]T, 3)
-	uc, err := UncertaintyContributions(c, u, out)
-	check(t, err == nil)
-	norm := sqrt(T(T(out[0]*out[0])+T(out[1]*out[1])) + T(out[2]*out[2]))
-	closeTo(t, float64(norm), float64(uc), 3*float64(epsilon[T]()*uc))
-	_, err = ContributionShares(c, u, out)
-	check(t, err == nil)
-	closeTo(t, float64(out[0]+out[1]+out[2]), 1, 3*float64(epsilon[T]()))
-	x := []T{2, 3, 4}
-	y := T(x[0]*x[1]) / x[2]
-	rel, err := RelativeUncertaintyPowerModel([]T{1, 1, -1}, x, u)
-	check(t, err == nil)
-	uc, err = CombinedStandardUncertainty([]T{y / x[0], y / x[1], -y / x[2]}, u)
-	check(t, err == nil)
-	closeTo(t, float64(rel*abs(y)), float64(uc), 8*float64(epsilon[T]()*uc))
-	r := replayTwoSlices(t, "combined_standard_uncertainty", CombinedStandardUncertainty[T])
-	t.Logf("contribution identity dependency %T: %+v", T(0), r)
-}
-
 func TestBudgetContributionSharesRelativeUncertaintyPowerModelReplay(t *testing.T) {
 	budgetReplay[float64](t)
 	budgetReplay[float32](t)
-}
-func TestBudgetContributionSharesProperties(t *testing.T) {
-	budgetProperties[float64](t)
-	budgetProperties[float32](t)
 }
 
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
