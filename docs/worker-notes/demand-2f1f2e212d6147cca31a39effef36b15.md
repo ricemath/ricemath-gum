@@ -9,3 +9,5 @@ All six files are implemented and formatted (632 lines); the focused race replay
 Focused race tests passed all 278 float64 and 273 float32 rows and every Rust property port. Lint found exhaustive-switch and test-size issues; split the monotonic check and made enum handling explicit, with no exceptions.
 Added second-order invalid-input precedence and negative-variance checks for both types. The full gate is running; adjusted accumulator syntax to satisfy gocritic while retaining arithmetic order.
 Go lint now reports 0 issues. The change is 702 Go lines across the six assigned files plus required worker notes; no property ports were omitted. The gate passed fixture integrity and language lints and is running Rust tests.
+The full gate continues through Rust/C tests without failures; Go lint is clean and all property ports fit. Waiting for no_std, documentation, and Go integration/cross-build checks.
+The final focused race run passed, including new negative-variance checks; each new test finished under 0.1 seconds. Standard Rust/C tests and doctests passed; the gate has reached no_std validation.
