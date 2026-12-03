@@ -222,11 +222,7 @@ func replayMultivariate[T Float](t *testing.T) {
 			continue
 		}
 		r.xRows++
-		x, scale := number(t, fields[7]), number(t, fields[5])
-		if !(math.Abs(float64(out[entry])-x) <= 1e-6*scale) {
-			failures = append(failures, "route X: "+line)
-		}
-		failures = append(failures, symmetryFailures(out, m)...)
+		failures = append(failures, multivariateChecks(t, fields, out, entry, m)...)
 
 	}
 	if r.rows != 26 || r.errorRows != 8 {
@@ -290,4 +286,14 @@ func symmetryFailures[T Float](out []T, m int) []string {
 		}
 	}
 	return nil
+}
+
+func multivariateChecks[T Float](t replayTesting, fields []string, out []T, entry, m int) []string {
+	t.Helper()
+	failures := symmetryFailures(out, m)
+	x, scale := number(t, fields[7]), number(t, fields[5])
+	if !(math.Abs(float64(out[entry])-x) <= 1e-6*scale) {
+		failures = append(failures, "route X: "+strings.Join(fields, "\t"))
+	}
+	return failures
 }
