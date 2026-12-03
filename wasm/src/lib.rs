@@ -350,18 +350,109 @@ fn room(a: usize, b: usize) -> Result<usize, Fault> {
         .filter(|n| *n <= MAX_VALUES)
         .ok_or(Fault::BadCall("buffer too large"))
 }
+fn summary_out<T: Float>(
+    out: &mut Vec<f64>,
+    r: Result<McSummary<T>, Error>,
+    names: &[&str],
+) -> Result<(), Fault> {
+    out.extend(summary_values(r.map_err(|e| Fault::Core(fault_of(&e, names)))?).map(Float::to_f64));
+    Ok(())
+}
 floats!(f_type_b_df, type_b_degrees_of_freedom, relative_uncertainty);
 floats!(f_rectangular, type_b_rectangular, half_width);
 floats!(f_triangular, type_b_triangular, half_width);
 floats!(f_arcsine, type_b_arcsine, half_width);
 floats!(f_trapezoidal, type_b_trapezoidal, half_width, beta);
 floats!(f_curvilinear, type_b_curvilinear_trapezoidal, half_width, d);
-fn remaining<T: Float>(function: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
-    let names: &[&str] = match function {
-        11 => &["c", "u", "nu"],
-        13 => &["values", "p"],
-        15 => &["model", "inputs", "rng", "p", "x", "values"],
-        16 => &[
+fn f_slices<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    let (x, y) = (a.counted::<T>()?, a.rest::<T>());
+    let mut o = vec![T::ZERO; x.len()];
+    let (r, names): (_, &[&str]) = match f {
+        21 => (
+            uncertainty_contributions(&x, &y, &mut o),
+            &["c", "u", "out"],
+        ),
+        22 => (contribution_shares(&x, &y, &mut o), &["c", "u", "out"]),
+        33 => (type_a_covariance_of_means(&x, &y), &["x", "y"]),
+        _ => (type_a_correlation(&x, &y), &["x", "y"]),
+    };
+    push(out, r, names)?;
+    if f < 23 {
+        out.extend(o.iter().map(|v| v.to_f64()));
+    }
+    Ok(())
+}
+fn f_multivariate<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    let m = a.int()?;
+    let mm = square(m)?;
+    if f == 36 {
+        room(m, mm)?;
+        let values = a.rest::<T>();
+        let (mut e, mut c) = (vec![T::ZERO; m], vec![T::ZERO; mm]);
+        mc_multivariate_summary(&values, m, &mut e, &mut c)
+            .map_err(|e| Fault::Core(fault_of(&e, &["values", "m", "estimate", "covariance"])))?;
+        out.extend(e.iter().chain(&c).map(|v| v.to_f64()));
+        Ok(())
+    } else {
+        let (p, e, c) = (a.float::<T>()?, a.counted::<T>()?, a.counted::<T>()?);
+        let v = a.rest::<T>();
+        let mut work = vec![T::ZERO; room(mm, v.len().checked_div(m).unwrap_or(0))?];
+        push(
+            out,
+            mc_coverage_region_factor(&v, m, &e, &c, p, &mut work),
+            &["values", "m", "estimate", "covariance", "p", "work"],
+        )
+    }
+}
+fn f_budget<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    let (m, p, x) = (model(a)?, a.float::<T>()?, a.counted::<T>()?);
+    let (u, nu, r) = (a.counted::<T>()?, a.counted::<T>()?, a.rest::<T>());
+    let (mut work, mut c) = (
+        vec![Dual::constant(T::ZERO); x.len()],
+        vec![T::ZERO; x.len()],
+    );
+    let r = if r.is_empty() {
+        None
+    } else {
+        Some(r.as_slice())
+    };
+    let b = uncertainty_budget(&m, &x, &u, &nu, r, p, &mut work, &mut c).map_err(|e| {
+        Fault::Core(fault_of(
+            &e,
+            &["model", "x", "u", "nu", "r", "p", "work", "c"],
+        ))
+    })?;
+    out.extend(
+        [
+            b.y,
+            b.combined_standard_uncertainty,
+            b.effective_degrees_of_freedom,
+            b.coverage_factor,
+            b.expanded_uncertainty,
+        ]
+        .map(Float::to_f64),
+    );
+    out.extend(c.iter().map(|v| v.to_f64()));
+    Ok(())
+}
+fn f_monte_carlo<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    let (m, p, mut rng) = (model(a)?, a.float::<T>()?, SplitMix(a.bits()?));
+    let mut values = vec![T::ZERO; a.int()?];
+    if f == 31 {
+        let (mean, v) = (a.counted::<T>()?, a.rest::<T>());
+        let mut work = vec![T::ZERO; room(square(mean.len())?, room(mean.len(), mean.len())?)?];
+        return summary_out(
+            out,
+            monte_carlo_fixed_correlated(&m, &mean, &v, &mut rng, p, &mut work, &mut values),
+            &["model", "mean", "v", "rng", "p", "work", "values"],
+        );
+    }
+    let digits = if f == 16 { a.small()? } else { 0 };
+    let n = a.int()?;
+    let names: &[&str] = if f == 15 {
+        &["model", "inputs", "rng", "p", "x", "values"]
+    } else {
+        &[
             "model",
             "inputs",
             "rng",
@@ -369,62 +460,71 @@ fn remaining<T: Float>(function: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> R
             "significant_digits",
             "x",
             "values",
-        ],
-        17 => &["model", "x", "u", "nu", "r", "p", "work", "c"],
-        21 | 22 => &["c", "u", "out"],
-        23 => &["p", "x", "u"],
-        31 => &["model", "mean", "v", "rng", "p", "work", "values"],
-        32 => &["values"],
-        33 | 34 => &["x", "y"],
-        35 => &[
-            "y",
-            "u_expanded",
-            "low",
-            "high",
-            "u_mc",
-            "significant_digits",
-        ],
-        36 => &["values", "m", "estimate", "covariance"],
-        37 => &["values", "m", "estimate", "covariance", "p", "work"],
-        _ => &[],
+        ]
     };
-    let fail = |e| Fault::Core(fault_of(&e, names));
-    match function {
+    let mut inputs = Vec::new();
+    for _ in 0..n {
+        let kind = i32::try_from(a.int()?).map_err(|_| Fault::BadCall("kind too large"))?;
+        let d = RmGumDistribution {
+            kind,
+            a: a.float::<T>()?,
+            b: a.float::<T>()?,
+            c: a.float::<T>()?,
+        };
+        inputs.push(distribution_of(&d).map_err(|e| Fault::Core(fault_of(&e, names)))?);
+    }
+    a.end()?;
+    let mut x = vec![T::ZERO; n];
+    if f == 15 {
+        summary_out(
+            out,
+            monte_carlo_fixed(&m, &inputs, &mut rng, p, &mut x, &mut values),
+            names,
+        )
+    } else {
+        let r = monte_carlo_adaptive(&m, &inputs, &mut rng, p, digits, &mut x, &mut values)
+            .map_err(|e| Fault::Core(fault_of(&e, names)))?;
+        summary_out(out, Ok(r.summary), names)?;
+        for count in [r.trials, r.batches] {
+            out.push(f64::from(
+                u32::try_from(count).map_err(|_| Fault::BadCall("count too large"))?,
+            ));
+        }
+        out.push(r.numerical_tolerance.to_f64());
+        Ok(())
+    }
+}
+fn remaining<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    match f {
         7 => f_type_b_df::<T>(a, out),
         38 => f_rectangular::<T>(a, out),
         39 => f_triangular::<T>(a, out),
         40 => f_arcsine::<T>(a, out),
         41 => f_trapezoidal::<T>(a, out),
         42 => f_curvilinear::<T>(a, out),
+        21 | 22 | 33 | 34 => f_slices::<T>(f, a, out),
+        36 | 37 => f_multivariate::<T>(f, a, out),
+        17 => f_budget::<T>(a, out),
+        15 | 16 | 31 => f_monte_carlo::<T>(f, a, out),
         11 | 23 => {
             let (x, y, z) = (a.counted::<T>()?, a.counted::<T>()?, a.rest::<T>());
-            push(
-                out,
-                if function == 11 {
-                    effective_degrees_of_freedom(&x, &y, &z)
-                } else {
-                    relative_uncertainty_power_model(&x, &y, &z)
-                },
-                names,
-            )
-        }
-        21 | 22 | 33 | 34 => {
-            let (x, y) = (a.counted::<T>()?, a.rest::<T>());
-            let mut o = vec![T::ZERO; x.len()];
-            let r = match function {
-                21 => uncertainty_contributions(&x, &y, &mut o),
-                22 => contribution_shares(&x, &y, &mut o),
-                33 => type_a_covariance_of_means(&x, &y),
-                _ => type_a_correlation(&x, &y),
-            };
-            push(out, r, names)?;
-            if function < 23 {
-                out.extend(o.iter().map(|v| v.to_f64()));
+            if f == 11 {
+                push(
+                    out,
+                    effective_degrees_of_freedom(&x, &y, &z),
+                    &["c", "u", "nu"],
+                )
+            } else {
+                push(
+                    out,
+                    relative_uncertainty_power_model(&x, &y, &z),
+                    &["p", "x", "u"],
+                )
             }
-            Ok(())
         }
         32 => {
-            let v = type_a_evaluation(&a.rest::<T>()).map_err(fail)?;
+            let v = type_a_evaluation(&a.rest::<T>())
+                .map_err(|e| Fault::Core(fault_of(&e, &["values"])))?;
             out.extend(
                 [
                     v.mean,
@@ -438,163 +538,27 @@ fn remaining<T: Float>(function: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> R
         }
         13 => {
             let (p, mut values) = (a.float::<T>()?, a.rest::<T>());
-            out.extend(
-                summary_values(mc_summary(&mut values, p).map_err(fail)?).map(Float::to_f64),
-            );
-            Ok(())
+            summary_out(out, mc_summary(&mut values, p), &["values", "p"])
         }
         35 => {
-            let (y, u, low, high, mc, digits) = (
-                a.float::<T>()?,
-                a.float::<T>()?,
-                a.float::<T>()?,
-                a.float::<T>()?,
-                a.float::<T>()?,
-                a.small()?,
-            );
+            let (y, u, low) = (a.float::<T>()?, a.float::<T>()?, a.float::<T>()?);
+            let (high, mc, digits) = (a.float::<T>()?, a.float::<T>()?, a.small()?);
             a.end()?;
-            let g = gum_validation(y, u, low, high, mc, digits).map_err(fail)?;
-            out.extend(
-                [
-                    g.d_low,
-                    g.d_high,
-                    g.delta,
-                    if g.passed { T::ONE } else { T::ZERO },
-                ]
-                .map(Float::to_f64),
-            );
-            Ok(())
-        }
-        36 | 37 => {
-            let m = a.int()?;
-            let mm = square(m)?;
-            if function == 36 {
-                let values = a.rest::<T>();
-                let (mut e, mut c) = (vec![T::ZERO; m], vec![T::ZERO; mm]);
-                room(m, mm)?;
-                mc_multivariate_summary(&values, m, &mut e, &mut c).map_err(fail)?;
-                out.extend(e.iter().chain(&c).map(|v| v.to_f64()));
-                Ok(())
-            } else {
-                let (p, e, c, v) = (
-                    a.float::<T>()?,
-                    a.counted::<T>()?,
-                    a.counted::<T>()?,
-                    a.rest::<T>(),
-                );
-                let mut work = vec![T::ZERO; room(mm, v.len().checked_div(m).unwrap_or(0))?];
-                push(
-                    out,
-                    mc_coverage_region_factor(&v, m, &e, &c, p, &mut work),
-                    names,
-                )
-            }
-        }
-        17 => {
-            let (m, p, x, u, nu, r) = (
-                model(a)?,
-                a.float::<T>()?,
-                a.counted::<T>()?,
-                a.counted::<T>()?,
-                a.counted::<T>()?,
-                a.rest::<T>(),
-            );
-            let (mut work, mut c) = (
-                vec![Dual::constant(T::ZERO); x.len()],
-                vec![T::ZERO; x.len()],
-            );
-            let b = uncertainty_budget(
-                &m,
-                &x,
-                &u,
-                &nu,
-                if r.is_empty() { None } else { Some(&r) },
-                p,
-                &mut work,
-                &mut c,
-            )
-            .map_err(fail)?;
-            out.extend(
-                [
-                    b.y,
-                    b.combined_standard_uncertainty,
-                    b.effective_degrees_of_freedom,
-                    b.coverage_factor,
-                    b.expanded_uncertainty,
-                ]
-                .map(Float::to_f64),
-            );
-            out.extend(c.iter().map(|v| v.to_f64()));
-            Ok(())
-        }
-        15 | 16 | 31 => {
-            let (m, p, mut rng, count) =
-                (model(a)?, a.float::<T>()?, SplitMix(a.bits()?), a.int()?);
-            let mut values = vec![T::ZERO; count];
-            if function == 31 {
-                let (mean, v) = (a.counted::<T>()?, a.rest::<T>());
-                let mut work =
-                    vec![T::ZERO; room(square(mean.len())?, room(mean.len(), mean.len())?)?];
-                out.extend(
-                    summary_values(
-                        monte_carlo_fixed_correlated(
-                            &m,
-                            &mean,
-                            &v,
-                            &mut rng,
-                            p,
-                            &mut work,
-                            &mut values,
-                        )
-                        .map_err(fail)?,
-                    )
-                    .map(Float::to_f64),
-                );
-            } else {
-                let digits = if function == 16 { a.small()? } else { 0 };
-                let n = a.int()?;
-                let mut inputs = Vec::new();
-                for _ in 0..n {
-                    let kind =
-                        i32::try_from(a.int()?).map_err(|_| Fault::BadCall("kind too large"))?;
-                    inputs.push(
-                        distribution_of(&RmGumDistribution {
-                            kind,
-                            a: a.float::<T>()?,
-                            b: a.float::<T>()?,
-                            c: a.float::<T>()?,
-                        })
-                        .map_err(fail)?,
-                    );
-                }
-                a.end()?;
-                let mut x = vec![T::ZERO; n];
-                if function == 15 {
-                    out.extend(
-                        summary_values(
-                            monte_carlo_fixed(&m, &inputs, &mut rng, p, &mut x, &mut values)
-                                .map_err(fail)?,
-                        )
-                        .map(Float::to_f64),
-                    );
-                } else {
-                    let r =
-                        monte_carlo_adaptive(&m, &inputs, &mut rng, p, digits, &mut x, &mut values)
-                            .map_err(fail)?;
-                    out.extend(summary_values(r.summary).map(Float::to_f64));
-                    out.extend([
-                        f64::from(
-                            u32::try_from(r.trials)
-                                .map_err(|_| Fault::BadCall("trials too large"))?,
-                        ),
-                        f64::from(
-                            u32::try_from(r.batches)
-                                .map_err(|_| Fault::BadCall("batches too large"))?,
-                        ),
-                        r.numerical_tolerance.to_f64(),
-                    ]);
-                }
-            }
+            let g = gum_validation(y, u, low, high, mc, digits).map_err(|e| {
+                Fault::Core(fault_of(
+                    &e,
+                    &[
+                        "y",
+                        "u_expanded",
+                        "low",
+                        "high",
+                        "u_mc",
+                        "significant_digits",
+                    ],
+                ))
+            })?;
+            out.extend([g.d_low, g.d_high, g.delta].map(Float::to_f64));
+            out.push(f64::from(u8::from(g.passed)));
             Ok(())
         }
         _ => Err(Fault::BadCall("unknown function")),
@@ -925,16 +889,7 @@ mod tests {
         ] {
             same(id, &[3.0, 1.0, 2.0, 4.0, 0.2, 0.3, 0.4], &one(result));
         }
-        let summary = |s: McSummary<T>| {
-            [
-                s.mean,
-                s.standard_uncertainty,
-                s.symmetric_low,
-                s.symmetric_high,
-                s.shortest_low,
-                s.shortest_high,
-            ]
-        };
+        let summary = summary_values;
         same(
             13,
             &[0.5, 1.0, 2.0, 4.0],
@@ -967,6 +922,14 @@ mod tests {
                 t(0.5),
                 &mut [T::ZERO; 4],
             )),
+        );
+    }
+    fn budget_welch_calls<T: Float>() {
+        let t = T::from_f64;
+        let (x, u, nu) = (
+            [1.0, 2.0, 4.0].map(t),
+            [0.2, 0.3, 0.4].map(t),
+            [8.0, 9.0, 10.0].map(t),
         );
         for (id, result) in [
             (38, type_b_rectangular(t(2.0))),
@@ -1028,6 +991,10 @@ mod tests {
                 cs[2],
             ],
         );
+    }
+    fn monte_carlo_calls<T: Float>() {
+        let t = T::from_f64;
+        let summary = summary_values;
         let d = ricemath_gum::Distribution::Normal {
             mean: t(2.0),
             standard_deviation: T::ZERO,
@@ -1095,6 +1062,10 @@ mod tests {
     fn remaining_functions_give_core_bits() {
         remaining_calls::<f64>();
         remaining_calls::<f32>();
+        budget_welch_calls::<f64>();
+        budget_welch_calls::<f32>();
+        monte_carlo_calls::<f64>();
+        monte_carlo_calls::<f32>();
     }
     fn remaining_errors<T: Float>() {
         for (f, args, code, field) in [
@@ -1112,7 +1083,7 @@ mod tests {
             assert_eq!(run::<T>(f), code, "function {f}");
             STATE.with(|s| {
                 let s = s.borrow();
-                assert!(s.result.is_empty());
+                assert_eq!(s.result.len(), 0);
                 assert_eq!(
                     &s.detail.field[..field.len()],
                     field
