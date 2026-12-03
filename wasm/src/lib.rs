@@ -861,159 +861,123 @@ mod tests {
     }
     fn remaining_calls<T: Float>() {
         let t = T::from_f64;
-        let (mut x, u, nu) = (
-            [1.0, 2.0, 4.0].map(t),
-            [0.2, 0.3, 0.4].map(t),
-            [8.0, 9.0, 10.0].map(t),
-        );
-        same(7, &[0.2], &one(type_b_degrees_of_freedom(t(0.2))));
-        same(
-            11,
-            &[3.0, 1.0, 2.0, 4.0, 3.0, 0.2, 0.3, 0.4, 8.0, 9.0, 10.0],
-            &one(effective_degrees_of_freedom(&x, &u, &nu)),
-        );
-        let a = type_a_evaluation(&x).unwrap();
-        same(
-            32,
-            &[1.0, 2.0, 4.0],
-            &[
-                a.mean,
-                a.standard_deviation,
-                a.standard_uncertainty,
-                a.degrees_of_freedom,
-            ],
-        );
         for (id, result) in [
-            (33, type_a_covariance_of_means(&x, &u)),
-            (34, type_a_correlation(&x, &u)),
-        ] {
-            same(id, &[3.0, 1.0, 2.0, 4.0, 0.2, 0.3, 0.4], &one(result));
-        }
-        let summary = summary_values;
-        same(
-            13,
-            &[0.5, 1.0, 2.0, 4.0],
-            &summary(mc_summary(&mut x, t(0.5)).unwrap()),
-        );
-        let g = gum_validation(t(2.0), t(1.0), t(1.0), t(3.0), t(0.5), 2).unwrap();
-        same(
-            35,
-            &[2.0, 1.0, 1.0, 3.0, 0.5, 2.0],
-            &[
-                g.d_low,
-                g.d_high,
-                g.delta,
-                if g.passed { T::ONE } else { T::ZERO },
-            ],
-        );
-        let (mut e, mut c) = ([T::ZERO; 1], [T::ZERO; 1]);
-        mc_multivariate_summary(&x, 1, &mut e, &mut c).unwrap();
-        same(36, &[1.0, 1.0, 2.0, 4.0], &[e[0], c[0]]);
-        let mut args = vec![1.0, 0.5, 1.0, e[0].to_f64(), 1.0, c[0].to_f64()];
-        args.extend([1.0, 2.0, 4.0]);
-        same(
-            37,
-            &args,
-            &one(mc_coverage_region_factor(
-                &x,
-                1,
-                &e,
-                &c,
-                t(0.5),
-                &mut [T::ZERO; 4],
-            )),
-        );
-    }
-    fn budget_welch_calls<T: Float>() {
-        let t = T::from_f64;
-        let (x, u, nu) = (
-            [1.0, 2.0, 4.0].map(t),
-            [0.2, 0.3, 0.4].map(t),
-            [8.0, 9.0, 10.0].map(t),
-        );
-        for (id, result) in [
+            (7, type_b_degrees_of_freedom(t(2.0))),
             (38, type_b_rectangular(t(2.0))),
             (39, type_b_triangular(t(2.0))),
             (40, type_b_arcsine(t(2.0))),
         ] {
             same(id, &[2.0], &one(result));
         }
-        same(41, &[2.0, 0.5], &one(type_b_trapezoidal(t(2.0), t(0.5))));
+        for (id, result) in [
+            (41, type_b_trapezoidal(t(2.0), t(0.5))),
+            (42, type_b_curvilinear_trapezoidal(t(2.0), t(0.5))),
+        ] {
+            same(id, &[2.0, 0.5], &one(result));
+        }
+        let (mut x, u, nu) = ([1.0, 2.0].map(t), [0.2, 0.3].map(t), [8.0, 9.0].map(t));
+        let a = type_a_evaluation(&x).unwrap();
+        let expected = [
+            a.mean,
+            a.standard_deviation,
+            a.standard_uncertainty,
+            a.degrees_of_freedom,
+        ];
+        same(32, &[1.0, 2.0], &expected);
         same(
-            42,
-            &[2.0, 0.5],
-            &one(type_b_curvilinear_trapezoidal(t(2.0), t(0.5))),
+            13,
+            &[0.5, 1.0, 2.0],
+            &summary_values(mc_summary(&mut x, t(0.5)).unwrap()),
+        );
+        for (id, result) in [
+            (33, type_a_covariance_of_means(&x, &u)),
+            (34, type_a_correlation(&x, &u)),
+        ] {
+            same(id, &[2.0, 1.0, 2.0, 0.2, 0.3], &one(result));
+        }
+        same(
+            11,
+            &[2.0, 1.0, 2.0, 2.0, 0.2, 0.3, 8.0, 9.0],
+            &one(effective_degrees_of_freedom(&x, &u, &nu)),
+        );
+        same(
+            23,
+            &[2.0, 1.0, 2.0, 2.0, 1.0, 2.0, 0.2, 0.3],
+            &one(relative_uncertainty_power_model(&x, &x, &u)),
         );
         for id in [21, 22] {
-            let mut out = [T::ZERO; 3];
-            let value = if id == 21 {
+            let mut out = [T::ZERO; 2];
+            let r = if id == 21 {
                 uncertainty_contributions(&x, &u, &mut out)
             } else {
                 contribution_shares(&x, &u, &mut out)
-            }
-            .unwrap();
+            };
             same(
                 id,
-                &[3.0, 1.0, 2.0, 4.0, 0.2, 0.3, 0.4],
-                &[value, out[0], out[1], out[2]],
+                &[2.0, 1.0, 2.0, 0.2, 0.3],
+                &[r.unwrap(), out[0], out[1]],
             );
         }
-        same(
-            23,
-            &[3.0, 1.0, 2.0, 4.0, 3.0, 1.0, 2.0, 4.0, 0.2, 0.3, 0.4],
-            &one(relative_uncertainty_power_model(&x, &x, &u)),
-        );
-        let mut cs = [T::ZERO; 3];
+    }
+    fn summary_budget_calls<T: Float>() {
+        let t = T::from_f64;
+        let (mut e, mut c) = ([T::ZERO; 1], [T::ZERO; 1]);
+        let v = [t(1.0), t(2.0)];
+        mc_multivariate_summary(&v, 1, &mut e, &mut c).unwrap();
+        same(36, &[1.0, 1.0, 2.0], &[e[0], c[0]]);
+        let args = [1.0, 0.5, 1.0, e[0].to_f64(), 1.0, c[0].to_f64(), 1.0, 2.0];
+        let k = mc_coverage_region_factor(&v, 1, &e, &c, t(0.5), &mut [T::ZERO; 3]);
+        same(37, &args, &one(k));
+        let g = gum_validation(t(2.0), t(1.0), t(1.0), t(3.0), t(0.5), 2).unwrap();
+        let expected = [
+            g.d_low,
+            g.d_high,
+            g.delta,
+            if g.passed { T::ONE } else { T::ZERO },
+        ];
+        same(35, &[2.0, 1.0, 1.0, 3.0, 0.5, 2.0], &expected);
+        let mut work = [Dual::constant(T::ZERO)];
+        let mut cs = [T::ZERO];
         let b = uncertainty_budget(
             &Builtin(1),
-            &x,
-            &u,
-            &nu,
+            &[t(2.0)],
+            &[t(0.3)],
+            &[t(8.0)],
             None,
             t(0.9),
-            &mut [Dual::constant(T::ZERO); 3],
+            &mut work,
             &mut cs,
         )
         .unwrap();
-        same(
-            17,
-            &[
-                1.0, 0.9, 3.0, 1.0, 2.0, 4.0, 3.0, 0.2, 0.3, 0.4, 3.0, 8.0, 9.0, 10.0,
-            ],
-            &[
-                b.y,
-                b.combined_standard_uncertainty,
-                b.effective_degrees_of_freedom,
-                b.coverage_factor,
-                b.expanded_uncertainty,
-                cs[0],
-                cs[1],
-                cs[2],
-            ],
-        );
+        let expected = [
+            b.y,
+            b.combined_standard_uncertainty,
+            b.effective_degrees_of_freedom,
+            b.coverage_factor,
+            b.expanded_uncertainty,
+            cs[0],
+        ];
+        same(17, &[1.0, 0.9, 1.0, 2.0, 1.0, 0.3, 1.0, 8.0], &expected);
     }
     fn monte_carlo_calls<T: Float>() {
         let t = T::from_f64;
-        let summary = summary_values;
         let d = ricemath_gum::Distribution::Normal {
             mean: t(2.0),
             standard_deviation: T::ZERO,
         };
         let mut values = vec![T::ZERO; 20_000];
+        let mut x = [T::ZERO];
         let s = monte_carlo_fixed(
             &Builtin(0),
             &[d],
             &mut SplitMix(42),
             t(0.9),
-            &mut [T::ZERO],
+            &mut x,
             &mut values[..20],
         )
         .unwrap();
-        same(
-            15,
-            &[0.0, 0.9, f64::from_bits(42), 20.0, 1.0, 0.0, 2.0, 0.0, 0.0],
-            &summary(s),
-        );
+        let args = [0.0, 0.9, f64::from_bits(42), 20.0, 1.0, 0.0, 2.0, 0.0, 0.0];
+        same(15, &args, &summary_values(s));
         let s = monte_carlo_fixed_correlated(
             &Builtin(0),
             &[t(2.0)],
@@ -1027,7 +991,7 @@ mod tests {
         same(
             31,
             &[0.0, 0.9, f64::from_bits(42), 20.0, 1.0, 2.0, 0.5],
-            &summary(s),
+            &summary_values(s),
         );
         let r = monte_carlo_adaptive(
             &Builtin(0),
@@ -1035,35 +999,32 @@ mod tests {
             &mut SplitMix(42),
             t(0.9),
             2,
-            &mut [T::ZERO],
+            &mut x,
             &mut values,
         )
         .unwrap();
-        let mut expected = summary(r.summary).to_vec();
+        let mut expected = summary_values(r.summary).to_vec();
         expected.extend([t(20_000.0), t(2.0), r.numerical_tolerance]);
-        same(
-            16,
-            &[
-                0.0,
-                0.9,
-                f64::from_bits(42),
-                20_000.0,
-                2.0,
-                1.0,
-                0.0,
-                2.0,
-                0.0,
-                0.0,
-            ],
-            &expected,
-        );
+        let args = [
+            0.0,
+            0.9,
+            f64::from_bits(42),
+            20_000.0,
+            2.0,
+            1.0,
+            0.0,
+            2.0,
+            0.0,
+            0.0,
+        ];
+        same(16, &args, &expected);
     }
     #[test]
     fn remaining_functions_give_core_bits() {
         remaining_calls::<f64>();
         remaining_calls::<f32>();
-        budget_welch_calls::<f64>();
-        budget_welch_calls::<f32>();
+        summary_budget_calls::<f64>();
+        summary_budget_calls::<f32>();
         monte_carlo_calls::<f64>();
         monte_carlo_calls::<f32>();
     }
