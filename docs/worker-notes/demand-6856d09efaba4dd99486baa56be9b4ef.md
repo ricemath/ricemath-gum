@@ -1,3 +1,2 @@
-# Worker notes: demand-6856d09efaba4dd99486baa56be9b4ef
-
-- 2026-12-03T06:35:46Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: AGENTS.md, perl/.perlcriticrc, perl/.perltidyrc, perl/MANIFEST, perl/Makefile.PL, perl/lib/Math/RiceMath/Gum.pm, perl/t/00-dist.t, tools/gate.sh.
+Plan: create perl/ dist (6 files), add Perl gate steps before GATE GREEN, add AGENTS item 8.
+Done: all files written; running tools/gate.sh and prove to verify. No change in any public function (scope unchanged).
