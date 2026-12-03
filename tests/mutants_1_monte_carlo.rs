@@ -227,7 +227,7 @@ fn adaptive_accepts_exactly_reached_tolerance() {
 }
 #[test]
 fn diagonal_correlated_inputs_match_independent_samples() {
-    let inputs = [Distribution::Normal {
+    let inputs: [Distribution<f64>; 1] = [Distribution::Normal {
         mean: 1.0,
         standard_deviation: 2.0,
     }];
@@ -242,7 +242,7 @@ fn diagonal_correlated_inputs_match_independent_samples() {
     .unwrap();
     let b = monte_carlo_fixed_correlated(
         &models::TestModel::First,
-        &[1.0],
+        &[1.0_f64],
         &[4.0],
         &mut Bits,
         0.5,
