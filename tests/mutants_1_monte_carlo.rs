@@ -101,9 +101,9 @@ fn correlated_zero_variance_and_work_boundary() {
 fn adaptive_batch_size_and_capacity_boundaries() {
     for (p, capacity, calls, success) in [
         (0.99, 20_000, 20_000, true),
-        (0.99609375, 60_000, 60_000, true),
-        (0.9921875, 20_000, 20_000, false),
-        (0.9921875, 19_999, 0, false),
+        (0.996_093_75, 60_000, 60_000, true),
+        (0.992_187_5, 20_000, 20_000, false),
+        (0.992_187_5, 19_999, 0, false),
     ] {
         let m = model(0.0);
         let result = monte_carlo_adaptive(
@@ -142,4 +142,67 @@ fn adaptive_rejects_unstable_batch_means() {
     );
     assert!(matches!(result, Err(Error::NoConvergence { .. })));
     assert_eq!(m.calls.get(), 20_000);
+}
+
+#[path = "common/models.rs"]
+mod models;
+#[path = "common/rng.rs"]
+mod rng;
+impl RandomSource for rng::SplitMix64 {
+    fn next_u64(&mut self) -> u64 {
+        self.next()
+    }
+}
+#[test]
+fn fixed_fixture_references() {
+    let report = common::replay::<f64, _>("monte_carlo_fixed", |variant, n, args| {
+        let parts: Vec<_> = variant.split('/').collect();
+        let mut parameters = args.iter().copied();
+        let inputs: Vec<_> = parts[1]
+            .split('.')
+            .map(|name| {
+                let a = parameters.next().unwrap();
+                let b = parameters.next().unwrap();
+                match name {
+                    "normal" => Distribution::Normal {
+                        mean: a,
+                        standard_deviation: b,
+                    },
+                    "rectangular" => Distribution::Rectangular { lower: a, upper: b },
+                    "triangular" => Distribution::Triangular {
+                        lower: a,
+                        mode: b,
+                        upper: parameters.next().unwrap(),
+                    },
+                    "arcsine" => Distribution::Arcsine { lower: a, upper: b },
+                    "student_t" => Distribution::StudentT {
+                        mean: a,
+                        scale: b,
+                        degrees_of_freedom: parameters.next().unwrap(),
+                    },
+                    _ => panic!("unknown input {name}"),
+                }
+            })
+            .collect();
+        let mut random = rng::SplitMix64::new(parts[2][1..].parse().unwrap());
+        let count = parts[3][1..].parse().unwrap();
+        let summary = monte_carlo_fixed(
+            &models::TestModel::from_name(variant),
+            &inputs,
+            &mut random,
+            *args.last().unwrap(),
+            &mut vec![0.0; n],
+            &mut vec![0.0; count],
+        )?;
+        Ok(match parts[4] {
+            "mean" => summary.mean,
+            "u" => summary.standard_uncertainty,
+            "sym_low" => summary.symmetric_low,
+            "sym_high" => summary.symmetric_high,
+            "short_low" => summary.shortest_low,
+            "short_high" => summary.shortest_high,
+            _ => panic!("unknown summary field"),
+        })
+    });
+    assert_eq!((report.rows, report.error_rows, report.x_rows), (34, 2, 0));
 }
