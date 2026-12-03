@@ -666,22 +666,16 @@ macro_rules! extra_coverage_region_probability {
     (@one $f:ident, $ty:ty) => {
         /// Coverage region probability; delegates to the core.
         /// # Safety
-        /// Pointers must be aligned, disjoint and valid for their lengths; out must
-        /// cover the documented result. Callbacks must be valid and must not unwind.
-        /// Detail may be null or writable for one record; contexts may be null.
+        /// Pointers must be aligned, disjoint and valid for documented lengths.
+        /// Callbacks must not unwind; detail and contexts may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(k: $ty, m: u32, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["k", "m", "out"];
-            let result = (|| {
-                pointers!(names, out => out.is_null());
-                call(out, names, || {
+            let result = (|| { pointers!(names, out => out.is_null()); call(out, names, || {
 
                     ricemath_gum::coverage::coverage_region_probability(k, m)
-                })
-            })();
-            finish(result, detail)
-        }
-    };
+                }) })(); finish(result, detail)
+        } };
 }
 extra_coverage_region_probability!(
     rm_gum_coverage_region_probability,
@@ -692,22 +686,16 @@ macro_rules! extra_coverage_region_factor {
     (@one $f:ident, $ty:ty) => {
         /// Coverage region factor; delegates to the core.
         /// # Safety
-        /// Pointers must be aligned, disjoint and valid for their lengths; out must
-        /// cover the documented result. Callbacks must be valid and must not unwind.
-        /// Detail may be null or writable for one record; contexts may be null.
+        /// Pointers must be aligned, disjoint and valid for documented lengths.
+        /// Callbacks must not unwind; detail and contexts may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(p: $ty, m: u32, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["p", "m", "out"];
-            let result = (|| {
-                pointers!(names, out => out.is_null());
-                call(out, names, || {
+            let result = (|| { pointers!(names, out => out.is_null()); call(out, names, || {
 
                     ricemath_gum::coverage::coverage_region_factor(p, m)
-                })
-            })();
-            finish(result, detail)
-        }
-    };
+                }) })(); finish(result, detail)
+        } };
 }
 extra_coverage_region_factor!(
     rm_gum_coverage_region_factor,
@@ -718,25 +706,19 @@ macro_rules! extra_uncertainty_contributions {
     (@one $f:ident, $ty:ty) => {
         /// Uncertainty contributions; delegates to the core.
         /// # Safety
-        /// Pointers must be aligned, disjoint and valid for their lengths; out must
-        /// cover the documented result. Callbacks must be valid and must not unwind.
-        /// Detail may be null or writable for one record; contexts may be null.
+        /// Pointers must be aligned, disjoint and valid for documented lengths.
+        /// Callbacks must not unwind; detail and contexts may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(c: *const $ty, c_len: usize, u: *const $ty, u_len: usize, contributions: *mut $ty, contributions_len: usize, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["c", "c_len", "u", "u_len", "contributions", "contributions_len", "out"];
-            let result = (|| {
-                pointers!(names, c => c.is_null(), u => u.is_null(), contributions => contributions.is_null(), out => out.is_null());
-                call(out, names, || {
+            let result = (|| { pointers!(names, c => c.is_null(), u => u.is_null(), contributions => contributions.is_null(), out => out.is_null()); call(out, names, || {
                     // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let c = unsafe { core::slice::from_raw_parts(c, c_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let u = unsafe { core::slice::from_raw_parts(u, u_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let contributions = unsafe { core::slice::from_raw_parts_mut(contributions, contributions_len) };
                     ricemath_gum::budget::uncertainty_contributions(c, u, contributions)
-                })
-            })();
-            finish(result, detail)
-        }
-    };
+                }) })(); finish(result, detail)
+        } };
 }
 extra_uncertainty_contributions!(
     rm_gum_uncertainty_contributions,
@@ -747,25 +729,19 @@ macro_rules! extra_contribution_shares {
     (@one $f:ident, $ty:ty) => {
         /// Contribution shares; delegates to the core.
         /// # Safety
-        /// Pointers must be aligned, disjoint and valid for their lengths; out must
-        /// cover the documented result. Callbacks must be valid and must not unwind.
-        /// Detail may be null or writable for one record; contexts may be null.
+        /// Pointers must be aligned, disjoint and valid for documented lengths.
+        /// Callbacks must not unwind; detail and contexts may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(c: *const $ty, c_len: usize, u: *const $ty, u_len: usize, contributions: *mut $ty, contributions_len: usize, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["c", "c_len", "u", "u_len", "contributions", "contributions_len", "out"];
-            let result = (|| {
-                pointers!(names, c => c.is_null(), u => u.is_null(), contributions => contributions.is_null(), out => out.is_null());
-                call(out, names, || {
+            let result = (|| { pointers!(names, c => c.is_null(), u => u.is_null(), contributions => contributions.is_null(), out => out.is_null()); call(out, names, || {
                     // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let c = unsafe { core::slice::from_raw_parts(c, c_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let u = unsafe { core::slice::from_raw_parts(u, u_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let contributions = unsafe { core::slice::from_raw_parts_mut(contributions, contributions_len) };
                     ricemath_gum::budget::contribution_shares(c, u, contributions)
-                })
-            })();
-            finish(result, detail)
-        }
-    };
+                }) })(); finish(result, detail)
+        } };
 }
 extra_contribution_shares!(rm_gum_contribution_shares, rm_gum_contribution_shares_f32);
 macro_rules! extra_output_covariance {
@@ -773,25 +749,19 @@ macro_rules! extra_output_covariance {
     (@one $f:ident, $ty:ty) => {
         /// Output covariance; delegates to the core.
         /// # Safety
-        /// Pointers must be aligned, disjoint and valid for their lengths; out must
-        /// cover the documented result. Callbacks must be valid and must not unwind.
-        /// Detail may be null or writable for one record; contexts may be null.
+        /// Pointers must be aligned, disjoint and valid for documented lengths.
+        /// Callbacks must not unwind; detail and contexts may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(c: *const $ty, c_len: usize, m: usize, v: *const $ty, v_len: usize, covariance: *mut $ty, covariance_len: usize, out: *mut u32, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["c", "c_len", "m", "v", "v_len", "covariance", "covariance_len", "out"];
-            let result = (|| {
-                pointers!(names, c => c.is_null(), v => v.is_null(), covariance => covariance.is_null(), out => out.is_null());
-                call(out, names, || {
+            let result = (|| { pointers!(names, c => c.is_null(), v => v.is_null(), covariance => covariance.is_null(), out => out.is_null()); call(out, names, || {
                     // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let c = unsafe { core::slice::from_raw_parts(c, c_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let v = unsafe { core::slice::from_raw_parts(v, v_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let covariance = unsafe { core::slice::from_raw_parts_mut(covariance, covariance_len) };
                     ricemath_gum::combine::output_covariance(c, m, v, covariance).map(|()| 0)
-                })
-            })();
-            finish(result, detail)
-        }
-    };
+                }) })(); finish(result, detail)
+        } };
 }
 extra_output_covariance!(rm_gum_output_covariance, rm_gum_output_covariance_f32);
 macro_rules! extra_output_correlation {
@@ -799,24 +769,18 @@ macro_rules! extra_output_correlation {
     (@one $f:ident, $ty:ty) => {
         /// Output correlation; delegates to the core.
         /// # Safety
-        /// Pointers must be aligned, disjoint and valid for their lengths; out must
-        /// cover the documented result. Callbacks must be valid and must not unwind.
-        /// Detail may be null or writable for one record; contexts may be null.
+        /// Pointers must be aligned, disjoint and valid for documented lengths.
+        /// Callbacks must not unwind; detail and contexts may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(u_y: *const $ty, u_y_len: usize, m: usize, correlation: *mut $ty, correlation_len: usize, out: *mut u32, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["u_y", "u_y_len", "m", "correlation", "correlation_len", "out"];
-            let result = (|| {
-                pointers!(names, u_y => u_y.is_null(), correlation => correlation.is_null(), out => out.is_null());
-                call(out, names, || {
+            let result = (|| { pointers!(names, u_y => u_y.is_null(), correlation => correlation.is_null(), out => out.is_null()); call(out, names, || {
                     // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let u_y = unsafe { core::slice::from_raw_parts(u_y, u_y_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let correlation = unsafe { core::slice::from_raw_parts_mut(correlation, correlation_len) };
                     ricemath_gum::combine::output_correlation(u_y, m, correlation).map(|()| 0)
-                })
-            })();
-            finish(result, detail)
-        }
-    };
+                }) })(); finish(result, detail)
+        } };
 }
 extra_output_correlation!(rm_gum_output_correlation, rm_gum_output_correlation_f32);
 macro_rules! extra_type_a_evaluation {
@@ -824,23 +788,17 @@ macro_rules! extra_type_a_evaluation {
     (@one $f:ident, $ty:ty) => {
         /// Type a evaluation; delegates to the core.
         /// # Safety
-        /// Pointers must be aligned, disjoint and valid for their lengths; out must
-        /// cover the documented result. Callbacks must be valid and must not unwind.
-        /// Detail may be null or writable for one record; contexts may be null.
+        /// Pointers must be aligned, disjoint and valid for documented lengths.
+        /// Callbacks must not unwind; detail and contexts may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(values: *const $ty, values_len: usize, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["values", "values_len", "out"];
-            let result = (|| {
-                pointers!(names, values => values.is_null(), out => out.is_null());
-                call(out.cast::<[$ty; 4]>(), names, || {
+            let result = (|| { pointers!(names, values => values.is_null(), out => out.is_null()); call(out.cast::<[$ty; 4]>(), names, || {
                     // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let values = unsafe { core::slice::from_raw_parts(values, values_len) };
                     let a = ricemath_gum::summary::type_a_evaluation(values)?; Ok([a.mean, a.standard_deviation, a.standard_uncertainty, a.degrees_of_freedom])
-                })
-            })();
-            finish(result, detail)
-        }
-    };
+                }) })(); finish(result, detail)
+        } };
 }
 extra_type_a_evaluation!(rm_gum_type_a_evaluation, rm_gum_type_a_evaluation_f32);
 macro_rules! extra_gum_validation {
@@ -848,22 +806,16 @@ macro_rules! extra_gum_validation {
     (@one $f:ident, $ty:ty) => {
         /// Gum validation; delegates to the core.
         /// # Safety
-        /// Pointers must be aligned, disjoint and valid for their lengths; out must
-        /// cover the documented result. Callbacks must be valid and must not unwind.
-        /// Detail may be null or writable for one record; contexts may be null.
+        /// Pointers must be aligned, disjoint and valid for documented lengths.
+        /// Callbacks must not unwind; detail and contexts may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(y: $ty, u_expanded: $ty, low: $ty, high: $ty, u_mc: $ty, significant_digits: u32, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["y", "u_expanded", "low", "high", "u_mc", "significant_digits", "out"];
-            let result = (|| {
-                pointers!(names, out => out.is_null());
-                call(out.cast::<[$ty; 4]>(), names, || {
+            let result = (|| { pointers!(names, out => out.is_null()); call(out.cast::<[$ty; 4]>(), names, || {
 
                     let a = ricemath_gum::summary::gum_validation(y, u_expanded, low, high, u_mc, significant_digits)?; Ok([a.d_low, a.d_high, a.delta, if a.passed { 1.0 } else { 0.0 }])
-                })
-            })();
-            finish(result, detail)
-        }
-    };
+                }) })(); finish(result, detail)
+        } };
 }
 extra_gum_validation!(rm_gum_gum_validation, rm_gum_gum_validation_f32);
 macro_rules! extra_mc_multivariate_summary {
@@ -871,25 +823,19 @@ macro_rules! extra_mc_multivariate_summary {
     (@one $f:ident, $ty:ty) => {
         /// Mc multivariate summary; delegates to the core.
         /// # Safety
-        /// Pointers must be aligned, disjoint and valid for their lengths; out must
-        /// cover the documented result. Callbacks must be valid and must not unwind.
-        /// Detail may be null or writable for one record; contexts may be null.
+        /// Pointers must be aligned, disjoint and valid for documented lengths.
+        /// Callbacks must not unwind; detail and contexts may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(values: *const $ty, values_len: usize, m: usize, estimate: *mut $ty, estimate_len: usize, covariance: *mut $ty, covariance_len: usize, out: *mut u32, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["values", "values_len", "m", "estimate", "estimate_len", "covariance", "covariance_len", "out"];
-            let result = (|| {
-                pointers!(names, values => values.is_null(), estimate => estimate.is_null(), covariance => covariance.is_null(), out => out.is_null());
-                call(out, names, || {
+            let result = (|| { pointers!(names, values => values.is_null(), estimate => estimate.is_null(), covariance => covariance.is_null(), out => out.is_null()); call(out, names, || {
                     // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let values = unsafe { core::slice::from_raw_parts(values, values_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let estimate = unsafe { core::slice::from_raw_parts_mut(estimate, estimate_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let covariance = unsafe { core::slice::from_raw_parts_mut(covariance, covariance_len) };
                     ricemath_gum::summary::mc_multivariate_summary(values, m, estimate, covariance).map(|()| 0)
-                })
-            })();
-            finish(result, detail)
-        }
-    };
+                }) })(); finish(result, detail)
+        } };
 }
 extra_mc_multivariate_summary!(
     rm_gum_mc_multivariate_summary,
@@ -900,26 +846,20 @@ macro_rules! extra_mc_coverage_region_factor {
     (@one $f:ident, $ty:ty) => {
         /// Mc coverage region factor; delegates to the core.
         /// # Safety
-        /// Pointers must be aligned, disjoint and valid for their lengths; out must
-        /// cover the documented result. Callbacks must be valid and must not unwind.
-        /// Detail may be null or writable for one record; contexts may be null.
+        /// Pointers must be aligned, disjoint and valid for documented lengths.
+        /// Callbacks must not unwind; detail and contexts may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(values: *const $ty, values_len: usize, m: usize, estimate: *const $ty, estimate_len: usize, covariance: *const $ty, covariance_len: usize, p: $ty, work: *mut $ty, work_len: usize, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["values", "values_len", "m", "estimate", "estimate_len", "covariance", "covariance_len", "p", "work", "work_len", "out"];
-            let result = (|| {
-                pointers!(names, values => values.is_null(), estimate => estimate.is_null(), covariance => covariance.is_null(), work => work.is_null(), out => out.is_null());
-                call(out, names, || {
+            let result = (|| { pointers!(names, values => values.is_null(), estimate => estimate.is_null(), covariance => covariance.is_null(), work => work.is_null(), out => out.is_null()); call(out, names, || {
                     // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let values = unsafe { core::slice::from_raw_parts(values, values_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let estimate = unsafe { core::slice::from_raw_parts(estimate, estimate_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let covariance = unsafe { core::slice::from_raw_parts(covariance, covariance_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let work = unsafe { core::slice::from_raw_parts_mut(work, work_len) };
                     ricemath_gum::summary::mc_coverage_region_factor(values, m, estimate, covariance, p, work)
-                })
-            })();
-            finish(result, detail)
-        }
-    };
+                }) })(); finish(result, detail)
+        } };
 }
 extra_mc_coverage_region_factor!(
     rm_gum_mc_coverage_region_factor,
@@ -949,25 +889,19 @@ macro_rules! extra_second_order_standard_uncertainty {
     (@one $f:ident, $ty:ty) => {
         /// Second order standard uncertainty; delegates to the core.
         /// # Safety
-        /// Pointers must be aligned, disjoint and valid for their lengths; out must
-        /// cover the documented result. Callbacks must be valid and must not unwind.
-        /// Detail may be null or writable for one record; contexts may be null.
+        /// Pointers must be aligned, disjoint and valid for documented lengths.
+        /// Callbacks must not unwind; detail and contexts may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(model: RmGumTaylorFn<$ty>, model_ctx: *mut c_void, x: *const $ty, x_len: usize, u: *const $ty, u_len: usize, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["model", "model_ctx", "x", "x_len", "u", "u_len", "out"];
-            let result = (|| {
-                pointers!(names, model => model.is_none(), x => x.is_null(), u => u.is_null(), out => out.is_null());
-                call(out, names, || {
+            let result = (|| { pointers!(names, model => model.is_none(), x => x.is_null(), u => u.is_null(), out => out.is_null()); call(out, names, || {
                     // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let x = unsafe { core::slice::from_raw_parts(x, x_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let u = unsafe { core::slice::from_raw_parts(u, u_len) };
                     if x_len > RM_GUM_MAX_INPUTS { return Err(Error::InvalidInput { name: "x", reason: "more than 64 inputs in the C library" }); }
                     let model = SecondOrderCallback { f: model.ok_or(Error::NoValue { reason: "missing model" })?, ctx: model_ctx, next: core::cell::Cell::new(0) }; let mut work = [ricemath_gum::Jet::constant(0.0); RM_GUM_MAX_INPUTS]; ricemath_gum::second_order_standard_uncertainty(&model, x, u, work.get_mut(..x_len).unwrap_or(&mut []))
-                })
-            })();
-            finish(result, detail)
-        }
-    };
+                }) })(); finish(result, detail)
+        } };
 }
 extra_second_order_standard_uncertainty!(
     rm_gum_second_order_standard_uncertainty,
@@ -978,15 +912,12 @@ macro_rules! extra_uncertainty_budget {
     (@one $f:ident, $ty:ty) => {
         /// Uncertainty budget; delegates to the core.
         /// # Safety
-        /// Pointers must be aligned, disjoint and valid for their lengths; out must
-        /// cover the documented result. Callbacks must be valid and must not unwind.
-        /// Detail may be null or writable for one record; contexts may be null.
+        /// Pointers must be aligned, disjoint and valid for documented lengths.
+        /// Callbacks must not unwind; detail and contexts may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(model: RmGumTaylorFn<$ty>, model_ctx: *mut c_void, x: *const $ty, x_len: usize, u: *const $ty, u_len: usize, nu: *const $ty, nu_len: usize, r: *const $ty, r_len: usize, p: $ty, c: *mut $ty, c_len: usize, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["model", "model_ctx", "x", "x_len", "u", "u_len", "nu", "nu_len", "r", "r_len", "p", "c", "c_len", "out"];
-            let result = (|| {
-                pointers!(names, model => model.is_none(), x => x.is_null(), u => u.is_null(), nu => nu.is_null(), r => r.is_null(), c => c.is_null(), out => out.is_null());
-                call(out.cast::<[$ty; 5]>(), names, || {
+            let result = (|| { pointers!(names, model => model.is_none(), x => x.is_null(), u => u.is_null(), nu => nu.is_null(), r => r.is_null(), c => c.is_null(), out => out.is_null()); call(out.cast::<[$ty; 5]>(), names, || {
                     // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let x = unsafe { core::slice::from_raw_parts(x, x_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let u = unsafe { core::slice::from_raw_parts(u, u_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
@@ -995,11 +926,8 @@ macro_rules! extra_uncertainty_budget {
                     let c = unsafe { core::slice::from_raw_parts_mut(c, c_len) };
                     if x_len > RM_GUM_MAX_INPUTS { return Err(Error::InvalidInput { name: "x", reason: "more than 64 inputs in the C library" }); }
                     let model = TaylorCallback { f: model.ok_or(Error::NoValue { reason: "missing model" })?, ctx: model_ctx, seed: core::cell::Cell::new(0), directions: None }; let mut work = [ricemath_gum::Dual::constant(0.0); RM_GUM_MAX_INPUTS]; let a = ricemath_gum::uncertainty_budget(&model, x, u, nu, if r.is_empty() { None } else { Some(r) }, p, work.get_mut(..x_len).unwrap_or(&mut []), c)?; Ok([a.y, a.combined_standard_uncertainty, a.effective_degrees_of_freedom, a.coverage_factor, a.expanded_uncertainty])
-                })
-            })();
-            finish(result, detail)
-        }
-    };
+                }) })(); finish(result, detail)
+        } };
 }
 extra_uncertainty_budget!(rm_gum_uncertainty_budget, rm_gum_uncertainty_budget_f32);
 macro_rules! extra_monte_carlo_fixed_correlated {
@@ -1007,15 +935,12 @@ macro_rules! extra_monte_carlo_fixed_correlated {
     (@one $f:ident, $ty:ty) => {
         /// Monte carlo fixed correlated; delegates to the core.
         /// # Safety
-        /// Pointers must be aligned, disjoint and valid for their lengths; out must
-        /// cover the documented result. Callbacks must be valid and must not unwind.
-        /// Detail may be null or writable for one record; contexts may be null.
+        /// Pointers must be aligned, disjoint and valid for documented lengths.
+        /// Callbacks must not unwind; detail and contexts may be null.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(model: RmGumModelFn<$ty>, model_ctx: *mut c_void, mean: *const $ty, mean_len: usize, v: *const $ty, v_len: usize, rng: RmGumRandomFn, rng_ctx: *mut c_void, p: $ty, work: *mut $ty, work_len: usize, values: *mut $ty, values_len: usize, out: *mut RmGumMcSummary<$ty>, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["model", "model_ctx", "mean", "mean_len", "v", "v_len", "rng", "rng_ctx", "p", "work", "work_len", "values", "values_len", "out"];
-            let result = (|| {
-                pointers!(names, model => model.is_none(), mean => mean.is_null(), v => v.is_null(), rng => rng.is_none(), work => work.is_null(), values => values.is_null(), out => out.is_null());
-                call(out, names, || {
+            let result = (|| { pointers!(names, model => model.is_none(), mean => mean.is_null(), v => v.is_null(), rng => rng.is_none(), work => work.is_null(), values => values.is_null(), out => out.is_null()); call(out, names, || {
                     // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let mean = unsafe { core::slice::from_raw_parts(mean, mean_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let v = unsafe { core::slice::from_raw_parts(v, v_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
@@ -1025,11 +950,8 @@ macro_rules! extra_monte_carlo_fixed_correlated {
                     let model = ModelCallback { f: model.ok_or(Error::NoValue { reason: "missing model" })?, ctx: model_ctx };
                     let mut rng = RandomCallback { f: rng.ok_or(Error::NoValue { reason: "missing rng" })?, ctx: rng_ctx };
                     ricemath_gum::monte_carlo::monte_carlo_fixed_correlated(&model, mean, v, &mut rng, p, work, values).map(|a| summary_of(&a))
-                })
-            })();
-            finish(result, detail)
-        }
-    };
+                }) })(); finish(result, detail)
+        } };
 }
 extra_monte_carlo_fixed_correlated!(
     rm_gum_monte_carlo_fixed_correlated,
