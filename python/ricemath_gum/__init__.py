@@ -1,5 +1,8 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Python bindings of the ricemath-gum C library, over ctypes (standard library only)."""
+"""Python bindings of the C library, including summaries, Monte Carlo and budgets.
+
+The budget accepts a compatibility `work` buffer; the C library manages that workspace.
+"""
 
 from __future__ import annotations
 
