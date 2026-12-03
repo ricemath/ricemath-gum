@@ -23,8 +23,8 @@ sub fixture { my @parts = @_; return File::Spec->catfile( $root, 'tests', @parts
 sub split_args {
     my ($text) = @_;
     return $text eq q{-} ? [] : [ map {
-        my $v = num($_);
-        $Math::RiceMath::Gum::Combine::PRECISION == 32 ? unpack( 'f', pack( 'f', $v ) ) : $v;
+        $Math::RiceMath::Gum::Combine::PRECISION == 32
+            ? unpack( 'f', pack( 'f', num($_) ) ) : num($_)
     } split /,/x, $text ];
 }
 
