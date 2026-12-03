@@ -164,8 +164,7 @@ Trapezoidal standard uncertainties. See L<Math::RiceMath::Gum::Welch>.
 
 =head2 uncertainty_budget($model, $x, $u, $nu, $r, $p, $work, $c)
 
-Returns a C<Budget> with Rust field names and writes sensitivities into C<$c>.
-C<$r> is an optional correlation matrix. See L<Math::RiceMath::Gum::Budget>.
+Returns a C<Budget> and writes sensitivities into C<$c>; C<$r> is optional.
 
 =head2 uncertainty_contributions($c, $u, $out), contribution_shares($c, $u, $out)
 
@@ -175,8 +174,7 @@ Write independent contributions or variance shares; return combined uncertainty.
 
 Relative uncertainty of an independent power model. See L<Math::RiceMath::Gum::Budget>.
 
-All exported functions are available through C<@EXPORT_OK>. Matrices use row-major
-array references. See L<Math::RiceMath::Gum::Combine> for argument details.
+Exports are opt-in; matrices are row-major. See L<Math::RiceMath::Gum::Combine>.
 
 =head1 LICENSE
 
