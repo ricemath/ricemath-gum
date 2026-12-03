@@ -23,3 +23,4 @@ Gate rerun passed Rust workspace/no_std tests, rustdoc, embedded builds and C ch
 Writable-cache rerun passed Go staticcheck/golangci-lint (0 issues); now in Go race tests and benchmarks. Numerical replay and all mutation checks remain green.
 Go race tests and benchmarks passed; gate is cross-building all declared Go targets before Perl and WebAssembly.
 Cross builds are still running with two Go workers and a fresh writable cache; no gate failure reported.
+All Go cross builds passed. Perl syntax/POD and perlcritic passed; gate now checks Perl formatting, tests, then WebAssembly.
