@@ -11,3 +11,4 @@ Added second-order invalid-input precedence and negative-variance checks for bot
 Go lint now reports 0 issues. The change is 702 Go lines across the six assigned files plus required worker notes; no property ports were omitted. The gate passed fixture integrity and language lints and is running Rust tests.
 The full gate continues through Rust/C tests without failures; Go lint is clean and all property ports fit. Waiting for no_std, documentation, and Go integration/cross-build checks.
 The final focused race run passed, including new negative-variance checks; each new test finished under 0.1 seconds. Standard Rust/C tests and doctests passed; the gate has reached no_std validation.
+The final focused race suite passed in 1.217 seconds including race-detector overhead; all 551 fixture rows and all property ports pass. Full gate is finishing no_std before Go checks.
