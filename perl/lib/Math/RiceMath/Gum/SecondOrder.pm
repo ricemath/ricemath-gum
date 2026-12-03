@@ -5,29 +5,41 @@ use Math::RiceMath::Gum::Combine;
 use Math::RiceMath::Gum::Jet qw(mixed_derivatives);
 use Exporter 'import';
 our @EXPORT_OK = qw(second_order_standard_uncertainty);
-our $VERSION = '0.1.0';
-sub _r { return Math::RiceMath::Gum::Combine::_round($_[0]) }
+our $VERSION   = '0.1.0';
+sub _r { return Math::RiceMath::Gum::Combine::_round( $_[0] ) }
+
 sub second_order_standard_uncertainty {
-    my ($model,$x,$u,$work) = @_;
-    Math::RiceMath::Gum::Combine::_bad('x','must hold at least one value') if !@{$x};
-    Math::RiceMath::Gum::Combine::_all_finite('x',$x);
-    Math::RiceMath::Gum::Combine::_check_len('u',$u,scalar @{$x});
-    for my $v (@{$u}) { Math::RiceMath::Gum::Combine::_bad('u','must be finite and nonnegative') if !Math::RiceMath::Gum::Combine::_finite($v) || $v<0; }
-    Math::RiceMath::Gum::Combine::_check_len('work',$work,scalar @{$x});
-    my ($first,$second) = (0,0);
-    for my $i (0..$#{$u}) {
-        my $ui2 = _r($u->[$i]*$u->[$i]); my $ci=0;
-        for my $j (0..$#{$u}) {
-            my $d = mixed_derivatives($model,$x,$i,$j,$work);
-            $ci=$d->{d_i} if $i==$j;
-            my $s=$d->{d_ij}; my $uj2=_r($u->[$j]*$u->[$j]);
-            $second=_r($second+_r(_r(_r(_r(_r($s*$s)/2)+_r($d->{d_i}*$d->{d_ijj}))*$ui2)*$uj2));
-        }
-        $first=_r($first+_r(_r($ci*$ci)*$ui2));
+    my ( $model, $x, $u, $work ) = @_;
+    Math::RiceMath::Gum::Combine::_bad( 'x', 'must hold at least one value' ) if !@{$x};
+    Math::RiceMath::Gum::Combine::_all_finite( 'x', $x );
+    Math::RiceMath::Gum::Combine::_check_len( 'u', $u, scalar @{$x} );
+    for my $v ( @{$u} ) {
+        Math::RiceMath::Gum::Combine::_bad( 'u', 'must be finite and nonnegative' )
+            if !Math::RiceMath::Gum::Combine::_finite($v) || $v < 0;
     }
-    my $total=_r($first+$second);
-    Math::RiceMath::Gum::Error::NoValue->throw('the second-order variance is negative') if $total<0;
-    return Math::RiceMath::Gum::Combine::_value(sqrt $total);
+    Math::RiceMath::Gum::Combine::_check_len( 'work', $work, scalar @{$x} );
+    my ( $first, $second ) = ( 0, 0 );
+    for my $i ( 0 .. $#{$u} ) {
+        my $ui2 = _r( $u->[$i] * $u->[$i] );
+        my $ci  = 0;
+        for my $j ( 0 .. $#{$u} ) {
+            my $d = mixed_derivatives( $model, $x, $i, $j, $work );
+            $ci = $d->{d_i} if $i == $j;
+            my $s   = $d->{d_ij};
+            my $uj2 = _r( $u->[$j] * $u->[$j] );
+            $second = _r(
+                $second + _r(
+                    _r( _r( _r( _r( $s * $s ) / 2 ) + _r( $d->{d_i} * $d->{d_ijj} ) ) * $ui2 )
+                        * $uj2
+                )
+            );
+        }
+        $first = _r( $first + _r( _r( $ci * $ci ) * $ui2 ) );
+    }
+    my $total = _r( $first + $second );
+    Math::RiceMath::Gum::Error::NoValue->throw('the second-order variance is negative')
+        if $total < 0;
+    return Math::RiceMath::Gum::Combine::_value( sqrt $total );
 }
 1;
 __END__
