@@ -5,20 +5,26 @@ use Math::RiceMath::Gum::Combine;
 use Math::RiceMath::Gum::Jet qw(mixed_derivatives);
 use Exporter 'import';
 our @EXPORT_OK = qw(second_order_standard_uncertainty);
+my $ROUND = Math::RiceMath::Gum::Combine->can('_round');
+my $BAD = Math::RiceMath::Gum::Combine->can('_bad');
+my $VALUE = Math::RiceMath::Gum::Combine->can('_value');
+my $FINITE = Math::RiceMath::Gum::Combine->can('_finite');
+my $CHECK = Math::RiceMath::Gum::Combine->can('_all_finite');
+my $LENGTH = Math::RiceMath::Gum::Combine->can('_check_len');
 our $VERSION   = '0.1.0';
-sub _r { return Math::RiceMath::Gum::Combine::_round( $_[0] ) }
+sub _r { my ($v) = @_; return $ROUND->($v) }
 
 sub second_order_standard_uncertainty {
     my ( $model, $x, $u, $work ) = @_;
-    Math::RiceMath::Gum::Combine::_bad( 'x', 'must hold at least one value' ) if !@{$x};
-    Math::RiceMath::Gum::Combine::_all_finite( 'x', $x );
-    Math::RiceMath::Gum::Combine::_check_len( 'u', $u, scalar @{$x} );
+    $BAD->( 'x', 'must hold at least one value' ) if !@{$x};
+    $CHECK->( 'x', $x );
+    $LENGTH->( 'u', $u, scalar @{$x} );
     for my $v ( @{$u} ) {
-        Math::RiceMath::Gum::Combine::_bad( 'u', 'must be finite and nonnegative' )
-            if !Math::RiceMath::Gum::Combine::_finite($v) || $v < 0;
+        $BAD->( 'u', 'must be finite and nonnegative' )
+            if !$FINITE->($v) || $v < 0;
     }
-    Math::RiceMath::Gum::Combine::_check_len( 'work', $work, scalar @{$x} );
-    my ( $first, $second ) = ( 0, 0 );
+    $LENGTH->( 'work', $work, scalar @{$x} );
+    my ( $first, $correction ) = ( 0, 0 );
     for my $i ( 0 .. $#{$u} ) {
         my $ui2 = _r( $u->[$i] * $u->[$i] );
         my $ci  = 0;
@@ -27,8 +33,8 @@ sub second_order_standard_uncertainty {
             $ci = $d->{d_i} if $i == $j;
             my $s   = $d->{d_ij};
             my $uj2 = _r( $u->[$j] * $u->[$j] );
-            $second = _r(
-                $second + _r(
+            $correction = _r(
+                $correction + _r(
                     _r( _r( _r( _r( $s * $s ) / 2 ) + _r( $d->{d_i} * $d->{d_ijj} ) ) * $ui2 )
                         * $uj2
                 )
@@ -36,10 +42,10 @@ sub second_order_standard_uncertainty {
         }
         $first = _r( $first + _r( _r( $ci * $ci ) * $ui2 ) );
     }
-    my $total = _r( $first + $second );
+    my $total = _r( $first + $correction );
     Math::RiceMath::Gum::Error::NoValue->throw('the second-order variance is negative')
         if $total < 0;
-    return Math::RiceMath::Gum::Combine::_value( sqrt $total );
+    return $VALUE->( sqrt $total );
 }
 1;
 __END__
