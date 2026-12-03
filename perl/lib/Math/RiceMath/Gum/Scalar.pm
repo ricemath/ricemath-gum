@@ -2,6 +2,10 @@ package Math::RiceMath::Gum::Scalar;
 
 use strict;
 use warnings;
+use POSIX qw(copysign pow);
+
+my $INF = 9**9**9;
+my $NAN = $INF - $INF;
 
 our $VERSION = '0.1.0';
 
@@ -16,7 +20,7 @@ use overload
     _bin( @_, sub { $_[0] * $_[1] } );
     },
     '/' => sub {
-    _bin( @_, sub { $_[0] / $_[1] } );
+    _bin( @_, \&_divide );
     },
     'neg'    => sub { $_[0]->new( value => -$_[0]->{value} ) },
     fallback => 1;
@@ -31,7 +35,7 @@ sub value { my ($self) = @_; return $self->{value} }
 
 sub sqrt {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
     my ($self) = @_;
-    return $self->new( value => CORE::sqrt $self->{value} );
+    return $self->new( value => $self->{value} < 0 ? $NAN : CORE::sqrt $self->{value} );
 }
 
 sub exp {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
@@ -41,7 +45,9 @@ sub exp {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar 
 
 sub ln {
     my ($self) = @_;
-    return $self->new( value => CORE::log $self->{value} );
+    return $self->new( value => $self->{value} < 0 ? $NAN
+        : $self->{value} == 0 ? -$INF
+        :                       CORE::log $self->{value} );
 }
 
 sub sin {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
@@ -53,7 +59,14 @@ sub cos {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar 
     my ($self) = @_;
     return $self->new( value => CORE::cos $self->{value} );
 }
-sub powi { my ( $s, $n ) = @_; return $s->new( value => $s->{value}**$n ) }
+sub powi { my ( $s, $n ) = @_; return $s->new( value => pow( $s->{value}, $n ) ) }
+
+sub _divide {
+    my ( $x, $y ) = @_;
+    return $x / $y if $y != 0;
+    return $NAN    if $x == 0 || $x != $x;
+    return copysign( $INF, $x ) * copysign( 1, $y );
+}
 
 sub _bin {
     my ( $a, $b, $swap, $op ) = @_;

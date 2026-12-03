@@ -170,27 +170,29 @@ ok( abs( $mixed_value->value - $expected ) <= $EPS * abs($expected),
 for my $kind (qw(NoValue NoConvergence)) {
     my $class = "Math::RiceMath::Gum::Error::$kind";
     my $error = dies { $class->throw('test reason') };
-    isa_ok( $error, [$class, 'Math::RiceMath::Gum::Error'], "$kind hierarchy" );
-    is( $error->kind, $kind, "$kind name" );
+    isa_ok( $error, [ $class, 'Math::RiceMath::Gum::Error' ], "$kind hierarchy" );
+    is( $error->kind,   $kind,         "$kind name" );
     is( $error->reason, 'test reason', "$kind reason" );
     my $prefix = $kind eq 'NoValue' ? 'no value' : 'no convergence';
     is( "$error", "$prefix: test reason", "$kind Display" );
 }
 my $bad = dies { combined_standard_uncertainty( [], [] ) };
 is( $bad->name, 'c', 'InvalidInput field' );
-ok( check_value({o => 1, unit => 'eps', scale => 1, k => 1, x => '-'}, 2, $EPS),
+ok( check_value( { o => 1, unit => 'eps', scale => 1, k => 1, x => '-' }, 2, $EPS ),
     'fixture helper rejects incorrect results' );
 my @huge = (0);
 output_covariance( [1e200], 1, [1e-200], \@huge );
-ok( abs($huge[0] / 1e200 - 1) <= 8 * $EPS, 'covariance product avoids intermediate overflow' );
+ok( abs( $huge[0] / 1e200 - 1 ) <= 8 * $EPS, 'covariance product avoids intermediate overflow' );
 my @zero = (0);
-output_covariance( [1, -1], 1, [1, 1, 1, 1], \@zero );
+output_covariance( [ 1, -1 ], 1, [ 1, 1, 1, 1 ], \@zero );
 is( $zero[0], 0, 'output covariance preserves exact cancellation' );
 my $negative = Math::RiceMath::Gum::Scalar->constant(-1);
-my $nan = $negative->sqrt->value;
+my $nan      = $negative->sqrt->value;
 ok( $nan != $nan, 'out-of-domain Scalar sqrt returns NaN like Rust' );
-is( Math::RiceMath::Gum::Scalar->constant(0)->ln->value, num('-inf'), 'Scalar ln zero is negative infinity' );
-is( (1 / Math::RiceMath::Gum::Scalar->constant(0))->value, num('inf'), 'Scalar division by zero is infinite' );
+is( Math::RiceMath::Gum::Scalar->constant(0)->ln->value,
+    num('-inf'), 'Scalar ln zero is negative infinity' );
+is( ( 1 / Math::RiceMath::Gum::Scalar->constant(0) )->value,
+    num('inf'), 'Scalar division by zero is infinite' );
 done_testing;
 
 1;
