@@ -335,6 +335,9 @@ fn f_second_order<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), 
     )
 }
 
+macro_rules! fields {
+    ($out:expr => $($v:expr),+ $(,)?) => { $out.extend([$($v),+].map(Float::to_f64)) };
+}
 fn summary_values<T: Float>(s: McSummary<T>) -> [T; 6] {
     [
         s.mean,
@@ -422,16 +425,7 @@ fn f_budget<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault>
             &["model", "x", "u", "nu", "r", "p", "work", "c"],
         ))
     })?;
-    out.extend(
-        [
-            b.y,
-            b.combined_standard_uncertainty,
-            b.effective_degrees_of_freedom,
-            b.coverage_factor,
-            b.expanded_uncertainty,
-        ]
-        .map(Float::to_f64),
-    );
+    fields!(out => b.y, b.combined_standard_uncertainty, b.effective_degrees_of_freedom, b.coverage_factor, b.expanded_uncertainty);
     out.extend(c.iter().map(|v| v.to_f64()));
     Ok(())
 }
@@ -525,15 +519,7 @@ fn remaining<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(
         32 => {
             let v = type_a_evaluation(&a.rest::<T>())
                 .map_err(|e| Fault::Core(fault_of(&e, &["values"])))?;
-            out.extend(
-                [
-                    v.mean,
-                    v.standard_deviation,
-                    v.standard_uncertainty,
-                    v.degrees_of_freedom,
-                ]
-                .map(Float::to_f64),
-            );
+            fields!(out => v.mean, v.standard_deviation, v.standard_uncertainty, v.degrees_of_freedom);
             Ok(())
         }
         13 => {
@@ -557,7 +543,7 @@ fn remaining<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(
                     ],
                 ))
             })?;
-            out.extend([g.d_low, g.d_high, g.delta].map(Float::to_f64));
+            fields!(out => g.d_low, g.d_high, g.delta);
             out.push(f64::from(u8::from(g.passed)));
             Ok(())
         }
@@ -864,6 +850,9 @@ mod tests {
             same($id, $args, $expected)
         };
     }
+    macro_rules! direct {
+        ($f:ident; $($arg:expr),*) => { $f($($arg),*) };
+    }
     fn remaining_calls<T: Float>() {
         let t = T::from_f64;
         for (id, result) in [
@@ -872,34 +861,25 @@ mod tests {
             (39, type_b_triangular(t(2.0))),
             (40, type_b_arcsine(t(2.0))),
         ] {
-            check!(id, &[2.0] =>
-            &one(result));
+            check!(id, &[2.0] => &one(result));
         }
         for (id, result) in [
             (41, type_b_trapezoidal(t(2.0), t(0.5))),
             (42, type_b_curvilinear_trapezoidal(t(2.0), t(0.5))),
         ] {
-            check!(id, &[2.0, 0.5] =>
-            &one(result));
+            check!(id, &[2.0, 0.5] => &one(result));
         }
         let (mut x, u, nu) = ([1.0, 2.0].map(t), [0.2, 0.3].map(t), [8.0, 9.0].map(t));
         let a = type_a_evaluation(&x).unwrap();
-        let expected = [
-            a.mean,
-            a.standard_deviation,
-            a.standard_uncertainty,
-            a.degrees_of_freedom,
-        ];
         check!(32, &[1.0, 2.0] =>
-            &expected);
+            &[ a.mean, a.standard_deviation, a.standard_uncertainty, a.degrees_of_freedom]);
         check!(13, &[0.5, 1.0, 2.0] =>
             &summary_values(mc_summary(&mut x, t(0.5)).unwrap()));
         for (id, result) in [
             (33, type_a_covariance_of_means(&x, &u)),
             (34, type_a_correlation(&x, &u)),
         ] {
-            check!(id, &[2.0, 1.0, 2.0, 0.2, 0.3] =>
-            &one(result));
+            check!(id, &[2.0, 1.0, 2.0, 0.2, 0.3] => &one(result));
         }
         check!(11, &[2.0, 1.0, 2.0, 2.0, 0.2, 0.3, 8.0, 9.0] =>
             &one(effective_degrees_of_freedom(&x, &u, &nu)));
@@ -921,44 +901,20 @@ mod tests {
         let (mut e, mut c) = ([T::ZERO; 1], [T::ZERO; 1]);
         let v = [t(1.0), t(2.0)];
         mc_multivariate_summary(&v, 1, &mut e, &mut c).unwrap();
-        check!(36, &[1.0, 1.0, 2.0] =>
-            &[e[0], c[0]]);
+        check!(36, &[1.0, 1.0, 2.0] => &[e[0], c[0]]);
         let args = [1.0, 0.5, 1.0, e[0].to_f64(), 1.0, c[0].to_f64(), 1.0, 2.0];
         let k = mc_coverage_region_factor(&v, 1, &e, &c, t(0.5), &mut [T::ZERO; 3]);
-        check!(37, &args =>
-            &one(k));
+        check!(37, &args => &one(k));
         let g = gum_validation(t(2.0), t(1.0), t(1.0), t(3.0), t(0.5), 2).unwrap();
-        let expected = [
-            g.d_low,
-            g.d_high,
-            g.delta,
-            if g.passed { T::ONE } else { T::ZERO },
-        ];
         check!(35, &[2.0, 1.0, 1.0, 3.0, 0.5, 2.0] =>
-            &expected);
+            &[ g.d_low, g.d_high, g.delta, if g.passed { T::ONE } else { T::ZERO }]);
         let mut work = [Dual::constant(T::ZERO)];
         let mut cs = [T::ZERO];
-        let b = uncertainty_budget(
-            &Builtin(1),
-            &[t(2.0)],
-            &[t(0.3)],
-            &[t(8.0)],
-            None,
-            t(0.9),
-            &mut work,
-            &mut cs,
-        )
+        let b = direct!(uncertainty_budget;
+            &Builtin(1), &[t(2.0)], &[t(0.3)], &[t(8.0)], None, t(0.9), &mut work, &mut cs)
         .unwrap();
-        let expected = [
-            b.y,
-            b.combined_standard_uncertainty,
-            b.effective_degrees_of_freedom,
-            b.coverage_factor,
-            b.expanded_uncertainty,
-            cs[0],
-        ];
         check!(17, &[1.0, 0.9, 1.0, 2.0, 1.0, 0.3, 1.0, 8.0] =>
-            &expected);
+            &[ b.y, b.combined_standard_uncertainty, b.effective_degrees_of_freedom, b.coverage_factor, b.expanded_uncertainty, cs[0]]);
     }
     fn monte_carlo_calls<T: Float>() {
         let t = T::from_f64;
@@ -968,39 +924,17 @@ mod tests {
         };
         let mut values = vec![T::ZERO; 20_000];
         let mut x = [T::ZERO];
-        let s = monte_carlo_fixed(
-            &Builtin(0),
-            &[d],
-            &mut SplitMix(42),
-            t(0.9),
-            &mut x,
-            &mut values[..20],
-        )
+        let s = direct!(monte_carlo_fixed;
+            &Builtin(0), &[d], &mut SplitMix(42), t(0.9), &mut x, &mut values[..20])
         .unwrap();
         let args = [0.0, 0.9, f64::from_bits(42), 20.0, 1.0, 0.0, 2.0, 0.0, 0.0];
-        check!(15, &args =>
-            &summary_values(s));
-        let s = monte_carlo_fixed_correlated(
-            &Builtin(0),
-            &[t(2.0)],
-            &[t(0.5)],
-            &mut SplitMix(42),
-            t(0.9),
-            &mut [T::ZERO; 3],
-            &mut values[..20],
-        )
+        check!(15, &args => &summary_values(s));
+        let s = direct!(monte_carlo_fixed_correlated;
+            &Builtin(0), &[t(2.0)], &[t(0.5)], &mut SplitMix(42), t(0.9), &mut [T::ZERO; 3], &mut values[..20])
         .unwrap();
-        check!(31, &[0.0, 0.9, f64::from_bits(42), 20.0, 1.0, 2.0, 0.5] =>
-            &summary_values(s));
-        let r = monte_carlo_adaptive(
-            &Builtin(0),
-            &[d],
-            &mut SplitMix(42),
-            t(0.9),
-            2,
-            &mut x,
-            &mut values,
-        )
+        check!(31, &[0.0, 0.9, f64::from_bits(42), 20.0, 1.0, 2.0, 0.5] => &summary_values(s));
+        let r = direct!(monte_carlo_adaptive;
+            &Builtin(0), &[d], &mut SplitMix(42), t(0.9), 2, &mut x, &mut values)
         .unwrap();
         let mut expected = summary_values(r.summary).to_vec();
         expected.extend([t(20_000.0), t(2.0), r.numerical_tolerance]);
@@ -1016,8 +950,7 @@ mod tests {
             0.0,
             0.0,
         ];
-        check!(16, &args =>
-            &expected);
+        check!(16, &args => &expected);
     }
     #[test]
     fn remaining_functions_give_core_bits() {
