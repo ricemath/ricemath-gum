@@ -7,7 +7,7 @@ use FindBin qw($Bin);
 use File::Spec;
 use lib "$FindBin::Bin/../lib", "$FindBin::Bin/lib";
 use Fixture qw(read_rows num check_error check_value);
-use Math::RiceMath::Gum;
+use Math::RiceMath::Gum qw(combined_standard_uncertainty);
 use Math::RiceMath::Gum::Combine qw(
     combined_standard_uncertainty combined_standard_uncertainty_correlated
     combined_standard_uncertainty_covariance output_covariance output_correlation
@@ -113,7 +113,7 @@ isa_ok(
 is( combined_standard_uncertainty_covariance( [ 1, 1 ], [ 4, 3, 3, 9 ] ),
     sqrt(19), 'covariance: 4 + 9 + 6' );
 isa_ok(
-    dies { combined_standard_uncertainty_covariance( [ 1, 1 ], [ 1, 2, 2, 1 ] ) },
+    dies { combined_standard_uncertainty_covariance( [ 1, -1 ], [ 1, 2, 2, 1 ] ) },
     ['Math::RiceMath::Gum::Error::NoValue'],
     'covariance: negative variance'
 );
@@ -140,4 +140,17 @@ my $y = Math::RiceMath::Gum::Model->new( eval => sub { $_[0][0]->powi(2) / $_[0]
     ->eval( [ map { Math::RiceMath::Gum::Scalar->constant($_) } 2, 4 ] );
 is( $y->value, 1, 'Model and Scalar: P = V^2 / R' );
 
+is( Math::RiceMath::Gum::combined_standard_uncertainty( [1], [2] ), 2, 'top-level export works' );
+my $scalar = Math::RiceMath::Gum::Scalar->constant(4);
+is( ( 2 - $scalar )->value, -2, 'reversed subtraction preserves Scalar class' );
+is( $scalar->sqrt->value, 2, 'Scalar square root preserves class' );
+my $mixed = Math::RiceMath::Gum::Model->new( eval => sub {
+    my ( $a, $b ) = @{ $_[0] };
+    return ( $a->exp + $b->ln - $a->sin * $b->cos ) / $a->sqrt
+        + 2 * $b->powi(3) - (-$a);
+} );
+my ( $a, $b ) = (0.7, 1.3);
+my $expected = ( exp($a) + log($b) - sin($a) * cos($b) ) / sqrt($a) + 2 * $b**3 + $a;
+ok( abs( $mixed->eval([map { Math::RiceMath::Gum::Scalar->constant($_) } $a, $b])->value
+    - $expected ) <= $EPS * abs($expected), 'Rust Mixed model exercises every Scalar operation' );
 done_testing;
