@@ -70,3 +70,20 @@ fn single_precision_oracle_neighborhoods() {
         );
     }
 }
+
+#[test]
+fn correctly_rounded_twenty_output_reference() {
+    // This case has an exactly rounded result, so a tolerance must not hide a
+    // change to its last bit. The reference still comes from the O fixture.
+    let line = include_str!("data/coverage_region.tsv")
+        .lines()
+        .find(|line| line.starts_with("coverage_region_factor\t0.6827\t20\t-\t"))
+        .unwrap();
+    let fields: Vec<_> = line.split('\t').collect();
+    let p: f64 = fields[1].parse().unwrap();
+    let reference: f64 = fields[4].parse().unwrap();
+    assert_eq!(
+        coverage_region_factor(p, 20).unwrap().to_bits(),
+        reference.to_bits()
+    );
+}

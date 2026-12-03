@@ -1,4 +1,4 @@
-Previously missed: 32; killed by this row: 3; equivalent: 5; unresolved: 24.
+Previously missed: 32; killed by this row: 6; equivalent: 5; unresolved: 21.
 
 Only the five entries explicitly marked equivalent have an equivalence argument. Other survivors are unresolved, not equivalent. Counts are limited to the original 32 mutations.
 
@@ -17,14 +17,14 @@ Only the five entries explicitly marked equivalent have an equivalence argument.
 | 427:27 | * with + | MISSED: Changes the initial iterate; equivalence is not established. |
 | 427:27 | * with / | MISSED: Changes the initial iterate; equivalence is not established. |
 | 431:14 | > with >= | MISSED: Changes which endpoint receives a zero residual; the existing exact-root return defect can change the result. |
-| 437:38 | + with - | Pending: Changes the density used by the Newton step; equivalence is not established. |
-| 437:54 | * with + | Pending: Changes the density used by the Newton step; equivalence is not established. |
-| 437:44 | - with / | Pending: Changes the density used by the Newton step; equivalence is not established. |
-| 438:24 | + with - | Pending: Changes the Newton proposal; equivalence is not established. |
-| 438:24 | + with * | Pending: Changes the Newton proposal; equivalence is not established. |
-| 439:32 | == with != | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
-| 439:28 | % with / | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
-| 439:49 | > with == | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
+| 437:38 | + with - | MISSED: Changes the density used by the Newton step; equivalence is not established. |
+| 437:54 | * with + | Killed by tests/mutants_2_coverage.rs against the unmodified independent references or the m=1/m=2 identities. |
+| 437:44 | - with / | Killed by tests/mutants_2_coverage.rs against the unmodified independent references or the m=1/m=2 identities. |
+| 438:24 | + with - | MISSED: Changes the Newton proposal; equivalence is not established. |
+| 438:24 | + with * | MISSED: Changes the Newton proposal; equivalence is not established. |
+| 439:32 | == with != | MISSED: Changes when the proposal falls back to bisection; equivalence is not established. |
+| 439:28 | % with / | Killed by tests/mutants_2_coverage.rs against the unmodified independent references or the m=1/m=2 identities. |
+| 439:49 | > with == | MISSED: Changes when the proposal falls back to bisection; equivalence is not established. |
 | 439:49 | > with >= | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
 | 439:64 | < with == | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
 | 439:64 | < with > | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
