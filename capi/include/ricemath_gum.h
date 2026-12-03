@@ -107,6 +107,78 @@ int32_t rm_gum_sensitivity_coefficients_f32(rm_gum_taylor_fn_f32 model, void *mo
 /* Evaluate a jet callback, writing ten derivative fields in Rust field order. */
 int32_t rm_gum_mixed_derivatives(rm_gum_taylor_fn model, void *model_ctx, const double *x, size_t x_len, size_t i, size_t j, double *out, rm_gum_error_detail *detail);
 int32_t rm_gum_mixed_derivatives_f32(rm_gum_taylor_fn_f32 model, void *model_ctx, const float *x, size_t x_len, size_t i, size_t j, float *out, rm_gum_error_detail *detail);
+/* Coverage factor trapezoidal. */
+int32_t rm_gum_coverage_factor_trapezoidal(double p, double beta, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_coverage_factor_trapezoidal_f32(float p, float beta, float *out, rm_gum_error_detail *detail);
+/* Coverage probability trapezoidal. */
+int32_t rm_gum_coverage_probability_trapezoidal(double k, double beta, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_coverage_probability_trapezoidal_f32(float k, float beta, float *out, rm_gum_error_detail *detail);
+/* Coverage factor arcsine. */
+int32_t rm_gum_coverage_factor_arcsine(double p, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_coverage_factor_arcsine_f32(float p, float *out, rm_gum_error_detail *detail);
+/* Type b rectangular. */
+int32_t rm_gum_type_b_rectangular(double half_width, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_type_b_rectangular_f32(float half_width, float *out, rm_gum_error_detail *detail);
+/* Type b triangular. */
+int32_t rm_gum_type_b_triangular(double half_width, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_type_b_triangular_f32(float half_width, float *out, rm_gum_error_detail *detail);
+/* Type b arcsine. */
+int32_t rm_gum_type_b_arcsine(double half_width, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_type_b_arcsine_f32(float half_width, float *out, rm_gum_error_detail *detail);
+/* Type b trapezoidal. */
+int32_t rm_gum_type_b_trapezoidal(double half_width, double beta, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_type_b_trapezoidal_f32(float half_width, float beta, float *out, rm_gum_error_detail *detail);
+/* Type b curvilinear trapezoidal. */
+int32_t rm_gum_type_b_curvilinear_trapezoidal(double half_width, double d, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_type_b_curvilinear_trapezoidal_f32(float half_width, float d, float *out, rm_gum_error_detail *detail);
+/* Relative uncertainty power model. */
+int32_t rm_gum_relative_uncertainty_power_model(const double *p, size_t p_len, const double *x, size_t x_len, const double *u, size_t u_len, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_relative_uncertainty_power_model_f32(const float *p, size_t p_len, const float *x, size_t x_len, const float *u, size_t u_len, float *out, rm_gum_error_detail *detail);
+/* Type a covariance of means. */
+int32_t rm_gum_type_a_covariance_of_means(const double *x, size_t x_len, const double *y, size_t y_len, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_type_a_covariance_of_means_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *out, rm_gum_error_detail *detail);
+/* Type a correlation. */
+int32_t rm_gum_type_a_correlation(const double *x, size_t x_len, const double *y, size_t y_len, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_type_a_correlation_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *out, rm_gum_error_detail *detail);
+/* Coverage region probability; delegates to the core. */
+int32_t rm_gum_coverage_region_probability(double k, uint32_t m, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_coverage_region_probability_f32(float k, uint32_t m, float *out, rm_gum_error_detail *detail);
+/* Coverage region factor; delegates to the core. */
+int32_t rm_gum_coverage_region_factor(double p, uint32_t m, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_coverage_region_factor_f32(float p, uint32_t m, float *out, rm_gum_error_detail *detail);
+/* Uncertainty contributions; delegates to the core. */
+int32_t rm_gum_uncertainty_contributions(const double *c, size_t c_len, const double *u, size_t u_len, double *contributions, size_t contributions_len, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_uncertainty_contributions_f32(const float *c, size_t c_len, const float *u, size_t u_len, float *contributions, size_t contributions_len, float *out, rm_gum_error_detail *detail);
+/* Contribution shares; delegates to the core. */
+int32_t rm_gum_contribution_shares(const double *c, size_t c_len, const double *u, size_t u_len, double *contributions, size_t contributions_len, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_contribution_shares_f32(const float *c, size_t c_len, const float *u, size_t u_len, float *contributions, size_t contributions_len, float *out, rm_gum_error_detail *detail);
+/* Output covariance; delegates to the core. */
+int32_t rm_gum_output_covariance(const double *c, size_t c_len, size_t m, const double *v, size_t v_len, double *covariance, size_t covariance_len, uint32_t *out, rm_gum_error_detail *detail);
+int32_t rm_gum_output_covariance_f32(const float *c, size_t c_len, size_t m, const float *v, size_t v_len, float *covariance, size_t covariance_len, uint32_t *out, rm_gum_error_detail *detail);
+/* Output correlation; delegates to the core. */
+int32_t rm_gum_output_correlation(const double *u_y, size_t u_y_len, size_t m, double *correlation, size_t correlation_len, uint32_t *out, rm_gum_error_detail *detail);
+int32_t rm_gum_output_correlation_f32(const float *u_y, size_t u_y_len, size_t m, float *correlation, size_t correlation_len, uint32_t *out, rm_gum_error_detail *detail);
+/* Type a evaluation; delegates to the core. */
+int32_t rm_gum_type_a_evaluation(const double *values, size_t values_len, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_type_a_evaluation_f32(const float *values, size_t values_len, float *out, rm_gum_error_detail *detail);
+/* Gum validation; delegates to the core. */
+int32_t rm_gum_gum_validation(double y, double u_expanded, double low, double high, double u_mc, uint32_t significant_digits, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_gum_validation_f32(float y, float u_expanded, float low, float high, float u_mc, uint32_t significant_digits, float *out, rm_gum_error_detail *detail);
+/* Mc multivariate summary; delegates to the core. */
+int32_t rm_gum_mc_multivariate_summary(const double *values, size_t values_len, size_t m, double *estimate, size_t estimate_len, double *covariance, size_t covariance_len, uint32_t *out, rm_gum_error_detail *detail);
+int32_t rm_gum_mc_multivariate_summary_f32(const float *values, size_t values_len, size_t m, float *estimate, size_t estimate_len, float *covariance, size_t covariance_len, uint32_t *out, rm_gum_error_detail *detail);
+/* Mc coverage region factor; delegates to the core. */
+int32_t rm_gum_mc_coverage_region_factor(const double *values, size_t values_len, size_t m, const double *estimate, size_t estimate_len, const double *covariance, size_t covariance_len, double p, double *work, size_t work_len, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_mc_coverage_region_factor_f32(const float *values, size_t values_len, size_t m, const float *estimate, size_t estimate_len, const float *covariance, size_t covariance_len, float p, float *work, size_t work_len, float *out, rm_gum_error_detail *detail);
+/* Second order standard uncertainty; delegates to the core. */
+int32_t rm_gum_second_order_standard_uncertainty(rm_gum_taylor_fn model, void *model_ctx, const double *x, size_t x_len, const double *u, size_t u_len, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_second_order_standard_uncertainty_f32(rm_gum_taylor_fn_f32 model, void *model_ctx, const float *x, size_t x_len, const float *u, size_t u_len, float *out, rm_gum_error_detail *detail);
+/* Uncertainty budget; delegates to the core. */
+int32_t rm_gum_uncertainty_budget(rm_gum_taylor_fn model, void *model_ctx, const double *x, size_t x_len, const double *u, size_t u_len, const double *nu, size_t nu_len, const double *r, size_t r_len, double p, double *c, size_t c_len, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_uncertainty_budget_f32(rm_gum_taylor_fn_f32 model, void *model_ctx, const float *x, size_t x_len, const float *u, size_t u_len, const float *nu, size_t nu_len, const float *r, size_t r_len, float p, float *c, size_t c_len, float *out, rm_gum_error_detail *detail);
+/* Monte carlo fixed correlated; delegates to the core. */
+int32_t rm_gum_monte_carlo_fixed_correlated(rm_gum_model_fn model, void *model_ctx, const double *mean, size_t mean_len, const double *v, size_t v_len, rm_gum_random_fn rng, void *rng_ctx, double p, double *work, size_t work_len, double *values, size_t values_len, rm_gum_mc_summary_values *out, rm_gum_error_detail *detail);
+int32_t rm_gum_monte_carlo_fixed_correlated_f32(rm_gum_model_fn_f32 model, void *model_ctx, const float *mean, size_t mean_len, const float *v, size_t v_len, rm_gum_random_fn rng, void *rng_ctx, float p, float *work, size_t work_len, float *values, size_t values_len, rm_gum_mc_summary_values_f32 *out, rm_gum_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
