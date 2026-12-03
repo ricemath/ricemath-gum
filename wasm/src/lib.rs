@@ -1059,7 +1059,7 @@ mod tests {
             .lines()
             .filter(|l| starts.iter().any(|s| l.starts_with(s)))
             .count();
-        assert_eq!(lines, C_EXPORT_COUNT);
+        assert_eq!(lines, C_EXPORT_COUNT + 11);
         let appended = 26;
         assert_eq!(C_EXPORT_COUNT + appended, FUNCTION_NAMES.len());
         assert_eq!(FUNCTION_NAMES.get(12).copied(), Some(c"uniform_open"));

@@ -139,8 +139,35 @@ static void error_details(void) {
 /* Given the additional functions, both precisions expose the core results. */
 #define ADDITIONS(T, S) \
 static void additions##S(void) { \
-    T out = 0; \
+    T out = 0; T a[] = {1, 3}; T u[] = {1, 1}; T c[] = {1, 1}; T v[] = {1, 0, 0, 1}; T matrix[4]; T parts[2]; T fields[5]; T work[20]; T values[20]; uint32_t done = 9; rm_gum_error_detail detail; \
     CHECK(rm_gum_type_b_rectangular##S(0, &out, NULL) == 0); CHECK(out == 0); \
+    CHECK(rm_gum_type_b_triangular##S(0, &out, NULL) == 0); CHECK(out == 0); \
+    CHECK(rm_gum_type_b_arcsine##S(0, &out, NULL) == 0); CHECK(out == 0); \
+    CHECK(rm_gum_type_b_trapezoidal##S(0, 0, &out, NULL) == 0); CHECK(out == 0); \
+    CHECK(rm_gum_type_b_curvilinear_trapezoidal##S(0, 0, &out, NULL) == 0); CHECK(out == 0); \
+    CHECK(rm_gum_coverage_factor_trapezoidal##S((T)0.5, 0, &out, NULL) == 0); CHECK(out > 0); \
+    CHECK(rm_gum_coverage_probability_trapezoidal##S(0, 0, &out, NULL) == 0); CHECK(out == 0); \
+    CHECK(rm_gum_coverage_factor_arcsine##S((T)0.5, &out, NULL) == 0); CHECK(out > 0); \
+    CHECK(rm_gum_coverage_region_probability##S(0, 2, &out, NULL) == 0); CHECK(out == 0); \
+    CHECK(rm_gum_coverage_region_factor##S((T)0.5, 2, &out, NULL) == 0); CHECK(out > 0); \
+    CHECK(rm_gum_relative_uncertainty_power_model##S(c, 2, a, 2, u, 2, &out, NULL) == 0); CHECK(out > 1); \
+    CHECK(rm_gum_uncertainty_contributions##S(c, 2, u, 2, parts, 2, &out, NULL) == 0); CHECK(parts[0] == 1 && parts[1] == 1); \
+    CHECK(rm_gum_contribution_shares##S(c, 2, u, 2, parts, 2, &out, NULL) == 0); CHECK(parts[0] == (T)0.5 && parts[1] == (T)0.5); \
+    CHECK(rm_gum_output_covariance##S(v, 4, 2, v, 4, matrix, 4, &done, NULL) == 0); CHECK(done == 0 && matrix[0] == 1 && matrix[1] == 0 && matrix[3] == 1); \
+    CHECK(rm_gum_output_correlation##S(v, 4, 2, matrix, 4, &done, NULL) == 0); CHECK(matrix[0] == 1 && matrix[3] == 1); \
+    CHECK(rm_gum_type_a_evaluation##S(a, 2, fields, NULL) == 0); CHECK(fields[0] == 2 && fields[2] == 1 && fields[3] == 1); \
+    CHECK(rm_gum_type_a_covariance_of_means##S(a, 2, a, 2, &out, NULL) == 0); CHECK(out == 1); \
+    CHECK(rm_gum_type_a_correlation##S(a, 2, a, 2, &out, NULL) == 0); CHECK(out == 1); \
+    CHECK(rm_gum_gum_validation##S(2, 1, 1, 3, 1, 2, fields, NULL) == 0); CHECK(fields[0] == 0 && fields[1] == 0 && fields[3] == 1); \
+    CHECK(rm_gum_mc_multivariate_summary##S(a, 2, 1, parts, 1, matrix, 1, &done, NULL) == 0); CHECK(parts[0] == 2 && matrix[0] == 2); \
+    CHECK(rm_gum_mc_coverage_region_factor##S(a, 2, 1, parts, 1, matrix, 1, (T)0.5, work, 20, &out, NULL) == 0); CHECK(out > 0); \
+    CHECK(rm_gum_second_order_standard_uncertainty##S(jet_square##S, NULL, a, 1, u, 1, &out, NULL) == 0); CHECK(fabs((double)out - sqrt(6)) < 1e-5); \
+    { const T nu[] = {(T)INFINITY}; CHECK(rm_gum_uncertainty_budget##S(dual_square##S, NULL, a, 1, u, 1, nu, 1, v, 0, (T)0.5, parts, 1, fields, NULL) == 0); CHECK(fields[0] == 1 && fields[1] == 2 && parts[0] == 2); } \
+    { uint64_t seed = 11; const T mean[] = {2}; const T cov[] = {0}; rm_gum_mc_summary_values##S summary; CHECK(rm_gum_monte_carlo_fixed_correlated##S(first##S, NULL, mean, 1, cov, 1, splitmix, &seed, (T)0.5, work, 20, values, 20, &summary, NULL) == 0); CHECK(summary.mean == 2 && summary.standard_uncertainty == 0); } \
+    out = -123; CHECK(rm_gum_type_b_rectangular##S(-1, &out, &detail) == 257); CHECK(out == -123 && strcmp(detail.field, "half_width") == 0); \
+    CHECK(rm_gum_coverage_region_factor##S((T)0.5, 0, &out, &detail) == 513); CHECK(out == -123 && strcmp(detail.field, "m") == 0); \
+    CHECK(rm_gum_second_order_standard_uncertainty##S(NULL, NULL, a, 1, u, 1, &out, &detail) == 260); CHECK(out == -123); \
+    CHECK(rm_gum_output_correlation##S(v, 4, 2, matrix, 4, NULL, &detail) == 1796); \
 }
 ADDITIONS(double, )
 ADDITIONS(float, _f32)
