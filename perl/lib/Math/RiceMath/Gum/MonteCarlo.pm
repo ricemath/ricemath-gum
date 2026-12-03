@@ -102,9 +102,22 @@ sub _full {
     return Math::RiceMath::Gum::Error::NoConvergence->throw('buffer cannot hold another batch');
 }
 
+sub _sum {
+    my ($v) = @_;
+    return Math::RiceMath::Gum::Summary->can('_sum')->($v)
+        if $Math::RiceMath::Gum::Combine::PRECISION == 32;
+    my ( $s, $c ) = ( 0, 0 );
+    for my $a ( @{$v} ) {
+        my $next = $s + $a;
+        $c += abs($s) >= abs($a) ? ( $s - $next ) + $a : ( $a - $next ) + $s;
+        $s = $next;
+    }
+    return $s + $c;
+}
+
 sub _tolerance {
     my ( $v, $digits ) = @_;
-    my $sum = Math::RiceMath::Gum::Summary->can('_sum');
+    my $sum = \&_sum;
     my $n   = @{$v};
     $BAD->( 'values', 'too many values' ) if $n > 4_294_967_295;
     my $mean = $VAL->( $R->( $sum->($v) / $R->($n) ) );

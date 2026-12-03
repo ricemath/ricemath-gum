@@ -31,13 +31,16 @@ sub nums {
 
 sub rng {
     my ($state) = @_;
+    my ( $inc, $mul1, $mul2 )
+        = map { unpack( 'Q>', pack( 'H*', $_ ) ) }
+        qw(9E3779B97F4A7C15 BF58476D1CE4E5B9 94D049BB133111EB);
     return Math::RiceMath::Gum::RandomSource->new(
         next_u64 => sub {
-            { use integer; $state += unpack( 'Q>', pack( 'H*', '9E3779B97F4A7C15' ) ); }
+            { use integer; $state += $inc; }
             my $z = $state ^ ( $state >> 30 );
-            { use integer; $z *= unpack( 'Q>', pack( 'H*', 'BF58476D1CE4E5B9' ) ); }
+            { use integer; $z *= $mul1; }
             $z ^= $z >> 27;
-            { use integer; $z *= unpack( 'Q>', pack( 'H*', '94D049BB133111EB' ) ); }
+            { use integer; $z *= $mul2; }
             return $z ^ ( $z >> 31 );
         }
     );
