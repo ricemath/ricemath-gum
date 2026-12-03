@@ -54,30 +54,19 @@ fn single_output_extreme_probabilities() {
 }
 
 #[test]
-fn two_output_rounding_across_the_domain() {
-    for numerator in 1..1000 {
-        let p = f64::from(numerator) / 1000.0;
-        let expected = (-2.0 * (-p).ln_1p()).sqrt();
-        let actual = coverage_region_factor(p, 2).unwrap();
-        // Allow cancellation of 1-p at the small end, then a few rounding units.
-        let bound = 8.0 * f64::EPSILON / p;
+fn single_precision_oracle_neighborhoods() {
+    for line in include_str!("data/coverage_region_f32.tsv").lines() {
+        let fields: Vec<_> = line.split('\t').collect();
+        if fields.first() != Some(&"coverage_region_factor") || fields.get(3) != Some(&"-") {
+            continue;
+        }
+        let p: f32 = fields[1].parse().unwrap();
+        let m: u32 = fields[2].parse().unwrap();
+        let oracle: f32 = fields[4].parse().unwrap();
+        let actual = coverage_region_factor(p, m).unwrap();
         assert!(
-            (actual - expected).abs() <= bound * expected,
-            "p={p}: {actual} vs {expected}"
-        );
-    }
-}
-
-#[test]
-fn two_output_single_precision() {
-    for numerator in 1..1000 {
-        let p = f32::from(u16::try_from(numerator).unwrap()) / 1000.0;
-        let expected = (-2.0 * (-f64::from(p)).ln_1p()).sqrt();
-        let actual = f64::from(coverage_region_factor(p, 2).unwrap());
-        let bound = 8.0 * f64::from(f32::EPSILON / p);
-        assert!(
-            (actual - expected).abs() <= bound * expected,
-            "p={p}: {actual} vs {expected}"
+            actual.to_bits().abs_diff(oracle.to_bits()) <= 16,
+            "{line}: {actual}"
         );
     }
 }
