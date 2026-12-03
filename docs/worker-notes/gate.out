@@ -771,3 +771,31 @@ all doctests ran in 0.61s; merged doctests compilation took 0.55s
 
 == cargo doc, warnings are errors
  Documenting ricemath-gum v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-70791-b0d7cf11b4b840e890f43a65fd35d1ea/demand-c1be6f3cf12745ddbf4e647c620b13c2-20261203-050723/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-70791-b0d7cf11b4b840e890f43a65fd35d1ea/demand-c1be6f3cf12745ddbf4e647c620b13c2-20261203-050723/work/target/doc/ricemath_gum/index.html and 1 other file
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+390 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-gum-rust/go	22.301s
