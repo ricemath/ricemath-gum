@@ -233,16 +233,26 @@ The first coefficient.
 
 =head2 sqrt
 
+The square root, by the Taylor expansion.
+
 =head2 exp
+
+The exponential, by the Taylor expansion.
 
 =head2 ln
 
+The natural logarithm, by the Taylor expansion.
+
 =head2 sin
+
+The sine, by the Taylor expansion.
 
 =head2 cos
 
+The cosine, by the Taylor expansion.
+
 =head2 powi
 
-The functions of a jet, by the Taylor expansion.
+The integer power, by the Taylor expansion.
 
 =cut
