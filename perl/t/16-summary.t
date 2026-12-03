@@ -46,7 +46,13 @@ sub outcome {
 
 sub golden {
     my ( $m, $a, $b ) = @_;
-    return [ map { my $x = $_ * 0.6180339887498949; $ROUND->( $a + $b * ( ( $x - int $x )**3 ) ) } 1 .. $m ];
+    return [
+        map {
+            my $x = $_ * 0.6180339887498949;
+            my $w = $x - int $x;
+            $ROUND->( $a + $b * ( ( $w * $w ) * $w ) )
+        } 1 .. $m
+    ];
 }
 
 sub summary_row {
