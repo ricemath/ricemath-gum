@@ -68,7 +68,7 @@ func (s *source) NextU64() uint64 {
 	return z ^ (z >> 31)
 }
 
-func num(s string) float64 { t.Helper(); return parsed(strconv.ParseFloat(s, 64)) }
+func num(s string) float64 { return parsed(strconv.ParseFloat(s, 64)) }
 
 func integer(s string) int {
 	if s == "-" {
@@ -77,7 +77,7 @@ func integer(s string) int {
 	return parsed(strconv.Atoi(s))
 }
 
-func word(s string) uint64 { t.Helper(); return parsed(strconv.ParseUint(s, 10, 64)) }
+func word(s string) uint64 { return parsed(strconv.ParseUint(s, 10, 64)) }
 
 func dist[T gum.Float](name string, a []T) gum.Distribution[T] {
 	switch name {
