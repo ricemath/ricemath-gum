@@ -51,12 +51,9 @@ __END__
 
 Math::RiceMath::Gum::SecondOrder - uncertainty with second-order normal terms
 
-=head1 FUNCTIONS
+=head1 DESCRIPTION
 
-=head2 second_order_standard_uncertainty($model, $x, $u, $work)
-
-Returns the standard uncertainty for independent normal inputs. Arrays C<x>,
-C<u> and the caller's Jet workspace must have equal, nonzero lengths.
-Throws typed errors for invalid inputs or a negative or nonfinite variance.
+C<second_order_standard_uncertainty($model, $x, $u, $work)> evaluates
+independent normal inputs using the caller's Jet workspace. See L<Math::RiceMath::Gum>.
 
 =cut

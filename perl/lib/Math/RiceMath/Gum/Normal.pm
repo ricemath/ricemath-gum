@@ -3,6 +3,8 @@ use strict;
 use warnings;
 use POSIX qw(erfc);
 use Math::RiceMath::Gum::Combine;
+use Math::RiceMath::Gum::Scalar;
+my $DIVIDE = Math::RiceMath::Gum::Scalar->can('_divide');
 use Exporter 'import';
 our @EXPORT_OK = qw(normal_cdf normal_quantile);
 my ( $ROUND, $BAD, $VALUE, $FINITE, $EPS )
@@ -31,15 +33,16 @@ sub normal_quantile {
 
     for ( 1 .. 100 ) {
         my $cdf      = normal_cdf($x);
-        my $residual = _r( log($cdf) ) - $log_q;
+        my $residual = $cdf > 0 ? _r( log $cdf ) - $log_q : -( 9**9**9 );
         $residual = _r($residual);
         if   ( $residual < 0 ) { $lo = $x }
         else                   { $hi = $x }
         my $density = _r( _r( exp( _r( _r( -0.5 * $x ) * $x ) ) ) * $density_factor );
-        my $step    = _r( $residual * _r( $cdf / $density ) );
-        return $upper ? -$x : $x if abs($step) <= _r( $tol * abs($x) );
+        my $step    = _r( $residual * _r( $DIVIDE->( $cdf, $density ) ) );
+        return $upper ? -$x : $x if $step == $step && abs($step) <= _r( $tol * abs($x) );
         my $next = _r( $x - $step );
-        $next = _r( $lo + _r( _r( $hi - $lo ) * 0.5 ) ) if $next <= $lo || $next >= $hi;
+        $next = _r( $lo + _r( _r( $hi - $lo ) * 0.5 ) )
+            if $next != $next || $next <= $lo || $next >= $hi;
         return $upper ? -$next : $next if abs( _r( $next - $x ) ) <= _r( $tol * abs($x) );
         $x = $next;
     }
@@ -53,15 +56,10 @@ __END__
 
 Math::RiceMath::Gum::Normal - standard normal probabilities and quantiles
 
-=head1 FUNCTIONS
+=head1 DESCRIPTION
 
-=head2 normal_cdf($z)
-
-Returns the lower-tail probability, including at either infinity. Rejects NaN.
-
-=head2 normal_quantile($p)
-
-Returns the quantile for finite C<0 E<lt> p E<lt> 1>, using bracketed Newton steps.
+Returns standard normal probabilities with C<normal_cdf($z)> and quantiles
+with C<normal_quantile($p)>. See L<Math::RiceMath::Gum> for arguments.
 Precision follows C<$Math::RiceMath::Gum::Combine::PRECISION>.
 
 =cut
