@@ -63,13 +63,13 @@ sub _fraction {
     for my $n ( 1 .. 1000 ) {
         my $m     = [ $n, 0 ];
         my $twice = _add( $m, $m );
-        my $first = _div( _mul( _mul( $m, _sub( $b, $m ) ), $x ),
+        my $even_term = _div( _mul( _mul( $m, _sub( $b, $m ) ), $x ),
             _mul( _sub( _add( $a, $twice ), $one ), _add( $a, $twice ) ) );
-        my $second = _div(
+        my $odd_term = _div(
             _neg( _mul( _mul( _add( $a, $m ), _add( _add( $a, $b ), $m ) ), $x ) ),
             _mul( _add( $a, $twice ), _add( _add( $a, $twice ), $one ) )
         );
-        for my $coefficient ( $first, $second ) {
+        for my $coefficient ( $even_term, $odd_term ) {
             $d = _div( $one, _add( $one, _mul( $coefficient, $d ) ) );
             $c = _add( $one, _div( $coefficient, $c ) );
             $h = _mul( $h, _mul( $d, $c ) );
