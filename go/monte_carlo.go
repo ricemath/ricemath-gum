@@ -11,10 +11,7 @@ type McResult[T Float] struct {
 }
 
 func mcCheck[T Float](inputs []Distribution[T], p T, x []T) error {
-	if err := checkNotEmpty("inputs", inputs); err != nil {
-		return err
-	}
-	if err := checkLen("x", x, len(inputs)); err != nil {
+	if err := firstInputError(checkNotEmpty("inputs", inputs), checkLen("x", x, len(inputs))); err != nil {
 		return err
 	}
 	if !isFinite(p) || p <= 0 || p >= 1 {
@@ -95,10 +92,7 @@ func mcCholesky[T Float](v []T, n int, l []T) error {
 }
 
 func mcCorrelatedCheck[T Float](mean, v []T, p T, work []T) (int, error) {
-	if err := checkNotEmpty("mean", mean); err != nil {
-		return 0, err
-	}
-	if err := checkAllFinite("mean", mean); err != nil {
+	if err := firstInputError(checkNotEmpty("mean", mean), checkAllFinite("mean", mean)); err != nil {
 		return 0, err
 	}
 	n := len(mean)
@@ -106,10 +100,7 @@ func mcCorrelatedCheck[T Float](mean, v []T, p T, work []T) (int, error) {
 	if err != nil {
 		return 0, err
 	}
-	if err = checkLen("v", v, nn); err != nil {
-		return 0, err
-	}
-	if err = checkAllFinite("v", v); err != nil {
+	if err := firstInputError(checkLen("v", v, nn), checkAllFinite("v", v)); err != nil {
 		return 0, err
 	}
 	for i := range n {

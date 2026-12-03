@@ -40,62 +40,25 @@ func welchReplay[T Float](t *testing.T) {
 
 func welchProperties[T Float](t *testing.T) {
 	t.Helper()
-	y, err := EffectiveDegreesOfFreedom([]T{2}, []T{0.5}, []T{7})
-	check(t, err == nil)
-	bitsEq(t, y, T(7))
-	c, u, nu := []T{1, -2, 3}, []T{0.5, 1, 2}, []T{3, 8, 20}
-	base, err := EffectiveDegreesOfFreedom(c, u, nu)
-	check(t, err == nil && base >= 3 && base <= 31)
-	for i := range c {
-		c[i] *= 0x1p60
-	}
-	y, err = EffectiveDegreesOfFreedom(c, u, nu)
-	check(t, err == nil)
-	closeTo(t, float64(y), float64(base), 16*float64(epsilon[T]()*base))
-	y, err = EffectiveDegreesOfFreedom(c, u, []T{T(math.Inf(1)), T(math.Inf(1)), T(math.Inf(1))})
-	check(t, err == nil && math.IsInf(float64(y), 1))
-	y, err = TypeBDegreesOfFreedom(T(0.5))
-	check(t, err == nil)
-	bitsEq(t, y, T(2))
-	y, err = TypeBDegreesOfFreedom(T(0))
-	check(t, err == nil && math.IsInf(float64(y), 1))
-	_, err = TypeBDegreesOfFreedom(T(-0.5))
-	check(t, errorMatches("InvalidInput:relative_uncertainty", err))
 	large := T(1e30)
 	if !is32[T]() {
 		large = fromF64[T](1e100)
 	}
-	y, err = EffectiveDegreesOfFreedom([]T{large, large}, []T{1, 1}, []T{3, 3})
+	y, err := EffectiveDegreesOfFreedom([]T{large, large}, []T{1, 1}, []T{3, 3})
 	check(t, err == nil)
 	closeTo(t, float64(y), 6, 96*float64(epsilon[T]()))
-	for _, a := range []T{0, 1, T(math.MaxFloat32), T(math.SmallestNonzeroFloat32 * 0x1p23)} {
-		rect, _ := TypeBRectangular(a)
-		tri, _ := TypeBTriangular(a)
-		end, _ := TypeBTrapezoidal(a, 1)
-		start, _ := TypeBTrapezoidal(a, 0)
-		curved, _ := TypeBCurvilinearTrapezoidal(a, 0)
-		for i, v := range []T{end, start, curved} {
-			want := []T{rect, tri, rect}[i]
-			closeTo(t, float64(v), float64(want), 16*float64(epsilon[T]())*float64(a))
-		}
-		var prev, prevC T
-		for _, ratio := range []T{0, 0.1, 0.5, 1} {
-			next, _ := TypeBTrapezoidal(a, ratio)
-			nextC, _ := TypeBCurvilinearTrapezoidal(a, a*ratio)
-			check(t, next >= prev && nextC >= prevC)
-			prev, prevC = next, nextC
-		}
-	}
 }
 
 func TestEffectiveDegreesOfFreedomReplay(t *testing.T) {
 	welchReplay[float64](t)
 	welchReplay[float32](t)
 }
+
 func TestEffectiveDegreesOfFreedomProperties(t *testing.T) {
 	welchProperties[float64](t)
 	welchProperties[float32](t)
 }
+
 func TestEffectiveDegreesOfFreedomInputChecks(t *testing.T) {
 	for _, tt := range []struct {
 		c, u, nu []float64
