@@ -47,9 +47,15 @@ our @EXPORT_OK = qw(
         coverage_region_probability coverage_region_factor
     );
     my %home = (
-        ( map { $_ => 'Welch' } qw(effective_degrees_of_freedom type_b_degrees_of_freedom type_b_rectangular type_b_triangular type_b_arcsine type_b_trapezoidal type_b_curvilinear_trapezoidal) ),
-        ( map { $_ => 'Budget' } qw(uncertainty_budget uncertainty_contributions contribution_shares relative_uncertainty_power_model) ),
-        ( map { $_ => 'MonteCarlo' } qw(monte_carlo_fixed monte_carlo_fixed_correlated monte_carlo_adaptive) ),
+        (   map { $_ => 'Welch' }
+                qw(effective_degrees_of_freedom type_b_degrees_of_freedom type_b_rectangular type_b_triangular type_b_arcsine type_b_trapezoidal type_b_curvilinear_trapezoidal)
+        ),
+        (   map { $_ => 'Budget' }
+                qw(uncertainty_budget uncertainty_contributions contribution_shares relative_uncertainty_power_model)
+        ),
+        (   map { $_ => 'MonteCarlo' }
+                qw(monte_carlo_fixed monte_carlo_fixed_correlated monte_carlo_adaptive)
+        ),
 
         sensitivity_coefficients          => 'Dual',
         mixed_derivatives                 => 'Jet',
