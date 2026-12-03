@@ -10,3 +10,5 @@ Full gate passed formatting, Clippy, fixture/spec/doc checks, and language lint 
 Workspace Rust tests and C unit tests pass through the completed stages; the full gate continues with fixture replay, no_std, and remaining language checks.
 Workspace tests, C fixture replay and 46 Rust doctests passed. The gate is now running no_std host tests; no failures reported.
 no_std tests and rustdoc checks passed; gate continues through microcontroller builds, C examples, and the existing Go/Perl checks.
+Microcontroller builds, generated C header, 390 C smoke checks, and both C example variants passed. Gate is running Go tooling; waiting for its final result.
+Gate stopped at Staticcheck because its default cache is read-only in this sandbox. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
