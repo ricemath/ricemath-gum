@@ -18,7 +18,8 @@ R5 tools/lint/ruff-baseline.toml holds only `extend = "ruff.toml"` and
    pairs.
 R6 `--self-test`: a copy of the repository (no target/) passes, and fails after each of:
    `#[allow(dead_code)]` in src/lib.rs; pedantic set to "warn"; an unlisted
-   `#[expect(clippy::unwrap_used, reason = "x")]` in src/.
+   `#[expect(clippy::unwrap_used, reason = "x")]` in src/. Additional cases cover
+   multiple cfg_attr entries and unexpected Ruff baseline settings.
 
 Prints `check_lints: <path>: <fault>` for each fault and exits 1; else prints
 `lint standard v1: ok, <N> baseline exceptions`.
@@ -123,7 +124,8 @@ TSCONFIG_OPTIONS = {
 }
 
 ALLOW_RE = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?,\s*)?allow\s*\(")
-EXPECT_RE = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?,\s*)?expect\s*\(([^\]]*)\]", re.DOTALL)
+ATTRIBUTE_RE = re.compile(r'#!?\[((?:[^\]"]|"(?:\\.|[^"\\])*")*)\]', re.DOTALL)
+EXPECT_RE = re.compile(r'\bexpect\s*\(((?:[^()"]|"(?:\\.|[^"\\])*")*)\)', re.DOTALL)
 MARKER_RE = re.compile(r"NOLINTNEXTLINE|NOLINT(?!NEXTLINE)|cppcheck-suppress|//nolint:")
 NOQA_RE = re.compile(r"#\s*noqa", re.IGNORECASE)
 
@@ -199,6 +201,12 @@ def rule_2(root: pathlib.Path, faults: list[str]) -> None:
         faults.append("tools/lint/tsconfig.lint.json: compilerOptions differ from lint standard v1")
 
 
+def expectations(text: str) -> list[str]:
+    """Return every expect body, including multiple entries inside one cfg_attr."""
+    return [match.group(1) for attribute in ATTRIBUTE_RE.finditer(text)
+            for match in EXPECT_RE.finditer(attribute.group(1))]
+
+
 def rule_3(root: pathlib.Path, faults: list[str]) -> None:
     """R3: no allow attribute, a reason on each expect, no noqa."""
     for path in files(root, ".rs"):
@@ -207,7 +215,7 @@ def rule_3(root: pathlib.Path, faults: list[str]) -> None:
         if ALLOW_RE.search(text):
             faults.append(f'{rel}: an allow attribute (use #[expect(lint, reason = "...")])')
         faults.extend(f"{rel}: an expect attribute without reason"
-                      for m in EXPECT_RE.finditer(text) if 'reason = "' not in m.group(1))
+                      for body in expectations(text) if not re.search(r'\breason\s*=\s*"', body))
     faults.extend(f"{path.relative_to(root)}: a noqa comment (use tools/lint/ruff-baseline.toml)"
                   for path in files(root, ".py")
                   if NOQA_RE.search(path.read_text(encoding="utf-8")))
@@ -220,8 +228,8 @@ def counts(root: pathlib.Path) -> dict[str, int]:
         for path in files(root, suffix):
             text = path.read_text(encoding="utf-8")
             n = 0
-            for m in EXPECT_RE.finditer(text):
-                names = m.group(1).split("reason")[0]
+            for body in expectations(text):
+                names = re.split(r"\breason\s*=", body, maxsplit=1)[0]
                 n += len([w for w in re.split(r"[\s,()]+", names) if w])
             n += len(MARKER_RE.findall(text))
             if n:
@@ -266,6 +274,9 @@ def rule_5(root: pathlib.Path, faults: list[str]) -> None:
     if keys != ['extend = "ruff.toml"', "[lint.extend-per-file-ignores]"]:
         faults.append(
             "tools/lint/ruff-baseline.toml: only extend and [lint.extend-per-file-ignores]")
+    entry = r'"[^"\n]+"\s*=\s*\[(?:\s*"[A-Z]+[0-9]+"(?:\s*,\s*"[A-Z]+[0-9]+")*\s*,?)?\s*\]'
+    if any(not re.fullmatch(entry, line) for line in meaningful(text) if line.startswith('"')):
+        faults.append("tools/lint/ruff-baseline.toml: invalid per-file ignore entry")
     ruff = shutil.which("ruff")
     if ruff is None:
         return
