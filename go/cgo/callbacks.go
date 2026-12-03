@@ -27,7 +27,7 @@ func (s *callbackState) repanic() {
 		panic(s.failure)
 	}
 }
-func state(ctx unsafe.Pointer) *callbackState { return (*(*cgo.Handle)(ctx)).Value().(*callbackState) }
+func state(ctx unsafe.Pointer) *callbackState { return (*cgo.Handle)(ctx).Value().(*callbackState) }
 func guarded[T any](s *callbackState, f func() T) (out T) {
 	if s.failed {
 		return out

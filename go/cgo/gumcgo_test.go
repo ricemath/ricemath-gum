@@ -190,44 +190,9 @@ func evaluate[T gum.Float](t testing.TB, api api[T], r map[string]string) (T, er
 		}
 		return y, e
 	case "mc_summary":
-		p := strings.Split(v, "/")
-		values := append([]T(nil), a[:n]...)
-		prob := a[n]
-		if strings.HasPrefix(p[0], "g") {
-			values = make([]T, integer(t, p[0][1:]))
-			for k := range values {
-				x := float64(k+1) * 0.6180339887498949
-				w := x - math.Floor(x)
-				values[k] = T(float64(a[1]) + float64(a[2])*((w*w)*w))
-			}
-			prob = a[3]
-		}
-		s, err := api.summary(values, prob)
-		return field(s, p[1]), err
+		return summaryRow(t, api, v, n, a)
 	case "monte_carlo_fixed", "monte_carlo_adaptive":
-		p := strings.Split(v, "/")
-		inputs := make([]gum.Distribution[T], 0, n)
-		offset := 0
-		for _, d := range strings.Split(p[1], ".") {
-			inputs = append(inputs, dist(d, a[offset:]))
-			offset += 2
-			if d == "triangular" || d == "student_t" {
-				offset++
-			}
-		}
-		rng := source{word(t, p[2][1:])}
-		count := integer(t, p[3][1:])
-		x := make([]T, n)
-		prob := a[len(a)-1]
-		var s gum.McSummary[T]
-		if name == "monte_carlo_fixed" {
-			s, e = api.fixed(model[T](v), inputs, &rng, prob, x, make([]T, count))
-		} else {
-			var result gum.McResult[T]
-			result, e = api.adaptive(model[T](v), inputs, &rng, prob, uint32(count), x, make([]T, 400000))
-			s = result.Summary
-		}
-		return field(s, p[4]), e
+		return mcRow(t, api, name, v, n, a)
 	}
 	panic(name)
 }
@@ -270,7 +235,7 @@ func agreement[T gum.Float](t *testing.T, native api[T], file string, eps float6
 	equal, total := 0, 0
 	for _, r := range rows(t, file) {
 		name := r["function"]
-		if native.unary[name] == nil && native.binary[name] == nil && native.two[name] == nil && native.three[name] == nil && !strings.Contains("|expanded_uncertainty|uniform_open|sample|mc_summary|monte_carlo_fixed|monte_carlo_adaptive|", "|"+name+"|") {
+		if native.unary[name] == nil && native.binary[name] == nil && native.two[name] == nil && native.three[name] == nil && !special(name) {
 			continue
 		}
 		counts[name]++
@@ -352,6 +317,7 @@ func benchmark(b *testing.B, name string, a api[float64]) {
 	}
 	b.Fatal("missing benchmark row")
 }
+
 func BenchmarkMonteCarloFixedGo(b *testing.B)  { benchmark(b, "monte_carlo_fixed", pure[float64]()) }
 func BenchmarkMonteCarloFixedCgo(b *testing.B) { benchmark(b, "monte_carlo_fixed", native64()) }
 func BenchmarkCombinedStandardUncertaintyGo(b *testing.B) {
@@ -360,4 +326,58 @@ func BenchmarkCombinedStandardUncertaintyGo(b *testing.B) {
 
 func BenchmarkCombinedStandardUncertaintyCgo(b *testing.B) {
 	benchmark(b, "combined_standard_uncertainty", native64())
+}
+
+func summaryRow[T gum.Float](t testing.TB, api api[T], v string, n int, a []T) (T, error) {
+	t.Helper()
+	p := strings.Split(v, "/")
+	values := append([]T(nil), a[:n]...)
+	prob := a[n]
+	if strings.HasPrefix(p[0], "g") {
+		values = make([]T, integer(t, p[0][1:]))
+		for k := range values {
+			x := float64(k+1) * 0.6180339887498949
+			w := x - math.Floor(x)
+			values[k] = T(float64(a[1]) + float64(a[2])*((w*w)*w))
+		}
+		prob = a[3]
+	}
+	s, err := api.summary(values, prob)
+	return field(s, p[1]), err
+}
+
+func mcRow[T gum.Float](t testing.TB, api api[T], name, v string, n int, a []T) (T, error) {
+	t.Helper()
+	var e error
+	p := strings.Split(v, "/")
+	inputs := make([]gum.Distribution[T], 0, n)
+	offset := 0
+	for _, d := range strings.Split(p[1], ".") {
+		inputs = append(inputs, dist(d, a[offset:]))
+		offset += 2
+		if d == "triangular" || d == "student_t" {
+			offset++
+		}
+	}
+	rng := source{word(t, p[2][1:])}
+	count := integer(t, p[3][1:])
+	x := make([]T, n)
+	prob := a[len(a)-1]
+	var s gum.McSummary[T]
+	if name == "monte_carlo_fixed" {
+		s, e = api.fixed(model[T](v), inputs, &rng, prob, x, make([]T, count))
+	} else {
+		var result gum.McResult[T]
+		result, e = api.adaptive(model[T](v), inputs, &rng, prob, uint32(count&0xffffffff), x, make([]T, 400000))
+		s = result.Summary
+	}
+	return field(s, p[4]), e
+}
+
+func special(name string) bool {
+	switch name {
+	case "expanded_uncertainty", "uniform_open", "sample", "mc_summary", "monte_carlo_fixed", "monte_carlo_adaptive":
+		return true
+	}
+	return false
 }

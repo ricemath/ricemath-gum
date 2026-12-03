@@ -9,6 +9,35 @@ package gumcgo
 extern uint64_t goGumRandom(void *);
 extern double goGumModel(double *, size_t, void *);
 extern float goGumModelF32(float *, size_t, void *);
+static inline rm_gum_random_fn random_callback(void) { return goGumRandom; }
+static inline rm_gum_model_fn model_callback(void) { return (rm_gum_model_fn)goGumModel; }
+static inline rm_gum_model_fn_f32 model_callback_f32(void) { return (rm_gum_model_fn_f32)goGumModelF32; }
+static inline int32_t scalar(int op, double a, double b, double c, double *out, rm_gum_error_detail *d) {
+ switch(op) {
+ case 0: return rm_gum_normal_cdf(a,out,d);
+ case 1: return rm_gum_normal_quantile(a,out,d);
+ case 2: return rm_gum_type_b_degrees_of_freedom(a,out,d);
+ case 3: return rm_gum_student_t_cdf(a,b,out,d);
+ case 4: return rm_gum_student_t_quantile(a,b,out,d);
+ case 5: return rm_gum_coverage_factor(a,b,out,d);
+ case 6: return rm_gum_coverage_probability(a,b,out,d);
+ case 7: return rm_gum_expanded_uncertainty(a,b,c,out,d);
+ default: return RM_GUM_UNKNOWN_ERROR;
+ }
+}
+static inline int32_t scalarF32(int op, float a, float b, float c, float *out, rm_gum_error_detail *d) {
+ switch(op) {
+ case 0: return rm_gum_normal_cdf_f32(a,out,d);
+ case 1: return rm_gum_normal_quantile_f32(a,out,d);
+ case 2: return rm_gum_type_b_degrees_of_freedom_f32(a,out,d);
+ case 3: return rm_gum_student_t_cdf_f32(a,b,out,d);
+ case 4: return rm_gum_student_t_quantile_f32(a,b,out,d);
+ case 5: return rm_gum_coverage_factor_f32(a,b,out,d);
+ case 6: return rm_gum_coverage_probability_f32(a,b,out,d);
+ case 7: return rm_gum_expanded_uncertainty_f32(a,b,c,out,d);
+ default: return RM_GUM_UNKNOWN_ERROR;
+ }
+}
 */
 import "C"
 
@@ -66,59 +95,31 @@ func parameters[T gum.Float](d gum.Distribution[T]) (T, T, T) {
 }
 
 // NormalCdf calls the Rust normal_cdf function.
-func NormalCdf(z float64) (float64, error) {
-	return scalar[float64](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_normal_cdf(C.double(z), (*C.double)(o), d)
-	})
-}
+func NormalCdf(z float64) (float64, error) { return numeric(0, z, 0, 0) }
 
 // NormalQuantile calls the Rust normal_quantile function.
-func NormalQuantile(p float64) (float64, error) {
-	return scalar[float64](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_normal_quantile(C.double(p), (*C.double)(o), d)
-	})
-}
+func NormalQuantile(p float64) (float64, error) { return numeric(1, p, 0, 0) }
 
 // StudentTCdf calls the Rust student_t_cdf function.
-func StudentTCdf(t float64, nu float64) (float64, error) {
-	return scalar[float64](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_student_t_cdf(C.double(t), C.double(nu), (*C.double)(o), d)
-	})
-}
+func StudentTCdf(t float64, nu float64) (float64, error) { return numeric(3, t, nu, 0) }
 
 // StudentTQuantile calls the Rust student_t_quantile function.
-func StudentTQuantile(p float64, nu float64) (float64, error) {
-	return scalar[float64](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_student_t_quantile(C.double(p), C.double(nu), (*C.double)(o), d)
-	})
-}
+func StudentTQuantile(p float64, nu float64) (float64, error) { return numeric(4, p, nu, 0) }
 
 // CoverageFactor calls the Rust coverage_factor function.
-func CoverageFactor(p float64, nu float64) (float64, error) {
-	return scalar[float64](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_coverage_factor(C.double(p), C.double(nu), (*C.double)(o), d)
-	})
-}
+func CoverageFactor(p float64, nu float64) (float64, error) { return numeric(5, p, nu, 0) }
 
 // ExpandedUncertainty calls the Rust expanded_uncertainty function.
-func ExpandedUncertainty(u_c float64, p float64, nu float64) (float64, error) {
-	return scalar[float64](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_expanded_uncertainty(C.double(u_c), C.double(p), C.double(nu), (*C.double)(o), d)
-	})
+func ExpandedUncertainty(uC float64, p float64, nu float64) (float64, error) {
+	return numeric(7, uC, p, nu)
 }
 
 // CoverageProbability calls the Rust coverage_probability function.
-func CoverageProbability(k float64, nu float64) (float64, error) {
-	return scalar[float64](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_coverage_probability(C.double(k), C.double(nu), (*C.double)(o), d)
-	})
-}
+func CoverageProbability(k float64, nu float64) (float64, error) { return numeric(6, k, nu, 0) }
 
 // TypeBDegreesOfFreedom calls the Rust type_b_degrees_of_freedom function.
-func TypeBDegreesOfFreedom(relative_uncertainty float64) (float64, error) {
-	return scalar[float64](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_type_b_degrees_of_freedom(C.double(relative_uncertainty), (*C.double)(o), d)
-	})
+func TypeBDegreesOfFreedom(relativeUncertainty float64) (float64, error) {
+	return numeric(2, relativeUncertainty, 0, 0)
 }
 
 // CombinedStandardUncertainty calls the Rust combined_standard_uncertainty function.
@@ -189,7 +190,7 @@ func Sample(distribution gum.Distribution[float64], rng gum.RandomSource) (float
 	defer state.repanic()
 	ds := distributions([]gum.Distribution[float64]{distribution})
 	return scalar[float64](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_sample(&ds[0], C.rm_gum_random_fn(C.goGumRandom), unsafe.Pointer(&h), (*C.double)(o), d)
+		return C.rm_gum_sample(&ds[0], C.random_callback(), unsafe.Pointer(&h), (*C.double)(o), d)
 	})
 }
 
@@ -202,7 +203,7 @@ func MonteCarloFixed(model gum.Model[gum.Plain[float64]], inputs []gum.Distribut
 	ds := distributions(inputs)
 	var out C.rm_gum_mc_summary_values
 	var d C.rm_gum_error_detail
-	code := C.rm_gum_monte_carlo_fixed(C.rm_gum_model_fn(C.goGumModel), unsafe.Pointer(&h), (*C.rm_gum_distribution)(pointer(ds)), C.size_t(len(ds)), C.rm_gum_random_fn(C.goGumRandom), unsafe.Pointer(&h), C.double(p), (*C.double)(pointer(x)), C.size_t(len(x)), (*C.double)(pointer(values)), C.size_t(len(values)), &out, &d)
+	code := C.rm_gum_monte_carlo_fixed(C.model_callback(), unsafe.Pointer(&h), (*C.rm_gum_distribution)(pointer(ds)), C.size_t(len(ds)), C.random_callback(), unsafe.Pointer(&h), C.double(p), (*C.double)(pointer(x)), C.size_t(len(x)), (*C.double)(pointer(values)), C.size_t(len(values)), &out, &d)
 	return summary(out), status(code, &d)
 }
 
@@ -215,64 +216,36 @@ func MonteCarloAdaptive(model gum.Model[gum.Plain[float64]], inputs []gum.Distri
 	ds := distributions(inputs)
 	var out C.rm_gum_mc_result
 	var d C.rm_gum_error_detail
-	code := C.rm_gum_monte_carlo_adaptive(C.rm_gum_model_fn(C.goGumModel), unsafe.Pointer(&h), (*C.rm_gum_distribution)(pointer(ds)), C.size_t(len(ds)), C.rm_gum_random_fn(C.goGumRandom), unsafe.Pointer(&h), C.double(p), C.uint32_t(significantDigits), (*C.double)(pointer(x)), C.size_t(len(x)), (*C.double)(pointer(values)), C.size_t(len(values)), &out, &d)
+	code := C.rm_gum_monte_carlo_adaptive(C.model_callback(), unsafe.Pointer(&h), (*C.rm_gum_distribution)(pointer(ds)), C.size_t(len(ds)), C.random_callback(), unsafe.Pointer(&h), C.double(p), C.uint32_t(significantDigits), (*C.double)(pointer(x)), C.size_t(len(x)), (*C.double)(pointer(values)), C.size_t(len(values)), &out, &d)
 	return gum.McResult[float64]{Summary: summary(out.summary), Trials: int(out.trials), Batches: int(out.batches), NumericalTolerance: float64(out.numerical_tolerance)}, status(code, &d)
 }
 
 // NormalCdfF32 calls the Rust normal_cdf function.
-func NormalCdfF32(z float32) (float32, error) {
-	return scalar[float32](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_normal_cdf_f32(C.float(z), (*C.float)(o), d)
-	})
-}
+func NormalCdfF32(z float32) (float32, error) { return numeric(0, z, 0, 0) }
 
 // NormalQuantileF32 calls the Rust normal_quantile function.
-func NormalQuantileF32(p float32) (float32, error) {
-	return scalar[float32](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_normal_quantile_f32(C.float(p), (*C.float)(o), d)
-	})
-}
+func NormalQuantileF32(p float32) (float32, error) { return numeric(1, p, 0, 0) }
 
 // StudentTCdfF32 calls the Rust student_t_cdf function.
-func StudentTCdfF32(t float32, nu float32) (float32, error) {
-	return scalar[float32](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_student_t_cdf_f32(C.float(t), C.float(nu), (*C.float)(o), d)
-	})
-}
+func StudentTCdfF32(t float32, nu float32) (float32, error) { return numeric(3, t, nu, 0) }
 
 // StudentTQuantileF32 calls the Rust student_t_quantile function.
-func StudentTQuantileF32(p float32, nu float32) (float32, error) {
-	return scalar[float32](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_student_t_quantile_f32(C.float(p), C.float(nu), (*C.float)(o), d)
-	})
-}
+func StudentTQuantileF32(p float32, nu float32) (float32, error) { return numeric(4, p, nu, 0) }
 
 // CoverageFactorF32 calls the Rust coverage_factor function.
-func CoverageFactorF32(p float32, nu float32) (float32, error) {
-	return scalar[float32](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_coverage_factor_f32(C.float(p), C.float(nu), (*C.float)(o), d)
-	})
-}
+func CoverageFactorF32(p float32, nu float32) (float32, error) { return numeric(5, p, nu, 0) }
 
 // ExpandedUncertaintyF32 calls the Rust expanded_uncertainty function.
-func ExpandedUncertaintyF32(u_c float32, p float32, nu float32) (float32, error) {
-	return scalar[float32](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_expanded_uncertainty_f32(C.float(u_c), C.float(p), C.float(nu), (*C.float)(o), d)
-	})
+func ExpandedUncertaintyF32(uC float32, p float32, nu float32) (float32, error) {
+	return numeric(7, uC, p, nu)
 }
 
 // CoverageProbabilityF32 calls the Rust coverage_probability function.
-func CoverageProbabilityF32(k float32, nu float32) (float32, error) {
-	return scalar[float32](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_coverage_probability_f32(C.float(k), C.float(nu), (*C.float)(o), d)
-	})
-}
+func CoverageProbabilityF32(k float32, nu float32) (float32, error) { return numeric(6, k, nu, 0) }
 
 // TypeBDegreesOfFreedomF32 calls the Rust type_b_degrees_of_freedom function.
-func TypeBDegreesOfFreedomF32(relative_uncertainty float32) (float32, error) {
-	return scalar[float32](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_type_b_degrees_of_freedom_f32(C.float(relative_uncertainty), (*C.float)(o), d)
-	})
+func TypeBDegreesOfFreedomF32(relativeUncertainty float32) (float32, error) {
+	return numeric(2, relativeUncertainty, 0, 0)
 }
 
 // CombinedStandardUncertaintyF32 calls the Rust combined_standard_uncertainty function.
@@ -343,7 +316,7 @@ func SampleF32(distribution gum.Distribution[float32], rng gum.RandomSource) (fl
 	defer state.repanic()
 	ds := distributionsF32([]gum.Distribution[float32]{distribution})
 	return scalar[float32](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_sample_f32(&ds[0], C.rm_gum_random_fn(C.goGumRandom), unsafe.Pointer(&h), (*C.float)(o), d)
+		return C.rm_gum_sample_f32(&ds[0], C.random_callback(), unsafe.Pointer(&h), (*C.float)(o), d)
 	})
 }
 
@@ -356,7 +329,7 @@ func MonteCarloFixedF32(model gum.Model[gum.Plain[float32]], inputs []gum.Distri
 	ds := distributionsF32(inputs)
 	var out C.rm_gum_mc_summary_values_f32
 	var d C.rm_gum_error_detail
-	code := C.rm_gum_monte_carlo_fixed_f32(C.rm_gum_model_fn_f32(C.goGumModelF32), unsafe.Pointer(&h), (*C.rm_gum_distribution_f32)(pointer(ds)), C.size_t(len(ds)), C.rm_gum_random_fn(C.goGumRandom), unsafe.Pointer(&h), C.float(p), (*C.float)(pointer(x)), C.size_t(len(x)), (*C.float)(pointer(values)), C.size_t(len(values)), &out, &d)
+	code := C.rm_gum_monte_carlo_fixed_f32(C.model_callback_f32(), unsafe.Pointer(&h), (*C.rm_gum_distribution_f32)(pointer(ds)), C.size_t(len(ds)), C.random_callback(), unsafe.Pointer(&h), C.float(p), (*C.float)(pointer(x)), C.size_t(len(x)), (*C.float)(pointer(values)), C.size_t(len(values)), &out, &d)
 	return summaryF32(out), status(code, &d)
 }
 
@@ -369,6 +342,15 @@ func MonteCarloAdaptiveF32(model gum.Model[gum.Plain[float32]], inputs []gum.Dis
 	ds := distributionsF32(inputs)
 	var out C.rm_gum_mc_result_f32
 	var d C.rm_gum_error_detail
-	code := C.rm_gum_monte_carlo_adaptive_f32(C.rm_gum_model_fn_f32(C.goGumModelF32), unsafe.Pointer(&h), (*C.rm_gum_distribution_f32)(pointer(ds)), C.size_t(len(ds)), C.rm_gum_random_fn(C.goGumRandom), unsafe.Pointer(&h), C.float(p), C.uint32_t(significantDigits), (*C.float)(pointer(x)), C.size_t(len(x)), (*C.float)(pointer(values)), C.size_t(len(values)), &out, &d)
+	code := C.rm_gum_monte_carlo_adaptive_f32(C.model_callback_f32(), unsafe.Pointer(&h), (*C.rm_gum_distribution_f32)(pointer(ds)), C.size_t(len(ds)), C.random_callback(), unsafe.Pointer(&h), C.float(p), C.uint32_t(significantDigits), (*C.float)(pointer(x)), C.size_t(len(x)), (*C.float)(pointer(values)), C.size_t(len(values)), &out, &d)
 	return gum.McResult[float32]{Summary: summaryF32(out.summary), Trials: int(out.trials), Batches: int(out.batches), NumericalTolerance: float32(out.numerical_tolerance)}, status(code, &d)
+}
+
+func numeric[T gum.Float](op int, a, b, c T) (T, error) {
+	return scalar[T](func(out unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
+		if unsafe.Sizeof(a) == 4 {
+			return C.scalarF32(C.int(op), C.float(a), C.float(b), C.float(c), (*C.float)(out), d)
+		}
+		return C.scalar(C.int(op), C.double(a), C.double(b), C.double(c), (*C.double)(out), d)
+	})
 }
