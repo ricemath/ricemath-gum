@@ -22,16 +22,17 @@ sub rng {
  });
 }
 my %MODELS=(first=>sub {$_[0]},square=>sub {$_[0]*$_[0]},product2=>sub {$_[0]*$_[1]},linear=>sub {$_[0]+2*$_[1]-3*$_[2]},product=>sub {$_[0]*$_[1]/$_[2]},power=>sub {$_[0]->powi(2)*$_[1]->sqrt/$_[2]->powi(3)},decay=>sub {$_[0]*(-($_[1]*$_[2]))->exp},trig=>sub {$_[0]*$_[1]->sin+($_[0]*$_[1])->cos},log_ratio=>sub {$_[2]*($_[0]/$_[1])->ln},gauge=>sub {($_[0]*(1+$_[1]*$_[2])+$_[3])/(1+$_[4]*$_[2])});
-sub model {my ($name)=@_; return Math::RiceMath::Gum::Model->new(eval=>sub {$MODELS{$name}->(@{$_[0]})})}
+sub model {my ($name)=@_; return Math::RiceMath::Gum::Model->new('eval'=>sub {$MODELS{$name}->(@{$_[0]})})}
 sub mc {
  my ($f,$a)=@_; my @v=split m{/}x,$f->{variant}; my $field=pop @v;
  my $key=join q{/},$f->{function},@v,$f->{args};
+ die $CACHE{$key} if exists $CACHE{$key} && ref($CACHE{$key}) !~ /McSummary$/x;
  if (!exists $CACHE{$key}) {
  my %fields=(normal=>[qw(mean standard_deviation)],rectangular=>[qw(lower upper)],triangular=>[qw(lower mode upper)],arcsine=>[qw(lower upper)],student_t=>[qw(mean scale degrees_of_freedom)]);
- my @args=@{$a}; my @d=map {my %d; @d{@{$fields{$_}}}=splice @args,0,scalar @{$fields{$_}}; Math::RiceMath::Gum::Distribution->new(kind=>$_,%d)} split /[.]/x,$v[1];
+ my @args=@{$a}; my @d; for my $kind (split /[.]/x,$v[1]) {my %d; @d{@{$fields{$kind}}}=splice @args,0,scalar @{$fields{$kind}}; push @d,Math::RiceMath::Gum::Distribution->new(kind=>$kind,%d)}
  my $adaptive=$f->{function} eq 'monte_carlo_adaptive'; my $size=$adaptive?400_000:substr $v[3],1;
  my @y=(0)x$size; my @x=(0)x$f->{n}; my @call=(model($v[0]),\@d,rng(substr $v[2],1),$a->[-1]);
- $CACHE{$key}=$adaptive?monte_carlo_adaptive(@call,substr($v[3],1),\@x,\@y)->{summary}:monte_carlo_fixed(@call,\@x,\@y);
+ $CACHE{$key}=eval {$adaptive?monte_carlo_adaptive(@call,substr($v[3],1),\@x,\@y)->{summary}:monte_carlo_fixed(@call,\@x,\@y)}; if ($@) {$CACHE{$key}=$@; die $CACHE{$key}}
  }
  return $CACHE{$key}{$FIELD{$field}//$field};
 }
@@ -68,18 +69,23 @@ sub replay {
  my $got=eval {$code->($f)}; my $err=$@; my $why;
  if ($f->{error} ne q{-}) {$why=check_error($f->{error},$err)}
  elsif ($err ne q{}) {$why="unexpected $err"}
- elsif ($kind eq 'main') {$why=check_value($f,$got,$EPS)}
- elsif ($kind eq 'mc') {$why='statistical bound' if !(abs($got-num($f->{o}))<=$f->{k}*$f->{scale})}
- else {my @scale=map {num($_)} split /,/x,$f->{scale}; for my $col (qw(o xref)) {my @want=map {num($_)} split /,/x,$f->{$col eq 'xref' && !exists $f->{xref} ? 'x' : $col}; for my $i (0..$#want) {$why="output $i: $got->[$i] versus $want[$i]" if !(abs($got->[$i]-$want[$i]) <= $f->{k}*$EPS*$scale[$i])}}}
+ else {$why=compare($f,$got,$kind)}
  push @fail,"$f->{function} $f->{variant}: $why" if defined $why;
  }
  is(\@fail,[],"Given $kind fixture rows, when replayed, then values and error classes match"); return scalar @{$rows};
 }
+sub compare {
+ my ($f,$got,$kind)=@_; my $why; return check_value($f,$got,$EPS) if $kind eq 'main';
+ return abs($got-num($f->{o}))<=$f->{k}*$f->{scale}?undef:'statistical bound' if $kind eq 'mc';
+ {my @scale=map {num($_)} split /,/x,$f->{scale}; for my $col (qw(o xref)) {my @want=map {num($_)} split /,/x,$f->{$col eq 'xref' && !exists $f->{xref} ? 'x' : $col}; for my $i (0..$#want) {$why="output $i: $got->[$i] versus $want[$i]" if !(abs($got->[$i]-$want[$i]) <= $f->{k}*$EPS*$scale[$i])}}}
+ return $why;
+}
 my $total=0;
 for my $bits (64,32) {
  local $Math::RiceMath::Gum::Combine::PRECISION=$bits; $EPS=$bits==64?2**-52:2**-23; %CACHE=(); my $sfx=$bits==64?q{}:'_f32';
+ my %wanted=map {$_=>1} qw(monte_carlo_fixed monte_carlo_adaptive effective_degrees_of_freedom type_b_degrees_of_freedom uncertainty_budget);
  my $rows=read_rows("$Bin/../../tests/fixtures/values$sfx.tsv");
- $total+=replay([grep {$_->{function}=~/^(?:monte_carlo_fixed|monte_carlo_adaptive|effective_degrees_of_freedom|type_b_degrees_of_freedom|uncertainty_budget)$/x} @{$rows}],\&main_row,'main');
+ $total+=replay([grep {$wanted{$_->{function}}} @{$rows}],\&main_row,'main');
  for my $file (qw(contributions type_b)) {$total+=replay(read_rows("$Bin/../../tests/data/$file$sfx.tsv"),\&extra_row,'extra')}
  $total+=replay(read_rows("$Bin/../../tests/data/mc_correlated$sfx.tsv"),\&correlated,'mc');
 }
