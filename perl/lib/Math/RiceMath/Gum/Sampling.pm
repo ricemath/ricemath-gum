@@ -6,11 +6,9 @@ use Math::RiceMath::Gum::Combine;
 use Math::RiceMath::Gum::Scalar;
 use Exporter 'import';
 our @EXPORT_OK = qw(uniform_open sample);
-my $ROUND  = Math::RiceMath::Gum::Combine->can('_round');
-my $BAD    = Math::RiceMath::Gum::Combine->can('_bad');
-my $VALUE  = Math::RiceMath::Gum::Combine->can('_value');
-my $CHECK  = Math::RiceMath::Gum::Combine->can('_all_finite');
 my $DIVIDE = Math::RiceMath::Gum::Scalar->can('_divide');
+my ( $ROUND, $BAD, $VALUE, $CHECK ) = map { Math::RiceMath::Gum::Combine->can($_) }
+    qw(_round _bad _value _all_finite);
 our $VERSION = '0.1.0';
 sub _r { my ($v) = @_; return $ROUND->($v) }
 sub _bad { my ( $name, $reason ) = @_; return $BAD->( $name, $reason ) }
@@ -127,14 +125,6 @@ __END__
 =head1 NAME
 
 Math::RiceMath::Gum::Sampling - deterministic draws from a caller's random source
-
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Gum::Sampling qw(uniform_open sample);
-    my $rng = Math::RiceMath::Gum::RandomSource->new(next_u64 => sub { 0 });
-    my $d = Math::RiceMath::Gum::Distribution->new(kind => 'normal', mean => 0,
-        standard_deviation => 1);
-    my $y = sample($d, $rng);
 
 =head1 FUNCTIONS
 

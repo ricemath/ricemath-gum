@@ -5,11 +5,8 @@ use POSIX qw(erfc);
 use Math::RiceMath::Gum::Combine;
 use Exporter 'import';
 our @EXPORT_OK = qw(normal_cdf normal_quantile);
-my $ROUND  = Math::RiceMath::Gum::Combine->can('_round');
-my $BAD    = Math::RiceMath::Gum::Combine->can('_bad');
-my $VALUE  = Math::RiceMath::Gum::Combine->can('_value');
-my $FINITE = Math::RiceMath::Gum::Combine->can('_finite');
-my $EPS    = Math::RiceMath::Gum::Combine->can('_epsilon');
+my ( $ROUND, $BAD, $VALUE, $FINITE, $EPS ) = map { Math::RiceMath::Gum::Combine->can($_) }
+    qw(_round _bad _value _finite _epsilon);
 our $VERSION = '0.1.0';
 sub _r { my ($v) = @_; return $ROUND->($v) }
 
@@ -55,10 +52,6 @@ __END__
 =head1 NAME
 
 Math::RiceMath::Gum::Normal - standard normal probabilities and quantiles
-
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Gum::Normal qw(normal_cdf normal_quantile);
 
 =head1 FUNCTIONS
 
