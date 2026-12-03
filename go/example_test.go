@@ -15,7 +15,7 @@ func ExampleCombinedStandardUncertainty() {
 	fmt.Printf("uc = %.10g, err = %v\n", uc, err)
 	// docs:end
 	// Output:
-	// X
+	// uc = 1.904806127e-05, err = <nil>
 }
 
 func ExampleSensitivityCoefficients() {
@@ -30,21 +30,21 @@ func ExampleSensitivityCoefficients() {
 	y, err := gum.SensitivityCoefficients(model, x, work, c)
 	fmt.Printf("y = %.10g, c = %.10g, err = %v\n", y, c, err)
 	// Output:
-	// X
+	// y = -4, c = [1 2 -3], err = <nil>
 }
 
 func ExampleNormalCdf() {
 	p, err := gum.NormalCdf(-37.5)
 	fmt.Printf("p = %.10g, err = %v\n", p, err)
 	// Output:
-	// X
+	// p = 4.60535301e-308, err = <nil>
 }
 
 func ExampleStudentTCdf() {
 	p, err := gum.StudentTCdf(-100000000.0, 0.5)
 	fmt.Printf("p = %.10g, err = %v\n", p, err)
 	// Output:
-	// X
+	// p = 3.207009754e-05, err = <nil>
 }
 
 func Example_errors() {
@@ -57,5 +57,6 @@ func Example_errors() {
 	}
 	// docs:end
 	// Output:
-	// X
+	// true false
+	// name = c, text = invalid input c: must hold at least one value
 }
