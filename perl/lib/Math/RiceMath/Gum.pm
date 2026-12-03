@@ -10,17 +10,26 @@ use Math::RiceMath::Gum::Scalar;
 use Math::RiceMath::Gum::Combine;
 use Math::RiceMath::Gum::Dual;
 use Math::RiceMath::Gum::Jet;
+use Math::RiceMath::Gum::Normal;
+use Math::RiceMath::Gum::Sampling;
+use Math::RiceMath::Gum::SecondOrder;
 use Exporter 'import';
 our @EXPORT_OK = qw(
     combined_standard_uncertainty combined_standard_uncertainty_correlated
     combined_standard_uncertainty_covariance output_covariance output_correlation
+    normal_cdf normal_quantile uniform_open sample second_order_standard_uncertainty
     sensitivity_coefficients mixed_derivatives
 );
 
 {
     my %home = (
-        sensitivity_coefficients => 'Dual',
-        mixed_derivatives        => 'Jet',
+        sensitivity_coefficients          => 'Dual',
+        mixed_derivatives                 => 'Jet',
+        normal_cdf                        => 'Normal',
+        normal_quantile                   => 'Normal',
+        uniform_open                      => 'Sampling',
+        sample                            => 'Sampling',
+        second_order_standard_uncertainty => 'SecondOrder',
     );
     for my $name (@EXPORT_OK) {
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- re-export
@@ -78,7 +87,22 @@ See L<Math::RiceMath::Gum::Dual>.
 Returns the partial derivatives of a model up to order three in inputs C<$i>
 and C<$j>. See L<Math::RiceMath::Gum::Jet>.
 
-All seven functions are available through C<@EXPORT_OK>. Matrices use row-major
+=head2 normal_cdf($z), normal_quantile($p)
+
+Lower-tail probability (NaN rejected) and quantile for finite C<0 E<lt> p E<lt> 1>.
+
+=head2 uniform_open($bits), sample($distribution, $rng)
+
+Exact open-unit uniforms and Rust distribution draws. Pass large words as integer strings.
+C<Distribution-E<gt>new> takes C<kind> (normal, rectangular, triangular, arcsine, student_t)
+and Rust parameter field names. C<RandomSource-E<gt>new> takes a C<next_u64> callback.
+Both classes live under C<Math::RiceMath::Gum>; precision follows C<Combine::PRECISION>.
+
+=head2 second_order_standard_uncertainty($model, $x, $u, $work)
+
+Independent normal uncertainty. See L<Math::RiceMath::Gum::SecondOrder>.
+
+All twelve functions are available through C<@EXPORT_OK>. Matrices use row-major
 array references. See L<Math::RiceMath::Gum::Combine> for argument details.
 
 =head1 LICENSE
