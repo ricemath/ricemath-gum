@@ -270,3 +270,22 @@ assert.equal(m.f64.uniformOpen(0xffffffffffffffffn),
   m.f64.call('uniform_open', [0xffffffffffffffffn])[0]);
 console.log('wrapper values, errors, declarations, input forms and memory growth: passed');
 ```
+
+## Tests and proof of equal bits
+
+After building the module, run the declaration check from the repository root:
+
+```sh
+node wasm/tests/check-types.mjs target/wasm32-unknown-unknown/release/ricemath_gum_wasm.wasm
+```
+
+The check compares JavaScript value exports with their declarations and compares
+every `Functions` member with both precision objects. It also checks that the
+package remains private and has no dependencies. Removing a declared member makes
+the check fail. This name check does not prove equal numerical bits.
+
+Full native/Node fixture replay remains pending: the fixture tables contain
+`model_value` and `splitmix64`, which have no numbered calls, models beyond the
+three built-in models, and explicit work/output buffer error cases that the
+current internally allocated ABI cannot express. Extending that ABI needs an
+owner decision before the replay can claim coverage of every fixture row.
