@@ -17,8 +17,6 @@ use Math::RiceMath::Gum::Scalar;
 my $root = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
 my $EPS  = 2.220446049250313e-16;
 my $EPS32 = 1.1920928955078125e-07;
-my @MV   = qw(entry_n variant args error o scale k x);
-my @MVCOLS = qw(function n args error o scale k x);
 
 sub fixture { return File::Spec->catfile( $root, 'tests', @_ ) }
 
@@ -34,8 +32,9 @@ sub call_values {
     return combined_standard_uncertainty( \@c, \@rest ) if $f eq 'combined_standard_uncertainty';
     return combined_standard_uncertainty_covariance( \@c, \@rest )
         if $f eq 'combined_standard_uncertainty_covariance';
-    return combined_standard_uncertainty_correlated( \@c, [ @rest[ 0 .. $n - 1 ] ],
-        [ @rest[ $n .. $#rest ] ] );
+    my $u_end = 2 * $n > @{$a} ? scalar @{$a} : 2 * $n;
+    return combined_standard_uncertainty_correlated( \@c, [ @{$a}[ $n .. $u_end - 1 ] ],
+        [ @{$a}[ $u_end .. $#{$a} ] ] );
 }
 
 # Replays the rows of a values file; the f32 files give NoValue rows that need an f32 overflow.
