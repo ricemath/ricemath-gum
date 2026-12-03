@@ -32,7 +32,7 @@ sub _gamma {
     if ( $alpha < 1 ) {
         my $g = _gamma( _r( $alpha + 1 ), $rng );
         my $u = _u($rng);
-        return _r( $g * _r( pow( $u, _r( 1 / $alpha ) ) ) );
+        return _r( $g * _r( pow( $u, _r( $DIVIDE->( 1, $alpha ) ) ) ) );
     }
     my $d = _r( $alpha - _r( 1 / 3 ) );
     my $c = _r( 1 / _r( sqrt( _r( 9 * $d ) ) ) );
@@ -126,24 +126,14 @@ __END__
 
 Math::RiceMath::Gum::Sampling - deterministic draws from a caller's random source
 
-=head1 FUNCTIONS
+=head1 DESCRIPTION
 
-=head2 uniform_open($bits)
-
-Maps a 64-bit unsigned integer to an exact value strictly between zero and one.
-Pass large words as integer strings to preserve all digits.
-
-=head2 sample($distribution, $rng)
-
-Uses the Rust draw order and typed errors. Precision follows
-C<$Math::RiceMath::Gum::Combine::PRECISION>.
-
-=head1 CLASSES
-
-C<Distribution-E<gt>new> accepts C<kind> (C<normal>, C<rectangular>, C<triangular>,
-C<arcsine>, C<student_t>) and the Rust field names: C<mean>, C<standard_deviation>,
-C<lower>, C<mode>, C<upper>, C<scale>, C<degrees_of_freedom>, as appropriate.
-C<RandomSource-E<gt>new> accepts a C<next_u64> callback; subclasses may instead
-implement the C<next_u64> method. Parameters are checked before drawing.
+C<uniform_open($bits)> maps an unsigned 64-bit word to the open unit interval.
+Pass large words as integer strings. C<sample($distribution, $rng)> uses Rust draw order.
+C<Math::RiceMath::Gum::Distribution-E<gt>new> accepts C<kind>: C<normal>, C<rectangular>,
+C<triangular>, C<arcsine> or C<student_t>, plus the Rust parameter field names.
+C<Math::RiceMath::Gum::RandomSource-E<gt>new> accepts a C<next_u64> callback;
+subclasses may implement that method instead. Parameters are checked before drawing.
+Precision follows C<$Math::RiceMath::Gum::Combine::PRECISION>.
 
 =cut
