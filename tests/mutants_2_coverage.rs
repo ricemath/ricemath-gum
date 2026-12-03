@@ -70,3 +70,23 @@ fn single_precision_oracle_neighborhoods() {
         );
     }
 }
+
+#[test]
+fn bracket_endpoint_neighborhoods() {
+    for m in [1, 2, 3, 10, 100] {
+        for k in [0.5_f64, 1.0, 2.0, 4.0, 8.0, 16.0] {
+            let p = ricemath_gum::coverage::coverage_region_probability(k, m).unwrap();
+            if !(0.001..0.999).contains(&p) {
+                continue;
+            }
+            for bits in [p.to_bits() - 1, p.to_bits(), p.to_bits() + 1] {
+                let nearby = f64::from_bits(bits);
+                let actual = coverage_region_factor(nearby, m).unwrap();
+                assert!(
+                    (actual - k).abs() <= 1e-12 * k,
+                    "m={m} k={k} p={nearby}: {actual}"
+                );
+            }
+        }
+    }
+}
