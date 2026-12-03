@@ -155,45 +155,53 @@ impl RandomSource for rng::SplitMix64 {
 }
 #[test]
 fn fixed_fixture_references() {
+    let cache = core::cell::RefCell::new(std::collections::HashMap::new());
     let report = common::replay::<f64, _>("monte_carlo_fixed", |variant, n, args| {
         let parts: Vec<_> = variant.split('/').collect();
-        let mut parameters = args.iter().copied();
-        let inputs: Vec<_> = parts[1]
-            .split('.')
-            .map(|name| {
-                let a = parameters.next().unwrap();
-                let b = parameters.next().unwrap();
-                match name {
-                    "normal" => Distribution::Normal {
-                        mean: a,
-                        standard_deviation: b,
-                    },
-                    "rectangular" => Distribution::Rectangular { lower: a, upper: b },
-                    "triangular" => Distribution::Triangular {
-                        lower: a,
-                        mode: b,
-                        upper: parameters.next().unwrap(),
-                    },
-                    "arcsine" => Distribution::Arcsine { lower: a, upper: b },
-                    "student_t" => Distribution::StudentT {
-                        mean: a,
-                        scale: b,
-                        degrees_of_freedom: parameters.next().unwrap(),
-                    },
-                    _ => panic!("unknown input {name}"),
-                }
-            })
-            .collect();
-        let mut random = rng::SplitMix64::new(parts[2][1..].parse().unwrap());
-        let count = parts[3][1..].parse().unwrap();
-        let summary = monte_carlo_fixed(
-            &models::TestModel::from_name(variant),
-            &inputs,
-            &mut random,
-            *args.last().unwrap(),
-            &mut vec![0.0; n],
-            &mut vec![0.0; count],
-        )?;
+        let key = format!("{}:{args:?}", variant.rsplit_once('/').unwrap().0);
+        let summary = *cache
+            .borrow_mut()
+            .entry(key)
+            .or_insert_with(|| -> Result<_, Error> {
+                let mut parameters = args.iter().copied();
+                let inputs: Vec<_> = parts[1]
+                    .split('.')
+                    .map(|name| {
+                        let a = parameters.next().unwrap();
+                        let b = parameters.next().unwrap();
+                        match name {
+                            "normal" => Distribution::Normal {
+                                mean: a,
+                                standard_deviation: b,
+                            },
+                            "rectangular" => Distribution::Rectangular { lower: a, upper: b },
+                            "triangular" => Distribution::Triangular {
+                                lower: a,
+                                mode: b,
+                                upper: parameters.next().unwrap(),
+                            },
+                            "arcsine" => Distribution::Arcsine { lower: a, upper: b },
+                            "student_t" => Distribution::StudentT {
+                                mean: a,
+                                scale: b,
+                                degrees_of_freedom: parameters.next().unwrap(),
+                            },
+                            _ => panic!("unknown input {name}"),
+                        }
+                    })
+                    .collect();
+                let mut random = rng::SplitMix64::new(parts[2][1..].parse().unwrap());
+                let count = parts[3][1..].parse().unwrap();
+                monte_carlo_fixed(
+                    &models::TestModel::from_name(variant),
+                    &inputs,
+                    &mut random,
+                    *args.last().unwrap(),
+                    &mut vec![0.0; n],
+                    &mut vec![0.0; count],
+                )
+            });
+        let summary = summary?;
         Ok(match parts[4] {
             "mean" => summary.mean,
             "u" => summary.standard_uncertainty,
