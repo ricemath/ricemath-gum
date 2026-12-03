@@ -1,5 +1,0 @@
-GUM-PERL-4-NORMAL-SAMPLING-SECOND-ORDER: Perl port of normal, sampling, second_order; 551 fixture rows replayed
-
-Gate green. 278 rows from values.tsv and 273 from values_f32.tsv.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
