@@ -542,11 +542,11 @@ mod tests {
         );
         same(
             9,
-            &[2.0, c[0], c[1], 2.0, u[0], u[1], r[0]],
+            &[2.0, c[0], c[1], 2.0, u[0], u[1], 1.0, r[0], r[0], 1.0],
             &one(combined_standard_uncertainty_correlated(
                 &tc,
                 &tu,
-                &[t(r[0])],
+                &[t(1.0), t(r[0]), t(r[0]), t(1.0)],
             )),
         );
         let v = [0.5, 0.1, 0.1, 0.4];
@@ -569,10 +569,10 @@ mod tests {
         let want = sample(&distribution_of(&d).unwrap(), &mut SplitMix(7)).unwrap();
         same(14, &[0.0, 1.0, 2.0, 0.0, f64::from_bits(7)], &[want]);
         let mut o = [T::ZERO; 4];
-        output_covariance(&[t(1.0), t(2.0)], 2, &v.map(t), &mut o).unwrap();
-        same(24, &[2.0, 2.0, 1.0, 2.0, v[0], v[1], v[2], v[3]], &o);
-        output_correlation(&[t(0.5), t(0.25)], 2, &mut o).unwrap();
-        same(25, &[2.0, 0.5, 0.25], &o);
+        output_covariance(&[t(1.0), t(2.0), t(3.0), t(4.0)], 2, &v.map(t), &mut o).unwrap();
+        same(24, &[2.0, 4.0, 1.0, 2.0, 3.0, 4.0, v[0], v[1], v[2], v[3]], &o);
+        output_correlation(&v.map(t), 2, &mut o).unwrap();
+        same(25, &[2.0, v[0], v[1], v[2], v[3]], &o);
         same(
             26,
             &[0.95, 0.5],
