@@ -89,7 +89,10 @@ type Handler = fn(&mut Args<'_>, &mut Vec<f64>) -> Result<(), Fault>;
 struct Args<'a>(&'a [f64]);
 impl Args<'_> {
     fn take(&mut self) -> Result<f64, Fault> {
-        let (head, tail) = self.0.split_first().ok_or(Fault::BadCall("too few arguments"))?;
+        let (head, tail) = self
+            .0
+            .split_first()
+            .ok_or(Fault::BadCall("too few arguments"))?;
         self.0 = tail;
         Ok(*head)
     }
@@ -108,7 +111,9 @@ impl Args<'_> {
         if rest.to_bits() << 1 == 0 && n <= MAX_VALUES {
             Ok(n)
         } else {
-            Err(Fault::BadCall("an integer argument is not a whole number in range"))
+            Err(Fault::BadCall(
+                "an integer argument is not a whole number in range",
+            ))
         }
     }
     fn small(&mut self) -> Result<u32, Fault> {
@@ -123,12 +128,19 @@ impl Args<'_> {
     }
     fn counted<T: Float>(&mut self) -> Result<Vec<T>, Fault> {
         let n = self.int()?;
-        let (head, tail) = self.0.split_at_checked(n).ok_or(Fault::BadCall("too few arguments"))?;
+        let (head, tail) = self
+            .0
+            .split_at_checked(n)
+            .ok_or(Fault::BadCall("too few arguments"))?;
         self.0 = tail;
         Ok(head.iter().map(|&v| T::from_f64(v)).collect())
     }
     fn end(&self) -> Result<(), Fault> {
-        if self.0.is_empty() { Ok(()) } else { Err(Fault::BadCall("too many arguments")) }
+        if self.0.is_empty() {
+            Ok(())
+        } else {
+            Err(Fault::BadCall("too many arguments"))
+        }
     }
 }
 
@@ -136,7 +148,12 @@ fn push<T: Float>(out: &mut Vec<f64>, r: Result<T, Error>, names: &[&str]) -> Re
     out.push(r.map_err(|e| Fault::Core(fault_of(&e, names)))?.to_f64());
     Ok(())
 }
-fn push_all<T: Float>(out: &mut Vec<f64>, r: Result<(), Error>, v: &[T], n: &[&str]) -> Result<(), Fault> {
+fn push_all<T: Float>(
+    out: &mut Vec<f64>,
+    r: Result<(), Error>,
+    v: &[T],
+    n: &[&str],
+) -> Result<(), Fault> {
     r.map_err(|e| Fault::Core(fault_of(&e, n)))?;
     out.extend(v.iter().map(|x| x.to_f64()));
     Ok(())
@@ -159,7 +176,12 @@ floats!(f_coverage_factor, coverage_factor, p, nu);
 floats!(f_expanded_uncertainty, expanded_uncertainty, u_c, p, nu);
 floats!(f_coverage_probability, coverage_probability, k, nu);
 floats!(f_factor_trapezoidal, coverage_factor_trapezoidal, p, beta);
-floats!(f_probability_trapezoidal, coverage_probability_trapezoidal, k, beta);
+floats!(
+    f_probability_trapezoidal,
+    coverage_probability_trapezoidal,
+    k,
+    beta
+);
 floats!(f_factor_arcsine, coverage_factor_arcsine, p);
 
 fn f_region_probability<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
@@ -178,24 +200,44 @@ fn f_combined<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Faul
 }
 fn f_correlated<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let (c, u, r) = (a.counted::<T>()?, a.counted::<T>()?, a.rest::<T>());
-    push(out, combined_standard_uncertainty_correlated(&c, &u, &r), &["c", "u", "r"])
+    push(
+        out,
+        combined_standard_uncertainty_correlated(&c, &u, &r),
+        &["c", "u", "r"],
+    )
 }
 fn f_covariance<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let (c, v) = (a.counted::<T>()?, a.rest::<T>());
-    push(out, combined_standard_uncertainty_covariance(&c, &v), &["c", "v"])
+    push(
+        out,
+        combined_standard_uncertainty_covariance(&c, &v),
+        &["c", "v"],
+    )
 }
 fn square(m: usize) -> Result<usize, Fault> {
-    m.checked_mul(m).filter(|n| *n <= MAX_VALUES).ok_or(Fault::BadCall("matrix too large"))
+    m.checked_mul(m)
+        .filter(|n| *n <= MAX_VALUES)
+        .ok_or(Fault::BadCall("matrix too large"))
 }
 fn f_output_covariance<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let m = a.int()?;
     let (c, v, mut o) = (a.counted::<T>()?, a.rest::<T>(), vec![T::ZERO; square(m)?]);
-    push_all(out, output_covariance(&c, m, &v, &mut o), &o, &["c", "m", "v", "out"])
+    push_all(
+        out,
+        output_covariance(&c, m, &v, &mut o),
+        &o,
+        &["c", "m", "v", "out"],
+    )
 }
 fn f_output_correlation<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let m = a.int()?;
     let (u_y, mut o) = (a.rest::<T>(), vec![T::ZERO; square(m)?]);
-    push_all(out, output_correlation(&u_y, m, &mut o), &o, &["u_y", "m", "out"])
+    push_all(
+        out,
+        output_correlation(&u_y, m, &mut o),
+        &o,
+        &["u_y", "m", "out"],
+    )
 }
 fn f_uniform_open<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let bits = a.bits()?;
@@ -221,7 +263,13 @@ fn f_sample<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault>
     let mut rng = SplitMix(a.bits()?);
     a.end()?;
     let names = ["kind", "a", "b", "c", "seed"];
-    let d = distribution_of(&RmGumDistribution { a: x, b: y, c: z, kind }).map_err(|e| Fault::Core(fault_of(&e, &names)))?;
+    let d = distribution_of(&RmGumDistribution {
+        a: x,
+        b: y,
+        c: z,
+        kind,
+    })
+    .map_err(|e| Fault::Core(fault_of(&e, &names)))?;
     push(out, sample(&d, &mut rng), &names)
 }
 
@@ -237,12 +285,19 @@ impl<T: Float> Model<T> for Builtin {
     }
 }
 fn model(a: &mut Args<'_>) -> Result<Builtin, Fault> {
-    Some(a.small()?).filter(|m| *m < 3).map(Builtin).ok_or(Fault::BadCall("unknown model"))
+    Some(a.small()?)
+        .filter(|m| *m < 3)
+        .map(Builtin)
+        .ok_or(Fault::BadCall("unknown model"))
 }
 fn f_sensitivity<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let (m, x) = (model(a)?, a.rest::<T>());
-    let (mut work, mut c) = (vec![Dual::constant(T::ZERO); x.len()], vec![T::ZERO; x.len()]);
-    let value = sensitivity_coefficients(&m, &x, &mut work, &mut c).map_err(|e| Fault::Core(fault_of(&e, &["model", "x", "work", "c"])))?;
+    let (mut work, mut c) = (
+        vec![Dual::constant(T::ZERO); x.len()],
+        vec![T::ZERO; x.len()],
+    );
+    let value = sensitivity_coefficients(&m, &x, &mut work, &mut c)
+        .map_err(|e| Fault::Core(fault_of(&e, &["model", "x", "work", "c"])))?;
     out.push(value.to_f64());
     out.extend(c.iter().map(|v| v.to_f64()));
     Ok(())
@@ -250,28 +305,71 @@ fn f_sensitivity<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), F
 fn f_mixed<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let (m, i, j, x) = (model(a)?, a.int()?, a.int()?, a.rest::<T>());
     let mut work = vec![Jet::constant(T::ZERO); x.len()];
-    let d = mixed_derivatives(&m, &x, i, j, &mut work).map_err(|e| Fault::Core(fault_of(&e, &["model", "x", "i", "j", "work"])))?;
+    let d = mixed_derivatives(&m, &x, i, j, &mut work)
+        .map_err(|e| Fault::Core(fault_of(&e, &["model", "x", "i", "j", "work"])))?;
     out.extend([d.value, d.d_i, d.d_j, d.d_ii, d.d_ij, d.d_jj].map(Float::to_f64));
     Ok(())
 }
 fn f_second_order<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let (m, x, u) = (model(a)?, a.counted::<T>()?, a.rest::<T>());
     let mut work = vec![Jet::constant(T::ZERO); x.len()];
-    push(out, second_order_standard_uncertainty(&m, &x, &u, &mut work), &["model", "x", "u", "work"])
+    push(
+        out,
+        second_order_standard_uncertainty(&m, &x, &u, &mut work),
+        &["model", "x", "u", "work"],
+    )
 }
 
 fn handler<T: Float>(function: u32) -> Option<Handler> {
     let table: [Option<Handler>; 43] = [
-        Some(f_normal_cdf::<T>), Some(f_normal_quantile::<T>), Some(f_student_t_cdf::<T>),
-        Some(f_student_t_quantile::<T>), Some(f_coverage_factor::<T>), Some(f_expanded_uncertainty::<T>),
-        Some(f_coverage_probability::<T>), None, Some(f_combined::<T>), Some(f_correlated::<T>),
-        Some(f_covariance::<T>), None, Some(f_uniform_open::<T>), None, Some(f_sample::<T>), None, None,
-        None, Some(f_sensitivity::<T>), Some(f_mixed::<T>), Some(f_second_order::<T>), None, None, None,
-        Some(f_output_covariance::<T>), Some(f_output_correlation::<T>), Some(f_factor_trapezoidal::<T>),
-        Some(f_probability_trapezoidal::<T>), Some(f_factor_arcsine::<T>), Some(f_region_probability::<T>),
-        Some(f_region_factor::<T>), None, None, None, None, None, None, None, None, None, None, None, None,
+        Some(f_normal_cdf::<T>),
+        Some(f_normal_quantile::<T>),
+        Some(f_student_t_cdf::<T>),
+        Some(f_student_t_quantile::<T>),
+        Some(f_coverage_factor::<T>),
+        Some(f_expanded_uncertainty::<T>),
+        Some(f_coverage_probability::<T>),
+        None,
+        Some(f_combined::<T>),
+        Some(f_correlated::<T>),
+        Some(f_covariance::<T>),
+        None,
+        Some(f_uniform_open::<T>),
+        None,
+        Some(f_sample::<T>),
+        None,
+        None,
+        None,
+        Some(f_sensitivity::<T>),
+        Some(f_mixed::<T>),
+        Some(f_second_order::<T>),
+        None,
+        None,
+        None,
+        Some(f_output_covariance::<T>),
+        Some(f_output_correlation::<T>),
+        Some(f_factor_trapezoidal::<T>),
+        Some(f_probability_trapezoidal::<T>),
+        Some(f_factor_arcsine::<T>),
+        Some(f_region_probability::<T>),
+        Some(f_region_factor::<T>),
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
     ];
-    table.get(usize::try_from(function).ok()?).copied().flatten()
+    table
+        .get(usize::try_from(function).ok()?)
+        .copied()
+        .flatten()
 }
 
 /// Call a function by number with a list of f64 arguments; `T` is the float type of the core.
@@ -281,11 +379,11 @@ fn handler<T: Float>(function: u32) -> Option<Handler> {
 /// `Core` for an error of the core. On error `out` is empty.
 pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
-    let run = || {
-        let h = handler::<T>(function).filter(|_| args.len() <= MAX_VALUES);
-        h.ok_or(Fault::BadCall("unknown function or too many values"))?(&mut Args(args), out)
+    let h = handler::<T>(function).filter(|_| args.len() <= MAX_VALUES);
+    let result = match h {
+        Some(h) => h(&mut Args(args), out),
+        None => Err(Fault::BadCall("unknown function or too many values")),
     };
-    let result = run();
     if result.is_err() {
         out.clear();
     }
@@ -298,7 +396,17 @@ struct State {
     detail: RmGumErrorDetail,
 }
 fn blank(code: i32) -> RmGumErrorDetail {
-    RmGumErrorDetail { code, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
+    RmGumErrorDetail {
+        code,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    }
 }
 std::thread_local! {
     static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), result: Vec::new(), detail: RmGumErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] } }) };
@@ -308,7 +416,11 @@ fn address<T>(p: *const T) -> u32 {
 }
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with(|s| {
-        let State { args, result, detail } = &mut *s.borrow_mut();
+        let State {
+            args,
+            result,
+            detail,
+        } = &mut *s.borrow_mut();
         match call::<T>(function, args, result) {
             Ok(()) => *detail = blank(0),
             Err(Fault::Core(f)) => *detail = f.detail(),
@@ -371,7 +483,10 @@ pub extern "C" fn rm_gum_wasm_function_count() -> u32 {
 /// Address of the NUL-terminated name of a function number, or 0.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_gum_wasm_function_name(function: u32) -> u32 {
-    usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |s| address(s.as_ptr()))
+    usize::try_from(function)
+        .ok()
+        .and_then(|n| FUNCTION_NAMES.get(n))
+        .map_or(0, |s| address(s.as_ptr()))
 }
 /// Address of the NUL-terminated name of a status.
 #[unsafe(no_mangle)]
@@ -389,4 +504,201 @@ pub extern "C" fn rm_gum_wasm_version() -> u32 {
 }
 
 #[cfg(test)]
-mod tests;
+mod tests {
+    use super::*;
+
+    fn same<T: Float>(function: u32, args: &[f64], expected: &[T]) {
+        let mut out = Vec::new();
+        call::<T>(function, args, &mut out).unwrap();
+        let want: Vec<f64> = expected.iter().map(|v| v.to_f64()).collect();
+        assert_eq!(
+            out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            want.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            "function {function}"
+        );
+    }
+    fn one<T: Float>(r: Result<T, Error>) -> [T; 1] {
+        [r.unwrap()]
+    }
+    fn all<T: Float>() {
+        let t = T::from_f64;
+        let (c, u, r, x) = ([0.3, -1.1], [0.7, 0.2], [0.25], [1.3, 2.1]);
+        let (tc, tu, tx) = (c.map(t), u.map(t), x.map(t));
+        same(0, &[0.3], &one(normal_cdf(t(0.3))));
+        same(1, &[0.3], &one(normal_quantile(t(0.3))));
+        same(2, &[0.7, 4.5], &one(student_t_cdf(t(0.7), t(4.5))));
+        same(3, &[0.9, 4.5], &one(student_t_quantile(t(0.9), t(4.5))));
+        same(4, &[0.95, 7.5], &one(coverage_factor(t(0.95), t(7.5))));
+        same(
+            5,
+            &[0.8, 0.95, 7.5],
+            &one(expanded_uncertainty(t(0.8), t(0.95), t(7.5))),
+        );
+        same(6, &[2.1, 7.5], &one(coverage_probability(t(2.1), t(7.5))));
+        same(
+            8,
+            &[2.0, c[0], c[1], u[0], u[1]],
+            &one(combined_standard_uncertainty(&tc, &tu)),
+        );
+        same(
+            9,
+            &[2.0, c[0], c[1], 2.0, u[0], u[1], r[0]],
+            &one(combined_standard_uncertainty_correlated(
+                &tc,
+                &tu,
+                &[t(r[0])],
+            )),
+        );
+        let v = [0.5, 0.1, 0.1, 0.4];
+        same(
+            10,
+            &[2.0, c[0], c[1], v[0], v[1], v[2], v[3]],
+            &one(combined_standard_uncertainty_covariance(&tc, &v.map(t))),
+        );
+        same(
+            12,
+            &[f64::from_bits(0x1234_5678_9ABC_DEF0)],
+            &[uniform_open::<T>(0x1234_5678_9ABC_DEF0)],
+        );
+        let d = RmGumDistribution {
+            a: t(1.0),
+            b: t(2.0),
+            c: t(0.0),
+            kind: 0,
+        };
+        let want = sample(&distribution_of(&d).unwrap(), &mut SplitMix(7)).unwrap();
+        same(14, &[0.0, 1.0, 2.0, 0.0, f64::from_bits(7)], &[want]);
+        let mut o = [T::ZERO; 4];
+        output_covariance(&[t(1.0), t(2.0)], 2, &v.map(t), &mut o).unwrap();
+        same(24, &[2.0, 2.0, 1.0, 2.0, v[0], v[1], v[2], v[3]], &o);
+        output_correlation(&[t(0.5), t(0.25)], 2, &mut o).unwrap();
+        same(25, &[2.0, 0.5, 0.25], &o);
+        same(
+            26,
+            &[0.95, 0.5],
+            &one(coverage_factor_trapezoidal(t(0.95), t(0.5))),
+        );
+        same(
+            27,
+            &[1.9, 0.5],
+            &one(coverage_probability_trapezoidal(t(1.9), t(0.5))),
+        );
+        same(28, &[0.95], &one(coverage_factor_arcsine(t(0.95))));
+        same(
+            29,
+            &[1.9, 3.0],
+            &one(coverage_region_probability(t(1.9), 3)),
+        );
+        same(30, &[0.95, 3.0], &one(coverage_region_factor(t(0.95), 3)));
+        for id in 0..3 {
+            let (mut work, mut cs) = ([Dual::constant(T::ZERO); 2], [T::ZERO; 2]);
+            let value = sensitivity_coefficients(&Builtin(id), &tx, &mut work, &mut cs).unwrap();
+            same(18, &[f64::from(id), x[0], x[1]], &[value, cs[0], cs[1]]);
+            let mut jets = [Jet::constant(T::ZERO); 2];
+            let d = mixed_derivatives(&Builtin(id), &tx, 0, 1, &mut jets).unwrap();
+            same(
+                19,
+                &[f64::from(id), 0.0, 1.0, x[0], x[1]],
+                &[d.value, d.d_i, d.d_j, d.d_ii, d.d_ij, d.d_jj],
+            );
+            let s = second_order_standard_uncertainty(&Builtin(id), &tx, &tu, &mut jets).unwrap();
+            same(20, &[f64::from(id), 2.0, x[0], x[1], u[0], u[1]], &[s]);
+        }
+    }
+    #[test]
+    fn each_function_gives_the_core_bits() {
+        all::<f64>();
+        all::<f32>();
+    }
+    #[test]
+    fn core_errors_give_the_c_code_and_detail() {
+        let mut out = vec![1.0];
+        let bad: [(u32, &[f64]); 8] = [
+            (1, &[2.0]),
+            (3, &[0.9, -1.0]),
+            (8, &[2.0, 1.0, 1.0, 1.0]),
+            (14, &[9.0, 0.0, 1.0, 0.0, 0.0]),
+            (18, &[0.0]),
+            (19, &[0.0, 5.0, 0.0, 1.0]),
+            (20, &[0.0, 1.0, 1.0, -1.0]),
+            (26, &[2.0, 0.5]),
+        ];
+        for (f, args) in bad {
+            let Err(Fault::Core(fault)) = call::<f64>(f, args, &mut out) else {
+                panic!("function {f}")
+            };
+            assert_eq!(fault.detail().code & 255, 1, "function {f}");
+            assert!(out.is_empty());
+        }
+        let Err(Fault::Core(fault)) = call::<f64>(1, &[2.0], &mut out) else {
+            panic!()
+        };
+        assert_eq!(
+            (fault.detail().code, fault.detail().field[0]),
+            (257, i8::try_from(b'p').unwrap())
+        );
+    }
+    #[test]
+    fn a_wrong_call_gives_100_and_an_empty_result() {
+        let mut out = vec![1.0];
+        for (f, args) in [
+            (0_u32, &[][..]),
+            (0, &[1.0, 2.0]),
+            (99, &[1.0]),
+            (7, &[1.0]),
+            (8, &[5.0, 1.0]),
+            (24, &[-1.0]),
+        ] {
+            assert!(
+                matches!(call::<f64>(f, args, &mut out), Err(Fault::BadCall(_))),
+                "function {f}"
+            );
+            assert!(out.is_empty());
+        }
+        assert!(matches!(
+            call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out),
+            Err(Fault::BadCall(_))
+        ));
+        assert_eq!(rm_gum_wasm_args(0), rm_gum_wasm_args(0));
+        assert_eq!(
+            (
+                rm_gum_wasm_call(0),
+                rm_gum_wasm_call_f32(99),
+                rm_gum_wasm_result_len()
+            ),
+            (100, 100, 0)
+        );
+        assert_eq!(rm_gum_wasm_args(MAX_VALUES as u32 + 1), 0);
+    }
+    #[test]
+    fn exports_run_a_call() {
+        rm_gum_wasm_args(1);
+        STATE.with(|s| s.borrow_mut().args[0] = 0.3);
+        assert_eq!((rm_gum_wasm_call(0), rm_gum_wasm_result_len()), (0, 1));
+        assert_eq!(
+            STATE.with(|s| s.borrow().result[0].to_bits()),
+            normal_cdf(0.3_f64).unwrap().to_bits()
+        );
+        assert_eq!(rm_gum_wasm_function_count(), 43);
+    }
+    #[test]
+    fn function_names_match_the_c_export_lines() {
+        let source = include_str!("../../capi/src/lib.rs");
+        let starts = [
+            "scalar! {",
+            "slices! {",
+            "bits! {",
+            "monte_carlo! {",
+            "summary!(",
+            "sample!(",
+        ];
+        let lines = source
+            .lines()
+            .filter(|l| starts.iter().any(|s| l.starts_with(s)))
+            .count();
+        assert_eq!(lines, C_EXPORT_COUNT);
+        let appended = 26;
+        assert_eq!(C_EXPORT_COUNT + appended, FUNCTION_NAMES.len());
+        assert_eq!(FUNCTION_NAMES.get(12).copied(), Some(c"uniform_open"));
+    }
+}
