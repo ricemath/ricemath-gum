@@ -19,12 +19,27 @@ sub new {
 }
 
 sub constant { my ( $class, $v ) = @_; return $class->new( value => $v ) }
-sub value    { return $_[0]->{value} }
-sub sqrt     { return $_[0]->new( value => CORE::sqrt $_[0]->{value} ) }
-sub exp      { return $_[0]->new( value => CORE::exp $_[0]->{value} ) }
-sub ln       { return $_[0]->new( value => CORE::log $_[0]->{value} ) }
-sub sin      { return $_[0]->new( value => CORE::sin $_[0]->{value} ) }
-sub cos      { return $_[0]->new( value => CORE::cos $_[0]->{value} ) }
+sub value { my ($self) = @_; return $self->{value} }
+sub sqrt {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
+    my ($self) = @_;
+    return $self->new( value => CORE::sqrt $self->{value} );
+}
+sub exp {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
+    my ($self) = @_;
+    return $self->new( value => CORE::exp $self->{value} );
+}
+sub ln {
+    my ($self) = @_;
+    return $self->new( value => CORE::log $self->{value} );
+}
+sub sin {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
+    my ($self) = @_;
+    return $self->new( value => CORE::sin $self->{value} );
+}
+sub cos {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
+    my ($self) = @_;
+    return $self->new( value => CORE::cos $self->{value} );
+}
 sub powi     { my ( $s, $n ) = @_; return $s->new( value => $s->{value}**$n ) }
 
 sub _bin {
@@ -34,14 +49,15 @@ sub _bin {
     return $a->new( value => $op->( $x, $y ) );
 }
 
-package Math::RiceMath::Gum::Model;
+package Math::RiceMath::Gum::Model;    ## no critic (Modules::ProhibitMultiplePackages) -- one file per Rust module
 
 sub new {
     my ( $class, %arg ) = @_;
-    return bless { eval => $arg{eval} }, $class;
+    return bless { 'eval' => $arg{'eval'} }, $class;
 }
 
-sub eval {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- name of the Rust method
+sub eval {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Model method name
+    ## no critic (ErrorHandling::RequireCheckingReturnValueOfEval) -- model evaluation is not builtin eval
     my ( $self, $x ) = @_;
     return $self->{eval}->($x);
 }

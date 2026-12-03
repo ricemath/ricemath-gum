@@ -18,9 +18,9 @@ my $root = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
 my $EPS  = 2.220446049250313e-16;
 my $EPS32 = 1.1920928955078125e-07;
 
-sub fixture { return File::Spec->catfile( $root, 'tests', @_ ) }
+sub fixture { my @parts = @_; return File::Spec->catfile( $root, 'tests', @parts ) }
 
-sub split_args { return $_[0] eq q{-} ? [] : [ map { num($_) } split /,/x, $_[0] ] }
+sub split_args { my ($text) = @_; return $text eq q{-} ? [] : [ map { num($_) } split /,/x, $text ] }
 
 # Calls one function with the arguments of a values row.
 sub call_values {
@@ -37,13 +37,13 @@ sub call_values {
         [ @{$a}[ $u_end .. $#{$a} ] ] );
 }
 
-# Replays the rows of a values file; the f32 files give NoValue rows that need an f32 overflow.
+# Replays both precisions, including overflow and negative-variance errors.
 sub replay_values {
     my ( $file, $eps, $is32 ) = @_;
+    local $Math::RiceMath::Gum::Combine::PRECISION = $is32 ? 32 : 64;
     my ( $rows, $skipped, @fail ) = ( 0, 0 );
     for my $row ( @{ read_rows( fixture( 'fixtures', $file ) ) } ) {
         next if $row->{function} !~ /^combined_standard_uncertainty/x;
-        if ( $is32 && $row->{error} eq 'NoValue' ) { $skipped++; next }
         $rows++;
         my $y   = eval { call_values( $row, split_args( $row->{args} ) ) };
         my $err = $@;
@@ -58,19 +58,20 @@ sub replay_values {
 # Replays a headerless multivariate file.
 sub replay_mv {
     my ( $file, $eps, $is32 ) = @_;
+    local $Math::RiceMath::Gum::Combine::PRECISION = $is32 ? 32 : 64;
     my ( $rows, @fail ) = (0);
     my @cols = qw(function n args error o scale k x);
     for my $row ( @{ read_rows( fixture( 'data', $file ), \@cols ) } ) {
         my ( $entry, $m, @a ) = @{ split_args( $row->{args} ) };
         my $n   = $row->{n};
         my @out = (0) x ( $m * $m );
-        eval {
+        my $success = eval {
             $row->{function} eq 'output_covariance'
                 ? output_covariance( [ @a[ 0 .. $n - 1 ] ], $m, [ @a[ $n .. $#a ] ], \@out )
                 : output_correlation( \@a, $m, \@out );
             1;
         };
-        my $err = $@;
+        my $err = $success ? q{} : $@;
         $rows++;
         my $why = $row->{error} ne q{-} ? check_error( $row->{error}, $err )
             : $err ne q{} ? "unexpected error $err"
@@ -151,6 +152,8 @@ my $mixed = Math::RiceMath::Gum::Model->new( eval => sub {
 } );
 my ( $a, $b ) = (0.7, 1.3);
 my $expected = ( exp($a) + log($b) - sin($a) * cos($b) ) / sqrt($a) + 2 * $b**3 + $a;
-ok( abs( $mixed->eval([map { Math::RiceMath::Gum::Scalar->constant($_) } $a, $b])->value
-    - $expected ) <= $EPS * abs($expected), 'Rust Mixed model exercises every Scalar operation' );
+my $mixed_value = $mixed->eval([map { Math::RiceMath::Gum::Scalar->constant($_) } $a, $b]);
+ok( abs( $mixed_value->value - $expected ) <= $EPS * abs($expected), 'Rust Mixed model exercises every Scalar operation' );
 done_testing;
+
+1;

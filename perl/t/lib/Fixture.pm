@@ -16,17 +16,19 @@ sub num {
         :                        $f + 0;
 }
 
-sub opt { return $_[0] eq q{-} ? undef : num( $_[0] ) }
+sub opt { my ($f) = @_; return $f eq q{-} ? undef : num($f) }
 
 # err <= bound, false for NaN: the form of every bound check.
-sub within { return $_[0] <= $_[1] }
+sub within { my ($err, $bound) = @_; return $err <= $bound }
 
 # Reads a fixture file; $columns (array ref) is for a file with no column line.
 sub read_rows {
     my ( $path, $columns ) = @_;
     open my $fh, '<', $path or croak "$path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "$path: $!";
     my @rows;
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         next if $line =~ /^\#/x || $line eq q{};
         my @f = split /\t/x, $line, -1;
@@ -36,7 +38,6 @@ sub read_rows {
         @row{ @{$columns} } = @f;
         push @rows, \%row;
     }
-    close $fh;
     return \@rows;
 }
 
