@@ -47,7 +47,7 @@ sub value { my ($self) = @_; return $self->{coefficients}[0] }
 
 sub _lift { my ($x) = @_; return ref $x ? $x : Math::RiceMath::Gum::Jet->constant($x) }
 
-sub _div { return $DIV->(@_) }
+sub _div { my ( $x, $y ) = @_; return $DIV->( $x, $y ) }
 
 sub _lin {
     my ( $x, $y, $swap, $op ) = @_;
@@ -102,8 +102,8 @@ sub sqrt {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar
     my $a      = $self->value;
     my $v      = $self->_fn('sqrt');
     my $first  = _div( 0.5, $v );
-    my $second = _div( -$first, 4 * $a );
-    return $self->_compose( $v, $first, $second, _div( -$second, 2 * $a ) );
+    my $quad = _div( -$first, 4 * $a );
+    return $self->_compose( $v, $first, $quad, _div( -$quad, 2 * $a ) );
 }
 
 sub exp {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
