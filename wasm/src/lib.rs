@@ -321,6 +321,9 @@ fn f_second_order<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), 
     )
 }
 
+macro_rules! direct {
+    ($f:path; $($arg:expr),*) => { $f($($arg),*) };
+}
 macro_rules! fields {
     ($out:expr => $($v:expr),+ $(,)?) => { $out.extend([$($v),+].map(Float::to_f64)) };
 }
@@ -423,7 +426,7 @@ fn f_budget<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault>
             &["model", "x", "u", "nu", "r", "p", "work", "c"],
         ))
     })?;
-    fields!(out => b.y, b.combined_standard_uncertainty, b.welch::effective_degrees_of_freedom, b.coverage_factor, b.expanded_uncertainty);
+    fields!(out => b.y, b.combined_standard_uncertainty, b.effective_degrees_of_freedom, b.coverage_factor, b.expanded_uncertainty);
     out.extend(c.iter().map(|v| v.to_f64()));
     Ok(())
 }
@@ -435,15 +438,8 @@ fn f_monte_carlo<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Resu
         let mut work = vec![T::ZERO; room(square(mean.len())?, room(mean.len(), mean.len())?)?];
         return summary_out(
             out,
-            monte_carlo::monte_carlo_fixed_correlated(
-                &m,
-                &mean,
-                &v,
-                &mut rng,
-                p,
-                &mut work,
-                &mut values,
-            ),
+            direct!(monte_carlo::monte_carlo_fixed_correlated;
+            &m, &mean, &v, &mut rng, p, &mut work, &mut values),
             &["model", "mean", "v", "rng", "p", "work", "values"],
         );
     }
@@ -482,15 +478,8 @@ fn f_monte_carlo<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Resu
             names,
         )
     } else {
-        let r = monte_carlo::monte_carlo_adaptive(
-            &m,
-            &inputs,
-            &mut rng,
-            p,
-            digits,
-            &mut x,
-            &mut values,
-        )
+        let r = direct!(monte_carlo::monte_carlo_adaptive;
+            &m, &inputs, &mut rng, p, digits, &mut x, &mut values)
         .map_err(|e| Fault::Core(fault_of(&e, names)))?;
         summary_out(out, Ok(r.summary), names)?;
         for count in [r.trials, r.batches] {
@@ -864,9 +853,6 @@ mod tests {
             same($id, $args, $expected)
         };
     }
-    macro_rules! direct {
-        ($f:path; $($arg:expr),*) => { $f($($arg),*) };
-    }
     fn remaining_calls<T: Float>() {
         let t = T::from_f64;
         for (id, result) in [
@@ -921,7 +907,7 @@ mod tests {
         let b = direct!(budget::uncertainty_budget;
             &Builtin(1), &[t(2.0)], &[t(0.3)], &[t(8.0)], None, t(0.9), &mut work, &mut cs)
         .unwrap();
-        check!(17, &[1.0, 0.9, 1.0, 2.0, 1.0, 0.3, 1.0, 8.0] => &[ b.y, b.combined_standard_uncertainty, b.welch::effective_degrees_of_freedom, b.coverage_factor, b.expanded_uncertainty, cs[0]]);
+        check!(17, &[1.0, 0.9, 1.0, 2.0, 1.0, 0.3, 1.0, 8.0] => &[ b.y, b.combined_standard_uncertainty, b.effective_degrees_of_freedom, b.coverage_factor, b.expanded_uncertainty, cs[0]]);
     }
     fn monte_carlo_calls<T: Float>() {
         let t = T::from_f64;
@@ -945,18 +931,8 @@ mod tests {
         .unwrap();
         let mut expected = summary_values(r.summary).to_vec();
         expected.extend([t(20_000.0), t(2.0), r.numerical_tolerance]);
-        let args = [
-            0.0,
-            0.9,
-            f64::from_bits(42),
-            20_000.0,
-            2.0,
-            1.0,
-            0.0,
-            2.0,
-            0.0,
-            0.0,
-        ];
+        let mut args = vec![0.0, 0.9, f64::from_bits(42), 20_000.0, 2.0];
+        args.extend([1.0, 0.0, 2.0, 0.0, 0.0]);
         check!(16, &args => &expected);
     }
     #[test]
