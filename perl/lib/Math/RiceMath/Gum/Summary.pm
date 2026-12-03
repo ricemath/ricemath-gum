@@ -235,15 +235,15 @@ sub _distance {
     return _value($sq);
 }
 
-sub mc_coverage_region_factor {
+sub mc_coverage_region_factor {    ## no critic (Subroutines::ProhibitManyArgs) -- Rust signature
     my ( $values, $m, $estimate, $covariance, $p, $work ) = @_;
     my ( $n, $mm ) = _shape( $values, $m );
     for my $c ( [ 'estimate', $estimate, $m ], [ 'covariance', $covariance, $mm ] ) {
-        Math::RiceMath::Gum::Combine::_check_len( @{$c} );
-        Math::RiceMath::Gum::Combine::_all_finite( $c->[0], $c->[1] );
+        Math::RiceMath::Gum::Combine::_check_len( @{$c} );    ## no critic (Subroutines::ProtectPrivateSubs) -- same dist
+        Math::RiceMath::Gum::Combine::_all_finite( $c->[0], $c->[1] );    ## no critic (Subroutines::ProtectPrivateSubs) -- same dist
     }
     _prob($p);
-    Math::RiceMath::Gum::Combine::_check_len( 'work', $work, $mm + $n );
+    Math::RiceMath::Gum::Combine::_check_len( 'work', $work, $mm + $n );    ## no critic (Subroutines::ProtectPrivateSubs) -- same dist
     my $q = _floor32( $p * $n + 0.5 );
     _few() if !defined $q || $q < 1 || $q > $n;
     my $l = _cholesky( $covariance, $m );
@@ -258,10 +258,10 @@ package Math::RiceMath::Gum::Summary::TypeA;    ## no critic (Modules::ProhibitM
 sub new { my ( $class, %arg ) = @_; return bless {%arg}, $class }
 
 package Math::RiceMath::Gum::Summary::McSummary;    ## no critic (Modules::ProhibitMultiplePackages) -- Rust struct in its module
-our @ISA = ('Math::RiceMath::Gum::Summary::TypeA');    ## no critic (ClassHierarchies::ProhibitExplicitISA) -- shared constructor
+use parent -norequire, 'Math::RiceMath::Gum::Summary::TypeA';
 
 package Math::RiceMath::Gum::Summary::GumValidation;    ## no critic (Modules::ProhibitMultiplePackages) -- Rust struct in its module
-our @ISA = ('Math::RiceMath::Gum::Summary::TypeA');    ## no critic (ClassHierarchies::ProhibitExplicitISA) -- shared constructor
+use parent -norequire, 'Math::RiceMath::Gum::Summary::TypeA';
 
 1;
 
