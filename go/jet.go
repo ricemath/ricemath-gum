@@ -35,8 +35,8 @@ func (a Jet[T]) product(b Jet[T]) Jet[T] {
 	return out
 }
 
-// compose returns g(a0) + g'(a0) D + g''(a0) D²/2 + g'''(a0) D³/6 for the
-// arguments g(a0), g'(a0), g''(a0)/2 and g'''(a0)/6.
+// compose returns g(a0) + g'(a0) D + g”(a0) D²/2 + g”'(a0) D³/6 for the
+// arguments g(a0), g'(a0), g”(a0)/2 and g”'(a0)/6.
 func (a Jet[T]) compose(v, first, second, third T) Jet[T] {
 	a.Coefficients[0] = 0
 	square := a.product(a)
