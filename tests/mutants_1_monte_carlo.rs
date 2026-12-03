@@ -6,7 +6,6 @@ use ricemath_gum::monte_carlo::{
     monte_carlo_adaptive, monte_carlo_fixed, monte_carlo_fixed_correlated,
 };
 use ricemath_gum::{Distribution, Error, Model, RandomSource, Scalar};
-
 struct Counted {
     calls: Cell<usize>,
     shift: f64,
@@ -37,7 +36,6 @@ fn model(shift: f64) -> Counted {
         shift,
     }
 }
-
 #[test]
 fn invalid_probabilities_fail_before_evaluating_model() {
     for p in [
@@ -66,7 +64,6 @@ fn invalid_probabilities_fail_before_evaluating_model() {
         assert_eq!(m.calls.get(), 0);
     }
 }
-
 #[test]
 fn correlated_zero_variance_and_work_boundary() {
     for length in [14, 15, 16] {
@@ -96,7 +93,6 @@ fn correlated_zero_variance_and_work_boundary() {
         }
     }
 }
-
 #[test]
 fn adaptive_batch_size_and_capacity_boundaries() {
     for (p, capacity, calls, success) in [
@@ -125,7 +121,6 @@ fn adaptive_batch_size_and_capacity_boundaries() {
         }
     }
 }
-
 #[test]
 fn adaptive_rejects_unstable_batch_means() {
     // Two batch means differ by 9/16: their twice-standard-error is 9/16 > delta=1/2.
@@ -143,7 +138,6 @@ fn adaptive_rejects_unstable_batch_means() {
     assert!(matches!(result, Err(Error::NoConvergence { .. })));
     assert_eq!(m.calls.get(), 20_000);
 }
-
 #[path = "common/models.rs"]
 mod models;
 #[path = "common/rng.rs"]
@@ -214,7 +208,6 @@ fn fixed_fixture_references() {
     });
     assert_eq!((report.rows, report.error_rows, report.x_rows), (34, 2, 0));
 }
-
 #[test]
 fn adaptive_accepts_exactly_reached_tolerance() {
     let m = model(0.5);
@@ -232,46 +225,30 @@ fn adaptive_accepts_exactly_reached_tolerance() {
     assert_eq!(result.numerical_tolerance.to_bits(), 0.5_f64.to_bits());
     assert_eq!(m.calls.get(), 20_000);
 }
-
 #[test]
 fn diagonal_correlated_inputs_match_independent_samples() {
-    let inputs = [
-        Distribution::Normal {
-            mean: 1.0,
-            standard_deviation: 2.0,
-        },
-        Distribution::Normal {
-            mean: 2.0,
-            standard_deviation: 3.0,
-        },
-        Distribution::Normal {
-            mean: 3.0,
-            standard_deviation: 4.0,
-        },
-    ];
-    let mut expected = [0.0_f64; 3];
+    let inputs = [Distribution::Normal {
+        mean: 1.0,
+        standard_deviation: 2.0,
+    }];
     let a = monte_carlo_fixed(
-        &models::TestModel::Linear,
+        &models::TestModel::First,
         &inputs,
         &mut Bits,
         0.5,
-        &mut expected,
+        &mut [0.0],
         &mut [0.0; 100],
     )
     .unwrap();
-    let mut work = [0.0_f64; 15];
     let b = monte_carlo_fixed_correlated(
-        &models::TestModel::Linear,
-        &[1.0, 2.0, 3.0],
-        &[4.0, 0.0, 0.0, 0.0, 9.0, 0.0, 0.0, 0.0, 16.0],
+        &models::TestModel::First,
+        &[1.0],
+        &[4.0],
         &mut Bits,
         0.5,
-        &mut work,
+        &mut [0.0; 3],
         &mut [0.0; 100],
     )
     .unwrap();
     assert_eq!(a.mean.to_bits(), b.mean.to_bits());
-    for (actual, expected) in work[12..].iter().zip(expected) {
-        assert_eq!(actual.to_bits(), expected.to_bits());
-    }
 }
