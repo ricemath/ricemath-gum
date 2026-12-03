@@ -21,12 +21,14 @@ func fmin[T Float](x, y T) T {
 	}
 	return y
 }
+
 func fmax[T Float](x, y T) T {
 	if x > y {
 		return x
 	}
 	return y
 }
+
 func isFinite[T Float](x T) bool        { return !math.IsNaN(float64(x)) && !math.IsInf(float64(x), 0) }
 func isNaN[T Float](x T) bool           { return math.IsNaN(float64(x)) }
 func fromU32[T Float](n uint32) T       { return T(n) }

@@ -238,3 +238,30 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 		t.Error("missing function escaped")
 	}
 }
+
+func TestReplayShapeAdapters(t *testing.T) {
+	c := &replayCapture{}
+	replayUnary(c, "absent_unary", func(x float64) (float64, error) { return x, nil })
+	replayBinary(c, "absent_binary", func(x, y float64) (float64, error) { return x + y, nil })
+	if len(c.messages) != 2 {
+		t.Error("shape adapters must reject missing rows")
+	}
+}
+
+func TestOutputCovarianceValidationOrder(t *testing.T) {
+	for _, tc := range []struct {
+		c      []float64
+		m      int
+		v, out []float64
+		name   string
+	}{
+		{nil, 0, nil, nil, "m"},
+		{nil, 1, nil, nil, "c"},
+		{[]float64{math.NaN()}, 2, nil, nil, "c"},
+		{[]float64{math.NaN()}, 1, nil, nil, "c"},
+		{[]float64{1}, 1, nil, nil, "v"},
+		{[]float64{1}, 1, []float64{1}, nil, "out"},
+	} {
+		checkError(t, "InvalidInput:"+tc.name, OutputCovariance(tc.c, tc.m, tc.v, tc.out))
+	}
+}
