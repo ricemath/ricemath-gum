@@ -63,7 +63,7 @@ func welchProperties[T Float](t *testing.T) {
 	check(t, errorMatches("InvalidInput:relative_uncertainty", err))
 	large := T(1e30)
 	if !is32[T]() {
-		large = T(1e100)
+		large = fromF64[T](1e100)
 	}
 	y, err = EffectiveDegreesOfFreedom([]T{large, large}, []T{1, 1}, []T{3, 3})
 	check(t, err == nil)
