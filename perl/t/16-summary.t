@@ -46,21 +46,19 @@ sub outcome {
 
 sub golden {
     my ( $m, $a, $b ) = @_;
-    return [
-        map {
-            my $x = $_ * 0.6180339887498949;
-            my $w = $x - int $x;
-            $ROUND->( $a + $b * ( ( $w * $w ) * $w ) )
-        } 1 .. $m
-    ];
+    return [ map { $ROUND->( $a + $b * cube( frac( $_ * 0.6180339887498949 ) ) ) } 1 .. $m ];
 }
+
+sub frac { my ($x) = @_; return $x - int $x }
+
+sub cube { my ($w) = @_; return ( $w * $w ) * $w }
 
 sub summary_row {
     my ($row) = @_;
-    my ( $set, $field ) = split m{/}x, $row->{variant};
+    my ( $group, $field ) = split m{/}x, $row->{variant};
     my $args = numbers( $row->{args} );
     my ( $values, $p ) =
-        $set =~ /^g(\d+)$/x
+        $group =~ /^g(\d+)$/x
         ? ( golden( $1, $args->[1], $args->[2] ), $args->[3] )
         : ( [ @{$args}[ 0 .. $row->{n} - 1 ] ], $args->[ $row->{n} ] );
     my $s = eval { mc_summary( $values, $p ) };
@@ -90,9 +88,11 @@ sub validation_row {
     return outcome( $f->{error}, sub { compare( $got->(), $f->{o}, $f->{x}, $f->{scale}, $f->{k} ) }, $e );
 }
 
+sub pick { my ( $v, $col ) = @_; my @p = split /[|]/x, $v, -1; return $p[$col] // $v }
+
 sub multivariate_case {
     my ( $c, $col ) = @_;
-    my %f = map { my @p = split /[|]/x, $c->{$_}, -1; $_ => ( $p[$col] // $c->{$_} ) } keys %{$c};
+    my %f = map { ( $_ => pick( $c->{$_}, $col ) ) } keys %{$c};
     my ( $y, $est, $cov, $m ) = ( numbers( $f{values} ), numbers( $f{estimate} ), numbers( $f{covariance} ), $f{m} );
     my $got = eval {
         my @g;
@@ -108,6 +108,8 @@ sub multivariate_case {
     my $e = $@;
     return outcome( $f{error}, sub { compare( $got, $f{o}, $f{xref}, $f{scale}, $f{k} ) }, $e );
 }
+
+sub cases_of { my ($r) = @_; return map { [ $r, $_ ] } 0 .. ( split /[|]/x, $r->{m} ) - 1 }
 
 sub replay {
     my ( $label, $rows, $code ) = @_;
@@ -129,7 +131,7 @@ for my $case ( [ 64, q{}, 2**-52, 64, 8, 39 ], [ 32, '_f32', 2**-23, 64, 8, 39 ]
         [qw(function field args error o scale k x)] );
     $total += replay( "gum_validation$sfx.tsv", $gv, \&validation_row );
     my $mv = read_rows("$Bin/../../tests/data/mc_multivariate$sfx.tsv");
-    my @cases = map { my $r = $_; map { [ $r, $_ ] } 0 .. ( split /[|]/x, $r->{m} ) - 1 } @{$mv};
+    my @cases = map { cases_of($_) } @{$mv};
     $total += replay( "mc_multivariate$sfx.tsv", \@cases, sub { multivariate_case( @{ $_[0] } ) } );
 }
 diag("rows replayed: $total");
