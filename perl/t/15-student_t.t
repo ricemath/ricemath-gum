@@ -18,7 +18,7 @@ my %wanted = map { $_ => 1 } qw(
     expanded_uncertainty coverage_probability coverage_region_probability coverage_region_factor
 );
 
-sub call {
+sub call_fn {
     my ( $fn, @a ) = @_;
     return Math::RiceMath::Gum->can($fn)->(@a);
 }
