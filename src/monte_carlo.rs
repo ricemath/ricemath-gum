@@ -445,6 +445,8 @@ mod mutant_tests {
         let tol = 2.0 * f64::EPSILON;
         cholesky(&[1.0, 1.0, 1.0, 1.0 - tol], 2, &mut factor[..4]).unwrap();
         assert_eq!(factor[3].to_bits(), 0.0_f64.to_bits());
+        cholesky(&[4.0, 4.0, 4.0, 4.0 - 4.0 * tol], 2, &mut factor[..4]).unwrap();
+        assert_eq!(factor[3].to_bits(), 0.0_f64.to_bits());
     }
 
     #[test]
