@@ -1,4 +1,4 @@
-Previously missed: 32; killed by this row: 23; equivalent: 7; unresolved: 2.
+Previously missed: 32; killed by this row: 24; equivalent: 7; unresolved: 1.
 
 Only the seven entries explicitly marked equivalent have an equivalence argument. Other survivors are unresolved, not equivalent. Counts are limited to the original 32 mutations.
 
@@ -28,7 +28,7 @@ Only the seven entries explicitly marked equivalent have an equivalence argument
 | 439:49 | > with >= | MISSED: Changes when the proposal falls back to bisection; equivalence is not established. |
 | 439:64 | < with == | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 439:64 | < with > | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
-| 439:64 | < with <= | MISSED: Changes when the proposal falls back to bisection; equivalence is not established. |
+| 439:64 | < with <= | Killed by one_output_normal_identity_preserves_bits using the independent normal inverse at p=36/1024. |
 | 444:67 | || with && | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 444:26 | - with + | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 444:26 | - with / | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
@@ -47,12 +47,13 @@ Validation
 - two_output_extreme_probabilities uses the exact exponential identity for two outputs, and single_output_extreme_probabilities checks the one-output normal identity.
 - correctly_rounded_twenty_output_reference and correctly_rounded_single_precision_references require the nearest-representable O result for six selected fixture cases.
 - exponential_probability_bounds_the_radius checks independent exponential upper bounds at radii 1 and 1/2, catching overshoot without requiring the existing underestimation defect to be fixed.
-- Each new test completed below five seconds; the seven-test focused runs completed in 0.40 seconds in both std and no_std modes.
-- Mutation verification uses cargo-mutants 27.1.0, two CPU-limited workers, and all 76 mutations on the listed lines, building the new test target and the existing coverage-region tests. The six-test run caught 64, missed 11, and found one unviable, with no timeouts. A subsequent seventh test killed the two bracketing/residual equality variants in a targeted rerun (2 tested, 2 caught). Full-file runs were started but interrupted because rebuilding unrelated test binaries was too slow for this session.
+- one_output_normal_identity_preserves_bits checks exact agreement with the independent normal inverse on a dyadic probability; its reference algorithm is separately validated by O/X replay.
+- Each new test completed below five seconds; the eight-test focused runs completed in 0.41 seconds (std) and 0.59 seconds (no_std).
+- Mutation verification uses cargo-mutants 27.1.0, two CPU-limited workers, and all 76 mutations on the listed lines, building the new test target and the existing coverage-region tests. The six-test run caught 64, missed 11, and found one unviable, with no timeouts. A subsequent seventh test killed the two bracketing/residual equality variants in a targeted rerun (2 tested, 2 caught); the eighth test killed the upper-admission equality variant in another targeted rerun (1 tested, 1 caught). Full-file runs were started but interrupted because rebuilding unrelated test binaries was too slow for this session.
 
-Two unresolved equality mutations remain at 439:49 and 439:64. They are recorded as MISSED above; no equivalence claim is made. A continuation must establish independent expectations that distinguish their behavior without asserting an incorrect baseline result.
+One unresolved equality mutation remains at 439:49 (> to >=). It is recorded as MISSED above; no equivalence claim is made. A continuation must establish independent expectations that distinguish their behavior without asserting an incorrect baseline result.
 
-Isolated scratch-copy comparisons establish that these two survivors change output bits: at m=1, p=0.501, changing >lo to >=lo gives 0.676064018891723 instead of 0.6760640188917232; at m=1, p=0.3829249225480262, changing <hi to <=hi gives 0.5 instead of 0.25. The latter repairs this particular exact-root example, so the baseline defect must not be made an expected value in a regression test.
+Isolated scratch-copy comparisons establish that the endpoint-admission variants change output bits: at m=1, p=0.501, changing >lo to >=lo gives 0.676064018891723 instead of 0.6760640188917232; at m=1, p=0.3829249225480262, changing <hi to <=hi gives 0.5 instead of 0.25. The latter repairs this particular exact-root example, so the baseline defect must not be made an expected value in a regression test.
 
 Existing production defects (not changed)
 
