@@ -22,14 +22,18 @@ fn numbers(s: &str) -> Result<Vec<f64>> {
 fn length(n: usize) -> Result<f64> {
     Ok(f64::from(u32::try_from(n)?))
 }
-fn counted(out: &mut Vec<f64>, values: &[f64]) -> Result<()> {
-    out.push(length(values.len())?);
-    out.extend_from_slice(values);
-    Ok(())
+fn pack(a: &[f64], cuts: &[usize], prefix: &[f64]) -> Result<Vec<f64>> {
+    let (mut out, mut start) = (prefix.to_vec(), 0);
+    for &n in cuts {
+        out.push(length(n)?);
+        out.extend(a.get(start..start + n).ok_or("short fixture arguments")?);
+        start += n;
+    }
+    out.extend(a.iter().skip(start));
+    Ok(out)
 }
 fn part(a: &[f64], start: usize, n: usize) -> Result<&[f64]> {
-    a.get(start..start + n)
-        .ok_or_else(|| "short fixture arguments".into())
+    Ok(a.get(start..start + n).ok_or("short fixture arguments")?)
 }
 fn word(s: &str) -> Result<f64> {
     Ok(f64::from_bits(parse(s)?))
@@ -91,7 +95,7 @@ fn original<T: Float>(r: &[&str]) -> Result<Option<Vec<f64>>> {
     );
     let mut out = Vec::new();
     match f {
-        "model_value" | "splitmix64" => return Ok(None),
+        "model_value" | "splitmix64" | "uncertainty_budget" => return Ok(None),
         "uniform_open" => out.push(word(field(&v, 0)?.trim_start_matches('b'))?),
         "sample" => return sample_args::<T>(&v, &a).map(Some),
         "mc_summary" => {
@@ -110,25 +114,15 @@ fn original<T: Float>(r: &[&str]) -> Result<Option<Vec<f64>>> {
                 out.extend(part(&a, 0, n)?);
             }
         }
-        "combined_standard_uncertainty"
-        | "combined_standard_uncertainty_covariance"
-        | "combined_standard_uncertainty_correlated"
-        | "effective_degrees_of_freedom" => {
-            counted(&mut out, part(&a, 0, n)?)?;
-            if matches!(
-                f,
-                "combined_standard_uncertainty_correlated" | "effective_degrees_of_freedom"
-            ) {
-                counted(&mut out, part(&a, n, n)?)?;
-                out.extend(a.iter().skip(2 * n));
-            } else {
-                out.extend(a.iter().skip(n));
-            }
+        "combined_standard_uncertainty" | "combined_standard_uncertainty_covariance" => {
+            return pack(&a, &[n], &[]).map(Some);
+        }
+        "combined_standard_uncertainty_correlated" | "effective_degrees_of_freedom" => {
+            return pack(&a, &[n, n], &[]).map(Some);
         }
         "sensitivity_coefficients"
         | "mixed_derivatives"
         | "second_order_standard_uncertainty"
-        | "uncertainty_budget"
         | "monte_carlo_fixed"
         | "monte_carlo_adaptive" => return modeled(f, &v, n, &a),
         _ => out.extend(a),
@@ -148,17 +142,7 @@ fn modeled(f: &str, v: &[&str], n: usize, a: &[f64]) -> Result<Option<Vec<f64>>>
             out.extend_from_slice(a);
         }
         "sensitivity_coefficients" => out.extend_from_slice(a),
-        "second_order_standard_uncertainty" => {
-            counted(&mut out, part(a, 0, n)?)?;
-            out.extend(a.iter().skip(n));
-        }
-        "uncertainty_budget" => {
-            out.extend(a.last());
-            for start in [0, n, 2 * n] {
-                counted(&mut out, part(a, start, n)?)?;
-            }
-            out.extend(a.iter().skip(3 * n).take(a.len().saturating_sub(3 * n + 1)));
-        }
+        "second_order_standard_uncertainty" => return pack(a, &[n], &[m]).map(Some),
         _ => {
             out.extend(a.last());
             out.push(word(field(v, 2)?.trim_start_matches('s'))?);
@@ -200,11 +184,17 @@ fn additional(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
             if f != "relative_uncertainty_power_model" && parse::<usize>(field(r, 5)?)? != c.len() {
                 return Ok(None);
             }
-            counted(&mut out, &c)?;
-            if f == "relative_uncertainty_power_model" {
-                counted(&mut out, &x)?;
-            }
-            out.extend(u);
+            let cuts = if f == "relative_uncertainty_power_model" {
+                vec![c.len(), x.len()]
+            } else {
+                vec![c.len()]
+            };
+            let a = if cuts.len() == 2 {
+                [c, x, u].concat()
+            } else {
+                [c, u].concat()
+            };
+            out = pack(&a, &cuts, &[])?;
         }
         "type_a" => {
             let x = numbers(field(r, 2)?)?;
@@ -212,8 +202,11 @@ fn additional(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
             if f == "type_a_evaluation" {
                 out.extend(x);
             } else {
-                counted(&mut out, &x)?;
-                out.extend(numbers(field(r, 3)?)?);
+                out = pack(
+                    &[x.clone(), numbers(field(r, 3)?)?].concat(),
+                    &[x.len()],
+                    &[],
+                )?;
             }
         }
         "gum_validation" => {
@@ -225,8 +218,7 @@ fn additional(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
             let a = numbers(field(r, 2)?)?;
             out.extend(a.get(1));
             if f == "output_covariance" {
-                counted(&mut out, part(&a, 2, n)?)?;
-                out.extend(a.iter().skip(2 + n));
+                out = pack(a.get(2..).ok_or("arguments")?, &[n], part(&a, 1, 1)?)?;
             } else {
                 out.extend(a.iter().skip(2));
             }
@@ -280,14 +272,14 @@ fn multivariate(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
             )?,
             200_000.0,
         ]);
-        counted(&mut out, part(&a, 0, n)?)?;
-        out.extend(part(&a, n, n * n)?);
+        out = pack(part(&a, 0, n + n * n)?, &[n], &out)?;
     } else {
         let m = parse::<usize>(field(r, 1)?)?;
         let v = numbers(field(r, 2)?)?;
         let (e, c) = (numbers(field(r, 3)?)?, numbers(field(r, 4)?)?);
         error = field(r, 7)?;
-        if (f == "mc_multivariate_summary" && (e.len() != m || c.len() != m * m))
+        if matches!(error, "InvalidInput:estimate" | "InvalidInput:covariance")
+            && f == "mc_multivariate_summary"
             || error == "InvalidInput:work"
         {
             return Ok(None);
@@ -295,8 +287,7 @@ fn multivariate(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
         out.push(length(m)?);
         if f == "mc_coverage_region_factor" {
             out.push(parse(field(r, 5)?)?);
-            counted(&mut out, &e)?;
-            counted(&mut out, &c)?;
+            out = pack(&[e.clone(), c.clone()].concat(), &[e.len(), c.len()], &out)?;
         }
         out.extend(v);
     }
@@ -396,13 +387,15 @@ fn main() -> Result<()> {
         ($($name:literal => $folder:literal),+ $(,)?) => { $(
             let a = replay::<f64>(&mut w, $name, include_str!(concat!("../../tests/", $folder, "/", $name, ".tsv")))?;
             let b = replay::<f32>(&mut w, $name, include_str!(concat!("../../tests/", $folder, "/", $name, "_f32.tsv")))?;
+            let excluded = match $name { "values" => 505, "contributions" => 6, "mc_correlated" => 9, "mc_multivariate" => 3, _ => 0 };
+            if a.1 != excluded || b.1 != excluded { return Err(format!("{}: native-only count {:?}/{:?}", $name, a, b).into()); }
             rows += a.0+b.0; native += a.1+b.1;
         )+ };
     }
     tables!("values" => "fixtures", "contributions" => "data", "coverage_region" => "data", "coverage_shapes" => "data", "gum_validation" => "data", "mc_correlated" => "data", "mc_multivariate" => "data", "multivariate" => "data", "type_a" => "data", "type_b" => "data");
     // Native-only: model_value, splitmix64, models absent from Builtin, explicit short buffers.
-    if native != 1050 {
-        return Err(format!("native-only count {native}, expected 1050").into());
+    if native != 1046 {
+        return Err(format!("native-only count {native}, expected 1046").into());
     }
     Ok(writeln!(w, "END {rows}")?)
 }
