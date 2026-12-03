@@ -2,6 +2,7 @@ package gum
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -9,7 +10,7 @@ import (
 
 func readText(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -18,8 +19,9 @@ func readText(t *testing.T, path string) string {
 
 // fenced returns the bodies of the fenced blocks of one language in text.
 func fenced(text, lang string) []string {
-	var out []string
-	for _, part := range strings.Split(text, "```"+lang+"\n")[1:] {
+	parts := strings.Split(text, "```"+lang+"\n")[1:]
+	out := make([]string, 0, len(parts))
+	for _, part := range parts {
 		out = append(out, strings.SplitN(part, "```", 2)[0])
 	}
 	return out
