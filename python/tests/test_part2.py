@@ -58,7 +58,6 @@ def cases(n: int) -> dict[str, tuple]:
     }
 
 
-# name -> two (f64, f32) bit strings; includes results and public output buffers.
 # Each row holds f64/f32 for input 0, then f64/f32 for input 1.
 # Slash separates hex words; * repeats a word; colon separates results.
 BITS = """
