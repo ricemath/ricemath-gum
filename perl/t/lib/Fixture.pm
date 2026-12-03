@@ -10,16 +10,17 @@ my $INF = 9**9**9;
 
 sub num {
     my ($f) = @_;
-    return $f =~ /^\+?nan$/ix  ? $INF - $INF
-        :  $f =~ /^\+?inf$/ix  ? $INF
-        :  $f =~ /^-inf$/ix    ? -$INF
-        :                        $f + 0;
+    return
+          $f =~ /^\+?nan$/ix ? $INF - $INF
+        : $f =~ /^\+?inf$/ix ? $INF
+        : $f =~ /^-inf$/ix   ? -$INF
+        :                      $f + 0;
 }
 
 sub opt { my ($f) = @_; return $f eq q{-} ? undef : num($f) }
 
 # err <= bound, false for NaN: the form of every bound check.
-sub within { my ($err, $bound) = @_; return $err <= $bound }
+sub within { my ( $err, $bound ) = @_; return $err <= $bound }
 
 # Reads a fixture file; $columns (array ref) is for a file with no column line.
 sub read_rows {
@@ -59,7 +60,8 @@ sub check_value {
     my $unit  = $row->{unit} eq 'eps' ? $eps * num( $row->{scale} ) : num( $row->{scale} );
     my $bound = num( $row->{k} ) * $unit;
     my $exact = $bound <= 0 && $y == $o;
-    return "route O: got $y, oracle $o, bound $bound" if !$exact && !within( abs( $y - $o ), $bound );
+    return "route O: got $y, oracle $o, bound $bound"
+        if !$exact && !within( abs( $y - $o ), $bound );
     my $x = opt( $row->{x} );
     return "route X: got $y, x $x"
         if defined $x && !within( abs( $y - $x ), $bound + abs( $x - $o ) );

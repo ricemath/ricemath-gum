@@ -20,7 +20,7 @@ sub throw {
     Carp::croak $class->new(%arg);
 }
 
-sub kind { my ($self) = @_; return $self->{kind} }
+sub kind    { my ($self) = @_; return $self->{kind} }
 sub message { my ($self) = @_; return $self->{message} }
 
 package Math::RiceMath::Gum::Error::InvalidInput;    ## no critic (Modules::ProhibitMultiplePackages) -- Rust Error variant in one module
@@ -36,7 +36,7 @@ sub throw {
     );
 }
 
-sub name { my ($self) = @_; return $self->{name} }
+sub name   { my ($self) = @_; return $self->{name} }
 sub reason { my ($self) = @_; return $self->{reason} }
 
 package Math::RiceMath::Gum::Error::NoValue;    ## no critic (Modules::ProhibitMultiplePackages) -- Rust Error variant in one module

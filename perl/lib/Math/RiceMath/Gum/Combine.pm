@@ -30,7 +30,7 @@ sub _bad {
 
 sub _finite { my ($v) = @_; return $v == $v && abs($v) != $INF }
 
-sub _max { my ($x, $y) = @_; return $x > $y ? $x : $y }
+sub _max { my ( $x, $y ) = @_; return $x > $y ? $x : $y }
 
 sub _value {
     my ($v) = @_;
@@ -83,13 +83,13 @@ sub _quadratic_form {
         my $wi = $w->($i);
         for my $j ( $i .. $n - 1 ) {
             my $g = _round( _round( $wi * $w->($j) ) * $e->( $i, $j ) );
-            $g = _round(2 * $g) if $j > $i;
-            $s = _round($s + $g);
-            $absolute = _round($absolute + abs $g);
+            $g        = _round( 2 * $g ) if $j > $i;
+            $s        = _round( $s + $g );
+            $absolute = _round( $absolute + abs $g );
         }
     }
     return $s if $s >= 0;
-    return 0  if -$s <= _round( _round( _round($n * $n) * _epsilon() ) * $absolute );
+    return 0  if -$s <= _round( _round( _round( $n * $n ) * _epsilon() ) * $absolute );
     return Math::RiceMath::Gum::Error::NoValue->throw(
         'the matrix gives a negative variance (it is not positive semidefinite)');
 }
@@ -98,15 +98,15 @@ sub combined_standard_uncertainty {
     my ( $c, $u ) = @_;
     my $n = _check_c_u( $c, $u );
     my $m = 0;
-    $m = _max( $m, _round(abs( $c->[$_] ) * $u->[$_]) ) for 0 .. $n - 1;
+    $m = _max( $m, _round( abs( $c->[$_] ) * $u->[$_] ) ) for 0 .. $n - 1;
     $m = _value($m);
     return 0 if $m <= 0;
     my $s = 0;
     for my $i ( 0 .. $n - 1 ) {
         my $t = _round( _round( abs( $c->[$i] ) * $u->[$i] ) / $m );
-        $s = _round($s + _round($t * $t));
+        $s = _round( $s + _round( $t * $t ) );
     }
-    return _value( $m * _round(sqrt $s) );
+    return _value( $m * _round( sqrt $s ) );
 }
 
 sub combined_standard_uncertainty_correlated {
@@ -116,13 +116,14 @@ sub combined_standard_uncertainty_correlated {
     for my $v ( @{$r} ) {
         _bad( 'r', 'each entry must be at least -1 and at most 1' ) if abs($v) > 1;
     }
-    my $t = sub { _round($c->[ $_[0] ] * $u->[ $_[0] ]) };
+    my $t = sub { _round( $c->[ $_[0] ] * $u->[ $_[0] ] ) };
     my $m = 0;
     $m = _max( $m, abs $t->($_) ) for 0 .. $n - 1;
     $m = _value($m);
     return 0 if $m <= 0;
-    my $s = _quadratic_form( sub { _round($t->( $_[0] ) / $m) }, sub { $r->[ $_[0] * $n + $_[1] ] }, $n );
-    return _value( $m * _round(sqrt $s) );
+    my $s = _quadratic_form( sub { _round( $t->( $_[0] ) / $m ) },
+        sub { $r->[ $_[0] * $n + $_[1] ] }, $n );
+    return _value( $m * _round( sqrt $s ) );
 }
 
 sub combined_standard_uncertainty_covariance {
@@ -135,11 +136,9 @@ sub combined_standard_uncertainty_covariance {
     $mc = _max( $mc, abs $_ ) for @{$c};
     $mv = _max( $mv, abs $_ ) for @{$v};
     return 0 if $mc <= 0 || $mv <= 0;
-    my $s = _quadratic_form(
-        sub { _round($c->[ $_[0] ] / $mc) },
-        sub { _round($v->[ $_[0] * $n + $_[1] ] / $mv) }, $n
-    );
-    return _value( $mc * _round( _round(sqrt $mv) * _round(sqrt $s) ) );
+    my $s = _quadratic_form( sub { _round( $c->[ $_[0] ] / $mc ) },
+        sub { _round( $v->[ $_[0] * $n + $_[1] ] / $mv ) }, $n );
+    return _value( $mc * _round( _round( sqrt $mv ) * _round( sqrt $s ) ) );
 }
 
 sub _frexp {
@@ -147,7 +146,7 @@ sub _frexp {
     return ( 0, 0 ) if $x == 0;
     my $e = 0;
     my $f = abs $x;
-    while ( $f >= 1 ) { $f /= 2; $e++ }
+    while ( $f >= 1 )  { $f /= 2; $e++ }
     while ( $f < 0.5 ) { $f *= 2; $e-- }
     return ( $x < 0 ? -$f : $f, $e );
 }
@@ -176,33 +175,35 @@ sub _cross_sum {
     my $s = 0;
     for my $p ( 0 .. $#{$ci} ) {
         my $inner = 0;
-        $inner = _round($inner + _round($e->( $p, $_ ) * _round( $cj->[$_] / $mj ))) for 0 .. $#{$cj};
-        $s = _round($s + _round(_round( $ci->[$p] / $mi ) * $inner));
+        $inner = _round( $inner + _round( $e->( $p, $_ ) * _round( $cj->[$_] / $mj ) ) )
+            for 0 .. $#{$cj};
+        $s = _round( $s + _round( _round( $ci->[$p] / $mi ) * $inner ) );
     }
     return $s;
 }
 
 sub output_covariance {
     my ( $c, $m, $v, $out ) = @_;
-    _bad( 'm', 'must be at least 1' ) if $m == 0;
+    _bad( 'm', 'must be at least 1' )           if $m == 0;
     _bad( 'c', 'must hold at least one value' ) if !@{$c};
-    _bad( 'c', 'must have m complete rows' ) if @{$c} % $m;
+    _bad( 'c', 'must have m complete rows' )    if @{$c} % $m;
     _all_finite( 'c', $c );
     my $n = @{$c} / $m;
     _check_matrix( 'v', $v, $n, sub { $_[0] >= 0 }, 'diagonal must be nonnegative' );
     _check_len( 'out', $out, $m * $m );
     my $mv   = _row_max($v);
     my @rows = map { [ @{$c}[ $_ * $n .. $_ * $n + $n - 1 ] ] } 0 .. $m - 1;
-    my $e    = sub { _round($v->[ $_[0] * $n + $_[1] ] / $mv) };
+    my $e    = sub { _round( $v->[ $_[0] * $n + $_[1] ] / $mv ) };
+
     for my $i ( 0 .. $m - 1 ) {
         my ( $ci, $mi ) = ( $rows[$i], _row_max( $rows[$i] ) );
         for my $j ( $i .. $m - 1 ) {
             my ( $cj, $mj ) = ( $rows[$j], _row_max( $rows[$j] ) );
             my $s = 0;
             if ( $mi > 0 && $mj > 0 && $mv > 0 ) {
-                $s =
-                    $i == $j
-                    ? _quadratic_form( sub { _round($ci->[ $_[0] ] / $mi) }, $e, $n )
+                $s
+                    = $i == $j
+                    ? _quadratic_form( sub { _round( $ci->[ $_[0] ] / $mi ) }, $e, $n )
                     : _cross_sum( $ci, $cj, $mi, $mj, $e );
             }
             my $entry = _covariance_product( $s, $mi, $mj, $mv );
@@ -222,13 +223,14 @@ sub output_correlation {
             if $u_y->[ $i * $m + $i ] <= 0;
     }
     for my $i ( 0 .. $m - 1 ) {
-        my $si = _round(sqrt $u_y->[ $i * $m + $i ]);
+        my $si = _round( sqrt $u_y->[ $i * $m + $i ] );
         for my $j ( $i .. $m - 1 ) {
-            my $sj = _round(sqrt $u_y->[ $j * $m + $j ]);
-            my $entry =
-                $i == $j
+            my $sj = _round( sqrt $u_y->[ $j * $m + $j ] );
+            my $entry
+                = $i == $j
                 ? 1
-                : _value( _round( $u_y->[ $i * $m + $j ] / _max( $si, $sj ) ) / ( $si < $sj ? $si : $sj ) );
+                : _value(
+                _round( $u_y->[ $i * $m + $j ] / _max( $si, $sj ) ) / ( $si < $sj ? $si : $sj ) );
             $out->[ $i * $m + $j ] = $out->[ $j * $m + $i ] = $entry;
         }
     }

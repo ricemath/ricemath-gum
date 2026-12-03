@@ -6,10 +6,18 @@ use warnings;
 our $VERSION = '0.1.0';
 
 use overload
-    '+'      => sub { _bin( @_, sub { $_[0] + $_[1] } ) },
-    '-'      => sub { _bin( @_, sub { $_[0] - $_[1] } ) },
-    '*'      => sub { _bin( @_, sub { $_[0] * $_[1] } ) },
-    '/'      => sub { _bin( @_, sub { $_[0] / $_[1] } ) },
+    '+' => sub {
+    _bin( @_, sub { $_[0] + $_[1] } );
+    },
+    '-' => sub {
+    _bin( @_, sub { $_[0] - $_[1] } );
+    },
+    '*' => sub {
+    _bin( @_, sub { $_[0] * $_[1] } );
+    },
+    '/' => sub {
+    _bin( @_, sub { $_[0] / $_[1] } );
+    },
     'neg'    => sub { $_[0]->new( value => -$_[0]->{value} ) },
     fallback => 1;
 
@@ -20,27 +28,32 @@ sub new {
 
 sub constant { my ( $class, $v ) = @_; return $class->new( value => $v ) }
 sub value { my ($self) = @_; return $self->{value} }
+
 sub sqrt {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
     my ($self) = @_;
     return $self->new( value => CORE::sqrt $self->{value} );
 }
+
 sub exp {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
     my ($self) = @_;
     return $self->new( value => CORE::exp $self->{value} );
 }
+
 sub ln {
     my ($self) = @_;
     return $self->new( value => CORE::log $self->{value} );
 }
+
 sub sin {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
     my ($self) = @_;
     return $self->new( value => CORE::sin $self->{value} );
 }
+
 sub cos {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
     my ($self) = @_;
     return $self->new( value => CORE::cos $self->{value} );
 }
-sub powi     { my ( $s, $n ) = @_; return $s->new( value => $s->{value}**$n ) }
+sub powi { my ( $s, $n ) = @_; return $s->new( value => $s->{value}**$n ) }
 
 sub _bin {
     my ( $a, $b, $swap, $op ) = @_;

@@ -6,35 +6,41 @@ use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
 use lib "$FindBin::Bin/../lib", "$FindBin::Bin/lib";
-use Fixture qw(read_rows num check_error check_value);
-use Math::RiceMath::Gum qw(combined_standard_uncertainty);
+use Fixture                      qw(read_rows num check_error check_value);
+use Math::RiceMath::Gum          qw(combined_standard_uncertainty);
 use Math::RiceMath::Gum::Combine qw(
     combined_standard_uncertainty combined_standard_uncertainty_correlated
     combined_standard_uncertainty_covariance output_covariance output_correlation
 );
 use Math::RiceMath::Gum::Scalar;
 
-my $root = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
-my $EPS  = 2.220446049250313e-16;
+my $root  = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
+my $EPS   = 2.220446049250313e-16;
 my $EPS32 = 1.1920928955078125e-07;
 
 sub fixture { my @parts = @_; return File::Spec->catfile( $root, 'tests', @parts ) }
 
-sub split_args { my ($text) = @_; return $text eq q{-} ? [] : [ map { num($_) } split /,/x, $text ] }
+sub split_args {
+    my ($text) = @_;
+    return $text eq q{-} ? [] : [ map { num($_) } split /,/x, $text ];
+}
 
 # Calls one function with the arguments of a values row.
 sub call_values {
     my ( $row, $a ) = @_;
-    my $n = $row->{n} eq q{-} ? 0 : $row->{n};
-    my @c = @{$a}[ 0 .. $n - 1 ];
+    my $n    = $row->{n} eq q{-} ? 0 : $row->{n};
+    my @c    = @{$a}[ 0 .. $n - 1 ];
     my @rest = @{$a}[ $n .. $#{$a} ];
-    my $f = $row->{function};
+    my $f    = $row->{function};
     return combined_standard_uncertainty( \@c, \@rest ) if $f eq 'combined_standard_uncertainty';
     return combined_standard_uncertainty_covariance( \@c, \@rest )
         if $f eq 'combined_standard_uncertainty_covariance';
     my $u_end = 2 * $n > @{$a} ? scalar @{$a} : 2 * $n;
-    return combined_standard_uncertainty_correlated( \@c, [ @{$a}[ $n .. $u_end - 1 ] ],
-        [ @{$a}[ $u_end .. $#{$a} ] ] );
+    return combined_standard_uncertainty_correlated(
+        \@c,
+        [ @{$a}[ $n .. $u_end - 1 ] ],
+        [ @{$a}[ $u_end .. $#{$a} ] ]
+    );
 }
 
 # Replays both precisions, including overflow and negative-variance errors.
@@ -47,9 +53,10 @@ sub replay_values {
         $rows++;
         my $y   = eval { call_values( $row, split_args( $row->{args} ) ) };
         my $err = $@;
-        my $why = $row->{error} ne q{-} ? check_error( $row->{error}, $err )
-            : $err ne q{} ? "unexpected error $err"
-            :               check_value( $row, $y, $eps );
+        my $why
+            = $row->{error} ne q{-} ? check_error( $row->{error}, $err )
+            : $err ne q{}           ? "unexpected error $err"
+            :                         check_value( $row, $y, $eps );
         push @fail, "$row->{function} $row->{variant} $row->{args}: $why" if $why;
     }
     return ( $rows, $skipped, \@fail );
@@ -63,8 +70,8 @@ sub replay_mv {
     my @cols = qw(function n args error o scale k x);
     for my $row ( @{ read_rows( fixture( 'data', $file ), \@cols ) } ) {
         my ( $entry, $m, @a ) = @{ split_args( $row->{args} ) };
-        my $n   = $row->{n};
-        my @out = (0) x ( $m * $m );
+        my $n       = $row->{n};
+        my @out     = (0) x ( $m * $m );
         my $success = eval {
             $row->{function} eq 'output_covariance'
                 ? output_covariance( [ @a[ 0 .. $n - 1 ] ], $m, [ @a[ $n .. $#a ] ], \@out )
@@ -73,9 +80,10 @@ sub replay_mv {
         };
         my $err = $success ? q{} : $@;
         $rows++;
-        my $why = $row->{error} ne q{-} ? check_error( $row->{error}, $err )
-            : $err ne q{} ? "unexpected error $err"
-            :               check_value( { %{$row}, unit => 'eps' }, $out[$entry], $eps );
+        my $why
+            = $row->{error} ne q{-} ? check_error( $row->{error}, $err )
+            : $err ne q{}           ? "unexpected error $err"
+            :                         check_value( { %{$row}, unit => 'eps' }, $out[$entry], $eps );
         push @fail, "$row->{function} $row->{args}: $why" if $why;
     }
     return ( $rows, \@fail );
@@ -83,13 +91,13 @@ sub replay_mv {
 
 my $total = 0;
 for my $case ( [ 'values.tsv', $EPS, 0 ], [ 'values_f32.tsv', $EPS32, 1 ] ) {
-    my ( $rows, $skipped, $fail ) = replay_values(@{$case});
+    my ( $rows, $skipped, $fail ) = replay_values( @{$case} );
     is( $fail, [], "$case->[0]: every row of the 3 combined functions passes" );
     ok( $rows > 0, "$case->[0]: $rows rows replayed, $skipped f32 overflow rows skipped" );
     $total += $rows;
 }
 for my $case ( [ 'multivariate.tsv', $EPS, 0 ], [ 'multivariate_f32.tsv', $EPS32, 1 ] ) {
-    my ( $rows, $fail ) = replay_mv(@{$case});
+    my ( $rows, $fail ) = replay_mv( @{$case} );
     is( $fail, [], "$case->[0]: every row of the 2 output functions passes" );
     ok( $rows > 0, "$case->[0]: $rows rows replayed" );
     $total += $rows;
@@ -97,8 +105,10 @@ for my $case ( [ 'multivariate.tsv', $EPS, 0 ], [ 'multivariate_f32.tsv', $EPS32
 diag("rows replayed: $total");
 
 # One edge input of the Rust unit tests per function.
-is( combined_standard_uncertainty( [ 1, 1 ], [ 3, 4 ] ), 5, 'combined_standard_uncertainty: 3-4-5' );
-is( combined_standard_uncertainty( [ 0, 0 ], [ 1, 1 ] ), 0, 'combined_standard_uncertainty: zeros' );
+is( combined_standard_uncertainty( [ 1, 1 ], [ 3, 4 ] ), 5,
+    'combined_standard_uncertainty: 3-4-5' );
+is( combined_standard_uncertainty( [ 0, 0 ], [ 1, 1 ] ), 0,
+    'combined_standard_uncertainty: zeros' );
 isa_ok(
     dies { combined_standard_uncertainty( [1e300], [1e300] ) },
     ['Math::RiceMath::Gum::Error::NoValue'],
@@ -144,16 +154,19 @@ is( $y->value, 1, 'Model and Scalar: P = V^2 / R' );
 is( Math::RiceMath::Gum::combined_standard_uncertainty( [1], [2] ), 2, 'top-level export works' );
 my $scalar = Math::RiceMath::Gum::Scalar->constant(4);
 is( ( 2 - $scalar )->value, -2, 'reversed subtraction preserves Scalar class' );
-is( $scalar->sqrt->value, 2, 'Scalar square root preserves class' );
-my $mixed = Math::RiceMath::Gum::Model->new( eval => sub {
-    my ( $a, $b ) = @{ $_[0] };
-    return ( $a->exp + $b->ln - $a->sin * $b->cos ) / $a->sqrt
-        + 2 * $b->powi(3) - (-$a);
-} );
-my ( $a, $b ) = (0.7, 1.3);
-my $expected = ( exp($a) + log($b) - sin($a) * cos($b) ) / sqrt($a) + 2 * $b**3 + $a;
-my $mixed_value = $mixed->eval([map { Math::RiceMath::Gum::Scalar->constant($_) } $a, $b]);
-ok( abs( $mixed_value->value - $expected ) <= $EPS * abs($expected), 'Rust Mixed model exercises every Scalar operation' );
+is( $scalar->sqrt->value,    2, 'Scalar square root preserves class' );
+my $mixed = Math::RiceMath::Gum::Model->new(
+    eval => sub {
+        my ( $a, $b ) = @{ $_[0] };
+        return ( $a->exp + $b->ln - $a->sin * $b->cos ) / $a->sqrt + 2 * $b->powi(3) - ( -$a );
+    }
+);
+my ( $a, $b ) = ( 0.7, 1.3 );
+my $expected    = ( exp($a) + log($b) - sin($a) * cos($b) ) / sqrt($a) + 2 * $b**3 + $a;
+my $mixed_value = $mixed->eval( [ map { Math::RiceMath::Gum::Scalar->constant($_) } $a, $b ] );
+ok( abs( $mixed_value->value - $expected ) <= $EPS * abs($expected),
+    'Rust Mixed model exercises every Scalar operation'
+);
 done_testing;
 
 1;
