@@ -209,6 +209,7 @@ for my $bits ( 64, 32 ) {
     $total
         += replay( read_rows("$Bin/../../tests/data/mc_correlated$sfx.tsv"), \&correlated, 'mc' );
 }
+is( $total, 604, "all fixture rows replayed" );
 diag("rows replayed: $total");
 my $BAD = 'Math::RiceMath::Gum::Error::InvalidInput';
 for my $name (

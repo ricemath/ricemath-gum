@@ -152,59 +152,59 @@ Paired Type A statistics. See L<Math::RiceMath::Gum::Summary>.
 
 Multivariate Monte Carlo summary. See L<Math::RiceMath::Gum::Summary>.
 
-=head2 effective_degrees_of_freedom(@args)
+=head2 effective_degrees_of_freedom($c, $u, $nu)
 
 See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
 
-=head2 type_b_degrees_of_freedom(@args)
+=head2 type_b_degrees_of_freedom($relative_uncertainty)
 
 See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
 
-=head2 type_b_rectangular(@args)
+=head2 type_b_rectangular($half_width)
 
 See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
 
-=head2 type_b_triangular(@args)
+=head2 type_b_triangular($half_width)
 
 See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
 
-=head2 type_b_arcsine(@args)
+=head2 type_b_arcsine($half_width)
 
 See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
 
-=head2 type_b_trapezoidal(@args)
+=head2 type_b_trapezoidal($half_width, $beta)
 
 See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
 
-=head2 type_b_curvilinear_trapezoidal(@args)
+=head2 type_b_curvilinear_trapezoidal($half_width, $d)
 
 See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
 
-=head2 uncertainty_budget(@args)
+=head2 uncertainty_budget($model, $x, $u, $nu, $r, $p, $work, $c)
 
 See L<Math::RiceMath::Gum::Budget>; arguments and results follow the Rust function.
 
-=head2 uncertainty_contributions(@args)
+=head2 uncertainty_contributions($c, $u, $out)
 
 See L<Math::RiceMath::Gum::Budget>; arguments and results follow the Rust function.
 
-=head2 contribution_shares(@args)
+=head2 contribution_shares($c, $u, $out)
 
 See L<Math::RiceMath::Gum::Budget>; arguments and results follow the Rust function.
 
-=head2 relative_uncertainty_power_model(@args)
+=head2 relative_uncertainty_power_model($p, $x, $u)
 
 See L<Math::RiceMath::Gum::Budget>; arguments and results follow the Rust function.
 
-=head2 monte_carlo_fixed(@args)
+=head2 monte_carlo_fixed($model, $inputs, $rng, $p, $x, $values)
 
 See L<Math::RiceMath::Gum::MonteCarlo>; arguments and results follow the Rust function.
 
-=head2 monte_carlo_fixed_correlated(@args)
+=head2 monte_carlo_fixed_correlated($model, $mean, $v, $rng, $p, $work, $values)
 
 See L<Math::RiceMath::Gum::MonteCarlo>; arguments and results follow the Rust function.
 
-=head2 monte_carlo_adaptive(@args)
+=head2 monte_carlo_adaptive($model, $inputs, $rng, $p, $significant_digits, $x, $values)
 
 See L<Math::RiceMath::Gum::MonteCarlo>; arguments and results follow the Rust function.
 
