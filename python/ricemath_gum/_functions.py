@@ -92,19 +92,19 @@ KINDS = {name: (kinds, result) for name, kinds, result in _native.PROTOTYPES}
 KINDS.update({name: (kinds, result) for name, _, kinds, result in EXTRA})
 
 
+SUMMARY_FIELDS = (
+    "mean",
+    "standard_uncertainty",
+    "symmetric_low",
+    "symmetric_high",
+    "shortest_low",
+    "shortest_high",
+)
+
+
 def _records(real: type) -> tuple[type, type]:
     class Summary(ctypes.Structure):
-        _fields_ = [
-            (name, real)
-            for name in [
-                "mean",
-                "standard_uncertainty",
-                "symmetric_low",
-                "symmetric_high",
-                "shortest_low",
-                "shortest_high",
-            ]
-        ]
+        _fields_ = [(name, real) for name in SUMMARY_FIELDS]
 
     class Adaptive(ctypes.Structure):
         _fields_ = [
