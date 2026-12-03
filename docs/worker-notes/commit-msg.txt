@@ -1,0 +1,3 @@
+GUM-GO-8-GO-DOCUMENT-EXAMPLE-AND-README: docs/go.md, Go examples, document tests, README line
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
