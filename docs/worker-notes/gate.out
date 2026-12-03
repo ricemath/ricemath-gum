@@ -838,3 +838,7 @@ perl/lib/Math/RiceMath/Gum/Dual.pm source OK
 perl/lib/Math/RiceMath/Gum/Error.pm source OK
 perl/lib/Math/RiceMath/Gum/Jet.pm source OK
 perl/lib/Math/RiceMath/Gum/Scalar.pm source OK
+perl/t/00-dist.t source OK
+perl/t/12-scalar.t source OK
+[ErrorHandling::RequireCarping] "die" used instead of "croak" at line 36, column 33.  (Severity: 3)
+[Modules::RequireEndWithOne] Module does not end with "1;" at line 106, column 1.  (Severity: 4)
