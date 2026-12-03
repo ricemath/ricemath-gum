@@ -17,7 +17,7 @@ func monteCarloReplay[T Float](t *testing.T) {
 	for _, name := range []string{"monte_carlo_fixed", "monte_carlo_adaptive"} {
 		r := replay(t, name, func(v string, n int, a []T) (T, error) {
 			parts := strings.Split(v, "/")
-			var inputs []Distribution[T]
+			inputs := make([]Distribution[T], 0, n)
 			offset := 0
 			for _, d := range strings.Split(parts[1], ".") {
 				inputs = append(inputs, testDistribution(d, a[offset:]))
@@ -39,7 +39,7 @@ func monteCarloReplay[T Float](t *testing.T) {
 				s, err = MonteCarloFixed(mcModel[T](v), inputs, &rng, p, x, make([]T, count))
 			} else {
 				var result McResult[T]
-				result, err = MonteCarloAdaptive(mcModel[T](v), inputs, &rng, p, uint32(count), x, make([]T, 400000))
+				result, err = MonteCarloAdaptive(mcModel[T](v), inputs, &rng, p, uint32(count & 0xffffffff), x, make([]T, 400000))
 				s = result.Summary
 			}
 			return summaryField(s, parts[4]), err
