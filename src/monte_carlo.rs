@@ -424,7 +424,6 @@ pub fn monte_carlo_adaptive<T: Float, M: Model<T>, R: RandomSource>(
 mod mutant_tests {
     use super::{cholesky, sum, tolerance};
     use crate::Float;
-
     #[test]
     fn exact_cholesky_factor_and_zero_pivot_boundary() {
         // This integer Gram matrix has the exact lower factor shown below.
@@ -448,7 +447,6 @@ mod mutant_tests {
         cholesky(&[4.0, 4.0, 4.0, 4.0 - 4.0 * tol], 2, &mut factor[..4]).unwrap();
         assert_eq!(factor[3].to_bits(), 0.0_f64.to_bits());
     }
-
     #[test]
     fn compensated_sum_preserves_small_exact_residuals() {
         let large = Float::powi(2.0_f64, 54);
@@ -464,9 +462,13 @@ mod mutant_tests {
             2.0_f64.to_bits()
         );
     }
-
     #[test]
     fn tolerance_at_exact_decimal_orders() {
+        // Translation leaves the sample deviation (one) unchanged.
+        assert_eq!(
+            tolerance(&[9.0_f64, 10.0, 11.0], 1).unwrap().to_bits(),
+            0.5_f64.to_bits()
+        );
         // The sample standard deviation of [-a, 0, a] is exactly a.
         for (a, expected) in [
             (0.01_f64, 0.005_f64),
