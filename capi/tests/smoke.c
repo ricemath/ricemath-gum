@@ -167,7 +167,7 @@ static void additions##S(void) { \
     { uint64_t seed = 11; const T mean[] = {2}; const T cov[] = {0}; rm_gum_mc_summary_values##S summary; CHECK(rm_gum_monte_carlo_fixed_correlated##S(first##S, NULL, mean, 1, cov, 1, splitmix, &seed, (T)0.5, work, 20, values, 20, &summary, NULL) == 0); CHECK(summary.mean == 2 && summary.standard_uncertainty == 0); } \
     out = -123; CHECK(rm_gum_type_b_rectangular##S(-1, &out, &detail) == 257); CHECK(out == -123 && strcmp(detail.field, "half_width") == 0); \
     CHECK(rm_gum_coverage_region_factor##S((T)0.5, 0, &out, &detail) == 513); CHECK(out == -123 && strcmp(detail.field, "m") == 0); \
-    CHECK(rm_gum_second_order_standard_uncertainty##S(NULL, NULL, a, 1, u, 1, &out, &detail) == 260); CHECK(out == -123); \
+    CHECK(rm_gum_second_order_standard_uncertainty##S(NULL, NULL, a, 1, u, 1, &out, &detail) == 260); CHECK(out == -123); CHECK(rm_gum_contribution_shares##S(c, 2, u, 2, parts, 1, &out, &detail) == 1281); CHECK(strcmp(detail.field, "out") == 0); \
     CHECK(rm_gum_output_correlation##S(v, 4, 2, matrix, 4, NULL, &detail) == 1540); \
 }
 ADDITIONS(double, )
