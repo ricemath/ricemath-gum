@@ -1,35 +1,37 @@
 //! Native bits for fixture calls expressible by the numbered WebAssembly ABI.
 use core::str::FromStr;
+use std::error::Error;
+type Result<T> = core::result::Result<T, Box<dyn Error>>;
 use ricemath_gum::{Float, RandomSource, sample};
 use ricemath_gum_capi::{RmGumDistribution, distribution_of};
 use ricemath_gum_wasm::{FUNCTION_NAMES, Fault, call};
 use std::io::{self, Write};
 
-fn parse<T: FromStr>(s: &str) -> io::Result<T> {
+fn parse<T: FromStr>(s: &str) -> Result<T> {
     s.parse()
-        .map_err(|_| io::Error::other(format!("bad fixture number: {s}")))
+        .map_err(|_| format!("bad fixture number: {s}").into())
 }
-fn field<'a>(r: &[&'a str], i: usize) -> io::Result<&'a str> {
+fn field<'a>(r: &[&'a str], i: usize) -> Result<&'a str> {
     r.get(i)
         .copied()
-        .ok_or_else(|| io::Error::other("missing fixture column"))
+        .ok_or_else(|| "missing fixture column".into())
 }
-fn numbers(s: &str) -> io::Result<Vec<f64>> {
+fn numbers(s: &str) -> Result<Vec<f64>> {
     s.split(',').filter(|v| *v != "-").map(parse).collect()
 }
-fn length(n: usize) -> io::Result<f64> {
-    Ok(f64::from(u32::try_from(n).map_err(io::Error::other)?))
+fn length(n: usize) -> Result<f64> {
+    Ok(f64::from(u32::try_from(n)?))
 }
-fn counted(out: &mut Vec<f64>, values: &[f64]) -> io::Result<()> {
+fn counted(out: &mut Vec<f64>, values: &[f64]) -> Result<()> {
     out.push(length(values.len())?);
     out.extend_from_slice(values);
     Ok(())
 }
-fn part(a: &[f64], start: usize, n: usize) -> io::Result<&[f64]> {
+fn part(a: &[f64], start: usize, n: usize) -> Result<&[f64]> {
     a.get(start..start + n)
-        .ok_or_else(|| io::Error::other("short fixture arguments"))
+        .ok_or_else(|| "short fixture arguments".into())
 }
-fn word(s: &str) -> io::Result<f64> {
+fn word(s: &str) -> Result<f64> {
     Ok(f64::from_bits(parse(s)?))
 }
 fn model(name: &str) -> Option<f64> {
@@ -40,14 +42,14 @@ fn model(name: &str) -> Option<f64> {
         _ => None,
     }
 }
-fn kind(name: &str) -> io::Result<i32> {
+fn kind(name: &str) -> Result<i32> {
     match name {
         "normal" => Ok(0),
         "rectangular" => Ok(1),
         "triangular" => Ok(2),
         "arcsine" => Ok(3),
         "student_t" => Ok(4),
-        _ => Err(io::Error::other("unknown distribution")),
+        _ => Err("unknown distribution".into()),
     }
 }
 struct Random(u64);
@@ -60,7 +62,7 @@ impl RandomSource for Random {
         z ^ (z >> 31)
     }
 }
-fn sample_args<T: Float>(v: &[&str], a: &[f64]) -> io::Result<Vec<f64>> {
+fn sample_args<T: Float>(v: &[&str], a: &[f64]) -> Result<Vec<f64>> {
     let name = field(v, 0)?;
     let k = kind(name)?;
     let mut params = a.to_vec();
@@ -68,19 +70,19 @@ fn sample_args<T: Float>(v: &[&str], a: &[f64]) -> io::Result<Vec<f64>> {
     let mut rng = Random(parse(field(v, 2)?.trim_start_matches('s'))?);
     let d = distribution_of(&RmGumDistribution {
         kind: k,
-        a: T::from_f64(*params.first().ok_or_else(|| io::Error::other("a"))?),
-        b: T::from_f64(*params.get(1).ok_or_else(|| io::Error::other("b"))?),
-        c: T::from_f64(*params.get(2).ok_or_else(|| io::Error::other("c"))?),
+        a: T::from_f64(*params.first().ok_or("a")?),
+        b: T::from_f64(*params.get(1).ok_or("b")?),
+        c: T::from_f64(*params.get(2).ok_or("c")?),
     });
     for _ in 0..parse::<usize>(field(v, 3)?.trim_start_matches('i'))? {
-        sample(&d.map_err(io::Error::other)?, &mut rng).map_err(io::Error::other)?;
+        sample(&d?, &mut rng)?;
     }
     let mut out = vec![f64::from(k)];
     out.extend(params);
     out.push(f64::from_bits(rng.0));
     Ok(out)
 }
-fn original<T: Float>(r: &[&str]) -> io::Result<Option<Vec<f64>>> {
+fn original<T: Float>(r: &[&str]) -> Result<Option<Vec<f64>>> {
     let (f, v, n, a) = (
         field(r, 0)?,
         field(r, 1)?.split('/').collect::<Vec<_>>(),
@@ -96,8 +98,8 @@ fn original<T: Float>(r: &[&str]) -> io::Result<Option<Vec<f64>>> {
             out.extend(a.last());
             if let Some(m) = field(&v, 0)?.strip_prefix('g') {
                 let (offset, scale) = (
-                    T::from_f64(*a.get(1).ok_or_else(|| io::Error::other("offset"))?).to_f64(),
-                    T::from_f64(*a.get(2).ok_or_else(|| io::Error::other("scale"))?).to_f64(),
+                    T::from_f64(*a.get(1).ok_or("offset")?).to_f64(),
+                    T::from_f64(*a.get(2).ok_or("scale")?).to_f64(),
                 );
                 for k in 0..parse::<u32>(m)? {
                     let x = f64::from(k + 1) * 0.618_033_988_749_894_9;
@@ -128,61 +130,63 @@ fn original<T: Float>(r: &[&str]) -> io::Result<Option<Vec<f64>>> {
         | "second_order_standard_uncertainty"
         | "uncertainty_budget"
         | "monte_carlo_fixed"
-        | "monte_carlo_adaptive" => {
-            let Some(m) = model(field(&v, 0)?) else {
-                return Ok(None);
-            };
-            out.push(m);
-            match f {
-                "mixed_derivatives" => {
-                    out.push(parse(field(&v, 1)?.trim_start_matches('i'))?);
-                    out.push(parse(field(&v, 2)?.trim_start_matches('j'))?);
-                    out.extend(a);
-                }
-                "sensitivity_coefficients" => out.extend(a),
-                "second_order_standard_uncertainty" => {
-                    counted(&mut out, part(&a, 0, n)?)?;
-                    out.extend(a.iter().skip(n));
-                }
-                "uncertainty_budget" => {
-                    out.extend(a.last());
-                    for start in [0, n, 2 * n] {
-                        counted(&mut out, part(&a, start, n)?)?;
-                    }
-                    out.extend(a.iter().skip(3 * n).take(a.len().saturating_sub(3 * n + 1)));
-                }
-                _ => {
-                    out.extend(a.last());
-                    out.push(word(field(&v, 2)?.trim_start_matches('s'))?);
-                    let adaptive = f == "monte_carlo_adaptive";
-                    out.push(if adaptive {
-                        400_000.0
-                    } else {
-                        parse(field(&v, 3)?.trim_start_matches('m'))?
-                    });
-                    if adaptive {
-                        out.push(parse(field(&v, 3)?.trim_start_matches('d'))?);
-                    }
-                    out.push(length(n)?);
-                    let mut it = a.iter().copied();
-                    for name in field(&v, 1)?.split('.') {
-                        out.push(f64::from(kind(name)?));
-                        out.extend(it.by_ref().take(2));
-                        out.push(if matches!(name, "triangular" | "student_t") {
-                            it.next()
-                                .ok_or_else(|| io::Error::other("distribution argument"))?
-                        } else {
-                            0.0
-                        });
-                    }
-                }
-            }
-        }
+        | "monte_carlo_adaptive" => return modeled(f, &v, n, &a),
         _ => out.extend(a),
     }
     Ok(Some(out))
 }
-fn additional(name: &str, r: &[&str]) -> io::Result<Option<(Vec<f64>, String)>> {
+fn modeled(f: &str, v: &[&str], n: usize, a: &[f64]) -> Result<Option<Vec<f64>>> {
+    let mut out = Vec::new();
+    let Some(m) = model(field(v, 0)?) else {
+        return Ok(None);
+    };
+    out.push(m);
+    match f {
+        "mixed_derivatives" => {
+            out.push(parse(field(v, 1)?.trim_start_matches('i'))?);
+            out.push(parse(field(v, 2)?.trim_start_matches('j'))?);
+            out.extend_from_slice(a);
+        }
+        "sensitivity_coefficients" => out.extend_from_slice(a),
+        "second_order_standard_uncertainty" => {
+            counted(&mut out, part(a, 0, n)?)?;
+            out.extend(a.iter().skip(n));
+        }
+        "uncertainty_budget" => {
+            out.extend(a.last());
+            for start in [0, n, 2 * n] {
+                counted(&mut out, part(a, start, n)?)?;
+            }
+            out.extend(a.iter().skip(3 * n).take(a.len().saturating_sub(3 * n + 1)));
+        }
+        _ => {
+            out.extend(a.last());
+            out.push(word(field(v, 2)?.trim_start_matches('s'))?);
+            let adaptive = f == "monte_carlo_adaptive";
+            out.push(if adaptive {
+                400_000.0
+            } else {
+                parse(field(v, 3)?.trim_start_matches('m'))?
+            });
+            if adaptive {
+                out.push(parse(field(v, 3)?.trim_start_matches('d'))?);
+            }
+            out.push(length(n)?);
+            let mut it = a.iter().copied();
+            for name in field(v, 1)?.split('.') {
+                out.push(f64::from(kind(name)?));
+                out.extend(it.by_ref().take(2));
+                out.push(if matches!(name, "triangular" | "student_t") {
+                    it.next().ok_or("distribution argument")?
+                } else {
+                    0.0
+                });
+            }
+        }
+    }
+    Ok(Some(out))
+}
+fn additional(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
     let (f, mut out) = (field(r, 0)?, Vec::new());
     let error;
     match name {
@@ -228,50 +232,7 @@ fn additional(name: &str, r: &[&str]) -> io::Result<Option<(Vec<f64>, String)>> 
             }
             error = field(r, 3)?;
         }
-        "mc_correlated" => {
-            let n = parse::<usize>(field(r, 1)?)?;
-            let a = numbers(field(r, 2)?)?;
-            error = field(r, 3)?;
-            if error == "InvalidInput:work"
-                || part(&a, n + n * n, n)?
-                    .iter()
-                    .any(|x| x.to_bits() != 1.0_f64.to_bits())
-            {
-                return Ok(None);
-            }
-            out.extend([
-                0.0,
-                *a.last().ok_or_else(|| io::Error::other("p"))?,
-                word(
-                    field(r, 7)?
-                        .split('/')
-                        .next()
-                        .unwrap_or("")
-                        .trim_start_matches('s'),
-                )?,
-                200_000.0,
-            ]);
-            counted(&mut out, part(&a, 0, n)?)?;
-            out.extend(part(&a, n, n * n)?);
-        }
-        "mc_multivariate" => {
-            let m = parse::<usize>(field(r, 1)?)?;
-            let v = numbers(field(r, 2)?)?;
-            let (e, c) = (numbers(field(r, 3)?)?, numbers(field(r, 4)?)?);
-            error = field(r, 7)?;
-            if (f == "mc_multivariate_summary" && (e.len() != m || c.len() != m * m))
-                || error == "InvalidInput:work"
-            {
-                return Ok(None);
-            }
-            out.push(length(m)?);
-            if f == "mc_coverage_region_factor" {
-                out.push(parse(field(r, 5)?)?);
-                counted(&mut out, &e)?;
-                counted(&mut out, &c)?;
-            }
-            out.extend(v);
-        }
+        "mc_correlated" | "mc_multivariate" => return multivariate(name, r),
         _ => {
             out.push(parse(field(r, 1)?)?);
             if !matches!(
@@ -293,6 +254,57 @@ fn additional(name: &str, r: &[&str]) -> io::Result<Option<(Vec<f64>, String)>> 
     };
     Ok(Some((out, error)))
 }
+fn multivariate(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
+    let (f, mut out) = (field(r, 0)?, Vec::new());
+    let error;
+    match name {
+        "mc_correlated" => {
+            let n = parse::<usize>(field(r, 1)?)?;
+            let a = numbers(field(r, 2)?)?;
+            error = field(r, 3)?;
+            if error == "InvalidInput:work"
+                || part(&a, n + n * n, n)?
+                    .iter()
+                    .any(|x| x.to_bits() != 1.0_f64.to_bits())
+            {
+                return Ok(None);
+            }
+            out.extend([
+                0.0,
+                *a.last().ok_or("p")?,
+                word(
+                    field(r, 7)?
+                        .split('/')
+                        .next()
+                        .unwrap_or("")
+                        .trim_start_matches('s'),
+                )?,
+                200_000.0,
+            ]);
+            counted(&mut out, part(&a, 0, n)?)?;
+            out.extend(part(&a, n, n * n)?);
+        }
+        _ => {
+            let m = parse::<usize>(field(r, 1)?)?;
+            let v = numbers(field(r, 2)?)?;
+            let (e, c) = (numbers(field(r, 3)?)?, numbers(field(r, 4)?)?);
+            error = field(r, 7)?;
+            if (f == "mc_multivariate_summary" && (e.len() != m || c.len() != m * m))
+                || error == "InvalidInput:work"
+            {
+                return Ok(None);
+            }
+            out.push(length(m)?);
+            if f == "mc_coverage_region_factor" {
+                out.push(parse(field(r, 5)?)?);
+                counted(&mut out, &e)?;
+                counted(&mut out, &c)?;
+            }
+            out.extend(v);
+        }
+    }
+    Ok(Some((out, error.to_string())))
+}
 fn hex(a: &[f64]) -> String {
     if a.is_empty() {
         "-".into()
@@ -309,18 +321,14 @@ fn record<T: Float>(
     id: &str,
     a: &[f64],
     error: &str,
-) -> io::Result<()> {
+) -> Result<()> {
     let f = field(r, 0)?;
     let number = FUNCTION_NAMES
         .iter()
         .position(|name| name.to_str() == Ok(f))
-        .ok_or_else(|| io::Error::other("missing numbered function"))?;
+        .ok_or("missing numbered function")?;
     let mut out = Vec::new();
-    let (status, detail, got) = match call::<T>(
-        u32::try_from(number).map_err(io::Error::other)?,
-        a,
-        &mut out,
-    ) {
+    let (status, detail, got) = match call::<T>(u32::try_from(number)?, a, &mut out) {
         Ok(()) => (0, String::new(), "-".to_string()),
         Err(Fault::Core(fault)) => {
             let d = fault.detail();
@@ -330,32 +338,30 @@ fn record<T: Float>(
                 .map(|c| c.to_ne_bytes()[0])
                 .take_while(|c| *c != 0)
                 .collect();
-            let name = String::from_utf8(bytes).map_err(io::Error::other)?;
+            let name = String::from_utf8(bytes)?;
             let got = match d.code & 255 {
                 1 => format!("InvalidInput:{name}"),
                 2 => "NoValue".into(),
                 3 => "NoConvergence".into(),
-                _ => return Err(io::Error::other("unexpected status")),
+                _ => return Err("unexpected status".into()),
             };
             (d.code, name, got)
         }
-        Err(e) => return Err(io::Error::other(format!("{id}: {e:?}"))),
+        Err(e) => return Err(format!("{id}: {e:?}").into()),
     };
     if got != error {
-        return Err(io::Error::other(format!(
-            "{id}: expected {error}, got {got}"
-        )));
+        return Err(format!("{id}: expected {error}, got {got}").into());
     }
-    writeln!(
+    Ok(writeln!(
         w,
         "R\tf{}\t{number}\t{id}\t{}\t{}\t{status}\t{}",
         if T::MANTISSA_DIGITS == 53 { 64 } else { 32 },
         hex(a),
         hex(&out),
         if detail.is_empty() { "-" } else { &detail }
-    )
+    )?)
 }
-fn replay<T: Float>(w: &mut impl Write, name: &str, text: &str) -> io::Result<(usize, usize)> {
+fn replay<T: Float>(w: &mut impl Write, name: &str, text: &str) -> Result<(usize, usize)> {
     let (mut rows, mut native) = (0, 0);
     for (line, s) in text
         .lines()
@@ -386,7 +392,7 @@ fn replay<T: Float>(w: &mut impl Write, name: &str, text: &str) -> io::Result<(u
     }
     Ok((rows, native))
 }
-fn main() -> io::Result<()> {
+fn main() -> Result<()> {
     let mut w = io::BufWriter::new(io::stdout().lock());
     let (mut rows, mut native) = (0, 0);
     macro_rules! tables {
@@ -399,7 +405,7 @@ fn main() -> io::Result<()> {
     tables!("values" => "fixtures", "contributions" => "data", "coverage_region" => "data", "coverage_shapes" => "data", "gum_validation" => "data", "mc_correlated" => "data", "mc_multivariate" => "data", "multivariate" => "data", "type_a" => "data", "type_b" => "data");
     // Native-only: model_value, splitmix64, models absent from Builtin, explicit short buffers.
     if native == 0 {
-        return Err(io::Error::other("native-only count missing"));
+        return Err("native-only count missing".into());
     }
-    writeln!(w, "END {rows}")
+    Ok(writeln!(w, "END {rows}")?)
 }
