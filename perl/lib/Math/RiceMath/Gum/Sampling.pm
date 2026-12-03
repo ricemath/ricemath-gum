@@ -6,16 +6,21 @@ use Math::RiceMath::Gum::Combine;
 use Math::RiceMath::Gum::Scalar;
 use Exporter 'import';
 our @EXPORT_OK = qw(uniform_open sample);
+my $ROUND = Math::RiceMath::Gum::Combine->can('_round');
+my $BAD = Math::RiceMath::Gum::Combine->can('_bad');
+my $VALUE = Math::RiceMath::Gum::Combine->can('_value');
+my $CHECK = Math::RiceMath::Gum::Combine->can('_all_finite');
+my $DIVIDE = Math::RiceMath::Gum::Scalar->can('_divide');
 our $VERSION   = '0.1.0';
-sub _r   { return Math::RiceMath::Gum::Combine::_round( $_[0] ) }
-sub _bad { return Math::RiceMath::Gum::Combine::_bad(@_) }
+sub _r { my ($v) = @_; return $ROUND->($v) }
+sub _bad { my ($name,$reason) = @_; return $BAD->($name,$reason) }
 
 sub uniform_open {
     my ($bits) = @_;
     my $shift = $Math::RiceMath::Gum::Combine::PRECISION == 32 ? 41 : 12;
     return ( ( $bits >> $shift ) + 0.5 ) * 2**( -64 + $shift );
 }
-sub _u { return uniform_open( $_[0]->next_u64 ) }
+sub _u { my ($rng) = @_; return uniform_open($rng->next_u64) }
 
 sub _normal {
     my ($rng) = @_;
@@ -50,6 +55,7 @@ sub _gamma {
 sub _validate {
     my ($d) = @_;
     my $kind = $d->{kind};
+    _bad('distribution','unknown kind') if $kind !~ /^(?:normal|rectangular|triangular|arcsine|student_t)$/x;
     my @names
         = $kind eq 'normal'     ? qw(mean standard_deviation)
         : $kind eq 'student_t'  ? qw(mean scale degrees_of_freedom)
@@ -57,7 +63,7 @@ sub _validate {
         :                         qw(lower upper);
     for my $name (@names) {
         my $v = $d->{$name};
-        Math::RiceMath::Gum::Combine::_all_finite( $name, [$v] );
+        $CHECK->( $name, [$v] );
         _bad( $name, 'must be nonnegative' )
             if ( $name eq 'scale' || $name eq 'standard_deviation' ) && $v < 0;
         _bad( $name, 'must be positive' ) if $name eq 'degrees_of_freedom' && $v <= 0;
@@ -81,7 +87,7 @@ sub sample {
         my $z  = _normal($rng);
         my $nu = $d->{degrees_of_freedom};
         my $g  = _r( 2 * _gamma( _r( 0.5 * $nu ), $rng ) );
-        my $t  = _r( Math::RiceMath::Gum::Scalar::_divide( $z, _r( sqrt( _r( $g / $nu ) ) ) ) );
+        my $t  = _r( $DIVIDE->( $z, _r( sqrt( _r( $g / $nu ) ) ) ) );
         $y = _r( $d->{mean} + _r( $d->{scale} * $t ) );
     }
     else {
@@ -105,7 +111,7 @@ sub sample {
                 : _r( $hi - _r( sqrt( _r( _r( _r( 1 - $u ) * $width ) * _r( $hi - $mode ) ) ) ) );
         }
     }
-    return Math::RiceMath::Gum::Combine::_value($y);
+    return $VALUE->($y);
 }
 
 package Math::RiceMath::Gum::Distribution;    ## no critic (Modules::ProhibitMultiplePackages) -- one file per Rust module

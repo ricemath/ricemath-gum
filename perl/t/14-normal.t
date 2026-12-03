@@ -22,6 +22,7 @@ sub generator {
         }
     );
 }
+my $ROUND = Math::RiceMath::Gum::Combine->can('_round');
 my %fields = (
     normal      => [qw(mean standard_deviation)],
     rectangular => [qw(lower upper)],
@@ -44,14 +45,14 @@ my %models = (
 
 sub run_row {
     my ($row) = @_;
-    my @a = map { Math::RiceMath::Gum::Combine::_round( num($_) ) } split /,/x,
+    my @a = map { $ROUND->( num($_) ) } split /,/x,
         ( $row->{args} eq q{-} ? q{} : $row->{args} );
     my $fn = $row->{function};
     return normal_cdf( $a[0] )                       if $fn eq 'normal_cdf';
     return normal_quantile( $a[0] )                  if $fn eq 'normal_quantile';
     return uniform_open( substr $row->{variant}, 1 ) if $fn eq 'uniform_open';
     if ( $fn eq 'sample' ) {
-        my ( $kind, $set, $seed, $index ) = split m{/}x, $row->{variant};
+        my ( $kind, $parameter_set, $seed, $index ) = split m{/}x, $row->{variant};
         my %d;
         @d{ @{ $fields{$kind} } } = @a;
         my $d   = Math::RiceMath::Gum::Distribution->new( kind => $kind, %d );
@@ -70,9 +71,7 @@ for my $case ( [ 'values.tsv', 64, 278 ], [ 'values_f32.tsv', 32, 273 ] ) {
     local $Math::RiceMath::Gum::Combine::PRECISION = $case->[1];
     my ( @fail, %count );
     for my $row ( @{ read_rows("$Bin/../../tests/fixtures/$case->[0]") } ) {
-        next
-            if $row->{function}
-            !~ /^(?:normal_cdf|normal_quantile|uniform_open|sample|second_order_standard_uncertainty)$/x;
+        next if !Math::RiceMath::Gum->can($row->{function}) || $row->{function} =~ /(?:combined|output|sensitivity|mixed)/x;
         $count{ $row->{function} }++;
         $total++;
         my $y   = eval { run_row($row) };
