@@ -12,3 +12,4 @@ Go lint now reports 0 issues. The change is 702 Go lines across the six assigned
 The full gate continues through Rust/C tests without failures; Go lint is clean and all property ports fit. Waiting for no_std, documentation, and Go integration/cross-build checks.
 The final focused race run passed, including new negative-variance checks; each new test finished under 0.1 seconds. Standard Rust/C tests and doctests passed; the gate has reached no_std validation.
 The final focused race suite passed in 1.217 seconds including race-detector overhead; all 551 fixture rows and all property ports pass. Full gate is finishing no_std before Go checks.
+The gate reached Go staticcheck, then stopped because its default cache is read-only. No code failure occurred; rerun the unchanged gate with staticcheck and lint caches in /tmp.
