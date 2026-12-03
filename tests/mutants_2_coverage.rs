@@ -117,3 +117,14 @@ fn correctly_rounded_single_precision_references() {
     }
     assert_eq!(checked, 5);
 }
+
+#[test]
+fn exponential_probability_bounds_the_radius() {
+    // For two outputs, these probabilities are already covered by radii 1
+    // and 1/2. Check the upper bound even though an exact-residual baseline
+    // defect can underestimate the second radius.
+    for radius in [1.0_f64, 0.5] {
+        let p = 1.0 - libm::exp(-radius * radius / 2.0);
+        assert!(coverage_region_factor(p, 2).unwrap() <= radius);
+    }
+}
