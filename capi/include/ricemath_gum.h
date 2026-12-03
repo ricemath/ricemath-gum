@@ -16,7 +16,7 @@ extern "C" {
  * values retains core mutations. NULL pointers: kind 4 with position, even empty slices.
  * NULL ctx/detail allowed; NULL detail never errors. Buffers valid, aligned, disjoint.
  * Callbacks run on caller thread; no unwinding. No state; thread-safe. Strings static.
- * The four Rust model-derivative functions are absent from this C API. */
+ * Derivative callbacks use flattened dual or jet coefficients; see docs/c-api.md. */
 #define RM_GUM_OK 0 /* Success. */
 #define RM_GUM_INVALID_INPUT 1 /* `InvalidInput` from the core. */
 #define RM_GUM_NO_VALUE 2 /* `NoValue` from the core. */
@@ -45,6 +45,8 @@ typedef struct rm_gum_mc_result_f32 { rm_gum_mc_summary_values_f32 summary; uint
 typedef uint64_t (*rm_gum_random_fn)(void *ctx);
 typedef double (*rm_gum_model_fn)(const double *x, size_t n, void *ctx);
 typedef float (*rm_gum_model_fn_f32)(const float *x, size_t n, void *ctx);
+typedef double (*rm_gum_taylor_fn)(const double *x, size_t n, void *ctx, double *out);
+typedef float (*rm_gum_taylor_fn_f32)(const float *x, size_t n, void *ctx, float *out);
 int32_t rm_gum_error_kind(int32_t code);
 const char *rm_gum_error_kind_name(int32_t code);
 const char *rm_gum_version(void);
@@ -99,6 +101,12 @@ int32_t rm_gum_monte_carlo_fixed_f32(rm_gum_model_fn_f32 model, void *model_ctx,
 /* Propagate independent inputs through a C model; work buffers retain core mutations on error. */
 int32_t rm_gum_monte_carlo_adaptive(rm_gum_model_fn model, void *model_ctx, const rm_gum_distribution *inputs, size_t inputs_len, rm_gum_random_fn rng, void *rng_ctx, double p, uint32_t significant_digits, double *x, size_t x_len, double *values, size_t values_len, rm_gum_mc_result *out, rm_gum_error_detail *detail);
 int32_t rm_gum_monte_carlo_adaptive_f32(rm_gum_model_fn_f32 model, void *model_ctx, const rm_gum_distribution_f32 *inputs, size_t inputs_len, rm_gum_random_fn rng, void *rng_ctx, float p, uint32_t significant_digits, float *x, size_t x_len, float *values, size_t values_len, rm_gum_mc_result_f32 *out, rm_gum_error_detail *detail);
+/* Evaluate a dual callback for all input sensitivity coefficients. */
+int32_t rm_gum_sensitivity_coefficients(rm_gum_taylor_fn model, void *model_ctx, const double *x, size_t x_len, double *c, size_t c_len, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_sensitivity_coefficients_f32(rm_gum_taylor_fn_f32 model, void *model_ctx, const float *x, size_t x_len, float *c, size_t c_len, float *out, rm_gum_error_detail *detail);
+/* Evaluate a jet callback, writing ten derivative fields in Rust field order. */
+int32_t rm_gum_mixed_derivatives(rm_gum_taylor_fn model, void *model_ctx, const double *x, size_t x_len, size_t i, size_t j, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_mixed_derivatives_f32(rm_gum_taylor_fn_f32 model, void *model_ctx, const float *x, size_t x_len, size_t i, size_t j, float *out, rm_gum_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif
