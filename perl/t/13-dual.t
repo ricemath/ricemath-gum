@@ -103,4 +103,12 @@ isa_ok(
     'mixed_derivatives: i out of range'
 );
 
+for my $index ( [ -1, 0 ], [ 0, -1 ] ) {
+    isa_ok(
+        dies { mixed_derivatives( $square, [1.5], @{$index}, [0] ) },
+        ['Math::RiceMath::Gum::Error::InvalidInput'],
+        'mixed_derivatives: negative index'
+    );
+}
+
 done_testing;
