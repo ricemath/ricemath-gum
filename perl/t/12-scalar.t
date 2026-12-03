@@ -22,7 +22,10 @@ sub fixture { my @parts = @_; return File::Spec->catfile( $root, 'tests', @parts
 
 sub split_args {
     my ($text) = @_;
-    return $text eq q{-} ? [] : [ map { num($_) } split /,/x, $text ];
+    return $text eq q{-} ? [] : [ map {
+        my $v = num($_);
+        $Math::RiceMath::Gum::Combine::PRECISION == 32 ? unpack( 'f', pack( 'f', $v ) ) : $v;
+    } split /,/x, $text ];
 }
 
 # Calls one function with the arguments of a values row.
@@ -90,6 +93,11 @@ sub replay_mv {
 }
 
 my $total = 0;
+{
+    local $Math::RiceMath::Gum::Combine::PRECISION = 32;
+    is( split_args('0.1'), [ unpack( 'f', pack( 'f', 0.1 ) ) ],
+        'f32 replay rounds arguments before calling the function, like Rust' );
+}
 for my $case ( [ 'values.tsv', $EPS, 0 ], [ 'values_f32.tsv', $EPS32, 1 ] ) {
     my ( $rows, $fail ) = replay_values( @{$case} );
     is( $fail, [], "$case->[0]: every row of the 3 combined functions passes" );
