@@ -38,7 +38,6 @@ import "C"
 
 import (
 	"fmt"
-	"runtime/cgo"
 	"unsafe"
 
 	gum "github.com/ricemath/ricemath-gum-rust/go"
@@ -105,9 +104,7 @@ func StudentTQuantile(p, nu float64) (float64, error) { return numeric(4, p, nu,
 func CoverageFactor(p, nu float64) (float64, error) { return numeric(5, p, nu, 0) }
 
 // ExpandedUncertainty calls the Rust expanded_uncertainty function.
-func ExpandedUncertainty(uC, p, nu float64) (float64, error) {
-	return numeric(7, uC, p, nu)
-}
+func ExpandedUncertainty(uC, p, nu float64) (float64, error) { return numeric(7, uC, p, nu) }
 
 // CoverageProbability calls the Rust coverage_probability function.
 func CoverageProbability(k, nu float64) (float64, error) { return numeric(6, k, nu, 0) }
@@ -171,11 +168,8 @@ func NewMcSummary(values []float64, p float64) (gum.McSummary[float64], error) {
 
 // Sample draws one Rust sample using the caller's random source.
 func Sample(distribution gum.Distribution[float64], rng gum.RandomSource) (float64, error) {
-	state := &callbackState{rng: rng}
-	h := cgo.NewHandle(state)
-	defer h.Delete()
-	ctx := unsafe.Pointer(&h)
-	defer state.repanic()
+	ctx, finish := callback(rng, nil)
+	defer finish()
 	ds := distributions([]gum.Distribution[float64]{distribution})
 	return scalar[float64](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
 		return C.rm_gum_sample(&ds[0], C.random_callback(), ctx, (*C.double)(o), d)
@@ -184,11 +178,8 @@ func Sample(distribution gum.Distribution[float64], rng gum.RandomSource) (float
 
 // MonteCarloFixed propagates independent inputs through Rust with caller-owned buffers.
 func MonteCarloFixed(model gum.Model[gum.Plain[float64]], inputs []gum.Distribution[float64], rng gum.RandomSource, p float64, x, values []float64) (gum.McSummary[float64], error) {
-	state := &callbackState{rng: rng, model: model}
-	h := cgo.NewHandle(state)
-	defer h.Delete()
-	ctx := unsafe.Pointer(&h)
-	defer state.repanic()
+	ctx, finish := callback(rng, model)
+	defer finish()
 	ds := distributions(inputs)
 	var out C.rm_gum_mc_summary_values
 	var d C.rm_gum_error_detail
@@ -198,11 +189,8 @@ func MonteCarloFixed(model gum.Model[gum.Plain[float64]], inputs []gum.Distribut
 
 // MonteCarloAdaptive propagates independent inputs through Rust with caller-owned buffers.
 func MonteCarloAdaptive(model gum.Model[gum.Plain[float64]], inputs []gum.Distribution[float64], rng gum.RandomSource, p float64, significantDigits uint32, x, values []float64) (gum.McResult[float64], error) {
-	state := &callbackState{rng: rng, model: model}
-	h := cgo.NewHandle(state)
-	defer h.Delete()
-	ctx := unsafe.Pointer(&h)
-	defer state.repanic()
+	ctx, finish := callback(rng, model)
+	defer finish()
 	ds := distributions(inputs)
 	var out C.rm_gum_mc_result
 	var d C.rm_gum_error_detail
@@ -226,9 +214,7 @@ func StudentTQuantileF32(p, nu float32) (float32, error) { return numeric(4, p, 
 func CoverageFactorF32(p, nu float32) (float32, error) { return numeric(5, p, nu, 0) }
 
 // ExpandedUncertaintyF32 calls the Rust expanded_uncertainty function.
-func ExpandedUncertaintyF32(uC, p, nu float32) (float32, error) {
-	return numeric(7, uC, p, nu)
-}
+func ExpandedUncertaintyF32(uC, p, nu float32) (float32, error) { return numeric(7, uC, p, nu) }
 
 // CoverageProbabilityF32 calls the Rust coverage_probability function.
 func CoverageProbabilityF32(k, nu float32) (float32, error) { return numeric(6, k, nu, 0) }
@@ -292,11 +278,8 @@ func NewMcSummaryF32(values []float32, p float32) (gum.McSummary[float32], error
 
 // SampleF32 draws one Rust sample using the caller's random source.
 func SampleF32(distribution gum.Distribution[float32], rng gum.RandomSource) (float32, error) {
-	state := &callbackState{rng: rng}
-	h := cgo.NewHandle(state)
-	defer h.Delete()
-	ctx := unsafe.Pointer(&h)
-	defer state.repanic()
+	ctx, finish := callback(rng, nil)
+	defer finish()
 	ds := distributionsF32([]gum.Distribution[float32]{distribution})
 	return scalar[float32](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
 		return C.rm_gum_sample_f32(&ds[0], C.random_callback(), ctx, (*C.float)(o), d)
@@ -305,11 +288,8 @@ func SampleF32(distribution gum.Distribution[float32], rng gum.RandomSource) (fl
 
 // MonteCarloFixedF32 propagates independent inputs through Rust with caller-owned buffers.
 func MonteCarloFixedF32(model gum.Model[gum.Plain[float32]], inputs []gum.Distribution[float32], rng gum.RandomSource, p float32, x, values []float32) (gum.McSummary[float32], error) {
-	state := &callbackState{rng: rng, model: model}
-	h := cgo.NewHandle(state)
-	defer h.Delete()
-	ctx := unsafe.Pointer(&h)
-	defer state.repanic()
+	ctx, finish := callback(rng, model)
+	defer finish()
 	ds := distributionsF32(inputs)
 	var out C.rm_gum_mc_summary_values_f32
 	var d C.rm_gum_error_detail
@@ -319,11 +299,8 @@ func MonteCarloFixedF32(model gum.Model[gum.Plain[float32]], inputs []gum.Distri
 
 // MonteCarloAdaptiveF32 propagates independent inputs through Rust with caller-owned buffers.
 func MonteCarloAdaptiveF32(model gum.Model[gum.Plain[float32]], inputs []gum.Distribution[float32], rng gum.RandomSource, p float32, significantDigits uint32, x, values []float32) (gum.McResult[float32], error) {
-	state := &callbackState{rng: rng, model: model}
-	h := cgo.NewHandle(state)
-	defer h.Delete()
-	ctx := unsafe.Pointer(&h)
-	defer state.repanic()
+	ctx, finish := callback(rng, model)
+	defer finish()
 	ds := distributionsF32(inputs)
 	var out C.rm_gum_mc_result_f32
 	var d C.rm_gum_error_detail
