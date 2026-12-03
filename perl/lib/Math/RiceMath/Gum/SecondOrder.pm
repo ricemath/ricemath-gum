@@ -5,13 +5,13 @@ use Math::RiceMath::Gum::Combine;
 use Math::RiceMath::Gum::Jet qw(mixed_derivatives);
 use Exporter 'import';
 our @EXPORT_OK = qw(second_order_standard_uncertainty);
-my $ROUND = Math::RiceMath::Gum::Combine->can('_round');
-my $BAD = Math::RiceMath::Gum::Combine->can('_bad');
-my $VALUE = Math::RiceMath::Gum::Combine->can('_value');
+my $ROUND  = Math::RiceMath::Gum::Combine->can('_round');
+my $BAD    = Math::RiceMath::Gum::Combine->can('_bad');
+my $VALUE  = Math::RiceMath::Gum::Combine->can('_value');
 my $FINITE = Math::RiceMath::Gum::Combine->can('_finite');
-my $CHECK = Math::RiceMath::Gum::Combine->can('_all_finite');
+my $CHECK  = Math::RiceMath::Gum::Combine->can('_all_finite');
 my $LENGTH = Math::RiceMath::Gum::Combine->can('_check_len');
-our $VERSION   = '0.1.0';
+our $VERSION = '0.1.0';
 sub _r { my ($v) = @_; return $ROUND->($v) }
 
 sub second_order_standard_uncertainty {

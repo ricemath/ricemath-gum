@@ -6,21 +6,21 @@ use Math::RiceMath::Gum::Combine;
 use Math::RiceMath::Gum::Scalar;
 use Exporter 'import';
 our @EXPORT_OK = qw(uniform_open sample);
-my $ROUND = Math::RiceMath::Gum::Combine->can('_round');
-my $BAD = Math::RiceMath::Gum::Combine->can('_bad');
-my $VALUE = Math::RiceMath::Gum::Combine->can('_value');
-my $CHECK = Math::RiceMath::Gum::Combine->can('_all_finite');
+my $ROUND  = Math::RiceMath::Gum::Combine->can('_round');
+my $BAD    = Math::RiceMath::Gum::Combine->can('_bad');
+my $VALUE  = Math::RiceMath::Gum::Combine->can('_value');
+my $CHECK  = Math::RiceMath::Gum::Combine->can('_all_finite');
 my $DIVIDE = Math::RiceMath::Gum::Scalar->can('_divide');
-our $VERSION   = '0.1.0';
+our $VERSION = '0.1.0';
 sub _r { my ($v) = @_; return $ROUND->($v) }
-sub _bad { my ($name,$reason) = @_; return $BAD->($name,$reason) }
+sub _bad { my ( $name, $reason ) = @_; return $BAD->( $name, $reason ) }
 
 sub uniform_open {
     my ($bits) = @_;
     my $shift = $Math::RiceMath::Gum::Combine::PRECISION == 32 ? 41 : 12;
     return ( ( $bits >> $shift ) + 0.5 ) * 2**( -64 + $shift );
 }
-sub _u { my ($rng) = @_; return uniform_open($rng->next_u64) }
+sub _u { my ($rng) = @_; return uniform_open( $rng->next_u64 ) }
 
 sub _normal {
     my ($rng) = @_;
@@ -55,7 +55,8 @@ sub _gamma {
 sub _validate {
     my ($d) = @_;
     my $kind = $d->{kind};
-    _bad('distribution','unknown kind') if $kind !~ /^(?:normal|rectangular|triangular|arcsine|student_t)$/x;
+    _bad( 'distribution', 'unknown kind' )
+        if $kind !~ /^(?:normal|rectangular|triangular|arcsine|student_t)$/x;
     my @names
         = $kind eq 'normal'     ? qw(mean standard_deviation)
         : $kind eq 'student_t'  ? qw(mean scale degrees_of_freedom)
