@@ -96,14 +96,14 @@ def _records(real: type) -> tuple[type, type]:
     class Summary(ctypes.Structure):
         _fields_ = [
             (name, real)
-            for name in (
+            for name in [
                 "mean",
                 "standard_uncertainty",
                 "symmetric_low",
                 "symmetric_high",
                 "shortest_low",
                 "shortest_high",
-            )
+            ]
         ]
 
     class Adaptive(ctypes.Structure):
@@ -126,7 +126,6 @@ def _model(real: type) -> type:
 
 for _name, _, _kinds, _result in EXTRA:
     for _suffix, _real in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
-        _pointer = ctypes.POINTER(_real)
         _types = {
             "g": [
                 ctypes.POINTER(_native.DistributionF32 if _suffix else _native.Distribution),
