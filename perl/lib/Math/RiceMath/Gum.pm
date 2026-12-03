@@ -150,49 +150,30 @@ Paired Type A statistics. See L<Math::RiceMath::Gum::Summary>.
 
 Multivariate Monte Carlo summary. See L<Math::RiceMath::Gum::Summary>.
 
-=head2 effective_degrees_of_freedom($c, $u, $nu)
+=head2 effective_degrees_of_freedom($c, $u, $nu), type_b_degrees_of_freedom($relative_uncertainty)
 
-See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
+Scaled independent degrees of freedom. See L<Math::RiceMath::Gum::Welch>.
 
-=head2 type_b_degrees_of_freedom($relative_uncertainty)
+=head2 type_b_rectangular($half_width), type_b_triangular($half_width), type_b_arcsine($half_width)
 
-See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
+Standard uncertainties for symmetric bounds. See L<Math::RiceMath::Gum::Welch>.
 
-=head2 type_b_rectangular($half_width)
+=head2 type_b_trapezoidal($half_width, $beta), type_b_curvilinear_trapezoidal($half_width, $d)
 
-See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
-
-=head2 type_b_triangular($half_width)
-
-See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
-
-=head2 type_b_arcsine($half_width)
-
-See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
-
-=head2 type_b_trapezoidal($half_width, $beta)
-
-See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
-
-=head2 type_b_curvilinear_trapezoidal($half_width, $d)
-
-See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
+Trapezoidal standard uncertainties. See L<Math::RiceMath::Gum::Welch>.
 
 =head2 uncertainty_budget($model, $x, $u, $nu, $r, $p, $work, $c)
 
-See L<Math::RiceMath::Gum::Budget>; arguments and results follow the Rust function.
+Returns a C<Budget> with Rust field names and writes sensitivities into C<$c>.
+C<$r> is an optional correlation matrix. See L<Math::RiceMath::Gum::Budget>.
 
-=head2 uncertainty_contributions($c, $u, $out)
+=head2 uncertainty_contributions($c, $u, $out), contribution_shares($c, $u, $out)
 
-See L<Math::RiceMath::Gum::Budget>; arguments and results follow the Rust function.
-
-=head2 contribution_shares($c, $u, $out)
-
-See L<Math::RiceMath::Gum::Budget>; arguments and results follow the Rust function.
+Write independent contributions or variance shares; return combined uncertainty.
 
 =head2 relative_uncertainty_power_model($p, $x, $u)
 
-See L<Math::RiceMath::Gum::Budget>; arguments and results follow the Rust function.
+Relative uncertainty of an independent power model. See L<Math::RiceMath::Gum::Budget>.
 
 All exported functions are available through C<@EXPORT_OK>. Matrices use row-major
 array references. See L<Math::RiceMath::Gum::Combine> for argument details.

@@ -2,7 +2,6 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use Carp    qw(croak);
 use FindBin qw($Bin);
 use lib "$FindBin::Bin/../lib", "$FindBin::Bin/lib";
 use Fixture qw(read_rows num check_error check_value);
@@ -11,17 +10,10 @@ use Math::RiceMath::Gum
 my $R = Math::RiceMath::Gum::Combine->can('_round');
 my $EPS;
 my %FIELD = (
-    u          => 'standard_uncertainty',
-    sym_low    => 'symmetric_low',
-    sym_high   => 'symmetric_high',
-    short_low  => 'shortest_low',
-    short_high => 'shortest_high',
-    low        => 'symmetric_low',
-    high       => 'symmetric_high',
-    uc         => 'combined_standard_uncertainty',
-    nu_eff     => 'effective_degrees_of_freedom',
-    k          => 'coverage_factor',
-    U          => 'expanded_uncertainty'
+    uc     => 'combined_standard_uncertainty',
+    nu_eff => 'effective_degrees_of_freedom',
+    k      => 'coverage_factor',
+    U      => 'expanded_uncertainty'
 );
 
 sub nums {
@@ -99,8 +91,6 @@ sub compare {
     my ( $f, $got, $kind ) = @_;
     my $why;
     return check_value( $f, $got, $EPS ) if $kind eq 'main';
-    return abs( $got - num( $f->{o} ) ) <= $f->{k} * $f->{scale} ? undef : 'statistical bound'
-        if $kind eq 'mc';
     {
         my @scale = map { num($_) } split /,/x, $f->{scale};
         for my $col (qw(o xref)) {
@@ -117,14 +107,15 @@ sub compare {
 my $total = 0;
 for my $bits ( 64, 32 ) {
     local $Math::RiceMath::Gum::Combine::PRECISION = $bits;
-    $EPS   = $bits == 64 ? 2**-52 : 2**-23;
+    $EPS = $bits == 64 ? 2**-52 : 2**-23;
     my $sfx    = $bits == 64 ? q{} : '_f32';
     my %wanted = map { $_ => 1 }
         qw(effective_degrees_of_freedom type_b_degrees_of_freedom uncertainty_budget);
     my $rows = read_rows("$Bin/../../tests/fixtures/values$sfx.tsv");
     $total += replay( [ grep { $wanted{ $_->{function} } } @{$rows} ], \&main_row, 'main' );
     for my $file (qw(contributions type_b)) {
-    
+        $total += replay( read_rows("$Bin/../../tests/data/$file$sfx.tsv"), \&extra_row, 'extra' );
+    }
 }
 is( $total, 470, "all fixture rows replayed" );
 diag("rows replayed: $total");
