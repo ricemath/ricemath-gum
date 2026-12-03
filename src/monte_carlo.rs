@@ -440,6 +440,8 @@ mod mutant_tests {
         // A non-square pivot distinguishes taking a root from recomputing v/root.
         cholesky(&[2.0_f64], 1, &mut factor[..1]).unwrap();
         assert_eq!(factor[0].to_bits(), Float::sqrt(2.0_f64).to_bits());
+        cholesky(&[0.25_f64], 1, &mut factor[..1]).unwrap();
+        assert_eq!(factor[0].to_bits(), 0.5_f64.to_bits());
         let tol = 2.0 * f64::EPSILON;
         cholesky(&[1.0, 1.0, 1.0, 1.0 - tol], 2, &mut factor[..4]).unwrap();
         assert_eq!(factor[3].to_bits(), 0.0_f64.to_bits());
