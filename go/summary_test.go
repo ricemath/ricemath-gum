@@ -321,3 +321,49 @@ func TestMcSummaryTypeAGumValidationMcCoverageRegionFactorProperties(t *testing.
 	multivariateSummaryProperties[float64](t)
 	multivariateSummaryProperties[float32](t)
 }
+
+func summaryValidationOrder[T Float](t *testing.T) {
+	t.Helper()
+	nan := T(math.NaN())
+	for _, c := range []struct {
+		v    []T
+		name string
+	}{{nil, "values"}, {[]T{nan}, "values"}, {[]T{1, nan}, "values"}} {
+		_, err := TypeAEvaluation(c.v)
+		var input *InvalidInputError
+		check(t, errors.As(err, &input) && input.Name == c.name)
+	}
+	for _, f := range []func([]T, []T) (T, error){TypeACovarianceOfMeans[T], TypeACorrelation[T]} {
+		_, err := f([]T{nan, 1}, nil)
+		wantInvalid(t, err, "x")
+		_, err = f([]T{1, 2}, nil)
+		wantInvalid(t, err, "y")
+		_, err = f([]T{1, 2}, []T{1, nan})
+		wantInvalid(t, err, "y")
+	}
+	_, err := NewMcSummary([]T{nan}, nan)
+	wantInvalid(t, err, "values")
+	_, err = NewMcSummary([]T{}, nan)
+	wantInvalid(t, err, "p")
+	check(t, McMultivariateSummary([]T{1, 2}, -1, []T{}, []T{}) != nil)
+	for i, name := range []string{"y", "u_expanded", "low", "high", "u_mc", "significant_digits"} {
+		a := []T{0, 0, 0, 0, 1}
+		digits := uint32(0)
+		for j := i; j < len(a); j++ {
+			a[j] = nan
+		}
+		_, err := NewGumValidation(a[0], a[1], a[2], a[3], a[4], digits)
+		wantInvalid(t, err, name)
+	}
+	// Decimal carry changes the tolerance exponent; even rounding breaks midpoint ties.
+	for _, c := range []struct{ u, delta float64 }{{9.5, 5}, {8.5, 0.5}, {99.5, 50}, {0.125, 0.05}} {
+		r, err := NewGumValidation(T(0), T(0), T(0), T(0), T(c.u), 1)
+		check(t, err == nil)
+		closeTo(t, float64(r.Delta), c.delta, 4*float64(epsilon[T]())*c.delta)
+	}
+}
+
+func TestNewMcSummaryTypeANewGumValidationOrder(t *testing.T) {
+	summaryValidationOrder[float64](t)
+	summaryValidationOrder[float32](t)
+}

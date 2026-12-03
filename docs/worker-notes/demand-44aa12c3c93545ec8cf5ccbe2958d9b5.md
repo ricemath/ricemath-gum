@@ -8,3 +8,4 @@ Read the Rust summary implementation and fixture formats; tests will cover valid
 Wrote fixture replay and property tests first; started the expected missing-symbol failure and ported all seven APIs.
 Focused race tests pass for both types: 64 summary, 82 Type A, 72 GUM validation, and 39 expanded multivariate cases each. Checking lints next.
 Lint found package stuttering and conversion checks; applied the packet naming correction (Validation), removed narrowing count conversions, split a property helper, and formatted both files.
+Added explicit validation precedence and decimal midpoint/carry tests; fixture replays and Rust property ports are all present within the 800-line limit.
