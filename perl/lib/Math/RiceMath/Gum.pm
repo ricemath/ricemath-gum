@@ -89,11 +89,14 @@ and C<$j>. See L<Math::RiceMath::Gum::Jet>.
 
 =head2 normal_cdf($z), normal_quantile($p)
 
-Standard normal probabilities and quantiles. See L<Math::RiceMath::Gum::Normal>.
+Lower-tail probability (NaN rejected) and quantile for finite C<0 E<lt> p E<lt> 1>.
 
 =head2 uniform_open($bits), sample($distribution, $rng)
 
-Exact open-unit uniforms and distribution draws. See L<Math::RiceMath::Gum::Sampling>.
+Exact open-unit uniforms and Rust distribution draws. Pass large words as integer strings.
+C<Distribution-E<gt>new> takes C<kind> (normal, rectangular, triangular, arcsine, student_t)
+and Rust parameter field names. C<RandomSource-E<gt>new> takes a C<next_u64> callback.
+Both classes live under C<Math::RiceMath::Gum>; precision follows C<Combine::PRECISION>.
 
 =head2 second_order_standard_uncertainty($model, $x, $u, $work)
 

@@ -54,11 +54,6 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::Gum::Normal - standard normal probabilities and quantiles
-
-=head1 DESCRIPTION
-
-C<normal_cdf($z)> and C<normal_quantile($p)>: see L<Math::RiceMath::Gum> for arguments.
-Precision follows C<$Math::RiceMath::Gum::Combine::PRECISION>.
+Math::RiceMath::Gum::Normal - standard normal probabilities and quantiles See L<Math::RiceMath::Gum>.
 
 =cut
