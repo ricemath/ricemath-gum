@@ -12,3 +12,7 @@ t/00-dist.t
 t/12-scalar.t
 t/13-dual.t
 t/lib/Fixture.pm
+lib/Math/RiceMath/Gum/Normal.pm
+lib/Math/RiceMath/Gum/Sampling.pm
+lib/Math/RiceMath/Gum/SecondOrder.pm
+t/14-normal.t
