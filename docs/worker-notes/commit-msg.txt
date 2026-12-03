@@ -1,6 +1,0 @@
-GUM-PERL-5-STUDENT-T-COVERAGE: rename test helper that clashed with Test2::V0 call
-
-The full gate ran GREEN before this edit (1828 rows replayed). The only warning was a
-prototype mismatch for `call` in perl/t/15-student_t.t; the helper is now `call_fn`.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
