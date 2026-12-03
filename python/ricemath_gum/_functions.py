@@ -186,7 +186,12 @@ def _result(out: object, result: str) -> object:
 
 
 def _argument(
-    kind: str, value: object, name: str, suffix: str, outs: list, errors: list[BaseException]
+    kind: str,
+    value: object,
+    name: str,
+    suffix: str,
+    outs: list,
+    errors: list[BaseException],
 ) -> list:
     real = ctypes.c_float if suffix else ctypes.c_double
     if kind == "w":
