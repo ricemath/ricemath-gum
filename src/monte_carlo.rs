@@ -419,3 +419,41 @@ pub fn monte_carlo_adaptive<T: Float, M: Model<T>, R: RandomSource>(
         }
     }
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::{cholesky, sum, tolerance};
+    use crate::Float;
+
+    #[test]
+    fn exact_cholesky_factor_and_zero_pivot_boundary() {
+        // This integer Gram matrix has the exact lower factor shown below.
+        let covariance = [4.0, 2.0, 4.0, 2.0, 10.0, 5.0, 4.0, 5.0, 21.0];
+        let mut factor = [99.0_f64; 9];
+        cholesky(&covariance, 3, &mut factor).unwrap();
+        for (actual, expected) in factor.into_iter().zip([2.0_f64, 0.0, 0.0, 1.0, 3.0, 0.0, 2.0, 1.0, 4.0]) {
+            assert_eq!(actual.to_bits(), expected.to_bits());
+        }
+        let tol = 2.0 * f64::EPSILON;
+        cholesky(&[1.0, 1.0, 1.0, 1.0 - tol], 2, &mut factor[..4]).unwrap();
+        assert_eq!(factor[3].to_bits(), 0.0_f64.to_bits());
+    }
+
+    #[test]
+    fn compensated_sum_preserves_small_exact_residuals() {
+        let large = Float::powi(2.0_f64, 54);
+        for terms in [[large, 1.0, -large], [1.0, large, -large], [-large, 1.0, large]] {
+            assert_eq!(sum(terms.into_iter()).to_bits(), 1.0_f64.to_bits());
+        }
+        assert_eq!(sum([large, 1.0, 1.0, -large].into_iter()).to_bits(), 2.0_f64.to_bits());
+    }
+
+    #[test]
+    fn tolerance_at_exact_decimal_orders() {
+        // The sample standard deviation of [-a, 0, a] is exactly a.
+        for (a, expected) in [(0.01_f64, 0.005_f64), (0.1, 0.05), (1.0, 0.5), (10.0, 5.0), (100.0, 50.0), (0.25, 0.05)] {
+            let got = tolerance(&[-a, 0.0, a], 1).unwrap();
+            assert!(Float::abs(got - expected) <= 2.0 * f64::EPSILON * expected);
+        }
+    }
+}
