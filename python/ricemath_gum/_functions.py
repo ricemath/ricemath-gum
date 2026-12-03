@@ -185,6 +185,38 @@ def _result(out: object, result: str) -> object:
     return tuple(out) if result in "t45" else out.value
 
 
+def _argument(
+    kind: str, value: object, name: str, suffix: str, outs: list, errors: list[BaseException]
+) -> list:
+    real = ctypes.c_float if suffix else ctypes.c_double
+    if kind == "w":
+        return []  # The C budget manages its derivative workspace internally.
+    if kind in "ao":
+        buffer = (real * len(value))(*value)
+        outs += [(value, buffer)] if kind == "o" else []
+        return [buffer, len(value)]
+    if kind == "q":
+        return [_model(real)(_plain(value, errors)), None]
+    if kind == "g":
+        record_type = _native.DistributionF32 if suffix else _native.Distribution
+        records = [record_type(d.a, d.b, d.c, int(d.kind)) for d in value]
+        return [(record_type * len(records))(*records), len(records)]
+    if kind == "d":
+        record = (_native.DistributionF32 if suffix else _native.Distribution)(
+            value.a,
+            value.b,
+            value.c,
+            int(value.kind),
+        )
+        return [ctypes.byref(record)]
+    if kind == "r":
+        return [_native.RANDOM(lambda _c, v=value: v()), None]
+    if kind == "f":
+        width = 2 if name in ("sensitivity_coefficients", "uncertainty_budget") else 10
+        return [_native.taylor(real)(_taylor(value, width, errors)), None]
+    return [value]
+
+
 def _call(name: str, suffix: str, args: tuple[object, ...]) -> object:
     kinds, result = KINDS[name]
     real = ctypes.c_float if suffix else ctypes.c_double
@@ -193,33 +225,7 @@ def _call(name: str, suffix: str, args: tuple[object, ...]) -> object:
     outs: list[tuple[list[float], Any]] = []
     errors: list[BaseException] = []
     for kind, value in zip(kinds, args, strict=True):
-        if kind == "w":
-            continue  # The C budget manages its derivative workspace internally.
-        if kind in "ao":
-            buffer = (real * len(value))(*value)
-            cargs += [buffer, len(value)]
-            outs += [(value, buffer)] if kind == "o" else []
-        elif kind == "q":
-            cargs += [_model(real)(_plain(value, errors)), None]
-        elif kind == "g":
-            record_type = _native.DistributionF32 if suffix else _native.Distribution
-            records = [record_type(d.a, d.b, d.c, int(d.kind)) for d in value]
-            cargs += [(record_type * len(records))(*records), len(records)]
-        elif kind == "d":
-            record = (_native.DistributionF32 if suffix else _native.Distribution)(
-                value.a,
-                value.b,
-                value.c,
-                int(value.kind),
-            )
-            cargs.append(ctypes.byref(record))
-        elif kind == "r":
-            cargs += [_native.RANDOM(lambda _c, v=value: v()), None]
-        elif kind == "f":
-            width = 2 if name in ("sensitivity_coefficients", "uncertainty_budget") else 10
-            cargs += [_native.taylor(real)(_taylor(value, width, errors)), None]
-        else:
-            cargs.append(value)
+        cargs += _argument(kind, value, name, suffix, outs, errors)
     out = {
         "x": real,
         "u": ctypes.c_uint32,
