@@ -9,7 +9,10 @@ our $VERSION = '0.1.0';
 sub _r { return Math::RiceMath::Gum::Combine::_round($_[0]) }
 sub second_order_standard_uncertainty {
     my ($model,$x,$u,$work) = @_;
-    Math::RiceMath::Gum::Combine::_check_c_u($x,$u);
+    Math::RiceMath::Gum::Combine::_bad('x','must hold at least one value') if !@{$x};
+    Math::RiceMath::Gum::Combine::_all_finite('x',$x);
+    Math::RiceMath::Gum::Combine::_check_len('u',$u,scalar @{$x});
+    for my $v (@{$u}) { Math::RiceMath::Gum::Combine::_bad('u','must be finite and nonnegative') if !Math::RiceMath::Gum::Combine::_finite($v) || $v<0; }
     Math::RiceMath::Gum::Combine::_check_len('work',$work,scalar @{$x});
     my ($first,$second) = (0,0);
     for my $i (0..$#{$u}) {
