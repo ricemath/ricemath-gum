@@ -5,29 +5,29 @@ package gum
 // quotients and powers transform units algebraically. Transcendental arguments
 // are dimensionless. Domain errors propagate as NaN or infinity, without an error.
 type Scalar[S any] interface {
- Add(S) S
- Sub(S) S
- Mul(S) S
- Div(S) S
- Neg() S
- From(float64) S
- Constant(float64) S
- Value() float64
- Sqrt() S
- Exp() S
- Ln() S
- Sin() S
- Cos() S
- Powi(int32) S
+	Add(S) S
+	Sub(S) S
+	Mul(S) S
+	Div(S) S
+	Neg() S
+	From(float64) S
+	Constant(float64) S
+	Value() float64
+	Sqrt() S
+	Exp() S
+	Ln() S
+	Sin() S
+	Cos() S
+	Powi(int32) S
 }
 
 // Model evaluates Y=f(X). Input and output units follow f. Callers provide the
 // required arity; domain or arity errors may return a scalar holding NaN.
-type Model[S Scalar[S]] interface { Eval([]S) S }
+type Model[S Scalar[S]] interface{ Eval([]S) S }
 
 // Plain is a plain float scalar, with no derivatives. Its unit follows the
 // represented quantity. Domain errors follow floating-point NaN/infinity rules.
-type Plain[T Float] struct { V T }
+type Plain[T Float] struct{ V T }
 
 // ModelFunc adapts a generic model function f to Model. Units and domain errors
 // are those of f; no additional checks or errors are introduced.
@@ -39,10 +39,12 @@ func (f ModelFunc[S]) Eval(x []S) S { return f(x) }
 // EvalFloat returns f(x) as float64. Input and output units follow f; domain
 // errors propagate as NaN or infinity. Evaluation uses the selected scalar S.
 func (f ModelFunc[S]) EvalFloat(x []float64) float64 {
- var k S
- s:=make([]S,len(x))
- for i,v:=range x { s[i]=k.From(v) }
- return f.Eval(s).Value()
+	var k S
+	s := make([]S, len(x))
+	for i, v := range x {
+		s[i] = k.From(v)
+	}
+	return f.Eval(s).Value()
 }
 
 // Add returns p+q, in the shared unit. Floating-point domain errors give NaN or infinity.
@@ -82,7 +84,7 @@ func (p Plain[T]) Sin() Plain[T] { return Plain[T]{V: sin(p.V)} }
 func (p Plain[T]) Cos() Plain[T] { return Plain[T]{V: cos(p.V)} }
 
 // Powi returns p^n, in the unit raised to n. Floating-point domain errors give NaN or infinity.
-func (p Plain[T]) Powi(n int32) Plain[T] { return Plain[T]{V: powi(p.V,n)} }
+func (p Plain[T]) Powi(n int32) Plain[T] { return Plain[T]{V: powi(p.V, n)} }
 
 // Value returns the value as float64 in the same unit, preserving NaN and infinity.
 func (p Plain[T]) Value() float64 { return float64(p.V) }
