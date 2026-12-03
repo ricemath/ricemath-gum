@@ -16,8 +16,14 @@ use Math::RiceMath::Gum::SecondOrder;
 use Math::RiceMath::Gum::StudentT;
 use Math::RiceMath::Gum::Coverage;
 use Math::RiceMath::Gum::Summary;
+use Math::RiceMath::Gum::Welch;
+use Math::RiceMath::Gum::Budget;
+use Math::RiceMath::Gum::MonteCarlo;
 use Exporter 'import';
 our @EXPORT_OK = qw(
+    effective_degrees_of_freedom type_b_degrees_of_freedom type_b_rectangular type_b_triangular type_b_arcsine type_b_trapezoidal type_b_curvilinear_trapezoidal
+    uncertainty_budget uncertainty_contributions contribution_shares relative_uncertainty_power_model
+    monte_carlo_fixed monte_carlo_fixed_correlated monte_carlo_adaptive
     combined_standard_uncertainty combined_standard_uncertainty_correlated
     combined_standard_uncertainty_covariance output_covariance output_correlation
     normal_cdf normal_quantile uniform_open sample second_order_standard_uncertainty
@@ -41,6 +47,10 @@ our @EXPORT_OK = qw(
         coverage_region_probability coverage_region_factor
     );
     my %home = (
+        ( map { $_ => 'Welch' } qw(effective_degrees_of_freedom type_b_degrees_of_freedom type_b_rectangular type_b_triangular type_b_arcsine type_b_trapezoidal type_b_curvilinear_trapezoidal) ),
+        ( map { $_ => 'Budget' } qw(uncertainty_budget uncertainty_contributions contribution_shares relative_uncertainty_power_model) ),
+        ( map { $_ => 'MonteCarlo' } qw(monte_carlo_fixed monte_carlo_fixed_correlated monte_carlo_adaptive) ),
+
         sensitivity_coefficients          => 'Dual',
         mixed_derivatives                 => 'Jet',
         normal_cdf                        => 'Normal',
@@ -136,7 +146,63 @@ Paired Type A statistics. See L<Math::RiceMath::Gum::Summary>.
 
 Multivariate Monte Carlo summary. See L<Math::RiceMath::Gum::Summary>.
 
-All twelve functions are available through C<@EXPORT_OK>. Matrices use row-major
+=head2 effective_degrees_of_freedom(@args)
+
+See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
+
+=head2 type_b_degrees_of_freedom(@args)
+
+See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
+
+=head2 type_b_rectangular(@args)
+
+See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
+
+=head2 type_b_triangular(@args)
+
+See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
+
+=head2 type_b_arcsine(@args)
+
+See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
+
+=head2 type_b_trapezoidal(@args)
+
+See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
+
+=head2 type_b_curvilinear_trapezoidal(@args)
+
+See L<Math::RiceMath::Gum::Welch>; arguments and results follow the Rust function.
+
+=head2 uncertainty_budget(@args)
+
+See L<Math::RiceMath::Gum::Budget>; arguments and results follow the Rust function.
+
+=head2 uncertainty_contributions(@args)
+
+See L<Math::RiceMath::Gum::Budget>; arguments and results follow the Rust function.
+
+=head2 contribution_shares(@args)
+
+See L<Math::RiceMath::Gum::Budget>; arguments and results follow the Rust function.
+
+=head2 relative_uncertainty_power_model(@args)
+
+See L<Math::RiceMath::Gum::Budget>; arguments and results follow the Rust function.
+
+=head2 monte_carlo_fixed(@args)
+
+See L<Math::RiceMath::Gum::MonteCarlo>; arguments and results follow the Rust function.
+
+=head2 monte_carlo_fixed_correlated(@args)
+
+See L<Math::RiceMath::Gum::MonteCarlo>; arguments and results follow the Rust function.
+
+=head2 monte_carlo_adaptive(@args)
+
+See L<Math::RiceMath::Gum::MonteCarlo>; arguments and results follow the Rust function.
+
+All exported functions are available through C<@EXPORT_OK>. Matrices use row-major
 array references. See L<Math::RiceMath::Gum::Combine> for argument details.
 
 =head1 LICENSE
