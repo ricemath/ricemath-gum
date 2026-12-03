@@ -128,9 +128,9 @@ fn adaptive_batch_size_and_capacity_boundaries() {
 
 #[test]
 fn adaptive_rejects_unstable_batch_means() {
-    // Two batch means differ by 3/4: their twice-standard-error is 3/4 > delta=1/2.
+    // Two batch means differ by 5/8: their twice-standard-error is 5/8 > delta=1/2.
     // Dividing the Welford sum by (h+1)h or (h/(1))h would incorrectly accept them.
-    let m = model(0.75);
+    let m = model(0.625);
     let result = monte_carlo_adaptive(
         &m,
         &INPUT,
