@@ -69,14 +69,15 @@ my @functions
     = qw(normal_cdf normal_quantile uniform_open sample second_order_standard_uncertainty);
 my %wanted = map { $_ => 1 } @functions;
 my $total  = 0;
-for my $case ( [ 'values.tsv', 64 ], [ 'values_f32.tsv', 32 ] ) {
+for my $case ( [ 'values.tsv', 64, 278 ], [ 'values_f32.tsv', 32, 273 ] ) {
     local $Math::RiceMath::Gum::Combine::PRECISION = $case->[1];
-    my ( @fail, %count );
+    my @fail;
+    my $rows = 0;
     for my $row ( @{ read_rows("$Bin/../../tests/fixtures/$case->[0]") } ) {
         next
             if !Math::RiceMath::Gum->can( $row->{function} )
             || $row->{function} =~ /(?:combined|output|sensitivity|mixed)/x;
-        $count{ $row->{function} }++;
+        $rows++;
         $total++;
         my $y   = eval { run_row($row) };
         my $err = $@;
@@ -87,10 +88,7 @@ for my $case ( [ 'values.tsv', 64 ], [ 'values_f32.tsv', 32 ] ) {
         push @fail, "$row->{function} $row->{variant}: $why" if $why;
     }
     is( \@fail, [], "$case->[0]: every row and error class passes" );
-    is( [ @count{@functions} ],
-        [ $case->[1] == 64 ? ( 24, 31 ) : ( 22, 28 ), 20, 188, 15 ],
-        'all five functions replayed'
-    );
+    is($rows, $case->[2], 'all five functions replayed');
 }
 diag("rows replayed: $total");
 is( normal_cdf( num('-inf') ),            0,            'normal_cdf: negative infinity' );

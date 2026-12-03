@@ -58,8 +58,7 @@ Math::RiceMath::Gum::Normal - standard normal probabilities and quantiles
 
 =head1 DESCRIPTION
 
-Returns standard normal probabilities with C<normal_cdf($z)> and quantiles
-with C<normal_quantile($p)>. See L<Math::RiceMath::Gum> for arguments.
+C<normal_cdf($z)> and C<normal_quantile($p)>: see L<Math::RiceMath::Gum> for arguments.
 Precision follows C<$Math::RiceMath::Gum::Combine::PRECISION>.
 
 =cut

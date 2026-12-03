@@ -49,7 +49,6 @@ Math::RiceMath::Gum::SecondOrder - uncertainty with second-order normal terms
 
 =head1 DESCRIPTION
 
-C<second_order_standard_uncertainty($model, $x, $u, $work)> evaluates
-independent normal inputs using the caller's Jet workspace. See L<Math::RiceMath::Gum>.
+Independent normal inputs with caller-owned Jet workspace. See L<Math::RiceMath::Gum>.
 
 =cut

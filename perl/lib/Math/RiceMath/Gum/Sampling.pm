@@ -11,7 +11,6 @@ my ( $ROUND, $BAD, $VALUE, $CHECK )
     = map { Math::RiceMath::Gum::Combine->can($_) } qw(_round _bad _value _all_finite);
 our $VERSION = '0.1.0';
 sub _r { my ($v) = @_; return $ROUND->($v) }
-sub _bad { my ( $name, $reason ) = @_; return $BAD->( $name, $reason ) }
 
 sub uniform_open {
     my ($bits) = @_;
@@ -53,7 +52,7 @@ sub _gamma {
 sub _validate {
     my ($d) = @_;
     my $kind = $d->{kind};
-    _bad( 'distribution', 'unknown kind' )
+    $BAD->( 'distribution', 'unknown kind' )
         if $kind !~ /^(?:normal|rectangular|triangular|arcsine|student_t)$/x;
     my @names
         = $kind eq 'normal'     ? qw(mean standard_deviation)
@@ -63,12 +62,12 @@ sub _validate {
     for my $name (@names) {
         my $v = $d->{$name};
         $CHECK->( $name, [$v] );
-        _bad( $name, 'must be nonnegative' )
+        $BAD->( $name, 'must be nonnegative' )
             if ( $name eq 'scale' || $name eq 'standard_deviation' ) && $v < 0;
-        _bad( $name, 'must be positive' ) if $name eq 'degrees_of_freedom' && $v <= 0;
-        _bad( $name, 'must lie between lower and upper' )
+        $BAD->( $name, 'must be positive' ) if $name eq 'degrees_of_freedom' && $v <= 0;
+        $BAD->( $name, 'must lie between lower and upper' )
             if $name eq 'mode' && ( $v < $d->{lower} || $v > $d->{upper} );
-        _bad( $name, 'must be greater than lower' ) if $name eq 'upper' && $v <= $d->{lower};
+        $BAD->( $name, 'must be greater than lower' ) if $name eq 'upper' && $v <= $d->{lower};
     }
     return;
 }
