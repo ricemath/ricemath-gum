@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """The public functions, made from one table by one factory."""
 
 from __future__ import annotations
@@ -5,12 +6,14 @@ from __future__ import annotations
 import ctypes
 import enum
 import inspect
-from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ricemath_gum import _native
 from ricemath_gum._errors import check
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, MutableSequence, Sequence
 
 
 class DistributionKind(enum.IntEnum):
@@ -63,21 +66,21 @@ TABLE = (
 KINDS = {name: (kinds, result) for name, kinds, result in _native.PROTOTYPES}
 
 
-def _taylor(model: Callable[..., Any], width: int, errors: list[BaseException]) -> Callable:
-    def call(x: Any, n: int, _context: object, out: Any) -> float:
+def _taylor(model: Callable[..., object], width: int, errors: list[BaseException]) -> Callable:
+    def call(x: Sequence[float], n: int, _context: object, out: MutableSequence[float]) -> float:
         try:
             value, coefficients = model(list(x[: n * width]))
             for i, v in enumerate(coefficients):
                 out[i] = v
             return float(value)
-        except Exception as error:  # noqa: BLE001
+        except (ArithmeticError, LookupError, TypeError, ValueError, AttributeError) as error:
             errors.append(error)
             return 0.0
 
     return call
 
 
-def _call(name: str, params: list[str], suffix: str, args: tuple[Any, ...]) -> Any:  # noqa: ANN401
+def _call(name: str, suffix: str, args: tuple[object, ...]) -> object:
     kinds, result = KINDS[name]
     real = ctypes.c_float if suffix else ctypes.c_double
     function = getattr(_native.LIB, f"rm_gum_{name}{suffix}")
@@ -91,7 +94,10 @@ def _call(name: str, params: list[str], suffix: str, args: tuple[Any, ...]) -> A
             outs += [(value, buffer)] if kind == "o" else []
         elif kind == "d":
             record = (_native.DistributionF32 if suffix else _native.Distribution)(
-                value.a, value.b, value.c, int(value.kind),
+                value.a,
+                value.b,
+                value.c,
+                int(value.kind),
             )
             cargs.append(ctypes.byref(record))
         elif kind == "r":
@@ -112,15 +118,15 @@ def _call(name: str, params: list[str], suffix: str, args: tuple[Any, ...]) -> A
     return tuple(out) if result == "t" else out.value
 
 
-def _make(name: str, params: str, suffix: str) -> Callable[..., Any]:
+def _make(name: str, params: str, suffix: str) -> Callable[..., object]:
     names = params.split()
     signature = inspect.Signature(
         [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in names],
     )
 
-    def function(*args: Any, **kwargs: Any) -> Any:  # noqa: ANN401
+    def function(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
-        return _call(name, names, suffix, bound.args)
+        return _call(name, suffix, bound.args)
 
     function.__name__ = function.__qualname__ = name + suffix
     function.__doc__ = f"Call `rm_gum_{name}{suffix}` of the C library; see docs/c-api.md."

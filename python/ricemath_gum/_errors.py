@@ -1,9 +1,11 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Errors of the C library: one class per status kind."""
 
 from __future__ import annotations
 
 from ricemath_gum import _native
 
+POSITION_BASE = 256
 _FIELDS = (
     ("expected", 1, "expected"),
     ("found", 2, "found"),
@@ -23,7 +25,7 @@ class GumError(Exception):
         self.kind_name = _native.LIB.rm_gum_error_kind_name(status).decode()
         self.name = detail.field.decode()
         self.reason = detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status >= POSITION_BASE else None
         for attribute, bit, field in _FIELDS:
             setattr(self, attribute, getattr(detail, field) if detail.set & bit else None)
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
