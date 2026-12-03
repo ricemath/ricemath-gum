@@ -9,3 +9,4 @@ Wrote fixture replay and property tests first; started the expected missing-symb
 Focused race tests pass for both types: 64 summary, 82 Type A, 72 GUM validation, and 39 expanded multivariate cases each. Checking lints next.
 Lint found package stuttering and conversion checks; applied the packet naming correction (Validation), removed narrowing count conversions, split a property helper, and formatted both files.
 Added explicit validation precedence and decimal midpoint/carry tests; fixture replays and Rust property ports are all present within the 800-line limit.
+Lint now reports zero issues. Decimal carry tests caught incorrect test expectations (9.5 at one significant digit gives delta 5); corrected those expectations. Full gate is running.
