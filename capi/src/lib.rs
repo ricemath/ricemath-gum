@@ -708,7 +708,7 @@ macro_rules! extra_contributions {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(c: *const $ty, c_len: usize, u: *const $ty, u_len: usize, contributions: *mut $ty, contributions_len: usize, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["c", "c_len", "u", "u_len", "contributions", "contributions_len", "out"];
-            let result = (|| { pointers!(names, c => c.is_null(), u => u.is_null(), contributions => contributions.is_null(), out => out.is_null()); call(out, names, || {
+            let result = (|| { pointers!(names, c => c.is_null(), u => u.is_null(), contributions => contributions.is_null(), out => out.is_null()); call(out, &["c", "c_len", "u", "u_len", "out", "contributions_len", "result"], || {
                     // SAFETY: caller guarantees aligned, disjoint storage of each stated length; nulls were checked.
                     let (c, u, contributions) = unsafe { (core::slice::from_raw_parts(c, c_len), core::slice::from_raw_parts(u, u_len), core::slice::from_raw_parts_mut(contributions, contributions_len)) };
                     ricemath_gum::budget::uncertainty_contributions(c, u, contributions)
@@ -728,7 +728,7 @@ macro_rules! extra_contribution_shares {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(c: *const $ty, c_len: usize, u: *const $ty, u_len: usize, contributions: *mut $ty, contributions_len: usize, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["c", "c_len", "u", "u_len", "contributions", "contributions_len", "out"];
-            let result = (|| { pointers!(names, c => c.is_null(), u => u.is_null(), contributions => contributions.is_null(), out => out.is_null()); call(out, names, || {
+            let result = (|| { pointers!(names, c => c.is_null(), u => u.is_null(), contributions => contributions.is_null(), out => out.is_null()); call(out, &["c", "c_len", "u", "u_len", "out", "contributions_len", "result"], || {
                     // SAFETY: caller guarantees aligned, disjoint storage of each stated length; nulls were checked.
                     let (c, u, contributions) = unsafe { (core::slice::from_raw_parts(c, c_len), core::slice::from_raw_parts(u, u_len), core::slice::from_raw_parts_mut(contributions, contributions_len)) };
                     ricemath_gum::budget::contribution_shares(c, u, contributions)
@@ -745,7 +745,7 @@ macro_rules! extra_output_covariance {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(c: *const $ty, c_len: usize, m: usize, v: *const $ty, v_len: usize, covariance: *mut $ty, covariance_len: usize, out: *mut u32, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["c", "c_len", "m", "v", "v_len", "covariance", "covariance_len", "out"];
-            let result = (|| { pointers!(names, c => c.is_null(), v => v.is_null(), covariance => covariance.is_null(), out => out.is_null()); call(out, names, || {
+            let result = (|| { pointers!(names, c => c.is_null(), v => v.is_null(), covariance => covariance.is_null(), out => out.is_null()); call(out, &["c", "c_len", "m", "v", "v_len", "out", "covariance_len", "result"], || {
                     // SAFETY: caller guarantees aligned, disjoint storage of each stated length; nulls were checked.
                     let (c, v, covariance) = unsafe { (core::slice::from_raw_parts(c, c_len), core::slice::from_raw_parts(v, v_len), core::slice::from_raw_parts_mut(covariance, covariance_len)) };
                     ricemath_gum::combine::output_covariance(c, m, v, covariance).map(|()| 0)
@@ -762,7 +762,7 @@ macro_rules! extra_output_correlation {
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $f(u_y: *const $ty, u_y_len: usize, m: usize, correlation: *mut $ty, correlation_len: usize, out: *mut u32, detail: *mut RmGumErrorDetail) -> i32 {
             let names = &["u_y", "u_y_len", "m", "correlation", "correlation_len", "out"];
-            let result = (|| { pointers!(names, u_y => u_y.is_null(), correlation => correlation.is_null(), out => out.is_null()); call(out, names, || {
+            let result = (|| { pointers!(names, u_y => u_y.is_null(), correlation => correlation.is_null(), out => out.is_null()); call(out, &["u_y", "u_y_len", "m", "out", "correlation_len", "result"], || {
                     // SAFETY: caller guarantees aligned, disjoint storage of each stated length; nulls were checked.
                     let (u_y, correlation) = unsafe { (core::slice::from_raw_parts(u_y, u_y_len), core::slice::from_raw_parts_mut(correlation, correlation_len)) };
                     ricemath_gum::combine::output_correlation(u_y, m, correlation).map(|()| 0)
