@@ -254,9 +254,14 @@ func TestConcurrentCallDetails(t *testing.T) {
 				if e != nil || math.Abs(y-2*a[0]) > 0 {
 					t.Errorf("own value %g %v", y, e)
 				}
-				_, e = Sample(gum.NewNormal(0.0, -float64(i+1)), &source{})
+				name := []string{"mean", "standard_deviation"}[i%2]
+				distribution := gum.NewNormal(0.0, -float64(i+1))
+				if i%2 == 0 {
+					distribution.Mean = math.NaN()
+				}
+				_, e = Sample(distribution, &source{})
 				var bad *gum.InvalidInputError
-				if !errors.As(e, &bad) || bad.Name != "standard_deviation" {
+				if !errors.As(e, &bad) || bad.Name != name {
 					t.Errorf("own error: %v", e)
 				}
 			}
