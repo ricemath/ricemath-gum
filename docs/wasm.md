@@ -136,10 +136,8 @@ core functions. All 43 numbered calls are implemented.
 | 41 | `type_b_trapezoidal` | `half_width, beta` | standard uncertainty |
 | 42 | `type_b_curvilinear_trapezoidal` | `half_width, d` | standard uncertainty |
 
-An MC summary contains `mean, standard_uncertainty, symmetric_low, symmetric_high,
-shortest_low, shortest_high`, in that order. Each input distribution occupies
-`kind, a, b, c` slots, as for `sample`. `trials` and adaptive `capacity` specify
-the internally allocated values buffer length. Each Monte Carlo call resets its
-SplitMix64 source to `seed`. Empty `r[]` means independent inputs in the budget;
-a nonempty `r[]` is the full correlation matrix. Multivariate `values[]` stores
+MC summary slots: `mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low,
+shortest_high`. Distributions use `kind, a, b, c`; each call initializes SplitMix64 with `seed`.
+`trials` or adaptive `capacity` sizes the internal values buffer. Empty budget `r[]` means
+independent inputs; otherwise it is the full correlation matrix. Multivariate values contain
 one row of `m` outputs per trial. Work and output buffers are allocated internally.
