@@ -1,4 +1,4 @@
-Previously missed: 32; killed by this row: 21; equivalent: 7; unresolved: 4.
+Previously missed: 32; killed by this row: 23; equivalent: 7; unresolved: 2.
 
 Only the seven entries explicitly marked equivalent have an equivalence argument. Other survivors are unresolved, not equivalent. Counts are limited to the original 32 mutations.
 
@@ -8,7 +8,7 @@ Only the seven entries explicitly marked equivalent have an equivalence argument
 | 413:23 | * with + | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 413:55 | * with + | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 413:55 | * with / | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
-| 417:45 | > with >= | MISSED: Changes bracketing at an exact tail equality; exact-root behavior has an existing defect. |
+| 417:45 | > with >= | Killed by exponential_probability_bounds_the_radius: the changed result exceeds a radius that already covers the requested exponential probability.
 | 419:17 | * with + | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 420:19 | += with *= | Equivalent: the bracket reaches a zero tail by hi=64 for m<=100, so neither 200 doublings nor a nonfinite hi is reached. |
 | 421:28 | || with && | Equivalent: the bracket reaches a zero tail by hi=64 for m<=100, so neither 200 doublings nor a nonfinite hi is reached. |
@@ -16,7 +16,7 @@ Only the seven entries explicitly marked equivalent have an equivalence argument
 | 421:22 | > with >= | Equivalent: the bracket reaches a zero tail by hi=64 for m<=100, so neither 200 doublings nor a nonfinite hi is reached. |
 | 427:27 | * with + | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 427:27 | * with / | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
-| 431:14 | > with >= | MISSED: Changes which endpoint receives a zero residual; the existing exact-root return defect can change the result. |
+| 431:14 | > with >= | Killed by exponential_probability_bounds_the_radius: the changed result exceeds a radius that already covers the requested exponential probability.
 | 437:38 | + with - | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 437:54 | * with + | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
 | 437:44 | - with / | Killed by tests/mutants_2_coverage.rs using independent oracle values, exact rounded bits, or the m=1/m=2 identities. |
@@ -46,10 +46,13 @@ Validation
 - tests/mutants_2_coverage.rs: strict_oracle_neighborhoods and single_precision_oracle_neighborhoods compare against existing generated O references; the former also replays O/X coverage fixtures through tests/common/.
 - two_output_extreme_probabilities uses the exact exponential identity for two outputs, and single_output_extreme_probabilities checks the one-output normal identity.
 - correctly_rounded_twenty_output_reference and correctly_rounded_single_precision_references require the nearest-representable O result for six selected fixture cases.
-- Each new test completed below five seconds; the six-test focused run completed in 0.50 seconds.
-- Mutation verification uses cargo-mutants 27.1.0, two CPU-limited workers, and all 76 mutations on the listed lines, building the new test target and the existing coverage-region tests. The final run caught 64, missed 11, and found one unviable, with no timeouts. Full-file runs were started but interrupted because rebuilding unrelated test binaries was too slow for this session.
+- exponential_probability_bounds_the_radius checks independent exponential upper bounds at radii 1 and 1/2, catching overshoot without requiring the existing underestimation defect to be fixed.
+- Each new test completed below five seconds; the seven-test focused runs completed in 0.40 seconds in both std and no_std modes.
+- Mutation verification uses cargo-mutants 27.1.0, two CPU-limited workers, and all 76 mutations on the listed lines, building the new test target and the existing coverage-region tests. The six-test run caught 64, missed 11, and found one unviable, with no timeouts. A subsequent seventh test killed the two bracketing/residual equality variants in a targeted rerun (2 tested, 2 caught). Full-file runs were started but interrupted because rebuilding unrelated test binaries was too slow for this session.
 
-Four unresolved equality mutations remain at 417:45, 431:14, 439:49, and 439:64. They are recorded as MISSED above; no equivalence claim is made. A continuation must establish independent expectations that distinguish their behavior without asserting an incorrect baseline result.
+Two unresolved equality mutations remain at 439:49 and 439:64. They are recorded as MISSED above; no equivalence claim is made. A continuation must establish independent expectations that distinguish their behavior without asserting an incorrect baseline result.
+
+Isolated scratch-copy comparisons establish that these two survivors change output bits: at m=1, p=0.501, changing >lo to >=lo gives 0.676064018891723 instead of 0.6760640188917232; at m=1, p=0.3829249225480262, changing <hi to <=hi gives 0.5 instead of 0.25. The latter repairs this particular exact-root example, so the baseline defect must not be made an expected value in a regression test.
 
 Existing production defects (not changed)
 
