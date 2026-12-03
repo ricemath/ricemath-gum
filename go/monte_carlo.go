@@ -193,13 +193,13 @@ func mcTolerance[T Float](values []T, digits uint32) (T, error) {
 	for powi(10.0, e+1) <= float64(u) {
 		e++
 	}
-	return T(0.5 * powi(10.0, e-int32(digits)+1)), nil
+	return T(0.5 * math.Pow(10, float64(e)-float64(digits)+1)), nil
 }
 
 func mcStable[T Float](squares [4]T, h int, delta T) bool {
 	divisor := T(T(h-1) * T(h))
 	for _, s := range squares {
-		if !(T(2*sqrt(s/divisor)) <= delta) {
+		if sd := T(2*sqrt(s/divisor)); sd > delta || isNaN(sd) {
 			return false
 		}
 	}
@@ -234,8 +234,8 @@ func MonteCarloAdaptive[T Float](model Model[Plain[T]], inputs []Distribution[T]
 		if m > len(values)-end {
 			return result, mcFull()
 		}
-		next := end + m
-		batch := values[end:next]
+		batch := values[end : end+m]
+		end += m
 		if err := mcTrials(model, inputs, rng, x, batch); err != nil {
 			return result, err
 		}
@@ -250,7 +250,6 @@ func MonteCarloAdaptive[T Float](model Model[Plain[T]], inputs []Distribution[T]
 			means[i] += d / T(h)
 			squares[i] += T(d * T(q-means[i]))
 		}
-		end = next
 		if h < 2 {
 			continue
 		}

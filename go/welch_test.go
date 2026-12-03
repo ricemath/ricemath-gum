@@ -38,25 +38,9 @@ func welchReplay[T Float](t *testing.T) {
 	t.Logf("type_b %T: %+v", T(0), report)
 }
 
-func welchProperties[T Float](t *testing.T) {
-	t.Helper()
-	large := T(1e30)
-	if !is32[T]() {
-		large = fromF64[T](1e100)
-	}
-	y, err := EffectiveDegreesOfFreedom([]T{large, large}, []T{1, 1}, []T{3, 3})
-	check(t, err == nil)
-	closeTo(t, float64(y), 6, 96*float64(epsilon[T]()))
-}
-
 func TestEffectiveDegreesOfFreedomReplay(t *testing.T) {
 	welchReplay[float64](t)
 	welchReplay[float32](t)
-}
-
-func TestEffectiveDegreesOfFreedomProperties(t *testing.T) {
-	welchProperties[float64](t)
-	welchProperties[float32](t)
 }
 
 func TestEffectiveDegreesOfFreedomInputChecks(t *testing.T) {
@@ -67,4 +51,9 @@ func TestEffectiveDegreesOfFreedomInputChecks(t *testing.T) {
 		_, err := EffectiveDegreesOfFreedom(tt.c, tt.u, tt.nu)
 		check(t, errorMatches("InvalidInput:"+tt.name, err))
 	}
+}
+
+func TestEffectiveDegreesOfFreedomScaledOverflow(t *testing.T) {
+ a,e:=EffectiveDegreesOfFreedom([]float64{1e100,1e100},[]float64{1,1},[]float64{3,3});check(t,e==nil);closeTo(t,a,6,96*float64(epsilon[float64]()))
+ b,e:=EffectiveDegreesOfFreedom([]float32{1e30,1e30},[]float32{1,1},[]float32{3,3});check(t,e==nil);closeTo(t,float64(b),6,96*float64(epsilon[float32]()))
 }

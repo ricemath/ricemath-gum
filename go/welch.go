@@ -37,7 +37,7 @@ func checkNu[T Float](nu []T, n int) error {
 		return err
 	}
 	for _, v := range nu {
-		if !(v > 0) {
+		if v <= 0 || isNaN(v) {
 			return invalid("nu", "each value must be positive or positive infinity")
 		}
 	}

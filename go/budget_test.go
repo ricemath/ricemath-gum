@@ -2,6 +2,7 @@ package gum
 
 import (
 	"os"
+"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -72,7 +73,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"budget", "combine", "coverage", "dual", "jet", "monte_carlo", "normal", "sampling", "second_order", "student_t", "summary", "welch"} {
-		data, err := os.ReadFile("../src/" + module + ".rs")
+		data, err := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
 		if err != nil {
 			t.Fatal(err)
 		}
