@@ -34,12 +34,8 @@ func native64() api[float64] {
 		binary:   map[string]func(float64, float64) (float64, error){"student_t_cdf": StudentTCdf, "student_t_quantile": StudentTQuantile, "coverage_factor": CoverageFactor, "coverage_probability": CoverageProbability},
 		two:      map[string]func([]float64, []float64) (float64, error){"combined_standard_uncertainty": CombinedStandardUncertainty, "combined_standard_uncertainty_covariance": CombinedStandardUncertaintyCovariance},
 		three:    map[string]func([]float64, []float64, []float64) (float64, error){"combined_standard_uncertainty_correlated": CombinedStandardUncertaintyCorrelated, "effective_degrees_of_freedom": EffectiveDegreesOfFreedom},
-		expanded: ExpandedUncertainty,
-		uniform:  UniformOpen,
-		sample:   Sample,
-		summary:  NewMcSummary,
-		fixed:    MonteCarloFixed,
-		adaptive: MonteCarloAdaptive,
+		expanded: ExpandedUncertainty, uniform: UniformOpen, sample: Sample,
+		summary: NewMcSummary, fixed: MonteCarloFixed, adaptive: MonteCarloAdaptive,
 	}
 }
 
@@ -49,12 +45,8 @@ func native32() api[float32] {
 		binary:   map[string]func(float32, float32) (float32, error){"student_t_cdf": StudentTCdfF32, "student_t_quantile": StudentTQuantileF32, "coverage_factor": CoverageFactorF32, "coverage_probability": CoverageProbabilityF32},
 		two:      map[string]func([]float32, []float32) (float32, error){"combined_standard_uncertainty": CombinedStandardUncertaintyF32, "combined_standard_uncertainty_covariance": CombinedStandardUncertaintyCovarianceF32},
 		three:    map[string]func([]float32, []float32, []float32) (float32, error){"combined_standard_uncertainty_correlated": CombinedStandardUncertaintyCorrelatedF32, "effective_degrees_of_freedom": EffectiveDegreesOfFreedomF32},
-		expanded: ExpandedUncertaintyF32,
-		uniform:  UniformOpenF32,
-		sample:   SampleF32,
-		summary:  NewMcSummaryF32,
-		fixed:    MonteCarloFixedF32,
-		adaptive: MonteCarloAdaptiveF32,
+		expanded: ExpandedUncertaintyF32, uniform: UniformOpenF32, sample: SampleF32,
+		summary: NewMcSummaryF32, fixed: MonteCarloFixedF32, adaptive: MonteCarloAdaptiveF32,
 	}
 }
 
@@ -64,12 +56,8 @@ func pure[T gum.Float]() api[T] {
 		binary:   map[string]func(T, T) (T, error){"student_t_cdf": gum.StudentTCdf[T], "student_t_quantile": gum.StudentTQuantile[T], "coverage_factor": gum.CoverageFactor[T], "coverage_probability": gum.CoverageProbability[T]},
 		two:      map[string]func([]T, []T) (T, error){"combined_standard_uncertainty": gum.CombinedStandardUncertainty[T], "combined_standard_uncertainty_covariance": gum.CombinedStandardUncertaintyCovariance[T]},
 		three:    map[string]func([]T, []T, []T) (T, error){"combined_standard_uncertainty_correlated": gum.CombinedStandardUncertaintyCorrelated[T], "effective_degrees_of_freedom": gum.EffectiveDegreesOfFreedom[T]},
-		expanded: gum.ExpandedUncertainty[T],
-		uniform:  gum.UniformOpen[T],
-		sample:   gum.Sample[T],
-		summary:  gum.NewMcSummary[T],
-		fixed:    gum.MonteCarloFixed[T],
-		adaptive: gum.MonteCarloAdaptive[T],
+		expanded: gum.ExpandedUncertainty[T], uniform: gum.UniformOpen[T], sample: gum.Sample[T],
+		summary: gum.NewMcSummary[T], fixed: gum.MonteCarloFixed[T], adaptive: gum.MonteCarloAdaptive[T],
 	}
 }
 
@@ -83,35 +71,17 @@ func (s *source) NextU64() uint64 {
 	return z ^ (z >> 31)
 }
 
-func num(t testing.TB, s string) float64 {
-	t.Helper()
-	v, ok, e := fixture.Float(s)
-	if e != nil || !ok {
-		t.Fatalf("number %q: %v", s, e)
-	}
-	return v
-}
+func num(t testing.TB, s string) float64 { t.Helper(); return parsed(strconv.ParseFloat(s, 64)) }
 
 func integer(t testing.TB, s string) int {
 	t.Helper()
 	if s == "-" {
 		return 0
 	}
-	v, e := strconv.Atoi(s)
-	if e != nil {
-		t.Fatal(e)
-	}
-	return v
+	return parsed(strconv.Atoi(s))
 }
 
-func word(t testing.TB, s string) uint64 {
-	t.Helper()
-	v, e := strconv.ParseUint(s, 10, 64)
-	if e != nil {
-		t.Fatal(e)
-	}
-	return v
-}
+func word(t testing.TB, s string) uint64 { t.Helper(); return parsed(strconv.ParseUint(s, 10, 64)) }
 
 func dist[T gum.Float](name string, a []T) gum.Distribution[T] {
 	switch name {
@@ -412,3 +382,10 @@ func panicChecks[T gum.Float](t *testing.T, a api[T]) {
 	}
 }
 func TestCallbackPanics(t *testing.T) { panicChecks(t, native64()); panicChecks(t, native32()) }
+
+func parsed[T any](value T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return value
+}
