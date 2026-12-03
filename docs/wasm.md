@@ -7,11 +7,11 @@ a plain C ABI. It uses no wasm-bindgen and requires no WebAssembly imports.
 
 | Part | Content | Status |
 |---|---|---|
-| 1 | Crate, numbered ABI, 22 calls, ABI reference | Implemented |
-| 2 | Remaining numbered calls | Implemented |
+| 1 | Crate, numbered ABI, 22 calls, ABI reference | done |
+| 2 | Remaining numbered calls | done |
 | 3 | JavaScript wrapper | done |
-| 4 | Gate integration, types check, fixture replay | Pending |
-| 5 | Wrapper documentation and example | Pending |
+| 4 | Gate integration, types check, fixture replay | done |
+| 5 | Wrapper documentation and example | done |
 
 Build from the repository root with the target installed:
 
@@ -21,6 +21,32 @@ cargo build --offline --locked --release --target wasm32-unknown-unknown -p rice
 
 The module is `target/wasm32-unknown-unknown/release/ricemath_gum_wasm.wasm`.
 `WebAssembly.Module.imports(module)` returns `[]`.
+
+## Build
+
+Installing the target is an owner step: `rustup target add wasm32-unknown-unknown`.
+Then build from the repository root:
+
+```sh
+cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-gum-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_gum_wasm.wasm`.
+
+## Use from Node
+
+Read the `.wasm` file, pass the bytes to `load` from `wasm/js/gum.js`, and call
+members of `f64` or `f32`. See [JavaScript wrapper](#javascript-wrapper) for the
+member table and [Example](#example) for a complete program.
+
+## Rules
+
+- Use one module instance per thread. An instance has one linear memory and one result area.
+- The module has no imports: `WebAssembly.Module.imports(module)` returns `[]`.
+- `f32` members round each float argument to f32 and widen the result to f64.
+- A list has at most 16,777,216 values; larger lists give status 100.
+- A panic in the module is a `WebAssembly.RuntimeError`, not a `GumError`.
+- The package is private and is not published.
 
 ## Module ABI
 
@@ -303,4 +329,28 @@ Run the checks from the repository root after the gate has built the module:
 cargo run --offline --locked -j 2 --quiet -p ricemath-gum-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/check-types.mjs
 node wasm/tests/replay.mjs
+```
+
+## Example
+
+[wasm/js/example.mjs](../wasm/js/example.mjs) calls five members from different
+modules and reports an invalid probability with its status and error details.
+Run it from the repository root after building the module:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_gum_wasm.wasm
+```
+
+The gate runs this program and compares its output with the following block.
+Every result and error detail below comes from the module.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+version 0.1.0
+normalCdf(0) = 0.5
+studentTQuantile(0.975, 10) = 2.228138851986275
+combinedStandardUncertainty([3, 4], [1, 1]) = 5
+typeBRectangular(1) = 0.5773502691896258
+typeAEvaluation([1, 2, 3, 4, 5]) = {"mean":3,"standard_deviation":1.5811388300841898,"standard_uncertainty":0.7071067811865476,"degrees_of_freedom":4}
+error: status 257, code invalid_input, input p, reason must be finite and strictly between 0 and 1
 ```
