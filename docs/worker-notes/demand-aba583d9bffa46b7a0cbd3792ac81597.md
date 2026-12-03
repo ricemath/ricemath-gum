@@ -12,3 +12,4 @@ Workspace tests, C fixture replay and 46 Rust doctests passed. The gate is now r
 no_std tests and rustdoc checks passed; gate continues through microcontroller builds, C examples, and the existing Go/Perl checks.
 Microcontroller builds, generated C header, 390 C smoke checks, and both C example variants passed. Gate is running Go tooling; waiting for its final result.
 Gate stopped at Staticcheck because its default cache is read-only in this sandbox. Rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp.
+Gate rerun with writable temporary caches has passed formatting, lint checks and workspace Rust tests again; C replay is in progress.
