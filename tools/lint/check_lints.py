@@ -277,17 +277,15 @@ def rule_5(root: pathlib.Path, faults: list[str]) -> None:
     entry = r'"[^"\n]+"\s*=\s*\[(?:\s*"[A-Z]+[0-9]+"(?:\s*,\s*"[A-Z]+[0-9]+")*\s*,?)?\s*\]'
     if any(not re.fullmatch(entry, line) for line in meaningful(text) if line.startswith('"')):
         faults.append("tools/lint/ruff-baseline.toml: invalid per-file ignore entry")
-    ruff = shutil.which("ruff")
-    if ruff is None:
+    if shutil.which("ruff") is None:
         return
-    py = [str(p.relative_to(root)) for d in ("tools", "tests") for p in files(root / d, ".py")
-          if (root / d).is_dir()]
-    if not py:
-        return
-    # The fixed launcher treats the resolved Ruff path and repository paths as arguments.
+    # Match files(): only Python files, including ignored files, outside SKIP directories.
+    # Keep the command fixed; repository file names never become command arguments.
     run = subprocess.run(
-        ["/usr/bin/env", "--", ruff, "check", "--config", "tools/lint/ruff.toml",
-         "--output-format", "json", *py],
+        ["/usr/bin/env", "ruff", "check", "--config", "tools/lint/ruff.toml",
+         "--config", 'include = ["*.py"]',
+         "--config", 'exclude = ["target", ".git", "node_modules"]',
+         "--no-respect-gitignore", "--output-format", "json", "tools", "tests"],
         cwd=root, capture_output=True, text=True, check=False)
     found = {(str(pathlib.Path(r["filename"]).resolve().relative_to(root.resolve())), r["code"])
              for r in json.loads(run.stdout or "[]") if r.get("code")}
