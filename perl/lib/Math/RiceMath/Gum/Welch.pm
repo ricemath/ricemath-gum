@@ -4,7 +4,8 @@ use warnings;
 use Math::RiceMath::Gum::Combine;
 use Math::RiceMath::Gum::Scalar;
 our $VERSION = '0.1.0';
-my ($R,$BAD,$VAL,$CU,$LEN,$FINITE,$DIV)= (map {Math::RiceMath::Gum::Combine->can($_)} qw(_round _bad _value _check_c_u _check_len _finite)), Math::RiceMath::Gum::Scalar->can('_divide');
+my ($R,$BAD,$VAL,$CU,$LEN,$FINITE)=map {Math::RiceMath::Gum::Combine->can($_)} qw(_round _bad _value _check_c_u _check_len _finite);
+my $DIV=Math::RiceMath::Gum::Scalar->can('_divide');
 sub _nu {my ($nu,$n)=@_; $LEN->('nu',$nu,$n); $BAD->('nu','must be positive') if grep {!($_>0)} @{$nu}; return}
 sub effective_degrees_of_freedom {
  my ($c,$u,$nu)=@_; my $n=$CU->($c,$u); _nu($nu,$n);
