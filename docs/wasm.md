@@ -7,8 +7,8 @@ a plain C ABI. It uses no wasm-bindgen and requires no WebAssembly imports.
 
 | Part | Content | Status |
 |---|---|---|
-| 1 | Crate, numbered ABI, 22 calls, ABI reference | Implemented |
-| 2 | Remaining numbered calls | Implemented |
+| 1 | Crate, numbered ABI, 22 calls, ABI reference | done |
+| 2 | Remaining numbered calls | done |
 | 3 | JavaScript wrapper | done |
 | 4 | Gate integration, types check, fixture replay | done |
 | 5 | Wrapper documentation and example | done |
