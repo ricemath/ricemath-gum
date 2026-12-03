@@ -3,6 +3,7 @@ package gum
 import (
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -108,7 +109,7 @@ func coverageData[T Float](t *testing.T, name string, count int) {
 	if is32[T]() {
 		suffix = "_f32"
 	}
-	data, err := os.ReadFile("../tests/data/" + name + suffix + ".tsv")
+	data, err := os.ReadFile(filepath.Clean("../tests/data/" + name + suffix + ".tsv"))
 	check(t, err == nil)
 	var r replayReport
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
@@ -129,6 +130,7 @@ func coverageData[T Float](t *testing.T, name string, count int) {
 			t.Errorf("%s %s: %s", name, line, why)
 		}
 	}
+	t.Logf("%s %T: %+v", name, T(0), r)
 	check(t, r.rows == count && r.errorRows >= 8)
 	t.Logf("%s %T: %+v", name, T(0), r)
 }

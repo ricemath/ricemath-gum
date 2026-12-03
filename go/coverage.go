@@ -219,7 +219,7 @@ func CoverageRegionFactor[T Float](p T, m uint32) (T, error) {
 		density := exp(T(T((lnNorm+ln2)+T((mf-1)*ln(x))) - h))
 		newton := x + f/density
 		next := newton
-		if step%3 == 2 || !(newton > lo && newton < hi) {
+		if step%3 == 2 || newton <= lo || newton >= hi || isNaN(newton) {
 			next = T((lo + hi) * 0.5)
 		}
 		done := abs(next-x) <= T(T(2*epsilon[T]())*next) || hi-lo <= T(epsilon[T]()*hi)

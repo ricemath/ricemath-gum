@@ -141,32 +141,13 @@ func StudentTQuantile[T Float](p, nu T) (T, error) {
 	}
 	q, n := float64(fmin(p, 1-p)), float64(nu)
 	target := math.Log(q)
-	lo, hi := 0.0, 1.0
 	largest := math.MaxFloat64
 	if is32[T]() {
 		largest = math.MaxFloat32
 	}
-	for {
-		tail, err := studentLogTail(hi, n)
-		if err != nil {
-			return 0, err
-		}
-		if tail <= target {
-			break
-		}
-		lo = hi
-		hi *= 4
-		if hi > largest {
-			hi = largest
-			tail, err = studentLogTail(hi, n)
-			if err != nil {
-				return 0, err
-			}
-			if tail > target {
-				return 0, &NoValueError{Reason: "quantile overflows"}
-			}
-			break
-		}
+	lo, hi, err := studentBracket(target, n, largest)
+	if err != nil {
+		return 0, err
 	}
 	t := float64(lo*0.5) + float64(hi*0.5)
 	for range 200 {
@@ -194,4 +175,31 @@ func StudentTQuantile[T Float](p, nu T) (T, error) {
 		t = next
 	}
 	return 0, &NoConvergenceError{Reason: "quantile iteration"}
+}
+
+func studentBracket(target, n, largest float64) (float64, float64, error) {
+	lo, hi := 0.0, 1.0
+	for {
+		tail, err := studentLogTail(hi, n)
+		if err != nil {
+			return 0, 0, err
+		}
+		if tail <= target {
+			break
+		}
+		lo = hi
+		hi *= 4
+		if hi > largest {
+			hi = largest
+			tail, err = studentLogTail(hi, n)
+			if err != nil {
+				return 0, 0, err
+			}
+			if tail > target {
+				return 0, 0, &NoValueError{Reason: "quantile overflows"}
+			}
+			break
+		}
+	}
+	return lo, hi, nil
 }
