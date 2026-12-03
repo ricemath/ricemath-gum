@@ -19,9 +19,9 @@ type McSummary[T Float] struct {
 	Mean, StandardUncertainty, SymmetricLow, SymmetricHigh, ShortestLow, ShortestHigh T
 }
 
-// GumValidation compares absolute endpoint differences to delta=10^l/2,
+// Validation compares absolute endpoint differences to delta=10^l/2,
 // all in the output unit. NewGumValidation reports domain or arithmetic errors.
-type GumValidation[T Float] struct {
+type Validation[T Float] struct {
 	DLow, DHigh, Delta T
 	Passed             bool
 }
@@ -85,8 +85,8 @@ func TypeACorrelation[T Float](x, y []T) (T, error) {
 	return fmin(fmax(r, -1), 1), nil
 }
 
-func observationCount[T Float](name string, x []T) (uint32, error) {
-	if uint64(len(x)) > math.MaxUint32 {
+func observationCount[T Float](name string, x []T) (int, error) {
+	if int64(len(x)) > math.MaxUint32 {
 		return 0, invalid(name, "too many observations")
 	}
 	if len(x) < 2 {
@@ -95,10 +95,10 @@ func observationCount[T Float](name string, x []T) (uint32, error) {
 	if err := checkAllFinite(name, x); err != nil {
 		return 0, err
 	}
-	return uint32(len(x)), nil
+	return int(len(x)), nil
 }
 
-func pairedCount[T Float](x, y []T) (uint32, error) {
+func pairedCount[T Float](x, y []T) (int, error) {
 	n, err := observationCount("x", x)
 	if err != nil {
 		return 0, err
@@ -112,7 +112,7 @@ func pairedCount[T Float](x, y []T) (uint32, error) {
 	return n, nil
 }
 
-func evaluateObservations[T Float](x []T, n uint32) (TypeA[T], error) {
+func evaluateObservations[T Float](x []T, n int) (TypeA[T], error) {
 	mean, err := value(summarySum(len(x), func(i int) T { return x[i] }) / T(n))
 	if err != nil {
 		return TypeA[T]{}, err
@@ -129,7 +129,7 @@ func evaluateObservations[T Float](x []T, n uint32) (TypeA[T], error) {
 	return TypeA[T]{Mean: mean, StandardDeviation: sd, StandardUncertainty: u, DegreesOfFreedom: T(n - 1)}, nil
 }
 
-func covarianceOfMeans[T Float](x, y []T, mx, my T, n uint32) (T, error) {
+func covarianceOfMeans[T Float](x, y []T, mx, my T, n int) (T, error) {
 	return value(summarySum(len(x), func(i int) T { return (x[i] - mx) * (y[i] - my) }) / T(T(n)*T(n-1)))
 }
 
@@ -162,7 +162,7 @@ func NewMcSummary[T Float](values []T, p T) (McSummary[T], error) {
 	if !isFinite(p) || p <= 0 || p >= 1 {
 		return McSummary[T]{}, invalid("p", "must be finite and in (0, 1)")
 	}
-	if uint64(len(values)) > math.MaxUint32 {
+	if int64(len(values)) > math.MaxUint32 {
 		return McSummary[T]{}, invalid("values", "too many values")
 	}
 	q, r, err := summaryCoverageCounts(len(values), float64(p))
@@ -170,7 +170,7 @@ func NewMcSummary[T Float](values []T, p T) (McSummary[T], error) {
 		return McSummary[T]{}, err
 	}
 	slices.Sort(values)
-	a, err := evaluateObservations(values, uint32(len(values)))
+	a, err := evaluateObservations(values, len(values))
 	if err != nil {
 		return McSummary[T]{}, err
 	}
@@ -200,37 +200,40 @@ func summaryCoverageCounts(m int, p float64) (int, int, error) {
 // rounding uMc to significantDigits gives c*10^l. All quantities share one unit.
 // InvalidInputError checks y, u_expanded, low, high, u_mc, significant_digits in
 // order; nonfinite differences give NoValueError. Digits must be in 1..6.
-func NewGumValidation[T Float](y, uExpanded, low, high, uMc T, significantDigits uint32) (GumValidation[T], error) {
+func NewGumValidation[T Float](y, uExpanded, low, high, uMc T, significantDigits uint32) (Validation[T], error) {
 	for _, c := range []struct {
 		ok   bool
 		name string
 	}{
-		{isFinite(y), "y"}, {isFinite(uExpanded) && uExpanded >= 0, "u_expanded"},
-		{isFinite(low), "low"}, {isFinite(high) && high >= low, "high"},
-		{isFinite(uMc) && uMc > 0, "u_mc"}, {significantDigits >= 1 && significantDigits <= 6, "significant_digits"},
+		{isFinite(y), "y"},
+		{isFinite(uExpanded) && uExpanded >= 0, "u_expanded"},
+		{isFinite(low), "low"},
+		{isFinite(high) && high >= low, "high"},
+		{isFinite(uMc) && uMc > 0, "u_mc"},
+		{significantDigits >= 1 && significantDigits <= 6, "significant_digits"},
 	} {
 		if !c.ok {
-			return GumValidation[T]{}, invalid(c.name, "outside the argument domain")
+			return Validation[T]{}, invalid(c.name, "outside the argument domain")
 		}
 	}
 	text := strconv.FormatFloat(float64(uMc), 'e', int(significantDigits-1), 64)
-	exponent, err := strconv.Atoi(text[strings.LastIndexByte(text, 'e')+1:])
+	exponent, err := strconv.ParseInt(text[strings.LastIndexByte(text, 'e')+1:], 10, 32)
 	if err != nil {
-		return GumValidation[T]{}, &NoValueError{Reason: "format failed"}
+		return Validation[T]{}, &NoValueError{Reason: "format failed"}
 	}
 	delta := T(0.5 * powi(10.0, int32(exponent)-int32(significantDigits-1)))
 	dl, err := value(abs(y - uExpanded - low))
 	if err != nil {
-		return GumValidation[T]{}, err
+		return Validation[T]{}, err
 	}
 	dh, err := value(abs(y + uExpanded - high))
 	if err != nil {
-		return GumValidation[T]{}, err
+		return Validation[T]{}, err
 	}
-	return GumValidation[T]{DLow: dl, DHigh: dh, Delta: delta, Passed: dl <= delta && dh <= delta}, nil
+	return Validation[T]{DLow: dl, DHigh: dh, Delta: delta, Passed: dl <= delta && dh <= delta}, nil
 }
 
-func multivariateShape[T Float](values []T, m int) (uint32, int, error) {
+func multivariateShape[T Float](values []T, m int) (int, int, error) {
 	if err := checkAllFinite("values", values); err != nil {
 		return 0, 0, err
 	}
@@ -238,7 +241,7 @@ func multivariateShape[T Float](values []T, m int) (uint32, int, error) {
 		return 0, 0, invalid("m", "must be positive and divide values.len()")
 	}
 	n := len(values) / m
-	if uint64(n) > math.MaxUint32 {
+	if int64(n) > math.MaxUint32 {
 		return 0, 0, invalid("values", "too many trials")
 	}
 	if n < 2 {
@@ -247,7 +250,7 @@ func multivariateShape[T Float](values []T, m int) (uint32, int, error) {
 	if m > int(^uint(0)>>1)/m {
 		return 0, 0, invalid("m", "matrix length overflow")
 	}
-	return uint32(n), m * m, nil
+	return int(n), m * m, nil
 }
 
 // McMultivariateSummary writes compensated column means and unbiased covariance
@@ -283,7 +286,7 @@ func McMultivariateSummary[T Float](values []T, m int, estimate, covariance []T)
 	return nil
 }
 
-func summaryRegionInputs[T Float](values []T, m int, estimate, covariance []T, p T, work []T) (uint32, int, error) {
+func summaryRegionInputs[T Float](values []T, m int, estimate, covariance []T, p T, work []T) (int, int, error) {
 	n, mm, err := multivariateShape(values, m)
 	if err != nil {
 		return 0, 0, err

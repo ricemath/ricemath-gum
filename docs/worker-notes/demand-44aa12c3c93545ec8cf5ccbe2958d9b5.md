@@ -7,3 +7,4 @@ Read the Rust summary implementation and fixture formats; tests will cover valid
 - 2026-12-03T05:41:15Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-44aa12c3c93545ec8cf5ccbe2958d9b5.md, go/summary_test.go.
 Wrote fixture replay and property tests first; started the expected missing-symbol failure and ported all seven APIs.
 Focused race tests pass for both types: 64 summary, 82 Type A, 72 GUM validation, and 39 expanded multivariate cases each. Checking lints next.
+Lint found package stuttering and conversion checks; applied the packet naming correction (Validation), removed narrowing count conversions, split a property helper, and formatted both files.
