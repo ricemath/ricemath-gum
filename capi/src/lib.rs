@@ -573,10 +573,8 @@ impl<T: Float> Model<T> for TaylorCallback<T> {
         let t = if i == j {
             S::constant(T::ZERO)
         } else {
-            {
-                let b = x.get(j).copied().unwrap_or_else(|| S::constant(T::NAN));
-                b - S::constant(b.value())
-            }
+            let b = x.get(j).copied().unwrap_or_else(|| S::constant(T::NAN));
+            b - S::constant(b.value())
         };
         // Reconstruct the returned Taylor polynomial in the core's seeded scalar type.
         S::constant(value)

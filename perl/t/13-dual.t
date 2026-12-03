@@ -3,11 +3,12 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use Carp    qw(croak);
 use FindBin qw($Bin);
 use File::Spec;
 use lib "$FindBin::Bin/../lib", "$FindBin::Bin/lib";
-use Fixture                 qw(read_rows num check_error check_value);
-use Math::RiceMath::Gum     qw(sensitivity_coefficients mixed_derivatives);
+use Fixture             qw(read_rows num check_error check_value);
+use Math::RiceMath::Gum qw(sensitivity_coefficients mixed_derivatives);
 use Math::RiceMath::Gum::Dual;
 use Math::RiceMath::Gum::Jet;
 use Math::RiceMath::Gum::Scalar;
@@ -32,8 +33,8 @@ my %MODEL = (
 
 sub model {
     my ($variant) = @_;
-    my ($name) = split m{/}x, $variant;
-    my $code = $MODEL{$name} or die "not a model: $name";
+    my ($name)    = split m{/}x, $variant;
+    my $code      = $MODEL{$name} or croak "not a model: $name";
     return Math::RiceMath::Gum::Model->new( 'eval' => sub { $code->( @{ $_[0] } ) } );
 }
 
@@ -79,7 +80,8 @@ sub replay {
 my $total = 0;
 for my $case ( [ 'values.tsv', $EPS, 0 ], [ 'values_f32.tsv', $EPS32, 1 ] ) {
     my ( $rows, $fail ) = replay( @{$case} );
-    is( $fail, [], "$case->[0]: every row of sensitivity_coefficients and mixed_derivatives passes" );
+    is( $fail, [],
+        "$case->[0]: every row of sensitivity_coefficients and mixed_derivatives passes" );
     is( $rows, 453, "$case->[0]: all 453 rows replayed" );
     $total += $rows;
 }
@@ -112,3 +114,5 @@ for my $index ( [ -1, 0 ], [ 0, -1 ] ) {
 }
 
 done_testing;
+
+1;
