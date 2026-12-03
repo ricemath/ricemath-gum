@@ -7,7 +7,7 @@ import ctypes
 import enum
 import inspect
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from ricemath_gum import _native
 from ricemath_gum._errors import check
@@ -91,7 +91,7 @@ KINDS = {name: (kinds, result) for name, kinds, result in _native.PROTOTYPES}
 KINDS.update({name: (kinds, result) for name, _, kinds, result in EXTRA})
 
 
-def _records(real: type) -> tuple[type, type]:
+def _records(real: type[ctypes.c_double] | type[ctypes.c_float]) -> tuple[type, type]:
     summary = real * 6
 
     class Adaptive(ctypes.Structure):
@@ -112,7 +112,7 @@ def _model(real: type) -> type:
     return ctypes.CFUNCTYPE(real, ctypes.POINTER(real), ctypes.c_size_t, ctypes.c_void_p)
 
 
-for _name, _, _kinds, _result in EXTRA:
+for _name, _, _kinds, _result_kind in EXTRA:
     for _suffix, _real in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
         _types = {
             "g": [
@@ -125,9 +125,9 @@ for _name, _, _kinds, _result in EXTRA:
         _args = []
         for _kind in _kinds:
             _args += _types[_kind] if _kind in _types else _native.argtypes(_kind, "x", _real)[:-2]
-        _out = RECORDS[_real][0 if _result == "s" else 1] if _result in "sh" else _real
+        _out = RECORDS[_real][0 if _result_kind == "s" else 1] if _result_kind in "sh" else _real
         _args += [
-            ctypes.POINTER(ctypes.c_uint32) if _result == "u" else ctypes.POINTER(_out),
+            ctypes.POINTER(ctypes.c_uint32) if _result_kind == "u" else ctypes.POINTER(_out),
             ctypes.POINTER(_native.Detail),
         ]
         _function = getattr(_native.LIB, f"rm_gum_{_name}{_suffix}")
@@ -160,18 +160,23 @@ def _plain(model: Callable, errors: list[BaseException]) -> Callable:
 
 
 def _result(out: object, result: str) -> object:
+    # The result tag determines the fields of the dynamically created ctypes record.
+    record = cast("Any", out)
     if result == "h":
-        return (*_result(out.summary, "s"), out.trials, out.batches, out.numerical_tolerance)
-    return tuple(out) if result in "st45" else out.value
+        return (*record.summary, record.trials, record.batches, record.numerical_tolerance)
+    return tuple(record) if result in "st45" else record.value
 
 
-def _call(name: str, suffix: str, args: tuple[object, ...]) -> object:
-    kinds, result = KINDS[name]
+def _arguments(
+    name: str,
+    suffix: str,
+    args: tuple[Any, ...],
+    errors: list[BaseException],
+) -> tuple[list[Any], list[tuple[list[float], Any]]]:
+    kinds, _ = KINDS[name]
     real = ctypes.c_float if suffix else ctypes.c_double
-    function = getattr(_native.LIB, f"rm_gum_{name}{suffix}")
     cargs: list[Any] = []
     outs: list[tuple[list[float], Any]] = []
-    errors: list[BaseException] = []
     for kind, value in zip(kinds, args, strict=True):
         if kind == "w":
             continue  # The C budget manages its derivative workspace internally.
@@ -195,6 +200,15 @@ def _call(name: str, suffix: str, args: tuple[object, ...]) -> object:
             cargs += [_native.taylor(real)(_taylor(value, width, errors)), None]
         else:
             cargs.append(value)
+    return cargs, outs
+
+
+def _call(name: str, suffix: str, args: tuple[object, ...]) -> object:
+    _, result = KINDS[name]
+    real = ctypes.c_float if suffix else ctypes.c_double
+    function = getattr(_native.LIB, f"rm_gum_{name}{suffix}")
+    errors: list[BaseException] = []
+    cargs, outs = _arguments(name, suffix, args, errors)
     out = {
         "x": real,
         "u": ctypes.c_uint32,
