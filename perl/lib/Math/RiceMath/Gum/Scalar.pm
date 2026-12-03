@@ -45,9 +45,11 @@ sub exp {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar 
 
 sub ln {
     my ($self) = @_;
-    return $self->new( value => $self->{value} < 0 ? $NAN
+    return $self->new(
+          value => $self->{value} < 0 ? $NAN
         : $self->{value} == 0 ? -$INF
-        :                       CORE::log $self->{value} );
+        :                       CORE::log $self->{value}
+    );
 }
 
 sub sin {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
