@@ -15,7 +15,7 @@ use overload
 
 sub new {
     my ( $class, %arg ) = @_;
-    return bless { value => $arg{value} }, $class;
+    return bless { value => $arg{value} }, ref($class) || $class;
 }
 
 sub constant { my ( $class, $v ) = @_; return $class->new( value => $v ) }
