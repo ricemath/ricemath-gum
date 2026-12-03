@@ -4,6 +4,10 @@
 //! The safe function [`call`] has no formula of its own: it calls the core.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
+use ricemath_gum::budget::{
+    contribution_shares, relative_uncertainty_power_model, uncertainty_budget,
+    uncertainty_contributions,
+};
 use ricemath_gum::combine::{
     combined_standard_uncertainty, combined_standard_uncertainty_correlated,
     combined_standard_uncertainty_covariance, output_correlation, output_covariance,
@@ -13,12 +17,19 @@ use ricemath_gum::coverage::{
     coverage_probability_trapezoidal, coverage_region_factor, coverage_region_probability,
     expanded_uncertainty,
 };
-use ricemath_gum::budget::{uncertainty_budget, uncertainty_contributions, contribution_shares, relative_uncertainty_power_model};
-use ricemath_gum::summary::{type_a_evaluation, type_a_covariance_of_means, type_a_correlation, mc_summary, gum_validation, mc_multivariate_summary, mc_coverage_region_factor, McSummary};
-use ricemath_gum::monte_carlo::{monte_carlo_fixed, monte_carlo_fixed_correlated, monte_carlo_adaptive};
-use ricemath_gum::welch::{effective_degrees_of_freedom, type_b_degrees_of_freedom, type_b_rectangular, type_b_triangular, type_b_arcsine, type_b_trapezoidal, type_b_curvilinear_trapezoidal};
+use ricemath_gum::monte_carlo::{
+    monte_carlo_adaptive, monte_carlo_fixed, monte_carlo_fixed_correlated,
+};
 use ricemath_gum::normal::{normal_cdf, normal_quantile};
 use ricemath_gum::student_t::{student_t_cdf, student_t_quantile};
+use ricemath_gum::summary::{
+    McSummary, gum_validation, mc_coverage_region_factor, mc_multivariate_summary, mc_summary,
+    type_a_correlation, type_a_covariance_of_means, type_a_evaluation,
+};
+use ricemath_gum::welch::{
+    effective_degrees_of_freedom, type_b_arcsine, type_b_curvilinear_trapezoidal,
+    type_b_degrees_of_freedom, type_b_rectangular, type_b_trapezoidal, type_b_triangular,
+};
 use ricemath_gum::{
     Dual, Error, Float, Jet, Model, RandomSource, Scalar, mixed_derivatives, sample,
     second_order_standard_uncertainty, sensitivity_coefficients, uniform_open,
@@ -324,6 +335,272 @@ fn f_second_order<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), 
     )
 }
 
+fn summary_values<T: Float>(s: McSummary<T>) -> [T; 6] {
+    [
+        s.mean,
+        s.standard_uncertainty,
+        s.symmetric_low,
+        s.symmetric_high,
+        s.shortest_low,
+        s.shortest_high,
+    ]
+}
+fn room(a: usize, b: usize) -> Result<usize, Fault> {
+    a.checked_add(b)
+        .filter(|n| *n <= MAX_VALUES)
+        .ok_or(Fault::BadCall("buffer too large"))
+}
+floats!(f_type_b_df, type_b_degrees_of_freedom, relative_uncertainty);
+floats!(f_rectangular, type_b_rectangular, half_width);
+floats!(f_triangular, type_b_triangular, half_width);
+floats!(f_arcsine, type_b_arcsine, half_width);
+floats!(f_trapezoidal, type_b_trapezoidal, half_width, beta);
+floats!(f_curvilinear, type_b_curvilinear_trapezoidal, half_width, d);
+fn remaining<T: Float>(function: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    let names: &[&str] = match function {
+        11 => &["c", "u", "nu"],
+        13 => &["values", "p"],
+        15 => &["model", "inputs", "rng", "p", "x", "values"],
+        16 => &[
+            "model",
+            "inputs",
+            "rng",
+            "p",
+            "significant_digits",
+            "x",
+            "values",
+        ],
+        17 => &["model", "x", "u", "nu", "r", "p", "work", "c"],
+        21 | 22 => &["c", "u", "out"],
+        23 => &["p", "x", "u"],
+        31 => &["model", "mean", "v", "rng", "p", "work", "values"],
+        32 => &["values"],
+        33 | 34 => &["x", "y"],
+        35 => &[
+            "y",
+            "u_expanded",
+            "low",
+            "high",
+            "u_mc",
+            "significant_digits",
+        ],
+        36 => &["values", "m", "estimate", "covariance"],
+        37 => &["values", "m", "estimate", "covariance", "p", "work"],
+        _ => &[],
+    };
+    let fail = |e| Fault::Core(fault_of(&e, names));
+    match function {
+        7 => f_type_b_df::<T>(a, out),
+        38 => f_rectangular::<T>(a, out),
+        39 => f_triangular::<T>(a, out),
+        40 => f_arcsine::<T>(a, out),
+        41 => f_trapezoidal::<T>(a, out),
+        42 => f_curvilinear::<T>(a, out),
+        11 | 23 => {
+            let (x, y, z) = (a.counted::<T>()?, a.counted::<T>()?, a.rest::<T>());
+            push(
+                out,
+                if function == 11 {
+                    effective_degrees_of_freedom(&x, &y, &z)
+                } else {
+                    relative_uncertainty_power_model(&x, &y, &z)
+                },
+                names,
+            )
+        }
+        21 | 22 | 33 | 34 => {
+            let (x, y) = (a.counted::<T>()?, a.rest::<T>());
+            let mut o = vec![T::ZERO; x.len()];
+            let r = match function {
+                21 => uncertainty_contributions(&x, &y, &mut o),
+                22 => contribution_shares(&x, &y, &mut o),
+                33 => type_a_covariance_of_means(&x, &y),
+                _ => type_a_correlation(&x, &y),
+            };
+            push(out, r, names)?;
+            if function < 23 {
+                out.extend(o.iter().map(|v| v.to_f64()));
+            }
+            Ok(())
+        }
+        32 => {
+            let v = type_a_evaluation(&a.rest::<T>()).map_err(fail)?;
+            out.extend(
+                [
+                    v.mean,
+                    v.standard_deviation,
+                    v.standard_uncertainty,
+                    v.degrees_of_freedom,
+                ]
+                .map(Float::to_f64),
+            );
+            Ok(())
+        }
+        13 => {
+            let (p, mut values) = (a.float::<T>()?, a.rest::<T>());
+            out.extend(
+                summary_values(mc_summary(&mut values, p).map_err(fail)?).map(Float::to_f64),
+            );
+            Ok(())
+        }
+        35 => {
+            let (y, u, low, high, mc, digits) = (
+                a.float::<T>()?,
+                a.float::<T>()?,
+                a.float::<T>()?,
+                a.float::<T>()?,
+                a.float::<T>()?,
+                a.small()?,
+            );
+            a.end()?;
+            let g = gum_validation(y, u, low, high, mc, digits).map_err(fail)?;
+            out.extend(
+                [
+                    g.d_low,
+                    g.d_high,
+                    g.delta,
+                    if g.passed { T::ONE } else { T::ZERO },
+                ]
+                .map(Float::to_f64),
+            );
+            Ok(())
+        }
+        36 | 37 => {
+            let m = a.int()?;
+            let mm = square(m)?;
+            if function == 36 {
+                let values = a.rest::<T>();
+                let (mut e, mut c) = (vec![T::ZERO; m], vec![T::ZERO; mm]);
+                room(m, mm)?;
+                mc_multivariate_summary(&values, m, &mut e, &mut c).map_err(fail)?;
+                out.extend(e.iter().chain(&c).map(|v| v.to_f64()));
+                Ok(())
+            } else {
+                let (p, e, c, v) = (
+                    a.float::<T>()?,
+                    a.counted::<T>()?,
+                    a.counted::<T>()?,
+                    a.rest::<T>(),
+                );
+                let mut work = vec![T::ZERO; room(mm, v.len().checked_div(m).unwrap_or(0))?];
+                push(
+                    out,
+                    mc_coverage_region_factor(&v, m, &e, &c, p, &mut work),
+                    names,
+                )
+            }
+        }
+        17 => {
+            let (m, p, x, u, nu, r) = (
+                model(a)?,
+                a.float::<T>()?,
+                a.counted::<T>()?,
+                a.counted::<T>()?,
+                a.counted::<T>()?,
+                a.rest::<T>(),
+            );
+            let (mut work, mut c) = (
+                vec![Dual::constant(T::ZERO); x.len()],
+                vec![T::ZERO; x.len()],
+            );
+            let b = uncertainty_budget(
+                &m,
+                &x,
+                &u,
+                &nu,
+                if r.is_empty() { None } else { Some(&r) },
+                p,
+                &mut work,
+                &mut c,
+            )
+            .map_err(fail)?;
+            out.extend(
+                [
+                    b.y,
+                    b.combined_standard_uncertainty,
+                    b.effective_degrees_of_freedom,
+                    b.coverage_factor,
+                    b.expanded_uncertainty,
+                ]
+                .map(Float::to_f64),
+            );
+            out.extend(c.iter().map(|v| v.to_f64()));
+            Ok(())
+        }
+        15 | 16 | 31 => {
+            let (m, p, mut rng, count) =
+                (model(a)?, a.float::<T>()?, SplitMix(a.bits()?), a.int()?);
+            let mut values = vec![T::ZERO; count];
+            if function == 31 {
+                let (mean, v) = (a.counted::<T>()?, a.rest::<T>());
+                let mut work =
+                    vec![T::ZERO; room(square(mean.len())?, room(mean.len(), mean.len())?)?];
+                out.extend(
+                    summary_values(
+                        monte_carlo_fixed_correlated(
+                            &m,
+                            &mean,
+                            &v,
+                            &mut rng,
+                            p,
+                            &mut work,
+                            &mut values,
+                        )
+                        .map_err(fail)?,
+                    )
+                    .map(Float::to_f64),
+                );
+            } else {
+                let digits = if function == 16 { a.small()? } else { 0 };
+                let n = a.int()?;
+                let mut inputs = Vec::new();
+                for _ in 0..n {
+                    let kind =
+                        i32::try_from(a.int()?).map_err(|_| Fault::BadCall("kind too large"))?;
+                    inputs.push(
+                        distribution_of(&RmGumDistribution {
+                            kind,
+                            a: a.float::<T>()?,
+                            b: a.float::<T>()?,
+                            c: a.float::<T>()?,
+                        })
+                        .map_err(fail)?,
+                    );
+                }
+                a.end()?;
+                let mut x = vec![T::ZERO; n];
+                if function == 15 {
+                    out.extend(
+                        summary_values(
+                            monte_carlo_fixed(&m, &inputs, &mut rng, p, &mut x, &mut values)
+                                .map_err(fail)?,
+                        )
+                        .map(Float::to_f64),
+                    );
+                } else {
+                    let r =
+                        monte_carlo_adaptive(&m, &inputs, &mut rng, p, digits, &mut x, &mut values)
+                            .map_err(fail)?;
+                    out.extend(summary_values(r.summary).map(Float::to_f64));
+                    out.extend([
+                        f64::from(
+                            u32::try_from(r.trials)
+                                .map_err(|_| Fault::BadCall("trials too large"))?,
+                        ),
+                        f64::from(
+                            u32::try_from(r.batches)
+                                .map_err(|_| Fault::BadCall("batches too large"))?,
+                        ),
+                        r.numerical_tolerance.to_f64(),
+                    ]);
+                }
+            }
+            Ok(())
+        }
+        _ => Err(Fault::BadCall("unknown function")),
+    }
+}
+
 fn handler<T: Float>(function: u32) -> Option<Handler> {
     let table: [Option<Handler>; 43] = [
         Some(f_normal_cdf::<T>),
@@ -386,7 +663,8 @@ pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result
     let h = handler::<T>(function).filter(|_| args.len() <= MAX_VALUES);
     let result = match h {
         Some(h) => h(&mut Args(args), out),
-        None => Err(Fault::BadCall("unknown function or too many values")),
+        None if args.len() <= MAX_VALUES => remaining::<T>(function, &mut Args(args), out),
+        None => Err(Fault::BadCall("too many values")),
     };
     if result.is_err() {
         out.clear();
@@ -619,63 +897,249 @@ mod tests {
     }
     fn remaining_calls<T: Float>() {
         let t = T::from_f64;
-        let (x, u, nu) = ([1.0, 2.0, 4.0].map(t), [0.2, 0.3, 0.4].map(t), [8.0, 9.0, 10.0].map(t));
+        let (mut x, u, nu) = (
+            [1.0, 2.0, 4.0].map(t),
+            [0.2, 0.3, 0.4].map(t),
+            [8.0, 9.0, 10.0].map(t),
+        );
         same(7, &[0.2], &one(type_b_degrees_of_freedom(t(0.2))));
-        same(11, &[3.0, 1.0, 2.0, 4.0, 3.0, 0.2, 0.3, 0.4, 8.0, 9.0, 10.0], &one(effective_degrees_of_freedom(&x, &u, &nu)));
+        same(
+            11,
+            &[3.0, 1.0, 2.0, 4.0, 3.0, 0.2, 0.3, 0.4, 8.0, 9.0, 10.0],
+            &one(effective_degrees_of_freedom(&x, &u, &nu)),
+        );
         let a = type_a_evaluation(&x).unwrap();
-        same(32, &[1.0, 2.0, 4.0], &[a.mean, a.standard_deviation, a.standard_uncertainty, a.degrees_of_freedom]);
-        for (id, result) in [(33, type_a_covariance_of_means(&x, &u)), (34, type_a_correlation(&x, &u))] {
+        same(
+            32,
+            &[1.0, 2.0, 4.0],
+            &[
+                a.mean,
+                a.standard_deviation,
+                a.standard_uncertainty,
+                a.degrees_of_freedom,
+            ],
+        );
+        for (id, result) in [
+            (33, type_a_covariance_of_means(&x, &u)),
+            (34, type_a_correlation(&x, &u)),
+        ] {
             same(id, &[3.0, 1.0, 2.0, 4.0, 0.2, 0.3, 0.4], &one(result));
         }
-        let summary = |s: McSummary<T>| [s.mean, s.standard_uncertainty, s.symmetric_low, s.symmetric_high, s.shortest_low, s.shortest_high];
-        same(13, &[0.5, 1.0, 2.0, 4.0], &summary(mc_summary(&mut x.clone(), t(0.5)).unwrap()));
+        let summary = |s: McSummary<T>| {
+            [
+                s.mean,
+                s.standard_uncertainty,
+                s.symmetric_low,
+                s.symmetric_high,
+                s.shortest_low,
+                s.shortest_high,
+            ]
+        };
+        same(
+            13,
+            &[0.5, 1.0, 2.0, 4.0],
+            &summary(mc_summary(&mut x, t(0.5)).unwrap()),
+        );
         let g = gum_validation(t(2.0), t(1.0), t(1.0), t(3.0), t(0.5), 2).unwrap();
-        same(35, &[2.0, 1.0, 1.0, 3.0, 0.5, 2.0], &[g.d_low, g.d_high, g.delta, if g.passed {T::ONE} else {T::ZERO}]);
+        same(
+            35,
+            &[2.0, 1.0, 1.0, 3.0, 0.5, 2.0],
+            &[
+                g.d_low,
+                g.d_high,
+                g.delta,
+                if g.passed { T::ONE } else { T::ZERO },
+            ],
+        );
         let (mut e, mut c) = ([T::ZERO; 1], [T::ZERO; 1]);
         mc_multivariate_summary(&x, 1, &mut e, &mut c).unwrap();
         same(36, &[1.0, 1.0, 2.0, 4.0], &[e[0], c[0]]);
         let mut args = vec![1.0, 0.5, 1.0, e[0].to_f64(), 1.0, c[0].to_f64()];
         args.extend([1.0, 2.0, 4.0]);
-        same(37, &args, &one(mc_coverage_region_factor(&x, 1, &e, &c, t(0.5), &mut [T::ZERO; 4])));
-        for (id, result) in [(38, type_b_rectangular(t(2.0))), (39, type_b_triangular(t(2.0))), (40, type_b_arcsine(t(2.0)))] { same(id, &[2.0], &one(result)); }
+        same(
+            37,
+            &args,
+            &one(mc_coverage_region_factor(
+                &x,
+                1,
+                &e,
+                &c,
+                t(0.5),
+                &mut [T::ZERO; 4],
+            )),
+        );
+        for (id, result) in [
+            (38, type_b_rectangular(t(2.0))),
+            (39, type_b_triangular(t(2.0))),
+            (40, type_b_arcsine(t(2.0))),
+        ] {
+            same(id, &[2.0], &one(result));
+        }
         same(41, &[2.0, 0.5], &one(type_b_trapezoidal(t(2.0), t(0.5))));
-        same(42, &[2.0, 0.5], &one(type_b_curvilinear_trapezoidal(t(2.0), t(0.5))));
+        same(
+            42,
+            &[2.0, 0.5],
+            &one(type_b_curvilinear_trapezoidal(t(2.0), t(0.5))),
+        );
         for id in [21, 22] {
             let mut out = [T::ZERO; 3];
-            let value = if id == 21 { uncertainty_contributions(&x, &u, &mut out) } else { contribution_shares(&x, &u, &mut out) }.unwrap();
-            same(id, &[3.0, 1.0, 2.0, 4.0, 0.2, 0.3, 0.4], &[value, out[0], out[1], out[2]]);
+            let value = if id == 21 {
+                uncertainty_contributions(&x, &u, &mut out)
+            } else {
+                contribution_shares(&x, &u, &mut out)
+            }
+            .unwrap();
+            same(
+                id,
+                &[3.0, 1.0, 2.0, 4.0, 0.2, 0.3, 0.4],
+                &[value, out[0], out[1], out[2]],
+            );
         }
-        same(23, &[3.0, 1.0, 2.0, 4.0, 3.0, 1.0, 2.0, 4.0, 0.2, 0.3, 0.4], &one(relative_uncertainty_power_model(&x, &x, &u)));
+        same(
+            23,
+            &[3.0, 1.0, 2.0, 4.0, 3.0, 1.0, 2.0, 4.0, 0.2, 0.3, 0.4],
+            &one(relative_uncertainty_power_model(&x, &x, &u)),
+        );
         let mut cs = [T::ZERO; 3];
-        let b = uncertainty_budget(&Builtin(1), &x, &u, &nu, None, t(0.9), &mut [Dual::constant(T::ZERO); 3], &mut cs).unwrap();
-        same(17, &[1.0, 0.9, 3.0, 1.0, 2.0, 4.0, 3.0, 0.2, 0.3, 0.4, 3.0, 8.0, 9.0, 10.0], &[b.y, b.combined_standard_uncertainty, b.effective_degrees_of_freedom, b.coverage_factor, b.expanded_uncertainty, cs[0], cs[1], cs[2]]);
-        let d = ricemath_gum::Distribution::Normal {mean: t(2.0), standard_deviation: T::ZERO};
+        let b = uncertainty_budget(
+            &Builtin(1),
+            &x,
+            &u,
+            &nu,
+            None,
+            t(0.9),
+            &mut [Dual::constant(T::ZERO); 3],
+            &mut cs,
+        )
+        .unwrap();
+        same(
+            17,
+            &[
+                1.0, 0.9, 3.0, 1.0, 2.0, 4.0, 3.0, 0.2, 0.3, 0.4, 3.0, 8.0, 9.0, 10.0,
+            ],
+            &[
+                b.y,
+                b.combined_standard_uncertainty,
+                b.effective_degrees_of_freedom,
+                b.coverage_factor,
+                b.expanded_uncertainty,
+                cs[0],
+                cs[1],
+                cs[2],
+            ],
+        );
+        let d = ricemath_gum::Distribution::Normal {
+            mean: t(2.0),
+            standard_deviation: T::ZERO,
+        };
         let mut values = vec![T::ZERO; 20_000];
-        let s = monte_carlo_fixed(&Builtin(0), &[d], &mut SplitMix(42), t(0.9), &mut [T::ZERO], &mut values[..20]).unwrap();
-        same(15, &[0.0, 0.9, f64::from_bits(42), 20.0, 1.0, 0.0, 2.0, 0.0, 0.0], &summary(s));
-        let s = monte_carlo_fixed_correlated(&Builtin(0), &[t(2.0)], &[t(0.5)], &mut SplitMix(42), t(0.9), &mut [T::ZERO; 3], &mut values[..20]).unwrap();
-        same(31, &[0.0, 0.9, f64::from_bits(42), 20.0, 1.0, 2.0, 0.5], &summary(s));
-        let r = monte_carlo_adaptive(&Builtin(0), &[d], &mut SplitMix(42), t(0.9), 2, &mut [T::ZERO], &mut values).unwrap();
+        let s = monte_carlo_fixed(
+            &Builtin(0),
+            &[d],
+            &mut SplitMix(42),
+            t(0.9),
+            &mut [T::ZERO],
+            &mut values[..20],
+        )
+        .unwrap();
+        same(
+            15,
+            &[0.0, 0.9, f64::from_bits(42), 20.0, 1.0, 0.0, 2.0, 0.0, 0.0],
+            &summary(s),
+        );
+        let s = monte_carlo_fixed_correlated(
+            &Builtin(0),
+            &[t(2.0)],
+            &[t(0.5)],
+            &mut SplitMix(42),
+            t(0.9),
+            &mut [T::ZERO; 3],
+            &mut values[..20],
+        )
+        .unwrap();
+        same(
+            31,
+            &[0.0, 0.9, f64::from_bits(42), 20.0, 1.0, 2.0, 0.5],
+            &summary(s),
+        );
+        let r = monte_carlo_adaptive(
+            &Builtin(0),
+            &[d],
+            &mut SplitMix(42),
+            t(0.9),
+            2,
+            &mut [T::ZERO],
+            &mut values,
+        )
+        .unwrap();
         let mut expected = summary(r.summary).to_vec();
         expected.extend([t(20_000.0), t(2.0), r.numerical_tolerance]);
-        same(16, &[0.0, 0.9, f64::from_bits(42), 20_000.0, 2.0, 1.0, 0.0, 2.0, 0.0, 0.0], &expected);
+        same(
+            16,
+            &[
+                0.0,
+                0.9,
+                f64::from_bits(42),
+                20_000.0,
+                2.0,
+                1.0,
+                0.0,
+                2.0,
+                0.0,
+                0.0,
+            ],
+            &expected,
+        );
     }
     #[test]
-    fn remaining_functions_give_core_bits() { remaining_calls::<f64>(); remaining_calls::<f32>(); }
+    fn remaining_functions_give_core_bits() {
+        remaining_calls::<f64>();
+        remaining_calls::<f32>();
+    }
     fn remaining_errors<T: Float>() {
-        for (f, args, code, field) in [(32, &[][..], 257, "values"), (15, &[0.0, 2.0, 0.0, 2.0, 1.0, 0.0, 2.0, 0.0, 0.0], 1025, "p"), (38, &[-1.0], 257, "half_width"), (21, &[1.0, 1.0, -1.0], 513, "u")] {
+        for (f, args, code, field) in [
+            (32, &[][..], 257, "values"),
+            (
+                15,
+                &[0.0, 2.0, 0.0, 2.0, 1.0, 0.0, 2.0, 0.0, 0.0],
+                1025,
+                "p",
+            ),
+            (38, &[-1.0], 257, "half_width"),
+            (21, &[1.0, 1.0, -1.0], 513, "u"),
+        ] {
             STATE.with(|s| s.borrow_mut().args = args.to_vec());
             assert_eq!(run::<T>(f), code, "function {f}");
-            STATE.with(|s| { let s = s.borrow(); assert!(s.result.is_empty()); assert_eq!(&s.detail.field[..field.len()], field.as_bytes().iter().map(|b| c_char::from_ne_bytes([*b])).collect::<Vec<_>>()); });
+            STATE.with(|s| {
+                let s = s.borrow();
+                assert!(s.result.is_empty());
+                assert_eq!(
+                    &s.detail.field[..field.len()],
+                    field
+                        .as_bytes()
+                        .iter()
+                        .map(|b| c_char::from_ne_bytes([*b]))
+                        .collect::<Vec<_>>()
+                );
+            });
         }
-        for f in [7, 11, 13, 15, 16, 17, 21, 22, 23, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 31, 99] {
-            STATE.with(|s| { let mut s = s.borrow_mut(); s.args.clear(); s.result.push(1.0); });
+        for f in [
+            7, 11, 13, 15, 16, 17, 21, 22, 23, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 31, 99,
+        ] {
+            STATE.with(|s| {
+                let mut s = s.borrow_mut();
+                s.args.clear();
+                s.result.push(1.0);
+            });
             assert_eq!(run::<T>(f), 100, "function {f}");
             assert_eq!(rm_gum_wasm_result_len(), 0);
         }
     }
     #[test]
-    fn remaining_errors_and_bad_counts() { remaining_errors::<f64>(); remaining_errors::<f32>(); }
+    fn remaining_errors_and_bad_counts() {
+        remaining_errors::<f64>();
+        remaining_errors::<f32>();
+    }
     #[test]
     fn each_function_gives_the_core_bits() {
         all::<f64>();
