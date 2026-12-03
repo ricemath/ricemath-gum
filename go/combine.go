@@ -61,8 +61,8 @@ func quadraticForm[T Float](w func(int) T, e func(int, int) T, n int) (T, error)
 			if j > i {
 				g = 2 * g
 			}
-			s = s + g
-			a = a + abs(g)
+			s += g
+			a += abs(g)
 		}
 	}
 	if s >= 0 {

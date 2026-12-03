@@ -18,7 +18,8 @@ func mixed[S Scalar[S]](x []S) S {
 
 func TestScalarPlainValuesUseTheFloatOperations(t *testing.T) {
 	a, b := 0.7, 1.3
-	want := (math.Exp(a)+math.Log(b)-math.Sin(a)*math.Cos(b))/math.Sqrt(a) + 2*math.Pow(b, 3) + a
+	power := 3.0
+	want := (math.Exp(a)+math.Log(b)-math.Sin(a)*math.Cos(b))/math.Sqrt(a) + 2*math.Pow(b, power) + a
 	got := ModelFunc[Plain[float64]](mixed[Plain[float64]]).EvalFloat([]float64{a, b})
 	if math.Float64bits(got) != math.Float64bits(want) {
 		t.Errorf("mixed got %g want %g", got, want)
