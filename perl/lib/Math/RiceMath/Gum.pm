@@ -13,12 +13,18 @@ use Math::RiceMath::Gum::Jet;
 use Math::RiceMath::Gum::Normal;
 use Math::RiceMath::Gum::Sampling;
 use Math::RiceMath::Gum::SecondOrder;
+use Math::RiceMath::Gum::StudentT;
+use Math::RiceMath::Gum::Coverage;
 use Exporter 'import';
 our @EXPORT_OK = qw(
     combined_standard_uncertainty combined_standard_uncertainty_correlated
     combined_standard_uncertainty_covariance output_covariance output_correlation
     normal_cdf normal_quantile uniform_open sample second_order_standard_uncertainty
     sensitivity_coefficients mixed_derivatives
+    student_t_cdf student_t_quantile
+    coverage_factor_trapezoidal coverage_probability_trapezoidal coverage_factor_arcsine
+    coverage_factor expanded_uncertainty coverage_probability
+    coverage_region_probability coverage_region_factor
 );
 
 {
@@ -30,6 +36,13 @@ our @EXPORT_OK = qw(
         uniform_open                      => 'Sampling',
         sample                            => 'Sampling',
         second_order_standard_uncertainty => 'SecondOrder',
+        student_t_cdf                     => 'StudentT',
+        student_t_quantile                => 'StudentT',
+        map { $_ => 'Coverage' } qw(
+            coverage_factor_trapezoidal coverage_probability_trapezoidal coverage_factor_arcsine
+            coverage_factor expanded_uncertainty coverage_probability
+            coverage_region_probability coverage_region_factor
+        ),
     );
     for my $name (@EXPORT_OK) {
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- re-export
