@@ -10,8 +10,10 @@ extern uint64_t goGumRandom(void *);
 extern double goGumModel(double *, size_t, void *);
 extern float goGumModelF32(float *, size_t, void *);
 static inline rm_gum_random_fn random_callback(void) { return goGumRandom; }
-static inline rm_gum_model_fn model_callback(void) { return (rm_gum_model_fn)goGumModel; }
-static inline rm_gum_model_fn_f32 model_callback_f32(void) { return (rm_gum_model_fn_f32)goGumModelF32; }
+static inline double model_bridge(const double *x, size_t n, void *ctx) { return goGumModel((double *)x,n,ctx); }
+static inline rm_gum_model_fn model_callback(void) { return model_bridge; }
+static inline float model_bridge_f32(const float *x, size_t n, void *ctx) { return goGumModelF32((float *)x,n,ctx); }
+static inline rm_gum_model_fn_f32 model_callback_f32(void) { return model_bridge_f32; }
 #define SCALAR(NAME, TYPE, SUFFIX) \
 static inline int32_t NAME(int op, TYPE a, TYPE b, TYPE c, const TYPE *x, size_t xn, const TYPE *y, size_t yn, const TYPE *z, size_t zn, TYPE *out, rm_gum_error_detail *d) { \
  switch(op) { case 0: return rm_gum_normal_cdf##SUFFIX(a,out,d); \
