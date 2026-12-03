@@ -11,7 +11,7 @@ use Math::RiceMath::Gum qw(
 );
 
 my $ROUND = Math::RiceMath::Gum::Combine->can('_round');
-my $EPS;
+our $EPS;
 my %FIELD = (
     mean => 'mean', u => 'standard_uncertainty', sym_low => 'symmetric_low',
     sym_high => 'symmetric_high', short_low => 'shortest_low', short_high => 'shortest_high',
