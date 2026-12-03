@@ -962,7 +962,7 @@ macro_rules! extra_second_order_standard_uncertainty {
                     let x = unsafe { core::slice::from_raw_parts(x, x_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let u = unsafe { core::slice::from_raw_parts(u, u_len) };
                     if x_len > RM_GUM_MAX_INPUTS { return Err(Error::InvalidInput { name: "x", reason: "more than 64 inputs in the C library" }); }
-                    let model = SecondOrderCallback { f: model.ok_or(Error::NoValue { reason: "missing model" })?, ctx: model_ctx, next: core::cell::Cell::new(0) }; let mut work = [ricemath_gum::Jet::constant(0.0); RM_GUM_MAX_INPUTS]; ricemath_gum::second_order_standard_uncertainty(&model, x, u, &mut work[..x_len])
+                    let model = SecondOrderCallback { f: model.ok_or(Error::NoValue { reason: "missing model" })?, ctx: model_ctx, next: core::cell::Cell::new(0) }; let mut work = [ricemath_gum::Jet::constant(0.0); RM_GUM_MAX_INPUTS]; ricemath_gum::second_order_standard_uncertainty(&model, x, u, work.get_mut(..x_len).unwrap_or(&mut []))
                 })
             })();
             finish(result, detail)
@@ -994,7 +994,7 @@ macro_rules! extra_uncertainty_budget {
                     let r = unsafe { core::slice::from_raw_parts(r, r_len) }; // SAFETY: caller guarantees aligned, disjoint storage of the stated length; null was checked.
                     let c = unsafe { core::slice::from_raw_parts_mut(c, c_len) };
                     if x_len > RM_GUM_MAX_INPUTS { return Err(Error::InvalidInput { name: "x", reason: "more than 64 inputs in the C library" }); }
-                    let model = TaylorCallback { f: model.ok_or(Error::NoValue { reason: "missing model" })?, ctx: model_ctx, seed: core::cell::Cell::new(0), directions: None }; let mut work = [ricemath_gum::Dual::constant(0.0); RM_GUM_MAX_INPUTS]; let a = ricemath_gum::uncertainty_budget(&model, x, u, nu, if r.is_empty() { None } else { Some(r) }, p, &mut work[..x_len], c)?; Ok([a.y, a.combined_standard_uncertainty, a.effective_degrees_of_freedom, a.coverage_factor, a.expanded_uncertainty])
+                    let model = TaylorCallback { f: model.ok_or(Error::NoValue { reason: "missing model" })?, ctx: model_ctx, seed: core::cell::Cell::new(0), directions: None }; let mut work = [ricemath_gum::Dual::constant(0.0); RM_GUM_MAX_INPUTS]; let a = ricemath_gum::uncertainty_budget(&model, x, u, nu, if r.is_empty() { None } else { Some(r) }, p, work.get_mut(..x_len).unwrap_or(&mut []), c)?; Ok([a.y, a.combined_standard_uncertainty, a.effective_degrees_of_freedom, a.coverage_factor, a.expanded_uncertainty])
                 })
             })();
             finish(result, detail)

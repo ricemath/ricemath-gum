@@ -236,15 +236,18 @@ node --input-type=module -e "import {readFileSync} from 'node:fs'; import {load}
 ```
 
 Expected output: `0.5 5`. Error and declaration-parity checks can be run with the
-same module instance and Node's built-in assertions:
+Node's built-in assertions (run the block with `node --input-type=module`):
 
 ```js
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { GumError, STATUS } from './wasm/js/gum.js';
+import { load, GumError, STATUS } from './wasm/js/gum.js';
+const bytes = readFileSync('target/wasm32-unknown-unknown/release/ricemath_gum_wasm.wasm');
+const m = await load(bytes);
 for (const f of [m.f64, m.f32]) {
   assert.throws(() => f.normalQuantile(-1), e => e instanceof GumError
-    && e.status === 257 && e.code === 'invalid_input' && e.input === 'p');
+    && e.status === 257 && e.code === 'invalid_input' && e.input === 'p'
+    && e.reason.length > 0);
   assert.throws(() => f.call('unknown', []), e => e instanceof GumError
     && e.status === STATUS.BAD_CALL);
   const summary = f.mcSummary(0.5, [1, 2, 3, 4, 5]);
@@ -254,4 +257,16 @@ for (const f of [m.f64, m.f32]) {
 const declarations = readFileSync('wasm/js/gum.d.ts', 'utf8').split('export interface Functions {')[1].split('}')[0];
 const names = [...declarations.matchAll(/^  (\w+)\(/gm)].map(match => match[1]);
 assert.deepEqual(names.sort(), Object.keys(m.f64).sort());
+assert.deepEqual(Object.keys(m.f32).sort(), Object.keys(m.f64).sort());
+const summary = m.f64.mcSummary(0.5, [1, 2, 3, 4, 5]);
+m.exports.memory.grow(1);
+assert.equal(m.f64.normalCdf(0), 0.5);
+assert.equal(summary.mean, 3);
+for (const source of [bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+  new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), await WebAssembly.compile(bytes)]) {
+  assert.equal((await load(source)).f64.normalCdf(0), 0.5);
+}
+assert.equal(m.f64.uniformOpen(0xffffffffffffffffn),
+  m.f64.call('uniform_open', [0xffffffffffffffffn])[0]);
+console.log('wrapper values, errors, declarations, input forms and memory growth: passed');
 ```
