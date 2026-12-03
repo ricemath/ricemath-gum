@@ -9,7 +9,7 @@ a plain C ABI. It uses no wasm-bindgen and requires no WebAssembly imports.
 |---|---|---|
 | 1 | Crate, numbered ABI, 22 calls, ABI reference | Implemented |
 | 2 | Remaining numbered calls | Implemented |
-| 3 | JavaScript wrapper | Pending |
+| 3 | JavaScript wrapper | done |
 | 4 | Gate integration, types check, fixture replay | Pending |
 | 5 | Wrapper documentation and example | Pending |
 
@@ -141,3 +141,114 @@ shortest_high`. Distributions use `kind, a, b, c`; each call initializes SplitMi
 `trials` or adaptive `capacity` sizes the internal values buffer. Empty budget `r[]` means
 independent inputs; otherwise it is the full correlation matrix. Multivariate values contain
 one row of `m` outputs per trial. Work and output buffers are allocated internally.
+
+## JavaScript wrapper
+
+`wasm/js/gum.js` is an ES module for Node 22 and browsers with no imports or I/O.
+Its exports are frozen `STATUS` (C status kinds and `BAD_CALL: 100`), `GumError`,
+and async `load(source)`. Pass an `ArrayBuffer`, a typed array (including a slice),
+a `DataView`, or a compiled `WebAssembly.Module`. Loading returns exactly `version`,
+`exports` (the raw module exports), `functionNames`, `f64`, and `f32`.
+
+```js
+import { load, GumError } from './wasm/js/gum.js';
+// bytes is supplied by the caller, for example a Uint8Array from a local file.
+const m = await load(bytes);
+console.log(m.f64.normalCdf(0)); // 0.5
+console.log(m.f64.combinedStandardUncertainty([3, 4], [1, 1])); // 5
+try { m.f64.normalQuantile(-1); }
+catch (error) {
+  if (error instanceof GumError) console.log(error.status, error.code, error.input);
+  // 257 invalid_input p
+}
+```
+
+The member table below maps JavaScript names to the ABI functions above. Arguments
+follow the argument-slot table with counts omitted: pass arrays for lists; the wrapper
+supplies length prefixes. Distributions are flat `kind, a, b, c` lists. Pass `bigint`
+for `bits` and `seed` to retain all 64 bits, including NaN bit patterns.
+
+| Member | Module function |
+|---|---|
+| `normalCdf` | `normal_cdf` |
+| `normalQuantile` | `normal_quantile` |
+| `studentTCdf` | `student_t_cdf` |
+| `studentTQuantile` | `student_t_quantile` |
+| `coverageFactor` | `coverage_factor` |
+| `expandedUncertainty` | `expanded_uncertainty` |
+| `coverageProbability` | `coverage_probability` |
+| `typeBDegreesOfFreedom` | `type_b_degrees_of_freedom` |
+| `combinedStandardUncertainty` | `combined_standard_uncertainty` |
+| `combinedStandardUncertaintyCorrelated` | `combined_standard_uncertainty_correlated` |
+| `combinedStandardUncertaintyCovariance` | `combined_standard_uncertainty_covariance` |
+| `effectiveDegreesOfFreedom` | `effective_degrees_of_freedom` |
+| `uniformOpen` | `uniform_open` |
+| `mcSummary` | `mc_summary` |
+| `sample` | `sample` |
+| `monteCarloFixed` | `monte_carlo_fixed` |
+| `monteCarloAdaptive` | `monte_carlo_adaptive` |
+| `uncertaintyBudget` | `uncertainty_budget` |
+| `sensitivityCoefficients` | `sensitivity_coefficients` |
+| `mixedDerivatives` | `mixed_derivatives` |
+| `secondOrderStandardUncertainty` | `second_order_standard_uncertainty` |
+| `uncertaintyContributions` | `uncertainty_contributions` |
+| `contributionShares` | `contribution_shares` |
+| `relativeUncertaintyPowerModel` | `relative_uncertainty_power_model` |
+| `outputCovariance` | `output_covariance` |
+| `outputCorrelation` | `output_correlation` |
+| `coverageFactorTrapezoidal` | `coverage_factor_trapezoidal` |
+| `coverageProbabilityTrapezoidal` | `coverage_probability_trapezoidal` |
+| `coverageFactorArcsine` | `coverage_factor_arcsine` |
+| `coverageRegionProbability` | `coverage_region_probability` |
+| `coverageRegionFactor` | `coverage_region_factor` |
+| `monteCarloFixedCorrelated` | `monte_carlo_fixed_correlated` |
+| `typeAEvaluation` | `type_a_evaluation` |
+| `typeACovarianceOfMeans` | `type_a_covariance_of_means` |
+| `typeACorrelation` | `type_a_correlation` |
+| `gumValidation` | `gum_validation` |
+| `mcMultivariateSummary` | `mc_multivariate_summary` |
+| `mcCoverageRegionFactor` | `mc_coverage_region_factor` |
+| `typeBRectangular` | `type_b_rectangular` |
+| `typeBTriangular` | `type_b_triangular` |
+| `typeBArcsine` | `type_b_arcsine` |
+| `typeBTrapezoidal` | `type_b_trapezoidal` |
+| `typeBCurvilinearTrapezoidal` | `type_b_curvilinear_trapezoidal` |
+
+Both precision objects also expose `call(name, args)`, which accepts the exact flat ABI
+slots (including counts) and returns a frozen array of result slots. Function numbers
+are looked up in `functionNames`; an unknown name throws status 100 before any module
+call. Named methods return numbers, frozen arrays, or frozen result objects with Rust
+field names. Adaptive Monte Carlo returns `{ summary, trials, batches,
+numerical_tolerance }`; budget results include `c`. The derivative object contains the
+six fields exposed by this ABI. No numerical formulas run in JavaScript.
+
+Every memory view is made after the relevant export calls. Results are copied before
+return, so later calls and memory growth do not invalidate them. `GumError` extends
+`Error` and carries `status` (the complete encoded C status), `code` (the status kind
+name, such as `invalid_input`), `input` (the detail field), and `reason`.
+`gum.d.ts` declares all members and exports result types without a runtime import.
+The package is private and has no dependencies or scripts.
+
+After building, run this Node one-liner from the repository root to check two members:
+
+```sh
+node --input-type=module -e "import {readFileSync} from 'node:fs'; import {load} from './wasm/js/gum.js'; const m = await load(readFileSync('target/wasm32-unknown-unknown/release/ricemath_gum_wasm.wasm')); console.log(m.f64.normalCdf(0), m.f64.combinedStandardUncertainty([3,4], [1,1]));"
+```
+
+Expected output: `0.5 5`. Error and declaration-parity checks can be run with the
+same module instance and Node's built-in assertions:
+
+```js
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { GumError, STATUS } from './wasm/js/gum.js';
+for (const f of [m.f64, m.f32]) {
+  assert.throws(() => f.normalQuantile(-1), e => e instanceof GumError
+    && e.status === 257 && e.code === 'invalid_input' && e.input === 'p');
+  assert.throws(() => f.call('unknown', []), e => e instanceof GumError
+    && e.status === STATUS.BAD_CALL);
+}
+const declarations = readFileSync('wasm/js/gum.d.ts', 'utf8').split('export interface Functions {')[1].split('}')[0];
+const names = [...declarations.matchAll(/^  (\w+)\(/gm)].map(match => match[1]);
+assert.deepEqual(names.sort(), Object.keys(m.f64).sort());
+```

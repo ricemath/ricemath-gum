@@ -72,4 +72,4 @@ export interface GumModule {
   f64: Functions;
   f32: Functions;
 }
-export async function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<GumModule>;
+export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<GumModule>;
