@@ -428,12 +428,12 @@ mod mutant_tests {
     #[test]
     fn exact_cholesky_factor_and_zero_pivot_boundary() {
         // This integer Gram matrix has the exact lower factor shown below.
-        let covariance = [4.0, 2.0, 4.0, 2.0, 10.0, 5.0, 4.0, 5.0, 21.0];
+        let covariance = [4.0, 4.0, 6.0, 4.0, 13.0, 12.0, 6.0, 12.0, 29.0];
         let mut factor = [99.0_f64; 9];
         cholesky(&covariance, 3, &mut factor).unwrap();
         for (actual, expected) in factor
             .into_iter()
-            .zip([2.0_f64, 0.0, 0.0, 1.0, 3.0, 0.0, 2.0, 1.0, 4.0])
+            .zip([2.0_f64, 0.0, 0.0, 2.0, 3.0, 0.0, 3.0, 2.0, 4.0])
         {
             assert_eq!(actual.to_bits(), expected.to_bits());
         }
@@ -478,6 +478,29 @@ mod mutant_tests {
         ] {
             let got = tolerance(&[-a, 0.0, a], 1).unwrap();
             assert!(Float::abs(got - expected) <= 2.0 * f64::EPSILON * expected);
+        }
+    }
+    #[test]
+    fn batch_tail_equality_is_unreachable() {
+        // Check the nearest representable p and its neighbors at every reachable m.
+        // Other p values give products farther from 100 by monotonicity.
+        for m in (10_000..u32::MAX).step_by(10_000) {
+            let count = f64::from(m);
+            let p = (1.0 - 100.0 / count).to_bits();
+            for bits in p - 1..=p + 1 {
+                assert_ne!(
+                    (count * (1.0 - f64::from_bits(bits))).to_bits(),
+                    100.0_f64.to_bits()
+                );
+            }
+            let count: f32 = Float::from_u32(m);
+            let p = (1.0 - 100.0 / count).to_bits();
+            for bits in p - 1..=p + 1 {
+                assert_ne!(
+                    (count * (1.0 - f32::from_bits(bits))).to_bits(),
+                    100.0_f32.to_bits()
+                );
+            }
         }
     }
 }
