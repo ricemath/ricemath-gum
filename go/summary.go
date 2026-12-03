@@ -221,7 +221,7 @@ func NewGumValidation[T Float](y, uExpanded, low, high, uMc T, significantDigits
 	if err != nil {
 		return Validation[T]{}, &NoValueError{Reason: "format failed"}
 	}
-	delta := T(0.5 * powi(10.0, int32(exponent)-int32(significantDigits-1)))
+	delta := T(0.5 * math.Pow(10, float64(exponent)-float64(significantDigits-1)))
 	dl, err := value(abs(y - uExpanded - low))
 	if err != nil {
 		return Validation[T]{}, err
