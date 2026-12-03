@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/gum",
+  "private": true,
+  "type": "module",
+  "main": "./gum.js",
+  "types": "./gum.d.ts",
+  "exports": { ".": { "types": "./gum.d.ts", "import": "./gum.js" } },
+  "license": "MIT OR Apache-2.0"
+}
