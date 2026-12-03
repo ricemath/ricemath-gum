@@ -14,3 +14,4 @@ The final focused race run passed, including new negative-variance checks; each 
 The final focused race suite passed in 1.217 seconds including race-detector overhead; all 551 fixture rows and all property ports pass. Full gate is finishing no_std before Go checks.
 The gate reached Go staticcheck, then stopped because its default cache is read-only. No code failure occurred; rerun the unchanged gate with staticcheck and lint caches in /tmp.
 Rerunning the unchanged gate with writable /tmp cache paths. Standard-library-only Go build/vet already passed; waiting for the remaining full-suite run and cross builds.
+Staticcheck passed with the writable cache. Full gate rerun remains green through the repeated standard suite and is advancing through no_std; implementation is finished.
