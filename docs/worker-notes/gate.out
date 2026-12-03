@@ -1,0 +1,35 @@
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 7 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 21 specs, 43 functions, 43 implemented, all consistent
+
+== each public function has its rustdoc sections (standard-library check)
+check_fn_docs: 43 public functions have their sections
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+
+== lint standard v1
+lint standard v1: ok, 1 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.05s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-70791-b0d7cf11b4b840e890f43a65fd35d1ea/demand-c1be6f3cf12745ddbf4e647c620b13c2-20261203-050723/work/capi/examples/example.c.
+1356 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-70791-b0d7cf11b4b840e890f43a65fd35d1ea/demand-c1be6f3cf12745ddbf4e647c620b13c2-20261203-050723/work/capi/tests/smoke.c.
+3627 warnings generated.
+
+== JavaScript lint v1
+SKIPPED: no JavaScript files
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
