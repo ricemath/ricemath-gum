@@ -5,7 +5,7 @@ use POSIX qw(fma lgamma log1p);
 use Math::RiceMath::Gum::Combine;
 use Exporter 'import';
 our @EXPORT_OK = qw(student_t_cdf student_t_quantile);
-our $VERSION = '0.1.0';
+our $VERSION   = '0.1.0';
 my ( $ROUND, $BAD, $VALUE, $FINITE, $EPS )
     = map { Math::RiceMath::Gum::Combine->can($_) } qw(_round _bad _value _finite _epsilon);
 my $INF = 9**9**9;
@@ -20,7 +20,9 @@ sub _log_beta {
     my $s = $r * $r;
     my $l = $r * (
         -0.125 + $s * (
-            1 / 192 + $s * ( -1 / 640 + $s * ( 17 / 14_336 + $s * ( -31 / 18_432 + $s * 691 / 180_224 ) ) )
+            1 / 192
+                + $s
+                * ( -1 / 640 + $s * ( 17 / 14_336 + $s * ( -31 / 18_432 + $s * 691 / 180_224 ) ) )
         )
     );
     return 0.5 * log($PI) - ( 0.5 * _ln($a) + $l );
@@ -61,8 +63,8 @@ sub _fraction {
     my $h = $d;
 
     for my $n ( 1 .. 1000 ) {
-        my $m     = [ $n, 0 ];
-        my $twice = _add( $m, $m );
+        my $m         = [ $n, 0 ];
+        my $twice     = _add( $m, $m );
         my $even_term = _div( _mul( _mul( $m, _sub( $b, $m ) ), $x ),
             _mul( _sub( _add( $a, $twice ), $one ), _add( $a, $twice ) ) );
         my $odd_term = _div(
@@ -116,7 +118,7 @@ sub student_t_cdf {
 
 sub _bracket {
     my ( $nu, $target ) = @_;
-    my ( $lo, $hi ) = ( 0, 1 );
+    my ( $lo, $hi )     = ( 0, 1 );
     my $max = $EPS->() > 2**-40 ? 3.4028234663852886e38 : 1.7976931348623157e308;
     while ( _log_tail( $hi, $nu ) > $target ) {
         ( $lo, $hi ) = ( $hi, $hi * 4 );
@@ -137,8 +139,9 @@ sub student_t_quantile {
     return $VALUE->(0) if $p == 0.5;
     my $q = $ROUND->( $p < 1 - $p ? $p : $ROUND->( 1 - $p ) );
     my ( $target, $lb ) = ( _ln($q), _log_beta( $nu * 0.5 ) );
-    my ( $lo, $hi ) = _bracket( $nu, $target );
+    my ( $lo, $hi )     = _bracket( $nu, $target );
     my $t = $lo * 0.5 + $hi * 0.5;
+
     for ( 1 .. 200 ) {
         my $tail = _log_tail( $t, $nu );
         if   ( $tail > $target ) { $lo = $t }
