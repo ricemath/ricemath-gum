@@ -304,10 +304,13 @@ def self_test() -> list[str]:
         ("Cargo.toml", lambda t: t.replace('pedantic = { level = "deny", priority = -1 }',
                                            'pedantic = { level = "warn", priority = -1 }')),
         ("src/lib.rs", lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn b() {}\n'),
-        ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, deny(dead_code), allow(unused))]\n'),
-        ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, deny(dead_code), expect(unused))]\n'),
+        ("src/lib.rs", lambda t: t + "\n#[cfg_attr(test, deny(dead_code), allow(unused))]\n"),
+        ("src/lib.rs", lambda t: t + "\n#[cfg_attr(test, deny(dead_code), expect(unused))]\n"),
         ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, deny(dead_code), '
          'expect(unused, reason = "x"))]\n'),
+        ("src/float.rs", lambda t: t.replace("#[expect(", "#[cfg_attr(test, expect(").replace(
+            ")]\nfn f32_from_f64", "), expect(unused))]\nfn f32_from_f64")),
+        ("tools/lint/ruff-baseline.toml", lambda t: t + '\n"extra-setting" = "ignored"\n'),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         base = pathlib.Path(tmp) / "copy"
