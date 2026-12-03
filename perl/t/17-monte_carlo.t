@@ -87,15 +87,13 @@ sub compare {
     my ( $f, $got, $kind ) = @_;
     my $why;
     return check_value( $f, $got, $EPS ) if $kind eq 'main';
-    {
-        my @scale = map { num($_) } split /,/x, $f->{scale};
-        for my $col (qw(o xref)) {
-            my @want = map { num($_) } split /,/x,
-                $f->{ $col eq 'xref' && !exists $f->{xref} ? 'x' : $col };
-            for my $i ( 0 .. $#want ) {
-                $why = "output $i: $got->[$i] versus $want[$i]"
-                    if !( abs( $got->[$i] - $want[$i] ) <= $f->{k} * $EPS * $scale[$i] );
-            }
+    my @scale = map { num($_) } split /,/x, $f->{scale};
+    for my $col (qw(o xref)) {
+        my @want = map { num($_) } split /,/x,
+            $f->{ $col eq 'xref' && !exists $f->{xref} ? 'x' : $col };
+        for my $i ( 0 .. $#want ) {
+            $why = "output $i: $got->[$i] versus $want[$i]"
+                if !( abs( $got->[$i] - $want[$i] ) <= $f->{k} * $EPS * $scale[$i] );
         }
     }
     return $why;
