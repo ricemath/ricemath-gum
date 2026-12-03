@@ -132,7 +132,6 @@ func coverageData[T Float](t *testing.T, name string, count int) {
 	}
 	t.Logf("%s %T: %+v", name, T(0), r)
 	check(t, r.rows == count && r.errorRows >= 8)
-	t.Logf("%s %T: %+v", name, T(0), r)
 }
 
 func coverageDataCall[T Float](name string, a, b T) (T, error) {
@@ -153,8 +152,8 @@ func coverageDataCall[T Float](name string, a, b T) (T, error) {
 }
 
 func TestCoverageRegionFactorCoverageRegionProbability(t *testing.T) {
-	coverageData[float64](t, "coverage_region", 117)
-	coverageData[float32](t, "coverage_region", 117)
+	coverageData[float64](t, "coverage_region", 118)
+	coverageData[float32](t, "coverage_region", 118)
 	for _, p := range []float64{0.5, 0.6827, 0.95, 0.999} {
 		a, err := CoverageRegionFactor(p, 1)
 		check(t, err == nil)
@@ -220,8 +219,8 @@ func shapeProperties[T Float](t *testing.T) {
 }
 
 func TestCoverageFactorTrapezoidalCoverageProbabilityTrapezoidalCoverageFactorArcsine(t *testing.T) {
-	coverageData[float64](t, "coverage_shapes", 89)
-	coverageData[float32](t, "coverage_shapes", 89)
+	coverageData[float64](t, "coverage_shapes", 90)
+	coverageData[float32](t, "coverage_shapes", 90)
 	shapeProperties[float64](t)
 	shapeProperties[float32](t)
 	y, err := CoverageProbabilityTrapezoidal(math.Inf(1), 0.5)
