@@ -6,3 +6,4 @@ Inspection: declaration checker exists; producer and replay missing. Current num
 Added Node replay with strict bit/error/count/function checks; its initial run failed because the module has not been built. Added native fixture conversion and gate integration; running producer next.
 Producer exposed golden-set mc_summary rows; implemented their documented deterministic expansion. Focused producer and clippy running; wasm build running offline.
 Focused type checker passed (3 value exports, 44 members); native producer succeeds. Checking Node replay now; tightening native-only assertions and lint function sizes next.
+Replay matched 3733 fixture calls by bits/errors; only function 17 has no supported fixture model. Asserted explicit native-only exclusion and total 1050. Refactored long adapters to satisfy clippy.
