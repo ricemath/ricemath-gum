@@ -33,6 +33,8 @@ static inline int32_t NAME(int op, TYPE a, TYPE b, TYPE c, const TYPE *x, size_t
 SCALAR(scalar, double, )
 SCALAR(scalarF32, float, _f32)
 #undef SCALAR
+static inline double uniform(uint64_t bits) { double out; rm_gum_error_detail d; rm_gum_uniform_open(bits,&out,&d); return out; }
+static inline float uniformF32(uint64_t bits) { float out; rm_gum_error_detail d; rm_gum_uniform_open_f32(bits,&out,&d); return out; }
 */
 import "C"
 
@@ -135,15 +137,7 @@ func EffectiveDegreesOfFreedom(c, u, nu []float64) (float64, error) {
 }
 
 // UniformOpen calls the Rust uniform_open function.
-func UniformOpen(bits uint64) float64 {
-	out, err := scalar[float64](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_uniform_open(C.uint64_t(bits), (*C.double)(o), d)
-	})
-	if err != nil {
-		panic(err)
-	}
-	return out
-}
+func UniformOpen(bits uint64) float64 { return float64(C.uniform(C.uint64_t(bits))) }
 
 func distributions(inputs []gum.Distribution[float64]) []C.rm_gum_distribution {
 	out := make([]C.rm_gum_distribution, len(inputs))
@@ -245,15 +239,7 @@ func EffectiveDegreesOfFreedomF32(c, u, nu []float32) (float32, error) {
 }
 
 // UniformOpenF32 calls the Rust uniform_open function.
-func UniformOpenF32(bits uint64) float32 {
-	out, err := scalar[float32](func(o unsafe.Pointer, d *C.rm_gum_error_detail) C.int32_t {
-		return C.rm_gum_uniform_open_f32(C.uint64_t(bits), (*C.float)(o), d)
-	})
-	if err != nil {
-		panic(err)
-	}
-	return out
-}
+func UniformOpenF32(bits uint64) float32 { return float32(C.uniformF32(C.uint64_t(bits))) }
 
 func distributionsF32(inputs []gum.Distribution[float32]) []C.rm_gum_distribution_f32 {
 	out := make([]C.rm_gum_distribution_f32, len(inputs))

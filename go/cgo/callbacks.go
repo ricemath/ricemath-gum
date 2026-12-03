@@ -19,23 +19,21 @@ type callbackState struct {
 	rng     gum.RandomSource
 	model   any
 	failure any
-	failed  bool
 }
 
 func (s *callbackState) repanic() {
-	if s.failed {
+	if s.failure != nil {
 		panic(s.failure)
 	}
 }
 func state(ctx unsafe.Pointer) *callbackState { return (*cgo.Handle)(ctx).Value().(*callbackState) }
 func guarded[T any](s *callbackState, f func() T) (out T) {
-	if s.failed {
+	if s.failure != nil {
 		return out
 	}
 	defer func() {
 		if v := recover(); v != nil {
 			s.failure = v
-			s.failed = true
 		}
 	}()
 	return f()
@@ -55,7 +53,7 @@ func eval[T gum.Float](s *callbackState, x []T) T {
 		}
 		return s.model.(gum.Model[gum.Plain[T]]).Eval(plain).V
 	})
-	if s.failed {
+	if s.failure != nil {
 		return T(math.NaN())
 	}
 	return y
