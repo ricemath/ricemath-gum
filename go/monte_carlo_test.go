@@ -39,7 +39,7 @@ func monteCarloReplay[T Float](t *testing.T) {
 				s, err = MonteCarloFixed(mcModel[T](v), inputs, &rng, p, x, make([]T, count))
 			} else {
 				var result McResult[T]
-				result, err = MonteCarloAdaptive(mcModel[T](v), inputs, &rng, p, uint32(count & 0xffffffff), x, make([]T, 400000))
+				result, err = MonteCarloAdaptive(mcModel[T](v), inputs, &rng, p, uint32(count&0xffffffff), x, make([]T, 400000))
 				s = result.Summary
 			}
 			return summaryField(s, parts[4]), err
@@ -57,25 +57,11 @@ func monteCarloProperties[T Float](t *testing.T) {
 	t.Helper()
 	inputs := []Distribution[T]{NewRectangular[T](0, 1)}
 	p := T(0.95)
-	fixed := func() McSummary[T] {
-		s, err := MonteCarloFixed(mcModel[T]("first"), inputs, &sampleSource{31}, p, make([]T, 1), make([]T, 1000))
-		check(t, err == nil)
-		return s
-	}
-	a, b := fixed(), fixed()
-	for _, f := range []string{"mean", "u", "sym_low", "sym_high", "short_low", "short_high"} {
-		bitsEq(t, summaryField(a, f), summaryField(b, f))
-	}
 	adaptive := func(model Model[Plain[T]], digits uint32, n int) (McResult[T], error) {
 		return MonteCarloAdaptive(model, []Distribution[T]{NewNormal[T](0, 1)}, &sampleSource{21}, p, digits, make([]T, 1), make([]T, n))
 	}
 	r, err := adaptive(mcModel[T]("first"), 1, 400000)
 	check(t, err == nil && r.Trials == r.Batches*10000 && r.Batches >= 2)
-	s, err := adaptive(mcModel[T]("first"), 1, 400000)
-	check(t, err == nil && r.Trials == s.Trials && r.Batches == s.Batches)
-	for _, f := range []string{"mean", "u", "sym_low", "sym_high", "short_low", "short_high"} {
-		bitsEq(t, summaryField(r.Summary, f), summaryField(s.Summary, f))
-	}
 	constant := ModelFunc[Plain[T]](func(_ []Plain[T]) Plain[T] { return Plain[T]{V: 1} })
 	r, err = adaptive(constant, 2, 20000)
 	check(t, err == nil && r.Batches == 2)

@@ -2,8 +2,7 @@ package gum
 
 import "math"
 
-// McResult holds a summary of Y=f(X), dimensionless trial/batch counts, and
-// delta=0.5*10^(floor(log10(u))-digits+1) in output units. MonteCarloAdaptive reports errors.
+// McResult holds a summary of Y=f(X), dimensionless trial/batch counts, and delta=0.5*10^(floor(log10(u))-digits+1) in output units. MonteCarloAdaptive reports errors.
 type McResult[T Float] struct {
 	Summary            McSummary[T]
 	Trials, Batches    int
@@ -40,9 +39,7 @@ func mcTrials[T Float](model Model[Plain[T]], inputs []Distribution[T], rng Rand
 	return nil
 }
 
-// MonteCarloFixed samples independent X, evaluates Y=f(X), and summarizes len(values) trials.
-// Summary fields have output units. InvalidInputError names inputs, x, p, distribution fields,
-// then values; NoValueError reports nonfinite samples/model/statistics; NoConvergenceError reports sampler failure.
+// MonteCarloFixed samples independent X, evaluates Y=f(X), and summarizes len(values) trials. Summary fields have output units. InvalidInputError names inputs, x, p, distribution fields, then values; NoValueError reports nonfinite samples/model/statistics; NoConvergenceError reports sampler failure.
 func MonteCarloFixed[T Float](model Model[Plain[T]], inputs []Distribution[T], rng RandomSource, p T, x, values []T) (McSummary[T], error) {
 	var s McSummary[T]
 	if err := mcCheck(inputs, p, x); err != nil {
@@ -127,10 +124,7 @@ func mcCorrelatedCheck[T Float](mean, v []T, p T, work []T) (int, error) {
 	return nn, nil
 }
 
-// MonteCarloFixedCorrelated uses X=mean+L Z, L L^T=v, and summarizes Y=f(X).
-// Mean has input units, v squared input units, and summary fields output units.
-// InvalidInputError names mean, v, p, work, then values. NoValueError reports a negative
-// Cholesky pivot beyond n eps max(v_ii), or nonfinite model/statistics.
+// MonteCarloFixedCorrelated uses X=mean+L Z, L L^T=v, and summarizes Y=f(X). Mean has input units, v squared input units, and summary fields output units. InvalidInputError names mean, v, p, work, then values. NoValueError reports a negative Cholesky pivot beyond n eps max(v_ii), or nonfinite model/statistics.
 func MonteCarloFixedCorrelated[T Float](model Model[Plain[T]], mean, v []T, rng RandomSource, p T, work, values []T) (McSummary[T], error) {
 	var summary McSummary[T]
 	nn, err := mcCorrelatedCheck(mean, v, p, work)
@@ -199,17 +193,14 @@ func mcTolerance[T Float](values []T, digits uint32) (T, error) {
 func mcStable[T Float](squares [4]T, h int, delta T) bool {
 	divisor := T(T(h-1) * T(h))
 	for _, s := range squares {
-		if sd := T(2*sqrt(s/divisor)); sd > delta || isNaN(sd) {
+		if sd := T(2 * sqrt(s/divisor)); sd > delta || isNaN(sd) {
 			return false
 		}
 	}
 	return true
 }
 
-// MonteCarloAdaptive repeats batches m=10000 c, m(1-p)>=100, until twice the
-// standard errors of mean, u and symmetric ends are <= delta. Statistics/delta have output units.
-// InvalidInputError follows MonteCarloFixed, plus significant_digits outside 1..15;
-// NoValueError reports nonfinite results; NoConvergenceError reports a full buffer or sampler failure.
+// MonteCarloAdaptive repeats batches m=10000 c, m(1-p)>=100, until twice the standard errors of mean, u and symmetric ends are <= delta. Statistics/delta have output units. InvalidInputError follows MonteCarloFixed, plus significant_digits outside 1..15; NoValueError reports nonfinite results; NoConvergenceError reports a full buffer or sampler failure.
 func MonteCarloAdaptive[T Float](model Model[Plain[T]], inputs []Distribution[T], rng RandomSource, p T, significantDigits uint32, x, values []T) (McResult[T], error) {
 	var result McResult[T]
 	if err := mcCheck(inputs, p, x); err != nil {
@@ -244,8 +235,7 @@ func MonteCarloAdaptive[T Float](model Model[Plain[T]], inputs []Distribution[T]
 			return result, err
 		}
 		h++
-		stats := [4]T{s.Mean, s.StandardUncertainty, s.SymmetricLow, s.SymmetricHigh}
-		for i, q := range stats {
+		for i, q := range [4]T{s.Mean, s.StandardUncertainty, s.SymmetricLow, s.SymmetricHigh} {
 			d := q - means[i]
 			means[i] += d / T(h)
 			squares[i] += T(d * T(q-means[i]))
