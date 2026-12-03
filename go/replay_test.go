@@ -226,13 +226,8 @@ func replayMultivariate[T Float](t *testing.T) {
 		if !(math.Abs(float64(out[entry])-x) <= 1e-6*scale) {
 			failures = append(failures, "route X: "+line)
 		}
-		for i := range m {
-			for j := range m {
-				if math.Float64bits(float64(out[i*m+j])) != math.Float64bits(float64(out[j*m+i])) {
-					failures = append(failures, "asymmetry: "+line)
-				}
-			}
-		}
+		failures = append(failures, symmetryFailures(out, m)...)
+
 	}
 	if r.rows != 25 || r.errorRows != 8 {
 		t.Errorf("counts: %+v", r)
@@ -255,49 +250,36 @@ func (g *splitMix64) next() uint64 {
 
 func modelValue[S Scalar[S]](variant string, x []S) S {
 	var k S
+ name:=strings.Split(variant,"/")[0]
+ arity:=map[string]int{"linear":3,"product":3,"power":3,"decay":3,"trig":2,"log_ratio":3,"gauge":5,"product2":2,"first":1,"square":1}
+ if len(x)!=arity[name] {return k.From(math.NaN())}
 	switch strings.Split(variant, "/")[0] {
 	case "linear":
-		if len(x) == 3 {
-			return x[0].Add(k.From(2).Mul(x[1])).Sub(k.From(3).Mul(x[2]))
-		}
+		return x[0].Add(k.From(2).Mul(x[1])).Sub(k.From(3).Mul(x[2]))
 	case "product":
-		if len(x) == 3 {
-			return x[0].Mul(x[1]).Div(x[2])
-		}
+		return x[0].Mul(x[1]).Div(x[2])
 	case "power":
-		if len(x) == 3 {
-			return x[0].Powi(2).Mul(x[1].Sqrt()).Div(x[2].Powi(3))
-		}
+		return x[0].Powi(2).Mul(x[1].Sqrt()).Div(x[2].Powi(3))
 	case "decay":
-		if len(x) == 3 {
-			return x[0].Mul(x[1].Mul(x[2]).Neg().Exp())
-		}
+		return x[0].Mul(x[1].Mul(x[2]).Neg().Exp())
 	case "trig":
-		if len(x) == 2 {
-			return x[0].Mul(x[1].Sin()).Add(x[0].Mul(x[1]).Cos())
-		}
+		return x[0].Mul(x[1].Sin()).Add(x[0].Mul(x[1]).Cos())
 	case "log_ratio":
-		if len(x) == 3 {
-			return x[2].Mul(x[0].Div(x[1]).Ln())
-		}
+		return x[2].Mul(x[0].Div(x[1]).Ln())
 	case "gauge":
-		if len(x) == 5 {
-			return x[0].Mul(k.From(1).Add(x[1].Mul(x[2]))).Add(x[3]).Div(k.From(1).Add(x[4].Mul(x[2])))
-		}
+		return x[0].Mul(k.From(1).Add(x[1].Mul(x[2]))).Add(x[3]).Div(k.From(1).Add(x[4].Mul(x[2])))
 	case "product2":
-		if len(x) == 2 {
-			return x[0].Mul(x[1])
-		}
+		return x[0].Mul(x[1])
 	case "first":
-		if len(x) == 1 {
-			return x[0]
-		}
+		return x[0]
 	case "square":
-		if len(x) == 1 {
-			return x[0].Mul(x[0])
-		}
+		return x[0].Mul(x[0])
 	default:
 		panic("not a model: " + variant)
 	}
-	return k.From(math.NaN())
+}
+
+func symmetryFailures[T Float](out []T, m int) []string {
+ for i:=range m {for j:=range m {if math.Float64bits(float64(out[i*m+j]))!=math.Float64bits(float64(out[j*m+i])) {return []string{"asymmetric output"}}}}
+ return nil
 }
