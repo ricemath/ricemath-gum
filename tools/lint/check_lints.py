@@ -297,13 +297,17 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 
 
 def self_test() -> list[str]:
-    """R6: the copy passes, and each of three changes makes it fail."""
+    """R6: the copy passes; lint weakening and untracked exceptions fail."""
     faults = []
     changes = [
         ("src/lib.rs", lambda t: t + "\n#[allow(dead_code)]\nfn self_test_a() {}\n"),
         ("Cargo.toml", lambda t: t.replace('pedantic = { level = "deny", priority = -1 }',
                                            'pedantic = { level = "warn", priority = -1 }')),
         ("src/lib.rs", lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn b() {}\n'),
+        ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, deny(dead_code), allow(unused))]\n'),
+        ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, deny(dead_code), expect(unused))]\n'),
+        ("src/lib.rs", lambda t: t + '\n#[cfg_attr(test, deny(dead_code), '
+         'expect(unused, reason = "x"))]\n'),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         base = pathlib.Path(tmp) / "copy"
@@ -328,7 +332,7 @@ def main() -> None:
             print(f"check_lints: {f}")
         if faults:
             sys.exit(1)
-        print("lint standard v1: self-test ok (3 changes found)")
+        print("lint standard v1: self-test ok")
         return
     faults, n = check(ROOT)
     for f in faults:
