@@ -321,6 +321,11 @@ fn f_second_order<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), 
     )
 }
 
+macro_rules! checked {
+    ($r:expr; $($name:literal),+) => {
+        $r.map_err(|e| Fault::Core(fault_of(&e, &[$($name),+])))
+    };
+}
 macro_rules! direct {
     ($f:path; $($arg:expr),*) => { $f($($arg),*) };
 }
@@ -420,12 +425,8 @@ fn f_budget<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault>
     } else {
         Some(r.as_slice())
     };
-    let b = budget::uncertainty_budget(&m, &x, &u, &nu, r, p, &mut work, &mut c).map_err(|e| {
-        Fault::Core(fault_of(
-            &e,
-            &["model", "x", "u", "nu", "r", "p", "work", "c"],
-        ))
-    })?;
+    let b = checked!(budget::uncertainty_budget(&m, &x, &u, &nu, r, p, &mut work, &mut c);
+        "model", "x", "u", "nu", "r", "p", "work", "c")?;
     fields!(out => b.y, b.combined_standard_uncertainty, b.effective_degrees_of_freedom, b.coverage_factor, b.expanded_uncertainty);
     out.extend(c.iter().map(|v| v.to_f64()));
     Ok(())
@@ -533,19 +534,8 @@ fn remaining<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(
             let (y, u, low) = (a.float::<T>()?, a.float::<T>()?, a.float::<T>()?);
             let (high, mc, digits) = (a.float::<T>()?, a.float::<T>()?, a.small()?);
             a.end()?;
-            let g = summary::gum_validation(y, u, low, high, mc, digits).map_err(|e| {
-                Fault::Core(fault_of(
-                    &e,
-                    &[
-                        "y",
-                        "u_expanded",
-                        "low",
-                        "high",
-                        "u_mc",
-                        "significant_digits",
-                    ],
-                ))
-            })?;
+            let g = checked!(summary::gum_validation(y, u, low, high, mc, digits);
+                "y", "u_expanded", "low", "high", "u_mc", "significant_digits")?;
             fields!(out => g.d_low, g.d_high, g.delta);
             out.push(f64::from(u8::from(g.passed)));
             Ok(())
