@@ -570,7 +570,11 @@ mod tests {
         same(14, &[0.0, 1.0, 2.0, 0.0, f64::from_bits(7)], &[want]);
         let mut o = [T::ZERO; 4];
         output_covariance(&[t(1.0), t(2.0), t(3.0), t(4.0)], 2, &v.map(t), &mut o).unwrap();
-        same(24, &[2.0, 4.0, 1.0, 2.0, 3.0, 4.0, v[0], v[1], v[2], v[3]], &o);
+        same(
+            24,
+            &[2.0, 4.0, 1.0, 2.0, 3.0, 4.0, v[0], v[1], v[2], v[3]],
+            &o,
+        );
         output_correlation(&v.map(t), 2, &mut o).unwrap();
         same(25, &[2.0, v[0], v[1], v[2], v[3]], &o);
         same(
