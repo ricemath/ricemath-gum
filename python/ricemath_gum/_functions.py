@@ -134,16 +134,21 @@ for _name, _, _kinds, _result_kind in EXTRA:
         _function.argtypes, _function.restype = _args, ctypes.c_int32
 
 
-def _taylor(model: Callable[..., tuple[float, Sequence[float]]], width: int, errors: list[BaseException]) -> Callable:
+def _taylor(
+    model: Callable[..., tuple[float, Sequence[float]]],
+    width: int,
+    errors: list[BaseException],
+) -> Callable:
     def call(x: Sequence[float], n: int, _context: object, out: MutableSequence[float]) -> float:
         try:
             value, coefficients = model(list(x[: n * width]))
             for i, v in enumerate(coefficients):
                 out[i] = v
-            return float(value)
         except (ArithmeticError, LookupError, TypeError, ValueError, AttributeError) as error:
             errors.append(error)
             return 0.0
+        else:
+            return value
 
     return call
 
