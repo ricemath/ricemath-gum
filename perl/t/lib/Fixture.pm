@@ -3,6 +3,7 @@ package Fixture;
 use strict;
 use warnings;
 use Carp qw(croak);
+use Scalar::Util qw(blessed);
 use Exporter 'import';
 our @EXPORT_OK = qw(read_rows num opt within check_error check_value);
 
@@ -45,9 +46,11 @@ sub read_rows {
 # Checks an error row. $err is the thrown object (or undef). Returns a failure text or undef.
 sub check_error {
     my ( $want, $err ) = @_;
-    my $kind = ref $err && $err->can('kind') ? $err->kind : 'none';
-    if ( $want =~ /^(?:InvalidInput:)?(c|u|r|v|m|out|u_y)$/x ) {
-        return $kind eq 'InvalidInput' && $err->name eq $1 ? undef : "expected $want, got $kind";
+    my $kind = blessed($err) && $err->isa('Math::RiceMath::Gum::Error') ? $err->kind : 'none';
+    if ( $want =~ /^InvalidInput:/x || $want !~ /^(?:NoValue|NoConvergence)$/x ) {
+        my $name = $want;
+        $name =~ s/^InvalidInput://x;
+        return $kind eq 'InvalidInput' && $err->name eq $name ? undef : "expected $want, got $kind";
     }
     return $kind eq $want ? undef : "expected $want, got $kind";
 }

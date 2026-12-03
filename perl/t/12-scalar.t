@@ -9,7 +9,7 @@ use lib "$FindBin::Bin/../lib", "$FindBin::Bin/lib";
 use Fixture                      qw(read_rows num check_error check_value);
 use Math::RiceMath::Gum          qw(combined_standard_uncertainty);
 use Math::RiceMath::Gum::Combine qw(
-    combined_standard_uncertainty combined_standard_uncertainty_correlated
+    combined_standard_uncertainty_correlated
     combined_standard_uncertainty_covariance output_covariance output_correlation
 );
 use Math::RiceMath::Gum::Scalar;
@@ -47,7 +47,7 @@ sub call_values {
 sub replay_values {
     my ( $file, $eps, $is32 ) = @_;
     local $Math::RiceMath::Gum::Combine::PRECISION = $is32 ? 32 : 64;
-    my ( $rows, $skipped, @fail ) = ( 0, 0 );
+    my ( $rows, @fail ) = (0);
     for my $row ( @{ read_rows( fixture( 'fixtures', $file ) ) } ) {
         next if $row->{function} !~ /^combined_standard_uncertainty/x;
         $rows++;
@@ -59,7 +59,7 @@ sub replay_values {
             :                         check_value( $row, $y, $eps );
         push @fail, "$row->{function} $row->{variant} $row->{args}: $why" if $why;
     }
-    return ( $rows, $skipped, \@fail );
+    return ( $rows, \@fail );
 }
 
 # Replays a headerless multivariate file.
@@ -91,15 +91,15 @@ sub replay_mv {
 
 my $total = 0;
 for my $case ( [ 'values.tsv', $EPS, 0 ], [ 'values_f32.tsv', $EPS32, 1 ] ) {
-    my ( $rows, $skipped, $fail ) = replay_values( @{$case} );
+    my ( $rows, $fail ) = replay_values( @{$case} );
     is( $fail, [], "$case->[0]: every row of the 3 combined functions passes" );
-    ok( $rows > 0, "$case->[0]: $rows rows replayed, $skipped f32 overflow rows skipped" );
+    is( $rows, 87, "$case->[0]: all 87 rows replayed" );
     $total += $rows;
 }
 for my $case ( [ 'multivariate.tsv', $EPS, 0 ], [ 'multivariate_f32.tsv', $EPS32, 1 ] ) {
     my ( $rows, $fail ) = replay_mv( @{$case} );
     is( $fail, [], "$case->[0]: every row of the 2 output functions passes" );
-    ok( $rows > 0, "$case->[0]: $rows rows replayed" );
+    is( $rows, 26, "$case->[0]: all 26 rows replayed" );
     $total += $rows;
 }
 diag("rows replayed: $total");
@@ -167,6 +167,25 @@ my $mixed_value = $mixed->eval( [ map { Math::RiceMath::Gum::Scalar->constant($_
 ok( abs( $mixed_value->value - $expected ) <= $EPS * abs($expected),
     'Rust Mixed model exercises every Scalar operation'
 );
+for my $kind (qw(NoValue NoConvergence)) {
+    my $class = "Math::RiceMath::Gum::Error::$kind";
+    my $error = dies { $class->throw('test reason') };
+    isa_ok( $error, [$class, 'Math::RiceMath::Gum::Error'], "$kind hierarchy" );
+    is( $error->kind, $kind, "$kind name" );
+    is( $error->reason, 'test reason', "$kind reason" );
+    my $prefix = $kind eq 'NoValue' ? 'no value' : 'no convergence';
+    is( "$error", "$prefix: test reason", "$kind Display" );
+}
+my $bad = dies { combined_standard_uncertainty( [], [] ) };
+is( $bad->name, 'c', 'InvalidInput field' );
+ok( check_value({o => 1, unit => 'eps', scale => 1, k => 1, x => '-'}, 2, $EPS),
+    'fixture helper rejects incorrect results' );
+my @huge = (0);
+output_covariance( [1e200], 1, [1e-200], \@huge );
+ok( abs($huge[0] / 1e200 - 1) <= 8 * $EPS, 'covariance product avoids intermediate overflow' );
+my @zero = (0);
+output_covariance( [1, -1], 1, [1, 1, 1, 1], \@zero );
+is( $zero[0], 0, 'output covariance preserves exact cancellation' );
 done_testing;
 
 1;

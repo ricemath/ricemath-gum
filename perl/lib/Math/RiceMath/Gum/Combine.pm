@@ -6,7 +6,7 @@ use warnings;
 our $VERSION = '0.1.0';
 
 use Math::RiceMath::Gum::Error;
-use POSIX qw(DBL_EPSILON ldexp);
+use POSIX qw(DBL_EPSILON ldexp frexp);
 use Exporter 'import';
 our @EXPORT_OK = qw(
     combined_standard_uncertainty combined_standard_uncertainty_correlated
@@ -64,6 +64,7 @@ sub _check_c_u {
 
 sub _check_matrix {
     my ( $name, $m, $n, $diag, $reason ) = @_;
+    _bad( $name, 'the matrix is too large' ) if $n > 4_294_967_295;
     _check_len( $name, $m, $n * $n );
     _all_finite( $name, $m );
     for my $i ( 0 .. $n - 1 ) {
@@ -141,22 +142,12 @@ sub combined_standard_uncertainty_covariance {
     return _value( $mc * _round( _round( sqrt $mv ) * _round( sqrt $s ) ) );
 }
 
-sub _frexp {
-    my ($x) = @_;
-    return ( 0, 0 ) if $x == 0;
-    my $e = 0;
-    my $f = abs $x;
-    while ( $f >= 1 )  { $f /= 2; $e++ }
-    while ( $f < 0.5 ) { $f *= 2; $e-- }
-    return ( $x < 0 ? -$f : $f, $e );
-}
-
 sub _covariance_product {
     my @factors  = @_;
     my $mantissa = 1;
     my $exponent = 0;
     for my $f (@factors) {
-        my ( $fr, $p ) = _frexp($f);
+        my ( $fr, $p ) = frexp($f);
         $mantissa *= $fr;
         $exponent += $p;
     }
