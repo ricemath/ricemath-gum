@@ -1,0 +1,33 @@
+=head2 type_a_evaluation($values)
+
+Type A evaluation of a sample.
+
+=head2 type_a_covariance_of_means($x, $y)
+
+Covariance of the means of two samples.
+
+=head2 type_a_correlation($x, $y)
+
+Correlation of two samples.
+
+=head2 mc_summary($values, $p)
+
+Sorts C<$values> in place.
+
+=head2 gum_validation($y, $u_expanded, $low, $high, $u_mc, $significant_digits)
+
+Validation of the GUM result against the Monte Carlo result.
+
+=head2 mc_multivariate_summary($values, $m, $estimate, $covariance)
+
+Writes C<$estimate> and C<$covariance>.
+
+=head2 mc_coverage_region_factor($values, $m, $estimate, $covariance, $p, $work)
+
+Coverage factor of the multivariate region.
+
+=head2 new
+
+Constructor of each class.
+
+=cut
