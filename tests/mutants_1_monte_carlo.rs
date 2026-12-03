@@ -232,3 +232,46 @@ fn adaptive_accepts_exactly_reached_tolerance() {
     assert_eq!(result.numerical_tolerance.to_bits(), 0.5_f64.to_bits());
     assert_eq!(m.calls.get(), 20_000);
 }
+
+#[test]
+fn diagonal_correlated_inputs_match_independent_samples() {
+    let inputs = [
+        Distribution::Normal {
+            mean: 1.0,
+            standard_deviation: 2.0,
+        },
+        Distribution::Normal {
+            mean: 2.0,
+            standard_deviation: 3.0,
+        },
+        Distribution::Normal {
+            mean: 3.0,
+            standard_deviation: 4.0,
+        },
+    ];
+    let mut expected = [0.0_f64; 3];
+    let a = monte_carlo_fixed(
+        &models::TestModel::Linear,
+        &inputs,
+        &mut Bits,
+        0.5,
+        &mut expected,
+        &mut [0.0; 100],
+    )
+    .unwrap();
+    let mut work = [0.0_f64; 15];
+    let b = monte_carlo_fixed_correlated(
+        &models::TestModel::Linear,
+        &[1.0, 2.0, 3.0],
+        &[4.0, 0.0, 0.0, 0.0, 9.0, 0.0, 0.0, 0.0, 16.0],
+        &mut Bits,
+        0.5,
+        &mut work,
+        &mut [0.0; 100],
+    )
+    .unwrap();
+    assert_eq!(a.mean.to_bits(), b.mean.to_bits());
+    for (actual, expected) in work[12..].iter().zip(expected) {
+        assert_eq!(actual.to_bits(), expected.to_bits());
+    }
+}
