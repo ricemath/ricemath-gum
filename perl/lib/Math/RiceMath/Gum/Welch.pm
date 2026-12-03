@@ -85,7 +85,6 @@ Math::RiceMath::Gum::Welch - scaled degrees of freedom and Type B bounds
 
 =head1 DESCRIPTION
 
-See L<Math::RiceMath::Gum> for each function's arguments. Errors use the core
-GUM exception classes; precision follows C<Combine::PRECISION>.
+See L<Math::RiceMath::Gum> for arguments. Precision follows C<Combine::PRECISION>.
 
 =cut
