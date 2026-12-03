@@ -78,6 +78,10 @@ func normalProperties[T Float](t *testing.T, last int, tol float64, zs []float64
 		}
 		closeTo(t, float64(back), z, tol*math.Abs(z))
 	}
+}
+
+func normalMonotonic[T Float](t *testing.T) {
+	t.Helper()
 	prevCDF, prevQuantile := T(0), T(math.Inf(-1))
 	for i := 1; i < 100; i++ {
 		c, e1 := NormalCdf(T(i)/5 - 10)
@@ -92,6 +96,8 @@ func normalProperties[T Float](t *testing.T, last int, tol float64, zs []float64
 func TestNormalCdfNormalQuantileProperties(t *testing.T) {
 	normalProperties[float64](t, 40, 1e-12, []float64{-30, -8, -2, -0.5})
 	normalProperties[float32](t, 20, 1e-5, []float64{-8, -2, -0.5})
+	normalMonotonic[float64](t)
+	normalMonotonic[float32](t)
 	y, err := NormalCdf(-37.0)
 	if err != nil || y <= 0 {
 		t.Fatalf("deep tail: %g %v", y, err)

@@ -3,7 +3,10 @@ package gum
 import "math"
 
 // RandomSource supplies uniform 64-bit words; NextU64 has no units or errors.
-type RandomSource interface{ NextU64() uint64 }
+type RandomSource interface {
+	// NextU64 returns the next uniform word of dimensionless bits, without errors.
+	NextU64() uint64
+}
 
 // DistributionKind selects a sampling formula; it is dimensionless and has no errors.
 type DistributionKind uint8
@@ -172,23 +175,24 @@ func Sample[T Float](distribution Distribution[T], rng RandomSource) (T, error) 
 		g = T(2 * g)
 		t := z / sqrt(T(g/d.DegreesOfFreedom))
 		return value(d.Mean + T(d.Scale*t))
-	default:
+	case DistributionRectangular, DistributionTriangular, DistributionArcsine:
 		return value(sampleBounded(d, UniformOpen[T](rng.NextU64())))
+	default:
+		return 0, invalid("kind", "unknown distribution kind")
 	}
 }
 
 func sampleBounded[T Float](d Distribution[T], u T) T {
-	switch d.Kind {
-	case DistributionRectangular:
+	if d.Kind == DistributionRectangular {
 		return d.Lower + T(T(d.Upper-d.Lower)*u)
-	case DistributionTriangular:
+	}
+	if d.Kind == DistributionTriangular {
 		fc := (d.Mode - d.Lower) / (d.Upper - d.Lower)
 		if u < fc {
 			return d.Lower + sqrt(T(T(u*T(d.Upper-d.Lower))*T(d.Mode-d.Lower)))
 		}
 		return d.Upper - sqrt(T(T(T(1-u)*T(d.Upper-d.Lower))*T(d.Upper-d.Mode)))
-	default:
-		mid, half := T(0.5*T(d.Lower+d.Upper)), T(0.5*T(d.Upper-d.Lower))
-		return mid + T(half*sin(T(fromF64[T](math.Pi)*T(u-0.5))))
 	}
+	mid, half := T(0.5*T(d.Lower+d.Upper)), T(0.5*T(d.Upper-d.Lower))
+	return mid + T(half*sin(T(fromF64[T](math.Pi)*T(u-0.5))))
 }
