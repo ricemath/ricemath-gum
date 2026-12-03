@@ -74,9 +74,17 @@ func dualProperties[T Float](t *testing.T) {
 	a, b := Dual[T]{V: 2, Derivative: 1}, Dual[T]{V: 3}
 	rec := Dual[T]{V: 1}.Div(a)
 	for _, p := range []struct{ got, want T }{
-		{a.Mul(b).V, 6}, {a.Mul(b).Derivative, 3}, {rec.V, 0.5}, {rec.Derivative, -0.25},
-		{a.Add(b).Derivative, 1}, {a.Sub(b).Derivative, 1}, {a.Neg().Derivative, -1},
-		{T(a.Value()), 2}, {a.Powi(0).V, 1}, {a.Powi(0).Derivative, 0}, {a.Powi(-2).Derivative, -0.25},
+		{a.Mul(b).V, 6},
+		{a.Mul(b).Derivative, 3},
+		{rec.V, 0.5},
+		{rec.Derivative, -0.25},
+		{a.Add(b).Derivative, 1},
+		{a.Sub(b).Derivative, 1},
+		{a.Neg().Derivative, -1},
+		{T(a.Value()), 2},
+		{a.Powi(0).V, 1},
+		{a.Powi(0).Derivative, 0},
+		{a.Powi(-2).Derivative, -0.25},
 		{Dual[T]{V: 1, Derivative: 1}.Powi(math.MinInt32).Derivative, T(math.MinInt32)},
 	} {
 		bitsEq(t, p.got, p.want)
