@@ -381,3 +381,34 @@ func special(name string) bool {
 	}
 	return false
 }
+
+type panicSource struct{ value any }
+
+func (s panicSource) NextU64() uint64 { panic(s.value) }
+func panicChecks[T gum.Float](t *testing.T, a api[T]) {
+	t.Helper()
+	token := new(int)
+	inputs := []gum.Distribution[T]{gum.NewNormal[T](0, 1)}
+	badModel := gum.ModelFunc[gum.Plain[T]](func([]gum.Plain[T]) gum.Plain[T] { panic(token) })
+	for _, call := range []func(){
+		func() { _, _ = a.sample(inputs[0], panicSource{token}) },
+		func() { _, _ = a.fixed(badModel, inputs, &source{}, T(0.95), make([]T, 1), make([]T, 2)) },
+		func() { _, _ = a.adaptive(badModel, inputs, &source{}, T(0.95), 1, make([]T, 1), make([]T, 20000)) },
+		func() {
+			_, _ = a.fixed(model[T]("first"), inputs, panicSource{token}, T(0.95), make([]T, 1), make([]T, 2))
+		},
+	} {
+		func() {
+			defer func() {
+				if got := recover(); got != token {
+					t.Errorf("panic identity: %v", got)
+				}
+			}()
+			call()
+		}()
+	}
+	if _, e := a.sample(inputs[0], &source{}); e != nil {
+		t.Fatal(e)
+	}
+}
+func TestCallbackPanics(t *testing.T) { panicChecks(t, native64()); panicChecks(t, native32()) }
