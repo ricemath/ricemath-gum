@@ -45,10 +45,6 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::Gum::SecondOrder - uncertainty with second-order normal terms
-
-=head1 DESCRIPTION
-
-Independent normal inputs with caller-owned Jet workspace. See L<Math::RiceMath::Gum>.
+Math::RiceMath::Gum::SecondOrder - uncertainty with second-order normal terms See L<Math::RiceMath::Gum>.
 
 =cut

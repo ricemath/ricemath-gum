@@ -122,16 +122,6 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::Gum::Sampling - deterministic draws from a caller's random source
-
-=head1 DESCRIPTION
-
-C<uniform_open($bits)> maps an unsigned 64-bit word to the open unit interval.
-Pass large words as integer strings. C<sample($distribution, $rng)> uses Rust draw order.
-C<Math::RiceMath::Gum::Distribution-E<gt>new> accepts C<kind>: C<normal>, C<rectangular>,
-C<triangular>, C<arcsine> or C<student_t>, plus the Rust parameter field names.
-C<Math::RiceMath::Gum::RandomSource-E<gt>new> accepts a C<next_u64> callback;
-subclasses may implement that method instead. Parameters are checked before drawing.
-Precision follows C<$Math::RiceMath::Gum::Combine::PRECISION>.
+Math::RiceMath::Gum::Sampling - deterministic draws from a caller's random source See L<Math::RiceMath::Gum>.
 
 =cut
