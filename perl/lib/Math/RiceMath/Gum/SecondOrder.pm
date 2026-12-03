@@ -5,12 +5,8 @@ use Math::RiceMath::Gum::Combine;
 use Math::RiceMath::Gum::Jet qw(mixed_derivatives);
 use Exporter 'import';
 our @EXPORT_OK = qw(second_order_standard_uncertainty);
-my $ROUND  = Math::RiceMath::Gum::Combine->can('_round');
-my $BAD    = Math::RiceMath::Gum::Combine->can('_bad');
-my $VALUE  = Math::RiceMath::Gum::Combine->can('_value');
-my $FINITE = Math::RiceMath::Gum::Combine->can('_finite');
-my $CHECK  = Math::RiceMath::Gum::Combine->can('_all_finite');
-my $LENGTH = Math::RiceMath::Gum::Combine->can('_check_len');
+my ( $ROUND, $BAD, $VALUE, $FINITE, $CHECK, $LENGTH ) = map { Math::RiceMath::Gum::Combine->can($_) }
+    qw(_round _bad _value _finite _all_finite _check_len);
 our $VERSION = '0.1.0';
 sub _r { my ($v) = @_; return $ROUND->($v) }
 
@@ -53,10 +49,6 @@ __END__
 =head1 NAME
 
 Math::RiceMath::Gum::SecondOrder - uncertainty with second-order normal terms
-
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Gum::SecondOrder qw(second_order_standard_uncertainty);
 
 =head1 FUNCTIONS
 
