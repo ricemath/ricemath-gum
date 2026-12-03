@@ -27,7 +27,7 @@ sub call_fn {
 sub values_row {
     my ( $row, $eps ) = @_;
     my @a = map { $ROUND->( num($_) ) } split /,/x, $row->{args};
-    my $y = eval { call( $row->{function}, @a ) };
+    my $y = eval { call_fn( $row->{function}, @a ) };
     my $e = $@;
     return $row->{error} ne q{-} ? check_error( $row->{error}, $e )
         : $e ne q{}              ? "unexpected error $e"
@@ -40,7 +40,7 @@ sub data_row {
     my @a = ( $ROUND->( num( $row->{arg} ) ), $row->{second} );
     $a[1] = $ROUND->( num( $a[1] ) ) if $row->{function} !~ /region/x;
     pop @a if $row->{function} eq 'coverage_factor_arcsine';
-    my $y = eval { call( $row->{function}, @a ) };
+    my $y = eval { call_fn( $row->{function}, @a ) };
     my $e = $@;
     return check_error( $row->{error}, $e ) if $row->{error} ne q{-};
     return "unexpected error $e"            if $e ne q{};
