@@ -96,7 +96,8 @@ function result(name, v, args) {
  * @returns {Promise<import('./gum.js').GumModule>}
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const bytes = ArrayBuffer.isView(source) ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
+  const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);
   const instance = await WebAssembly.instantiate(module, {});
   const exports = instance.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports.memory);
