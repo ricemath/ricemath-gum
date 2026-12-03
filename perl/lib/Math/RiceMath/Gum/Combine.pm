@@ -20,9 +20,9 @@ sub _bad {
     return Math::RiceMath::Gum::Error::InvalidInput->throw( $name, $reason );
 }
 
-sub _finite { return $_[0] == $_[0] && abs( $_[0] ) != $INF }
+sub _finite { my ($v) = @_; return $v == $v && abs($v) != $INF }
 
-sub _max { return $_[0] > $_[1] ? $_[0] : $_[1] }
+sub _max { my ($x, $y) = @_; return $x > $y ? $x : $y }
 
 sub _value {
     my ($v) = @_;
@@ -69,18 +69,18 @@ sub _check_matrix {
 
 sub _quadratic_form {
     my ( $w, $e, $n ) = @_;
-    my ( $s, $a ) = ( 0, 0 );
+    my ( $s, $absolute ) = ( 0, 0 );
     for my $i ( 0 .. $n - 1 ) {
         my $wi = $w->($i);
         for my $j ( $i .. $n - 1 ) {
             my $g = ( $wi * $w->($j) ) * $e->( $i, $j );
             $g = 2 * $g if $j > $i;
             $s = $s + $g;
-            $a = $a + abs $g;
+            $absolute = $absolute + abs $g;
         }
     }
     return $s if $s >= 0;
-    return 0  if -$s <= $n * $n * DBL_EPSILON * $a;
+    return 0  if -$s <= $n * $n * DBL_EPSILON * $absolute;
     return Math::RiceMath::Gum::Error::NoValue->throw(
         'the matrix gives a negative variance (it is not positive semidefinite)');
 }

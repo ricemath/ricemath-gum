@@ -2,6 +2,7 @@ package Math::RiceMath::Gum::Error;
 
 use strict;
 use warnings;
+use Carp qw(croak);
 
 our $VERSION = '0.1.0';
 
@@ -16,18 +17,18 @@ sub new {
 
 sub throw {
     my ( $class, %arg ) = @_;
-    die $class->new(%arg);
+    Carp::croak $class->new(%arg);
 }
 
-sub kind    { return $_[0]->{kind} }
-sub message { return $_[0]->{message} }
+sub kind { my ($self) = @_; return $self->{kind} }
+sub message { my ($self) = @_; return $self->{message} }
 
-package Math::RiceMath::Gum::Error::InvalidInput;
-our @ISA = ('Math::RiceMath::Gum::Error');
+package Math::RiceMath::Gum::Error::InvalidInput;    ## no critic (Modules::ProhibitMultiplePackages) -- Rust Error variant in one module
+use parent -norequire, 'Math::RiceMath::Gum::Error';
 
 sub throw {
     my ( $class, $name, $reason ) = @_;
-    die $class->new(
+    Carp::croak $class->new(
         kind    => 'InvalidInput',
         name    => $name,
         reason  => $reason,
@@ -35,32 +36,32 @@ sub throw {
     );
 }
 
-sub name   { return $_[0]->{name} }
-sub reason { return $_[0]->{reason} }
+sub name { my ($self) = @_; return $self->{name} }
+sub reason { my ($self) = @_; return $self->{reason} }
 
-package Math::RiceMath::Gum::Error::NoValue;
-our @ISA = ('Math::RiceMath::Gum::Error');
+package Math::RiceMath::Gum::Error::NoValue;    ## no critic (Modules::ProhibitMultiplePackages) -- Rust Error variant in one module
+use parent -norequire, 'Math::RiceMath::Gum::Error';
 
 sub throw {
     my ( $class, $reason ) = @_;
-    die $class->new( kind => 'NoValue', reason => $reason, message => "no value: $reason" );
+    Carp::croak $class->new( kind => 'NoValue', reason => $reason, message => "no value: $reason" );
 }
 
-sub reason { return $_[0]->{reason} }
+sub reason { my ($self) = @_; return $self->{reason} }
 
-package Math::RiceMath::Gum::Error::NoConvergence;
-our @ISA = ('Math::RiceMath::Gum::Error');
+package Math::RiceMath::Gum::Error::NoConvergence;    ## no critic (Modules::ProhibitMultiplePackages) -- Rust Error variant in one module
+use parent -norequire, 'Math::RiceMath::Gum::Error';
 
 sub throw {
     my ( $class, $reason ) = @_;
-    die $class->new(
+    Carp::croak $class->new(
         kind    => 'NoConvergence',
         reason  => $reason,
         message => "no convergence: $reason",
     );
 }
 
-sub reason { return $_[0]->{reason} }
+sub reason { my ($self) = @_; return $self->{reason} }
 
 1;
 
