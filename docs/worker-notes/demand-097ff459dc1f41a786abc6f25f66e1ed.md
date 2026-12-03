@@ -22,3 +22,4 @@ Gate rerun passed Rust workspace/no_std tests, rustdoc, embedded builds and C ch
 - 2026-12-03T15:55:40Z launcher: no commit for 60 s; 1051 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-097ff459dc1f41a786abc6f25f66e1ed.md, perl/MANIFEST, perl/lib/Math/RiceMath/Gum.pm, perl/lib/Math/RiceMath/Gum/Coverage.pm, perl/lib/Math/RiceMath/Gum/StudentT.pm, perl/t/14-normal.t, perl/t/15-student_t.t, tools/gate.sh, wasm/examples/fixture_results.rs, wasm/tests/replay.mjs.
 Writable-cache rerun passed Go staticcheck/golangci-lint (0 issues); now in Go race tests and benchmarks. Numerical replay and all mutation checks remain green.
 Go race tests and benchmarks passed; gate is cross-building all declared Go targets before Perl and WebAssembly.
+Cross builds are still running with two Go workers and a fresh writable cache; no gate failure reported.
