@@ -270,3 +270,37 @@ assert.equal(m.f64.uniformOpen(0xffffffffffffffffn),
   m.f64.call('uniform_open', [0xffffffffffffffffn])[0]);
 console.log('wrapper values, errors, declarations, input forms and memory growth: passed');
 ```
+
+## Tests and proof of equal bits
+
+The gate builds the module when Node and `wasm32-unknown-unknown` are installed,
+then runs `wasm/tests/check-types.mjs` and `wasm/tests/replay.mjs`. Missing Node or
+the target prints `SKIPPED:`. Neither check needs a package install.
+
+The declaration check compares JavaScript value exports with their declarations,
+checks every `Functions` member against both precision objects, and checks that
+the package is private with no dependencies.
+
+`wasm/examples/fixture_results.rs` includes all twenty fixture tables directly.
+It checks each expressible call against the fixture error column and writes tab-separated
+`R` records: precision, function number, case, argument bits, result bits, status,
+and detail field (`-` for empty). Bits are sixteen hexadecimal digits, including
+f32 results widened exactly to f64; random words retain their raw u64 slots.
+The last line is `END <count>`. Node checks the import list is empty, replays these
+records through `call`, compares every bit (including NaNs), status and field,
+checks counts and function coverage, then compares three named members with `call`.
+At most twenty numerical differences are printed before failure.
+
+The replay checks 3,833 calls: 3,737 fixture cases and 96 region calls bundled
+with multivariate summary cases. The producer asserts 1,046 native-only cases: `model_value`,
+`splitmix64`, models absent from `Builtin`, and explicit short output/work buffers.
+All budget fixtures use unsupported models, so function 17 is explicitly excluded
+from fixture-backed function coverage. The ABI and fixtures are unchanged.
+
+Run the checks from the repository root after the gate has built the module:
+
+```sh
+cargo run --offline --locked -j 2 --quiet -p ricemath-gum-wasm --example fixture_results > target/wasm/fixture_results.tsv
+node wasm/tests/check-types.mjs
+node wasm/tests/replay.mjs
+```
