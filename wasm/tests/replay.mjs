@@ -39,7 +39,9 @@ for (const line of lines.slice(0, -1)) {
   seen[precision === 'f64' ? 0 : 1].add(Number(number)); count++;
 }
 assert.equal(lines.at(-1), `END ${count}`, 'END count');
-for (const functions of seen) assert.deepEqual([...functions].sort((a, b) => a - b), m.functionNames.map((_, i) => i), 'every numbered function has a fixture');
+// All budget fixtures use models absent from Builtin; their count is asserted natively.
+assert.equal(m.functionNames[17], 'uncertainty_budget');
+for (const functions of seen) assert.deepEqual([...functions].sort((a, b) => a - b), m.functionNames.map((_, i) => i).filter(i => i !== 17), 'every fixture-backed function has a line');
 assert.equal(differences, 0, 'fixture differences');
 for (const f of [m.f64, m.f32]) {
   assert.equal(bits(f.normalCdf(0.75)), bits(f.call('normal_cdf', [0.75])[0]));

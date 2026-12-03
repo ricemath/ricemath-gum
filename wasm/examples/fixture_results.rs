@@ -1,6 +1,6 @@
 //! Native bits for fixture calls expressible by the numbered WebAssembly ABI.
+use core::error::Error;
 use core::str::FromStr;
-use std::error::Error;
 type Result<T> = core::result::Result<T, Box<dyn Error>>;
 use ricemath_gum::{Float, RandomSource, sample};
 use ricemath_gum_capi::{RmGumDistribution, distribution_of};
@@ -257,51 +257,48 @@ fn additional(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
 fn multivariate(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
     let (f, mut out) = (field(r, 0)?, Vec::new());
     let error;
-    match name {
-        "mc_correlated" => {
-            let n = parse::<usize>(field(r, 1)?)?;
-            let a = numbers(field(r, 2)?)?;
-            error = field(r, 3)?;
-            if error == "InvalidInput:work"
-                || part(&a, n + n * n, n)?
-                    .iter()
-                    .any(|x| x.to_bits() != 1.0_f64.to_bits())
-            {
-                return Ok(None);
-            }
-            out.extend([
-                0.0,
-                *a.last().ok_or("p")?,
-                word(
-                    field(r, 7)?
-                        .split('/')
-                        .next()
-                        .unwrap_or("")
-                        .trim_start_matches('s'),
-                )?,
-                200_000.0,
-            ]);
-            counted(&mut out, part(&a, 0, n)?)?;
-            out.extend(part(&a, n, n * n)?);
+    if name == "mc_correlated" {
+        let n = parse::<usize>(field(r, 1)?)?;
+        let a = numbers(field(r, 2)?)?;
+        error = field(r, 3)?;
+        if error == "InvalidInput:work"
+            || part(&a, n + n * n, n)?
+                .iter()
+                .any(|x| x.to_bits() != 1.0_f64.to_bits())
+        {
+            return Ok(None);
         }
-        _ => {
-            let m = parse::<usize>(field(r, 1)?)?;
-            let v = numbers(field(r, 2)?)?;
-            let (e, c) = (numbers(field(r, 3)?)?, numbers(field(r, 4)?)?);
-            error = field(r, 7)?;
-            if (f == "mc_multivariate_summary" && (e.len() != m || c.len() != m * m))
-                || error == "InvalidInput:work"
-            {
-                return Ok(None);
-            }
-            out.push(length(m)?);
-            if f == "mc_coverage_region_factor" {
-                out.push(parse(field(r, 5)?)?);
-                counted(&mut out, &e)?;
-                counted(&mut out, &c)?;
-            }
-            out.extend(v);
+        out.extend([
+            0.0,
+            *a.last().ok_or("p")?,
+            word(
+                field(r, 7)?
+                    .split('/')
+                    .next()
+                    .unwrap_or("")
+                    .trim_start_matches('s'),
+            )?,
+            200_000.0,
+        ]);
+        counted(&mut out, part(&a, 0, n)?)?;
+        out.extend(part(&a, n, n * n)?);
+    } else {
+        let m = parse::<usize>(field(r, 1)?)?;
+        let v = numbers(field(r, 2)?)?;
+        let (e, c) = (numbers(field(r, 3)?)?, numbers(field(r, 4)?)?);
+        error = field(r, 7)?;
+        if (f == "mc_multivariate_summary" && (e.len() != m || c.len() != m * m))
+            || error == "InvalidInput:work"
+        {
+            return Ok(None);
         }
+        out.push(length(m)?);
+        if f == "mc_coverage_region_factor" {
+            out.push(parse(field(r, 5)?)?);
+            counted(&mut out, &e)?;
+            counted(&mut out, &c)?;
+        }
+        out.extend(v);
     }
     Ok(Some((out, error.to_string())))
 }
@@ -404,8 +401,8 @@ fn main() -> Result<()> {
     }
     tables!("values" => "fixtures", "contributions" => "data", "coverage_region" => "data", "coverage_shapes" => "data", "gum_validation" => "data", "mc_correlated" => "data", "mc_multivariate" => "data", "multivariate" => "data", "type_a" => "data", "type_b" => "data");
     // Native-only: model_value, splitmix64, models absent from Builtin, explicit short buffers.
-    if native == 0 {
-        return Err("native-only count missing".into());
+    if native != 1050 {
+        return Err(format!("native-only count {native}, expected 1050").into());
     }
     Ok(writeln!(w, "END {rows}")?)
 }
