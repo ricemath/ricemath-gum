@@ -14,6 +14,14 @@ our @EXPORT_OK = qw(
 );
 
 my $INF = 9**9**9;
+our $PRECISION = 64;
+
+sub _round {
+    my ($v) = @_;
+    return $PRECISION == 32 ? unpack( 'f', pack( 'f', $v ) ) : $v;
+}
+
+sub _epsilon { return $PRECISION == 32 ? 2**(-23) : DBL_EPSILON }
 
 sub _bad {
     my ( $name, $reason ) = @_;
@@ -26,6 +34,7 @@ sub _max { my ($x, $y) = @_; return $x > $y ? $x : $y }
 
 sub _value {
     my ($v) = @_;
+    $v = _round($v);
     return $v if _finite($v);
     return Math::RiceMath::Gum::Error::NoValue->throw(
         'the result is not a finite value of the type');
@@ -73,14 +82,14 @@ sub _quadratic_form {
     for my $i ( 0 .. $n - 1 ) {
         my $wi = $w->($i);
         for my $j ( $i .. $n - 1 ) {
-            my $g = ( $wi * $w->($j) ) * $e->( $i, $j );
-            $g = 2 * $g if $j > $i;
-            $s = $s + $g;
-            $absolute = $absolute + abs $g;
+            my $g = _round( _round( $wi * $w->($j) ) * $e->( $i, $j ) );
+            $g = _round(2 * $g) if $j > $i;
+            $s = _round($s + $g);
+            $absolute = _round($absolute + abs $g);
         }
     }
     return $s if $s >= 0;
-    return 0  if -$s <= $n * $n * DBL_EPSILON * $absolute;
+    return 0  if -$s <= _round( _round( _round($n * $n) * _epsilon() ) * $absolute );
     return Math::RiceMath::Gum::Error::NoValue->throw(
         'the matrix gives a negative variance (it is not positive semidefinite)');
 }
@@ -89,15 +98,15 @@ sub combined_standard_uncertainty {
     my ( $c, $u ) = @_;
     my $n = _check_c_u( $c, $u );
     my $m = 0;
-    $m = _max( $m, abs( $c->[$_] ) * $u->[$_] ) for 0 .. $n - 1;
+    $m = _max( $m, _round(abs( $c->[$_] ) * $u->[$_]) ) for 0 .. $n - 1;
     $m = _value($m);
     return 0 if $m <= 0;
     my $s = 0;
     for my $i ( 0 .. $n - 1 ) {
-        my $t = ( abs( $c->[$i] ) * $u->[$i] ) / $m;
-        $s = $s + $t * $t;
+        my $t = _round( _round( abs( $c->[$i] ) * $u->[$i] ) / $m );
+        $s = _round($s + _round($t * $t));
     }
-    return _value( $m * sqrt $s );
+    return _value( $m * _round(sqrt $s) );
 }
 
 sub combined_standard_uncertainty_correlated {
@@ -107,13 +116,13 @@ sub combined_standard_uncertainty_correlated {
     for my $v ( @{$r} ) {
         _bad( 'r', 'each entry must be at least -1 and at most 1' ) if abs($v) > 1;
     }
-    my $t = sub { $c->[ $_[0] ] * $u->[ $_[0] ] };
+    my $t = sub { _round($c->[ $_[0] ] * $u->[ $_[0] ]) };
     my $m = 0;
     $m = _max( $m, abs $t->($_) ) for 0 .. $n - 1;
     $m = _value($m);
     return 0 if $m <= 0;
-    my $s = _quadratic_form( sub { $t->( $_[0] ) / $m }, sub { $r->[ $_[0] * $n + $_[1] ] }, $n );
-    return _value( $m * sqrt $s );
+    my $s = _quadratic_form( sub { _round($t->( $_[0] ) / $m) }, sub { $r->[ $_[0] * $n + $_[1] ] }, $n );
+    return _value( $m * _round(sqrt $s) );
 }
 
 sub combined_standard_uncertainty_covariance {
@@ -127,10 +136,10 @@ sub combined_standard_uncertainty_covariance {
     $mv = _max( $mv, abs $_ ) for @{$v};
     return 0 if $mc <= 0 || $mv <= 0;
     my $s = _quadratic_form(
-        sub { $c->[ $_[0] ] / $mc },
-        sub { $v->[ $_[0] * $n + $_[1] ] / $mv }, $n
+        sub { _round($c->[ $_[0] ] / $mc) },
+        sub { _round($v->[ $_[0] * $n + $_[1] ] / $mv) }, $n
     );
-    return _value( $mc * ( sqrt($mv) * sqrt $s ) );
+    return _value( $mc * _round( _round(sqrt $mv) * _round(sqrt $s) ) );
 }
 
 sub _frexp {
@@ -167,8 +176,8 @@ sub _cross_sum {
     my $s = 0;
     for my $p ( 0 .. $#{$ci} ) {
         my $inner = 0;
-        $inner = $inner + $e->( $p, $_ ) * ( $cj->[$_] / $mj ) for 0 .. $#{$cj};
-        $s = $s + ( $ci->[$p] / $mi ) * $inner;
+        $inner = _round($inner + _round($e->( $p, $_ ) * _round( $cj->[$_] / $mj ))) for 0 .. $#{$cj};
+        $s = _round($s + _round(_round( $ci->[$p] / $mi ) * $inner));
     }
     return $s;
 }
@@ -184,7 +193,7 @@ sub output_covariance {
     _check_len( 'out', $out, $m * $m );
     my $mv   = _row_max($v);
     my @rows = map { [ @{$c}[ $_ * $n .. $_ * $n + $n - 1 ] ] } 0 .. $m - 1;
-    my $e    = sub { $v->[ $_[0] * $n + $_[1] ] / $mv };
+    my $e    = sub { _round($v->[ $_[0] * $n + $_[1] ] / $mv) };
     for my $i ( 0 .. $m - 1 ) {
         my ( $ci, $mi ) = ( $rows[$i], _row_max( $rows[$i] ) );
         for my $j ( $i .. $m - 1 ) {
@@ -193,7 +202,7 @@ sub output_covariance {
             if ( $mi > 0 && $mj > 0 && $mv > 0 ) {
                 $s =
                     $i == $j
-                    ? _quadratic_form( sub { $ci->[ $_[0] ] / $mi }, $e, $n )
+                    ? _quadratic_form( sub { _round($ci->[ $_[0] ] / $mi) }, $e, $n )
                     : _cross_sum( $ci, $cj, $mi, $mj, $e );
             }
             my $entry = _covariance_product( $s, $mi, $mj, $mv );
@@ -213,13 +222,13 @@ sub output_correlation {
             if $u_y->[ $i * $m + $i ] <= 0;
     }
     for my $i ( 0 .. $m - 1 ) {
-        my $si = sqrt $u_y->[ $i * $m + $i ];
+        my $si = _round(sqrt $u_y->[ $i * $m + $i ]);
         for my $j ( $i .. $m - 1 ) {
-            my $sj = sqrt $u_y->[ $j * $m + $j ];
+            my $sj = _round(sqrt $u_y->[ $j * $m + $j ]);
             my $entry =
                 $i == $j
                 ? 1
-                : _value( ( $u_y->[ $i * $m + $j ] / _max( $si, $sj ) ) / ( $si < $sj ? $si : $sj ) );
+                : _value( _round( $u_y->[ $i * $m + $j ] / _max( $si, $sj ) ) / ( $si < $sj ? $si : $sj ) );
             $out->[ $i * $m + $j ] = $out->[ $j * $m + $i ] = $entry;
         }
     }
@@ -243,7 +252,10 @@ Math::RiceMath::Gum::Combine - the law of propagation of uncertainty, first orde
 
 Port of C<src/combine.rs> in the same order of operations. Matrices are array
 references in row-major order. Errors are thrown as objects of the classes of
-C<Math::RiceMath::Gum::Error>. Perl uses double precision.
+C<Math::RiceMath::Gum::Error>. Precision defaults to 64 bits. For Rust C<f32>
+replay, localize C<$Math::RiceMath::Gum::Combine::PRECISION> to C<32> and pass
+single-precision inputs. Arithmetic rounds after each operation, including
+intermediate results, and uses the selected precision's overflow limit and epsilon.
 
 =head1 FUNCTIONS
 
