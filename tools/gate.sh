@@ -159,10 +159,18 @@ fi
 PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
+perl_test2=false
+if perl -MTest2::V0 -e1 2>/dev/null; then perl_test2=true; fi
 
 step "Perl: perl -c and podchecker (perl/)"
 if have perl; then
-  for f in $(perl_files); do perl -Iperl/lib -c "$f"; done
+  for f in $(perl_files); do
+    if [ "$perl_test2" = false ] && [ "${f##*.}" = t ]; then
+      echo "SKIPPED: Perl module Test2::V0 is not installed; syntax check $f"
+    else
+      perl -Iperl/lib -c "$f"
+    fi
+  done
   if have podchecker; then
     for f in $(perl_files | grep '\.pm$'); do
       out="$(podchecker -warnings -warnings "$f" 2>&1)" || { printf '%s\n' "$out"; exit 1; }
@@ -184,7 +192,7 @@ if have perltidy; then
 fi
 
 step "Perl: tests under prove"
-if perl -MTest2::V0 -e1 2>/dev/null; then
+if [ "$perl_test2" = true ]; then
   prove -I perl/lib -r perl/t
 else
   echo "SKIPPED: Perl module Test2::V0 is not installed"
