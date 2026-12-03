@@ -128,9 +128,9 @@ fn adaptive_batch_size_and_capacity_boundaries() {
 
 #[test]
 fn adaptive_rejects_unstable_batch_means() {
-    // Two batch means differ by 5/8: their twice-standard-error is 5/8 > delta=1/2.
+    // Two batch means differ by 9/16: their twice-standard-error is 9/16 > delta=1/2.
     // Dividing the Welford sum by (h+1)h or (h/(1))h would incorrectly accept them.
-    let m = model(0.625);
+    let m = model(0.5625);
     let result = monte_carlo_adaptive(
         &m,
         &INPUT,
@@ -213,4 +213,22 @@ fn fixed_fixture_references() {
         })
     });
     assert_eq!((report.rows, report.error_rows, report.x_rows), (34, 2, 0));
+}
+
+#[test]
+fn adaptive_accepts_exactly_reached_tolerance() {
+    let m = model(0.5);
+    let result = monte_carlo_adaptive(
+        &m,
+        &INPUT,
+        &mut Bits,
+        0.5,
+        1,
+        &mut [0.0],
+        &mut vec![0.0; 20_000],
+    )
+    .unwrap();
+    assert_eq!((result.trials, result.batches), (20_000, 2));
+    assert_eq!(result.numerical_tolerance.to_bits(), 0.5_f64.to_bits());
+    assert_eq!(m.calls.get(), 20_000);
 }
