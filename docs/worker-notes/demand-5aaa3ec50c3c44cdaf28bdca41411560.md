@@ -15,3 +15,4 @@ start: fix pod empty-section warnings + perlcritic findings in Summary.pm
 - 2026-12-03T16:24:41Z launcher: no commit for 60 s; 936 s elapsed. Files changed so far: docs/worker-notes/demand-5aaa3ec50c3c44cdaf28bdca41411560.md, perl/lib/Math/RiceMath/Gum/Summary.pm.
 - 2026-12-03T16:25:41Z launcher: no commit for 60 s; 996 s elapsed. Files changed so far: docs/worker-notes/demand-5aaa3ec50c3c44cdaf28bdca41411560.md, perl/lib/Math/RiceMath/Gum/Summary.pm.
 - 2026-12-03T16:27:12Z launcher: no commit for 60 s; 1086 s elapsed. Files changed so far: docs/worker-notes/demand-5aaa3ec50c3c44cdaf28bdca41411560.md, perl/lib/Math/RiceMath/Gum/Summary.pm, perl/t/16-summary.t.
+- 2026-12-03T16:28:12Z launcher: no commit for 60 s; 1147 s elapsed. Files changed so far: docs/worker-notes/demand-5aaa3ec50c3c44cdaf28bdca41411560.md, perl/lib/Math/RiceMath/Gum/Summary.pm, perl/t/16-summary.t.
