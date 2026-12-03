@@ -8,8 +8,12 @@ func studentLogBeta(a float64) float64 {
 	}
 	r := 1 / a
 	s := r * r
-	l := r * (-0.125 + s*(1.0/192+s*(-1.0/640+s*(17.0/14336+s*(-31.0/18432+s*691.0/180224)))))
-	return 0.5*math.Log(math.Pi) - (0.5*math.Log(a) + l)
+	l := -31.0/18432 + float64(s*691.0/180224)
+	l = 17.0/14336 + float64(s*l)
+	l = -1.0/640 + float64(s*l)
+	l = 1.0/192 + float64(s*l)
+	l = float64(r * (-0.125 + float64(s*l)))
+	return float64(0.5*math.Log(math.Pi)) - (float64(0.5*math.Log(a)) + l)
 }
 
 // studentWide preserves the complement in the large-shape beta fraction.
@@ -24,7 +28,7 @@ func (a studentWide) add(b studentWide) studentWide {
 func (a studentWide) neg() studentWide              { return studentWide{-a.hi, -a.lo} }
 func (a studentWide) sub(b studentWide) studentWide { return a.add(b.neg()) }
 func (a studentWide) mul(b studentWide) studentWide {
-	p := a.hi * b.hi
+	p := float64(a.hi * b.hi)
 	e := float64(float64(math.FMA(a.hi, b.hi, -p)+float64(a.hi*b.lo)) + float64(a.lo*b.hi))
 	return studentWide{p + e, e - ((p + e) - p)}
 }
@@ -160,7 +164,7 @@ func StudentTQuantile[T Float](p, nu T) (T, error) {
 		} else {
 			hi = t
 		}
-		density := -studentLogBeta(n*0.5) - 0.5*math.Log(n) - float64((n*0.5+0.5)*math.Log1p(t*t/n))
+		density := -studentLogBeta(n*0.5) - float64(0.5*math.Log(n)) - float64((float64(n*0.5)+0.5)*math.Log1p(t*t/n))
 		newton := t + float64((tail-target)*math.Exp(tail-density))
 		next := newton
 		if !(newton > lo && newton < hi) {
