@@ -127,6 +127,7 @@ def second_order_standard_uncertainty_f32(
     u: Sequence[float],
 ) -> float: ...
 
+I: TypeAlias = int
 F: TypeAlias = float
 T: TypeAlias = Taylor
 V: TypeAlias = Sequence[float]
@@ -144,31 +145,70 @@ def type_a_correlation(x: V, y: V) -> F: ...
 def type_a_correlation_f32(x: V, y: V) -> F: ...
 def mc_summary(values: B, p: F) -> S: ...
 def mc_summary_f32(values: B, p: F) -> S: ...
-def gum_validation(y: F, u_expanded: F, low: F, high: F, u_mc: F, significant_digits: int) -> S: ...
+def gum_validation(y: F, u_expanded: F, low: F, high: F, u_mc: F, significant_digits: I) -> S: ...
 def gum_validation_f32(
-    y: F, u_expanded: F, low: F, high: F, u_mc: F, significant_digits: int
+    y: F,
+    u_expanded: F,
+    low: F,
+    high: F,
+    u_mc: F,
+    significant_digits: I,
 ) -> S: ...
 def mc_multivariate_summary(values: V, m: int, estimate: B, covariance: B) -> int: ...
 def mc_multivariate_summary_f32(values: V, m: int, estimate: B, covariance: B) -> int: ...
 def mc_coverage_region_factor(
-    values: V, m: int, estimate: V, covariance: V, p: F, work: B
+    values: V,
+    m: int,
+    estimate: V,
+    covariance: V,
+    p: F,
+    work: B,
 ) -> F: ...
 def mc_coverage_region_factor_f32(
-    values: V, m: int, estimate: V, covariance: V, p: F, work: B
+    values: V,
+    m: int,
+    estimate: V,
+    covariance: V,
+    p: F,
+    work: B,
 ) -> F: ...
 def monte_carlo_fixed(model: M, inputs: D, rng: R, p: F, x: B, values: B) -> S: ...
 def monte_carlo_fixed_f32(model: M, inputs: D, rng: R, p: F, x: B, values: B) -> S: ...
 def monte_carlo_fixed_correlated(
-    model: M, mean: V, v: V, rng: R, p: F, work: B, values: B
+    model: M,
+    mean: V,
+    v: V,
+    rng: R,
+    p: F,
+    work: B,
+    values: B,
 ) -> S: ...
 def monte_carlo_fixed_correlated_f32(
-    model: M, mean: V, v: V, rng: R, p: F, work: B, values: B
+    model: M,
+    mean: V,
+    v: V,
+    rng: R,
+    p: F,
+    work: B,
+    values: B,
 ) -> S: ...
 def monte_carlo_adaptive(
-    model: M, inputs: D, rng: R, p: F, significant_digits: int, x: B, values: B
+    model: M,
+    inputs: D,
+    rng: R,
+    p: F,
+    significant_digits: I,
+    x: B,
+    values: B,
 ) -> S: ...
 def monte_carlo_adaptive_f32(
-    model: M, inputs: D, rng: R, p: F, significant_digits: int, x: B, values: B
+    model: M,
+    inputs: D,
+    rng: R,
+    p: F,
+    significant_digits: I,
+    x: B,
+    values: B,
 ) -> S: ...
 def effective_degrees_of_freedom(c: V, u: V, nu: V) -> F: ...
 def effective_degrees_of_freedom_f32(c: V, u: V, nu: V) -> F: ...

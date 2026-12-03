@@ -92,14 +92,14 @@ KINDS = {name: (kinds, result) for name, kinds, result in _native.PROTOTYPES}
 KINDS.update({name: (kinds, result) for name, _, kinds, result in EXTRA})
 
 
-SUMMARY_FIELDS = (
+SUMMARY_FIELDS = [
     "mean",
     "standard_uncertainty",
     "symmetric_low",
     "symmetric_high",
     "shortest_low",
     "shortest_high",
-)
+]
 
 
 def _records(real: type) -> tuple[type, type]:
