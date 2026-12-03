@@ -1,8 +1,0 @@
-GUM-PERL-2-ERRORS-SCALAR-COMBINE: Error, Scalar, Combine in pure Perl with fixture replay
-
-Adds the error classes, the fixture reader, Scalar/Model and the 5 combine functions
-under perl/, with perl/t/12-scalar.t replaying the rows of values.tsv, values_f32.tsv,
-multivariate.tsv and multivariate_f32.tsv (f32 NoValue overflow rows are skipped: Perl
-has doubles only). Gate result: see the worker notes.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
