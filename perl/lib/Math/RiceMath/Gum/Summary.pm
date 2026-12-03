@@ -16,11 +16,12 @@ our @EXPORT_OK = qw(
 my $INF   = 9**9**9;
 my $LIMIT = 4_294_967_295;
 
-sub _r { return Math::RiceMath::Gum::Combine::_round( $_[0] ) }
+my ( $ROUND, $BAD, $VALUE, $FINITE, $CHECK_LEN )
+    = map { Math::RiceMath::Gum::Combine->can($_) } qw(_round _bad _value _all_finite _check_len);
 
-sub _value { return Math::RiceMath::Gum::Combine::_value( $_[0] ) }
-
-sub _bad { return Math::RiceMath::Gum::Combine::_bad( $_[0], $_[1] ) }
+sub _r     { my ($v)    = @_; return $ROUND->($v) }
+sub _value { my ($v)    = @_; return $VALUE->($v) }
+sub _bad   { my ( $n, $t ) = @_; return $BAD->( $n, $t ) }
 
 sub _few { return _bad( 'values', 'too few values for p' ) }
 
@@ -40,24 +41,29 @@ sub _count {
     my ( $name, $x ) = @_;
     _bad( $name, 'too many observations' )                if @{$x} > $LIMIT;
     _bad( $name, 'at least two observations required' ) if @{$x} < 2;
-    Math::RiceMath::Gum::Combine::_all_finite( $name, $x );
+    $FINITE->( $name, $x );
     return scalar @{$x};
 }
 
 sub _paired {
     my ( $x, $y ) = @_;
     my $n = _count( 'x', $x );
-    Math::RiceMath::Gum::Combine::_check_len( 'y', $y, $n );
-    Math::RiceMath::Gum::Combine::_all_finite( 'y', $y );
+    $CHECK_LEN->( 'y', $y, $n );
+    $FINITE->( 'y', $y );
     return $n;
 }
 
 sub _mean { my ( $x, $n ) = @_; return _value( _r( _sum($x) / _r($n) ) ) }
 
+sub _sumsq {
+    my ( $x, $mean ) = @_;
+    return _sum( [ map { _r( _r( $_ - $mean ) * _r( $_ - $mean ) ) } @{$x} ] );
+}
+
 sub _evaluate {
     my ( $x, $n ) = @_;
     my $mean = _mean( $x, $n );
-    my $sq   = _sum( [ map { my $d = _r( $_ - $mean ); _r( $d * $d ) } @{$x} ] );
+    my $sq   = _sumsq( $x, $mean );
     my $sd   = _value( sqrt _r( $sq / _r( $n - 1 ) ) );
     return Math::RiceMath::Gum::Summary::TypeA->new(
         mean                 => $mean,
@@ -134,14 +140,14 @@ sub _shortest {
 
 sub mc_summary {
     my ( $values, $p ) = @_;
-    Math::RiceMath::Gum::Combine::_all_finite( 'values', $values );
+    $FINITE->( 'values', $values );
     _prob($p);
     my $m = @{$values};
     _bad( 'values', 'too many values' ) if $m > $LIMIT;
     my ( $q, $r ) = _counts( $m, $p );
     @{$values} = sort { $a <=> $b } @{$values};
     my $mean = _mean( $values, $m );
-    my $sq   = _sum( [ map { my $d = _r( $_ - $mean ); _r( $d * $d ) } @{$values} ] );
+    my $sq   = _sumsq( $values, $mean );
     my $u    = _value( sqrt _r( $sq / _r( $m - 1 ) ) );
     my ( $sl, $sh ) = _shortest( $values, $q, $m );
     return Math::RiceMath::Gum::Summary::McSummary->new(
@@ -160,7 +166,7 @@ sub _tolerance {
     return _r( 0.5 * 10**( $exp - ( $digits - 1 ) ) );
 }
 
-sub gum_validation {
+sub gum_validation {    ## no critic (Subroutines::ProhibitManyArgs) -- Rust signature
     my ( $y, $ue, $low, $high, $u_mc, $digits ) = @_;
     my @check = (
         [ $y == $y && abs $y != $INF,                                        'y' ],
@@ -184,7 +190,7 @@ sub gum_validation {
 
 sub _shape {
     my ( $values, $m ) = @_;
-    Math::RiceMath::Gum::Combine::_all_finite( 'values', $values );
+    $FINITE->( 'values', $values );
     _bad( 'm', 'must be positive and divide values.len()' ) if $m == 0 || @{$values} % $m;
     my $n = @{$values} / $m;
     _bad( 'values', 'too many trials' )          if $n > $LIMIT;
@@ -195,8 +201,8 @@ sub _shape {
 sub mc_multivariate_summary {
     my ( $values, $m, $estimate, $covariance ) = @_;
     my ( $n, $mm ) = _shape( $values, $m );
-    Math::RiceMath::Gum::Combine::_check_len( 'estimate',   $estimate,   $m );
-    Math::RiceMath::Gum::Combine::_check_len( 'covariance', $covariance, $mm );
+    $CHECK_LEN->( 'estimate',   $estimate,   $m );
+    $CHECK_LEN->( 'covariance', $covariance, $mm );
     my @rows = map { [ @{$values}[ $_ * $m .. $_ * $m + $m - 1 ] ] } 0 .. $n - 1;
     for my $i ( 0 .. $m - 1 ) {
         $estimate->[$i] = _mean( [ map { $_->[$i] } @rows ], $n );
@@ -239,11 +245,11 @@ sub mc_coverage_region_factor {    ## no critic (Subroutines::ProhibitManyArgs) 
     my ( $values, $m, $estimate, $covariance, $p, $work ) = @_;
     my ( $n, $mm ) = _shape( $values, $m );
     for my $c ( [ 'estimate', $estimate, $m ], [ 'covariance', $covariance, $mm ] ) {
-        Math::RiceMath::Gum::Combine::_check_len( @{$c} );    ## no critic (Subroutines::ProtectPrivateSubs) -- same dist
-        Math::RiceMath::Gum::Combine::_all_finite( $c->[0], $c->[1] );    ## no critic (Subroutines::ProtectPrivateSubs) -- same dist
+        $CHECK_LEN->( @{$c} );
+        $FINITE->( $c->[0], $c->[1] );
     }
     _prob($p);
-    Math::RiceMath::Gum::Combine::_check_len( 'work', $work, $mm + $n );    ## no critic (Subroutines::ProtectPrivateSubs) -- same dist
+    $CHECK_LEN->( 'work', $work, $mm + $n );
     my $q = _floor32( $p * $n + 0.5 );
     _few() if !defined $q || $q < 1 || $q > $n;
     my $l = _cholesky( $covariance, $m );
