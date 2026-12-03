@@ -161,6 +161,30 @@ def _taylor(model: Callable[..., object], width: int, errors: list[BaseException
     return call
 
 
+def _plain(model: Callable, errors: list[BaseException]) -> Callable:
+    def call(x: Sequence[float], n: int, _context: object) -> float:
+        try:
+            return float(model(list(x[:n])))
+        except (ArithmeticError, LookupError, TypeError, ValueError, AttributeError) as error:
+            errors.append(error)
+            return 0.0
+
+    return call
+
+
+def _result(out: object, result: str) -> object:
+    if result == "s":
+        return tuple(getattr(out, field) for field, _ in out._fields_)
+    if result == "h":
+        return (
+            *(getattr(out.summary, field) for field, _ in out.summary._fields_),
+            out.trials,
+            out.batches,
+            out.numerical_tolerance,
+        )
+    return tuple(out) if result in "t45" else out.value
+
+
 def _call(name: str, suffix: str, args: tuple[object, ...]) -> object:
     kinds, result = KINDS[name]
     real = ctypes.c_float if suffix else ctypes.c_double
@@ -176,21 +200,7 @@ def _call(name: str, suffix: str, args: tuple[object, ...]) -> object:
             cargs += [buffer, len(value)]
             outs += [(value, buffer)] if kind == "o" else []
         elif kind == "q":
-
-            def call(x: Any, n: int, _context: object, model: Callable = value) -> float:
-                try:
-                    return float(model(list(x[:n])))
-                except (
-                    ArithmeticError,
-                    LookupError,
-                    TypeError,
-                    ValueError,
-                    AttributeError,
-                ) as error:
-                    errors.append(error)
-                    return 0.0
-
-            cargs += [_model(real)(call), None]
+            cargs += [_model(real)(_plain(value, errors)), None]
         elif kind == "g":
             record_type = _native.DistributionF32 if suffix else _native.Distribution
             records = [record_type(d.a, d.b, d.c, int(d.kind)) for d in value]
@@ -226,16 +236,7 @@ def _call(name: str, suffix: str, args: tuple[object, ...]) -> object:
     check(code, detail)
     for value, buffer in outs:
         value[:] = buffer
-    if result == "s":
-        return tuple(getattr(out, field) for field, _ in out._fields_)
-    if result == "h":
-        return (
-            *(getattr(out.summary, field) for field, _ in out.summary._fields_),
-            out.trials,
-            out.batches,
-            out.numerical_tolerance,
-        )
-    return tuple(out) if result in "t45" else out.value
+    return _result(out, result)
 
 
 def _make(name: str, params: str, suffix: str) -> Callable[..., object]:
