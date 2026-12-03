@@ -16,7 +16,7 @@ library is not published.
 | 6 | Go library, part 6 | done |
 | 7 | Monte Carlo, Welch and budget; every function is ported | done |
 | 8 | this document, the example, the README line | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -166,3 +166,46 @@ uc = 1.904806127e-05, err = <nil>
 true false
 name = c, text = invalid input c: must hold at least one value
 ```
+
+## cgo package
+
+The optional package `gumcgo` has import path
+`github.com/ricemath/ricemath-gum-rust/go/cgo`. Build the Rust static library
+from the repository root before building a Go program that imports it:
+
+```sh
+cargo build --release -p ricemath-gum-capi
+```
+
+Enable cgo and provide a C compiler. The package links
+`target/release/libricemath_gum_capi.a` and calls the Rust implementation through
+the C library. It exposes all 17 numerical C functions in both precisions:
+float64 uses the names of `gum`, and float32 adds `F32`. Use the distribution,
+model, random source, summary and result types from `gum`. Errors support
+`errors.Is` and `errors.As` with the same Go error types and core input names.
+Each call owns its error detail record and callback handle. Callback panics
+are re-raised after C returns. Work buffers retain the C API's mutations and
+must be disjoint from other arguments. Monte Carlo accepts at most 64 inputs.
+The package comment lists the functions that remain exclusive to pure Go.
+With `CGO_ENABLED=0`, only the package comment is built.
+
+One run on Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz, using the first good
+fixture row for each function, measured the following. Fixture decoding is
+outside timing; Monte Carlo reuses its work buffers and resets its seed.
+
+```sh
+cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/
+```
+
+| Benchmark | ns/op |
+| --- | ---: |
+| MonteCarloFixedGo | 57224913 |
+| MonteCarloFixedCgo | 35473489 |
+| CombinedStandardUncertaintyGo | 2654 |
+| CombinedStandardUncertaintyCgo | 6697 |
+
+These single-iteration measurements include startup costs and are not stable
+performance estimates. Choose pure Go `gum` by default for its complete API,
+standard-library-only build and cross compilation. Choose `gumcgo` when the
+functions exposed by C must return the exact Rust results; callbacks cross the
+Go/C boundary for each random word and model evaluation.
