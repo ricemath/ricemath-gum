@@ -522,8 +522,8 @@ mod tests {
     }
     fn all<T: Float>() {
         let t = T::from_f64;
-        let (c, u, r, x) = ([0.3, -1.1], [0.7, 0.2], [0.25], [1.3, 2.1]);
-        let (tc, tu, tx) = (c.map(t), u.map(t), x.map(t));
+        let (c, u, r) = ([0.3, -1.1], [0.7, 0.2], [0.25]);
+        let (tc, tu) = (c.map(t), u.map(t));
         same(0, &[0.3], &one(normal_cdf(t(0.3))));
         same(1, &[0.3], &one(normal_quantile(t(0.3))));
         same(2, &[0.7, 4.5], &one(student_t_cdf(t(0.7), t(4.5))));
@@ -594,6 +594,10 @@ mod tests {
             &one(coverage_region_probability(t(1.9), 3)),
         );
         same(30, &[0.95, 3.0], &one(coverage_region_factor(t(0.95), 3)));
+    }
+    fn model_calls<T: Float>() {
+        let (x, u) = ([1.3, 2.1], [0.7, 0.2]);
+        let (tx, tu) = (x.map(T::from_f64), u.map(T::from_f64));
         for id in 0..3 {
             let (mut work, mut cs) = ([Dual::constant(T::ZERO); 2], [T::ZERO; 2]);
             let value = sensitivity_coefficients(&Builtin(id), &tx, &mut work, &mut cs).unwrap();
@@ -613,6 +617,8 @@ mod tests {
     fn each_function_gives_the_core_bits() {
         all::<f64>();
         all::<f32>();
+        model_calls::<f64>();
+        model_calls::<f32>();
     }
     #[test]
     fn core_errors_give_the_c_code_and_detail() {
@@ -632,7 +638,7 @@ mod tests {
                 panic!("function {f}")
             };
             assert_eq!(fault.detail().code & 255, 1, "function {f}");
-            assert!(out.is_empty());
+            assert_eq!(out.len(), 0);
         }
         let Err(Fault::Core(fault)) = call::<f64>(1, &[2.0], &mut out) else {
             panic!()
@@ -657,7 +663,7 @@ mod tests {
                 matches!(call::<f64>(f, args, &mut out), Err(Fault::BadCall(_))),
                 "function {f}"
             );
-            assert!(out.is_empty());
+            assert_eq!(out.len(), 0);
         }
         assert!(matches!(
             call::<f64>(0, &vec![0.0; MAX_VALUES + 1], &mut out),
@@ -672,7 +678,7 @@ mod tests {
             ),
             (100, 100, 0)
         );
-        assert_eq!(rm_gum_wasm_args(MAX_VALUES as u32 + 1), 0);
+        assert_eq!(rm_gum_wasm_args(u32::try_from(MAX_VALUES).unwrap() + 1), 0);
     }
     #[test]
     fn exports_run_a_call() {
