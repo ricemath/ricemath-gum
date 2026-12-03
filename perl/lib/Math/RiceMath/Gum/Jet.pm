@@ -156,8 +156,8 @@ sub _check_inputs {
     my ( $x, $i, $j, $work ) = @_;
     _bad( 'x', 'must hold at least one value' ) if !@{$x};
     for my $v ( @{$x} ) { _bad( 'x', 'each value must be finite' ) if !_finite($v) }
-    _bad( 'i',    'must be less than the input length' ) if $i >= @{$x};
-    _bad( 'j',    'must be less than the input length' ) if $j >= @{$x};
+    _bad( 'i',    'must be less than the input length' ) if $i < 0 || $i >= @{$x};
+    _bad( 'j',    'must be less than the input length' ) if $j < 0 || $j >= @{$x};
     _bad( 'work', 'has the wrong length' )               if @{$work} != @{$x};
     return 1;
 }

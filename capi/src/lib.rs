@@ -2,9 +2,7 @@
 //! Status zero means success; otherwise the low byte is the error kind and the
 //! upper bytes encode the one-based argument position, if known. Outputs are
 //! written once on success and kept unchanged on error. Returned strings are static.
-//! The four model-derivative functions (`sensitivity_coefficients`, `mixed_derivatives`,
-//! `second_order_standard_uncertainty`, `uncertainty_budget`) require Rust `Scalar` models:
-//! C callbacks cannot evaluate dual numbers or jets. C callers supply coefficients.
+//! Derivative callbacks evaluate seeded dual or jet inputs and return Taylor coefficients.
 #![cfg_attr(not(feature = "std"), no_std)]
 
 // Hosted C artifacts need the host panic runtime even when the core is no_std.
@@ -535,6 +533,118 @@ summary!(rm_gum_mc_summary, rm_gum_mc_summary_f32);
 sample!(rm_gum_sample, rm_gum_sample_f32);
 monte_carlo! { rm_gum_monte_carlo_fixed, rm_gum_monte_carlo_fixed_f32, monte_carlo_fixed, RmGumMcSummary, summary_of }
 monte_carlo! { rm_gum_monte_carlo_adaptive, rm_gum_monte_carlo_adaptive_f32, monte_carlo_adaptive, RmGumMcResult, mc_result_of, significant_digits }
+
+/// Taylor model callback: flattened seeded inputs; returns value and writes the nonconstant coefficients.
+/// Dual exports use stride 2 and one output coefficient; jet exports use stride 10 and nine.
+/// Must not unwind or retain pointers; context may be null.
+pub type RmGumTaylorFn<T> =
+    Option<unsafe extern "C" fn(x: *const T, n: usize, ctx: *mut c_void, out: *mut T) -> T>;
+struct TaylorCallback<T> {
+    f: unsafe extern "C" fn(*const T, usize, *mut c_void, *mut T) -> T,
+    ctx: *mut c_void,
+    seed: core::cell::Cell<usize>,
+    directions: Option<(usize, usize)>,
+}
+impl<T: Float> Model<T> for TaylorCallback<T> {
+    fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
+        let (stride, i, j) = self
+            .directions
+            .map_or((2, self.seed.get(), self.seed.get()), |(i, j)| (10, i, j));
+        self.seed.set(i + 1);
+        let mut inputs = [T::ZERO; RM_GUM_MAX_INPUTS * 10];
+        for (k, (input, v)) in inputs.chunks_mut(stride).zip(x).enumerate() {
+            input[0] = v.value();
+            input[1] = if k == i { T::ONE } else { T::ZERO };
+            if stride == 10 {
+                input[2] = if k == j { T::ONE } else { T::ZERO };
+            }
+        }
+        let mut c = [T::NAN; 9];
+        // SAFETY: exports bound n and require a valid callback/context; arrays live throughout the callback.
+        let value = unsafe { (self.f)(inputs.as_ptr(), x.len(), self.ctx, c.as_mut_ptr()) };
+        let s = x[i] - S::constant(x[i].value());
+        if stride == 2 {
+            return S::constant(value) + S::constant(c[0]) * s;
+        }
+        let t = if i == j {
+            S::constant(T::ZERO)
+        } else {
+            x[j] - S::constant(x[j].value())
+        };
+        // Reconstruct the returned Taylor polynomial in the core's seeded scalar type.
+        S::constant(value)
+            + S::constant(c[0]) * s
+            + S::constant(c[1]) * t
+            + S::constant(c[2]) * s * s
+            + S::constant(c[3]) * s * t
+            + S::constant(c[4]) * t * t
+            + S::constant(c[5]) * s * s * s
+            + S::constant(c[6]) * s * s * t
+            + S::constant(c[7]) * s * t * t
+            + S::constant(c[8]) * t * t * t
+    }
+}
+macro_rules! sensitivities {
+    ($f:ident, $f32:ident) => { sensitivities!(@one $f, f64); sensitivities!(@one $f32, f32); };
+    (@one $f:ident, $ty:ty) => {
+        /// Evaluate a dual callback for all input sensitivity coefficients.
+        /// # Safety
+        /// X and c must cover their lengths, out one value; pointers must be aligned and disjoint.
+        /// Callback must write one coefficient; detail may be null or writable for one record.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(model: RmGumTaylorFn<$ty>, model_ctx: *mut c_void, x: *const $ty, x_len: usize, c: *mut $ty, c_len: usize, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
+            let names = &["model", "model_ctx", "x", "x_len", "c", "c_len", "out"];
+            let result = (|| {
+                pointers!(names, model => model.is_none(), x => x.is_null(), c => c.is_null(), out => out.is_null());
+                let model = TaylorCallback { f: model.ok_or_else(|| null_fault(names, "model"))?, ctx: model_ctx, seed: core::cell::Cell::new(0), directions: None };
+                call(out, names, || {
+                    if x_len > RM_GUM_MAX_INPUTS { return Err(Error::InvalidInput { name: "x", reason: "more than 64 inputs in the C library" }); }
+                    if c_len != x_len { return Err(Error::InvalidInput { name: "c", reason: "has the wrong length" }); }
+                    // SAFETY: caller guarantees readable storage; null and input cap were checked.
+                    let x = unsafe { core::slice::from_raw_parts(x, x_len) };
+                    let mut work = [ricemath_gum::Dual::constant(0.0); RM_GUM_MAX_INPUTS];
+                    let mut coefficients = [0.0; RM_GUM_MAX_INPUTS];
+                    let y = ricemath_gum::sensitivity_coefficients(&model, x, &mut work[..x_len], &mut coefficients[..x_len])?;
+                    // SAFETY: caller guarantees writable disjoint c storage for c_len entries; lengths match.
+                    unsafe { core::ptr::copy_nonoverlapping(coefficients.as_ptr(), c, c_len) };
+                    Ok(y)
+                })
+            })();
+            finish(result, detail)
+        }
+    };
+}
+macro_rules! derivatives {
+    ($f:ident, $f32:ident) => { derivatives!(@one $f, f64); derivatives!(@one $f32, f32); };
+    (@one $f:ident, $ty:ty) => {
+        /// Evaluate a jet callback, writing ten derivative fields in Rust field order.
+        /// # Safety
+        /// X must cover x_len entries; out covers ten values; pointers are aligned and disjoint.
+        /// Callback writes nine coefficients; detail may be null or writable for one record.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(model: RmGumTaylorFn<$ty>, model_ctx: *mut c_void, x: *const $ty, x_len: usize, i: usize, j: usize, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
+            let names = &["model", "model_ctx", "x", "x_len", "i", "j", "out"];
+            let result = (|| {
+                pointers!(names, model => model.is_none(), x => x.is_null(), out => out.is_null());
+                let model = TaylorCallback { f: model.ok_or_else(|| null_fault(names, "model"))?, ctx: model_ctx, seed: core::cell::Cell::new(0), directions: Some((i,j)) };
+                call(out.cast::<[$ty; 10]>(), names, || {
+                    if x_len > RM_GUM_MAX_INPUTS { return Err(Error::InvalidInput { name: "x", reason: "more than 64 inputs in the C library" }); }
+                    // SAFETY: caller guarantees readable storage; null and input cap were checked.
+                    let x = unsafe { core::slice::from_raw_parts(x, x_len) };
+                    let mut work = [ricemath_gum::Jet::constant(0.0); RM_GUM_MAX_INPUTS];
+                    let d = ricemath_gum::mixed_derivatives(&model, x, i, j, &mut work[..x_len])?;
+                    Ok([d.value, d.d_i, d.d_j, d.d_ii, d.d_ij, d.d_jj, d.d_iii, d.d_iij, d.d_ijj, d.d_jjj])
+                })
+            })();
+            finish(result, detail)
+        }
+    };
+}
+sensitivities!(
+    rm_gum_sensitivity_coefficients,
+    rm_gum_sensitivity_coefficients_f32
+);
+derivatives!(rm_gum_mixed_derivatives, rm_gum_mixed_derivatives_f32);
 
 #[cfg(test)]
 mod tests {
