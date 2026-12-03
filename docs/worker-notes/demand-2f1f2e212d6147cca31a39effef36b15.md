@@ -13,3 +13,4 @@ The full gate continues through Rust/C tests without failures; Go lint is clean 
 The final focused race run passed, including new negative-variance checks; each new test finished under 0.1 seconds. Standard Rust/C tests and doctests passed; the gate has reached no_std validation.
 The final focused race suite passed in 1.217 seconds including race-detector overhead; all 551 fixture rows and all property ports pass. Full gate is finishing no_std before Go checks.
 The gate reached Go staticcheck, then stopped because its default cache is read-only. No code failure occurred; rerun the unchanged gate with staticcheck and lint caches in /tmp.
+Rerunning the unchanged gate with writable /tmp cache paths. Standard-library-only Go build/vet already passed; waiting for the remaining full-suite run and cross builds.
