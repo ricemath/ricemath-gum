@@ -26,7 +26,8 @@ sub _div { my ( $x, $y ) = @_; return $R->( $x / $y ) }
 
 sub _check_p {
     my ($p) = @_;
-    $BAD->( 'p', 'must be finite and strictly between 0 and 1' ) if !$FINITE->($p) || $p <= 0 || $p >= 1;
+    $BAD->( 'p', 'must be finite and strictly between 0 and 1' )
+        if !$FINITE->($p) || $p <= 0 || $p >= 1;
     return;
 }
 
@@ -73,9 +74,10 @@ sub coverage_probability_trapezoidal {
     _check_k($k);
     _check_beta($beta);
     my $x = _mul( $k, _sq( _div( _add( 1, _mul( $beta, $beta ) ), 6 ) ) );
-    return 1 if $x >= 1;
+    return 1                                       if $x >= 1;
     return _div( _mul( 2, $x ), _add( 1, $beta ) ) if $x <= $beta;
-    my $sum = _add( _add( _sub( $x, $beta ), _mul( $x, _sub( 1, $x ) ) ), _mul( $beta, _sub( 1, $beta ) ) );
+    my $sum = _add( _add( _sub( $x, $beta ), _mul( $x, _sub( 1, $x ) ) ),
+        _mul( $beta, _sub( 1, $beta ) ) );
     return _div( $sum, _mul( _sub( 1, $beta ), _add( 1, $beta ) ) );
 }
 
@@ -157,20 +159,22 @@ sub coverage_region_factor {
     my ( $p, $m ) = @_;
     _check_p($p);
     _check_m($m);
-    my $q   = _sub( 1, $p );
-    my $mf  = $R->($m);
-    my $ln2 = _ln(2);
+    my $q       = _sub( 1, $p );
+    my $mf      = $R->($m);
+    my $ln2     = _ln(2);
     my $ln_norm = _sub( _mul( $ln2, _sub( 1, _mul( $mf, 0.5 ) ) ), _lg( _mul( $mf, 0.5 ) ) );
     my ( $lo, $hi ) = _region_bracket( $q, $m );
     my $x   = _mul( _add( $lo, $hi ), 0.5 );
     my $eps = $EPS->();
+
     for my $step ( 0 .. 199 ) {
         my $h = _mul( _mul( $x, $x ), 0.5 );
         my $f = _sub( _region_tail( $h, $m ), $q );
         if   ( $f > 0 ) { $lo = $x }
         else            { $hi = $x }
-        my $density = $R->( exp( _sub( _add( _add( $ln_norm, $ln2 ),_mul( _sub( $mf, 1 ), _ln($x) ) ), $h ) ) );
-        my $newton  = _add( $x, _div( $f, $density ) );
+        my $density = $R->(
+            exp( _sub( _add( _add( $ln_norm, $ln2 ), _mul( _sub( $mf, 1 ), _ln($x) ) ), $h ) ) );
+        my $newton = _add( $x, _div( $f, $density ) );
         my $next
             = $step % 3 == 2 || !( $newton > $lo && $newton < $hi )
             ? _mul( _add( $lo, $hi ), 0.5 )
