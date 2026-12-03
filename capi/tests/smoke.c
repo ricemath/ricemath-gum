@@ -68,7 +68,7 @@ static T dual_square##S(const T *x, size_t n, void *ctx, T d[]) { \
 } \
 static T jet_square##S(const T *x, size_t n, void *ctx, T d[]) { \
     (void)n; (void)ctx; \
-    const unsigned ps[] = {0,1,0,2,1,0,3,2,1,0}, pt[] = {0,0,1,0,1,2,0,1,2,3}; \
+    const unsigned ps[] = {0,1,0,2,1,0,3,2,1,0}; const unsigned pt[] = {0,0,1,0,1,2,0,1,2,3}; \
     for (size_t k = 1; k < 10; ++k) { d[k-1] = 0; \
         for (size_t i = 0; i < 10; ++i) { for (size_t j = 0; j < 10; ++j) { \
             if (ps[i]+ps[j] == ps[k] && pt[i]+pt[j] == pt[k]) { d[k-1] += x[i]*x[j]; } \
@@ -77,7 +77,7 @@ static T jet_square##S(const T *x, size_t n, void *ctx, T d[]) { \
 } \
 static T jet_polynomial##S(const T *x, size_t n, void *ctx, T d[]) { \
     T a[10]; a[0] = jet_square##S(x, n, ctx, &a[1]); const T *b = n == 1 ? x : x+10; \
-    const unsigned ps[] = {0,1,0,2,1,0,3,2,1,0}, pt[] = {0,0,1,0,1,2,0,1,2,3}; \
+    const unsigned ps[] = {0,1,0,2,1,0,3,2,1,0}; const unsigned pt[] = {0,0,1,0,1,2,0,1,2,3}; \
     for (size_t k = 1; k < 10; ++k) { d[k-1] = 0; \
         for (size_t i = 0; i < 10; ++i) { for (size_t j = 0; j < 10; ++j) { \
             if (ps[i]+ps[j] == ps[k] && pt[i]+pt[j] == pt[k]) { d[k-1] += a[i]*b[j]; } \
@@ -85,7 +85,7 @@ static T jet_polynomial##S(const T *x, size_t n, void *ctx, T d[]) { \
     } return a[0]*b[0]; \
 } \
 static T no_value##S(const T *x, size_t n, void *ctx, T d[]) { \
-    (void)x; (void)n; (void)ctx; (void)d; return (T)NAN; \
+    (void)x; (void)n; (void)ctx; d[0] = (T)NAN; return 1; \
 } \
 static void derivatives##S(void) { \
     const T x[] = {3}; T c[] = {-1}; T y = -1; T out[10] = {0}; rm_gum_error_detail detail; \
