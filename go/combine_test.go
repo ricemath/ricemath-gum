@@ -1,7 +1,9 @@
 package gum
 
 import (
+	"fmt"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -109,4 +111,130 @@ func TestCombinedStandardUncertaintyNoOverflowAndF32Agrees(t *testing.T) {
 	b, e := CombinedStandardUncertainty(convert[float32](c), convert[float32](u))
 	mustValue(t, b, e)
 	closeTo(t, float64(b), a, 1e-6*a)
+}
+
+func TestCombinedStandardUncertaintySmallCasesAreExact(t *testing.T) {
+	a, e := CombinedStandardUncertainty([]float64{3}, []float64{2})
+	mustValue(t, a, e)
+	closeTo(t, a, 6, 0)
+	b, e := CombinedStandardUncertainty([]float32{-3}, []float32{2})
+	mustValue(t, b, e)
+	closeTo(t, float64(b), 6, 0)
+	a, e = CombinedStandardUncertainty([]float64{0, 0}, []float64{1, 2})
+	mustValue(t, a, e)
+	closeTo(t, a, 0, 0)
+	a, e = CombinedStandardUncertaintyCorrelated([]float64{3, 4}, []float64{1, 1}, []float64{1, 0, 0, 1})
+	mustValue(t, a, e)
+	closeTo(t, a, 5, 0)
+	a, e = CombinedStandardUncertaintyCovariance([]float64{1, 1}, []float64{9, 0, 0, 16})
+	mustValue(t, a, e)
+	closeTo(t, a, 5, 0)
+}
+
+func TestCombinedStandardUncertaintyErrors(t *testing.T) {
+	_, e := CombinedStandardUncertainty([]float64{}, nil)
+	checkError(t, "InvalidInput:c", e)
+	_, e = CombinedStandardUncertainty([]float64{1}, []float64{-1})
+	checkError(t, "InvalidInput:u", e)
+	_, e = CombinedStandardUncertaintyCorrelated([]float64{1, 1}, []float64{1, 1}, []float64{1, 0.5, 0.25, 1})
+	checkError(t, "InvalidInput:r", e)
+	_, e = CombinedStandardUncertaintyCovariance([]float64{1, -1}, []float64{1, 2, 2, 1})
+	checkError(t, "NoValue", e)
+	_, e = CombinedStandardUncertainty([]float64{1e300}, []float64{1e300})
+	checkError(t, "NoValue", e)
+	_, e = CombinedStandardUncertainty([]float64{1}, []float64{math.NaN()})
+	checkError(t, "InvalidInput:u", e)
+}
+
+func checkError(t *testing.T, want string, err error) {
+	t.Helper()
+	if !errorMatches(want, err) {
+		t.Errorf("expected %s, got %v", want, err)
+	}
+}
+
+func TestOutputCovarianceProperties(t *testing.T) {
+	outputProperties[float64](t)
+	outputProperties[float32](t)
+}
+
+func outputProperties[T Float](t *testing.T) {
+	t.Helper()
+	c, v := convert[T]([]float64{1.5, -2, 0.25, 3}), convert[T]([]float64{4, -1, -1, 9})
+	out := make([]T, 4)
+	if err := OutputCovariance(c, 2, v, out); err != nil {
+		t.Fatal(err)
+	}
+	for i := range 2 {
+		uc, err := CombinedStandardUncertaintyCovariance(c[2*i:2*i+2], v)
+		mustValue(t, uc, err)
+		single := make([]T, 1)
+		if err := OutputCovariance(c[2*i:2*i+2], 1, v, single); err != nil {
+			t.Fatal(err)
+		}
+		closeTo(t, float64(single[0]), float64(T(uc*uc)), float64(T(8*epsilon[T]())*single[0]))
+	}
+	r := make([]T, 4)
+	if err := OutputCorrelation(out, 2, r); err != nil {
+		t.Fatal(err)
+	}
+	closeTo(t, float64(r[0]), 1, 0)
+	closeTo(t, float64(r[3]), 1, 0)
+	for _, x := range r {
+		if abs(x) > 1 {
+			t.Errorf("correlation %g", x)
+		}
+	}
+}
+
+func TestOutputCorrelationBoundariesAndValidationOrder(t *testing.T) {
+	out := make([]float64, 4)
+	for _, tc := range []struct {
+		u    []float64
+		m    int
+		name string
+	}{
+		{nil, 0, "m"}, {[]float64{1}, int(^uint(0) >> 1), "u_y"}, {[]float64{1, 0, 1, 1}, 2, "u_y"}, {[]float64{math.NaN()}, 1, "u_y"}, {[]float64{1}, 1, "out"},
+	} {
+		checkError(t, "InvalidInput:"+tc.name, OutputCorrelation(tc.u, tc.m, out))
+	}
+	checkError(t, "NoValue", OutputCorrelation([]float64{-1}, 1, out[:1]))
+	checkError(t, "NoValue", OutputCovariance([]float64{1, -1}, 1, []float64{1, 2, 2, 1}, out[:1]))
+	checkError(t, "NoValue", OutputCovariance([]float64{math.MaxFloat64}, 1, []float64{1}, out[:1]))
+	for _, tc := range []struct{ c, v []float64 }{{[]float64{1, -1}, []float64{1, 1, 1, 1}}, {[]float64{0, 0}, []float64{1, 0, 0, 1}}} {
+		if err := OutputCovariance(tc.c, 1, tc.v, out[:1]); err != nil {
+			t.Fatal(err)
+		}
+		closeTo(t, out[0], 0, 0x1p-1022)
+	}
+	if err := OutputCovariance([]float64{1e200}, 1, []float64{1e-200}, out[:1]); err != nil {
+		t.Fatal(err)
+	}
+	closeTo(t, out[0], 1e200, 8*epsilon[float64]()*1e200)
+	if err := OutputCorrelation([]float64{math.MaxFloat64, math.MaxFloat64, math.MaxFloat64, math.MaxFloat64}, 2, out); err != nil {
+		t.Fatal(err)
+	}
+	closeTo(t, out[1], 1, 4*epsilon[float64]())
+}
+
+type replayCapture struct{ messages []string }
+
+func (*replayCapture) Helper() {}
+func (c *replayCapture) Errorf(format string, a ...any) {
+	c.messages = append(c.messages, fmt.Sprintf(format, a...))
+}
+func (*replayCapture) Fatalf(format string, a ...any) { panic(fmt.Sprintf(format, a...)) }
+func TestReplayRejectsWrongResults(t *testing.T) {
+	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
+		c := &replayCapture{}
+		replayTwoSlices(c, "combined_standard_uncertainty", func(a, b []float64) (float64, error) { v, e := CombinedStandardUncertainty(a, b); return v * factor, e })
+		if len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") {
+			t.Errorf("mutation %g escaped: %v", factor, c.messages)
+		}
+	}
+	c := &replayCapture{}
+	replay(c, "missing_function", func(_ string, _ int, _ []float64) (float64, error) { return 0, nil })
+	if len(c.messages) != 1 || !strings.Contains(c.messages[0], "no rows") {
+		t.Error("missing function escaped")
+	}
 }

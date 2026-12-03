@@ -213,7 +213,11 @@ func replayMultivariate[T Float](t *testing.T) {
 			want = "InvalidInput:" + want
 		}
 		row := map[string]string{"error": want, "o": fields[4], "scale": fields[5], "k": fields[6], "x": "-", "unit": "eps"}
-		failures = append(failures, checkReplayValue(t, row, out[entry], err, &r)...)
+		var y T
+		if err == nil {
+			y = out[entry]
+		}
+		failures = append(failures, checkReplayValue(t, row, y, err, &r)...)
 		if want != "-" || err != nil {
 			continue
 		}
