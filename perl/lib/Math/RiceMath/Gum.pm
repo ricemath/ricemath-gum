@@ -38,11 +38,12 @@ our @EXPORT_OK = qw(
         second_order_standard_uncertainty => 'SecondOrder',
         student_t_cdf                     => 'StudentT',
         student_t_quantile                => 'StudentT',
-        map { $_ => 'Coverage' } qw(
+        map { $_ => 'Coverage' }
+            qw(
             coverage_factor_trapezoidal coverage_probability_trapezoidal coverage_factor_arcsine
             coverage_factor expanded_uncertainty coverage_probability
             coverage_region_probability coverage_region_factor
-        ),
+            ),
     );
     for my $name (@EXPORT_OK) {
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- re-export
