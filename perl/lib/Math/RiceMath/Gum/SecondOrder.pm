@@ -28,10 +28,10 @@ sub second_order_standard_uncertainty {
         for my $j ( 0 .. $#{$u} ) {
             my $d = mixed_derivatives( $model, $x, $i, $j, $work );
             $ci = $d->{d_i} if $i == $j;
-            my $s   = $d->{d_ij};
-            my $uj2 = _r( $u->[$j] * $u->[$j] );
-            my $term = _r(_r(_r($s*$s)/2) + _r($d->{d_i}*$d->{d_ijj}));
-            $correction = _r($correction + _r(_r($term*$ui2)*$uj2));
+            my $s    = $d->{d_ij};
+            my $uj2  = _r( $u->[$j] * $u->[$j] );
+            my $term = _r( _r( _r( $s * $s ) / 2 ) + _r( $d->{d_i} * $d->{d_ijj} ) );
+            $correction = _r( $correction + _r( _r( $term * $ui2 ) * $uj2 ) );
         }
         $first = _r( $first + _r( _r( $ci * $ci ) * $ui2 ) );
     }
