@@ -9,11 +9,11 @@ __version__: str
 Taylor: TypeAlias = Callable[[list[float]], tuple[float, Sequence[float]]]
 
 class DistributionKind(enum.IntEnum):
-    NORMAL: int
-    RECTANGULAR: int
-    TRIANGULAR: int
-    ARCSINE: int
-    STUDENT_T: int
+    NORMAL = 0
+    RECTANGULAR = 1
+    TRIANGULAR = 2
+    ARCSINE = 3
+    STUDENT_T = 4
 
 @dataclass(frozen=True)
 class Distribution:
