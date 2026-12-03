@@ -11,3 +11,5 @@ Lint found package stuttering and conversion checks; applied the packet naming c
 Added explicit validation precedence and decimal midpoint/carry tests; fixture replays and Rust property ports are all present within the 800-line limit.
 Lint now reports zero issues. Decimal carry tests caught incorrect test expectations (9.5 at one significant digit gives delta 5); corrected those expectations. Full gate is running.
 The final focused race test run passed all replay, property, and validation-order tests; full gate has passed Rust fixture replays and is continuing.
+Full gate stopped at staticcheck because its default cache is read-only; rerunning with temporary writable analysis caches, without repository configuration changes.
+Gate rerun is progressing through the Rust and C checks; no source changes were needed after the focused tests passed.
