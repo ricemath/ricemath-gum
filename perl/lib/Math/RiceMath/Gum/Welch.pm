@@ -81,10 +81,6 @@ __END__
 
 =head1 NAME
 
-Math::RiceMath::Gum::Welch - scaled degrees of freedom and Type B bounds
-
-=head1 DESCRIPTION
-
-See L<Math::RiceMath::Gum> for arguments. Precision follows C<Combine::PRECISION>.
+Math::RiceMath::Gum::Welch - degrees of freedom and Type B bounds; see L<Math::RiceMath::Gum>.
 
 =cut
