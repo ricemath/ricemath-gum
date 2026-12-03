@@ -798,3 +798,43 @@ all doctests ran in 0.81s; merged doctests compilation took 0.73s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-gum-rust/go	24.252s
+ok  	github.com/ricemath/ricemath-gum-rust/go/cgo	32.734s
+?   	github.com/ricemath/ricemath-gum-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-gum-rust/go	0.010s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-gum-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU @ 2.80GHz
+BenchmarkMonteCarloFixedGo-32                 	       1	  11808821 ns/op
+BenchmarkMonteCarloFixedCgo-32                	       1	  23915130 ns/op
+BenchmarkCombinedStandardUncertaintyGo-32     	       1	      3790 ns/op
+BenchmarkCombinedStandardUncertaintyCgo-32    	       1	     13088 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-gum-rust/go/cgo	0.089s
+?   	github.com/ricemath/ricemath-gum-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Perl: perl -c and podchecker (perl/)
+perl/Makefile.PL syntax OK
+perl/lib/Math/RiceMath/Gum.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Combine.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Dual.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Error.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Jet.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Scalar.pm syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/12-scalar.t syntax OK
+perl/t/13-dual.t syntax OK
+perl/t/lib/Fixture.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/Makefile.PL source OK
+perl/lib/Math/RiceMath/Gum.pm source OK
+perl/lib/Math/RiceMath/Gum/Combine.pm source OK
+perl/lib/Math/RiceMath/Gum/Dual.pm source OK
+perl/lib/Math/RiceMath/Gum/Error.pm source OK
+perl/lib/Math/RiceMath/Gum/Jet.pm source OK
+perl/lib/Math/RiceMath/Gum/Scalar.pm source OK
