@@ -49,7 +49,7 @@ func summaryData[T Float](t *testing.T, name string, header bool) [][]string {
 	if is32[T]() {
 		name += "_f32"
 	}
-	data, err := os.ReadFile(filepath.Join("../tests/data", name+".tsv"))
+	data, err := os.ReadFile(filepath.Clean(filepath.Join("../tests/data", name+".tsv")))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -214,7 +214,11 @@ func summaryProperties[T Float](t *testing.T) {
 	t.Helper()
 	for _, v := range [][]T{{3, -1.5, 4, 0.25, 4, -8, 1, 2.5}, summaryGolden[T](2000, 0, 1)} {
 		before := slices.Clone(v)
-		s, err := NewMcSummary(v, T(0.5))
+		p := T(0.5)
+		if len(v) == 2000 {
+			p = T(0.95)
+		}
+		s, err := NewMcSummary(v, p)
 		check(t, err == nil)
 		slices.Sort(before)
 		for i, x := range v {
@@ -247,6 +251,10 @@ func summaryProperties[T Float](t *testing.T) {
 		check(t, err == nil && abs(r) <= 1)
 		closeTo(t, float64(r), float64(1-2*i), 8*float64(epsilon[T]()))
 	}
+}
+
+func gumValidationProperties[T Float](t *testing.T) {
+	t.Helper()
 	for d := uint32(1); d <= 6; d++ {
 		r, err := NewGumValidation(T(10), T(0.5), T(9.5), T(10.5), T(0.25), d)
 		check(t, err == nil && r.Passed && r.DLow <= 0 && r.DHigh <= 0)
@@ -308,6 +316,8 @@ func multivariateSummaryProperties[T Float](t *testing.T) {
 func TestMcSummaryTypeAGumValidationMcCoverageRegionFactorProperties(t *testing.T) {
 	summaryProperties[float64](t)
 	summaryProperties[float32](t)
+	gumValidationProperties[float64](t)
+	gumValidationProperties[float32](t)
 	multivariateSummaryProperties[float64](t)
 	multivariateSummaryProperties[float32](t)
 }
