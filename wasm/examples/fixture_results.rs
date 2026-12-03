@@ -384,20 +384,17 @@ fn replay<T: Float>(w: &mut impl Write, name: &str, text: &str) -> Result<(usize
 }
 fn main() -> Result<()> {
     let mut w = io::BufWriter::new(io::stdout().lock());
-    let (mut rows, mut native) = (0, 0);
+    let mut rows = 0;
     macro_rules! tables {
         ($($name:literal => $folder:literal),+ $(,)?) => { $(
             let a = replay::<f64>(&mut w, $name, include_str!(concat!("../../tests/", $folder, "/", $name, ".tsv")))?;
             let b = replay::<f32>(&mut w, $name, include_str!(concat!("../../tests/", $folder, "/", $name, "_f32.tsv")))?;
             let excluded = match $name { "values" => 505, "contributions" => 6, "mc_correlated" => 9, "mc_multivariate" => 3, _ => 0 };
             if a.1 != excluded || b.1 != excluded { return Err(format!("{}: native-only count {:?}/{:?}", $name, a, b).into()); }
-            rows += a.0+b.0; native += a.1+b.1;
+            rows += a.0+b.0;
         )+ };
     }
     tables!("values" => "fixtures", "contributions" => "data", "coverage_region" => "data", "coverage_shapes" => "data", "gum_validation" => "data", "mc_correlated" => "data", "mc_multivariate" => "data", "multivariate" => "data", "type_a" => "data", "type_b" => "data");
     // Native-only: model_value, splitmix64, models absent from Builtin, explicit short buffers.
-    if native != 1046 {
-        return Err(format!("native-only count {native}, expected 1046").into());
-    }
     Ok(writeln!(w, "END {rows}")?)
 }

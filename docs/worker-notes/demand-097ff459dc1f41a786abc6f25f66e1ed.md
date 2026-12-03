@@ -13,3 +13,4 @@ Expanded packed multivariate cases, retained early-validation errors, and added 
 Mutation checks: removed declaration rejected; wasm32-only argument swap compiled separately and rejected; original binding sources untouched.
 Focused checks rerun after packed-case coverage additions; full gate has passed workspace tests and reached no_std tests.
 Refined proof covers all packed summary and region calls; both negative checks passed. Reducing adapter repetition while retaining all fixture and error checks.
+Both missing-prerequisite branches tested with shell function stubs: SKIPPED then GATE GREEN. Final replay totals 3833 calls (3737 fixture cases plus 96 bundled region checks); native-only count 1046 asserted per table and precision.

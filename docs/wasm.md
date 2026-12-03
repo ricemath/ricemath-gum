@@ -291,7 +291,8 @@ records through `call`, compares every bit (including NaNs), status and field,
 checks counts and function coverage, then compares three named members with `call`.
 At most twenty numerical differences are printed before failure.
 
-Native-only rows are counted and asserted in the producer: `model_value`,
+The replay checks 3,833 calls: 3,737 fixture cases and 96 region calls bundled
+with multivariate summary cases. The producer asserts 1,046 native-only cases: `model_value`,
 `splitmix64`, models absent from `Builtin`, and explicit short output/work buffers.
 All budget fixtures use unsupported models, so function 17 is explicitly excluded
 from fixture-backed function coverage. The ABI and fixtures are unchanged.
