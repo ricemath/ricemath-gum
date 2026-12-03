@@ -243,10 +243,8 @@ func agreement[T gum.Float](t *testing.T, native api[T], file string, eps float6
 	t.Logf("%s equal bits %d/%d value rows", file, equal, total)
 }
 
-func TestFixtureAgreement(t *testing.T) {
-	agreement(t, native64(), "values.tsv", 0x1p-52)
-	agreement(t, native32(), "values_f32.tsv", 0x1p-23)
-}
+func TestFixtureAgreementF64(t *testing.T) { agreement(t, native64(), "values.tsv", 0x1p-52) }
+func TestFixtureAgreementF32(t *testing.T) { agreement(t, native32(), "values_f32.tsv", 0x1p-23) }
 
 func TestConcurrentCallDetails(t *testing.T) {
 	var wg sync.WaitGroup

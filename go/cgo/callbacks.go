@@ -72,3 +72,9 @@ func goGumModelF32(x *C.float, n C.size_t, ctx unsafe.Pointer) C.float {
 	values := unsafe.Slice((*float32)(unsafe.Pointer(x)), int(n))
 	return C.float(eval(state(ctx), values))
 }
+
+func callback(rng gum.RandomSource, model any) (unsafe.Pointer, func()) {
+	s := &callbackState{rng: rng, model: model}
+	h := cgo.NewHandle(s)
+	return unsafe.Pointer(&h), func() { defer h.Delete(); s.repanic() }
+}
