@@ -132,110 +132,66 @@ Buffer: TypeAlias = MutableSequence[float]
 Model: TypeAlias = Callable[[list[float]], float]
 Random: TypeAlias = Callable[[], int]
 
-def type_a_evaluation(values: Vector) -> tuple[float, ...]: ...
-def type_a_evaluation_f32(values: Vector) -> tuple[float, ...]: ...
+Stats: TypeAlias = tuple[float, ...]
+Adaptive: TypeAlias = tuple[float | int, ...]
+Distributions: TypeAlias = Sequence[Distribution]
+
+def type_a_evaluation(values: Vector) -> Stats: ...
+def type_a_evaluation_f32(values: Vector) -> Stats: ...
 def type_a_covariance_of_means(x: Vector, y: Vector) -> float: ...
 def type_a_covariance_of_means_f32(x: Vector, y: Vector) -> float: ...
 def type_a_correlation(x: Vector, y: Vector) -> float: ...
 def type_a_correlation_f32(x: Vector, y: Vector) -> float: ...
-def mc_summary(values: Buffer, p: float) -> tuple[float, ...]: ...
-def mc_summary_f32(values: Buffer, p: float) -> tuple[float, ...]: ...
+def mc_summary(values: Buffer, p: float) -> Stats: ...
+def mc_summary_f32(values: Buffer, p: float) -> Stats: ...
 def gum_validation(
-    y: float,
-    u_expanded: float,
-    low: float,
-    high: float,
-    u_mc: float,
-    significant_digits: int,
-) -> tuple[float, ...]: ...
+    y: float, u_expanded: float, low: float, high: float, u_mc: float, significant_digits: int
+) -> Stats: ...
 def gum_validation_f32(
-    y: float,
-    u_expanded: float,
-    low: float,
-    high: float,
-    u_mc: float,
-    significant_digits: int,
-) -> tuple[float, ...]: ...
+    y: float, u_expanded: float, low: float, high: float, u_mc: float, significant_digits: int
+) -> Stats: ...
 def mc_multivariate_summary(
-    values: Vector,
-    m: int,
-    estimate: Buffer,
-    covariance: Buffer,
+    values: Vector, m: int, estimate: Buffer, covariance: Buffer
 ) -> int: ...
 def mc_multivariate_summary_f32(
-    values: Vector,
-    m: int,
-    estimate: Buffer,
-    covariance: Buffer,
+    values: Vector, m: int, estimate: Buffer, covariance: Buffer
 ) -> int: ...
 def mc_coverage_region_factor(
-    values: Vector,
-    m: int,
-    estimate: Vector,
-    covariance: Vector,
-    p: float,
-    work: Buffer,
+    values: Vector, m: int, estimate: Vector, covariance: Vector, p: float, work: Buffer
 ) -> float: ...
 def mc_coverage_region_factor_f32(
-    values: Vector,
-    m: int,
-    estimate: Vector,
-    covariance: Vector,
-    p: float,
-    work: Buffer,
+    values: Vector, m: int, estimate: Vector, covariance: Vector, p: float, work: Buffer
 ) -> float: ...
 def monte_carlo_fixed(
-    model: Model,
-    inputs: Sequence[Distribution],
-    rng: Random,
-    p: float,
-    x: Buffer,
-    values: Buffer,
-) -> tuple[float, ...]: ...
+    model: Model, inputs: Distributions, rng: Random, p: float, x: Buffer, values: Buffer
+) -> Stats: ...
 def monte_carlo_fixed_f32(
-    model: Model,
-    inputs: Sequence[Distribution],
-    rng: Random,
-    p: float,
-    x: Buffer,
-    values: Buffer,
-) -> tuple[float, ...]: ...
+    model: Model, inputs: Distributions, rng: Random, p: float, x: Buffer, values: Buffer
+) -> Stats: ...
 def monte_carlo_fixed_correlated(
-    model: Model,
-    mean: Vector,
-    v: Vector,
-    rng: Random,
-    p: float,
-    work: Buffer,
-    values: Buffer,
-) -> tuple[float, ...]: ...
+    model: Model, mean: Vector, v: Vector, rng: Random, p: float, work: Buffer, values: Buffer
+) -> Stats: ...
 def monte_carlo_fixed_correlated_f32(
-    model: Model,
-    mean: Vector,
-    v: Vector,
-    rng: Random,
-    p: float,
-    work: Buffer,
-    values: Buffer,
-) -> tuple[float, ...]: ...
+    model: Model, mean: Vector, v: Vector, rng: Random, p: float, work: Buffer, values: Buffer
+) -> Stats: ...
 def monte_carlo_adaptive(
     model: Model,
-    inputs: Sequence[Distribution],
+    inputs: Distributions,
     rng: Random,
     p: float,
     significant_digits: int,
     x: Buffer,
     values: Buffer,
-) -> tuple[float | int, ...]: ...
+) -> Adaptive: ...
 def monte_carlo_adaptive_f32(
     model: Model,
-    inputs: Sequence[Distribution],
+    inputs: Distributions,
     rng: Random,
     p: float,
     significant_digits: int,
     x: Buffer,
     values: Buffer,
-) -> tuple[float | int, ...]: ...
+) -> Adaptive: ...
 def effective_degrees_of_freedom(c: Vector, u: Vector, nu: Vector) -> float: ...
 def effective_degrees_of_freedom_f32(c: Vector, u: Vector, nu: Vector) -> float: ...
 def type_b_degrees_of_freedom(relative_uncertainty: float) -> float: ...
@@ -251,25 +207,11 @@ def type_b_trapezoidal_f32(half_width: float, beta: float) -> float: ...
 def type_b_curvilinear_trapezoidal(half_width: float, d: float) -> float: ...
 def type_b_curvilinear_trapezoidal_f32(half_width: float, d: float) -> float: ...
 def uncertainty_budget(
-    model: Taylor,
-    x: Vector,
-    u: Vector,
-    nu: Vector,
-    r: Vector,
-    p: float,
-    work: Buffer,
-    c: Buffer,
-) -> tuple[float, ...]: ...
+    model: Taylor, x: Vector, u: Vector, nu: Vector, r: Vector, p: float, work: Buffer, c: Buffer
+) -> Stats: ...
 def uncertainty_budget_f32(
-    model: Taylor,
-    x: Vector,
-    u: Vector,
-    nu: Vector,
-    r: Vector,
-    p: float,
-    work: Buffer,
-    c: Buffer,
-) -> tuple[float, ...]: ...
+    model: Taylor, x: Vector, u: Vector, nu: Vector, r: Vector, p: float, work: Buffer, c: Buffer
+) -> Stats: ...
 def uncertainty_contributions(c: Vector, u: Vector, out: Buffer) -> float: ...
 def uncertainty_contributions_f32(c: Vector, u: Vector, out: Buffer) -> float: ...
 def contribution_shares(c: Vector, u: Vector, out: Buffer) -> float: ...
