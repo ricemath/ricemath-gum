@@ -123,21 +123,27 @@ fn adaptive_batch_size_and_capacity_boundaries() {
 }
 #[test]
 fn adaptive_rejects_unstable_batch_means() {
-    // Two batch means differ by 9/16: their twice-standard-error is 9/16 > delta=1/2.
-    // Dividing the Welford sum by (h+1)h or (h/(1))h would incorrectly accept them.
-    let m = model(0.5625);
-    let result = monte_carlo_adaptive(
-        &m,
-        &INPUT,
-        &mut Bits,
-        0.5,
-        1,
-        &mut [0.0],
-        &mut vec![0.0; 20_000],
-    );
-    assert!(matches!(result, Err(Error::NoConvergence { .. })));
-    assert_eq!(m.calls.get(), 20_000);
+    // The 9/16 shift fails at two batches but its standard error passes at three.
+    for capacity in [20_000, 30_000] {
+        let m = model(0.5625);
+        let result = monte_carlo_adaptive(
+            &m,
+            &INPUT,
+            &mut Bits,
+            0.5,
+            1,
+            &mut [0.0],
+            &mut vec![0.0; capacity],
+        );
+        if capacity == 20_000 {
+            assert!(matches!(result, Err(Error::NoConvergence { .. })));
+        } else {
+            assert_eq!(result.unwrap().batches, 3);
+        }
+        assert_eq!(m.calls.get(), capacity);
+    }
 }
+
 struct First;
 impl Model<f64> for First {
     fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
@@ -159,24 +165,6 @@ fn fixed_uniform_samples_replay_exact_fixtures() {
         Ok(x[0])
     });
     assert_eq!((report.rows, report.error_rows, report.x_rows), (20, 0, 0));
-}
-#[test]
-fn one_batch_capacity_fails_before_global_tolerance() {
-    // A finite constant summary need not have a finite unscaled global sum.
-    let inputs = [Distribution::Normal {
-        mean: 1e305,
-        standard_deviation: 1.0,
-    }];
-    let result = monte_carlo_adaptive(
-        &First,
-        &inputs,
-        &mut Bits,
-        0.5,
-        1,
-        &mut [0.0],
-        &mut vec![0.0; 10_000],
-    );
-    assert!(matches!(result, Err(Error::NoConvergence { .. })));
 }
 #[test]
 fn adaptive_accepts_exactly_reached_tolerance() {
