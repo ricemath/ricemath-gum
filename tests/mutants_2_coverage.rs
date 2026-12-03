@@ -87,3 +87,33 @@ fn correctly_rounded_twenty_output_reference() {
         reference.to_bits()
     );
 }
+
+#[test]
+fn correctly_rounded_single_precision_references() {
+    let mut checked = 0;
+    for line in include_str!("data/coverage_region_f32.tsv").lines() {
+        let fields: Vec<_> = line.split('\t').collect();
+        if fields.first() != Some(&"coverage_region_factor") || fields.get(3) != Some(&"-") {
+            continue;
+        }
+        let p: f32 = fields[1].parse().unwrap();
+        let m: u32 = fields[2].parse().unwrap();
+        let exact_case = match m {
+            1 => [0.5_f32.to_bits(), 0.6827_f32.to_bits()].contains(&p.to_bits()),
+            5 => p.to_bits() == 0.5_f32.to_bits(),
+            10 => p.to_bits() == 0.6827_f32.to_bits(),
+            100 => p.to_bits() == 0.99_f32.to_bits(),
+            _ => false,
+        };
+        if exact_case {
+            let reference: f32 = fields[4].parse().unwrap();
+            assert_eq!(
+                coverage_region_factor(p, m).unwrap().to_bits(),
+                reference.to_bits(),
+                "{line}"
+            );
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 5);
+}
