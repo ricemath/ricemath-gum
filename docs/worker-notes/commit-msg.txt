@@ -1,7 +1,0 @@
-GUM-PERL-5-STUDENT-T-COVERAGE: Perl port of student_t and coverage (untested)
-
-Adds StudentT.pm and Coverage.pm, the 15-student_t.t replay of 1828 fixture
-rows, and the Gum.pm and MANIFEST entries. Not run: Perl calls were refused
-in this session, so the gate has not been run.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
