@@ -2,10 +2,13 @@
 .perltidyrc
 lib/Math/RiceMath/Gum.pm
 lib/Math/RiceMath/Gum/Combine.pm
+lib/Math/RiceMath/Gum/Dual.pm
 lib/Math/RiceMath/Gum/Error.pm
+lib/Math/RiceMath/Gum/Jet.pm
 lib/Math/RiceMath/Gum/Scalar.pm
 Makefile.PL
 MANIFEST
 t/00-dist.t
 t/12-scalar.t
+t/13-dual.t
 t/lib/Fixture.pm

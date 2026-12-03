@@ -8,16 +8,23 @@ our $VERSION = '0.1.0';
 use Math::RiceMath::Gum::Error;
 use Math::RiceMath::Gum::Scalar;
 use Math::RiceMath::Gum::Combine;
+use Math::RiceMath::Gum::Dual;
+use Math::RiceMath::Gum::Jet;
 use Exporter 'import';
 our @EXPORT_OK = qw(
     combined_standard_uncertainty combined_standard_uncertainty_correlated
     combined_standard_uncertainty_covariance output_covariance output_correlation
+    sensitivity_coefficients mixed_derivatives
 );
 
 {
+    my %home = (
+        sensitivity_coefficients => 'Dual',
+        mixed_derivatives        => 'Jet',
+    );
     for my $name (@EXPORT_OK) {
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- re-export
-        *{$name} = \&{"Math::RiceMath::Gum::Combine::$name"};
+        *{$name} = \&{ 'Math::RiceMath::Gum::' . ( $home{$name} || 'Combine' ) . "::$name" };
     }
 }
 
@@ -61,7 +68,17 @@ Writes the covariance matrix for C<$m> outputs into C<$out>.
 
 Writes the correlation matrix for C<$m> outputs into C<$out>.
 
-All five functions are available through C<@EXPORT_OK>. Matrices use row-major
+=head2 sensitivity_coefficients( $model, $x, $work, $c )
+
+Returns the model value and writes the exact first derivatives into C<$c>.
+See L<Math::RiceMath::Gum::Dual>.
+
+=head2 mixed_derivatives( $model, $x, $i, $j, $work )
+
+Returns the partial derivatives of a model up to order three in inputs C<$i>
+and C<$j>. See L<Math::RiceMath::Gum::Jet>.
+
+All seven functions are available through C<@EXPORT_OK>. Matrices use row-major
 array references. See L<Math::RiceMath::Gum::Combine> for argument details.
 
 =head1 LICENSE
