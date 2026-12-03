@@ -4,6 +4,7 @@ use warnings;
 use Math::RiceMath::Gum::Welch;
 use Math::RiceMath::Gum::Coverage;
 use Math::RiceMath::Gum::Dual;
+use Math::RiceMath::Gum::Summary;
 our $VERSION='0.1.0';
 my ($R,$BAD,$VAL,$CU,$LEN,$FINITE,$ALL)=map {Math::RiceMath::Gum::Combine->can($_)} qw(_round _bad _value _check_c_u _check_len _finite _all_finite);
 sub new {my ($class,%arg)=@_; return bless {%arg},$class}

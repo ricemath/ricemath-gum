@@ -70,7 +70,7 @@ sub replay {
  elsif ($err ne q{}) {$why="unexpected $err"}
  elsif ($kind eq 'main') {$why=check_value($f,$got,$EPS)}
  elsif ($kind eq 'mc') {$why='statistical bound' if !(abs($got-num($f->{o}))<=$f->{k}*$f->{scale})}
- else {my @scale=map {num($_)} split /,/x,$f->{scale}; for my $col (qw(o xref)) {my @want=map {num($_)} split /,/x,$f->{$col}; for my $i (0..$#want) {$why="output $i: $got->[$i] versus $want[$i]" if !(abs($got->[$i]-$want[$i]) <= $f->{k}*$EPS*$scale[$i])}}}
+ else {my @scale=map {num($_)} split /,/x,$f->{scale}; for my $col (qw(o xref)) {my @want=map {num($_)} split /,/x,$f->{$col eq 'xref' && !exists $f->{xref} ? 'x' : $col}; for my $i (0..$#want) {$why="output $i: $got->[$i] versus $want[$i]" if !(abs($got->[$i]-$want[$i]) <= $f->{k}*$EPS*$scale[$i])}}}
  push @fail,"$f->{function} $f->{variant}: $why" if defined $why;
  }
  is(\@fail,[],"Given $kind fixture rows, when replayed, then values and error classes match"); return scalar @{$rows};
