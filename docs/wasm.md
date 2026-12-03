@@ -247,6 +247,9 @@ for (const f of [m.f64, m.f32]) {
     && e.status === 257 && e.code === 'invalid_input' && e.input === 'p');
   assert.throws(() => f.call('unknown', []), e => e instanceof GumError
     && e.status === STATUS.BAD_CALL);
+  const summary = f.mcSummary(0.5, [1, 2, 3, 4, 5]);
+  assert(Object.isFrozen(summary));
+  assert.equal(summary.mean, 3);
 }
 const declarations = readFileSync('wasm/js/gum.d.ts', 'utf8').split('export interface Functions {')[1].split('}')[0];
 const names = [...declarations.matchAll(/^  (\w+)\(/gm)].map(match => match[1]);
