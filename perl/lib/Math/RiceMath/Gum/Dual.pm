@@ -184,16 +184,26 @@ The value part.
 
 =head2 sqrt
 
+The square root, by the chain rule.
+
 =head2 exp
+
+The exponential, by the chain rule.
 
 =head2 ln
 
+The natural logarithm, by the chain rule.
+
 =head2 sin
+
+The sine, by the chain rule.
 
 =head2 cos
 
+The cosine, by the chain rule.
+
 =head2 powi
 
-The functions of a dual, by the chain rule.
+The integer power, by the chain rule.
 
 =cut
