@@ -126,12 +126,12 @@ func dualErrors[T Float](t *testing.T) {
 		_, err = SensitivityCoefficients(first, []T{1}, work, make([]T, n))
 		wantInvalid(t, err, "c")
 	}
-	max := fromF64[T](math.MaxFloat64)
+	big := fromF64[T](math.MaxFloat64)
 	if is32[T]() {
-		max = fromF64[T](math.MaxFloat32)
+		big = fromF64[T](math.MaxFloat32)
 	}
 	root := ModelFunc[Dual[T]](func(x []Dual[T]) Dual[T] { return x[0].Sqrt() })
-	if _, err := SensitivityCoefficients(dualModel[T]("square"), []T{max}, work, c); !errors.Is(err, ErrNoValue) {
+	if _, err := SensitivityCoefficients(dualModel[T]("square"), []T{big}, work, c); !errors.Is(err, ErrNoValue) {
 		t.Errorf("square: %v", err)
 	}
 	if _, err := SensitivityCoefficients(root, []T{0}, work, c); !errors.Is(err, ErrNoValue) {
