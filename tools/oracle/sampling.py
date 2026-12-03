@@ -170,7 +170,9 @@ class Sampler:
         raise ValueError(dist)
 
 
-def draw(dist: str, params: list[float], seed: int, index: int, kind: str, mantissa: int) -> Num:
+def draw(
+    dist: str, params: list[float], seed: int, index: int, kind: str, *, mantissa: int
+) -> Num:
     """Return (value, magnitude, decisions) of sample number `index` (from 0) of a seed."""
     s = Sampler(Arith(kind), SplitMix64(seed), mantissa)
     value = magnitude = None

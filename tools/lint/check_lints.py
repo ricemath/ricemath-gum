@@ -286,7 +286,7 @@ def rule_5(root: pathlib.Path, faults: list[str]) -> None:
         return
     run = subprocess.run(
         [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *py],
-        cwd=root, capture_output=True, text=True, check=False)
+        cwd=root, capture_output=True, text=True, check=False, shell=False)
     found = {(str(pathlib.Path(r["filename"]).resolve().relative_to(root.resolve())), r["code"])
              for r in json.loads(run.stdout or "[]") if r.get("code")}
     want = ruff_pairs_of_baseline(text)
