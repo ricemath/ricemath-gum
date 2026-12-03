@@ -21,3 +21,6 @@ The original four timeout mutations have no explicit iteration limit:
 The two new timeouts are non-equivalent detections included in the killed count, not assertion failures. Integer overflow may eventually panic in some changed loops, but is not an iteration limit. Production code is unchanged.
 
 Mutation runs use cargo-mutants 27.1.0 with two workers to respect the repository CPU limit; the final run narrows build/test targets to the library and new test.
+
+Clean final run: 155 mutants; 126 caught, 2 missed (the two equivalents above), 6 timeouts, 21 unviable.
+The additional timeout at `monte_carlo_adaptive:389:11` (`+=` to `-=`) has a bounded trial loop: `end` still advances by positive `m` and checked buffer slices stop it; a debug decrement from zero also panics.
