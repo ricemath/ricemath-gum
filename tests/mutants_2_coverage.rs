@@ -128,3 +128,14 @@ fn exponential_probability_bounds_the_radius() {
         assert!(coverage_region_factor(p, 2).unwrap() <= radius);
     }
 }
+
+#[test]
+fn one_output_normal_identity_preserves_bits() {
+    // The independent normal inverse agrees exactly here; the fixture replay
+    // above validates that reference algorithm separately from the region solver.
+    let p = 36.0_f64 / 1024.0;
+    assert_eq!(
+        coverage_region_factor(p, 1).unwrap().to_bits(),
+        coverage_factor(p, f64::INFINITY).unwrap().to_bits()
+    );
+}
