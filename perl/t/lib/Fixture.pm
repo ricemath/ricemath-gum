@@ -44,7 +44,7 @@ sub read_rows {
 sub check_error {
     my ( $want, $err ) = @_;
     my $kind = ref $err && $err->can('kind') ? $err->kind : 'none';
-    if ( $want =~ /^InvalidInput:(.*)$/x ) {
+    if ( $want =~ /^(?:InvalidInput:)?(c|u|r|v|m|out|u_y)$/x ) {
         return $kind eq 'InvalidInput' && $err->name eq $1 ? undef : "expected $want, got $kind";
     }
     return $kind eq $want ? undef : "expected $want, got $kind";
