@@ -9,12 +9,8 @@ use Math::RiceMath::Gum
     qw(effective_degrees_of_freedom type_b_degrees_of_freedom type_b_rectangular type_b_triangular type_b_arcsine type_b_trapezoidal type_b_curvilinear_trapezoidal uncertainty_budget uncertainty_contributions contribution_shares relative_uncertainty_power_model);
 my $R = Math::RiceMath::Gum::Combine->can('_round');
 my $EPS;
-my %FIELD = (
-    uc     => 'combined_standard_uncertainty',
-    nu_eff => 'effective_degrees_of_freedom',
-    k      => 'coverage_factor',
-    U      => 'expanded_uncertainty'
-);
+my %FIELD
+    = qw(uc combined_standard_uncertainty nu_eff effective_degrees_of_freedom k coverage_factor U expanded_uncertainty);
 
 sub nums {
     my ($s) = @_;

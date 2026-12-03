@@ -102,7 +102,6 @@ Math::RiceMath::Gum::Budget - complete first-order budget and contributions
 
 =head1 DESCRIPTION
 
-C<new(%fields)> constructs the hash-based C<Budget> result. Its fields match Rust.
-See L<Math::RiceMath::Gum> for function signatures and caller buffers.
+C<new(%fields)> constructs a C<Budget> with Rust field names; see L<Math::RiceMath::Gum>.
 
 =cut
