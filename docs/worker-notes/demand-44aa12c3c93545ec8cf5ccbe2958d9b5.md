@@ -14,3 +14,5 @@ The final focused race test run passed all replay, property, and validation-orde
 Full gate stopped at staticcheck because its default cache is read-only; rerunning with temporary writable analysis caches, without repository configuration changes.
 Gate rerun is progressing through the Rust and C checks; no source changes were needed after the focused tests passed.
 Gate rerun completed Rust and C checks and reached Go static analysis with writable caches; waiting for final gate result.
+Go static analysis and all race tests passed in the gate; cross-platform builds are the remaining gate step.
+Finished: all seven functions, TypeA, McSummary and Validation are implemented; all requested replay/property ports and added edge checks pass. Focused race tests pass; tools/gate.sh exits 0 with GATE GREEN. Only the two assigned Go files and these required notes were added; no fixture, dependency, plan, or existing source was changed.
