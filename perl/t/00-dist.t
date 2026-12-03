@@ -1,4 +1,4 @@
-package Math::RiceMath::Gum::Test::Dist;
+package main;
 
 use strict;
 use warnings;
@@ -9,7 +9,7 @@ use File::Spec;
 use FindBin qw($Bin);
 use lib "$FindBin::Bin/../lib";
 
-my $perl_dir = File::Spec->catdir( $Bin, File::Spec->updir );
+my $perl_dir = File::Spec->catdir( $Bin,      File::Spec->updir );
 my $root     = File::Spec->catdir( $perl_dir, File::Spec->updir );
 
 my %in_manifest;
