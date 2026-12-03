@@ -10,8 +10,8 @@ a plain C ABI. It uses no wasm-bindgen and requires no WebAssembly imports.
 | 1 | Crate, numbered ABI, 22 calls, ABI reference | Implemented |
 | 2 | Remaining numbered calls | Implemented |
 | 3 | JavaScript wrapper | done |
-| 4 | Gate integration, types check, fixture replay | Pending |
-| 5 | Wrapper documentation and example | Pending |
+| 4 | Gate integration, types check, fixture replay | done |
+| 5 | Wrapper documentation and example | done |
 
 Build from the repository root with the target installed:
 
@@ -21,6 +21,32 @@ cargo build --offline --locked --release --target wasm32-unknown-unknown -p rice
 
 The module is `target/wasm32-unknown-unknown/release/ricemath_gum_wasm.wasm`.
 `WebAssembly.Module.imports(module)` returns `[]`.
+
+## Build
+
+Installing the target is an owner step: `rustup target add wasm32-unknown-unknown`.
+Then build from the repository root:
+
+```sh
+cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-gum-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_gum_wasm.wasm`.
+
+## Use from Node
+
+Read the `.wasm` file, pass the bytes to `load` from `wasm/js/gum.js`, and call
+members of `f64` or `f32`. See [JavaScript wrapper](#javascript-wrapper) for the
+member table and [Example](#example) for a complete program.
+
+## Rules
+
+- Use one module instance per thread. An instance has one linear memory and one result area.
+- The module has no imports: `WebAssembly.Module.imports(module)` returns `[]`.
+- `f32` members round each float argument to f32 and widen the result to f64.
+- A list has at most 16,777,216 values; larger lists give status 100.
+- A panic in the module is a `WebAssembly.RuntimeError`, not a `GumError`.
+- The package is private and is not published.
 
 ## Module ABI
 
