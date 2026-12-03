@@ -186,6 +186,11 @@ ok( abs($huge[0] / 1e200 - 1) <= 8 * $EPS, 'covariance product avoids intermedia
 my @zero = (0);
 output_covariance( [1, -1], 1, [1, 1, 1, 1], \@zero );
 is( $zero[0], 0, 'output covariance preserves exact cancellation' );
+my $negative = Math::RiceMath::Gum::Scalar->constant(-1);
+my $nan = $negative->sqrt->value;
+ok( $nan != $nan, 'out-of-domain Scalar sqrt returns NaN like Rust' );
+is( Math::RiceMath::Gum::Scalar->constant(0)->ln->value, num('-inf'), 'Scalar ln zero is negative infinity' );
+is( (1 / Math::RiceMath::Gum::Scalar->constant(0))->value, num('inf'), 'Scalar division by zero is infinite' );
 done_testing;
 
 1;
