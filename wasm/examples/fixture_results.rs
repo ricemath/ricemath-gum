@@ -11,10 +11,8 @@ fn parse<T: FromStr>(s: &str) -> Result<T> {
     s.parse()
         .map_err(|_| format!("bad fixture number: {s}").into())
 }
-fn field<'a>(r: &[&'a str], i: usize) -> Result<&'a str> {
-    r.get(i)
-        .copied()
-        .ok_or_else(|| "missing fixture column".into())
+fn field<'a>(r: &[&'a str], i: usize) -> &'a str {
+    r.get(i).copied().unwrap_or("-")
 }
 fn numbers(s: &str) -> Result<Vec<f64>> {
     s.split(',').filter(|v| *v != "-").map(parse).collect()
@@ -38,23 +36,25 @@ fn part(a: &[f64], start: usize, n: usize) -> Result<&[f64]> {
 fn word(s: &str) -> Result<f64> {
     Ok(f64::from_bits(parse(s)?))
 }
-fn model(name: &str) -> Option<f64> {
-    match name {
-        "first" => Some(0.0),
-        "product2" => Some(1.0),
-        "square" => Some(2.0),
-        _ => None,
-    }
+fn model(name: &str) -> Result<Option<f64>> {
+    ["first", "product2", "square"]
+        .iter()
+        .position(|v| *v == name)
+        .map(length)
+        .transpose()
 }
 fn kind(name: &str) -> Result<i32> {
-    match name {
-        "normal" => Ok(0),
-        "rectangular" => Ok(1),
-        "triangular" => Ok(2),
-        "arcsine" => Ok(3),
-        "student_t" => Ok(4),
-        _ => Err("unknown distribution".into()),
-    }
+    let n = [
+        "normal",
+        "rectangular",
+        "triangular",
+        "arcsine",
+        "student_t",
+    ]
+    .iter()
+    .position(|v| *v == name)
+    .ok_or("distribution")?;
+    Ok(i32::try_from(n)?)
 }
 struct Random(u64);
 impl RandomSource for Random {
@@ -67,18 +67,18 @@ impl RandomSource for Random {
     }
 }
 fn sample_args<T: Float>(v: &[&str], a: &[f64]) -> Result<Vec<f64>> {
-    let name = field(v, 0)?;
+    let name = field(v, 0);
     let k = kind(name)?;
     let mut params = a.to_vec();
     params.resize(3, 0.0);
-    let mut rng = Random(parse(field(v, 2)?.trim_start_matches('s'))?);
+    let mut rng = Random(parse(field(v, 2).trim_start_matches('s'))?);
     let d = distribution_of(&RmGumDistribution {
         kind: k,
         a: T::from_f64(*params.first().ok_or("a")?),
         b: T::from_f64(*params.get(1).ok_or("b")?),
         c: T::from_f64(*params.get(2).ok_or("c")?),
     });
-    for _ in 0..parse::<usize>(field(v, 3)?.trim_start_matches('i'))? {
+    for _ in 0..parse::<usize>(field(v, 3).trim_start_matches('i'))? {
         sample(&d?, &mut rng)?;
     }
     let mut out = vec![f64::from(k)];
@@ -88,19 +88,19 @@ fn sample_args<T: Float>(v: &[&str], a: &[f64]) -> Result<Vec<f64>> {
 }
 fn original<T: Float>(r: &[&str]) -> Result<Option<Vec<f64>>> {
     let (f, v, n, a) = (
-        field(r, 0)?,
-        field(r, 1)?.split('/').collect::<Vec<_>>(),
-        parse::<usize>(field(r, 2)?.replace('-', "0").as_str())?,
-        numbers(field(r, 3)?)?,
+        field(r, 0),
+        field(r, 1).split('/').collect::<Vec<_>>(),
+        parse::<usize>(field(r, 2).replace('-', "0").as_str())?,
+        numbers(field(r, 3))?,
     );
     let mut out = Vec::new();
     match f {
         "model_value" | "splitmix64" | "uncertainty_budget" => return Ok(None),
-        "uniform_open" => out.push(word(field(&v, 0)?.trim_start_matches('b'))?),
+        "uniform_open" => out.push(word(field(&v, 0).trim_start_matches('b'))?),
         "sample" => return sample_args::<T>(&v, &a).map(Some),
         "mc_summary" => {
             out.extend(a.last());
-            if let Some(m) = field(&v, 0)?.strip_prefix('g') {
+            if let Some(m) = field(&v, 0).strip_prefix('g') {
                 let (offset, scale) = (
                     T::from_f64(*a.get(1).ok_or("offset")?).to_f64(),
                     T::from_f64(*a.get(2).ok_or("scale")?).to_f64(),
@@ -131,33 +131,33 @@ fn original<T: Float>(r: &[&str]) -> Result<Option<Vec<f64>>> {
 }
 fn modeled(f: &str, v: &[&str], n: usize, a: &[f64]) -> Result<Option<Vec<f64>>> {
     let mut out = Vec::new();
-    let Some(m) = model(field(v, 0)?) else {
+    let Some(m) = model(field(v, 0))? else {
         return Ok(None);
     };
     out.push(m);
     match f {
         "mixed_derivatives" => {
-            out.push(parse(field(v, 1)?.trim_start_matches('i'))?);
-            out.push(parse(field(v, 2)?.trim_start_matches('j'))?);
+            out.push(parse(field(v, 1).trim_start_matches('i'))?);
+            out.push(parse(field(v, 2).trim_start_matches('j'))?);
             out.extend_from_slice(a);
         }
         "sensitivity_coefficients" => out.extend_from_slice(a),
         "second_order_standard_uncertainty" => return pack(a, &[n], &[m]).map(Some),
         _ => {
             out.extend(a.last());
-            out.push(word(field(v, 2)?.trim_start_matches('s'))?);
+            out.push(word(field(v, 2).trim_start_matches('s'))?);
             let adaptive = f == "monte_carlo_adaptive";
             out.push(if adaptive {
                 400_000.0
             } else {
-                parse(field(v, 3)?.trim_start_matches('m'))?
+                parse(field(v, 3).trim_start_matches('m'))?
             });
             if adaptive {
-                out.push(parse(field(v, 3)?.trim_start_matches('d'))?);
+                out.push(parse(field(v, 3).trim_start_matches('d'))?);
             }
             out.push(length(n)?);
             let mut it = a.iter().copied();
-            for name in field(v, 1)?.split('.') {
+            for name in field(v, 1).split('.') {
                 out.push(f64::from(kind(name)?));
                 out.extend(it.by_ref().take(2));
                 out.push(if matches!(name, "triangular" | "student_t") {
@@ -171,17 +171,17 @@ fn modeled(f: &str, v: &[&str], n: usize, a: &[f64]) -> Result<Option<Vec<f64>>>
     Ok(Some(out))
 }
 fn additional(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
-    let (f, mut out) = (field(r, 0)?, Vec::new());
+    let (f, mut out) = (field(r, 0), Vec::new());
     let error;
     match name {
         "contributions" => {
             let (c, x, u) = (
-                numbers(field(r, 2)?)?,
-                numbers(field(r, 3)?)?,
-                numbers(field(r, 4)?)?,
+                numbers(field(r, 2))?,
+                numbers(field(r, 3))?,
+                numbers(field(r, 4))?,
             );
-            error = field(r, 6)?;
-            if f != "relative_uncertainty_power_model" && parse::<usize>(field(r, 5)?)? != c.len() {
+            error = field(r, 6);
+            if f != "relative_uncertainty_power_model" && parse::<usize>(field(r, 5))? != c.len() {
                 return Ok(None);
             }
             let cuts = if f == "relative_uncertainty_power_model" {
@@ -197,36 +197,36 @@ fn additional(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
             out = pack(&a, &cuts, &[])?;
         }
         "type_a" => {
-            let x = numbers(field(r, 2)?)?;
-            error = field(r, 4)?;
+            let x = numbers(field(r, 2))?;
+            error = field(r, 4);
             if f == "type_a_evaluation" {
                 out.extend(x);
             } else {
                 out = pack(
-                    &[x.clone(), numbers(field(r, 3)?)?].concat(),
+                    &[x.clone(), numbers(field(r, 3))?].concat(),
                     &[x.len()],
                     &[],
                 )?;
             }
         }
         "gum_validation" => {
-            out = numbers(field(r, 2)?)?;
-            error = field(r, 3)?;
+            out = numbers(field(r, 2))?;
+            error = field(r, 3);
         }
         "multivariate" => {
-            let n = parse::<usize>(field(r, 1)?)?;
-            let a = numbers(field(r, 2)?)?;
+            let n = parse::<usize>(field(r, 1))?;
+            let a = numbers(field(r, 2))?;
             out.extend(a.get(1));
             if f == "output_covariance" {
                 out = pack(a.get(2..).ok_or("arguments")?, &[n], part(&a, 1, 1)?)?;
             } else {
                 out.extend(a.iter().skip(2));
             }
-            error = field(r, 3)?;
+            error = field(r, 3);
         }
         "mc_correlated" | "mc_multivariate" => return multivariate(name, r),
         _ => {
-            out.push(parse(field(r, 1)?)?);
+            out.push(parse(field(r, 1))?);
             if !matches!(
                 f,
                 "coverage_factor_arcsine"
@@ -234,9 +234,9 @@ fn additional(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
                     | "type_b_triangular"
                     | "type_b_arcsine"
             ) {
-                out.push(parse(field(r, 2)?)?);
+                out.push(parse(field(r, 2))?);
             }
-            error = field(r, 3)?;
+            error = field(r, 3);
         }
     }
     let error = if error != "-" && !error.contains(':') && !error.starts_with("No") {
@@ -247,12 +247,12 @@ fn additional(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
     Ok(Some((out, error)))
 }
 fn multivariate(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
-    let (f, mut out) = (field(r, 0)?, Vec::new());
+    let (f, mut out) = (field(r, 0), Vec::new());
     let error;
     if name == "mc_correlated" {
-        let n = parse::<usize>(field(r, 1)?)?;
-        let a = numbers(field(r, 2)?)?;
-        error = field(r, 3)?;
+        let n = parse::<usize>(field(r, 1))?;
+        let a = numbers(field(r, 2))?;
+        error = field(r, 3);
         if error == "InvalidInput:work"
             || part(&a, n + n * n, n)?
                 .iter()
@@ -264,7 +264,7 @@ fn multivariate(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
             0.0,
             *a.last().ok_or("p")?,
             word(
-                field(r, 7)?
+                field(r, 7)
                     .split('/')
                     .next()
                     .unwrap_or("")
@@ -274,10 +274,10 @@ fn multivariate(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
         ]);
         out = pack(part(&a, 0, n + n * n)?, &[n], &out)?;
     } else {
-        let m = parse::<usize>(field(r, 1)?)?;
-        let v = numbers(field(r, 2)?)?;
-        let (e, c) = (numbers(field(r, 3)?)?, numbers(field(r, 4)?)?);
-        error = field(r, 7)?;
+        let m = parse::<usize>(field(r, 1))?;
+        let v = numbers(field(r, 2))?;
+        let (e, c) = (numbers(field(r, 3))?, numbers(field(r, 4))?);
+        error = field(r, 7);
         if matches!(error, "InvalidInput:estimate" | "InvalidInput:covariance")
             && f == "mc_multivariate_summary"
             || error == "InvalidInput:work"
@@ -286,7 +286,7 @@ fn multivariate(name: &str, r: &[&str]) -> Result<Option<(Vec<f64>, String)>> {
         }
         out.push(length(m)?);
         if f == "mc_coverage_region_factor" {
-            out.push(parse(field(r, 5)?)?);
+            out.push(parse(field(r, 5))?);
             out = pack(&[e.clone(), c.clone()].concat(), &[e.len(), c.len()], &out)?;
         }
         out.extend(v);
@@ -310,7 +310,7 @@ fn record<T: Float>(
     a: &[f64],
     error: &str,
 ) -> Result<()> {
-    let f = field(r, 0)?;
+    let f = field(r, 0);
     let number = FUNCTION_NAMES
         .iter()
         .position(|name| name.to_str() == Ok(f))
@@ -357,22 +357,52 @@ fn replay<T: Float>(w: &mut impl Write, name: &str, text: &str) -> Result<(usize
         .enumerate()
     {
         let columns: Vec<_> = s.split('\t').collect();
-        if field(&columns, 0)? == "function" {
+        if field(&columns, 0) == "function" {
             continue;
         }
-        for case in 0..field(&columns, 1)?.split('|').count() {
+        for case in 0..field(&columns, 1).split('|').count() {
             let r: Vec<_> = columns
                 .iter()
                 .map(|v| v.split('|').nth(case).unwrap_or(v))
                 .collect();
             let args = if name == "values" {
-                original::<T>(&r)?.map(|a| (a, field(&r, 4).unwrap_or("").to_string()))
+                original::<T>(&r)?.map(|a| (a, field(&r, 4).to_string()))
             } else {
                 additional(name, &r)?
             };
             if let Some((a, error)) = args {
                 record::<T>(w, &r, &format!("{name}:{line}:{case}"), &a, &error)?;
                 rows += 1;
+                if name == "mc_multivariate"
+                    && field(&r, 0) == "mc_multivariate_summary"
+                    && error == "-"
+                {
+                    for p in field(&r, 5).split(',') {
+                        let region: Vec<_> = r
+                            .iter()
+                            .enumerate()
+                            .map(|(i, v)| {
+                                if i == 0 {
+                                    "mc_coverage_region_factor"
+                                } else if i == 5 {
+                                    p
+                                } else {
+                                    v
+                                }
+                            })
+                            .collect();
+                        let (args, expected) =
+                            additional(name, &region)?.ok_or("region fixture")?;
+                        record::<T>(
+                            w,
+                            &region,
+                            &format!("{name}:{line}:{case}:p{p}"),
+                            &args,
+                            &expected,
+                        )?;
+                        rows += 1;
+                    }
+                }
             } else {
                 native += 1;
             }
