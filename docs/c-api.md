@@ -115,13 +115,27 @@ inputs. Successful summaries sort the completed model values in place (the
 completed prefix for adaptive runs). Work buffers retain any core mutations on
 error; do not assume that they are restored or fully populated.
 
-## Functions left out
+## Model derivatives
 
-`sensitivity_coefficients`, `mixed_derivatives`,
-`second_order_standard_uncertainty` and `uncertainty_budget` differentiate a Rust
-model that is generic over the number type. A C callback works on plain numbers
-only, so these four functions are absent. A C caller supplies its own sensitivity
-coefficients to the functions of `combine` and `welch`.
+`rm_gum_sensitivity_coefficients` and `rm_gum_mixed_derivatives` (also `_f32`)
+accept an `rm_gum_taylor_fn` callback and context. They call the Rust derivative
+functions with stack work buffers and support up to `RM_GUM_MAX_INPUTS` inputs.
+The callback evaluates the model using seeded Taylor arithmetic, returns its
+value and writes all nonconstant output coefficients. It must not unwind or
+retain pointers. Context may be null. Ordinary numeric callbacks cannot be used.
+
+For sensitivities, callback `x` contains `n` consecutive pairs `(value, derivative)`.
+The callback writes one derivative to its `out`. The export writes `c_len` sensitivity
+coefficients to `c` (`c_len` must equal `x_len`) and the model value to `out`.
+
+For mixed derivatives, callback `x` contains `n` consecutive blocks of ten Taylor
+coefficients, ordered `1, s, t, s², st, t², s³, s²t, st², t³`. The callback writes
+the nine nonconstant coefficients (derivatives divided by the relevant factorials).
+The export writes ten values to `out`, ordered `value, d_i, d_j, d_ii, d_ij, d_jj,
+d_iii, d_iij, d_ijj, d_jjj`. Both direction indices start at zero; equal indices
+are allowed. Errors preserve all output buffers. Detail may be null.
+
+`second_order_standard_uncertainty` and `uncertainty_budget` remain Rust-only.
 
 ## Status and error details
 
