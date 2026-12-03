@@ -419,3 +419,90 @@ pub fn monte_carlo_adaptive<T: Float, M: Model<T>, R: RandomSource>(
         }
     }
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::{cholesky, sum, tolerance};
+    use crate::Float;
+    #[test]
+    fn exact_cholesky_factor_and_zero_pivot_boundary() {
+        // This integer Gram matrix has the exact lower factor shown below.
+        let covariance = [4.0, 4.0, 6.0, 4.0, 13.0, 12.0, 6.0, 12.0, 29.0];
+        let mut factor = [99.0_f64; 9];
+        cholesky(&covariance, 3, &mut factor).unwrap();
+        for (actual, expected) in factor
+            .into_iter()
+            .zip([2.0_f64, 0.0, 0.0, 2.0, 3.0, 0.0, 3.0, 2.0, 4.0])
+        {
+            assert_eq!(actual.to_bits(), expected.to_bits());
+        }
+        // A non-square pivot distinguishes taking a root from recomputing v/root.
+        cholesky(&[2.0_f64], 1, &mut factor[..1]).unwrap();
+        assert_eq!(factor[0].to_bits(), Float::sqrt(2.0_f64).to_bits());
+        cholesky(&[0.25_f64], 1, &mut factor[..1]).unwrap();
+        assert_eq!(factor[0].to_bits(), 0.5_f64.to_bits());
+        let tol = 2.0 * f64::EPSILON;
+        cholesky(&[1.0, 1.0, 1.0, 1.0 - tol], 2, &mut factor[..4]).unwrap();
+        assert_eq!(factor[3].to_bits(), 0.0_f64.to_bits());
+        cholesky(&[4.0, 4.0, 4.0, 4.0 - 4.0 * tol], 2, &mut factor[..4]).unwrap();
+        assert_eq!(factor[3].to_bits(), 0.0_f64.to_bits());
+    }
+    #[test]
+    fn compensated_sum_preserves_small_exact_residuals() {
+        let large = Float::powi(2.0_f64, 54);
+        for terms in [
+            [large, 1.0, -large],
+            [1.0, large, -large],
+            [-large, 1.0, large],
+        ] {
+            assert_eq!(sum(terms.into_iter()).to_bits(), 1.0_f64.to_bits());
+        }
+        assert_eq!(
+            sum([large, 1.0, 1.0, -large].into_iter()).to_bits(),
+            2.0_f64.to_bits()
+        );
+    }
+    #[test]
+    fn tolerance_at_exact_decimal_orders() {
+        // Translation leaves the sample deviation (one) unchanged.
+        assert_eq!(
+            tolerance(&[9.0_f64, 10.0, 11.0], 1).unwrap().to_bits(),
+            0.5_f64.to_bits()
+        );
+        // The sample standard deviation of [-a, 0, a] is exactly a.
+        for (a, expected) in [
+            (0.01_f64, 0.005_f64),
+            (0.1, 0.05),
+            (1.0, 0.5),
+            (10.0, 5.0),
+            (100.0, 50.0),
+            (0.25, 0.05),
+        ] {
+            let got = tolerance(&[-a, 0.0, a], 1).unwrap();
+            assert!(Float::abs(got - expected) <= 2.0 * f64::EPSILON * expected);
+        }
+    }
+    #[test]
+    fn batch_tail_equality_is_unreachable() {
+        // Check the nearest representable p and its neighbors at every reachable m.
+        // Other p values give products farther from 100 by monotonicity.
+        for m in (10_000..u32::MAX).step_by(10_000) {
+            let count = f64::from(m);
+            let p = (1.0 - 100.0 / count).to_bits();
+            for bits in p - 1..=p + 1 {
+                assert_ne!(
+                    (count * (1.0 - f64::from_bits(bits))).to_bits(),
+                    100.0_f64.to_bits()
+                );
+            }
+            let count: f32 = Float::from_u32(m);
+            let p = (1.0 - 100.0 / count).to_bits();
+            for bits in p - 1..=p + 1 {
+                assert_ne!(
+                    (count * (1.0 - f32::from_bits(bits))).to_bits(),
+                    100.0_f32.to_bits()
+                );
+            }
+        }
+    }
+}
