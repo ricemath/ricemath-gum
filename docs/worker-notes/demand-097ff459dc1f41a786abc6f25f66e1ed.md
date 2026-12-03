@@ -14,3 +14,4 @@ Mutation checks: removed declaration rejected; wasm32-only argument swap compile
 Focused checks rerun after packed-case coverage additions; full gate has passed workspace tests and reached no_std tests.
 Refined proof covers all packed summary and region calls; both negative checks passed. Reducing adapter repetition while retaining all fixture and error checks.
 Both missing-prerequisite branches tested with shell function stubs: SKIPPED then GATE GREEN. Final replay totals 3833 calls (3737 fixture cases plus 96 bundled region checks); native-only count 1046 asserted per table and precision.
+Measured focused checks: native producer 28.37s, Node replay 3.24s, 3833 equal-bit calls. First gate stopped on read-only staticcheck cache; rerunning with XDG_CACHE_HOME/GOCACHE in target and GOMAXPROCS=2.
