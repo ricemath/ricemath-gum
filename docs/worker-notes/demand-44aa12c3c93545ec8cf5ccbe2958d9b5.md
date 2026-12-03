@@ -13,3 +13,4 @@ Lint now reports zero issues. Decimal carry tests caught incorrect test expectat
 The final focused race test run passed all replay, property, and validation-order tests; full gate has passed Rust fixture replays and is continuing.
 Full gate stopped at staticcheck because its default cache is read-only; rerunning with temporary writable analysis caches, without repository configuration changes.
 Gate rerun is progressing through the Rust and C checks; no source changes were needed after the focused tests passed.
+Gate rerun completed Rust and C checks and reached Go static analysis with writable caches; waiting for final gate result.
