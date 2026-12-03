@@ -16,21 +16,27 @@ my $S   = 'Math::RiceMath::Gum::Scalar';
 my $DIV = $S->can('_divide');
 
 # Powers of s and t of the ten coefficients, and the index of each pair.
-my @PS = ( 0, 1, 0, 2, 1, 0, 3, 2, 1, 0 );
-my @PT = ( 0, 0, 1, 0, 1, 2, 0, 1, 2, 3 );
-my %AT = map { ( "$PS[$_],$PT[$_]" => $_ ) } 0 .. 9;
+my @PS     = ( 0, 1, 0, 2, 1, 0, 3, 2, 1, 0 );
+my @PT     = ( 0, 0, 1, 0, 1, 2, 0, 1, 2, 3 );
+my %AT     = map { ( "$PS[$_],$PT[$_]" => $_ ) } 0 .. 9;
 my @FIELDS = qw(value d_i d_j d_ii d_ij d_jj d_iii d_iij d_ijj d_jjj);
 
 use overload
-    '+' => sub { _lin( @_, sub { $_[0] + $_[1] } ) },
-    '-' => sub { _lin( @_, sub { $_[0] - $_[1] } ) },
+    '+' => sub {
+    _lin( @_, sub { $_[0] + $_[1] } );
+    },
+    '-' => sub {
+    _lin( @_, sub { $_[0] - $_[1] } );
+    },
     '*' => sub { my ( $x, $y ) = @_; return $x->_product( _lift($y) ) },
     '/' => sub {
     my ( $x, $y, $swap ) = @_;
     ( $x, $y ) = ( _lift($y), $x ) if $swap;
     return $x->_product( _lift($y)->_reciprocal );
     },
-    'neg'    => sub { $_[0]->new( coefficients => [ map { -$_ } @{ $_[0]{coefficients} } ] ) },
+    'neg' => sub {
+    $_[0]->new( coefficients => [ map { -$_ } @{ $_[0]{coefficients} } ] );
+    },
     fallback => 1;
 
 sub new {
@@ -73,13 +79,13 @@ sub _product {
 # g(a) + g'(a) D + g''(a) D^2 / 2 + g'''(a) D^3 / 6 with the arguments g(a), g'(a), g''(a)/2, g'''(a)/6.
 sub _compose {
     my ( $self, $v, @g ) = @_;
-    my $d = $self->new( coefficients => [ 0, @{ $self->{coefficients} }[ 1 .. 9 ] ] );
+    my $d      = $self->new( coefficients => [ 0, @{ $self->{coefficients} }[ 1 .. 9 ] ] );
     my $square = $d * $d;
     my $cube   = $square * $d;
     my @out    = ($v);
     for my $k ( 1 .. 9 ) {
         push @out,
-            $g[0] * $d->{coefficients}[$k]
+              $g[0] * $d->{coefficients}[$k]
             + $g[1] * $square->{coefficients}[$k]
             + $g[2] * $cube->{coefficients}[$k];
     }
@@ -101,8 +107,8 @@ sub sqrt {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar
     my ($self) = @_;
     my $a      = $self->value;
     my $v      = $self->_fn('sqrt');
-    my $first  = _div( 0.5, $v );
-    my $quad = _div( -$first, 4 * $a );
+    my $first  = _div( 0.5,     $v );
+    my $quad   = _div( -$first, 4 * $a );
     return $self->_compose( $v, $first, $quad, _div( -$quad, 2 * $a ) );
 }
 
@@ -141,8 +147,12 @@ sub powi {
         $factor *= $n - $_ for 0 .. $order - 1;
         return $factor * pow( $a, $n - $order );
     };
-    return $self->_compose( pow( $a, $n ),
-        $derivative->(1), $derivative->(2) * 0.5, $derivative->(3) / 6 );
+    return $self->_compose(
+        pow( $a, $n ),
+        $derivative->(1),
+        $derivative->(2) * 0.5,
+        $derivative->(3) / 6
+    );
 }
 
 sub _finite { my ($v) = @_; return $v == $v && abs($v) != $INF }
