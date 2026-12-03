@@ -174,7 +174,7 @@ if have perl; then
   if have podchecker; then
     for f in $(perl_files | grep '\.pm$'); do
       out="$(podchecker -warnings -warnings "$f" 2>&1)" || { printf '%s\n' "$out"; exit 1; }
-      if printf '%s\n' "$out" | grep -qiE 'WARNING|ERROR'; then printf '%s\n' "$out"; exit 1; fi
+      if printf '%s\n' "$out" | grep -qE '\*\*\* (ERROR|WARNING)'; then printf '%s\n' "$out"; exit 1; fi
     done
   fi
 fi
