@@ -17,9 +17,9 @@ func TestScalarPlainValuesUseTheFloatOperations(t *testing.T) {
  want := (math.Exp(a)+math.Log(b)-math.Sin(a)*math.Cos(b))/math.Sqrt(a)+2*math.Pow(b,3)+a
  got := ModelFunc[Plain[float64]](mixed[Plain[float64]]).EvalFloat([]float64{a,b})
  if math.Float64bits(got) != math.Float64bits(want) { t.Errorf("mixed got %g want %g",got,want) }
- if !isFinite(mixed([]Plain[float32]{0.5,2}).Value()) { t.Error("float32 mixed is not finite") }
+ if !isFinite(mixed([]Plain[float32]{{V:0.5},{V:2}}).Value()) { t.Error("float32 mixed is not finite") }
  var p Plain[float32]
- if math.Float32bits(p.Constant(3.5).Value()) != math.Float32bits(3.5) { t.Error("constant changed") }
- if !math.IsNaN(mixed([]Plain[float64]{1}).Value()) { t.Error("wrong arity must give NaN") }
+ if math.Float32bits(float32(p.Constant(3.5).Value())) != math.Float32bits(3.5) { t.Error("constant changed") }
+ if !math.IsNaN(mixed([]Plain[float64]{{V:1}}).Value()) { t.Error("wrong arity must give NaN") }
  var _ Model[Plain[float64]] = ModelFunc[Plain[float64]](mixed[Plain[float64]])
 }
