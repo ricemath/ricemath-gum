@@ -74,9 +74,8 @@ sub _validate {
 }
 
 sub sample {
-    my ( $distribution, $rng ) = @_;
-    _validate($distribution);
-    my $d    = $distribution;
+    my ( $d, $rng ) = @_;
+    _validate($d);
     my $kind = $d->{kind};
     my $y;
     if ( $kind eq 'normal' ) {
