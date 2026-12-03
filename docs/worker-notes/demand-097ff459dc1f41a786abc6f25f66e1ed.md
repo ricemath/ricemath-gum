@@ -4,3 +4,4 @@ Run focused checks, exercise failure detection, then run tools/gate.sh.
 Record fixture counts, timings and any remaining limitation here for the launcher.
 Inspection: declaration checker exists; producer and replay missing. Current numbered ABI stays unchanged; native-only cases will be counted.
 Added Node replay with strict bit/error/count/function checks; its initial run failed because the module has not been built. Added native fixture conversion and gate integration; running producer next.
+Producer exposed golden-set mc_summary rows; implemented their documented deterministic expansion. Focused producer and clippy running; wasm build running offline.
