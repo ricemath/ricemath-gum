@@ -1,0 +1,55 @@
+Previously missed: 32; killed by this row: 1; equivalent: 5; unresolved: 26.
+
+Only the five entries explicitly marked equivalent have an equivalence argument. Other survivors are unresolved, not equivalent. Counts are limited to the original 32 mutations.
+
+| Location in src/coverage.rs | Mutation | Result and reason |
+|---|---|---|
+| 316:26 | - with / | Equivalent: the odd branch has odd m, so integer (m - 1) / 2 equals (m / 1) / 2. |
+| 413:23 | * with + | Pending: Changes the Newton density normalization; the present accuracy checks do not establish equivalence. |
+| 413:55 | * with + | Killed by tests/mutants_2_coverage.rs against the unmodified independent references or the m=1/m=2 identities. |
+| 413:55 | * with / | Pending: Changes the Newton density normalization; the present accuracy checks do not establish equivalence. |
+| 417:45 | > with >= | Pending: Changes bracketing at an exact tail equality; exact-root behavior has an existing defect. |
+| 419:17 | * with + | Pending: Changes the bracket sequence and therefore the iterates; equivalence is not established. |
+| 420:19 | += with *= | Equivalent: the bracket reaches a zero tail by hi=64 for m<=100, so neither 200 doublings nor a nonfinite hi is reached. |
+| 421:28 | || with && | Equivalent: the bracket reaches a zero tail by hi=64 for m<=100, so neither 200 doublings nor a nonfinite hi is reached. |
+| 421:22 | > with == | Equivalent: the bracket reaches a zero tail by hi=64 for m<=100, so neither 200 doublings nor a nonfinite hi is reached. |
+| 421:22 | > with >= | Equivalent: the bracket reaches a zero tail by hi=64 for m<=100, so neither 200 doublings nor a nonfinite hi is reached. |
+| 427:27 | * with + | Pending: Changes the initial iterate; equivalence is not established. |
+| 427:27 | * with / | Pending: Changes the initial iterate; equivalence is not established. |
+| 431:14 | > with >= | Pending: Changes which endpoint receives a zero residual; the existing exact-root return defect can change the result. |
+| 437:38 | + with - | Pending: Changes the density used by the Newton step; equivalence is not established. |
+| 437:54 | * with + | Pending: Changes the density used by the Newton step; equivalence is not established. |
+| 437:44 | - with / | Pending: Changes the density used by the Newton step; equivalence is not established. |
+| 438:24 | + with - | Pending: Changes the Newton proposal; equivalence is not established. |
+| 438:24 | + with * | Pending: Changes the Newton proposal; equivalence is not established. |
+| 439:32 | == with != | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
+| 439:28 | % with / | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
+| 439:49 | > with == | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
+| 439:49 | > with >= | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
+| 439:64 | < with == | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
+| 439:64 | < with > | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
+| 439:64 | < with <= | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
+| 444:67 | || with && | Pending: Changes the termination condition; equivalence is not established. |
+| 444:26 | - with + | Pending: Changes the termination condition; equivalence is not established. |
+| 444:26 | - with / | Pending: Changes the termination condition; equivalence is not established. |
+| 444:60 | * with / | Pending: Changes the termination condition; equivalence is not established. |
+| 444:74 | - with + | Pending: Changes the termination condition; equivalence is not established. |
+| 444:74 | - with / | Pending: Changes the termination condition; equivalence is not established. |
+| 444:94 | * with / | Pending: Changes the termination condition; equivalence is not established. |
+
+The bracketing argument uses h=64^2/2=2048: every gamma-series term for m<=100 and the erfc term underflow to zero in both supported float types, while q=1-p is strictly positive. The original guard is therefore false throughout the bracket search; multiplying the counter instead of incrementing it also leaves it false.
+
+Validation
+
+- tests/mutants_2_coverage.rs: strict_oracle_neighborhoods and single_precision_oracle_neighborhoods compare against existing generated O references; the former also replays O/X coverage fixtures through tests/common/.
+- two_output_extreme_probabilities uses the exact exponential identity for two outputs, and single_output_extreme_probabilities checks the one-output normal identity.
+- Each new test completed below five seconds; the four-test focused run completed in 0.40 seconds.
+- Mutation verification uses cargo-mutants 27.1.0, two CPU-limited workers, and the original 32 locations with only the new test target built. Full-file runs were started but interrupted because rebuilding unrelated test binaries was too slow for this session.
+
+Existing production defects (not changed)
+
+- src/coverage.rs:444-447 returns next after f is exactly zero; next can already have been replaced by a midpoint. For m=1 and p=0.3829249225480262, the result is 0.25 instead of radius 0.5 (the corresponding probability is obtained from coverage_region_probability(0.5, 1)).
+- At m=2 and p=f64::EPSILON, the returned radius is about 1.88226e-8, versus about 2.10734e-8 from the independent exact exponential identity; subtraction and tail rounding lose accuracy at very small p.
+- Additional exact-identity sweep failures: f64 p=0.009 gives about 0.13446742841396164 versus 0.1344674284140889; f32 p=0.012 gives about 0.15530668199 versus 0.15538713808.
+
+These failing exploratory checks are documented rather than committed as failing tests; repairing the solver is outside this tests-only task.
