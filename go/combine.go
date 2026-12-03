@@ -45,6 +45,7 @@ func checkMatrix[T Float](name string, a []T, n int, diagonal func(T) bool, reas
 	}
 	return nil
 }
+
 func maxAbs[T Float](a []T) T {
 	var m T
 	for _, v := range a {
@@ -52,6 +53,7 @@ func maxAbs[T Float](a []T) T {
 	}
 	return m
 }
+
 func quadraticForm[T Float](w func(int) T, e func(int, int) T, n int) (T, error) {
 	var s, a T
 	for i := range n {

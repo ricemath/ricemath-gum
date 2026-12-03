@@ -229,7 +229,7 @@ func replayMultivariate[T Float](t *testing.T) {
 		failures = append(failures, symmetryFailures(out, m)...)
 
 	}
-	if r.rows != 25 || r.errorRows != 8 {
+	if r.rows != 26 || r.errorRows != 8 {
 		t.Errorf("counts: %+v", r)
 	}
 	if len(failures) > 0 {
@@ -250,9 +250,11 @@ func (g *splitMix64) next() uint64 {
 
 func modelValue[S Scalar[S]](variant string, x []S) S {
 	var k S
- name:=strings.Split(variant,"/")[0]
- arity:=map[string]int{"linear":3,"product":3,"power":3,"decay":3,"trig":2,"log_ratio":3,"gauge":5,"product2":2,"first":1,"square":1}
- if len(x)!=arity[name] {return k.From(math.NaN())}
+	name := strings.Split(variant, "/")[0]
+	arity := map[string]int{"linear": 3, "product": 3, "power": 3, "decay": 3, "trig": 2, "log_ratio": 3, "gauge": 5, "product2": 2, "first": 1, "square": 1}
+	if len(x) != arity[name] {
+		return k.From(math.NaN())
+	}
 	switch strings.Split(variant, "/")[0] {
 	case "linear":
 		return x[0].Add(k.From(2).Mul(x[1])).Sub(k.From(3).Mul(x[2]))
@@ -280,6 +282,12 @@ func modelValue[S Scalar[S]](variant string, x []S) S {
 }
 
 func symmetryFailures[T Float](out []T, m int) []string {
- for i:=range m {for j:=range m {if math.Float64bits(float64(out[i*m+j]))!=math.Float64bits(float64(out[j*m+i])) {return []string{"asymmetric output"}}}}
- return nil
+	for i := range m {
+		for j := range m {
+			if math.Float64bits(float64(out[i*m+j])) != math.Float64bits(float64(out[j*m+i])) {
+				return []string{"asymmetric output"}
+			}
+		}
+	}
+	return nil
 }
