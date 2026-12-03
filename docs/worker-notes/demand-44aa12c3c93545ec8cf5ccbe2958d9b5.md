@@ -4,3 +4,4 @@ I will use existing fixture replays and Go helpers, then run focused tests and t
 The required notes file records progress; no task plan or fixture will be changed.
 Read the Rust summary implementation and fixture formats; tests will cover validation order and both precisions.
 - 2026-12-03T05:39:45Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-44aa12c3c93545ec8cf5ccbe2958d9b5.md.
+- 2026-12-03T05:41:15Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-44aa12c3c93545ec8cf5ccbe2958d9b5.md, go/summary_test.go.
