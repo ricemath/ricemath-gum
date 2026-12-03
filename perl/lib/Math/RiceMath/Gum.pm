@@ -18,12 +18,10 @@ use Math::RiceMath::Gum::Coverage;
 use Math::RiceMath::Gum::Summary;
 use Math::RiceMath::Gum::Welch;
 use Math::RiceMath::Gum::Budget;
-use Math::RiceMath::Gum::MonteCarlo;
 use Exporter 'import';
 our @EXPORT_OK = qw(
     effective_degrees_of_freedom type_b_degrees_of_freedom type_b_rectangular type_b_triangular type_b_arcsine type_b_trapezoidal type_b_curvilinear_trapezoidal
     uncertainty_budget uncertainty_contributions contribution_shares relative_uncertainty_power_model
-    monte_carlo_fixed monte_carlo_fixed_correlated monte_carlo_adaptive
     combined_standard_uncertainty combined_standard_uncertainty_correlated
     combined_standard_uncertainty_covariance output_covariance output_correlation
     normal_cdf normal_quantile uniform_open sample second_order_standard_uncertainty
@@ -195,18 +193,6 @@ See L<Math::RiceMath::Gum::Budget>; arguments and results follow the Rust functi
 =head2 relative_uncertainty_power_model($p, $x, $u)
 
 See L<Math::RiceMath::Gum::Budget>; arguments and results follow the Rust function.
-
-=head2 monte_carlo_fixed($model, $inputs, $rng, $p, $x, $values)
-
-See L<Math::RiceMath::Gum::MonteCarlo>; arguments and results follow the Rust function.
-
-=head2 monte_carlo_fixed_correlated($model, $mean, $v, $rng, $p, $work, $values)
-
-See L<Math::RiceMath::Gum::MonteCarlo>; arguments and results follow the Rust function.
-
-=head2 monte_carlo_adaptive($model, $inputs, $rng, $p, $significant_digits, $x, $values)
-
-See L<Math::RiceMath::Gum::MonteCarlo>; arguments and results follow the Rust function.
 
 All exported functions are available through C<@EXPORT_OK>. Matrices use row-major
 array references. See L<Math::RiceMath::Gum::Combine> for argument details.

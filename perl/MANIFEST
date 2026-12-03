@@ -23,5 +23,4 @@ lib/Math/RiceMath/Gum/Summary.pm
 t/16-summary.t
 lib/Math/RiceMath/Gum/Welch.pm
 lib/Math/RiceMath/Gum/Budget.pm
-lib/Math/RiceMath/Gum/MonteCarlo.pm
 t/17-monte_carlo.t
