@@ -139,7 +139,7 @@ static void error_details(void) {
 /* Given the additional functions, both precisions expose the core results. */
 #define ADDITIONS(T, S) \
 static void additions##S(void) { \
-    T out = 0; T a[] = {1, 3}; T u[] = {1, 1}; T c[] = {1, 1}; T v[] = {1, 0, 0, 1}; T matrix[4]; T parts[2]; T fields[5]; T work[20]; T values[20]; uint32_t done = 9; rm_gum_error_detail detail; \
+    T out = 0; const T a[] = {1, 3}; const T u[] = {1, 1}; const T c[] = {1, 1}; const T v[] = {1, 0, 0, 1}; T matrix[4]; T parts[2]; T fields[5]; T work[20]; T values[20]; uint32_t done = 9; rm_gum_error_detail detail; \
     CHECK(rm_gum_type_b_rectangular##S(0, &out, NULL) == 0); CHECK(out == 0); \
     CHECK(rm_gum_type_b_triangular##S(0, &out, NULL) == 0); CHECK(out == 0); \
     CHECK(rm_gum_type_b_arcsine##S(0, &out, NULL) == 0); CHECK(out == 0); \
@@ -162,6 +162,7 @@ static void additions##S(void) { \
     CHECK(rm_gum_mc_multivariate_summary##S(a, 2, 1, parts, 1, matrix, 1, &done, NULL) == 0); CHECK(parts[0] == 2 && matrix[0] == 2); \
     CHECK(rm_gum_mc_coverage_region_factor##S(a, 2, 1, parts, 1, matrix, 1, (T)0.5, work, 3, &out, NULL) == 0); CHECK(out > 0); \
     CHECK(rm_gum_second_order_standard_uncertainty##S(jet_square##S, NULL, a, 1, u, 1, &out, NULL) == 0); CHECK(fabs((double)out - sqrt(6)) < 1e-5); \
+    { const T pair[] = {2, 3}; CHECK(rm_gum_second_order_standard_uncertainty##S(jet_polynomial##S, NULL, pair, 2, u, 2, &out, NULL) == 0); CHECK(fabs((double)out - sqrt(202)) < 1e-5); } \
     { const T nu[] = {(T)INFINITY}; CHECK(rm_gum_uncertainty_budget##S(dual_square##S, NULL, a, 1, u, 1, nu, 1, v, 0, (T)0.5, parts, 1, fields, NULL) == 0); CHECK(fields[0] == 1 && fields[1] == 2 && parts[0] == 2); } \
     { uint64_t seed = 11; const T mean[] = {2}; const T cov[] = {0}; rm_gum_mc_summary_values##S summary; CHECK(rm_gum_monte_carlo_fixed_correlated##S(first##S, NULL, mean, 1, cov, 1, splitmix, &seed, (T)0.5, work, 20, values, 20, &summary, NULL) == 0); CHECK(summary.mean == 2 && summary.standard_uncertainty == 0); } \
     out = -123; CHECK(rm_gum_type_b_rectangular##S(-1, &out, &detail) == 257); CHECK(out == -123 && strcmp(detail.field, "half_width") == 0); \
