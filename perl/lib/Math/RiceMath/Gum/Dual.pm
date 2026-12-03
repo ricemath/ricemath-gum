@@ -16,8 +16,12 @@ my $S   = 'Math::RiceMath::Gum::Scalar';
 my $DIV = $S->can('_divide');
 
 use overload
-    '+'      => sub { _bin( @_, sub { $_[0] + $_[1] } ) },
-    '-'      => sub { _bin( @_, sub { $_[0] - $_[1] } ) },
+    '+' => sub {
+    _bin( @_, sub { $_[0] + $_[1] } );
+    },
+    '-' => sub {
+    _bin( @_, sub { $_[0] - $_[1] } );
+    },
     '*'      => \&_mul,
     '/'      => \&_div,
     'neg'    => sub { $_[0]->new( value => -$_[0]{value}, derivative => -$_[0]{derivative} ) },
@@ -29,7 +33,7 @@ sub new {
 }
 
 sub constant { my ( $class, $v ) = @_; return $class->new( value => $v, derivative => 0 ) }
-sub value    { my ($self) = @_; return $self->{value} }
+sub value { my ($self) = @_; return $self->{value} }
 
 sub _lift { my ($x) = @_; return ref $x ? $x : Math::RiceMath::Gum::Dual->constant($x) }
 
@@ -60,9 +64,7 @@ sub _div {
     my $v = $DIV->( $x->{value}, $y->{value} );
     return $x->new(
         value      => $v,
-        derivative => $DIV->(
-            $x->{derivative} - $v * $y->{derivative}, $y->{value}
-        )
+        derivative => $DIV->( $x->{derivative} - $v * $y->{derivative}, $y->{value} )
     );
 }
 
@@ -77,8 +79,7 @@ sub _chain { my ( $self, $v, $d ) = @_; return $self->new( value => $v, derivati
 sub sqrt {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
     my ($self) = @_;
     my $v = $self->_fn('sqrt');
-    return $self->_chain( $v,
-        $DIV->( $self->{derivative}, 2 * $v ) );
+    return $self->_chain( $v, $DIV->( $self->{derivative}, 2 * $v ) );
 }
 
 sub exp {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
@@ -89,8 +90,7 @@ sub exp {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar 
 
 sub ln {
     my ($self) = @_;
-    return $self->_chain( $self->_fn('ln'),
-        $DIV->( $self->{derivative}, $self->{value} ) );
+    return $self->_chain( $self->_fn('ln'), $DIV->( $self->{derivative}, $self->{value} ) );
 }
 
 sub sin {    ## no critic (Subroutines::ProhibitBuiltinHomonyms) -- Rust Scalar method name
@@ -136,7 +136,7 @@ sub sensitivity_coefficients {
             $work->[$j] = __PACKAGE__->new( value => $x->[$j], derivative => $i == $j ? 1 : 0 );
         }
         my $result = $model->eval($work);
-        $y       = _value( $result->{value} );
+        $y = _value( $result->{value} );
         $c->[$i] = _value( $result->{derivative} );
     }
     return $y;
