@@ -136,8 +136,16 @@ static void error_details(void) {
     CHECK(rm_gum_normal_cdf(0, &out, &detail) == 0);
     for (size_t i = 0; i < sizeof(detail); ++i) { CHECK(bytes[i] == 0); }
 }
+/* Given the additional functions, both precisions expose the core results. */
+#define ADDITIONS(T, S) \
+static void additions##S(void) { \
+    T out = 0; \
+    CHECK(rm_gum_type_b_rectangular##S(0, &out, NULL) == 0); CHECK(out == 0); \
+}
+ADDITIONS(double, )
+ADDITIONS(float, _f32)
 int main(void) {
-    error_details(); derivatives(); derivatives_f32();
+    error_details(); derivatives(); derivatives_f32(); additions(); additions_f32();
     static const char *const names[] = {"ok", "invalid_input", "no_value", "no_convergence",
                                        "null_pointer", "panic", "unknown_error"};
     layout(); layout_f32(); scalar(); scalar_f32(); monte_carlo(); monte_carlo_f32();
