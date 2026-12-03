@@ -91,8 +91,9 @@ sub multivariate_case {
     my $got = eval {
         my @g;
         if ( $f{function} eq 'mc_multivariate_summary' ) {
-            mc_multivariate_summary( $y, $m, $est, $cov );
-            push @g, @{$est}, @{$cov};
+            my ( $mean, $var ) = ( [ @{$est} ], [ @{$cov} ] );
+            mc_multivariate_summary( $y, $m, $mean, $var );
+            push @g, @{$mean}, @{$var};
         }
         my $work = [ ( 9**9**9 - 9**9**9 ) x $f{work} ];
         push @g, mc_coverage_region_factor( $y, $m, $est, $cov, $_, $work ) for @{ numbers( $f{p} ) };
