@@ -1,0 +1,49 @@
+package Math::RiceMath::Gum::Budget;
+use strict;
+use warnings;
+use Math::RiceMath::Gum::Welch;
+use Math::RiceMath::Gum::Coverage;
+use Math::RiceMath::Gum::Dual;
+our $VERSION='0.1.0';
+my ($R,$BAD,$VAL,$CU,$LEN,$FINITE,$ALL)=map {Math::RiceMath::Gum::Combine->can($_)} qw(_round _bad _value _check_c_u _check_len _finite _all_finite);
+sub new {my ($class,%arg)=@_; return bless {%arg},$class}
+sub uncertainty_budget { ## no critic (Subroutines::ProhibitManyArgs) -- Rust signature
+ my ($model,$x,$u,$nu,$r,$p,$work,$c)=@_;
+ my $y=Math::RiceMath::Gum::Dual::sensitivity_coefficients($model,$x,$work,$c);
+ $CU->($c,$u); Math::RiceMath::Gum::Welch::_nu($nu,scalar @{$x});
+ Math::RiceMath::Gum::Summary::_prob($p);
+ my $finite=grep {$FINITE->($_)} @{$nu}; $BAD->('nu','correlated inputs require infinite degrees of freedom') if defined $r && $finite;
+ my $uc=defined $r?Math::RiceMath::Gum::Combine::combined_standard_uncertainty_correlated($c,$u,$r):Math::RiceMath::Gum::Combine::combined_standard_uncertainty($c,$u);
+ my $df=$finite?Math::RiceMath::Gum::Welch::effective_degrees_of_freedom($c,$u,$nu):9**9**9;
+ my $k=Math::RiceMath::Gum::Coverage::coverage_factor($p,$df);
+ return __PACKAGE__->new(y=>$y,combined_standard_uncertainty=>$uc,effective_degrees_of_freedom=>$df,coverage_factor=>$k,expanded_uncertainty=>$VAL->($R->($k*$uc)));
+}
+sub _check {my ($c,$u,$out)=@_; my $n=$CU->($c,$u); $LEN->('out',$out,$n); return Math::RiceMath::Gum::Combine::combined_standard_uncertainty($c,$u)}
+sub uncertainty_contributions {my ($c,$u,$out)=@_; my $uc=_check($c,$u,$out); @{$out}=map {$R->(abs($c->[$_])*$u->[$_])} 0..$#{$c}; return $uc}
+sub contribution_shares {
+ my ($c,$u,$out)=@_; my $uc=_check($c,$u,$out);
+ Math::RiceMath::Gum::Error::NoValue->throw('zero uncertainty has no shares') if $uc<=0;
+ my @t=map {$R->(abs($c->[$_])*$u->[$_])} 0..$#{$c}; my $m=0; for (@t) {$m=$_ if $_>$m}
+ my $s=0; @{$out}=map {my $w=$R->($_/$m); my $q=$R->($w*$w); $s=$R->($s+$q); $q} @t;
+ @{$out}=map {$R->($_/$s)} @{$out}; return $uc;
+}
+sub relative_uncertainty_power_model {
+ my ($p,$x,$u)=@_; $BAD->('p','must not be empty') if !@{$p}; $ALL->('p',$p); $LEN->('x',$x,scalar @{$p}); $ALL->('x',$x); $BAD->('x','must be nonzero') if grep {abs($_)<=0} @{$x};
+ $LEN->('u',$u,scalar @{$p}); Math::RiceMath::Gum::Welch::_width($_,'u') for @{$u};
+ my @t=map {$VAL->(abs($R->($R->($p->[$_]*$u->[$_])/$x->[$_])))} 0..$#{$p};
+ my $m=0; for (@t) {$m=$_ if $_>$m} return 0 if $m<=0;
+ my $s=0; for (@t) {my $w=$R->($_/$m); $s=$R->($s+$R->($w*$w))} return $VAL->($m*$R->(sqrt($s)));
+}
+1;
+__END__
+
+=head1 NAME
+
+Math::RiceMath::Gum::Budget - complete first-order budget and contributions
+
+=head1 DESCRIPTION
+
+C<new(%fields)> constructs the hash-based C<Budget> result. Its fields match Rust.
+See L<Math::RiceMath::Gum> for function signatures and caller buffers.
+
+=cut
