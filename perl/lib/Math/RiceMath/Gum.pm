@@ -124,11 +124,17 @@ Both classes live under C<Math::RiceMath::Gum>; precision follows C<Combine::PRE
 
 Independent normal uncertainty. See L<Math::RiceMath::Gum::SecondOrder>.
 
-=head2 type_a_evaluation, type_a_covariance_of_means, type_a_correlation, mc_summary
+=head2 type_a_evaluation($values), mc_summary($values, $p), gum_validation(@args)
 
-=head2 gum_validation, mc_multivariate_summary, mc_coverage_region_factor
+Three of the seven summary functions. See L<Math::RiceMath::Gum::Summary>.
 
-The seven summary functions. See L<Math::RiceMath::Gum::Summary>.
+=head2 type_a_covariance_of_means($x, $y), type_a_correlation($x, $y)
+
+Paired Type A statistics. See L<Math::RiceMath::Gum::Summary>.
+
+=head2 mc_multivariate_summary(@args), mc_coverage_region_factor(@args)
+
+Multivariate Monte Carlo summary. See L<Math::RiceMath::Gum::Summary>.
 
 All twelve functions are available through C<@EXPORT_OK>. Matrices use row-major
 array references. See L<Math::RiceMath::Gum::Combine> for argument details.
