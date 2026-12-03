@@ -1,0 +1,144 @@
+package main;
+
+use strict;
+use warnings;
+use Test2::V0;
+use FindBin qw($Bin);
+use File::Spec;
+use lib "$FindBin::Bin/../lib", "$FindBin::Bin/lib";
+use Fixture qw(read_rows num check_error check_value);
+use Math::RiceMath::Gum;
+use Math::RiceMath::Gum::Combine qw(
+    combined_standard_uncertainty combined_standard_uncertainty_correlated
+    combined_standard_uncertainty_covariance output_covariance output_correlation
+);
+use Math::RiceMath::Gum::Scalar;
+
+my $root = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
+my $EPS  = 2.220446049250313e-16;
+my $EPS32 = 1.1920928955078125e-07;
+my @MV   = qw(entry_n variant args error o scale k x);
+my @MVCOLS = qw(function n args error o scale k x);
+
+sub fixture { return File::Spec->catfile( $root, 'tests', @_ ) }
+
+sub split_args { return $_[0] eq q{-} ? [] : [ map { num($_) } split /,/x, $_[0] ] }
+
+# Calls one function with the arguments of a values row.
+sub call_values {
+    my ( $row, $a ) = @_;
+    my $n = $row->{n} eq q{-} ? 0 : $row->{n};
+    my @c = @{$a}[ 0 .. $n - 1 ];
+    my @rest = @{$a}[ $n .. $#{$a} ];
+    my $f = $row->{function};
+    return combined_standard_uncertainty( \@c, \@rest ) if $f eq 'combined_standard_uncertainty';
+    return combined_standard_uncertainty_covariance( \@c, \@rest )
+        if $f eq 'combined_standard_uncertainty_covariance';
+    return combined_standard_uncertainty_correlated( \@c, [ @rest[ 0 .. $n - 1 ] ],
+        [ @rest[ $n .. $#rest ] ] );
+}
+
+# Replays the rows of a values file; the f32 files give NoValue rows that need an f32 overflow.
+sub replay_values {
+    my ( $file, $eps, $is32 ) = @_;
+    my ( $rows, $skipped, @fail ) = ( 0, 0 );
+    for my $row ( @{ read_rows( fixture( 'fixtures', $file ) ) } ) {
+        next if $row->{function} !~ /^combined_standard_uncertainty/x;
+        if ( $is32 && $row->{error} eq 'NoValue' ) { $skipped++; next }
+        $rows++;
+        my $y   = eval { call_values( $row, split_args( $row->{args} ) ) };
+        my $err = $@;
+        my $why = $row->{error} ne q{-} ? check_error( $row->{error}, $err )
+            : $err ne q{} ? "unexpected error $err"
+            :               check_value( $row, $y, $eps );
+        push @fail, "$row->{function} $row->{variant} $row->{args}: $why" if $why;
+    }
+    return ( $rows, $skipped, \@fail );
+}
+
+# Replays a headerless multivariate file.
+sub replay_mv {
+    my ( $file, $eps, $is32 ) = @_;
+    my ( $rows, @fail ) = (0);
+    my @cols = qw(function n args error o scale k x);
+    for my $row ( @{ read_rows( fixture( 'data', $file ), \@cols ) } ) {
+        my ( $entry, $m, @a ) = @{ split_args( $row->{args} ) };
+        my $n   = $row->{n};
+        my @out = (0) x ( $m * $m );
+        eval {
+            $row->{function} eq 'output_covariance'
+                ? output_covariance( [ @a[ 0 .. $n - 1 ] ], $m, [ @a[ $n .. $#a ] ], \@out )
+                : output_correlation( \@a, $m, \@out );
+            1;
+        };
+        my $err = $@;
+        $rows++;
+        my $why = $row->{error} ne q{-} ? check_error( $row->{error}, $err )
+            : $err ne q{} ? "unexpected error $err"
+            :               check_value( { %{$row}, unit => 'eps' }, $out[$entry], $eps );
+        push @fail, "$row->{function} $row->{args}: $why" if $why;
+    }
+    return ( $rows, \@fail );
+}
+
+my $total = 0;
+for my $case ( [ 'values.tsv', $EPS, 0 ], [ 'values_f32.tsv', $EPS32, 1 ] ) {
+    my ( $rows, $skipped, $fail ) = replay_values(@{$case});
+    is( $fail, [], "$case->[0]: every row of the 3 combined functions passes" );
+    ok( $rows > 0, "$case->[0]: $rows rows replayed, $skipped f32 overflow rows skipped" );
+    $total += $rows;
+}
+for my $case ( [ 'multivariate.tsv', $EPS, 0 ], [ 'multivariate_f32.tsv', $EPS32, 1 ] ) {
+    my ( $rows, $fail ) = replay_mv(@{$case});
+    is( $fail, [], "$case->[0]: every row of the 2 output functions passes" );
+    ok( $rows > 0, "$case->[0]: $rows rows replayed" );
+    $total += $rows;
+}
+diag("rows replayed: $total");
+
+# One edge input of the Rust unit tests per function.
+is( combined_standard_uncertainty( [ 1, 1 ], [ 3, 4 ] ), 5, 'combined_standard_uncertainty: 3-4-5' );
+is( combined_standard_uncertainty( [ 0, 0 ], [ 1, 1 ] ), 0, 'combined_standard_uncertainty: zeros' );
+isa_ok(
+    dies { combined_standard_uncertainty( [1e300], [1e300] ) },
+    ['Math::RiceMath::Gum::Error::NoValue'],
+    'combined_standard_uncertainty: overflow is NoValue'
+);
+is( combined_standard_uncertainty_correlated( [ 1, 1 ], [ 3, 4 ], [ 1, 0, 0, 1 ] ),
+    5, 'correlated: identity matrix' );
+isa_ok(
+    dies { combined_standard_uncertainty_correlated( [ 1, 1 ], [ 1, 1 ], [ 1, 2, 2, 1 ] ) },
+    ['Math::RiceMath::Gum::Error::InvalidInput'],
+    'correlated: entry above 1'
+);
+is( combined_standard_uncertainty_covariance( [ 1, 1 ], [ 4, 3, 3, 9 ] ),
+    sqrt(19), 'covariance: 4 + 9 + 6' );
+isa_ok(
+    dies { combined_standard_uncertainty_covariance( [ 1, 1 ], [ 1, 2, 2, 1 ] ) },
+    ['Math::RiceMath::Gum::Error::NoValue'],
+    'covariance: negative variance'
+);
+my @cov = (0);
+output_covariance( [1], 1, [3], \@cov );
+is( \@cov, [3], 'output_covariance: one output' );
+isa_ok(
+    dies { output_covariance( [1], 0, [3], \@cov ) },
+    ['Math::RiceMath::Gum::Error::InvalidInput'],
+    'output_covariance: m is 0'
+);
+my @cor = (0);
+output_correlation( [4], 1, \@cor );
+is( \@cor, [1], 'output_correlation: one output' );
+isa_ok(
+    dies { output_correlation( [0], 1, \@cor ) },
+    ['Math::RiceMath::Gum::Error::NoValue'],
+    'output_correlation: zero variance'
+);
+
+my $err = dies { combined_standard_uncertainty( [], [] ) };
+is( "$err", 'invalid input c: must hold at least one value', 'the error text is the Rust Display' );
+my $y = Math::RiceMath::Gum::Model->new( eval => sub { $_[0][0]->powi(2) / $_[0][1] } )
+    ->eval( [ map { Math::RiceMath::Gum::Scalar->constant($_) } 2, 4 ] );
+is( $y->value, 1, 'Model and Scalar: P = V^2 / R' );
+
+done_testing;
