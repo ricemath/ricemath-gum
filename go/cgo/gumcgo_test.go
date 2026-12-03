@@ -34,8 +34,7 @@ func native64() api[float64] {
 		binary:   map[string]func(float64, float64) (float64, error){"student_t_cdf": StudentTCdf, "student_t_quantile": StudentTQuantile, "coverage_factor": CoverageFactor, "coverage_probability": CoverageProbability},
 		two:      map[string]func([]float64, []float64) (float64, error){"combined_standard_uncertainty": CombinedStandardUncertainty, "combined_standard_uncertainty_covariance": CombinedStandardUncertaintyCovariance},
 		three:    map[string]func([]float64, []float64, []float64) (float64, error){"combined_standard_uncertainty_correlated": CombinedStandardUncertaintyCorrelated, "effective_degrees_of_freedom": EffectiveDegreesOfFreedom},
-		expanded: ExpandedUncertainty, uniform: UniformOpen, sample: Sample,
-		summary: NewMcSummary, fixed: MonteCarloFixed, adaptive: MonteCarloAdaptive,
+		expanded: ExpandedUncertainty, uniform: UniformOpen, sample: Sample, summary: NewMcSummary, fixed: MonteCarloFixed, adaptive: MonteCarloAdaptive,
 	}
 }
 
@@ -45,8 +44,7 @@ func native32() api[float32] {
 		binary:   map[string]func(float32, float32) (float32, error){"student_t_cdf": StudentTCdfF32, "student_t_quantile": StudentTQuantileF32, "coverage_factor": CoverageFactorF32, "coverage_probability": CoverageProbabilityF32},
 		two:      map[string]func([]float32, []float32) (float32, error){"combined_standard_uncertainty": CombinedStandardUncertaintyF32, "combined_standard_uncertainty_covariance": CombinedStandardUncertaintyCovarianceF32},
 		three:    map[string]func([]float32, []float32, []float32) (float32, error){"combined_standard_uncertainty_correlated": CombinedStandardUncertaintyCorrelatedF32, "effective_degrees_of_freedom": EffectiveDegreesOfFreedomF32},
-		expanded: ExpandedUncertaintyF32, uniform: UniformOpenF32, sample: SampleF32,
-		summary: NewMcSummaryF32, fixed: MonteCarloFixedF32, adaptive: MonteCarloAdaptiveF32,
+		expanded: ExpandedUncertaintyF32, uniform: UniformOpenF32, sample: SampleF32, summary: NewMcSummaryF32, fixed: MonteCarloFixedF32, adaptive: MonteCarloAdaptiveF32,
 	}
 }
 
@@ -56,8 +54,7 @@ func pure[T gum.Float]() api[T] {
 		binary:   map[string]func(T, T) (T, error){"student_t_cdf": gum.StudentTCdf[T], "student_t_quantile": gum.StudentTQuantile[T], "coverage_factor": gum.CoverageFactor[T], "coverage_probability": gum.CoverageProbability[T]},
 		two:      map[string]func([]T, []T) (T, error){"combined_standard_uncertainty": gum.CombinedStandardUncertainty[T], "combined_standard_uncertainty_covariance": gum.CombinedStandardUncertaintyCovariance[T]},
 		three:    map[string]func([]T, []T, []T) (T, error){"combined_standard_uncertainty_correlated": gum.CombinedStandardUncertaintyCorrelated[T], "effective_degrees_of_freedom": gum.EffectiveDegreesOfFreedom[T]},
-		expanded: gum.ExpandedUncertainty[T], uniform: gum.UniformOpen[T], sample: gum.Sample[T],
-		summary: gum.NewMcSummary[T], fixed: gum.MonteCarloFixed[T], adaptive: gum.MonteCarloAdaptive[T],
+		expanded: gum.ExpandedUncertainty[T], uniform: gum.UniformOpen[T], sample: gum.Sample[T], summary: gum.NewMcSummary[T], fixed: gum.MonteCarloFixed[T], adaptive: gum.MonteCarloAdaptive[T],
 	}
 }
 
@@ -71,17 +68,16 @@ func (s *source) NextU64() uint64 {
 	return z ^ (z >> 31)
 }
 
-func num(t testing.TB, s string) float64 { t.Helper(); return parsed(strconv.ParseFloat(s, 64)) }
+func num(s string) float64 { t.Helper(); return parsed(strconv.ParseFloat(s, 64)) }
 
-func integer(t testing.TB, s string) int {
-	t.Helper()
+func integer(s string) int {
 	if s == "-" {
 		return 0
 	}
 	return parsed(strconv.Atoi(s))
 }
 
-func word(t testing.TB, s string) uint64 { t.Helper(); return parsed(strconv.ParseUint(s, 10, 64)) }
+func word(s string) uint64 { t.Helper(); return parsed(strconv.ParseUint(s, 10, 64)) }
 
 func dist[T gum.Float](name string, a []T) gum.Distribution[T] {
 	switch name {
@@ -129,7 +125,7 @@ func evaluate[T gum.Float](t testing.TB, api api[T], r map[string]string) (T, er
 	for i, v := range raw {
 		a[i] = T(v)
 	}
-	name, v, n := r["function"], r["variant"], integer(t, r["n"])
+	name, v, n := r["function"], r["variant"], integer(r["n"])
 	if f := api.unary[name]; f != nil {
 		return f(a[0])
 	}
@@ -147,12 +143,12 @@ func evaluate[T gum.Float](t testing.TB, api api[T], r map[string]string) (T, er
 	case "expanded_uncertainty":
 		return api.expanded(a[0], a[1], a[2])
 	case "uniform_open":
-		return api.uniform(word(t, v[1:])), nil
+		return api.uniform(word(v[1:])), nil
 	case "sample":
 		p := strings.Split(v, "/")
-		rng := source{word(t, p[2][1:])}
+		rng := source{word(p[2][1:])}
 		var y T
-		for i := 0; i <= integer(t, p[3][1:]); i++ {
+		for i := 0; i <= integer(p[3][1:]); i++ {
 			y, e = api.sample(dist(p[0], a), &rng)
 			if e != nil {
 				break
@@ -222,8 +218,8 @@ func agreement[T gum.Float](t *testing.T, native api[T], file string, eps float6
 		if math.Float64bits(float64(y)) == math.Float64bits(float64(z)) {
 			equal++
 		}
-		o := num(t, r["o"])
-		bound := num(t, r["k"]) * num(t, r["scale"])
+		o := num(r["o"])
+		bound := num(r["k"]) * num(r["scale"])
 		if r["unit"] == "eps" {
 			bound *= eps
 		}
@@ -274,7 +270,7 @@ func benchmark(b *testing.B, name string, a api[float64]) {
 	for _, r := range rows(b, "values.tsv") {
 		if r["function"] == name && r["error"] == "-" {
 			args := parsed(fixture.Floats(r["args"], ","))
-			n := integer(b, r["n"])
+			n := integer(r["n"])
 			call := func() error { _, e := a.two[name](args[:n], args[n:]); return e }
 			if name == "monte_carlo_fixed" {
 				parts := strings.Split(r["variant"], "/")
@@ -287,8 +283,8 @@ func benchmark(b *testing.B, name string, a api[float64]) {
 						offset++
 					}
 				}
-				seed := word(b, parts[2][1:])
-				values := make([]float64, integer(b, parts[3][1:]))
+				seed := word(parts[2][1:])
+				values := make([]float64, integer(parts[3][1:]))
 				x := make([]float64, n)
 				m := model[float64](r["variant"])
 				call = func() error {
@@ -325,7 +321,7 @@ func summaryRow[T gum.Float](t testing.TB, api api[T], v string, n int, a []T) (
 	values := append([]T(nil), a[:n]...)
 	prob := a[n]
 	if strings.HasPrefix(p[0], "g") {
-		values = make([]T, integer(t, p[0][1:]))
+		values = make([]T, integer(p[0][1:]))
 		for k := range values {
 			x := float64(k+1) * 0.6180339887498949
 			w := x - math.Floor(x)
@@ -350,8 +346,8 @@ func mcRow[T gum.Float](t testing.TB, api api[T], name, v string, n int, a []T) 
 			offset++
 		}
 	}
-	rng := source{word(t, p[2][1:])}
-	count := integer(t, p[3][1:])
+	rng := source{word(p[2][1:])}
+	count := integer(p[3][1:])
 	x := make([]T, n)
 	prob := a[len(a)-1]
 	var s gum.McSummary[T]

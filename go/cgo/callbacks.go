@@ -16,9 +16,8 @@ import (
 )
 
 type callbackState struct {
-	rng     gum.RandomSource
-	model   any
-	failure any
+	rng            gum.RandomSource
+	model, failure any
 }
 
 func (s *callbackState) repanic() {
