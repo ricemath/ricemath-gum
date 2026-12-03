@@ -1,4 +1,4 @@
-Previously missed: 32; killed by this row: 6; equivalent: 5; unresolved: 21.
+Previously missed: 32; killed by this row: 11; equivalent: 5; unresolved: 16.
 
 Only the five entries explicitly marked equivalent have an equivalence argument. Other survivors are unresolved, not equivalent. Counts are limited to the original 32 mutations.
 
@@ -25,17 +25,17 @@ Only the five entries explicitly marked equivalent have an equivalence argument.
 | 439:32 | == with != | MISSED: Changes when the proposal falls back to bisection; equivalence is not established. |
 | 439:28 | % with / | Killed by tests/mutants_2_coverage.rs against the unmodified independent references or the m=1/m=2 identities. |
 | 439:49 | > with == | MISSED: Changes when the proposal falls back to bisection; equivalence is not established. |
-| 439:49 | > with >= | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
-| 439:64 | < with == | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
-| 439:64 | < with > | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
-| 439:64 | < with <= | Pending: Changes when the proposal falls back to bisection; equivalence is not established. |
-| 444:67 | || with && | Pending: Changes the termination condition; equivalence is not established. |
-| 444:26 | - with + | Pending: Changes the termination condition; equivalence is not established. |
-| 444:26 | - with / | Pending: Changes the termination condition; equivalence is not established. |
-| 444:60 | * with / | Pending: Changes the termination condition; equivalence is not established. |
-| 444:74 | - with + | Pending: Changes the termination condition; equivalence is not established. |
-| 444:74 | - with / | Pending: Changes the termination condition; equivalence is not established. |
-| 444:94 | * with / | Pending: Changes the termination condition; equivalence is not established. |
+| 439:49 | > with >= | MISSED: Changes when the proposal falls back to bisection; equivalence is not established. |
+| 439:64 | < with == | MISSED: Changes when the proposal falls back to bisection; equivalence is not established. |
+| 439:64 | < with > | MISSED: Changes when the proposal falls back to bisection; equivalence is not established. |
+| 439:64 | < with <= | MISSED: Changes when the proposal falls back to bisection; equivalence is not established. |
+| 444:67 | || with && | Killed by tests/mutants_2_coverage.rs against the unmodified independent references or the m=1/m=2 identities. |
+| 444:26 | - with + | Killed by tests/mutants_2_coverage.rs against the unmodified independent references or the m=1/m=2 identities. |
+| 444:26 | - with / | Killed by tests/mutants_2_coverage.rs against the unmodified independent references or the m=1/m=2 identities. |
+| 444:60 | * with / | Killed by tests/mutants_2_coverage.rs against the unmodified independent references or the m=1/m=2 identities. |
+| 444:74 | - with + | MISSED: Changes the termination condition; equivalence is not established. |
+| 444:74 | - with / | MISSED: Changes the termination condition; equivalence is not established. |
+| 444:94 | * with / | Killed by tests/mutants_2_coverage.rs against the unmodified independent references or the m=1/m=2 identities. |
 
 The bracketing argument uses h=64^2/2=2048: every gamma-series term for m<=100 and the erfc term underflow to zero in both supported float types, while q=1-p is strictly positive. The original guard is therefore false throughout the bracket search; multiplying the counter instead of incrementing it also leaves it false.
 
