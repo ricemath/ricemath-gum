@@ -220,7 +220,7 @@ static mxArray *vector_gum_validation(const mxArray *const *a, int single) {
         scalar(a[5]);
         mxArray *out = numeric(4, single);
         rm_gum_error_detail detail = {0};
-        int32_t status = rm_gum_gum_validation((double)number(a[0], 0), (double)number(a[1], 0), (double)number(a[2], 0), (double)number(a[3], 0), (double)number(a[4], 0), count(a[5], 0), (double *)mxGetData(out), &detail);
+        int32_t status = rm_gum_gum_validation(number(a[0], 0), number(a[1], 0), number(a[2], 0), number(a[3], 0), number(a[4], 0), count(a[5], 0), (double *)mxGetData(out), &detail);
         check_status(status, &detail);
         return out;
     }
@@ -268,7 +268,7 @@ static mxArray *vector_mc_coverage_region_factor(const mxArray *const *a, int si
         mxArray *b_work = numeric(nwork > 0 ? nwork : 1, single);
         mxArray *out = numeric(1, single);
         rm_gum_error_detail detail = {0};
-        int32_t status = rm_gum_mc_coverage_region_factor((double *)mxGetData(b_values), nvalues, m, (double *)mxGetData(b_estimate), nestimate, (double *)mxGetData(b_covariance), ncovariance, (double)number(a[4], 0), (double *)mxGetData(b_work), nwork, (double *)mxGetData(out), &detail);
+        int32_t status = rm_gum_mc_coverage_region_factor((double *)mxGetData(b_values), nvalues, m, (double *)mxGetData(b_estimate), nestimate, (double *)mxGetData(b_covariance), ncovariance, number(a[4], 0), (double *)mxGetData(b_work), nwork, (double *)mxGetData(out), &detail);
         mxDestroyArray(b_values);
         mxDestroyArray(b_estimate);
         mxDestroyArray(b_covariance);
@@ -362,7 +362,7 @@ static mxArray *vector_mc_summary(const mxArray *const *a, int single) {
         scalar(a[1]);
         rm_gum_mc_summary_values result = {0};
         rm_gum_error_detail detail = {0};
-        int32_t status = rm_gum_mc_summary((double *)mxGetData(b_values), nvalues, (double)number(a[1], 0), &result, &detail);
+        int32_t status = rm_gum_mc_summary((double *)mxGetData(b_values), nvalues, number(a[1], 0), &result, &detail);
         mxArray *out = numeric(6, single);
         ((double *)mxGetData(out))[0] = result.mean;
         ((double *)mxGetData(out))[1] = result.standard_uncertainty;
@@ -437,7 +437,7 @@ static mxArray *vector_monte_carlo_adaptive(const mxArray *const *a, int single)
         ((float *)mxGetData(out))[5] = result.summary.shortest_high;
         ((float *)mxGetData(out))[6] = (float)result.trials;
         ((float *)mxGetData(out))[7] = (float)result.batches;
-        ((float *)mxGetData(out))[8] = (float)result.numerical_tolerance;
+        ((float *)mxGetData(out))[8] = result.numerical_tolerance;
         mxFree(b_inputs);
         if (ctx_model.failed) { status = RM_GUM_INVALID_INPUT; }
         if (ctx_rng.failed) { status = RM_GUM_INVALID_INPUT; }
@@ -464,7 +464,7 @@ static mxArray *vector_monte_carlo_adaptive(const mxArray *const *a, int single)
         mxArray *b_values = copy_vector(a[5], single);
         rm_gum_mc_result result = {0};
         rm_gum_error_detail detail = {0};
-        int32_t status = rm_gum_monte_carlo_adaptive(model, &ctx_model, b_inputs, ninputs, rng, &ctx_rng, (double)number(a[3], 0), count(a[4], 0), (double *)mxGetData(b_x), nx, (double *)mxGetData(b_values), nvalues, &result, &detail);
+        int32_t status = rm_gum_monte_carlo_adaptive(model, &ctx_model, b_inputs, ninputs, rng, &ctx_rng, number(a[3], 0), count(a[4], 0), (double *)mxGetData(b_x), nx, (double *)mxGetData(b_values), nvalues, &result, &detail);
         mxArray *out = numeric(9, single);
         ((double *)mxGetData(out))[0] = result.summary.mean;
         ((double *)mxGetData(out))[1] = result.summary.standard_uncertainty;
@@ -474,7 +474,7 @@ static mxArray *vector_monte_carlo_adaptive(const mxArray *const *a, int single)
         ((double *)mxGetData(out))[5] = result.summary.shortest_high;
         ((double *)mxGetData(out))[6] = (double)result.trials;
         ((double *)mxGetData(out))[7] = (double)result.batches;
-        ((double *)mxGetData(out))[8] = (double)result.numerical_tolerance;
+        ((double *)mxGetData(out))[8] = result.numerical_tolerance;
         mxFree(b_inputs);
         if (ctx_model.failed) { status = RM_GUM_INVALID_INPUT; }
         if (ctx_rng.failed) { status = RM_GUM_INVALID_INPUT; }
@@ -535,7 +535,7 @@ static mxArray *vector_monte_carlo_fixed(const mxArray *const *a, int single) {
         mxArray *b_values = copy_vector(a[4], single);
         rm_gum_mc_summary_values result = {0};
         rm_gum_error_detail detail = {0};
-        int32_t status = rm_gum_monte_carlo_fixed(model, &ctx_model, b_inputs, ninputs, rng, &ctx_rng, (double)number(a[3], 0), (double *)mxGetData(b_x), nx, (double *)mxGetData(b_values), nvalues, &result, &detail);
+        int32_t status = rm_gum_monte_carlo_fixed(model, &ctx_model, b_inputs, ninputs, rng, &ctx_rng, number(a[3], 0), (double *)mxGetData(b_x), nx, (double *)mxGetData(b_values), nvalues, &result, &detail);
         mxArray *out = numeric(6, single);
         ((double *)mxGetData(out))[0] = result.mean;
         ((double *)mxGetData(out))[1] = result.standard_uncertainty;
@@ -608,7 +608,7 @@ static mxArray *vector_monte_carlo_fixed_correlated(const mxArray *const *a, int
         mxArray *b_values = copy_vector(a[5], single);
         rm_gum_mc_summary_values result = {0};
         rm_gum_error_detail detail = {0};
-        int32_t status = rm_gum_monte_carlo_fixed_correlated(model, &ctx_model, (double *)mxGetData(b_mean), nmean, (double *)mxGetData(b_v), nv, rng, &ctx_rng, (double)number(a[4], 0), (double *)mxGetData(b_work), nwork, (double *)mxGetData(b_values), nvalues, &result, &detail);
+        int32_t status = rm_gum_monte_carlo_fixed_correlated(model, &ctx_model, (double *)mxGetData(b_mean), nmean, (double *)mxGetData(b_v), nv, rng, &ctx_rng, number(a[4], 0), (double *)mxGetData(b_work), nwork, (double *)mxGetData(b_values), nvalues, &result, &detail);
         mxArray *out = numeric(6, single);
         ((double *)mxGetData(out))[0] = result.mean;
         ((double *)mxGetData(out))[1] = result.standard_uncertainty;
@@ -1020,7 +1020,7 @@ static mxArray *vector_uncertainty_budget(const mxArray *const *a, int single) {
         mxArray *b_c = numeric(nc > 0 ? nc : 1, single);
         mxArray *out = numeric(5, single);
         rm_gum_error_detail detail = {0};
-        int32_t status = rm_gum_uncertainty_budget(taylor, &ctx_model, (double *)mxGetData(b_x), nx, (double *)mxGetData(b_u), nu, (double *)mxGetData(b_nu), nnu, (double *)mxGetData(b_r), nr, (double)number(a[5], 0), (double *)mxGetData(b_c), nc, (double *)mxGetData(out), &detail);
+        int32_t status = rm_gum_uncertainty_budget(taylor, &ctx_model, (double *)mxGetData(b_x), nx, (double *)mxGetData(b_u), nu, (double *)mxGetData(b_nu), nnu, (double *)mxGetData(b_r), nr, number(a[5], 0), (double *)mxGetData(b_c), nc, (double *)mxGetData(out), &detail);
         mxDestroyArray(b_x);
         mxDestroyArray(b_u);
         mxDestroyArray(b_nu);
