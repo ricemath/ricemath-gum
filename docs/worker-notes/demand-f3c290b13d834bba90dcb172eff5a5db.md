@@ -46,3 +46,4 @@ Independent 85-digit decimal normal-density integration certified 35 large-degre
 The certified exact-bit test killed Newton >=: all 38 packet survivors are resolved (31 killed, seven equivalent). Stopped the broader sweep to reserve time for final packet verification and the gate.
 About five minutes remain. Final packet sweep is running, all packet mutations have individual evidence, and the gate is in Go race tests with writable caches; checking final test files and line limits.
 Final focused clippy passed; the packet rerun has so far reproduced only documented equivalent survivors. Waiting for Go race/build checks and the remaining mutation outcomes.
+Five-minute boundary: final Rust tests pass (18 library tests and 10 integration tests; integration suite 0.31 s). The gate remains in Go race tests; production-prefix verification is being checked.
