@@ -16,3 +16,6 @@ Generator drift checks reject changed and stale files with diffs, using an isola
 Full gate stopped on a generator split lint from the preceding edit; corrected it and rerunning. No baseline or existing gate step changed.
 MATLAB step 1: 0.151 seconds.
 MATLAB step 2: 4.826 seconds.
+MATLAB step 3: 6.845 seconds.
+
+Full gate has passed Rust lint and reached workspace tests; timed MATLAB checks are running independently to record the requested step durations.
