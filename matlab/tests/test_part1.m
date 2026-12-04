@@ -13,20 +13,22 @@ end
 %! names = {'normal_cdf', 'student_t_cdf', 'coverage_factor'};
 %! while ~feof(fid)
 %!     fields = strsplit(fgetl(fid), sprintf('\t'));
-%!     module = find(strcmp(fields{2}, names));
-%!     if isempty(module) || ~strcmp(fields{5}, '0')
+%!     if numel(fields) < 8 || ~strcmp(fields{1}, 'R')
 %!         continue;
 %!     end
-%!     args = num2cell(sscanf(strrep(fields{4}, ',', ' '), '%f').');
-%!     if strcmp(fields{1}, 'f32')
-%!         args = cellfun(@single, args, 'UniformOutput', false);
-%!         word = 'uint32';
-%!     else
-%!         word = 'uint64';
+%!     module = find(strcmp(fields{3}, {'0', '2', '4'}));
+%!     if isempty(module) || ~strcmp(fields{7}, '0')
+%!         continue;
 %!     end
-%!     actual = feval(['ricemath.gum.' fields{2}], args{:});
+%!     hexes = strsplit(fields{5}, ',');
+%!     args = cellfun(@(h) typecast(bitor(bitshift(uint64(hex2dec(h(1:8))), 32), ...
+%!                uint64(hex2dec(h(9:16)))), 'double'), hexes, 'UniformOutput', false);
+%!     if strcmp(fields{2}, 'f32')
+%!         args = cellfun(@single, args, 'UniformOutput', false);
+%!     end
+%!     actual = feval(['ricemath.gum.' names{module}], args{:});
 %!     expected = fields{6};
-%!     bits = typecast(actual, word);
+%!     bits = typecast(double(actual), 'uint64');
 %!     assert(strcmpi(dec2hex(bits, numel(expected)), expected));
 %!     count(module) = count(module) + 1;
 %! endwhile

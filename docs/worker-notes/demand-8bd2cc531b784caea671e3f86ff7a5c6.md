@@ -4,3 +4,5 @@ Add MATLAB lint/build/test gate steps and verify generated-file drift detection.
 Run the repository gate and record MATLAB step timings and any unavailable checks.
 
 Tests written first failed with exit 4 on the missing gateway. Implementing the scalar adapters; gum_validation has a four-value caller buffer and is deferred to part 2.
+
+Scalar gateway and all four gate steps are written. Checking miss_hit, strict C lint and native fixture bit replay next.
