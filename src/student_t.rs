@@ -317,7 +317,7 @@ mod mutant_tests {
         // For integer n, B(n, 1/2) = 4^n / (n * binomial(2n, n)).
         // Both integers below are exact in binary64.
         let expected = Float::ln(4_294_967_296.0_f64 / 9_617_286_240.0);
-        assert!(Float::abs(log_beta(16.0) - expected) <= f64::EPSILON);
+        assert_eq!(log_beta(16.0).to_bits(), expected.to_bits());
     }
 
     #[test]
@@ -333,7 +333,7 @@ mod mutant_tests {
     #[test]
     fn fraction_at_half_uses_supplied_complement() {
         // With a=b=1, I_x=x, hence the continued fraction is 1/(1-x).
-        let actual = fraction(1.0, 1.0, 0.5, 0.5).unwrap();
+        let actual = fraction(1.0, 1.0, 0.5, 0.5 - f64::EPSILON * 0.25).unwrap();
         assert_eq!(actual.to_bits(), 2.0_f64.to_bits());
     }
     #[test]
