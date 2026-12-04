@@ -119,3 +119,14 @@ fn cauchy_cdf_at_beta_switch() {
     let got = student_t_cdf(-1.0_f64, 1.0).unwrap();
     assert_eq!(got.to_bits(), 0.25_f64.to_bits());
 }
+
+#[test]
+fn cauchy_power_brackets() {
+    for t in [1.0_f64, 4.0, 16.0, 64.0, 256.0, 1024.0] {
+        let p = libm::atan(1.0 / t) / core::f64::consts::PI;
+        let expected = -1.0 / libm::tan(core::f64::consts::PI * p);
+        let got = student_t_quantile(p, 1.0).unwrap();
+        println!("t={t} p={p} distance={} got={got} expected={expected}", got.to_bits().abs_diff(expected.to_bits()));
+        assert!((got - expected).abs() <= 16.0 * f64::EPSILON * t);
+    }
+}
