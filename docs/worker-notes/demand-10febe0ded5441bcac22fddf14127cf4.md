@@ -22,3 +22,4 @@ Gate retry reached Go lint with task-local cache and no reported test failures; 
 Go staticcheck and golangci-lint report 0 issues; gate continues with Go race tests and remaining wrappers.
 Go race tests pass for the Go and cgo packages; cross builds are running. The retained XLL failure has a confirmed minimal fix.
 Gate remains active in Go cross builds with no new failure output; preserving the minimal link-only fix.
+Go cross builds completed; gate moved to Perl syntax, documentation and lint checks.
