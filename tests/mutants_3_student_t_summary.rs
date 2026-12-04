@@ -52,3 +52,20 @@ fn cauchy_quantile_bracket_boundaries() {
     let r = common::replay::<f64, _>("student_t_quantile", |_, _, a| student_t_quantile(a[0], a[1]));
     assert!(r.rows > 0);
 }
+
+#[test]
+fn student_oracle_accuracy() {
+    for line in include_str!("fixtures/values.tsv").lines() {
+        let fields: Vec<_> = line.split('\t').collect();
+        if !matches!(fields.first(), Some(&"student_t_cdf" | &"student_t_quantile"))
+            || fields.get(4) != Some(&"-") { continue; }
+        let args: Vec<f64> = fields[3].split(',').map(|s| s.parse().unwrap()).collect();
+        let expected: f64 = fields[6].parse().unwrap();
+        let result = if fields[0] == "student_t_cdf" {
+            student_t_cdf(args[0], args[1])
+        } else { student_t_quantile(args[0], args[1]) }.unwrap();
+        let distance = result.to_bits().abs_diff(expected.to_bits());
+        if distance > 16 { println!("{line}: {distance} ulps"); }
+        assert!((result - expected).abs() <= 256.0 * f64::EPSILON * expected.abs().max(1.0));
+    }
+}
