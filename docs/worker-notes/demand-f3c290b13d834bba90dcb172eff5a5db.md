@@ -16,3 +16,4 @@ Verified sweep catches the polynomial terms, overflow comparisons, initial midpo
 The 49-mutation sweep finished: 28 caught, 13 survived, eight timed out. Strengthened the rank-zero test to check caller scratch preservation, and corrected a normalized-beta prefactor in the new private test.
 Corrected private beta test now passes; strengthened scratch preservation and exact CDF switch tests are under a five-mutation boundary rerun. Full workspace tests have passed in the gate.
 Gate reached wasm doctests but rustdoc could not load the C API crate despite the artifact existing; checking that target separately before rerunning the gate. Boundary diagnosis continues without production edits.
+Investigating three remaining boundary operators with closed-form t distributions and a temporary bracket diagnostic; the diagnostic will not be retained as an accuracy requirement.
