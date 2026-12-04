@@ -52,3 +52,4 @@ Go root and cgo race tests and benchmarks passed; the gate is cross-compiling Go
 Production diff verification confirms only appended cfg(test) modules; byte comparisons through git show were invalid because its output was truncated by the tool wrapper. Go cross builds passed; gate is in Perl checks.
 Verified every final MISSED mutation has a report entry. Final diff is within 400 added lines; all code and test work is complete, awaiting the gate final line.
 Perl tests passed (277 tests); wasm runtime checks were skipped because its target is absent. Python checks and package tests are finishing; final report records the exact mutation invocation limits.
+- 2026-12-04T13:45:07Z launcher: about 60 s to the time limit of 40 minutes; 2364 s elapsed. Files changed so far: docs/mutants/3-student-t-summary.md, docs/worker-notes/demand-f3c290b13d834bba90dcb172eff5a5db.md, src/student_t.rs, src/summary.rs, tests/mutants_3_student_t_summary.rs.
