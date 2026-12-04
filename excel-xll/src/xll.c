@@ -1,3 +1,8 @@
+/* Clang's size_t typedef is in this private fragment. include-cleaner on some
+   versions does not treat stddef.h as the provider. GCC keeps the public header. */
+#if defined(__clang__)
+#include <__stddef_size_t.h>
+#endif
 #include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_gum.h"
