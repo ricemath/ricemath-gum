@@ -1,4 +1,4 @@
-Mutants not caught before this row: 85. Killed by this row: verification in progress. Listed as equivalent: 0 (the separate TIMEOUT mutant is treated below).
+Mutants not caught before this row: 85. Killed by this row: 85. Listed as equivalent: 0 (the separate TIMEOUT mutant is treated below).
 
 Tests: `capi/tests/mutants_1_eval.rs`. Each test calls the exported C functions with a callback that returns a known cubic model and its Taylor coefficients, and compares the result with the core crate on the same model.
 
@@ -21,3 +21,7 @@ Equivalent mutants: none found. Line 553 is only used in dual mode (`directions`
 ## Additional boundary checks
 
 `positioned_kinds_and_names_are_exact` checks all seven defined kind names and an unknown kind with zero, positive, and negative upper bytes through the exported helpers. `detail_text_truncates_at_exact_capacity` checks numeric fields and set bits, exact field capacity, UTF-8 truncation, and final NUL bytes. `derivative_errors_preserve_output_and_report_position` checks oversized inputs, missing callbacks, and NaN callbacks while preserving output bits. `derivative_null_and_success_details_are_exact` checks a null input at zero length and complete clearing of dirty detail fields on success. The private text test also checks empty and one-byte buffers and a four-byte character at and beyond capacity.
+
+## Verification
+
+Cargo-mutants 27.1.0 tested 156 candidates: 133 caught, 22 unviable, zero missed, and the separate `copy_text` timeout. All 85 mutations at the supplied callback locations were individually reported as caught; none are equivalent. Runs use `nice -n 10` and two workers to obey the repository CPU limit. The regression tests pass in less than five seconds each.
