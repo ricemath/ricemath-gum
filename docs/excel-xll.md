@@ -239,3 +239,8 @@ are represented. This block is checked by the harness:
 
 <!-- expected output of the XLL harness example -->
 ```text
+GUM.NORMAL_CDF(1) = 0.841344746069
+GUM.TYPE_B_RECTANGULAR(2) = 1.15470053838
+GUM.EXPANDED_UNCERTAINTY(0.2,0.95,10) = 0.445627770397
+GUM.NORMAL_QUANTILE(0) = #NUM!
+```
