@@ -36,7 +36,7 @@ static int docs_line(FILE *file, char *line, size_t capacity) {
     return 1;
 }
 
-static int docs_output(FILE *file, char expected[4][160]) {
+static int docs_output(FILE *file, const char *const expected[4]) {
     char line[4096] = "<end of file>";
     const char *wanted[] = {"```text", expected[0], expected[1], expected[2], expected[3], "```"};
     for (size_t i = 0; i < 6; ++i) {
@@ -52,6 +52,7 @@ static int docs_output(FILE *file, char expected[4][160]) {
 static unsigned docs_check(HMODULE dll) {
     char expected[4][160];
     if (!docs_example(dll, expected)) { return 1; }
+    const char *expected_lines[] = {expected[0], expected[1], expected[2], expected[3]};
     FILE *file = fopen("docs/excel-xll.md", "r");
     if (file == NULL) { fputs("XLL docs: cannot open docs/excel-xll.md\n", stderr); return 1; }
     unsigned documented[sizeof rows / sizeof rows[0]] = {0};
@@ -65,7 +66,7 @@ static unsigned docs_check(HMODULE dll) {
         }
         if (strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) {
             ++markers;
-            if (!docs_output(file, expected)) { ++errors; break; }
+            if (!docs_output(file, expected_lines)) { ++errors; break; }
         }
     }
     if (ferror(file) != 0) { ++errors; }
