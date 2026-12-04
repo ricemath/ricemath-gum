@@ -1,0 +1,4 @@
+Implement the MATLAB part 1 bindings within the named paths, starting with tests.
+Read the repository plan and C ABI, then generate scalar wrappers and a MEX dispatch table.
+Add MATLAB lint/build/test gate steps and verify generated-file drift detection.
+Run the repository gate and record MATLAB step timings and any unavailable checks.
