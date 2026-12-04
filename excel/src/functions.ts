@@ -313,8 +313,26 @@ export function mc_summary(values: number[][], p: number): number[][] {
  * @param significant_digits Unitless integer in 1..6.
  * @returns One row: d_low, d_high, delta in output units, then passed as TRUE/FALSE.
  */
-export function gum_validation(y: number, u_expanded: number, low: number, high: number, u_mc: number, significant_digits: number): (number | boolean)[][] {
-  return call(() => [Object.values(engine().f64.gumValidation(y, u_expanded, low, high, u_mc, integer(significant_digits, "significant_digits", 1, 6)))]);
+export function gum_validation(
+  y: number,
+  u_expanded: number,
+  low: number,
+  high: number,
+  u_mc: number,
+  significant_digits: number,
+): (number | boolean)[][] {
+  return call(() => [
+    Object.values(
+      engine().f64.gumValidation(
+        y,
+        u_expanded,
+        low,
+        high,
+        u_mc,
+        integer(significant_digits, "significant_digits", 1, 6),
+      ),
+    ),
+  ]);
 }
 /** Estimate and covariance of multivariate trials.
  * @customfunction MC_MULTIVARIATE_SUMMARY
@@ -337,8 +355,22 @@ export function mc_multivariate_summary(values: number[][], m: number): number[]
  * @param p Finite unitless probability strictly between 0 and 1.
  * @returns Unitless coverage factor.
  */
-export function mc_coverage_region_factor(values: number[][], m: number, estimate: number[][], covariance: number[][], p: number): number {
-  return call(() => engine().f64.mcCoverageRegionFactor(integer(m, "m", 1, 16777216), p, estimate.flat(), covariance.flat(), values.flat()));
+export function mc_coverage_region_factor(
+  values: number[][],
+  m: number,
+  estimate: number[][],
+  covariance: number[][],
+  p: number,
+): number {
+  return call(() =>
+    engine().f64.mcCoverageRegionFactor(
+      integer(m, "m", 1, 16777216),
+      p,
+      estimate.flat(),
+      covariance.flat(),
+      values.flat(),
+    ),
+  );
 }
 function distributions(inputs: number[][]): number[] {
   const a = inputs.flat();
@@ -354,8 +386,24 @@ function distributions(inputs: number[][]): number[] {
  * @param values Unitless integer trial count in 2..16777216; enough for p.
  * @returns One row: mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high in output units.
  */
-export function monte_carlo_fixed(model: number, inputs: number[][], rng: string, p: number, values: number): number[][] {
-  return call(() => [Object.values(engine().f64.monteCarloFixed(integer(model, "model", 0, 2), p, word(rng, "rng"), integer(values, "values", 2, 16777216), distributions(inputs)))]);
+export function monte_carlo_fixed(
+  model: number,
+  inputs: number[][],
+  rng: string,
+  p: number,
+  values: number,
+): number[][] {
+  return call(() => [
+    Object.values(
+      engine().f64.monteCarloFixed(
+        integer(model, "model", 0, 2),
+        p,
+        word(rng, "rng"),
+        integer(values, "values", 2, 16777216),
+        distributions(inputs),
+      ),
+    ),
+  ]);
 }
 /** Propagate correlated normal inputs.
  * @customfunction MONTE_CARLO_FIXED_CORRELATED
@@ -367,8 +415,26 @@ export function monte_carlo_fixed(model: number, inputs: number[][], rng: string
  * @param values Unitless integer trial count in 2..16777216; enough for p.
  * @returns One row: mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high in output units.
  */
-export function monte_carlo_fixed_correlated(model: number, mean: number[][], v: number[][], rng: string, p: number, values: number): number[][] {
-  return call(() => [Object.values(engine().f64.monteCarloFixedCorrelated(integer(model, "model", 0, 2), p, word(rng, "rng"), integer(values, "values", 2, 16777216), mean.flat(), v.flat()))]);
+export function monte_carlo_fixed_correlated(
+  model: number,
+  mean: number[][],
+  v: number[][],
+  rng: string,
+  p: number,
+  values: number,
+): number[][] {
+  return call(() => [
+    Object.values(
+      engine().f64.monteCarloFixedCorrelated(
+        integer(model, "model", 0, 2),
+        p,
+        word(rng, "rng"),
+        integer(values, "values", 2, 16777216),
+        mean.flat(),
+        v.flat(),
+      ),
+    ),
+  ]);
 }
 /** Propagate until Monte Carlo batch statistics converge.
  * @customfunction MONTE_CARLO_ADAPTIVE
@@ -380,9 +446,23 @@ export function monte_carlo_fixed_correlated(model: number, mean: number[][], v:
  * @param values Unitless integer capacity in 2..16777216; at least two complete batches of >= 10000.
  * @returns One row: mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high in output units. Then unitless trials, batches, and numerical_tolerance in output units.
  */
-export function monte_carlo_adaptive(model: number, inputs: number[][], rng: string, p: number, significant_digits: number, values: number): number[][] {
+export function monte_carlo_adaptive(
+  model: number,
+  inputs: number[][],
+  rng: string,
+  p: number,
+  significant_digits: number,
+  values: number,
+): number[][] {
   return call(() => {
-    const v = engine().f64.monteCarloAdaptive(integer(model, "model", 0, 2), p, word(rng, "rng"), integer(values, "values", 2, 16777216), integer(significant_digits, "significant_digits", 1, 15), distributions(inputs));
+    const v = engine().f64.monteCarloAdaptive(
+      integer(model, "model", 0, 2),
+      p,
+      word(rng, "rng"),
+      integer(values, "values", 2, 16777216),
+      integer(significant_digits, "significant_digits", 1, 15),
+      distributions(inputs),
+    );
     return [[...Object.values(v.summary), v.trials, v.batches, v.numerical_tolerance]];
   });
 }
@@ -456,10 +536,33 @@ export function type_b_curvilinear_trapezoidal(half_width: number, d: number): n
  * @param p Finite unitless probability strictly between 0 and 1.
  * @returns One row: y, combined_standard_uncertainty in output units, unitless effective_degrees_of_freedom, coverage_factor, expanded_uncertainty in output units, then c in output unit per input unit.
  */
-export function uncertainty_budget(model: number, x: number[][], u: number[][], nu: number[][], r: number[][], p: number): number[][] {
+export function uncertainty_budget(
+  model: number,
+  x: number[][],
+  u: number[][],
+  nu: number[][],
+  r: number[][],
+  p: number,
+): number[][] {
   return call(() => {
-    const v = engine().f64.uncertaintyBudget(integer(model, "model", 0, 2), p, x.flat(), u.flat(), nu.flat(), r.flat());
-    return [[v.y, v.combined_standard_uncertainty, v.effective_degrees_of_freedom, v.coverage_factor, v.expanded_uncertainty, ...v.c]];
+    const v = engine().f64.uncertaintyBudget(
+      integer(model, "model", 0, 2),
+      p,
+      x.flat(),
+      u.flat(),
+      nu.flat(),
+      r.flat(),
+    );
+    return [
+      [
+        v.y,
+        v.combined_standard_uncertainty,
+        v.effective_degrees_of_freedom,
+        v.coverage_factor,
+        v.expanded_uncertainty,
+        ...v.c,
+      ],
+    ];
   });
 }
 /** Independent uncertainty contributions.
@@ -493,6 +596,10 @@ export function contribution_shares(c: number[][], u: number[][]): number[][] {
  * @param u Finite uncertainties >= 0 in input units, same length as p.
  * @returns Unitless relative standard uncertainty.
  */
-export function relative_uncertainty_power_model(p: number[][], x: number[][], u: number[][]): number {
+export function relative_uncertainty_power_model(
+  p: number[][],
+  x: number[][],
+  u: number[][],
+): number {
   return call(() => engine().f64.relativeUncertaintyPowerModel(p.flat(), x.flat(), u.flat()));
 }
