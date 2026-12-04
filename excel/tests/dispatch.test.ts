@@ -5,6 +5,13 @@ import { GumError, load } from "../../wasm/js/gum.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 
+function bits(value: number): bigint {
+  const buffer = new ArrayBuffer(8);
+  const view = new DataView(buffer);
+  view.setFloat64(0, value);
+  return view.getBigUint64(0);
+}
+
 await test("engine requires initialization", (): void => {
   assert.throws((): unknown => engine(), /engine/i);
 });
@@ -25,16 +32,16 @@ await test("four functions dispatch row-major ranges with identical f64 bits", (
     [3, 16],
   ];
   assert.equal(
-    functions.combined_standard_uncertainty(c, u),
-    gum.f64.combinedStandardUncertainty(c.flat(), u.flat()),
+    bits(functions.combined_standard_uncertainty(c, u)),
+    bits(gum.f64.combinedStandardUncertainty(c.flat(), u.flat())),
   );
   assert.equal(
-    functions.combined_standard_uncertainty_correlated(c, u, r),
-    gum.f64.combinedStandardUncertaintyCorrelated(c.flat(), u.flat(), r.flat()),
+    bits(functions.combined_standard_uncertainty_correlated(c, u, r)),
+    bits(gum.f64.combinedStandardUncertaintyCorrelated(c.flat(), u.flat(), r.flat())),
   );
   assert.equal(
-    functions.combined_standard_uncertainty_covariance(c, v),
-    gum.f64.combinedStandardUncertaintyCovariance(c.flat(), v.flat()),
+    bits(functions.combined_standard_uncertainty_covariance(c, v)),
+    bits(gum.f64.combinedStandardUncertaintyCovariance(c.flat(), v.flat())),
   );
   assert.deepEqual(
     functions.output_covariance(
@@ -44,13 +51,22 @@ await test("four functions dispatch row-major ranges with identical f64 bits", (
       ],
       2,
       v,
-    ),
-    gum.f64.outputCovariance(2, [1, -2, 0, 1], v.flat()).map((x: number): number[] => [x]),
+    ).map((row: number[]): bigint[] => row.map(bits)),
+    gum.f64.outputCovariance(2, [1, -2, 0, 1], v.flat()).map((x: number): bigint[] => [bits(x)]),
   );
 });
 
 await test("invalid inputs name the input and map to NUM", (): void => {
   assert.throws((): unknown => functions.combined_standard_uncertainty([[1]], [[-1]]), /#NUM!.*u/);
+  assert.throws((): unknown => functions.combined_standard_uncertainty([], []), /#NUM!.*c/);
+  assert.throws(
+    (): unknown => functions.combined_standard_uncertainty_correlated([[1]], [[1]], [[2]]),
+    /#NUM!.*r/,
+  );
+  assert.throws(
+    (): unknown => functions.combined_standard_uncertainty_covariance([[1]], [[-1]]),
+    /#NUM!.*v/,
+  );
   for (const m of [NaN, Infinity, 0, -1, 1.5, 2 ** 32]) {
     assert.throws((): unknown => functions.output_covariance([[1]], m, [[1]]), /#NUM!.*m/);
   }
