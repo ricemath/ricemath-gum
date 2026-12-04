@@ -21,3 +21,4 @@ Wasm doctests pass on isolated retry. A temporary diagnostic proved the bracket 
 - 2026-12-04T13:22:32Z launcher: no commit for 60 s; 1010 s elapsed. Files changed so far: docs/mutants/3-student-t-summary.md, docs/worker-notes/demand-f3c290b13d834bba90dcb172eff5a5db.md, src/student_t.rs, src/summary.rs, tests/mutants_3_student_t_summary.rs.
 Expanded strict quantile checks to all 39 nonzero fixture cases observed to be correctly rounded, removed temporary diagnostics, and restarted the three-comparison check.
 Started a complete 579-mutation scan with all relevant summary/Student t test targets; the second gate has passed workspace doctests and reached no_std tests.
+Found a distinguishing overflow edge for the parity mutation: m=u32::MAX and q=1 makes the replacement gap+2 overflow in checked arithmetic. Added a constant-space private regression.
