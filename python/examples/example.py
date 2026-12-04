@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """First-order propagation and Monte Carlo, matching the C example output."""
 
@@ -40,10 +41,15 @@ def main() -> None:
         g.Distribution(g.DistributionKind.RECTANGULAR, 1, 3),
     ]
     summary = g.monte_carlo_fixed(
-        product, inputs, splitmix(1).__next__, 0.95, [0.0] * 2, [0.0] * 20000
+        product,
+        inputs,
+        splitmix(1).__next__,
+        0.95,
+        [0.0] * 2,
+        [0.0] * 20000,
     )
     sys.stdout.write(
-        "monte_carlo_fixed: " + " ".join(f"{value:.15g}" for value in summary[:4]) + "\n"
+        "monte_carlo_fixed: " + " ".join(f"{value:.15g}" for value in summary[:4]) + "\n",
     )
     sys.stdout.write(f"coverage_factor_f32: {g.coverage_factor_f32(0.95, 10):.6g}\n")
     try:

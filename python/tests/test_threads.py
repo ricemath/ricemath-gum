@@ -12,7 +12,6 @@ import ricemath_gum as g
 
 from .test_replay import TABLE, Row, call_arguments, load_rows
 
-
 MAX_SECONDS = 20
 
 
@@ -38,6 +37,20 @@ def test_threads_equal_serial_bits() -> None:
     rows, count = load_rows()
     if not rows or len(rows) != count:
         pytest.fail("missing or incomplete native rows")
+    # Native R records omit budgets because their fixture models are outside the ABI set.
+    # Add an identity-model budget in each precision without changing any fixture.
+    rows += [
+        Row(
+            precision,
+            "uncertainty_budget",
+            "thread-identity",
+            (0, 0.95, 1, 1.0, 1, 0.1, 1, 10.0),
+            (),
+            0,
+            "-",
+        )
+        for precision in ("f64", "f32")
+    ]
     if {(row.name, row.precision) for row in rows} != {
         (name, precision) for name in TABLE for precision in ("f64", "f32")
     }:
