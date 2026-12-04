@@ -41,17 +41,17 @@ static int slice(XLOPER12 *input, double *values, size_t *len) {
 typedef int32_t (*PairFn)(const double *, size_t, const double *, size_t, double *, rm_gum_error_detail *);
 typedef int32_t (*TripleFn)(const double *, size_t, const double *, size_t, const double *, size_t, double *, rm_gum_error_detail *);
 static XLOPER12 *pair(PairFn fn, XLOPER12 *a, XLOPER12 *b) {
-    static _Thread_local double x[CAP], y[CAP]; double value = 0; size_t nx = 0; size_t ny = 0;
+    static _Thread_local double x[CAP]; static _Thread_local double y[CAP]; double value = 0; size_t nx = 0; size_t ny = 0;
     if (!slice(a, x, &nx) || !slice(b, y, &ny)) { return failure(RM_GUM_INVALID_INPUT); }
     int32_t code = fn(x, nx, y, ny, &value, NULL); return scalar(code, value);
 }
 static XLOPER12 *triple(TripleFn fn, XLOPER12 *a, XLOPER12 *b, XLOPER12 *c) {
-    static _Thread_local double x[CAP], y[CAP]; static _Thread_local double z[CAP]; double value = 0; size_t nx = 0; size_t ny = 0; size_t nz = 0;
+    static _Thread_local double x[CAP]; static _Thread_local double y[CAP]; static _Thread_local double z[CAP]; double value = 0; size_t nx = 0; size_t ny = 0; size_t nz = 0;
     if (!slice(a, x, &nx) || !slice(b, y, &ny) || !slice(c, z, &nz)) { return failure(RM_GUM_INVALID_INPUT); }
     int32_t code = fn(x, nx, y, ny, z, nz, &value, NULL); return scalar(code, value);
 }
 static XLOPER12 *matrix(XLOPER12 *a, double m, XLOPER12 *b) {
-    static _Thread_local double x[CAP], y[CAP]; static _Thread_local double values[CAP]; size_t nx = 0; size_t ny = 0; uint32_t ignored = 0;
+    static _Thread_local double x[CAP]; static _Thread_local double y[CAP]; static _Thread_local double values[CAP]; size_t nx = 0; size_t ny = 0; uint32_t ignored = 0;
     if (!(m >= 1 && m <= RM_GUM_MAX_INPUTS) || m != floor(m)) { return failure(RM_GUM_INVALID_INPUT); }
     size_t count = (size_t)m; size_t len = count * count;
     if (!slice(a, x, &nx) || !slice(b, y, &ny)) { return failure(RM_GUM_INVALID_INPUT); }
@@ -75,7 +75,7 @@ static XLOPER12 *record(int32_t code, size_t n) {
     for (size_t i = 0; i < n; ++i) { output[i].xltype = xltypeNum; output[i].val.num = numbers[i]; }
     result.xltype = xltypeMulti; result.val.array.lparray = output; result.val.array.rows = 1; result.val.array.columns = (int32_t)n; return &result;
 }
-#define READ(arg, slot, len) size_t len = 0; if (!slice(arg, inputs[slot], &len)) { return failure(RM_GUM_INVALID_INPUT); }
+#define READ(arg, slot, len) size_t len = 0; if (!slice(arg, inputs[slot], &(len))) { return failure(RM_GUM_INVALID_INPUT); }
 #define CHECK_INT(arg, max) if (!integer(arg, max)) { return failure(RM_GUM_INVALID_INPUT); }
 #define NUMBER(expr) int32_t code = (expr); return scalar(code, numbers[0])
 #define RECORD(expr, n) int32_t code = (expr); return record(code, n)
@@ -98,7 +98,7 @@ static XLOPER12 *contributions(int32_t (*fn)(const double *, size_t, const doubl
 /* Models: 0 sum, 1 product, 2 sum of squares, matching the numbered fixture ABI. */
 typedef struct { unsigned model; size_t width; } Model;
 static void multiply(const double *a, const double *b, double *out, size_t width) {
-    static const unsigned s[] = {0,1,0,2,1,0,3,2,1,0}, t[] = {0,0,1,0,1,2,0,1,2,3};
+    static const unsigned s[] = {0,1,0,2,1,0,3,2,1,0}; static const unsigned t[] = {0,0,1,0,1,2,0,1,2,3};
     if (width == 2) { out[0] = a[0]*b[0]; out[1] = a[1]*b[0] + a[0]*b[1]; return; }
     memset(out, 0, width * sizeof *out);
     for (size_t i = 0; i < width; ++i) { for (size_t j = 0; j < width; ++j) { for (size_t k = 0; k < width; ++k) {
@@ -224,9 +224,12 @@ int WINAPI xlAutoOpen(void) {
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
-#define UDF(fn, id, shape, help) ok = registration(&module, "xll_" #fn, TYPE_##shape, "GUM." #id, help) && ok;
+#define UDF(fn, id, shape, help) {"xll_" #fn, TYPE_##shape, "GUM." #id, help},
+    static const struct { const char *proc, *types, *name, *help; } registrations[] = {
 #include "udf_list.h"
+    };
 #undef UDF
+    for (size_t i=0; i<sizeof registrations/sizeof registrations[0]; ++i) { if (!registration(&module,registrations[i].proc,registrations[i].types,registrations[i].name,registrations[i].help)) { ok=0; } }
     XLOPER12 *release[] = {&module}; excel(xlFree, NULL, 1, release); return ok;
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
