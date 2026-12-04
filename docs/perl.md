@@ -101,7 +101,7 @@ Record fields:
   `symmetric_high`, `shortest_low`, `shortest_high`. Its standard uncertainty is
   the sample standard deviation of the model values.
 - Validation: `d_low`, `d_high`, `delta`, `passed` (1 or 0).
-- Derivatives: `value`, `di`, `dj`, `dii`, `dij`, `djj`, `diii`, `diij`, `dijj`, `djjj`.
+- Derivatives: `value`, `d_i`, `d_j`, `d_ii`, `d_ij`, `d_jj`, `d_iii`, `d_iij`, `d_ijj`, `d_jjj`.
 
 Supporting classes live under `Math::RiceMath::Gum::` and load with the root module:
 
