@@ -28,7 +28,7 @@ function test_replay(errors_only)
         if errors_only && (kind == 0 || kinds(kind))
             continue
         end
-        kinds(max(1, kind)) = kind > 0 || kinds(max(1, kind));
+        kinds = kinds | ((1:3) == kind);
         count = count + 1;
         args = replay_args(id, decode(row{5}), single_precision);
         [value, problem] = feval(['ricemath.gum.' name], args{:});
@@ -248,14 +248,15 @@ function assert_position(status, field, name)
     params = strsplit(signature{1}, ', ');
     params = cellfun(@(s) regexp(s, '[a-z_]+$', 'match', 'once'), params, 'UniformOutput', false);
     position = find(strcmp(params, field), 1);
-    if isempty(position) && ~isempty(field)
+    if isempty(position) && mod(status, 256) == 1
         position = find(strcmp(params, 'inputs') | strcmp(params, 'distribution'), 1);
     end
     expected = mod(status, 256);
     if ~isempty(position)
         expected = expected + 256 * position;
     end
-    assert(status == expected, 'C argument position mismatch');
+    assert(status == expected, sprintf('%s field %s: C status %d expected %d', ...
+                                      name, field, status, expected));
 end
 
 %!test
