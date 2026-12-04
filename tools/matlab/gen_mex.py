@@ -49,9 +49,11 @@ def pointer_input(name: str, decl: str, state: tuple) -> None:
     else:
         index, stride = len(params), 4 if distribution else 1
         setup.append(f"size_t n{param} = vector_length(a[{index}], {stride});")
-        copy = (f"DIST *b_{param} = distributionsSUFFIX(a[{index}], n{param});" if distribution
-                else f"mxArray *b_{param} = copy_vector(a[{index}], single);")
-        setup.append(copy)
+        value = f"distributionsSUFFIX(a[{index}], n{param})" if distribution else (
+            f"copy_vector(a[{index}], single)")
+        setup.append(f"{'DIST *' if distribution else 'mxArray *'}b_{param} = {value};")
+        if name == "sample":
+            setup.append('if (ndistribution != 1) { invalid("Expected one distribution"); }')
         params.append(param)
     values.append(f"b_{param}" if distribution else f"(REAL *)mxGetData(b_{param})")
     buffers.append((param, distribution, mutable))
@@ -71,6 +73,9 @@ def vector_inputs(name: str, args: list[str]) -> tuple:
             setup.append(f"callback ctx_{param} = {{a[{len(params)}], {stride}, 0}};")
             function = "taylorSUFFIX" if "taylor" in decl else "modelSUFFIX"
             values.append("rng" if param == "rng" else function)
+            index = len(params)
+            setup.append(f'if (!mxIsClass(a[{index}], "function_handle")) '
+                         '{ invalid("Expected callback"); }')
             params.append(param)
         elif "*" in decl:
             pointer_input(name, decl, (params, setup, values, buffers))

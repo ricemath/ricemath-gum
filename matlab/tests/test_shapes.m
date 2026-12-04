@@ -100,9 +100,7 @@ end
 %!         actual = feval(['ricemath.gum.' cases{index, 1}], args{:});
 %!         if isstruct(actual)
 %!             fields = fieldnames(actual);
-%!             for field = 1:numel(fields)
-%!                 assert(columns(actual.(fields{field})) == 1);
-%!             end
+%!             assert(all(structfun(@(x) size(x, 2) == 1, actual)));
 %!             record = actual;
 %!             actual = record.out;
 %!             for field = 2:numel(fields)
@@ -125,3 +123,21 @@ end
 %! catch problem
 %!     assert(problem.identifier, 'ricemath:gum:invalid_input');
 %! end
+
+%!test
+%! % Given malformed shapes or callbacks, When called, Then identifiers stay stable.
+%! calls = {@() ricemath.gum.combined_standard_uncertainty(ones(2), [1, 1]), ...
+%!          @() ricemath.gum.output_correlation([1, 0, 0, 1], 0), ...
+%!          @() ricemath.gum.sensitivity_coefficients(@(x) error('test:callback', 'bad'), 1), ...
+%!          @() ricemath.gum.sensitivity_coefficients(@(x) [], 1)};
+%! for index = 1:numel(calls)
+%!     try
+%!         calls{index}();
+%!         error('test:missing', 'Expected rejection');
+%!     catch problem
+%!         assert(problem.identifier, 'ricemath:gum:invalid_input');
+%!     end
+%! end
+%! values = [3, 1, 2];
+%! result = ricemath.gum.mc_summary(values, .5);
+%! assert(isequal(values, [3, 1, 2]) && isequal(result.values, [1; 2; 3]));
