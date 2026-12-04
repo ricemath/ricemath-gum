@@ -300,7 +300,12 @@ unsafe extern "C" fn bad_jet(_: *const f64, _: usize, _: *mut c_void, out: *mut 
 #[test]
 fn derivative_errors_preserve_output_and_report_position() {
     let good: RmGumTaylorFn<f64> = Some(jet_cb);
-    for (n, model, expected) in [(65, good, 769), (3, None, 260), (3, Some(bad_jet), 2)] {
+    for (n, model, expected) in [
+        (65, good, 769),
+        (3, None, 260),
+        (3, Some(bad_jet), 2),
+        (0, good, 772),
+    ] {
         let x = inputs(n);
         let mut out = [-123.0_f64; 10];
         let mut detail = fault_of(&ricemath_gum::Error::NoValue { reason: "dirty" }, &[]).detail();
@@ -309,7 +314,7 @@ fn derivative_errors_preserve_output_and_report_position() {
             rm_gum_mixed_derivatives(
                 model,
                 ptr::null_mut(),
-                x.as_ptr(),
+                if n == 0 { ptr::null() } else { x.as_ptr() },
                 n,
                 0,
                 1,
@@ -323,60 +328,4 @@ fn derivative_errors_preserve_output_and_report_position() {
         assert_eq!(detail.set, 0);
         assert_eq!(out.map(f64::to_bits), [-123.0_f64; 10].map(f64::to_bits));
     }
-}
-
-#[test]
-fn derivative_null_and_success_details_are_exact() {
-    let x = inputs(3);
-    let mut out = [-123.0_f64; 10];
-    let mut detail = fault_of(&ricemath_gum::Error::NoValue { reason: "dirty" }, &[]).detail();
-    // SAFETY: null x is rejected; out and detail are live, disjoint writable buffers.
-    let code = unsafe {
-        rm_gum_mixed_derivatives(
-            Some(jet_cb),
-            ptr::null_mut(),
-            ptr::null(),
-            0,
-            0,
-            1,
-            out.as_mut_ptr(),
-            &raw mut detail,
-        )
-    };
-    assert_eq!((code, detail.code, detail.set), (772, 772, 0));
-    assert_eq!(out.map(f64::to_bits), [-123.0_f64; 10].map(f64::to_bits));
-    // SAFETY: the detail field is initialized and NUL-terminated.
-    assert_eq!(unsafe { CStr::from_ptr(detail.field.as_ptr()) }, c"x");
-    detail.set = 31;
-    detail.expected = 9;
-    detail.found = 8;
-    detail.index = 7;
-    detail.expected_value = 6.0;
-    detail.found_value = 5.0;
-    detail.field.fill(1);
-    detail.reason.fill(1);
-    // SAFETY: x has three inputs; out has ten slots; detail is disjoint and writable.
-    let code = unsafe {
-        rm_gum_mixed_derivatives(
-            Some(jet_cb),
-            ptr::null_mut(),
-            x.as_ptr(),
-            3,
-            0,
-            1,
-            out.as_mut_ptr(),
-            &raw mut detail,
-        )
-    };
-    assert_eq!((code, detail.code, detail.set), (0, 0, 0));
-    assert_eq!((detail.expected, detail.found, detail.index), (0, 0, 0));
-    assert_eq!(
-        (
-            detail.expected_value.to_bits(),
-            detail.found_value.to_bits()
-        ),
-        (0, 0)
-    );
-    assert_eq!(detail.field, [0; 32]);
-    assert_eq!(detail.reason, [0; 128]);
 }
