@@ -299,8 +299,7 @@ function count(value: number, name: string): number {
  * @customfunction TYPE_A_CORRELATION
  * @param x 2..4294967295 finite observations in x units with nonzero uncertainty.
  * @param y Finite paired observations in y units with nonzero uncertainty, same length as x.
- * @returns Unitless correlation in [-1, 1].
- */
+ * @returns Unitless correlation in [-1, 1]. */
 export function type_a_correlation(x: Range, y: Range): number {
   return call(() => engine().f64.typeACorrelation(x.flat(), y.flat()));
 }
@@ -308,8 +307,7 @@ export function type_a_correlation(x: Range, y: Range): number {
  * @customfunction MC_SUMMARY
  * @param values At least two finite values in output units, row by row; enough for p.
  * @param p Finite unitless probability strictly between 0 and 1.
- * @returns One row: mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high in output units.
- */
+ * @returns One row: mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high in output units. */
 export function mc_summary(values: Range, p: number): Range {
   return tabulate(() => engine().f64.mcSummary(p, values.flat()));
 }
@@ -321,8 +319,7 @@ export function mc_summary(values: Range, p: number): Range {
  * @param high Finite upper endpoint >= low in output units.
  * @param u_mc Finite Monte Carlo standard uncertainty > 0 in output units.
  * @param significant_digits Unitless integer in 1..6.
- * @returns One row: d_low, d_high, delta in output units, then passed as TRUE/FALSE.
- */
+ * @returns One row: d_low, d_high, delta in output units, then passed as TRUE/FALSE. */
 export function gum_validation(
   y: number,
   u_expanded: number,
@@ -346,8 +343,7 @@ export function gum_validation(
  * @customfunction MC_MULTIVARIATE_SUMMARY
  * @param values At least two finite trial rows of m outputs in output units, row by row.
  * @param m Unitless integer output count in 1..16777216.
- * @returns One row: estimate in output units, then covariance in output-unit products, row by row.
- */
+ * @returns One row: estimate in output units, then covariance in output-unit products, row by row. */
 export function mc_multivariate_summary(values: Range, m: number): Range {
   return tabulate(() => engine().f64.mcMultivariateSummary(count(m, "m"), values.flat()));
 }
@@ -358,8 +354,7 @@ export function mc_multivariate_summary(values: Range, m: number): Range {
  * @param estimate m finite estimates in output units.
  * @param covariance Finite symmetric positive definite m by m covariances in output-unit products.
  * @param p Finite unitless probability strictly between 0 and 1.
- * @returns Unitless coverage factor.
- */
+ * @returns Unitless coverage factor. */
 export function mc_coverage_region_factor(
   values: Range,
   m: number,
@@ -389,8 +384,7 @@ function distributions(inputs: Range): number[] {
  * @param rng Unitless u64 seed digit text in 0..18446744073709551615.
  * @param p Finite unitless probability strictly between 0 and 1.
  * @param values Unitless integer trial count in 2..16777216; enough for p.
- * @returns One row: mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high in output units.
- */
+ * @returns One row: mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high in output units. */
 export function monte_carlo_fixed(
   model: number,
   inputs: Range,
@@ -416,8 +410,7 @@ export function monte_carlo_fixed(
  * @param rng Unitless u64 seed digit text in 0..18446744073709551615.
  * @param p Finite unitless probability strictly between 0 and 1.
  * @param values Unitless integer trial count in 2..16777216; enough for p.
- * @returns One row: mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high in output units.
- */
+ * @returns One row: mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high in output units. */
 export function monte_carlo_fixed_correlated(
   model: number,
   mean: Range,
@@ -445,8 +438,7 @@ export function monte_carlo_fixed_correlated(
  * @param p Finite unitless probability strictly between 0 and 1.
  * @param significant_digits Unitless integer in 1..15.
  * @param values Unitless integer capacity in 2..16777216; at least two complete batches of >= 10000.
- * @returns One row: mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high in output units. Then unitless trials, batches, and numerical_tolerance in output units.
- */
+ * @returns One row: mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high in output units. Then unitless trials, batches, and numerical_tolerance in output units. */
 export function monte_carlo_adaptive(
   model: number,
   inputs: Range,
@@ -472,40 +464,35 @@ export function monte_carlo_adaptive(
  * @param c Nonempty finite sensitivities in output unit per input unit, row by row.
  * @param u Finite standard uncertainties >= 0 in input units, same length as c.
  * @param nu Unitless degrees of freedom > 0 or positive infinity, same length as c.
- * @returns Unitless effective degrees of freedom; positive infinity allowed.
- */
+ * @returns Unitless effective degrees of freedom; positive infinity allowed. */
 export function effective_degrees_of_freedom(c: Range, u: Range, nu: Range): number {
   return call(() => engine().f64.effectiveDegreesOfFreedom(c.flat(), u.flat(), nu.flat()));
 }
 /** Degrees of freedom of a Type B evaluation.
  * @customfunction TYPE_B_DEGREES_OF_FREEDOM
  * @param relative_uncertainty Finite unitless relative uncertainty >= 0; zero gives positive infinity.
- * @returns Unitless degrees of freedom.
- */
+ * @returns Unitless degrees of freedom. */
 export function type_b_degrees_of_freedom(relative_uncertainty: number): number {
   return call(() => engine().f64.typeBDegreesOfFreedom(relative_uncertainty));
 }
 /** Standard uncertainty of rectangular bounds.
  * @customfunction TYPE_B_RECTANGULAR
  * @param half_width Finite half-width >= 0 in quantity units.
- * @returns Standard uncertainty in quantity units.
- */
+ * @returns Standard uncertainty in quantity units. */
 export function type_b_rectangular(half_width: number): number {
   return call(() => engine().f64.typeBRectangular(half_width));
 }
 /** Standard uncertainty of symmetric triangular bounds.
  * @customfunction TYPE_B_TRIANGULAR
  * @param half_width Finite half-width >= 0 in quantity units.
- * @returns Standard uncertainty in quantity units.
- */
+ * @returns Standard uncertainty in quantity units. */
 export function type_b_triangular(half_width: number): number {
   return call(() => engine().f64.typeBTriangular(half_width));
 }
 /** Standard uncertainty of arcsine bounds.
  * @customfunction TYPE_B_ARCSINE
  * @param half_width Finite half-width >= 0 in quantity units.
- * @returns Standard uncertainty in quantity units.
- */
+ * @returns Standard uncertainty in quantity units. */
 export function type_b_arcsine(half_width: number): number {
   return call(() => engine().f64.typeBArcsine(half_width));
 }
@@ -513,8 +500,7 @@ export function type_b_arcsine(half_width: number): number {
  * @customfunction TYPE_B_TRAPEZOIDAL
  * @param half_width Finite half-width >= 0 in quantity units.
  * @param beta Finite unitless top-to-base ratio in [0, 1].
- * @returns Standard uncertainty in quantity units.
- */
+ * @returns Standard uncertainty in quantity units. */
 export function type_b_trapezoidal(half_width: number, beta: number): number {
   return call(() => engine().f64.typeBTrapezoidal(half_width, beta));
 }
@@ -522,8 +508,7 @@ export function type_b_trapezoidal(half_width: number, beta: number): number {
  * @customfunction TYPE_B_CURVILINEAR_TRAPEZOIDAL
  * @param half_width Finite half-width >= 0 in quantity units.
  * @param d Finite spread in quantity units in [0, half_width].
- * @returns Standard uncertainty in quantity units.
- */
+ * @returns Standard uncertainty in quantity units. */
 export function type_b_curvilinear_trapezoidal(half_width: number, d: number): number {
   return call(() => engine().f64.typeBCurvilinearTrapezoidal(half_width, d));
 }
@@ -535,8 +520,7 @@ export function type_b_curvilinear_trapezoidal(half_width: number, d: number): n
  * @param nu Unitless degrees of freedom > 0 or positive infinity, same length as x.
  * @param r Empty for independent inputs; otherwise symmetric n by n unitless correlations in [-1,1], diagonal 1, all nu infinite.
  * @param p Finite unitless probability strictly between 0 and 1.
- * @returns One row: y, combined_standard_uncertainty in output units, unitless effective_degrees_of_freedom, coverage_factor, expanded_uncertainty in output units, then c in output unit per input unit.
- */
+ * @returns One row: y, combined_standard_uncertainty in output units, unitless effective_degrees_of_freedom, coverage_factor, expanded_uncertainty in output units, then c in output unit per input unit. */
 export function uncertainty_budget(
   model: number,
   x: Range,
@@ -553,8 +537,7 @@ export function uncertainty_budget(
  * @customfunction UNCERTAINTY_CONTRIBUTIONS
  * @param c Nonempty finite sensitivities in output unit per input unit, row by row.
  * @param u Finite standard uncertainties >= 0 in input units, same length as c.
- * @returns One row: combined_standard_uncertainty in output units, then contributions in output units.
- */
+ * @returns One row: combined_standard_uncertainty in output units, then contributions in output units. */
 export function uncertainty_contributions(c: Range, u: Range): Range {
   return tabulate(() => engine().f64.uncertaintyContributions(c.flat(), u.flat()));
 }
@@ -562,8 +545,7 @@ export function uncertainty_contributions(c: Range, u: Range): Range {
  * @customfunction CONTRIBUTION_SHARES
  * @param c Nonempty finite sensitivities in output unit per input unit, row by row.
  * @param u Finite standard uncertainties >= 0 in input units, same length as c.
- * @returns One row: combined_standard_uncertainty in output units, then shares as unitless variance fractions; zero total is invalid.
- */
+ * @returns One row: combined_standard_uncertainty in output units, then shares as unitless variance fractions; zero total is invalid. */
 export function contribution_shares(c: Range, u: Range): Range {
   return tabulate(() => engine().f64.contributionShares(c.flat(), u.flat()));
 }
@@ -572,8 +554,7 @@ export function contribution_shares(c: Range, u: Range): Range {
  * @param p Nonempty finite unitless exponents.
  * @param x Finite nonzero estimates in input units, same length as p.
  * @param u Finite uncertainties >= 0 in input units, same length as p.
- * @returns Unitless relative standard uncertainty.
- */
+ * @returns Unitless relative standard uncertainty. */
 export function relative_uncertainty_power_model(p: Range, x: Range, u: Range): number {
   return call(() => engine().f64.relativeUncertaintyPowerModel(p.flat(), x.flat(), u.flat()));
 }

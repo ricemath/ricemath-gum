@@ -32,43 +32,44 @@ for (const k of [1, 2]) {
       uf = u.flat(),
       nf = nuf,
       df = d.flat();
-    const same = (actual: unknown, expected: unknown): void => {
-      assert.deepEqual(packed(actual), packed(expected));
-    };
-    same(f.type_a_correlation(a, a), g.typeACorrelation(af, af));
-    same(f.mc_summary(a, 0.5), g.mcSummary(0.5, af));
-    same(f.gum_validation(k, 1, k - 1, k + 1, 1, k), g.gumValidation(k, 1, k - 1, k + 1, 1, k));
-    same(f.mc_multivariate_summary(a, 1), g.mcMultivariateSummary(1, af));
-    same(
-      f.mc_coverage_region_factor(a, 1, [[k]], [[1]], 0.5),
-      g.mcCoverageRegionFactor(1, 0.5, [k], [1], af),
-    );
-    same(f.monte_carlo_fixed(0, d, String(k), 0.5, 8), g.monteCarloFixed(0, 0.5, BigInt(k), 8, df));
-    same(
-      f.monte_carlo_fixed_correlated(0, [[k]], [[1]], String(k), 0.5, 8),
-      g.monteCarloFixedCorrelated(0, 0.5, BigInt(k), 8, [k], [1]),
-    );
-    same(
-      f.monte_carlo_adaptive(0, d, String(k), 0.5, k, 20000),
-      g.monteCarloAdaptive(0, 0.5, BigInt(k), 20000, k, df),
-    );
-    same(f.effective_degrees_of_freedom(c, u, nu), g.effectiveDegreesOfFreedom(cf, uf, nuf));
-    same(f.type_b_degrees_of_freedom(k - 1), g.typeBDegreesOfFreedom(k - 1));
-    same(f.type_b_rectangular(k - 1), g.typeBRectangular(k - 1));
-    same(f.type_b_triangular(k), g.typeBTriangular(k));
-    same(f.type_b_arcsine(k), g.typeBArcsine(k));
-    same(f.type_b_trapezoidal(k, k - 1), g.typeBTrapezoidal(k, k - 1));
-    same(f.type_b_curvilinear_trapezoidal(k, k - 1), g.typeBCurvilinearTrapezoidal(k, k - 1));
-    same(
-      f.uncertainty_budget(0, [[k, 2]], u, nu, [], 0.5),
-      g.uncertaintyBudget(0, 0.5, [k, 2], uf, nuf, []),
-    );
-    same(f.uncertainty_contributions(c, u), g.uncertaintyContributions(cf, uf));
-    same(f.contribution_shares(c, u), g.contributionShares(cf, uf));
-    same(
-      f.relative_uncertainty_power_model(c, [[k, 2]], u),
-      g.relativeUncertaintyPowerModel(cf, [k, 2], uf),
-    );
+    const cases: [string, unknown[], unknown[]][] = [
+      ["type_a_correlation", [a, a], [af, af]],
+      ["mc_summary", [a, 0.5], [0.5, af]],
+      ["gum_validation", [k, 1, k - 1, k + 1, 1, k], [k, 1, k - 1, k + 1, 1, k]],
+      ["mc_multivariate_summary", [a, 1], [1, af]],
+      ["mc_coverage_region_factor", [a, 1, [[k]], [[1]], 0.5], [1, 0.5, [k], [1], af]],
+      ["monte_carlo_fixed", [0, d, String(k), 0.5, 8], [0, 0.5, BigInt(k), 8, df]],
+      [
+        "monte_carlo_fixed_correlated",
+        [0, [[k]], [[1]], String(k), 0.5, 8],
+        [0, 0.5, BigInt(k), 8, [k], [1]],
+      ],
+      ["monte_carlo_adaptive", [0, d, String(k), 0.5, k, 20000], [0, 0.5, BigInt(k), 20000, k, df]],
+      ["effective_degrees_of_freedom", [c, u, nu], [cf, uf, nf]],
+      ["type_b_degrees_of_freedom", [k - 1], [k - 1]],
+      ["type_b_rectangular", [k - 1], [k - 1]],
+      ["type_b_triangular", [k], [k]],
+      ["type_b_arcsine", [k], [k]],
+      ["type_b_trapezoidal", [k, k - 1], [k, k - 1]],
+      ["type_b_curvilinear_trapezoidal", [k, k - 1], [k, k - 1]],
+      ["uncertainty_budget", [0, [[k, 2]], u, nu, [], 0.5], [0, 0.5, [k, 2], uf, nf, []]],
+      ["uncertainty_contributions", [c, u], [cf, uf]],
+      ["contribution_shares", [c, u], [cf, uf]],
+      ["relative_uncertainty_power_model", [c, [[k, 2]], u], [cf, [k, 2], uf]],
+    ];
+    for (const [name, args, nativeArgs] of cases) {
+      const member = Object.keys(g).find(
+        (m): boolean => m.toLowerCase() === name.replaceAll("_", ""),
+      );
+      assert.ok(member);
+      const excel = Reflect.get(f, name) as (...args: never[]) => unknown;
+      const native = Reflect.get(g, member) as (...args: never[]) => unknown;
+      assert.deepEqual(
+        packed(excel(...(args as never[]))),
+        packed(native(...(nativeArgs as never[]))),
+        name,
+      );
+    }
   });
 }
 await test("each part 3 module maps invalid input to Excel NUM", (): void => {

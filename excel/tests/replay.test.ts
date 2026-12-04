@@ -6,103 +6,56 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, number, results, words } from "./lib/fixtures.ts";
 type Argument = number | string | number[][];
+// n: scalar, b: exact u64 bits, l: length-prefixed range, d: distribution range, r: remaining range.
+const layouts: Record<string, [string, string]> = {
+  uniform_open: ["b", "0"],
+  sample: ["nnnnb", "01234"],
+  combined_standard_uncertainty: ["lr", "01"],
+  combined_standard_uncertainty_covariance: ["lr", "01"],
+  combined_standard_uncertainty_correlated: ["llr", "012"],
+  effective_degrees_of_freedom: ["llr", "012"],
+  relative_uncertainty_power_model: ["llr", "012"],
+  type_a_covariance_of_means: ["lr", "01"],
+  type_a_correlation: ["lr", "01"],
+  uncertainty_contributions: ["lr", "01"],
+  contribution_shares: ["lr", "01"],
+  output_covariance: ["nlr", "102"],
+  output_correlation: ["nr", "10"],
+  sensitivity_coefficients: ["nr", "01"],
+  mixed_derivatives: ["nnnr", "0312"],
+  second_order_standard_uncertainty: ["nlr", "012"],
+  type_a_evaluation: ["r", "0"],
+  mc_summary: ["nr", "10"],
+  mc_multivariate_summary: ["nr", "10"],
+  mc_coverage_region_factor: ["nnllr", "40231"],
+  monte_carlo_fixed: ["nnbnd", "04213"],
+  monte_carlo_adaptive: ["nnbnnd", "052143"],
+  monte_carlo_fixed_correlated: ["nnbnlr", "045213"],
+  uncertainty_budget: ["nnlllr", "023451"],
+};
 function argumentsFor(name: string, raw: string[]): Argument[] {
-  const a = raw.map(number);
-  const at = (i: number): number => {
-    assert.ok(i in a);
-    return Number(a[i]);
-  };
-  const range = (start: number, end = a.length): number[][] =>
-    a.slice(start, end).map((value): number[] => [value]);
-  if (name === "uniform_open") return [BigInt(`0x${raw[0] ?? "0"}`).toString()];
-  if (name === "sample") return [...a.slice(0, 4), BigInt(`0x${raw[4] ?? "0"}`).toString()];
-  if (
-    [
-      "combined_standard_uncertainty",
-      "combined_standard_uncertainty_covariance",
-      "type_a_covariance_of_means",
-      "type_a_correlation",
-      "uncertainty_contributions",
-      "contribution_shares",
-    ].includes(name)
-  )
-    return [range(1, 1 + at(0)), range(1 + at(0))];
-  if (
-    [
-      "effective_degrees_of_freedom",
-      "relative_uncertainty_power_model",
-      "combined_standard_uncertainty_correlated",
-    ].includes(name)
-  ) {
-    const end = 1 + at(0),
-      last = end + 1 + at(end);
-    return [range(1, end), range(end + 1, last), range(last)];
-  }
-  switch (name) {
-    case "output_covariance":
-      return [range(2, 2 + at(1)), at(0), range(2 + at(1))];
-    case "output_correlation":
-      return [range(1), at(0)];
-    case "sensitivity_coefficients":
-      return [at(0), range(1)];
-    case "mixed_derivatives":
-      return [at(0), range(3), at(1), at(2)];
-    case "second_order_standard_uncertainty":
-      return [at(0), range(2, 2 + at(1)), range(2 + at(1))];
-    case "type_a_evaluation":
-      return [range(0)];
-    default:
-      return remainingArguments(name, a, raw);
-  }
-}
-function remainingArguments(name: string, a: number[], raw: string[]): Argument[] {
-  const at = (i: number): number => Number(a[i]);
-  const range = (start: number, end = a.length): number[][] => [a.slice(start, end)];
-  switch (name) {
-    case "mc_summary":
-      return [range(1), at(0)];
-    case "mc_multivariate_summary":
-      return [range(1), at(0)];
-    case "mc_coverage_region_factor": {
-      const end = 3 + at(2),
-        last = end + 1 + at(end);
-      return [range(last), at(0), range(3, end), range(end + 1, last), at(1)];
+  const layout = layouts[name];
+  if (!layout) return raw.map(number);
+  const args: Argument[] = [];
+  let i = 0;
+  for (const token of layout[0]) {
+    const word = raw[i];
+    if (token === "n" || token === "b") {
+      assert.ok(word);
+      args.push(token === "b" ? BigInt(`0x${word}`).toString() : number(word));
+      i++;
+    } else {
+      const length = token === "r" ? raw.length - i : number(word ?? "0") * (token === "d" ? 4 : 1);
+      if (token !== "r") i++;
+      args.push([raw.slice(i, i + length).map(number)]);
+      i += length;
     }
-    case "monte_carlo_fixed":
-    case "monte_carlo_adaptive":
-      return [
-        at(0),
-        range(name === "monte_carlo_fixed" ? 5 : 6),
-        BigInt(`0x${raw[2] ?? "0"}`).toString(),
-        at(1),
-        ...(name === "monte_carlo_adaptive" ? [at(4)] : []),
-        at(3),
-      ];
-    case "monte_carlo_fixed_correlated":
-      return [
-        at(0),
-        range(5, 5 + at(4)),
-        range(5 + at(4)),
-        BigInt(`0x${raw[2] ?? "0"}`).toString(),
-        at(1),
-        at(3),
-      ];
-    case "uncertainty_budget": {
-      const end = 3 + at(2),
-        next = end + 1 + at(end),
-        last = next + 1 + at(next);
-      return [
-        at(0),
-        range(3, end),
-        range(end + 1, next),
-        range(next + 1, last),
-        range(last),
-        at(1),
-      ];
-    }
-    default:
-      return a;
   }
+  return [...layout[1]].map((index): Argument => {
+    const arg = args[Number(index)];
+    assert.notEqual(arg, undefined);
+    return arg as Argument;
+  });
 }
 await test("part 2 exposes every required custom function", (): void => {
   for (const name of (
