@@ -346,12 +346,12 @@ mod mutant_tests {
     #[test]
     fn integer_beta_fraction_at_half() {
         // Integrating the linear beta(1,2) density gives I_(1/2)=3/4;
-        // dividing by its exact prefactor 1/8 gives a fraction of six.
+        // dividing by its exact normalized prefactor 1/4 gives three.
         assert_eq!(
             fraction(1.0, 2.0, 0.5, 0.5 - f64::EPSILON * 0.25)
                 .unwrap()
                 .to_bits(),
-            6.0_f64.to_bits()
+            3.0_f64.to_bits()
         );
     }
 }
