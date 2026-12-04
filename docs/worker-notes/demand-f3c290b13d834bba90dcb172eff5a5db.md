@@ -35,3 +35,4 @@ The extra normal-limit test did not distinguish Newton >=. The broad scan has ch
 Selected three Cauchy power brackets whose independent cotangent references agree within two ulps, and am checking whether that valid accuracy bound catches the changed bracket.
 Investigating Newton equality with normal-tail inputs at degrees where the Student correction is below one ulp, using erfc as an independent closed-form input source.
 Cauchy cotangent accuracy at power-of-four brackets killed quantile >= at line 271. The report now records 30 kills, seven equivalents, and only the Newton lower-endpoint comparison unresolved.
+The Gaussian probe found 26 independently accurate large-degree points; testing them as one-ulp Newton regressions. All exploratory print-only tests have been removed.
