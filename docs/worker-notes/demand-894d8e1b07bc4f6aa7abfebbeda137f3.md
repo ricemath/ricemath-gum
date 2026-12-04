@@ -7,3 +7,4 @@ The configured golangci-lint run reports 0 issues on the base. The requested cou
 Pure Go tests passed in 8.224s; the initial cgo test could not link because the C archive had not been built. The gate builds that prerequisite. Rust clippy and lint-baseline checks have passed; the full gate is running with writable Go caches and two CPUs.
 The gate passed fixture integrity, Rust clippy, lint-standard checks, and C/JavaScript/Python/shell lint. C archive is now built; rerunning focused Go tests including cgo while the gate continues.
 Only the checked jet-test parsing change and this required note differ from the starting base. Public APIs, arithmetic, fixtures, and lint baselines remain byte-identical; remaining assigned sites report no configured lint findings.
+The rerun of pure Go tests passed after the checked parsing change. The gate has passed Rust fixture tests through jets and correlated Monte Carlo; cgo and the remaining gate steps are still running.
