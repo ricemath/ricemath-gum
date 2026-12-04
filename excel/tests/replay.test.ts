@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/gum.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, number, results, words } from "./lib/fixtures.ts";
-
 type Argument = number | string | number[][];
 function argumentsFor(name: string, raw: string[]): Argument[] {
   const a = raw.map(number);
@@ -45,7 +44,6 @@ function argumentsFor(name: string, raw: string[]): Argument[] {
       return a;
   }
 }
-
 await test("part 2 exposes every required custom function", (): void => {
   for (const name of (
     "output_correlation sensitivity_coefficients mixed_derivatives normal_cdf normal_quantile " +
@@ -56,14 +54,12 @@ await test("part 2 exposes every required custom function", (): void => {
   ).split(" "))
     assert.equal(typeof Reflect.get(functions, name), "function", name);
 });
-
 const rows = await results();
 const wasm = process.env.RICEMATH_GUM_WASM;
 assert.ok(wasm, "RICEMATH_GUM_WASM must name the wasm module");
 const gum = await load(await readFile(wasm));
 setEngine(gum);
 const bound: Record<string, (...args: never[]) => number | number[][]> = functions;
-
 await test("every bound f64 native fixture replays through Excel with equal bits or errors", async (t): Promise<void> => {
   const sources = new Map<string, string[][]>();
   let replayed = 0;
@@ -83,7 +79,10 @@ await test("every bound f64 native fixture replays through Excel with equal bits
           import.meta.url,
         ),
       );
-      const single = new URL(`../../tests/${table === "values" ? "fixtures" : "data"}/${table}_f32.tsv`, import.meta.url);
+      const single = new URL(
+        `../../tests/${table === "values" ? "fixtures" : "data"}/${table}_f32.tsv`,
+        import.meta.url,
+      );
       assert.ok((await fixtures(single)).length > 0);
       sources.set(table, source);
     }
@@ -119,14 +118,12 @@ await test("every bound f64 native fixture replays through Excel with equal bits
     `Replayed ${String(replayed)} bound f64 R lines; unbound ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
 });
-
 await test("empty native fields never parse as hexadecimal", (): void => {
   assert.deepEqual(words("-"), []);
   for (const word of ["0000000000000000", "8000000000000000", "7ff0000000000000"]) {
     assert.equal(bits(number(word)), word);
   }
 });
-
 await test("integer and u64 inputs reject invalid Excel values", (): void => {
   for (const value of [NaN, Infinity, -1, 0.5, 2 ** 32]) {
     assert.throws((): unknown => functions.mixed_derivatives(0, [[1]], value, 0), /#NUM!.*i/);
