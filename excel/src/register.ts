@@ -58,9 +58,14 @@ Office.onReady(async (): Promise<void> => {
   if (!response.ok) throw new Error(`GUM module request failed: ${String(response.status)}`);
   setEngine(await load(await response.arrayBuffer()));
   const codes = CustomFunctions.ErrorCode;
-  setErrorFactory((code, message): Error => new CustomFunctions.Error(
-    { "#NUM!": codes.invalidNumber, "#N/A": codes.notAvailable, "#VALUE!": codes.invalidValue }[code],
-    message,
-  ));
+  setErrorFactory(
+    (code, message): Error =>
+      new CustomFunctions.Error(
+        { "#NUM!": codes.invalidNumber, "#N/A": codes.notAvailable, "#VALUE!": codes.invalidValue }[
+          code
+        ],
+        message,
+      ),
+  );
   for (const [id, fn] of Object.entries(registrations)) CustomFunctions.associate(id, fn);
 });
