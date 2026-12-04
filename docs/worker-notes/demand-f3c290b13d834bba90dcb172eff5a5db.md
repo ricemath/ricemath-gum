@@ -48,3 +48,4 @@ About five minutes remain. Final packet sweep is running, all packet mutations h
 Final focused clippy passed; the packet rerun has so far reproduced only documented equivalent survivors. Waiting for Go race/build checks and the remaining mutation outcomes.
 Five-minute boundary: final Rust tests pass (18 library tests and 10 integration tests; integration suite 0.31 s). The gate remains in Go race tests; production-prefix verification is being checked.
 Final 49-mutation sweep completed exactly as expected: 34 caught (31 packet mutants plus three extras), seven documented equivalent survivors, eight reproduced timeouts. Go root race tests have passed.
+Go root and cgo race tests and benchmarks passed; the gate is cross-compiling Go. Packet mutation coverage is complete; the broader 579-mutation scan was intentionally stopped before its end.
