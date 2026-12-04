@@ -3,7 +3,7 @@ function result = ricemath_gum_call(name, vector, varargin)
     % Copyright (c) 2026 Kevin J. Rice
     if vector
         result = ricemath_gum_mex(name, varargin{:});
-        return;
+        return
     end
     shape = 0;
     for index = 1:numel(varargin)
