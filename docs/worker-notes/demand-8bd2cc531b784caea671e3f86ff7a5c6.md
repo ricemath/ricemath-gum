@@ -31,3 +31,5 @@ All MATLAB steps pass: generation 0.151 s, miss_hit 4.826 s, C lint 6.845 s, bui
 Full gate workspace tests passed; no_std tests are in progress. No source changes remain planned.
 
 Full gate stopped at existing Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, without changing any existing gate step.
+
+Scope audit against d1a5adb64f7c confirms only the six named new source/config/test files, generated files, gate insertion, AGENTS item and required worker notes changed; 381 non-generated added lines at audit.
