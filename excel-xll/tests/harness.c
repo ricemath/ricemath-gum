@@ -3,16 +3,22 @@
 #include "ricemath_gum.h"
 #include <stdint.h>
 #include <stddef.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <winnt.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <errhandlingapi.h>
 #include <stdio.h>
 #include <string.h>
 
-#define UDF(fn, id, shape, help) {"xll_" #fn, "GUM." #id, TYPE_##shape},
-static const struct { const char *proc, *name, *type; } rows[] = {
+#define UDF(fn, id, shape, help) {"xll_" #fn, "GUM." #id, TYPE_##shape, help},
+static const struct { const char *proc, *name, *type, *help; } rows[] = {
 #include "udf_list.h"
 };
 #undef UDF
 static unsigned seen[sizeof rows / sizeof rows[0]], failures;
-static int frees;
+static int frees, coerce_failure;
 static void check(int ok) { if (!ok) { ++failures; } }
 static int equals(const XLOPER12 *value, const char *text) {
     size_t len = strlen(text);
@@ -25,14 +31,16 @@ int WINAPI MdCallBack12(int fn, XLOPER12 *out, int count, XLOPER12 **args) {
     static XCHAR name[] = {4, 't', 'e', 's', 't'};
     if (fn == xlGetName) { out->xltype = xltypeStr; out->val.str = name; return xlretSuccess; }
     if (fn == xlFree) { ++frees; return xlretSuccess; }
-    if (fn == xlCoerce && count == 2) { *out = *args[0]; return xlretSuccess; }
+    if (fn == xlCoerce && count == 2) { check(args[1]->val.w == xltypeMulti);
+        if (coerce_failure) { return 1; } *out = *args[0]; return xlretSuccess; }
     if (fn != xlfRegister || count < 10) { check(0); return 1; }
     unsigned matches = 0;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         if (equals(args[1], rows[i].proc)) {
             ++seen[i]; ++matches;
             check(equals(args[2], rows[i].type) && equals(args[3], rows[i].name));
-            check(equals(args[6], "ricemath gum"));
+            check(equals(args[6], "ricemath gum") && equals(args[9], rows[i].help));
+            check(args[5]->xltype == xltypeNum && args[5]->val.num == 1);
         }
     }
     check(matches == 1); out->xltype = xltypeNum; out->val.num = 1; return xlretSuccess;
@@ -46,6 +54,12 @@ static XLOPER12 *invoke(HMODULE dll, size_t row, XLOPER12 *a, XLOPER12 *b, XLOPE
     if (row == 1) { Triple call; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(a, b, v); }
     if (row == 3) { Matrix call; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(a, m, v); }
     Pair call; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(a, row == 0 ? b : v);
+}
+static void same_bits(double actual, double expected) {
+    uint64_t a; uint64_t b; memcpy(&a, &actual, sizeof a); memcpy(&b, &expected, sizeof b); check(a == b);
+}
+static void numeric_error(const XLOPER12 *value) {
+    check(value != NULL && value->xltype == xltypeErr && value->val.err == xlerrNum);
 }
 static void exercise(HMODULE dll) {
     XLOPER12 cells[4] = {{.val.num = 1, .xltype = xltypeNum}, {.val.num = 0, .xltype = xltypeNum},
@@ -62,16 +76,32 @@ static void exercise(HMODULE dll) {
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
         XLOPER12 *result = invoke(dll, i, &a, &b, &v, 1);
         check(result != NULL && result->xltype == (i == 3 ? xltypeMulti : xltypeNum));
-        if (result != NULL) {
+        if (result != NULL && result->xltype == (i == 3 ? xltypeMulti : xltypeNum)) {
             const double *number = i == 3 ? &result->val.array.lparray[0].val.num : &result->val.num;
-            uint64_t actual_bits; uint64_t expected_bits;
-            memcpy(&actual_bits, number, sizeof actual_bits); memcpy(&expected_bits, &expected[i], sizeof expected_bits);
-            check(actual_bits == expected_bits);
+            same_bits(*number, expected[i]);
         }
         a.val.array.rows = 0; result = invoke(dll, i, &a, &b, &v, 1);
-        check(result != NULL && result->xltype == xltypeErr && result->val.err == xlerrNum);
+        numeric_error(result);
         a.val.array.rows = 1;
     }
+}
+static void edges(HMODULE dll) {
+    const double c[] = {1, 2, 3, 4}; const double v[] = {4, 1, 1, 9}; double expected[4]; uint32_t ignored = 0;
+    XLOPER12 cs[4]; XLOPER12 vs[4];
+    for (size_t i = 0; i < 4; ++i) { cs[i].xltype = xltypeNum; cs[i].val.num = c[i]; vs[i].xltype = xltypeNum; vs[i].val.num = v[i]; }
+    XLOPER12 a = {.val.array = {cs, 2, 2}, .xltype = xltypeMulti};
+    XLOPER12 b = {.val.array = {vs, 2, 2}, .xltype = xltypeMulti};
+    check(rm_gum_output_covariance(c, 4, 2, v, 4, expected, 4, &ignored, NULL) == 0);
+    XLOPER12 *answer = invoke(dll, 3, &a, &b, &b, 2);
+    if (answer != NULL && answer->xltype == xltypeMulti && answer->val.array.rows == 2 && answer->val.array.columns == 2) {
+        for (size_t i = 0; i < 4; ++i) { same_bits(answer->val.array.lparray[i].val.num, expected[i]); }
+    } else { check(0); }
+    numeric_error(invoke(dll, 3, &a, &b, &b, 0)); numeric_error(invoke(dll, 3, &a, &b, &b, 1.5));
+    numeric_error(invoke(dll, 3, &a, &b, &b, 65));
+    a.val.array.rows = 2147483647; numeric_error(invoke(dll, 0, &a, &b, &b, 1)); a.val.array.rows = 2;
+    cs[0].xltype = xltypeErr; numeric_error(invoke(dll, 0, &a, &b, &b, 1)); cs[0].xltype = xltypeNum;
+    coerce_failure = 1; numeric_error(invoke(dll, 0, &a, &b, &b, 1)); coerce_failure = 0;
+    a.val.array.lparray = NULL; numeric_error(invoke(dll, 0, &a, &b, &b, 1));
 }
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
@@ -83,7 +113,7 @@ int main(int argc, char **argv) {
     if (proc == NULL) { return 1; } memcpy((void *)&open_addin, (const void *)&proc, sizeof open_addin);
     check(open_addin() == 1);
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1); }
-    exercise(dll); check(frees > 0); check(FreeLibrary(dll) != 0);
+    exercise(dll); edges(dll); check(frees > 0); check(FreeLibrary(dll) != 0);
     printf("XLL: %u registrations, four UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }

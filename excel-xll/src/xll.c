@@ -2,6 +2,8 @@
 #include "ricemath_gum.h"
 #include <stdint.h>
 #include <stddef.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include <math.h>
 #include <string.h>
 #define CAP ((size_t)RM_GUM_MAX_INPUTS * RM_GUM_MAX_INPUTS)
