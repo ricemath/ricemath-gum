@@ -312,4 +312,28 @@ mod mutant_tests {
         assert!(gamma(1.0_f64, &mut rng).unwrap() > 0.0);
         assert_eq!(rng.0, 3);
     }
+    struct AcceptanceWords(usize);
+    impl RandomSource for AcceptanceWords {
+        fn next_u64(&mut self) -> u64 {
+            let word = [
+                638_990_273_332_314_844,
+                7_543_584_200_517_133_485,
+                4_668_979_370_327_539_712,
+            ]
+            .get(self.0)
+            .copied()
+            .unwrap_or(0);
+            self.0 += 1;
+            word
+        }
+    }
+
+    #[test]
+    fn gamma_rejects_equal_log_acceptance_threshold() {
+        // These raw words put ln(u) exactly on the f32 acceptance threshold.
+        // Equality must reject the first candidate, consuming another round.
+        let mut rng = AcceptanceWords(0);
+        assert!(gamma(1.0_f32, &mut rng).unwrap() > 0.0);
+        assert_eq!(rng.0, 6);
+    }
 }
