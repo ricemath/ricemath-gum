@@ -162,7 +162,8 @@ def vector_result(name: str, out_decl: str, values: list[str], suffix: str, real
         + ");\n"
     )
     if record:
-        code += f"        mxArray *out = numeric({9 if name == 'monte_carlo_adaptive' else 6}, single);\n"
+        length = 9 if name == "monte_carlo_adaptive" else 6
+        code += f"        mxArray *out = numeric({length}, single);\n"
         prefix = "result.summary" if name == "monte_carlo_adaptive" else "result"
         for i, field in enumerate(
             [
@@ -207,7 +208,8 @@ def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
                 + ", ".join(f'"{f}"' for f in fields)
                 + "};\n"
             )
-            code += f"        mxArray *record = mxCreateStructMatrix(1, 1, {len(fields) + 1}, fields);\n"
+            length = len(fields) + 1
+            code += f"        mxArray *record = mxCreateStructMatrix(1, 1, {length}, fields);\n"
             code += '        mxSetField(record, 0, "out", out);\n'
             code += "".join(f'        mxSetField(record, 0, "{f}", b_{f});\n' for f in fields)
             code += "        return record;\n"
