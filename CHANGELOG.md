@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python package `python/ricemath_gum/`: ctypes bindings, equal-bit fixture replay and thread tests, checked example in docs/python.md (not published, no wheel).
+
 - C library `capi/` (static and shared library, generated header `capi/include/ricemath_gum.h`, 17 functions in f64 and f32 with C callbacks, optional caller-owned error details, no_std static library, not published).
 
 - WebAssembly module `wasm/` with a JavaScript wrapper `wasm/js/` (43 calls in f64 and f32, types check, fixture replay under Node, example in docs/wasm.md, not published).

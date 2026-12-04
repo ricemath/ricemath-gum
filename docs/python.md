@@ -1,0 +1,187 @@
+# Python
+
+## Status
+
+`python/ricemath_gum/` is a local Python package over the C library. It is not
+published, and no wheel is provided. Runtime code uses the Python standard
+library only. Tests use pytest; the offline gate runs them when pytest is installed.
+
+## Why ctypes
+
+`ctypes` calls the existing C library rather than implementing the formulas again.
+The Rust core remains responsible for validation and numerical results. No Python
+extension build or additional runtime package is needed. Type signatures are in
+[the stub](../python/ricemath_gum/__init__.pyi).
+
+## Setup
+
+From the repository root, build the C library and expose the Python source directory:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-gum-capi
+PYTHONPATH=python python3 python/examples/example.py
+```
+
+The package looks in `target/release/` for `libricemath_gum_capi.so` on Linux,
+`libricemath_gum_capi.dylib` on macOS, or `ricemath_gum_capi.dll` on Windows.
+To use another build, set `RICEMATH_GUM_LIB` to the shared library's full path
+before importing the package. `PYTHONPATH=python` is still needed to locate the
+package in this checkout. A missing library raises `LibraryNotFoundError` at import.
+`ricemath_gum.__version__` reports the loaded C library version.
+
+## API
+
+Import as `import ricemath_gum as g`. Unsuffixed functions use f64; `_f32` twins
+convert numeric inputs to f32 and return those results as Python floats. Each table
+row names both public functions and their corresponding C functions. Arguments
+follow the Python stub: sequence lengths and native output pointers are supplied
+by the binding. See [the C API](c-api.md) for input domains and matrix layouts.
+
+| Python functions | C functions | Python result |
+|---|---|---|
+| `normal_cdf`, `normal_cdf_f32` | `rm_gum_normal_cdf`, `rm_gum_normal_cdf_f32` | float |
+| `normal_quantile`, `normal_quantile_f32` | `rm_gum_normal_quantile`, `rm_gum_normal_quantile_f32` | float |
+| `student_t_cdf`, `student_t_cdf_f32` | `rm_gum_student_t_cdf`, `rm_gum_student_t_cdf_f32` | float |
+| `student_t_quantile`, `student_t_quantile_f32` | `rm_gum_student_t_quantile`, `rm_gum_student_t_quantile_f32` | float |
+| `coverage_factor`, `coverage_factor_f32` | `rm_gum_coverage_factor`, `rm_gum_coverage_factor_f32` | float |
+| `expanded_uncertainty`, `expanded_uncertainty_f32` | `rm_gum_expanded_uncertainty`, `rm_gum_expanded_uncertainty_f32` | float |
+| `coverage_probability`, `coverage_probability_f32` | `rm_gum_coverage_probability`, `rm_gum_coverage_probability_f32` | float |
+| `combined_standard_uncertainty`, `combined_standard_uncertainty_f32` | `rm_gum_combined_standard_uncertainty`, `rm_gum_combined_standard_uncertainty_f32` | float |
+| `combined_standard_uncertainty_correlated`, `combined_standard_uncertainty_correlated_f32` | `rm_gum_combined_standard_uncertainty_correlated`, `rm_gum_combined_standard_uncertainty_correlated_f32` | float |
+| `combined_standard_uncertainty_covariance`, `combined_standard_uncertainty_covariance_f32` | `rm_gum_combined_standard_uncertainty_covariance`, `rm_gum_combined_standard_uncertainty_covariance_f32` | float |
+| `uniform_open`, `uniform_open_f32` | `rm_gum_uniform_open`, `rm_gum_uniform_open_f32` | float |
+| `sample`, `sample_f32` | `rm_gum_sample`, `rm_gum_sample_f32` | float |
+| `sensitivity_coefficients`, `sensitivity_coefficients_f32` | `rm_gum_sensitivity_coefficients`, `rm_gum_sensitivity_coefficients_f32` | float |
+| `mixed_derivatives`, `mixed_derivatives_f32` | `rm_gum_mixed_derivatives`, `rm_gum_mixed_derivatives_f32` | tuple of 10 floats (Taylor coefficients) |
+| `coverage_factor_trapezoidal`, `coverage_factor_trapezoidal_f32` | `rm_gum_coverage_factor_trapezoidal`, `rm_gum_coverage_factor_trapezoidal_f32` | float |
+| `coverage_probability_trapezoidal`, `coverage_probability_trapezoidal_f32` | `rm_gum_coverage_probability_trapezoidal`, `rm_gum_coverage_probability_trapezoidal_f32` | float |
+| `coverage_factor_arcsine`, `coverage_factor_arcsine_f32` | `rm_gum_coverage_factor_arcsine`, `rm_gum_coverage_factor_arcsine_f32` | float |
+| `coverage_region_probability`, `coverage_region_probability_f32` | `rm_gum_coverage_region_probability`, `rm_gum_coverage_region_probability_f32` | float |
+| `coverage_region_factor`, `coverage_region_factor_f32` | `rm_gum_coverage_region_factor`, `rm_gum_coverage_region_factor_f32` | float |
+| `output_covariance`, `output_covariance_f32` | `rm_gum_output_covariance`, `rm_gum_output_covariance_f32` | int status result; writes output buffers |
+| `output_correlation`, `output_correlation_f32` | `rm_gum_output_correlation`, `rm_gum_output_correlation_f32` | int status result; writes output buffers |
+| `second_order_standard_uncertainty`, `second_order_standard_uncertainty_f32` | `rm_gum_second_order_standard_uncertainty`, `rm_gum_second_order_standard_uncertainty_f32` | float |
+| `type_a_evaluation`, `type_a_evaluation_f32` | `rm_gum_type_a_evaluation`, `rm_gum_type_a_evaluation_f32` | tuple of 4 floats (see field order below) |
+| `type_a_covariance_of_means`, `type_a_covariance_of_means_f32` | `rm_gum_type_a_covariance_of_means`, `rm_gum_type_a_covariance_of_means_f32` | float |
+| `type_a_correlation`, `type_a_correlation_f32` | `rm_gum_type_a_correlation`, `rm_gum_type_a_correlation_f32` | float |
+| `mc_summary`, `mc_summary_f32` | `rm_gum_mc_summary`, `rm_gum_mc_summary_f32` | tuple of 6 floats (summary) |
+| `gum_validation`, `gum_validation_f32` | `rm_gum_gum_validation`, `rm_gum_gum_validation_f32` | tuple of 4 floats (see field order below) |
+| `mc_multivariate_summary`, `mc_multivariate_summary_f32` | `rm_gum_mc_multivariate_summary`, `rm_gum_mc_multivariate_summary_f32` | int status result; writes output buffers |
+| `mc_coverage_region_factor`, `mc_coverage_region_factor_f32` | `rm_gum_mc_coverage_region_factor`, `rm_gum_mc_coverage_region_factor_f32` | float |
+| `monte_carlo_fixed`, `monte_carlo_fixed_f32` | `rm_gum_monte_carlo_fixed`, `rm_gum_monte_carlo_fixed_f32` | tuple of 6 floats (summary) |
+| `monte_carlo_fixed_correlated`, `monte_carlo_fixed_correlated_f32` | `rm_gum_monte_carlo_fixed_correlated`, `rm_gum_monte_carlo_fixed_correlated_f32` | tuple of 6 floats (summary) |
+| `monte_carlo_adaptive`, `monte_carlo_adaptive_f32` | `rm_gum_monte_carlo_adaptive`, `rm_gum_monte_carlo_adaptive_f32` | tuple of 9 values (adaptive summary) |
+| `effective_degrees_of_freedom`, `effective_degrees_of_freedom_f32` | `rm_gum_effective_degrees_of_freedom`, `rm_gum_effective_degrees_of_freedom_f32` | float |
+| `type_b_degrees_of_freedom`, `type_b_degrees_of_freedom_f32` | `rm_gum_type_b_degrees_of_freedom`, `rm_gum_type_b_degrees_of_freedom_f32` | float |
+| `type_b_rectangular`, `type_b_rectangular_f32` | `rm_gum_type_b_rectangular`, `rm_gum_type_b_rectangular_f32` | float |
+| `type_b_triangular`, `type_b_triangular_f32` | `rm_gum_type_b_triangular`, `rm_gum_type_b_triangular_f32` | float |
+| `type_b_arcsine`, `type_b_arcsine_f32` | `rm_gum_type_b_arcsine`, `rm_gum_type_b_arcsine_f32` | float |
+| `type_b_trapezoidal`, `type_b_trapezoidal_f32` | `rm_gum_type_b_trapezoidal`, `rm_gum_type_b_trapezoidal_f32` | float |
+| `type_b_curvilinear_trapezoidal`, `type_b_curvilinear_trapezoidal_f32` | `rm_gum_type_b_curvilinear_trapezoidal`, `rm_gum_type_b_curvilinear_trapezoidal_f32` | float |
+| `uncertainty_budget`, `uncertainty_budget_f32` | `rm_gum_uncertainty_budget`, `rm_gum_uncertainty_budget_f32` | tuple of 5 floats (budget) |
+| `uncertainty_contributions`, `uncertainty_contributions_f32` | `rm_gum_uncertainty_contributions`, `rm_gum_uncertainty_contributions_f32` | float |
+| `contribution_shares`, `contribution_shares_f32` | `rm_gum_contribution_shares`, `rm_gum_contribution_shares_f32` | float |
+| `relative_uncertainty_power_model`, `relative_uncertainty_power_model_f32` | `rm_gum_relative_uncertainty_power_model`, `rm_gum_relative_uncertainty_power_model_f32` | float |
+
+Tuple field order:
+
+- `mixed_derivatives`: `value`, `d_i`, `d_j`, `d_ii / 2`, `d_ij`, `d_jj / 2`,
+  `d_iii / 6`, `d_iij / 2`, `d_ijj / 2`, `d_jjj / 6` (Taylor coefficients).
+- `type_a_evaluation`: mean, sample standard deviation, standard uncertainty of
+  the mean, degrees of freedom.
+- `gum_validation`: lower difference, upper difference, numerical tolerance,
+  validity flag (represented as a float).
+- `uncertainty_budget`: estimate, combined standard uncertainty, effective degrees
+  of freedom, coverage factor, expanded uncertainty; also writes sensitivities to `c`.
+- `mc_summary`, `monte_carlo_fixed`, `monte_carlo_fixed_correlated`: mean, standard
+  uncertainty, symmetric low, symmetric high, shortest low, shortest high.
+- `monte_carlo_adaptive`: the six summary values, integer trials, integer batches,
+  numerical tolerance.
+
+Use fresh mutable lists for writable arguments. `mc_summary` sorts `values` in
+place. Monte Carlo functions write their trial values and work buffers.
+`output_covariance` and `output_correlation` write `out`;
+`mc_multivariate_summary` writes `estimate` and `covariance`.
+`uncertainty_contributions` and `contribution_shares` return a scalar and write
+`out`. `sensitivity_coefficients` returns the model value and writes `c`.
+The `work` argument of `uncertainty_budget` is accepted for compatibility but is
+not used: the C library supplies its derivative workspace.
+
+Plain Monte Carlo models accept a list of inputs and return a float. Derivative
+models accept flattened dual pairs (width 2) or jet blocks (width 10) and return
+`(value, nonconstant_coefficients)`. Coefficients follow the Taylor order above.
+Random callbacks take no arguments and return a 64-bit unsigned integer. The
+caller chooses and owns the random state; the example uses SplitMix64.
+
+The remaining exports describe distributions and failures:
+
+| Python name | C counterpart | Meaning |
+|---|---|---|
+| `Distribution` | `rm_gum_distribution`, `rm_gum_distribution_f32` | Frozen dataclass: `kind`, `a`, `b`, `c`; numeric fields default to zero. |
+| `DistributionKind` | `RM_GUM_DIST_*` | IntEnum: `NORMAL`, `RECTANGULAR`, `TRIANGULAR`, `ARCSINE`, `STUDENT_T`. |
+| `GumError` | Status and `rm_gum_error_detail` | Base exception for native failures. |
+| `InvalidInputError` | Kind 1, `invalid_input` | Invalid argument; also a ValueError. |
+| `NoValueError` | Kind 2, `no_value` | No representable result; also an ArithmeticError. |
+| `NoConvergenceError` | Kind 3, `no_convergence` | Iteration or workspace limit; also an ArithmeticError. |
+| `NullPointerError` | Kind 4, `null_pointer` | Missing required pointer; also a ValueError. |
+| `PanicError` | Kind 5, `panic` | C boundary caught a Rust panic; also an ArithmeticError. |
+| `UnknownError` | Other nonzero kinds | Unknown failure; also an ArithmeticError. |
+| `LibraryNotFoundError` | None (library loading) | OSError subclass raised when the shared library file is absent. |
+
+Distribution parameters `(a, b, c)` mean `(mean, standard_deviation, unused)` for
+normal, `(lower, upper, unused)` for rectangular and arcsine,
+`(lower, mode, upper)` for triangular, and `(location, scale, degrees_of_freedom)`
+for Student t.
+
+Every `GumError` copies its call's `status`, `kind`, `kind_name`, `name` (core input
+field), `reason`, and `position` (zero-based C argument position, or `None`).
+Optional fields `expected`, `found`, `index`, `expected_value`, and `found_value`
+are `None` when the detail record does not mark them as set. C argument positions
+include lengths and callback contexts, so they need not equal Python positions.
+An unsuccessful call raises rather than returning a status. Callback exceptions
+captured by the wrapper are re-raised after the native call returns.
+
+## Threads
+
+The C library has no stored state. Each Python call allocates its own native
+detail struct and conversion buffers. `ctypes.CDLL` releases the Python lock
+during native calls; Python callbacks reacquire it. Give concurrent calls
+separate writable lists and random state, and synchronize any shared callback
+state yourself.
+
+[The thread test](../python/tests/test_threads.py) uses eight workers to replay
+every native `R` record four times, comparing result and buffer bits and error
+class, status and name against serial calls. Budgets, absent from the numbered
+reference's fixture models, also run with an identity model in both precisions.
+The test must finish within 20 seconds.
+
+## Equal bits
+
+The binding delegates to the same Rust implementation and its `libm` math through
+the C ABI. [Fixture replay](../python/tests/test_replay.py) compares every native
+reference result bit for bit, including f32 results widened to f64, and checks
+error status and field. This tests binding agreement with the core; the core's
+oracle fixtures separately test numerical accuracy. Python callbacks must do
+operations in the intended precision to reproduce core model bits; Python float
+arithmetic alone does not round intermediate results to f32.
+
+## Example
+
+[python/examples/example.py](../python/examples/example.py) uses the same inputs,
+product model, SplitMix64 seed 1, 20,000 trials and output formats as
+[the C example](../capi/examples/example.c). It prints a first-order uncertainty,
+coverage, a Monte Carlo summary, an f32 result and a structured error.
+[The example test](../python/tests/test_example.py) runs it in a subprocess,
+compares this block with its output and with the C document, and checks that the
+API tables cover every export in `__all__`.
+
+<!-- expected output of python/examples/example.py -->
+```text
+combined_standard_uncertainty: 0.509901951359279
+effective_degrees_of_freedom: 10.284323337503
+coverage_factor: 2.21981725366741
+expanded_uncertainty: 1.13188914930601
+monte_carlo_fixed: 19.9579258558221 5.8078261391498 10.4555324919106 29.6068260313873
+coverage_factor_f32: 2.22814
+normal_quantile: 257 1 invalid_input 0 p
+```

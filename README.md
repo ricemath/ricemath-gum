@@ -125,6 +125,11 @@ It is not published; see [docs/wasm.md](docs/wasm.md) for building, the rules an
 
 A pure Go port of every function is in `go/` (package `gum`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+## Python
+
+The Python package `python/ricemath_gum/` uses ctypes to call the C library.
+It is not published and has no wheel; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
+
 ## Citations and licence
 
 [PROVENANCE.md](PROVENANCE.md) and [spec/](spec/) record the sources and read states:

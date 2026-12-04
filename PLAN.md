@@ -149,6 +149,8 @@ owner then decides on a new generator run.
 | C-LIBRARY-1 to -7 | C library `capi/`: C functions for 17 functions in f64 and f32 (not the 4 that differentiate a model), error details, generated header, C smoke test, fixture replay through C, input checks and thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 | GUM-WASM-1 to -5 | WebAssembly `wasm/`: crate and numbered ABI, remaining calls, JavaScript wrapper, gate step with types check and fixture replay, docs/wasm.md with example | C-LIBRARY-1 to -7 |
 
+| GUM-PYTHON-1 to -4 | Python ctypes package, fixture replay with equal bits, thread test, docs/python.md with checked example (not published, no wheel) | C-LIBRARY-1 to -7 |
+
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows without a dependency run in parallel without conflicts.
 
