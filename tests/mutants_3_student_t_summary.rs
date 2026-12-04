@@ -180,7 +180,11 @@ fn switch_neighbors_probe() {
                 4.0 * (2.0 + t / h) / ((h * h) * ((h + t) * (h + t)))
             };
             let got = student_t_cdf(-t, nu).unwrap();
-            println!("nu={nu} offset={} ulps={} got={got} want={expected}", bits.abs_diff(center.to_bits()), got.to_bits().abs_diff(expected.to_bits()));
+            println!(
+                "nu={nu} offset={} ulps={} got={got} want={expected}",
+                bits.abs_diff(center.to_bits()),
+                got.to_bits().abs_diff(expected.to_bits())
+            );
             assert!(got.to_bits().abs_diff(expected.to_bits()) <= 8);
         }
     }

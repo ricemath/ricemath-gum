@@ -598,6 +598,10 @@ mod mutant_tests {
         assert_eq!(coverage_counts(4, 0.5).unwrap(), (2, 1));
         assert_eq!(coverage_counts(5, 0.4).unwrap(), (2, 2));
         assert_eq!(coverage_counts(4, 0.75).unwrap(), (3, 1));
+        assert_eq!(
+            coverage_counts(u32::MAX, 1.0 / f64::from(u32::MAX)).unwrap(),
+            (1, u32::MAX / 2)
+        );
         for (m, p) in [(4, 0.0), (4, 1.0), (4, 2.0), (0, 0.5)] {
             assert!(coverage_counts(m, p).is_err(), "m={m}, p={p}");
         }
