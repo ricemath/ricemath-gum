@@ -155,7 +155,9 @@ every function four times using native `R` record arguments, comparing result an
 class, status and name against serial calls. It selects small successful
 and failing reference inputs for each function and precision. Monte Carlo uses
 error records here because the successful reference runs require up to 400,000
-trials; the separate replay test covers all successful Monte Carlo reference rows. Budgets, absent from the numbered
+trials. Small constant-input cases additionally check successful concurrent
+Monte Carlo calls, including adaptive convergence; the separate replay test covers
+all successful Monte Carlo reference rows. Budgets, absent from the numbered
 reference's fixture models, also run with an identity model in both precisions.
 The test must finish within 20 seconds.
 
