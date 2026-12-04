@@ -30,3 +30,5 @@ Full gate is blocked by existing MATLAB mex_core.c:60 readability-isolate-declar
 Standalone XLL clang-tidy found a size_t include-order diagnostic despite stddef.h being present; moved stddef.h before the Windows ABI header in both C translation units.
 Clang AST identifies MinGW corecrt.h as the actual size_t provider; include it directly rather than suppressing misc-include-cleaner.
 Direct corecrt.h includes resolve the MinGW size_t lint diagnostics; standalone XLL clang-tidy now exits 0 without suppressions.
+Final XLL gate block passes all four steps: cross build with -Werror, clang-tidy, cppcheck, and Wine harness (4 registrations, four UDFs, 0 failures), ending GATE GREEN.
+Stopped with the requested XLL fixes complete. Full project gate remains blocked by pre-existing matlab/src/mex_core.c:60 readability-isolate-declaration outside task scope; no protected path was changed.
