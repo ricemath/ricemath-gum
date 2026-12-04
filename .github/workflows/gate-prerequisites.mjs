@@ -132,3 +132,74 @@ test('Given gate steps, when optional paths are inspected, then only repository 
   }
   assert.doesNotMatch(gate, /\b(?:have|have_go|xll_ready)\b|rustup target list.*grep|CGO_ENABLED=0 go test/);
 });
+
+function releaseCase(change = (citation, zenodo) => [citation, zenodo]) {
+  return sandbox((root) => {
+    const [citation, zenodo] = change(
+      readFileSync(new URL('../../CITATION.cff', import.meta.url), 'utf8'),
+      readFileSync(new URL('../../.zenodo.json', import.meta.url), 'utf8'),
+    );
+    writeFileSync(join(root, 'CITATION.cff'), citation);
+    writeFileSync(join(root, '.zenodo.json'), zenodo);
+    const start = gate.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+    assert.ok(start >= 0, 'release file check exists');
+    const end = gate.indexOf('\nstep ', start + 1);
+    return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c',
+      `step() { :; }\n${gate.slice(start, end < 0 ? undefined : end)}`], {
+      cwd: root, encoding: 'utf8', timeout: 5000,
+    });
+  });
+}
+
+for (const [name, change, status] of [
+  ['real release files', undefined, 0],
+  ['explicit blank CFF owner fields', (c, z) => [`${c}\norcid: ""\ndoi: ""\ndate-released: ""\n`, z], 0],
+  ['mismatched titles', (c, z) => [c, JSON.stringify({ ...JSON.parse(z), title: 'other' })], 1],
+  ['wrong CFF version', (c, z) => [c.replace('cff-version: 1.2.0', 'cff-version: 1.1.0'), z], 1],
+  ['wrong CFF license', (c, z) => [c.replace('MIT OR Apache-2.0', 'MIT'), z], 1],
+  ['wrong Zenodo license', (c, z) => [c, JSON.stringify({ ...JSON.parse(z), license: 'MIT' })], 1],
+  ['filled publication date', (c, z) => [c, JSON.stringify({ ...JSON.parse(z), publication_date: '2026-12-04' })], 1],
+  ['filled creator ORCID', (c, z) => {
+    const data = JSON.parse(z);
+    data.creators.push({ name: 'Rice, Kevin J.', orcid: 'filled' });
+    return [c, JSON.stringify(data)];
+  }, 1],
+  ['filled CFF author ORCID', (c, z) => [c.replace('    given-names:', '    orcid: "filled"\n    given-names:'), z], 1],
+  ['filled CFF release date', (c, z) => [`${c}\ndate-released: "2026-12-04"\n`, z], 1],
+  ['invalid JSON', (c) => [c, '{'], 1],
+  ['CITATION.cff with a DOI', (c, z) => [`${c}\ndoi: "10.1234/example"\n`, z], 1],
+  ['.zenodo.json with a DOI', (c, z) => [c, JSON.stringify({ ...JSON.parse(z), doi: '10.1234/example' })], 1],
+]) {
+  test(`Given ${name}, when release file check runs, then status is ${status}`, () => {
+    const result = releaseCase(change);
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, status, result.stdout + result.stderr);
+    if (status === 1) assert.match(result.stderr, /gate: ERROR: release files:/);
+  });
+}
+
+test('Given the CI workflow, when inspected, then push and pull requests run setup, prerequisites and the gate', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04$/m);
+  const actions = [...workflow.matchAll(/uses: (.+)/g)].map((match) => match[1]);
+  assert.deepEqual(actions, [
+    'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2',
+    'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0',
+    'actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2',
+  ]);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n          cache: false/);
+  assert.deepEqual([...workflow.matchAll(/^\s+- run: (.+)$/gm)].map((match) => match[1]), [
+    'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
+    'rustup default 1.100.1',
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ]);
+  const result = workflowCase(workflow);
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
