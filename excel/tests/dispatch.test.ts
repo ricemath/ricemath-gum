@@ -44,14 +44,16 @@ await test("four functions dispatch row-major ranges with identical f64 bits", (
     bits(gum.f64.combinedStandardUncertaintyCovariance(c.flat(), v.flat())),
   );
   assert.deepEqual(
-    functions.output_covariance(
-      [
-        [1, -2],
-        [0, 1],
-      ],
-      2,
-      v,
-    ).map((row: number[]): bigint[] => row.map(bits)),
+    functions
+      .output_covariance(
+        [
+          [1, -2],
+          [0, 1],
+        ],
+        2,
+        v,
+      )
+      .map((row: number[]): bigint[] => row.map(bits)),
     gum.f64.outputCovariance(2, [1, -2, 0, 1], v.flat()).map((x: number): bigint[] => [bits(x)]),
   );
 });
