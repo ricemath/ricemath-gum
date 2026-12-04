@@ -53,6 +53,7 @@ our @EXPORT_OK = qw(
         ( map { $_ => 'Summary' } @summary_names ),
         ( map { $_ => 'Coverage' } @coverage_names ),
     );
+
     for my $name (@EXPORT_OK) {
         no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- re-export
         *{$name} = \&{ 'Math::RiceMath::Gum::' . ( $home{$name} || 'Combine' ) . "::$name" };
