@@ -6,43 +6,56 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fixtures, number, results, words } from "./lib/fixtures.ts";
 type Argument = number | string | number[][];
+// n: scalar, b: exact u64 bits, l: length-prefixed range, d: distribution range, r: remaining range.
+const layouts: Record<string, [string, string]> = {
+  uniform_open: ["b", "0"],
+  sample: ["nnnnb", "01234"],
+  combined_standard_uncertainty: ["lr", "01"],
+  combined_standard_uncertainty_covariance: ["lr", "01"],
+  combined_standard_uncertainty_correlated: ["llr", "012"],
+  effective_degrees_of_freedom: ["llr", "012"],
+  relative_uncertainty_power_model: ["llr", "012"],
+  type_a_covariance_of_means: ["lr", "01"],
+  type_a_correlation: ["lr", "01"],
+  uncertainty_contributions: ["lr", "01"],
+  contribution_shares: ["lr", "01"],
+  output_covariance: ["nlr", "102"],
+  output_correlation: ["nr", "10"],
+  sensitivity_coefficients: ["nr", "01"],
+  mixed_derivatives: ["nnnr", "0312"],
+  second_order_standard_uncertainty: ["nlr", "012"],
+  type_a_evaluation: ["r", "0"],
+  mc_summary: ["nr", "10"],
+  mc_multivariate_summary: ["nr", "10"],
+  mc_coverage_region_factor: ["nnllr", "40231"],
+  monte_carlo_fixed: ["nnbnd", "04213"],
+  monte_carlo_adaptive: ["nnbnnd", "052143"],
+  monte_carlo_fixed_correlated: ["nnbnlr", "045213"],
+  uncertainty_budget: ["nnlllr", "023451"],
+};
 function argumentsFor(name: string, raw: string[]): Argument[] {
-  const a = raw.map(number);
-  const at = (i: number): number => {
-    assert.ok(i in a);
-    return Number(a[i]);
-  };
-  const range = (start: number, end = a.length): number[][] =>
-    a.slice(start, end).map((value): number[] => [value]);
-  switch (name) {
-    case "uniform_open":
-      return [BigInt(`0x${raw[0] ?? "0"}`).toString()];
-    case "sample":
-      return [...a.slice(0, 4), BigInt(`0x${raw[4] ?? "0"}`).toString()];
-    case "combined_standard_uncertainty":
-    case "combined_standard_uncertainty_covariance":
-    case "type_a_covariance_of_means":
-      return [range(1, 1 + at(0)), range(1 + at(0))];
-    case "combined_standard_uncertainty_correlated": {
-      const end = 1 + at(0);
-      const last = end + 1 + at(end);
-      return [range(1, end), range(end + 1, last), range(last)];
+  const layout = layouts[name];
+  if (!layout) return raw.map(number);
+  const args: Argument[] = [];
+  let i = 0;
+  for (const token of layout[0]) {
+    const word = raw[i];
+    if (token === "n" || token === "b") {
+      assert.ok(word);
+      args.push(token === "b" ? BigInt(`0x${word}`).toString() : number(word));
+      i++;
+    } else {
+      const length = token === "r" ? raw.length - i : number(word ?? "0") * (token === "d" ? 4 : 1);
+      if (token !== "r") i++;
+      args.push([raw.slice(i, i + length).map(number)]);
+      i += length;
     }
-    case "output_covariance":
-      return [range(2, 2 + at(1)), at(0), range(2 + at(1))];
-    case "output_correlation":
-      return [range(1), at(0)];
-    case "sensitivity_coefficients":
-      return [at(0), range(1)];
-    case "mixed_derivatives":
-      return [at(0), range(3), at(1), at(2)];
-    case "second_order_standard_uncertainty":
-      return [at(0), range(2, 2 + at(1)), range(2 + at(1))];
-    case "type_a_evaluation":
-      return [range(0)];
-    default:
-      return a;
   }
+  return Array.from(layout[1], (index): Argument => {
+    const arg = args[Number(index)];
+    assert.ok(arg !== undefined);
+    return arg;
+  });
 }
 await test("part 2 exposes every required custom function", (): void => {
   for (const name of (
@@ -59,11 +72,38 @@ const wasm = process.env.RICEMATH_GUM_WASM;
 assert.ok(wasm, "RICEMATH_GUM_WASM must name the wasm module");
 const gum = await load(await readFile(wasm));
 setEngine(gum);
-const bound: Record<string, (...args: never[]) => number | number[][]> = functions;
-await test("every bound f64 native fixture replays through Excel with equal bits or errors", async (t): Promise<void> => {
+type Result = number | (number | boolean)[][];
+const bound: Record<string, (...args: never[]) => Result> = functions;
+const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+function complete(bindings: object): void {
+  for (const member of Object.keys(gum.f64).filter((name): boolean => name !== "call")) {
+    const name = gum.functionNames.find(
+      (name): boolean => name.replaceAll("_", "") === member.toLowerCase(),
+    );
+    assert.ok(
+      name && typeof Reflect.get(bindings, name) === "function",
+      `Missing custom function for ${member}`,
+    );
+    assert.equal(
+      [...source.matchAll(new RegExp(`@customfunction ${name.toUpperCase()}\\s`, "g"))].length,
+      1,
+      member,
+    );
+  }
+}
+await test("every f64 wrapper member has exactly one custom function", (): void => {
+  complete(bound);
+});
+await test("missing custom function fails and names its wrapper member", (): void => {
+  const missing = { ...bound };
+  Reflect.deleteProperty(missing, "mc_summary");
+  assert.throws((): void => {
+    complete(missing);
+  }, /Missing custom function for mcSummary/);
+});
+await test("every f64 native fixture replays through Excel with equal bits or errors", async (t): Promise<void> => {
   const sources = new Map<string, string[][]>();
   let replayed = 0;
-  const unbound = new Map<string, number>();
   for (const row of rows) {
     const [, , id, origin, input, output, status, field] = row;
     assert.ok(id && origin && input && output && status && field);
@@ -88,15 +128,14 @@ await test("every bound f64 native fixture replays through Excel with equal bits
     }
     assert.ok(source[Number(index)], origin);
     const fn = bound[name];
-    if (!fn) {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
-      continue;
-    }
-    const invoke = (): number | number[][] => fn(...(argumentsFor(name, words(input)) as never[]));
+    assert.ok(fn, `Missing custom function for ${name}`);
+    const invoke = (): Result => fn(...(argumentsFor(name, words(input)) as never[]));
     if (Number(status) === 0) {
       const value = invoke();
       assert.deepEqual(
-        (typeof value === "number" ? [value] : value.flat()).map(bits),
+        (typeof value === "number" ? [value] : value.flat()).map((v): string =>
+          bits(typeof v === "boolean" ? Number(v) : v),
+        ),
         words(output),
         `${name} ${origin}`,
       );
@@ -113,10 +152,9 @@ await test("every bound f64 native fixture replays through Excel with equal bits
     }
     replayed++;
   }
+  assert.equal(replayed, rows.length);
   assert.ok(replayed > 0);
-  t.diagnostic(
-    `Replayed ${String(replayed)} bound f64 R lines; unbound ${JSON.stringify(Object.fromEntries(unbound))}`,
-  );
+  t.diagnostic(`Replayed ${String(replayed)} f64 R lines`);
 });
 await test("empty native fields never parse as hexadecimal", (): void => {
   assert.deepEqual(words("-"), []);
