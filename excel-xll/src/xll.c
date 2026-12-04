@@ -1,7 +1,7 @@
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_gum.h"
 #include <stdint.h>
-#include <stddef.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <math.h>

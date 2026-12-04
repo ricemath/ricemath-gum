@@ -1,8 +1,8 @@
 /* Given a loaded XLL, verify registration and compare every UDF with the C ABI. */
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_gum.h"
 #include <stdint.h>
-#include <stddef.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnt.h>
