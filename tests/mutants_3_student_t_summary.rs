@@ -191,3 +191,14 @@ fn beta_switch_neighbor_accuracy() {
         }
     }
 }
+
+#[test]
+fn large_degree_tail_probe() {
+    for p in [1e-4_f64, 1e-5, 1e-6, 1e-7] {
+        let normal = ricemath_gum::normal_quantile(p).unwrap();
+        for nu in [1e16_f64, 3e16, 1e17, 3e17] {
+            let got = student_t_quantile(p, nu);
+            println!("p={p} nu={nu} got={got:?} normal={normal} ulps={:?}", got.map(|v| v.to_bits().abs_diff(normal.to_bits())));
+        }
+    }
+}
