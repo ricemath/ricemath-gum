@@ -1,6 +1,10 @@
 function [result, err] = ricemath_gum_call(name, vector, varargin)
     % RICEMATH_GUM_CALL Broadcast real arrays and call the scalar MEX gateway.
     % Copyright (c) 2026 Kevin J. Rice
+    if ~isempty(varargin) && isequal(varargin{end}, 'single')
+        name = [name '_f32'];
+        varargin(end) = [];
+    end
     if vector
         [result, err] = ricemath_gum_mex(name, varargin{:});
     else

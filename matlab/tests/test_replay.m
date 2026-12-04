@@ -124,6 +124,9 @@ function args = replay_args(id, a, narrow)
     switch id
         case 12
             args = {typecast(raw, 'uint64')};
+            if narrow
+                args{end + 1} = 'single';
+            end
         case 13
             args = {a(2:end), a(1)};
         case 14

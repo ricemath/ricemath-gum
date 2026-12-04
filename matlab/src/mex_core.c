@@ -178,8 +178,8 @@ static int precision(int n, const mxArray *const *a) {
     }
     return single;
 }
-static mxArray *evaluate(const binding *b, const mxArray *const *a, rm_gum_error_detail *detail) {
-    const int single = precision(b->nargs, a);
+static mxArray *evaluate(const binding *b, const mxArray *const *a, rm_gum_error_detail *detail, int force_single) {
+    const int single = precision(b->nargs, a) || force_single;
     mxArray *out = mxCreateNumericArray(mxGetNumberOfDimensions(a[0]), mxGetDimensions(a[0]),
                                       single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     for (mwIndex i = 0; (size_t)i < mxGetNumberOfElements(a[0]); ++i) {
@@ -194,9 +194,9 @@ static mxArray *evaluate(const binding *b, const mxArray *const *a, rm_gum_error
     }
     return out;
 }
-static mxArray *dispatch(const binding *b, const mxArray *const *a, rm_gum_error_detail *detail) {
-    if (b->vector == NULL) { return evaluate(b, a, detail); }
-    int single = 0;
+static mxArray *dispatch(const binding *b, const mxArray *const *a, rm_gum_error_detail *detail, int force_single) {
+    if (b->vector == NULL) { return evaluate(b, a, detail, force_single); }
+    int single = force_single;
     for (int k = 0; k < b->nargs; ++k) { if (mxIsSingle(a[k])) { single = 1; } }
     return b->vector(a, single, detail);
 }
@@ -204,6 +204,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[128];
     if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) { invalid("Expected function name"); }
+    const size_t length = strlen(name);
+    const int force_single = length > 4 && strcmp(name + length - 4, "_f32") == 0;
+    if (force_single) { name[length - 4] = '\0'; }
     if (strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) {
         if (nrhs != 1) { invalid("Command takes no arguments"); }
         plhs[0] = strcmp(name, "version") == 0 ? mxCreateString(rm_gum_version()) : functions();
@@ -212,7 +215,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         if (b == NULL) { invalid("Unknown function"); return; }
         if (nrhs - 1 != b->nargs) { invalid("Incorrect argument count"); }
         rm_gum_error_detail detail = {0};
-        plhs[0] = dispatch(b, prhs + 1, &detail);
+        plhs[0] = dispatch(b, prhs + 1, &detail, force_single);
         if (detail.code != 0) {
             mxDestroyArray(plhs[0]);
             plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
