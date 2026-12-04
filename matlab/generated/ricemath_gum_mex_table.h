@@ -243,7 +243,6 @@ static mxArray *vector_mc_coverage_region_factor(const mxArray *const *a, int si
         mxArray *b_values = copy_vector(a[0], single);
         scalar(a[1]);
         size_t m = count(a[1], 0);
-        if (m == 0) { invalid("m must be positive"); }
         size_t nestimate = vector_length(a[2], 1);
         mxArray *b_estimate = copy_vector(a[2], single);
         size_t ncovariance = vector_length(a[3], 1);
@@ -271,7 +270,6 @@ static mxArray *vector_mc_coverage_region_factor(const mxArray *const *a, int si
         mxArray *b_values = copy_vector(a[0], single);
         scalar(a[1]);
         size_t m = count(a[1], 0);
-        if (m == 0) { invalid("m must be positive"); }
         size_t nestimate = vector_length(a[2], 1);
         mxArray *b_estimate = copy_vector(a[2], single);
         size_t ncovariance = vector_length(a[3], 1);
@@ -301,7 +299,6 @@ static mxArray *vector_mc_multivariate_summary(const mxArray *const *a, int sing
         mxArray *b_values = copy_vector(a[0], single);
         scalar(a[1]);
         size_t m = count(a[1], 0);
-        if (m == 0) { invalid("m must be positive"); }
         size_t nestimate = m;
         mxArray *b_estimate = numeric(nestimate > 0 ? nestimate : 1, single);
         size_t ncovariance = m*m;
@@ -327,7 +324,6 @@ static mxArray *vector_mc_multivariate_summary(const mxArray *const *a, int sing
         mxArray *b_values = copy_vector(a[0], single);
         scalar(a[1]);
         size_t m = count(a[1], 0);
-        if (m == 0) { invalid("m must be positive"); }
         size_t nestimate = m;
         mxArray *b_estimate = numeric(nestimate > 0 ? nestimate : 1, single);
         size_t ncovariance = m*m;
@@ -691,7 +687,6 @@ static mxArray *vector_output_correlation(const mxArray *const *a, int single, r
         mxArray *b_u_y = copy_vector(a[0], single);
         scalar(a[1]);
         size_t m = count(a[1], 0);
-        if (m == 0) { invalid("m must be positive"); }
         size_t ncorrelation = m*m;
         mxArray *b_correlation = numeric(ncorrelation > 0 ? ncorrelation : 1, single);
         mxArray *out = numeric(1, single);
@@ -713,7 +708,6 @@ static mxArray *vector_output_correlation(const mxArray *const *a, int single, r
         mxArray *b_u_y = copy_vector(a[0], single);
         scalar(a[1]);
         size_t m = count(a[1], 0);
-        if (m == 0) { invalid("m must be positive"); }
         size_t ncorrelation = m*m;
         mxArray *b_correlation = numeric(ncorrelation > 0 ? ncorrelation : 1, single);
         mxArray *out = numeric(1, single);
@@ -737,7 +731,6 @@ static mxArray *vector_output_covariance(const mxArray *const *a, int single, rm
         mxArray *b_c = copy_vector(a[0], single);
         scalar(a[1]);
         size_t m = count(a[1], 0);
-        if (m == 0) { invalid("m must be positive"); }
         size_t nv = vector_length(a[2], 1);
         mxArray *b_v = copy_vector(a[2], single);
         size_t ncovariance = m*m;
@@ -762,7 +755,6 @@ static mxArray *vector_output_covariance(const mxArray *const *a, int single, rm
         mxArray *b_c = copy_vector(a[0], single);
         scalar(a[1]);
         size_t m = count(a[1], 0);
-        if (m == 0) { invalid("m must be positive"); }
         size_t nv = vector_length(a[2], 1);
         mxArray *b_v = copy_vector(a[2], single);
         size_t ncovariance = m*m;

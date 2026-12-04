@@ -89,8 +89,6 @@ def vector_inputs(name: str, args: list[str]) -> tuple:
             setup.append(f"scalar(a[{index}]);")
             if decl.startswith("size_t"):
                 setup.append(f"size_t {param} = count(a[{index}], 0);")
-                if param == "m":
-                    setup.append('if (m == 0) { invalid("m must be positive"); }')
                 values.append(param)
             else:
                 value = argument(decl, index, "REAL").replace(", i)", ", 0)")
