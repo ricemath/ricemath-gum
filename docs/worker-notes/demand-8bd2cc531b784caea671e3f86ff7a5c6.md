@@ -10,3 +10,7 @@ Scalar gateway and all four gate steps are written. Checking miss_hit, strict C 
 First native bit replay passes, but Octave bsxfun identity expansion did not fill all broadcast elements; replacing it with indexed replication. Strict lint also needs an explicit null guard after lookup.
 
 All four Octave tests pass in 10.138 seconds. GCC analyzer, clang-tidy, cppcheck and miss_hit pass; generator complexity refactored without exceptions. Starting full gate.
+
+Generator drift checks reject changed and stale files with diffs, using an isolated temporary output tree. Original generated files stayed intact.
+
+Full gate stopped on a generator split lint from the preceding edit; corrected it and rerunning. No baseline or existing gate step changed.
