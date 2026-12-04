@@ -24,4 +24,4 @@ Equivalent mutants: none found. Line 553 is only used in dual mode (`directions`
 
 ## Verification
 
-Cargo-mutants 27.1.0 tested 156 candidates: 133 caught, 22 unviable, zero missed, and the separate `copy_text` timeout. All 85 mutations at the supplied callback locations were individually reported as caught; none are equivalent. Runs use `nice -n 10` and two workers to obey the repository CPU limit. The regression tests pass in less than five seconds each.
+Two complete runs of cargo-mutants 27.1.0 each tested 156 candidates: 133 caught, 22 unviable, zero missed, and the separate `copy_text` timeout. All 85 mutations at the supplied callback locations were individually reported as caught; none are equivalent. Runs use `nice -n 10` and two workers to obey the repository CPU limit. The regression tests pass in less than five seconds each.
