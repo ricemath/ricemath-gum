@@ -84,8 +84,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                     value = f"word(a[{index}], i)"
                 elif kind == "uint32_t":
                     value = f"count(a[{index}], i)"
-                else:
-                    value = f"({ctype}){value}"
+                elif ctype == "float":
+                    value = f"(float){value}"
                 values.append(value)
             table.append(f"    {branch} {{ return rm_gum_{name}{suffix}(" +
                          ", ".join([*values, f"({ctype} *)out", "detail"]) + "); }\n")

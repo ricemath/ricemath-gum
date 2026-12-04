@@ -11,7 +11,10 @@ function result = ricemath_gum_call(name, varargin)
         shape = bsxfun(@plus, shape, zeros(size(value)));
     end
     for index = 1:numel(varargin)
-        varargin{index} = bsxfun(@(a, b) a, varargin{index}, shape);
+        target = size(shape);
+        original = size(varargin{index});
+        original(end + 1:numel(target)) = 1;
+        varargin{index} = repmat(varargin{index}, target ./ max(original, 1));
     end
     result = ricemath_gum_mex(name, varargin{:});
 end
