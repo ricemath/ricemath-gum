@@ -10,12 +10,15 @@ from __future__ import annotations
 import os
 import re
 import struct
-from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pytest
 import ricemath_gum as g
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 # Reference order: name, integer slot positions, C parameters (lengths/contexts count).
 # The callable is resolved once for each precision, without using binding internals.
@@ -73,6 +76,9 @@ TABLE = {
     for name, integers, parameters in SIGNATURES
 }
 NAMES = tuple(TABLE)
+DUAL_WIDTH = 2
+SQUARE_MODEL = 2
+MAX_DIFFERENCES = 10
 MASK = (1 << 64) - 1
 POWERS = ((0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2), (3, 0), (2, 1), (1, 2), (0, 3))
 
@@ -93,7 +99,8 @@ class Row:
 def decode_line(line: str) -> Row:
     """Decode one R record, preserving random words before converting any float."""
     tag, precision, number, label, arguments, expected, status, field = line.split("\t")
-    assert tag == "R" and precision in {"f64", "f32"}
+    if tag != "R" or precision not in {"f64", "f32"}:
+        pytest.fail("invalid record tag or precision")
     name = NAMES[int(number)]
     integers = TABLE[name][2]
     raw = {0} if name == "uniform_open" else {4} if name == "sample" else set()
@@ -101,7 +108,8 @@ def decode_line(line: str) -> Row:
         raw.add(2)
     values = []
     for i, word in enumerate(arguments.split(",") if arguments != "-" else []):
-        assert re.fullmatch("[0-9a-f]{16}", word), word
+        if not re.fullmatch("[0-9a-f]{16}", word):
+            pytest.fail(f"invalid input word: {word}")
         value = int(word, 16) if i in raw else struct.unpack("<d", bytes.fromhex(word)[::-1])[0]
         values.append(int(value) if i in integers else value)
     return Row(
@@ -118,9 +126,11 @@ def decode_line(line: str) -> Row:
 def load_rows() -> tuple[list[Row], int]:
     """Require the gate's reference path and its terminal count; never skip replay."""
     path = os.environ.get("RICEMATH_GUM_RESULTS")
-    assert path, "RICEMATH_GUM_RESULTS must name the native fixture_results.tsv"
+    if not path:
+        pytest.fail("RICEMATH_GUM_RESULTS must name the native fixture_results.tsv")
     lines = Path(path).read_text(encoding="utf-8").splitlines()
-    assert lines and re.fullmatch(r"END \d+", lines[-1]), "missing END count"
+    if not lines or not re.fullmatch(r"END \d+", lines[-1]):
+        pytest.fail("missing END count")
     return [decode_line(line) for line in lines[:-1]], int(lines[-1].split()[1])
 
 
@@ -137,33 +147,36 @@ def random_source(seed: int) -> Callable[[], int]:
     return draw
 
 
+def multiply(a: list[float], b: list[float], rounded: Callable[[float], float]) -> list[float]:
+    """Multiply plain, dual or jet inputs in the reference evaluation order."""
+    width = len(a)
+    if width == 1:
+        return [rounded(a[0] * b[0])]
+    if width == DUAL_WIDTH:
+        return [rounded(a[0] * b[0]), rounded(rounded(a[1] * b[0]) + rounded(a[0] * b[1]))]
+    out = [0.0] * width
+    for i, (s, t) in enumerate(POWERS):
+        for j, (u, v) in enumerate(POWERS):
+            if (s + u, t + v) in POWERS:
+                k = POWERS.index((s + u, t + v))
+                out[k] = rounded(out[k] + rounded(a[i] * b[j]))
+    return out
+
+
 def model_callback(kind: int, width: int, precision: str) -> Callable:
     """Evaluate the reference's sum, product or sum of squares in the caller's type."""
 
     def rounded(value: float) -> float:
         return struct.unpack("<f", struct.pack("<f", value))[0] if precision == "f32" else value
 
-    def multiply(a: list[float], b: list[float]) -> list[float]:
-        if width == 1:
-            return [rounded(a[0] * b[0])]
-        if width == 2:
-            return [rounded(a[0] * b[0]), rounded(rounded(a[1] * b[0]) + rounded(a[0] * b[1]))]
-        out = [0.0] * width
-        for i, (s, t) in enumerate(POWERS):
-            for j, (u, v) in enumerate(POWERS):
-                if (s + u, t + v) in POWERS:
-                    k = POWERS.index((s + u, t + v))
-                    out[k] = rounded(out[k] + rounded(a[i] * b[j]))
-        return out
-
     def evaluate(values: list[float]) -> float | tuple[float, list[float]]:
         out = [float(kind == 1)] + [0.0] * (width - 1)
         for start in range(0, len(values), width):
             value = values[start : start + width]
             if kind == 1:
-                out = multiply(out, value)
+                out = multiply(out, value, rounded)
             else:
-                term = multiply(value, value) if kind == 2 else value
+                term = multiply(value, value, rounded) if kind == SQUARE_MODEL else value
                 out = [rounded(a + b) for a, b in zip(out, term, strict=True)]
         return out[0] if width == 1 else (out[0], out[1:])
 
@@ -257,7 +270,7 @@ def call_arguments(row: Row) -> tuple[list, list, bool]:
         }
         return layouts[name](), [], False
     if name.startswith(
-        ("combined_", "output_", "mc_multi", "mc_coverage_", "contribution_")
+        ("combined_", "output_", "mc_multi", "mc_coverage_", "contribution_"),
     ) or name in {
         "effective_degrees_of_freedom",
         "relative_uncertainty_power_model",
@@ -323,27 +336,30 @@ def test_fixture_rows_replay() -> None:
         difference = compare_call(row)
         if difference:
             count += 1
-            if len(differences) < 10:
+            if len(differences) < MAX_DIFFERENCES:
                 differences.append(difference)
-    assert not count, f"{count} replay differences:\n" + "\n".join(differences)
+    if count:
+        pytest.fail(f"{count} replay differences:\n" + "\n".join(differences))
 
 
 def test_every_function_covered() -> None:
     """Given the reference, when decoded, then its functions and END count are covered."""
     rows, end = load_rows()
-    assert len(rows) == end
+    if len(rows) != end:
+        pytest.fail(f"R count {len(rows)} differs from END {end}")
     source = Path(__file__).resolve().parents[2] / "wasm/src/lib.rs"
     names = re.findall(r'c"([a-z_]+)"', source.read_text(encoding="utf-8"))
-    assert tuple(names) == NAMES
+    if tuple(names) != NAMES:
+        pytest.fail("function table differs from numbered ABI")
     # Budget fixtures use models outside the numbered ABI's built-in set.
     for precision in ("f64", "f32"):
-        assert {row.name for row in rows if row.precision == precision} == set(TABLE) - {
-            "uncertainty_budget"
-        }
+        seen = {row.name for row in rows if row.precision == precision}
+        if seen != set(TABLE) - {"uncertainty_budget"}:
+            pytest.fail(f"{precision}: missing fixture functions {set(TABLE) - seen}")
 
 
 def test_missing_results_fails(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given no reference variable, when loading rows, then fail and name it."""
     monkeypatch.delenv("RICEMATH_GUM_RESULTS", raising=False)
-    with pytest.raises(AssertionError, match="RICEMATH_GUM_RESULTS"):
+    with pytest.raises(pytest.fail.Exception, match="RICEMATH_GUM_RESULTS"):
         load_rows()
