@@ -14,3 +14,4 @@ The gate has passed formatting, clippy, fixture/spec checks, and lint standard v
 Mutation verification confirms the normalized Wide residual and zero-log-ratio mutations survive; adding a more sensitive exact integer-beta half-point case for the fraction switch.
 Verified sweep catches the polynomial terms, overflow comparisons, initial midpoint, and stopping-scale arithmetic. Remaining Student t survivors are boundary comparisons; checking exact Cauchy identities next.
 The 49-mutation sweep finished: 28 caught, 13 survived, eight timed out. Strengthened the rank-zero test to check caller scratch preservation, and corrected a normalized-beta prefactor in the new private test.
+Corrected private beta test now passes; strengthened scratch preservation and exact CDF switch tests are under a five-mutation boundary rerun. Full workspace tests have passed in the gate.
