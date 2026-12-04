@@ -27,3 +27,4 @@ Added accurate closed-form CDF checks immediately around the beta switching surf
 Verified two more kills: the parity-overflow edge and the beta-switch neighbor test. Only the quantile bracket and Newton lower-bound >= mutations remain unresolved among the packet survivors.
 Gate passed no_std tests, docs, C smoke checks, and C examples, and is checking language bindings. The independent full mutation scan continues.
 Large-degree probing exposed cancellation in the real code at p=0.0001, nu=3e17 (normal-limit discrepancy about 2e-12); no production fix is made. Added an independently referenced normal-limit case to investigate the Newton boundary.
+Normal fixture probabilities differ from the exploratory grid; checking the existing dyadic tail rows so all retained accuracy references stay in the repository fixtures.
