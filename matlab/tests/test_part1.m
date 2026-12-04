@@ -1,6 +1,6 @@
 function test_part1()
-% TEST_PART1 Verify scalar bindings, broadcasting, errors and discovery.
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Verify scalar bindings, broadcasting, errors and discovery.
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test
