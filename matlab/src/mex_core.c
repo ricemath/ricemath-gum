@@ -1,7 +1,6 @@
 /* Checked gateway; generated adapters contain no numerical formulas. */
 #include <mex.h>
 #include <stdint.h>
-#include <stdio.h>
 #include <string.h>
 #include "ricemath_gum.h"
 typedef int32_t (*adapter)(const mxArray *const *, mwIndex, int, void *, rm_gum_error_detail *);
@@ -49,13 +48,15 @@ static mxArray *copy_vector(const mxArray *a, int single) {
     return b;
 }
 static mxArray *error_record(const rm_gum_error_detail *d) {
-    const char *fields[] = {"status", "kind_name", "field", "reason", "set"};
-    mxArray *out = mxCreateStructMatrix(1, 1, 5, fields);
+    const char *fields[] = {"status", "kind_name", "field", "reason", "set", "position"};
+    mxArray *out = mxCreateStructMatrix(1, 1, 6, fields);
     mxSetField(out, 0, "status", mxCreateDoubleScalar((double)d->code));
     mxSetField(out, 0, "kind_name", mxCreateString(rm_gum_error_kind_name(d->code)));
     mxSetField(out, 0, "field", mxCreateString(d->field));
     mxSetField(out, 0, "reason", mxCreateString(d->reason));
     mxSetField(out, 0, "set", mxCreateDoubleScalar((double)d->set));
+    mxSetField(out, 0, "position", d->code > 255 ? mxCreateDoubleScalar((double)((d->code >> 8) - 1)) :
+                                               mxCreateDoubleMatrix(0, 0, mxREAL));
     const char *names[] = {"expected", "found", "index", "expected_value", "found_value"};
     const uint64_t integers[] = {d->expected, d->found, d->index};
     const double values[] = {d->expected_value, d->found_value};

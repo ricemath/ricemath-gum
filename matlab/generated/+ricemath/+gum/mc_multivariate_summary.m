@@ -14,6 +14,7 @@ function [result, err] = mc_multivariate_summary(varargin)
 % Monte Carlo values set trial count/capacity; work is automatic.
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
+% [result, err] returns details on C errors; one output throws.
 % Copyright (c) 2026 Kevin J. Rice
     if nargout > 1
         [result, err] = ricemath_gum_call('mc_multivariate_summary', 1, varargin{:});

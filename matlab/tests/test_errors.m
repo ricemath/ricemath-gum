@@ -8,7 +8,7 @@ end
 %! [result, problem] = ricemath.gum.normal_quantile(-1);
 %! assert(isempty(result));
 %! assert(strcmp(problem.kind_name, 'invalid_input'));
-%! assert(problem.status == 257);
+%! assert(problem.status == 257 && problem.position == 0);
 %! assert(strcmp(problem.field, 'p'));
 %! assert(~isempty(problem.reason));
 %! assert(strcmp(problem.message, ['invalid input p: ' problem.reason]));

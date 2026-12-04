@@ -93,9 +93,6 @@ def vector_inputs(name: str, args: list[str]) -> tuple:
             else:
                 value = argument(decl, index, "REAL").replace(", i)", ", 0)")
                 values.append(value.replace("(float)", "(REAL)"))
-            if param == "model" and name.startswith("monte_carlo_"):
-                setup.append(f'if (mxIsUint64(a[{index}]) && ctx_model.state > 2) '
-                             '{ invalid("Unknown built-in model"); }')
             params.append(param)
     return params, setup, values, buffers
 
@@ -217,7 +214,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                            "% The out field (or direct result) follows the C record field order.",
                            "% Monte Carlo values set trial count/capacity; work is automatic."]
         help_lines += ["% Precision: single if a numeric input is single, otherwise double.",
-                       "% Errors: ricemath:gum:<C kind>; message includes C field and reason."]
+                       "% Errors: ricemath:gum:<C kind>; message includes C field and reason.",
+                       "% [result, err] returns details on C errors; one output throws."]
         files[f"+ricemath/+gum/{name}.m"] = (
             f"function [result, err] = {name}(varargin)\n" + "\n".join(help_lines) + "\n" +
             COPYRIGHT +
