@@ -199,3 +199,16 @@ fn normal_limit_at_large_finite_degrees() {
     }
     assert_eq!(checked, 2);
 }
+
+#[test]
+fn cauchy_power_round_trip_probe() {
+    for k in 0..=40 {
+        let t = 4.0_f64.powi(k);
+        let p = student_t_cdf(-t, 1.0).unwrap();
+        let expected = -1.0 / libm::tan(core::f64::consts::PI * p);
+        let got = student_t_quantile(p, 1.0).unwrap();
+        let ulps = got.to_bits().abs_diff(expected.to_bits());
+        if ulps <= 2 { println!("k={k} p={p} ulps={ulps}"); }
+        assert!(ulps <= 1024);
+    }
+}
