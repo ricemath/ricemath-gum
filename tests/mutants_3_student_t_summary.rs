@@ -166,3 +166,22 @@ fn beta_switch_closed_forms() {
         "nu=4: {got} {expected}"
     );
 }
+
+#[test]
+fn switch_neighbors_probe() {
+    for nu in [2.0_f64, 4.0] {
+        let center = libm::sqrt(3.0 * nu / (nu + 2.0));
+        for bits in center.to_bits() - 3..=center.to_bits() + 3 {
+            let t = f64::from_bits(bits);
+            let h = libm::sqrt(nu + t * t);
+            let expected = if nu.to_bits() == 2.0_f64.to_bits() {
+                1.0 / (h * (h + t))
+            } else {
+                4.0 * (2.0 + t / h) / ((h * h) * ((h + t) * (h + t)))
+            };
+            let got = student_t_cdf(-t, nu).unwrap();
+            println!("nu={nu} offset={} ulps={} got={got} want={expected}", bits.abs_diff(center.to_bits()), got.to_bits().abs_diff(expected.to_bits()));
+            assert!(got.to_bits().abs_diff(expected.to_bits()) <= 8);
+        }
+    }
+}
