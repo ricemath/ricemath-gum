@@ -57,7 +57,8 @@ static void check_status(int32_t status, const rm_gum_error_detail *detail) {
 }
 typedef struct { const mxArray *fn; size_t stride; int failed; } callback;
 static mxArray *invoke(callback *ctx, mxArray *input) {
-    mxArray *args[2] = {mxDuplicateArray(ctx->fn), input}, *result = NULL;
+    mxArray *args[2] = {mxDuplicateArray(ctx->fn), input};
+    mxArray *result = NULL;
     mxArray *caught = mexCallMATLABWithTrap(1, &result, input == NULL ? 1 : 2, args, "feval");
     mxDestroyArray(args[0]);
     if (input != NULL) { mxDestroyArray(input); }
