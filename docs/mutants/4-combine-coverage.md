@@ -65,3 +65,6 @@ production expression, dependency, or lint exception was changed.
 under `target/` because the default staticcheck cache is read-only.
 Latest focused clippy and std/no_std tests also pass; the nine integration tests
 complete in under one second.
+
+The upper-bracket mutant also remained MISSED under the complete Rust suite
+(26 seconds build, 41 seconds test); it remains explicitly unresolved.
