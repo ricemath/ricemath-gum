@@ -13,22 +13,15 @@
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
     <Requirements><bt:Sets DefaultMinVersion="1.1"><bt:Set Name="SharedRuntime"/></bt:Sets></Requirements>
-    <Hosts><Host xsi:type="Workbook">
-      <Runtimes><Runtime resid="Functions.Page" lifetime="long"/></Runtimes>
-      <AllFormFactors><ExtensionPoint xsi:type="CustomFunctions">
+    <Hosts><Host xsi:type="Workbook"><Runtimes><Runtime resid="Functions.Page" lifetime="long"/></Runtimes><AllFormFactors><ExtensionPoint xsi:type="CustomFunctions">
         <Script><SourceLocation resid="Functions.Script"/></Script>
         <Page><SourceLocation resid="Functions.Page"/></Page>
         <Metadata><SourceLocation resid="Functions.Metadata"/></Metadata>
         <Namespace resid="Functions.Namespace"/>
-      </ExtensionPoint></AllFormFactors>
-    </Host></Hosts>
-    <Resources>
-      <bt:Urls>
+      </ExtensionPoint></AllFormFactors></Host></Hosts>
+    <Resources><bt:Urls>
         <bt:Url id="Functions.Page" DefaultValue="https://localhost:3000/excel/src/functions.html"/>
         <bt:Url id="Functions.Script" DefaultValue="https://localhost:3000/excel/src/register.js"/>
         <bt:Url id="Functions.Metadata" DefaultValue="https://localhost:3000/excel/generated/functions.json"/>
-      </bt:Urls>
-      <bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="GUM"/></bt:ShortStrings>
-    </Resources>
-  </VersionOverrides>
-</OfficeApp>
+      </bt:Urls><bt:ShortStrings><bt:String id="Functions.Namespace" DefaultValue="GUM"/></bt:ShortStrings></Resources>
+  </VersionOverrides></OfficeApp>

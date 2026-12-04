@@ -55,8 +55,7 @@ function metadata() {
   return { functions };
 }
 function functionsJson(check) {
-  const data = metadata(),
-    text = `${JSON.stringify(data, null, 2)}\n`;
+  const text = `${JSON.stringify(metadata(), null, 2)}\n`;
   const path = resolve(root, "excel/generated/functions.json");
   if (!check) {
     fs.mkdirSync(dirname(path), { recursive: true });
@@ -79,7 +78,11 @@ function xml(text) {
   let position = 0;
   for (const match of text.matchAll(/<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<([^<>]+)>/g)) {
     const content = text.slice(position, match.index);
-    if (content.includes("<") || /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-f]+;)/i.test(content))
+    if (
+      (!stack.length && content.trim()) ||
+      content.includes("<") ||
+      /&(?!amp;|lt;|gt;|quot;|apos;|#\d+;|#x[\da-f]+;)/i.test(content)
+    )
       fail("Invalid XML text");
     position = match.index + match[0].length;
     if (!match[1]) continue;
