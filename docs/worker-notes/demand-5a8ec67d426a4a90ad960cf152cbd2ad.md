@@ -6,3 +6,4 @@ Ruff check and format passed, and the C release build passed. A transient sandbo
 Perltidy reproduced the owner-authorized single blank-line difference in Gum.pm; applied only that formatting change. Native reference generation finished, focused pytest is running, and the full gate has started.
 The full gate passed fixture/spec/documentation checks, rustfmt, clippy, lint baselines, and C/JavaScript/Python/shell lint; Rust workspace tests are now building. No additional source changes identified.
 Focused package verification passed: 106 pytest tests in 74.58 seconds overall, including the thread test's enforced 20-second bound. The gate continues through Rust compilation; recording targeted test durations next.
+Targeted tests passed: thread comparison 9.99 s, checked example 0.25 s, API coverage also passed (3 tests total). The gate passed all 16 tests/doc_examples.rs tests and continues through Rust Monte Carlo replay.
