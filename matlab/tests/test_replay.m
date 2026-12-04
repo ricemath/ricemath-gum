@@ -31,41 +31,13 @@ function test_replay(errors_only)
         count = count + 1;
         args = replay_args(id, decode(row{5}), single_precision);
         [value, problem] = feval(['ricemath.gum.' name], args{:});
-        if errors_only
-            assert(isempty(value) && problem.set == 0);
-            assert(~isfield(problem, 'expected') && ~isfield(problem, 'found'));
-            try
-                feval(['ricemath.gum.' name], args{:});
-                error('test:missing', 'Expected C status');
-            catch caught
-                assert(strcmp(caught.identifier, ['ricemath:gum:' problem.kind_name]));
-                assert(strcmp(caught.message, problem.message));
-            end
-        end
-        status = 0;
-        field = '-';
-        if ~isempty(problem)
-            status = problem.status;
-            if ~isempty(problem.field)
-                field = problem.field;
-            end
-        end
-        % The numbered reference counts core arguments; C counts lengths and contexts.
+        [status, field] = replay_error(name, args, problem, errors_only);
         expected_status = str2double(row{7});
         if status > 0 && mod(status, 256) == mod(expected_status, 256)
             assert_position(status, field, name);
             status = expected_status;
         end
-        value = replay_result(id, value);
-        words = cellstr(lower(dec2hex(typecast(double(value(:)), 'uint64'), 16)));
-        if isempty(value)
-            words = {};
-        end
-        expected = {};
-        if ~strcmp(row{6}, '-')
-            expected = strsplit(row{6}, ',');
-        end
-        if status ~= expected_status || ~strcmp(field, row{8}) || ~isequal(words(:), expected(:))
+        if ~same_result(id, value, row{6}) || status ~= expected_status || ~strcmp(field, row{8})
             differences = differences + 1;
             if differences <= 10
                 fprintf('Difference line %d %s: status %d/%d, field %s/%s\n', ...
@@ -83,6 +55,43 @@ function test_replay(errors_only)
     seen(:, 18) = true; % Budget fixtures use models absent from the numbered ABI.
     assert(all(seen(:)), 'Every fixture-backed bound function must have a line');
     assert(differences == 0, 'Fixture replay differences');
+end
+
+function [status, field] = replay_error(name, args, problem, both_forms)
+    % Check both public forms against the same caller-owned C detail record.
+    status = 0;
+    field = '-';
+    if isempty(problem)
+        return
+    end
+    status = problem.status;
+    if ~isempty(problem.field)
+        field = problem.field;
+    end
+    if both_forms
+        assert(problem.set == 0 && ~isfield(problem, 'expected') && ~isfield(problem, 'found'));
+        try
+            feval(['ricemath.gum.' name], args{:});
+            error('test:missing', 'Expected C status');
+        catch caught
+            assert(strcmp(caught.identifier, ['ricemath:gum:' problem.kind_name]));
+            assert(strcmp(caught.message, problem.message));
+        end
+    end
+end
+
+function same = same_result(id, value, text)
+    % Compare widened f32 and f64 values by bits, including NaN payloads.
+    value = replay_result(id, value);
+    words = {};
+    expected = {};
+    if ~isempty(value)
+        words = cellstr(lower(dec2hex(typecast(double(value(:)), 'uint64'), 16)));
+    end
+    if ~strcmp(text, '-')
+        expected = strsplit(text, ',');
+    end
+    same = isequal(words(:), expected(:));
 end
 
 function values = decode(text)
