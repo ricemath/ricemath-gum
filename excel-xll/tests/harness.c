@@ -107,10 +107,10 @@ static void edges(HMODULE dll) {
 }
 #include "replay.c"
 static double budget_sum(const double *x, size_t n, void *ctx, double *out) {
-    (void)ctx; double value=0, derivative=0; for (size_t i=0; i<n; ++i) { value += x[2*i]; derivative += x[2*i+1]; } *out=derivative; return value;
+    (void)ctx; double value=0; double derivative=0; for (size_t i=0; i<n; ++i) { value += x[2*i]; derivative += x[2*i+1]; } *out=derivative; return value;
 }
 static void budget_check(HMODULE dll) {
-    double x[]={2}, u[]={0.3}, nu[]={8}, c[1], expected[6];
+    double x[]={2}; double u[]={0.3}; double nu[]={8}; double c[1]; double expected[6];
     check(rm_gum_uncertainty_budget(budget_sum,NULL,x,1,u,1,nu,1,x,0,0.9,c,1,expected,NULL) == 0); expected[5]=c[0];
     XLOPER12 cells[3]={{.val.num=2,.xltype=xltypeNum},{.val.num=0.3,.xltype=xltypeNum},{.val.num=8,.xltype=xltypeNum}};
     XLOPER12 q[4]={0}; for (size_t i=0; i<4; ++i) { q[i].xltype=xltypeMulti; q[i].val.array.lparray=&cells[i%3]; q[i].val.array.rows=i==3 ? 0 : 1; q[i].val.array.columns=1; }
