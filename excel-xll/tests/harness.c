@@ -78,6 +78,6 @@ int main(int argc, char **argv) {
     check(open_addin() == 1);
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1); }
     exercise(dll); check(frees > 0); check(FreeLibrary(dll) != 0);
-    printf("XLL: %zu registrations, four UDFs, %u failures\n", sizeof rows / sizeof rows[0], failures);
+    printf("XLL: %u registrations, four UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
