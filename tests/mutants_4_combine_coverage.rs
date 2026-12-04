@@ -23,8 +23,17 @@ fn budget_rejects_each_invalid_probability_and_zero_degrees() {
         (f64::INFINITY, 2.0, "p"),
     ] {
         let result = ricemath_gum::uncertainty_budget(
-            &Identity, &[1.0], &[1.0], &[nu], None, p,
-            &mut [Dual { value: 0.0, derivative: 0.0 }], &mut [0.0],
+            &Identity,
+            &[1.0],
+            &[1.0],
+            &[nu],
+            None,
+            p,
+            &mut [Dual {
+                value: 0.0,
+                derivative: 0.0,
+            }],
+            &mut [0.0],
         );
         assert!(matches!(result, Err(Error::InvalidInput { name: actual, .. }) if actual == name));
     }
@@ -33,10 +42,7 @@ fn budget_rejects_each_invalid_probability_and_zero_degrees() {
 #[test]
 fn fourth_dimension_asymmetry_is_rejected() {
     let matrix = [
-        1.0_f64, 0.0, 0.0, 0.0,
-        0.0, 1.0, 0.0, 0.0,
-        0.0, 0.0, 1.0, 0.5,
-        0.0, 0.0, 0.0, 1.0,
+        1.0_f64, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.5, 0.0, 0.0, 0.0, 1.0,
     ];
     assert!(matches!(
         ricemath_gum::combined_standard_uncertainty_covariance(&[1.0; 4], &matrix),
@@ -61,10 +67,19 @@ fn zero_output_rows_and_zero_input_variance_remain_exact() {
 fn correlation_checks_every_diagonal_and_uses_its_own_scale() {
     let mut out = [0.0; 9];
     assert!(matches!(
-        output_correlation(&[4.0_f64, 0.0, 0.0, 0.0, 9.0, 0.0, 0.0, 0.0, 0.0], 3, &mut out),
+        output_correlation(
+            &[4.0_f64, 0.0, 0.0, 0.0, 9.0, 0.0, 0.0, 0.0, 0.0],
+            3,
+            &mut out
+        ),
         Err(Error::NoValue { .. })
     ));
-    output_correlation(&[4.0, 3.0, -4.0, 3.0, 9.0, 6.0, -4.0, 6.0, 16.0], 3, &mut out).unwrap();
+    output_correlation(
+        &[4.0, 3.0, -4.0, 3.0, 9.0, 6.0, -4.0, 6.0, 16.0],
+        3,
+        &mut out,
+    )
+    .unwrap();
     let expected = [1.0_f64, 0.5, -0.5, 0.5, 1.0, 0.5, -0.5, 0.5, 1.0];
     assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
 }
@@ -83,13 +98,33 @@ impl RandomSource for Words {
 
 #[test]
 fn triangular_upper_mode_is_valid_and_consumes_one_word() {
-    let mut rng = Words { words: [0; 4], calls: 0 };
+    let mut rng = Words {
+        words: [0; 4],
+        calls: 0,
+    };
     // The smallest f64 uniform is 2^-53. Width and mode offset 2^26
     // make the lower-branch displacement exactly sqrt(1/2).
     let upper = 67_108_864.0_f64;
     let result = ricemath_gum::sample(
-        &Distribution::Triangular { lower: 0.0, mode: upper, upper }, &mut rng,
-    ).unwrap();
+        &Distribution::Triangular {
+            lower: 0.0,
+            mode: upper,
+            upper,
+        },
+        &mut rng,
+    )
+    .unwrap();
     assert_eq!(result.to_bits(), libm::sqrt(0.5).to_bits());
     assert_eq!(rng.calls, 1);
+}
+
+#[test]
+fn normal_oracle_replay_covers_both_precisions() {
+    let double = common::replay::<f64, _>("normal_quantile", |_, _, a| {
+        ricemath_gum::normal_quantile(a[0])
+    });
+    let single = common::replay::<f32, _>("normal_quantile", |_, _, a| {
+        ricemath_gum::normal_quantile(a[0])
+    });
+    assert!(double.rows > 0 && single.rows > 0);
 }

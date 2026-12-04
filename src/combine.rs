@@ -467,11 +467,18 @@ mod tests {
         // times the absolute sum (slightly above two).
         let result = super::quadratic_form(
             |_| 1.0_f64,
-            |i, j| if i != j { 0.0 } else if i == 0 { 1.0 }
-                else { -(1.0 + 4.0 * f64::EPSILON) },
+            |i, j| {
+                if i != j {
+                    0.0
+                } else if i == 0 {
+                    1.0
+                } else {
+                    -(1.0 + 4.0 * f64::EPSILON)
+                }
+            },
             2,
-        ).unwrap();
+        )
+        .unwrap();
         assert_eq!(result.to_bits(), 0.0_f64.to_bits());
     }
-
 }

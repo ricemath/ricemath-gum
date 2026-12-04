@@ -293,3 +293,23 @@ pub fn sample<T: Float, R: RandomSource>(
     };
     value(result)
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::{RandomSource, gamma};
+
+    struct Counting(u64);
+    impl RandomSource for Counting {
+        fn next_u64(&mut self) -> u64 {
+            self.0 += 1;
+            0
+        }
+    }
+
+    #[test]
+    fn unit_gamma_uses_direct_rejection_without_shape_boost() {
+        let mut rng = Counting(0);
+        assert!(gamma(1.0_f64, &mut rng).unwrap() > 0.0);
+        assert_eq!(rng.0, 3);
+    }
+}
