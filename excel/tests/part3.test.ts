@@ -26,8 +26,9 @@ for (const k of [1, 2]) {
       u = [[0, k]],
       nu = [[Infinity, 7]];
     const d = [[0, k, 0, 0]];
-    const same = (actual: unknown, expected: unknown): void =>
+    const same = (actual: unknown, expected: unknown): void => {
       assert.deepEqual(packed(actual), packed(expected));
+    };
     same(f.type_a_correlation(a, a), gum.f64.typeACorrelation(a.flat(), a.flat()));
     same(f.mc_summary(a, 0.5), gum.f64.mcSummary(0.5, a.flat()));
     same(
