@@ -73,11 +73,6 @@ await test("every bound f64 native fixture replays through Excel with equal bits
     assert.ok(id && origin && input && output && status && field);
     const name = gum.functionNames[Number(id)];
     assert.ok(name);
-    const fn = bound[name];
-    if (!fn) {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
-      continue;
-    }
     const [table, index] = origin.split(":");
     assert.ok(table && index);
     let source = sources.get(table);
@@ -88,9 +83,16 @@ await test("every bound f64 native fixture replays through Excel with equal bits
           import.meta.url,
         ),
       );
+      const single = new URL(`../../tests/${table === "values" ? "fixtures" : "data"}/${table}_f32.tsv`, import.meta.url);
+      assert.ok((await fixtures(single)).length > 0);
       sources.set(table, source);
     }
     assert.ok(source[Number(index)], origin);
+    const fn = bound[name];
+    if (!fn) {
+      unbound.set(name, (unbound.get(name) ?? 0) + 1);
+      continue;
+    }
     const invoke = (): number | number[][] => fn(...(argumentsFor(name, words(input)) as never[]));
     if (Number(status) === 0) {
       const value = invoke();
