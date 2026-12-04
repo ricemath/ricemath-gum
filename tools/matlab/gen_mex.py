@@ -128,11 +128,8 @@ def vector_inputs(name: str, args: list[str]) -> tuple:
 
 def concrete(text: str, suffix: str, real: str) -> str:
     """Specialize adapter types for one precision."""
-    return (
-        text.replace("SUFFIX", suffix)
-        .replace("REAL", real)
-        .replace("DIST", "rm_gum_distribution" + suffix)
-    )
+    text = text.replace("SUFFIX", suffix).replace("REAL", real)
+    return text.replace("DIST", "rm_gum_distribution" + suffix).replace("(double)number", "number")
 
 
 def vector_result(name: str, out_decl: str, values: list[str], suffix: str, real: str) -> str:
@@ -178,7 +175,8 @@ def vector_result(name: str, out_decl: str, values: list[str], suffix: str, real
             code += f"        (({real} *)mxGetData(out))[{i}] = {prefix}.{field};\n"
         if name == "monte_carlo_adaptive":
             for i, field in enumerate(["trials", "batches", "numerical_tolerance"], 6):
-                code += f"        (({real} *)mxGetData(out))[{i}] = ({real})result.{field};\n"
+                cast = "" if field == "numerical_tolerance" else f"({real})"
+                code += f"        (({real} *)mxGetData(out))[{i}] = {cast}result.{field};\n"
     return code
 
 

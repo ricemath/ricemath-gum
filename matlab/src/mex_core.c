@@ -76,7 +76,7 @@ static uint64_t rng(void *data) {
     return bits;
 }
 #define CALLBACKS(SUFFIX, REAL, CLASS) \
-static REAL taylor##SUFFIX(const REAL *x, size_t n, void *data, REAL *out) { \
+static REAL taylor##SUFFIX(const REAL *x, size_t n, void *data, REAL (*out)) { \
     callback *ctx = data; \
     if (ctx->failed) { return (REAL)mxGetNaN(); } \
     mxArray *input = mxCreateNumericMatrix((mwSize)ctx->stride, (mwSize)n, CLASS, mxREAL); \
@@ -160,6 +160,12 @@ static mxArray *evaluate(const binding *b, const mxArray *const *a) {
     }
     return out;
 }
+static mxArray *dispatch(const binding *b, const mxArray *const *a) {
+    if (b->vector == NULL) { return evaluate(b, a); }
+    int single = 0;
+    for (int k = 0; k < b->nargs; ++k) { if (mxIsSingle(a[k])) { single = 1; } }
+    return b->vector(a, single);
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[128];
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
@@ -171,10 +177,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         const binding *b = lookup(name);
         if (b == NULL) { invalid("Unknown function"); return; }
         if (nrhs - 1 != b->nargs) { invalid("Incorrect argument count"); }
-        if (b->vector != NULL) {
-            int single = 0;
-            for (int k = 1; k < nrhs; ++k) { if (mxIsSingle(prhs[k])) { single = 1; } }
-            plhs[0] = b->vector(prhs + 1, single);
-        } else { plhs[0] = evaluate(b, prhs + 1); }
+        plhs[0] = dispatch(b, prhs + 1);
+
     }
 }
