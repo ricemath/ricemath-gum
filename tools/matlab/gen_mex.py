@@ -8,7 +8,51 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 # ABI scope of d1a5adb64f7c; later exports belong to later rows.
-SCOPE = set(["normal_cdf", "normal_quantile", "student_t_cdf", "student_t_quantile", "coverage_factor", "expanded_uncertainty", "coverage_probability", "type_b_degrees_of_freedom", "combined_standard_uncertainty", "combined_standard_uncertainty_correlated", "combined_standard_uncertainty_covariance", "effective_degrees_of_freedom", "uniform_open", "mc_summary", "sample", "monte_carlo_fixed", "monte_carlo_adaptive", "sensitivity_coefficients", "mixed_derivatives", "coverage_factor_trapezoidal", "coverage_probability_trapezoidal", "coverage_factor_arcsine", "type_b_rectangular", "type_b_triangular", "type_b_arcsine", "type_b_trapezoidal", "type_b_curvilinear_trapezoidal", "relative_uncertainty_power_model", "type_a_covariance_of_means", "type_a_correlation", "coverage_region_probability", "coverage_region_factor", "uncertainty_contributions", "contribution_shares", "output_covariance", "output_correlation", "type_a_evaluation", "gum_validation", "mc_multivariate_summary", "mc_coverage_region_factor", "second_order_standard_uncertainty", "uncertainty_budget", "monte_carlo_fixed_correlated"])
+SCOPE = {
+    "normal_cdf",
+    "normal_quantile",
+    "student_t_cdf",
+    "student_t_quantile",
+    "coverage_factor",
+    "expanded_uncertainty",
+    "coverage_probability",
+    "type_b_degrees_of_freedom",
+    "combined_standard_uncertainty",
+    "combined_standard_uncertainty_correlated",
+    "combined_standard_uncertainty_covariance",
+    "effective_degrees_of_freedom",
+    "uniform_open",
+    "mc_summary",
+    "sample",
+    "monte_carlo_fixed",
+    "monte_carlo_adaptive",
+    "sensitivity_coefficients",
+    "mixed_derivatives",
+    "coverage_factor_trapezoidal",
+    "coverage_probability_trapezoidal",
+    "coverage_factor_arcsine",
+    "type_b_rectangular",
+    "type_b_triangular",
+    "type_b_arcsine",
+    "type_b_trapezoidal",
+    "type_b_curvilinear_trapezoidal",
+    "relative_uncertainty_power_model",
+    "type_a_covariance_of_means",
+    "type_a_correlation",
+    "coverage_region_probability",
+    "coverage_region_factor",
+    "uncertainty_contributions",
+    "contribution_shares",
+    "output_covariance",
+    "output_correlation",
+    "type_a_evaluation",
+    "gum_validation",
+    "mc_multivariate_summary",
+    "mc_coverage_region_factor",
+    "second_order_standard_uncertainty",
+    "uncertainty_budget",
+    "monte_carlo_fixed_correlated",
+}
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
@@ -87,7 +131,8 @@ def main() -> int:
         for name in sorted(files.keys() | existing.keys()):
             if existing.get(name) != files.get(name):
                 print("".join(difflib.unified_diff(
-                    existing.get(name, "").splitlines(keepends=True), files.get(name, "").splitlines(keepends=True),
+                    existing.get(name, "").splitlines(keepends=True),
+                    files.get(name, "").splitlines(keepends=True),
                     fromfile=f"actual/{name}", tofile=f"expected/{name}")), end="")
         return int(files != existing)
     for name in existing.keys() - files.keys():
