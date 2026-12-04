@@ -13,3 +13,4 @@ Regression reproduction: the original dynamically linked XLL fails LoadLibrary w
 Fixed build passes with a fresh Wine prefix in 7.63 seconds and with the kept prefix in 0.04 seconds; each reports four registrations and zero failures.
 Full gate has passed fixture/spec checks, Rust clippy, C lint, JavaScript/Python/shell lint and is running Rust tests.
 No C API or UDF behavior changes were needed; the fix is confined to Windows link flags in the existing XLL gate block.
+- 2026-12-04T12:52:04Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: docs/worker-notes/demand-10febe0ded5441bcac22fddf14127cf4.md, excel/src/functions.ts, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts, tools/gate.sh, wasm/js/gum.js.
