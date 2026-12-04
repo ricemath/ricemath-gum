@@ -35,7 +35,7 @@ static int docs_line(FILE *file, char *line, size_t capacity) {
     return 1;
 }
 
-static int docs_output(FILE *file, const char expected[4][160]) {
+static int docs_output(FILE *file, char expected[4][160]) {
     char line[4096] = "<end of file>";
     for (size_t i = 0; i < 6; ++i) {
         const char *want = i == 0 ? "```text" : i == 5 ? "```" : expected[i - 1];
