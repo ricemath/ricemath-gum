@@ -243,4 +243,34 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+bad="$(grep -rnE 'mh:ignore_style|pragma Justify' matlab --include='*.m' | grep -vE 'mh:ignore_style -- .+|pragma Justify\(mh_metric, "[^"]+", "[^"]+"\);' || true)"
+if [ -n "$bad" ]; then printf '%s\n' "$bad"; exit 1; fi
+for tool in mh_style mh_lint mh_metric; do
+  if have "$tool"; then
+    if [ "$tool" = mh_metric ]; then "$tool" --ci matlab/; else "$tool" matlab/; fi
+  fi
+done
+
+step "MATLAB: MEX gateway C lint"
+if have mkoctfile; then
+  M_INC="$(mkoctfile -p OCTINCLUDEDIR)"
+  M_FLAGS="-std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla"
+  if have gcc; then gcc $M_FLAGS -fanalyzer -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$M_INC" -c matlab/src/mex_core.c -o /dev/null; fi
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- $M_FLAGS -Icapi/include -Imatlab/src -Imatlab/generated -isystem "$M_INC"; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c; fi
+fi
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if have octave && have mkoctfile; then
+  cargo build --offline --locked $J --release -p ricemath-gum-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_gum_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_gum_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-gum-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_GUM_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
+
 printf '\nGATE GREEN\n'
