@@ -2,8 +2,8 @@ function result = type_b_triangular(varargin)
 % TYPE_B_TRIANGULAR Type b triangular.
 % Usage: result = ricemath.gum.type_b_triangular(half_width)
 % Input half_width: real array (quantity units); scalar expansion supported.
-% Output: real array, broadcast shape; single if an input is single.
+% Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('type_b_triangular', varargin{:});
+    result = ricemath_gum_call('type_b_triangular', 0, varargin{:});
 end
