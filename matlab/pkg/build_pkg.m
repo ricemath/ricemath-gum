@@ -51,5 +51,7 @@ function archive = build_pkg(out_dir, mex_file)
     end
     clear close_index;
     archive = fullfile(out_dir, [name '.tar.gz']);
-    tar(archive, {name}, stage);
+    tar_file = fullfile(stage, [name '.tar']);
+    tar(tar_file, {name}, stage);
+    gzip(tar_file, out_dir);
 end
