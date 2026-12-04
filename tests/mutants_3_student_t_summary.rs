@@ -117,5 +117,5 @@ fn quantile_overflow_reports_no_value() {
 #[test]
 fn cauchy_cdf_at_beta_switch() {
     let got = student_t_cdf(-1.0_f64, 1.0).unwrap();
-    assert!(got.to_bits().abs_diff(0.25_f64.to_bits()) <= 1);
+    assert_eq!(got.to_bits(), 0.25_f64.to_bits());
 }

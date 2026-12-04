@@ -8,3 +8,4 @@ Added finite-type overflow assertions and an oracle accuracy probe; mutation swe
 Overflow tests are written; oracle probe identified correctly rounded quantile rows for stricter regression assertions. No production changes were needed.
 Strict oracle cases and maximum-bracket equality tests are written; restarting mutation verification against the current tests, selecting the packet mutations exactly to fit the session.
 Drafted equivalence explanations and audited all eight timeout loops: neither bracketing nor integer binary search has an independent iteration cap; production code remains unchanged.
+All 18 library tests and eight new integration tests pass; gate started. Cauchy switch and beta boundary references are correctly rounded, so their checks can compare exact bits.
