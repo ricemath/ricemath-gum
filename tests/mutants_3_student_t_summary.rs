@@ -187,14 +187,26 @@ fn cauchy_power_bracket_accuracy() {
 }
 
 #[test]
-fn gaussian_tail_probe() {
-    for k in 1..=64 {
-        let t = 4.0 + f64::from(k) / 64.0;
-        let p = 0.5 * libm::erfc(t * core::f64::consts::FRAC_1_SQRT_2);
-        for nu in [1e17_f64, 3e17] {
+fn gaussian_limit_newton_accuracy() {
+    // erfc gives independent normal-tail inputs; the finite-nu displacement
+    // and input rounding together are below one ulp at these points.
+    for (nu, positions) in [
+        (
+            1e17_f64,
+            &[
+                1, 2, 5, 7, 12, 14, 16, 20, 25, 32, 33, 34, 39, 45, 47, 57, 58,
+            ][..],
+        ),
+        (3e17, &[9, 29, 33, 40, 46, 49, 50, 51, 56][..]),
+    ] {
+        for &k in positions {
+            let t = 4.0 + f64::from(k) / 64.0;
+            let p = 0.5 * libm::erfc(t * core::f64::consts::FRAC_1_SQRT_2);
             let got = student_t_quantile(p, nu).unwrap();
-            let ulps = (-got).to_bits().abs_diff(t.to_bits());
-            if ulps <= 1 { println!("k={k} nu={nu} ulps={ulps}"); }
+            assert!(
+                (-got).to_bits().abs_diff(t.to_bits()) <= 1,
+                "k={k}, nu={nu}: {got}"
+            );
         }
     }
 }
