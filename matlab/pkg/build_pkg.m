@@ -2,6 +2,8 @@ function archive = build_pkg(out_dir, mex_file)
     % BUILD_PKG Stage an Octave binary package entirely under out_dir.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
+    assert(ischar(out_dir) && isrow(out_dir) && ~isempty(out_dir), ...
+           'Package output must be a nonempty directory path');
     assert(exist(mex_file, 'file') == 3 || exist(mex_file, 'file') == 2, ...
            'MEX file does not exist');
     ancestor = make_absolute_filename(out_dir);
