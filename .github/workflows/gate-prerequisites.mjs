@@ -132,3 +132,33 @@ test('Given gate steps, when optional paths are inspected, then only repository 
   }
   assert.doesNotMatch(gate, /\b(?:have|have_go|xll_ready)\b|rustup target list.*grep|CGO_ENABLED=0 go test/);
 });
+
+function releaseCase(change = (citation, zenodo) => [citation, zenodo]) {
+  return sandbox((root) => {
+    const [citation, zenodo] = change(
+      readFileSync(new URL('../../CITATION.cff', import.meta.url), 'utf8'),
+      readFileSync(new URL('../../.zenodo.json', import.meta.url), 'utf8'),
+    );
+    writeFileSync(join(root, 'CITATION.cff'), citation);
+    writeFileSync(join(root, '.zenodo.json'), zenodo);
+    const start = gate.indexOf('step "release files: CITATION.cff and .zenodo.json"');
+    assert.ok(start >= 0, 'release file check exists');
+    const end = gate.indexOf('\nstep ', start + 1);
+    return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c',
+      `step() { :; }\n${gate.slice(start, end < 0 ? undefined : end)}`], {
+      cwd: root, encoding: 'utf8', timeout: 5000,
+    });
+  });
+}
+
+for (const [name, change, status] of [
+  ['real release files', undefined, 0],
+  ['CITATION.cff with a DOI', (c, z) => [`${c}\ndoi: "10.1234/example"\n`, z], 1],
+  ['.zenodo.json with a DOI', (c, z) => [c, JSON.stringify({ ...JSON.parse(z), doi: '10.1234/example' })], 1],
+]) {
+  test(`Given ${name}, when release file check runs, then status is ${status}`, () => {
+    const result = releaseCase(change);
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, status, result.stdout + result.stderr);
+  });
+}
