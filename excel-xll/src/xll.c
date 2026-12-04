@@ -106,6 +106,7 @@ static void multiply(const double *a, const double *b, double *out, size_t width
         if (s[k] == s[i]+s[j] && t[k] == t[i]+t[j]) { out[k] = out[k] + a[i]*b[j]; }
     } } }
 }
+// cppcheck-suppress constParameterCallback ; The C callback ABI requires a mutable void context pointer.
 static double taylor(const double *x, size_t n, void *ctx, double *out) {
     const Model *m = ctx; double acc[10] = {0}; acc[0] = m->model == 1 ? 1 : 0;
     for (size_t i = 0; i < n; ++i) { double next[10]; const double *v = x+i*m->width;
@@ -114,6 +115,7 @@ static double taylor(const double *x, size_t n, void *ctx, double *out) {
     }
     memcpy(out, acc+1, (m->width-1)*sizeof *out); return acc[0];
 }
+// cppcheck-suppress constParameterCallback ; The C callback ABI requires a mutable void context pointer.
 static double model_value(const double *x, size_t n, void *ctx) {
     const Model *m = ctx; double v = m->model == 1 ? 1 : 0;
     for (size_t i = 0; i < n; ++i) { if (m->model == 1) { v = v*x[i]; } else { v = v + (m->model == 0 ? x[i] : x[i]*x[i]); } } return v;
