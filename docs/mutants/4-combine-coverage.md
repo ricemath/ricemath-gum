@@ -1,4 +1,4 @@
-Previously missed: 36; killed: pending final scan; equivalent: pending final scan.
+Previously missed: 36; killed: 19; equivalent: 12; unresolved: 5 normal-quantile comparisons.
 
 Production code is unchanged. Tests use exact arithmetic, documented sampling draw order,
 validation error order, and existing independent oracle rows. The worker notes record
