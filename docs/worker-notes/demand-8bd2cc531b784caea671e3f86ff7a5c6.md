@@ -8,3 +8,5 @@ Tests written first failed with exit 4 on the missing gateway. Implementing the 
 Scalar gateway and all four gate steps are written. Checking miss_hit, strict C lint and native fixture bit replay next.
 
 First native bit replay passes, but Octave bsxfun identity expansion did not fill all broadcast elements; replacing it with indexed replication. Strict lint also needs an explicit null guard after lookup.
+
+All four Octave tests pass in 10.138 seconds. GCC analyzer, clang-tidy, cppcheck and miss_hit pass; generator complexity refactored without exceptions. Starting full gate.
