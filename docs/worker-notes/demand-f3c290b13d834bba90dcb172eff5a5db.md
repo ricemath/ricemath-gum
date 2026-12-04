@@ -22,3 +22,4 @@ Wasm doctests pass on isolated retry. A temporary diagnostic proved the bracket 
 Expanded strict quantile checks to all 39 nonzero fixture cases observed to be correctly rounded, removed temporary diagnostics, and restarted the three-comparison check.
 Started a complete 579-mutation scan with all relevant summary/Student t test targets; the second gate has passed workspace doctests and reached no_std tests.
 Found a distinguishing overflow edge for the parity mutation: m=u32::MAX and q=1 makes the replacement gap+2 overflow in checked arithmetic. Added a constant-space private regression.
+Added accurate closed-form CDF checks immediately around the beta switching surface; the parity overflow regression is being verified independently of the long sweep.
