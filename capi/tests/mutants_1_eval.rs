@@ -4,6 +4,7 @@
 use core::ffi::c_void;
 use core::ops::{Add, Mul};
 use core::ptr;
+use core::ffi::CStr;
 use ricemath_gum::{Dual, Jet, Model, Scalar};
 use ricemath_gum_capi::*;
 
@@ -233,4 +234,42 @@ fn second_order_matches_core() {
             ricemath_gum::second_order_standard_uncertainty(&Core, &x, &u, &mut work).unwrap();
         close(out, want, &format!("n={n}"));
     }
+}
+
+#[test]
+fn positioned_kinds_and_names_are_exact() {
+    for (kind, name) in [
+        (0, c"ok"), (1, c"invalid_input"), (2, c"no_value"),
+        (3, c"no_convergence"), (4, c"null_pointer"), (5, c"panic"),
+        (6, c"unknown_error"), (255, c"unknown"),
+    ] {
+        for high in [0, 256, 65_536, i32::MIN, -256] {
+            let code = high | kind;
+            assert_eq!(rm_gum_error_kind(code), kind);
+            // SAFETY: the export returns a static NUL-terminated string.
+            let actual = unsafe { CStr::from_ptr(rm_gum_error_kind_name(code)) };
+            assert_eq!(actual, name);
+        }
+    }
+}
+
+#[test]
+fn detail_text_truncates_at_exact_capacity() {
+    let field = "abcdefghijklmnopqrstuvwxyz0123456789";
+    let reason = "é".repeat(64);
+    // Error text is static in the core; leak only this small test-owned string.
+    let reason = Box::leak(reason.into_boxed_str());
+    let error = ricemath_gum::Error::InvalidInput { name: field, reason };
+    let detail = fault_of(&error, &["other", field]).detail();
+    assert_eq!(detail.code, 513);
+    assert_eq!((detail.set, detail.expected, detail.found, detail.index), (0, 0, 0, 0));
+    assert_eq!((detail.expected_value.to_bits(), detail.found_value.to_bits()), (0, 0));
+    // SAFETY: both detail arrays are initialized with a terminating NUL.
+    let actual_field = unsafe { CStr::from_ptr(detail.field.as_ptr()) };
+    assert_eq!(actual_field.to_bytes(), &field.as_bytes()[..31]);
+    // SAFETY: the initialized reason array contains a terminating NUL.
+    let actual_reason = unsafe { CStr::from_ptr(detail.reason.as_ptr()) };
+    assert_eq!(actual_reason.to_str().unwrap(), "é".repeat(63));
+    assert_eq!(detail.field[31], 0);
+    assert_eq!(&detail.reason[126..], &[0, 0]);
 }
