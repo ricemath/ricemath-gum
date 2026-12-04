@@ -29,7 +29,7 @@ COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 def argument(declaration: str, index: int, ctype: str) -> str:
     """Render a checked scalar read, retaining all 64 bits of random words."""
-    kind = declaration.split()[0]
+    kind = declaration.split(maxsplit=1)[0]
     reader = {"uint64_t": "word", "uint32_t": "count", "double": "number"}[kind]
     value = f"{reader}(a[{index}], i)"
     return f"(float){value}" if kind == "double" and ctype == "float" else value
