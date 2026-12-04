@@ -566,3 +566,36 @@ fn put<T>(slice: &mut [T], i: usize, v: T) -> Result<(), Error> {
         .ok_or(invalid("work", "has the wrong length"))? = v;
     Ok(())
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::{coverage_counts, u32_floor};
+
+    #[test]
+    fn floor_domain_and_integer_edges() {
+        for v in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -1.0, -0.5] {
+            assert_eq!(u32_floor(v), None, "{v}");
+        }
+        for (v, expected) in [
+            (0.0, 0), (-0.0, 0), (0.5, 0), (1.0, 1), (1.5, 1),
+            (2_147_483_648.0, 2_147_483_648),
+            (4_294_967_294.5, u32::MAX - 1),
+            (4_294_967_295.0, u32::MAX),
+            (4_294_967_295.5, u32::MAX),
+        ] {
+            assert_eq!(u32_floor(v), Some(expected), "{v}");
+        }
+        assert_eq!(u32_floor(4_294_967_296.0), None);
+    }
+
+    #[test]
+    fn coverage_rank_and_parity_boundaries() {
+        assert_eq!(coverage_counts(3, 1.0 / 3.0).unwrap(), (1, 1));
+        assert_eq!(coverage_counts(4, 0.5).unwrap(), (2, 1));
+        assert_eq!(coverage_counts(5, 0.4).unwrap(), (2, 2));
+        assert_eq!(coverage_counts(4, 0.75).unwrap(), (3, 1));
+        for (m, p) in [(4, 0.0), (4, 1.0), (4, 2.0), (0, 0.5)] {
+            assert!(coverage_counts(m, p).is_err(), "m={m}, p={p}");
+        }
+    }
+}
