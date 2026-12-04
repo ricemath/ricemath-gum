@@ -9,3 +9,7 @@ Wine 9 is installed, but its server tries to create /run/user/1001/wine outside 
 Confirmed -static-libgcc removes libgcc_s_seh-1.dll from the XLL import table; only Windows system DLL imports remain.
 Focused Wine harness passes: 4 registrations, four UDFs, 0 failures. The isolated mount view permits Wine server setup without changing protected host paths.
 Starting the complete project gate with the same isolated mount view; no repository sandbox workaround is added to the gate.
+Regression reproduction: the original dynamically linked XLL fails LoadLibrary with error 126 using the same harness and Wine prefix.
+Fixed build passes with a fresh Wine prefix in 7.63 seconds and with the kept prefix in 0.04 seconds; each reports four registrations and zero failures.
+Full gate has passed fixture/spec checks, Rust clippy, C lint, JavaScript/Python/shell lint and is running Rust tests.
+No C API or UDF behavior changes were needed; the fix is confined to Windows link flags in the existing XLL gate block.
