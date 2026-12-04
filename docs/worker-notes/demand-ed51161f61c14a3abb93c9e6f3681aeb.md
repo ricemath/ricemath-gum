@@ -20,3 +20,5 @@ Measured Excel steps: functions-json 0 s (not present), tsc source plus test che
 Progress: default and no_std Rust tests, rustdoc, and the C smoke tests passed. The full gate is checking language bindings; no files under excel/ have changed during validation.
 
 Full gate stopped at Go staticcheck: its default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME and Go lint caches under target/ to keep all writes in the checkout.
+
+Rerun: the cache override is active, and the unchanged gate is progressing through its mandatory checks again. No further source edits are needed.
