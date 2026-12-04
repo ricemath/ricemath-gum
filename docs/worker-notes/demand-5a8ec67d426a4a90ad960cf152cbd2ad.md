@@ -3,3 +3,4 @@ I will preserve the plan and restrict changes to the authorized files and any ex
 I will run focused Python checks and the declared project gate, then record the result.
 The named Python files and release-document lines already exist; I checked their coverage against the packet and am building native references for focused verification.
 Ruff check and format passed, and the C release build passed. A transient sandbox ENOSPC blocked launches and a notes update; command launch has recovered, so verification continues.
+Perltidy reproduced the owner-authorized single blank-line difference in Gum.pm; applied only that formatting change. Native reference generation finished, focused pytest is running, and the full gate has started.
