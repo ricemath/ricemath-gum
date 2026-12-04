@@ -20,15 +20,16 @@ function compareOutput(document: string, actual: string): void {
     assert.equal(lines[i], expected[i], `Example output differs at line ${String(i + 1)}`);
   }
 }
-await test("documented Excel example matches the wasm output and source", async (): Promise<void> => {
+await test("Excel example matches the documented output and source", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
   const wasm = process.env.RICEMATH_GUM_WASM;
   assert.ok(wasm, "RICEMATH_GUM_WASM must name the wasm module");
   const example = new URL("../examples/example.ts", import.meta.url);
-  const result = spawnSync(process.execPath, ["--experimental-strip-types", fileURLToPath(example), wasm], {
-    encoding: "utf8",
-    timeout: 10000,
-  });
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", fileURLToPath(example), wasm],
+    { encoding: "utf8", timeout: 10000 },
+  );
   assert.equal(result.status, 0, result.stderr);
   compareOutput(document, result.stdout);
   assert.equal(block(document, "ts", marker), await readFile(example, "utf8"));
@@ -36,10 +37,20 @@ await test("documented Excel example matches the wasm output and source", async 
 await test("changed example output fails with the differing line", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
   const output = block(document, "text", marker);
-  const changed = document.replace(output, output.replace(/^[^\n]+/, "changed output"));
-  assert.throws((): void => compareOutput(changed, output), /differs at line 1/);
+  const lines = output.trimEnd().split("\n");
+  for (let i = 0; i < lines.length; i++) {
+    const changed = [...lines];
+    changed[i] = "changed output";
+    const altered = document.replace(output, `${changed.join("\n")}\n`);
+    assert.throws(
+      (): void => compareOutput(altered, output),
+      new RegExp(`differs at line ${String(i + 1)}\\b`),
+    );
+  }
+  assert.throws((): void => compareOutput(document, `${output}extra line\n`), /differs at line 9/);
+  assert.throws((): void => compareOutput(document, ""), /differs at line 1/);
 });
-await test("document covers every Excel id, required section and owner checks", async (): Promise<void> => {
+await test("document covers all IDs, sections and owner checks", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
   const metadata = JSON.parse(
     await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
@@ -47,7 +58,15 @@ await test("document covers every Excel id, required section and owner checks", 
   for (const { id } of metadata.functions) {
     assert.ok(document.includes(`\`GUM.${id}\``), `Missing Excel id: ${id}`);
   }
-  for (const section of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const section of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(document.includes(`## ${section}\n`), `Missing section: ${section}`);
   }
   assert.match(document, /Owner steps/);
