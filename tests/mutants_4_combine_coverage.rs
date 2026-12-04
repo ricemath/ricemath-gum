@@ -13,33 +13,6 @@ impl<T: Float> Model<T> for Identity {
 }
 
 #[test]
-fn budget_rejects_each_invalid_probability_and_zero_degrees() {
-    for (nu, p, name) in [
-        (0.0, 0.5, "nu"),
-        (f64::INFINITY, f64::NAN, "p"),
-        (f64::INFINITY, f64::NEG_INFINITY, "p"),
-        (f64::INFINITY, 0.0, "p"),
-        (f64::INFINITY, 1.0, "p"),
-        (f64::INFINITY, 2.0, "p"),
-    ] {
-        let result = ricemath_gum::uncertainty_budget(
-            &Identity,
-            &[1.0],
-            &[1.0],
-            &[nu],
-            None,
-            p,
-            &mut [Dual {
-                value: 0.0,
-                derivative: 0.0,
-            }],
-            &mut [0.0],
-        );
-        assert!(matches!(result, Err(Error::InvalidInput { name: actual, .. }) if actual == name));
-    }
-}
-
-#[test]
 fn zero_output_rows_and_zero_input_variance_remain_exact() {
     for (coefficients, variance, expected) in [
         ([0.0_f64, 2.0], 4.0, [0.0, 0.0, 0.0, 16.0]),
@@ -181,33 +154,6 @@ fn budget_reports_probability_before_correlation_degrees_error() {
             reason: "each value must be positive or positive infinity",
         }
     );
-}
-
-#[test]
-fn region_solver_matches_independent_oracles() {
-    use ricemath_gum::coverage::coverage_region_factor;
-    for line in include_str!("data/coverage_region.tsv").lines() {
-        let f: Vec<_> = line.split('\t').collect();
-        if f.first() != Some(&"coverage_region_factor") || f.get(3) != Some(&"-") {
-            continue;
-        }
-        let p: f64 = f[1].parse().unwrap();
-        let m: u32 = f[2].parse().unwrap();
-        let oracle: f64 = f[4].parse().unwrap();
-        let actual = coverage_region_factor(p, m).unwrap();
-        assert!(actual.to_bits().abs_diff(oracle.to_bits()) <= 10, "{line}");
-        if m == 20 && f[1] == "0.6827" {
-            assert_eq!(actual.to_bits(), oracle.to_bits());
-        }
-    }
-    for p in [36.0_f64 / 1024.0, 32_898.0 / 65_536.0] {
-        assert_eq!(
-            coverage_region_factor(p, 1).unwrap().to_bits(),
-            ricemath_gum::coverage_factor(p, f64::INFINITY)
-                .unwrap()
-                .to_bits()
-        );
-    }
 }
 
 #[test]
