@@ -2,7 +2,6 @@
 #include "ricemath_gum.h"
 #include <stdint.h>
 #include <stddef.h>
-#include <windows.h>
 #include <math.h>
 #include <string.h>
 #define CAP ((size_t)RM_GUM_MAX_INPUTS * RM_GUM_MAX_INPUTS)
@@ -81,7 +80,8 @@ static int registration(XLOPER12 *module, const char *proc, const char *types, c
     const char *strings[] = {proc, types, name, "", "", "ricemath gum", "", "", help};
     XLOPER12 values[9] = {0}; XLOPER12 answer = {0}; XCHAR buffers[9][256]; XLOPER12 *args[10];
     args[0] = module;
-    for (size_t i = 0; i < 9; ++i) { if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1; }
+    for (size_t i = 0; i < 9; ++i) {
+        if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1; }
         else { text(&values[i], buffers[i], strings[i]); } args[i + 1] = &values[i]; }
     return excel(xlfRegister, &answer, 10, args) == xlretSuccess && answer.xltype == xltypeNum;
 }

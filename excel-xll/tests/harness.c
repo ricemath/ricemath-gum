@@ -3,7 +3,6 @@
 #include "ricemath_gum.h"
 #include <stdint.h>
 #include <stddef.h>
-#include <windows.h>
 #include <stdio.h>
 #include <string.h>
 

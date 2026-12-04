@@ -1,7 +1,7 @@
 /* Own declarations for the 64-bit Windows Excel C ABI; no SDK header required. */
 #ifndef RICEMATH_XLL_ABI_H
 #define RICEMATH_XLL_ABI_H
-#include <windows.h>
+#include <windows.h> // IWYU pragma: export
 #include <stddef.h>
 #include <stdint.h>
 #ifndef _WIN64
