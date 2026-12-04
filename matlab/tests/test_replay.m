@@ -121,9 +121,8 @@ function args = replay_args(id, a, narrow)
     switch id
         case 12
             args = {typecast(raw, 'uint64')};
-            if narrow
-                args{end + 1} = 'single';
-            end
+            selector = {{}, {'single'}};
+            args = [args, selector{narrow + 1}];
         case 13
             args = {a(2:end), a(1)};
         case 14
@@ -223,14 +222,9 @@ function value = replay_result(id, value)
         return
     end
     if isstruct(value)
-        record = value;
-        value = record.out;
-        fields = fieldnames(record);
-        for k = 2:numel(fields)
-            if ~any(strcmp(fields{k}, {'values', 'work', 'x'}))
-                value = [value; record.(fields{k})];
-            end
-        end
+        fields = setdiff(fieldnames(value), {'values', 'work', 'x'}, 'stable');
+        parts = cellfun(@(key) value.(key), fields, 'UniformOutput', false);
+        value = vertcat(parts{:});
     end
     if any(id == [24, 25, 36])
         value = value(2:end);
@@ -255,7 +249,7 @@ function assert_position(status, field, name)
         expected = expected + 256 * position;
     end
     assert(status == expected, sprintf('%s field %s: C status %d expected %d', ...
-                                      name, field, status, expected));
+                                       name, field, status, expected));
 end
 
 %!test
