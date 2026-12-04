@@ -392,6 +392,37 @@ fn monte_carlo_fields_reuse_one_simulation() {
     check::<f32>();
 }
 #[test]
+fn monte_carlo_cache_separates_inputs_and_preserves_errors() {
+    fn check<T: Float>() {
+        let mut replay = SummaryReplay { last: None };
+        let mut calls = 0;
+        let error = Error::NoConvergence { reason: "test" };
+        let mut run = |variant: &str, n, args: &[T], expected_calls| {
+            assert_eq!(
+                replay.field(variant, n, args, || {
+                    calls += 1;
+                    Err(error)
+                }),
+                Err(error)
+            );
+            assert_eq!(calls, expected_calls);
+        };
+        let base = "first/normal/s21/d2/mean";
+        run(base, 1, &[T::ZERO], 1);
+        run("first/normal/s21/d2/u", 1, &[T::ZERO], 1);
+        run(base, 1, &[-T::ZERO], 2);
+        run(base, 1, &[T::ONE], 3);
+        run(base, 2, &[T::ONE], 4);
+        run(base, 2, &[T::ONE, T::ONE], 5);
+        run("first/normal/s22/d2/mean", 2, &[T::ONE, T::ONE], 6);
+        run("first/normal/s22/d3/mean", 2, &[T::ONE, T::ONE], 7);
+        run("linear/normal/s22/d3/mean", 2, &[T::ONE, T::ONE], 8);
+        run("linear/rectangular/s22/d3/mean", 2, &[T::ONE, T::ONE], 9);
+    }
+    check::<f64>();
+    check::<f32>();
+}
+#[test]
 fn report_matches_the_committed_file() {
     let mut json = String::from("[\n");
     report::<f64>(&mut json, "f64");
