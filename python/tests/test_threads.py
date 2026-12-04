@@ -55,6 +55,15 @@ def test_threads_equal_serial_bits() -> None:
         if previous is None or reference_size(row) < reference_size(previous):
             selected[key] = row
     rows = list(selected.values())
+    # Small constant-input Monte Carlo cases also exercise successful native calls
+    # without replaying the long statistical fixtures in the thread timing budget.
+    for precision in ("f64", "f32"):
+        for name, arguments in (
+            ("monte_carlo_fixed", (0, 0.5, 1, 4, 1, 0, 1.0, 0.0, 0.0)),
+            ("monte_carlo_fixed_correlated", (0, 0.5, 1, 4, 1, 1.0, 0.0)),
+            ("monte_carlo_adaptive", (0, 0.5, 1, 20000, 1, 1, 0, 1.0, 0.0, 0.0)),
+        ):
+            rows.append(Row(precision, name, "thread-constant", arguments, (), 0, "-"))
     # Native R records omit budgets because their fixture models are outside the ABI set.
     # Add an identity-model budget in each precision without changing any fixture.
     rows += [
@@ -74,6 +83,9 @@ def test_threads_equal_serial_bits() -> None:
     }:
         pytest.fail("native rows do not cover every function and precision")
     serial = [call_bits(row) for row in rows]
+    for row, result in zip(rows, serial, strict=True):
+        if row.label.startswith("thread-") and isinstance(result[0], type):
+            pytest.fail(f"{row.name}: supplemental valid call raised {result}")
     # The C library has no state; each call makes its own detail struct. ctypes releases
     # the lock during native calls and reacquires it for Python callbacks.
     with ThreadPoolExecutor(max_workers=8) as executor:
