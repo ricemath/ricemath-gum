@@ -1,4 +1,4 @@
-function result = effective_degrees_of_freedom(varargin)
+function [result, err] = effective_degrees_of_freedom(varargin)
 % EFFECTIVE_DEGREES_OF_FREEDOM Effective degrees of freedom.
 % Usage: result = ricemath.gum.effective_degrees_of_freedom(c, u, nu)
 % Input c: real vector.
@@ -14,5 +14,9 @@ function result = effective_degrees_of_freedom(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('effective_degrees_of_freedom', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('effective_degrees_of_freedom', 1, varargin{:});
+    else
+        result = ricemath_gum_call('effective_degrees_of_freedom', 1, varargin{:});
+    end
 end

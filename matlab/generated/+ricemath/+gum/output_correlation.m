@@ -1,4 +1,4 @@
-function result = output_correlation(varargin)
+function [result, err] = output_correlation(varargin)
 % OUTPUT_CORRELATION Output correlation.
 % Usage: result = ricemath.gum.output_correlation(u_y, m)
 % Input u_y: real vector.
@@ -13,5 +13,9 @@ function result = output_correlation(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('output_correlation', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('output_correlation', 1, varargin{:});
+    else
+        result = ricemath_gum_call('output_correlation', 1, varargin{:});
+    end
 end

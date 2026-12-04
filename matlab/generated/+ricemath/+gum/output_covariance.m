@@ -1,4 +1,4 @@
-function result = output_covariance(varargin)
+function [result, err] = output_covariance(varargin)
 % OUTPUT_COVARIANCE Output covariance.
 % Usage: result = ricemath.gum.output_covariance(c, m, v)
 % Input c: real vector.
@@ -14,5 +14,9 @@ function result = output_covariance(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('output_covariance', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('output_covariance', 1, varargin{:});
+    else
+        result = ricemath_gum_call('output_covariance', 1, varargin{:});
+    end
 end

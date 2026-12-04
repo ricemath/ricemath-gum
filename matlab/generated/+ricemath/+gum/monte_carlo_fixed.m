@@ -1,4 +1,4 @@
-function result = monte_carlo_fixed(varargin)
+function [result, err] = monte_carlo_fixed(varargin)
 % MONTE_CARLO_FIXED Monte carlo fixed.
 % Usage: result = ricemath.gum.monte_carlo_fixed(model, inputs, rng, p, values)
 % Input model: real vector.
@@ -16,5 +16,9 @@ function result = monte_carlo_fixed(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('monte_carlo_fixed', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('monte_carlo_fixed', 1, varargin{:});
+    else
+        result = ricemath_gum_call('monte_carlo_fixed', 1, varargin{:});
+    end
 end

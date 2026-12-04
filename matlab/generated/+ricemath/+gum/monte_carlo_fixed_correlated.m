@@ -1,4 +1,4 @@
-function result = monte_carlo_fixed_correlated(varargin)
+function [result, err] = monte_carlo_fixed_correlated(varargin)
 % MONTE_CARLO_FIXED_CORRELATED Monte carlo fixed correlated.
 % Usage: result = ricemath.gum.monte_carlo_fixed_correlated(model, mean, v, rng, p, values)
 % Input model: real vector.
@@ -17,5 +17,9 @@ function result = monte_carlo_fixed_correlated(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('monte_carlo_fixed_correlated', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('monte_carlo_fixed_correlated', 1, varargin{:});
+    else
+        result = ricemath_gum_call('monte_carlo_fixed_correlated', 1, varargin{:});
+    end
 end

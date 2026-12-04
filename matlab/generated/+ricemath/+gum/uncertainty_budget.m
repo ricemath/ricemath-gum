@@ -1,4 +1,4 @@
-function result = uncertainty_budget(varargin)
+function [result, err] = uncertainty_budget(varargin)
 % UNCERTAINTY_BUDGET Uncertainty budget.
 % Usage: result = ricemath.gum.uncertainty_budget(model, x, u, nu, r, p)
 % Input model: real vector.
@@ -17,5 +17,9 @@ function result = uncertainty_budget(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('uncertainty_budget', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('uncertainty_budget', 1, varargin{:});
+    else
+        result = ricemath_gum_call('uncertainty_budget', 1, varargin{:});
+    end
 end

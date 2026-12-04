@@ -1,4 +1,4 @@
-function result = student_t_cdf(varargin)
+function [result, err] = student_t_cdf(varargin)
 % STUDENT_T_CDF Student t cdf.
 % Usage: result = ricemath.gum.student_t_cdf(t, nu)
 % Input t: real array (dimensionless); scalar expansion supported.
@@ -6,5 +6,9 @@ function result = student_t_cdf(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('student_t_cdf', 0, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('student_t_cdf', 0, varargin{:});
+    else
+        result = ricemath_gum_call('student_t_cdf', 0, varargin{:});
+    end
 end

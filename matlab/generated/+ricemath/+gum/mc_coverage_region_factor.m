@@ -1,4 +1,4 @@
-function result = mc_coverage_region_factor(varargin)
+function [result, err] = mc_coverage_region_factor(varargin)
 % MC_COVERAGE_REGION_FACTOR Mc coverage region factor.
 % Usage: result = ricemath.gum.mc_coverage_region_factor(values, m, estimate, covariance, p)
 % Input values: real vector.
@@ -16,5 +16,9 @@ function result = mc_coverage_region_factor(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('mc_coverage_region_factor', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('mc_coverage_region_factor', 1, varargin{:});
+    else
+        result = ricemath_gum_call('mc_coverage_region_factor', 1, varargin{:});
+    end
 end

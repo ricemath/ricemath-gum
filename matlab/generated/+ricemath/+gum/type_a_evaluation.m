@@ -1,4 +1,4 @@
-function result = type_a_evaluation(varargin)
+function [result, err] = type_a_evaluation(varargin)
 % TYPE_A_EVALUATION Type a evaluation.
 % Usage: result = ricemath.gum.type_a_evaluation(values)
 % Input values: real vector.
@@ -12,5 +12,9 @@ function result = type_a_evaluation(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('type_a_evaluation', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('type_a_evaluation', 1, varargin{:});
+    else
+        result = ricemath_gum_call('type_a_evaluation', 1, varargin{:});
+    end
 end
