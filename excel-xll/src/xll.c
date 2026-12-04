@@ -98,6 +98,7 @@ static XLOPER12 *contributions(int32_t (*fn)(const double *, size_t, const doubl
 }
 /* Models: 0 sum, 1 product, 2 sum of squares, matching the numbered fixture ABI. */
 typedef struct { unsigned model; size_t width; } Model;
+static Model *model_context(void *ctx) { return ctx; }
 static void multiply(const double *a, const double *b, double *out, size_t width) {
     static const unsigned s[] = {0,1,0,2,1,0,3,2,1,0}; static const unsigned t[] = {0,0,1,0,1,2,0,1,2,3};
     if (width == 2) { out[0] = a[0]*b[0]; out[1] = a[1]*b[0] + a[0]*b[1]; return; }
@@ -106,18 +107,16 @@ static void multiply(const double *a, const double *b, double *out, size_t width
         if (s[k] == s[i]+s[j] && t[k] == t[i]+t[j]) { out[k] = out[k] + a[i]*b[j]; }
     } } }
 }
-// cppcheck-suppress constParameterCallback ; The C callback ABI requires a mutable void context pointer.
 static double taylor(const double *x, size_t n, void *ctx, double *out) {
-    const Model *m = ctx; double acc[10] = {0}; acc[0] = m->model == 1 ? 1 : 0;
+    const Model *m = model_context(ctx); double acc[10] = {0}; acc[0] = m->model == 1 ? 1 : 0;
     for (size_t i = 0; i < n; ++i) { double next[10]; const double *v = x+i*m->width;
         if (m->model == 1) { multiply(acc, v, next, m->width); memcpy(acc, next, m->width*sizeof *acc); }
         else { if (m->model == 2) { multiply(v, v, next, m->width); v = next; } for (size_t k = 0; k < m->width; ++k) { acc[k] = acc[k] + v[k]; } }
     }
     memcpy(out, acc+1, (m->width-1)*sizeof *out); return acc[0];
 }
-// cppcheck-suppress constParameterCallback ; The C callback ABI requires a mutable void context pointer.
 static double model_value(const double *x, size_t n, void *ctx) {
-    const Model *m = ctx; double v = m->model == 1 ? 1 : 0;
+    const Model *m = model_context(ctx); double v = m->model == 1 ? 1 : 0;
     for (size_t i = 0; i < n; ++i) { if (m->model == 1) { v = v*x[i]; } else { v = v + (m->model == 0 ? x[i] : x[i]*x[i]); } } return v;
 }
 static uint64_t random_word(void *ctx) { uint64_t *state = ctx; *state += UINT64_C(0x9e3779b97f4a7c15); uint64_t z = *state; z = (z^(z>>30))*UINT64_C(0xbf58476d1ce4e5b9); z = (z^(z>>27))*UINT64_C(0x94d049bb133111eb); return z^(z>>31); }
