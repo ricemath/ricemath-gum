@@ -1,4 +1,4 @@
-Previously not caught: 38; killed by this row: 29; equivalent: 7; unresolved: 2.
+Previously not caught: 38; killed by this row: 30; equivalent: 7; unresolved: 1.
 
 The tests use exact integer/rank cases, closed beta and Cauchy identities, and
 independently generated quantile values in `tests/fixtures/values.tsv`.
@@ -21,7 +21,6 @@ line numbers, which still match the production functions.
 
 | Location | Mutation | Finding |
 |---|---|---|
-| `student_t.rs:271:29` | `>` to `>=` | The Cauchy quartile takes a different bracket and changes result bits, so this is not claimed equivalent; an independent accuracy regression that rejects it is still needed. |
 | `student_t.rs:295:30` | `>` to `>=` | Equality at the Newton lower endpoint has not been distinguished by the fixture and closed-form tests, and equivalence is not established. |
 
 ## Timeout loop audit
@@ -47,7 +46,7 @@ independent safety cap. The fraction and Newton loops have explicit limits of
 The targeted cargo-mutants 27.1.0 run tested 49 mutations (the 46 packet
 mutations plus three neighboring operators): 28 caught, 13 missed, eight timed
 out; subsequent runs caught `110:18`, `166:25`, `summary.rs:360:20`, and
-`summary.rs:508:29`, leaving the seven equivalents and two unresolved entries.
+`summary.rs:508:29`, and `student_t.rs:271:29`, leaving seven equivalents and one unresolved entry.
 Runs use two workers, a ten-second mutation timeout, and the relevant Rust test
 targets to keep verification bounded; the complete 579-mutation sweep is ongoing.
 

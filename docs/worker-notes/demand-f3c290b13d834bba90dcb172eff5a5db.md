@@ -34,3 +34,4 @@ Testing further Cauchy power-of-four brackets against the independent cotangent 
 The extra normal-limit test did not distinguish Newton >=. The broad scan has checked 169 mutations so far; its beta-switch survivor is already caught by the later focused neighbor test.
 Selected three Cauchy power brackets whose independent cotangent references agree within two ulps, and am checking whether that valid accuracy bound catches the changed bracket.
 Investigating Newton equality with normal-tail inputs at degrees where the Student correction is below one ulp, using erfc as an independent closed-form input source.
+Cauchy cotangent accuracy at power-of-four brackets killed quantile >= at line 271. The report now records 30 kills, seven equivalents, and only the Newton lower-endpoint comparison unresolved.
