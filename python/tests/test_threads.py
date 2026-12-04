@@ -37,9 +37,23 @@ def call_bits(row: Row) -> tuple:
     )
 
 
-def test_threads_equal_serial_bits() -> None:
-    """Given eight threads, when every function runs four times, then serial bits agree in 20 s."""
-    start = monotonic()
+def supplemental_rows() -> list[Row]:
+    """Supply small successful Monte Carlo calls and budgets absent from R records."""
+    cases = (
+        ("monte_carlo_fixed", (0, 0.5, 1, 4, 1, 0, 1.0, 0.0, 0.0)),
+        ("monte_carlo_fixed_correlated", (0, 0.5, 1, 4, 1, 1.0, 0.0)),
+        ("monte_carlo_adaptive", (0, 0.5, 1, 20000, 1, 1, 0, 1.0, 0.0, 0.0)),
+        ("uncertainty_budget", (0, 0.95, 1, 1.0, 1, 0.1, 1, 10.0)),
+    )
+    return [
+        Row(precision, name, "thread-constant", arguments, (), 0, "-")
+        for precision in ("f64", "f32")
+        for name, arguments in cases
+    ]
+
+
+def thread_rows() -> list[Row]:
+    """Select reference calls in both precisions and add small valid model cases."""
     rows, count = load_rows()
     if not rows or len(rows) != count:
         pytest.fail("missing or incomplete native rows")
@@ -55,33 +69,18 @@ def test_threads_equal_serial_bits() -> None:
         if previous is None or reference_size(row) < reference_size(previous):
             selected[key] = row
     rows = list(selected.values())
-    # Small constant-input Monte Carlo cases also exercise successful native calls
-    # without replaying the long statistical fixtures in the thread timing budget.
-    for precision in ("f64", "f32"):
-        for name, arguments in (
-            ("monte_carlo_fixed", (0, 0.5, 1, 4, 1, 0, 1.0, 0.0, 0.0)),
-            ("monte_carlo_fixed_correlated", (0, 0.5, 1, 4, 1, 1.0, 0.0)),
-            ("monte_carlo_adaptive", (0, 0.5, 1, 20000, 1, 1, 0, 1.0, 0.0, 0.0)),
-        ):
-            rows.append(Row(precision, name, "thread-constant", arguments, (), 0, "-"))
-    # Native R records omit budgets because their fixture models are outside the ABI set.
-    # Add an identity-model budget in each precision without changing any fixture.
-    rows += [
-        Row(
-            precision,
-            "uncertainty_budget",
-            "thread-identity",
-            (0, 0.95, 1, 1.0, 1, 0.1, 1, 10.0),
-            (),
-            0,
-            "-",
-        )
-        for precision in ("f64", "f32")
-    ]
+    rows += supplemental_rows()
     if {(row.name, row.precision) for row in rows} != {
         (name, precision) for name in TABLE for precision in ("f64", "f32")
     }:
         pytest.fail("native rows do not cover every function and precision")
+    return rows
+
+
+def test_threads_equal_serial_bits() -> None:
+    """Given eight threads, when every function runs four times, then serial bits agree in 20 s."""
+    start = monotonic()
+    rows = thread_rows()
     serial = [call_bits(row) for row in rows]
     for row, result in zip(rows, serial, strict=True):
         if row.label.startswith("thread-") and isinstance(result[0], type):
