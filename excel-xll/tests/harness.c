@@ -114,7 +114,7 @@ static void budget_check(HMODULE dll) {
     check(rm_gum_uncertainty_budget(budget_sum,NULL,x,1,u,1,nu,1,x,0,0.9,c,1,expected,NULL) == 0); expected[5]=c[0];
     XLOPER12 cells[3]={{.val.num=2,.xltype=xltypeNum},{.val.num=0.3,.xltype=xltypeNum},{.val.num=8,.xltype=xltypeNum}};
     XLOPER12 q[4]={0}; for (size_t i=0; i<4; ++i) { q[i].xltype=xltypeMulti; q[i].val.array.lparray=&cells[i%3]; q[i].val.array.rows=i==3 ? 0 : 1; q[i].val.array.columns=1; }
-    FARPROC proc=GetProcAddress(dll,"xll_uncertainty_budget"); double b[]={0,0.9}; const XLOPER12 *got=replay_budget(proc,b,q); check(got->xltype==xltypeMulti && got->val.array.columns==6);
+    FARPROC proc=GetProcAddress(dll,"xll_uncertainty_budget"); if (proc == NULL) { check(0); return; } double b[]={0,0.9}; const XLOPER12 *got=replay_budget(proc,b,q); check(got->xltype==xltypeMulti && got->val.array.columns==6);
     if (got->xltype==xltypeMulti && got->val.array.columns==6) { for (size_t i=0; i<6; ++i) { same_bits(got->val.array.lparray[i].val.num,expected[i]); } }
     b[0]=0.5; numeric_error(replay_budget(proc,b,q)); size_t n=1; check(hex_values("-",expected,6,&n) && n==0);
 }
