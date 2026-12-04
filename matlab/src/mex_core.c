@@ -211,6 +211,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) {
         if (nrhs != 1) { invalid("Command takes no arguments"); }
         plhs[0] = strcmp(name, "version") == 0 ? mxCreateString(rm_gum_version()) : functions();
+        if (nlhs > 1) { plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL); }
         return;
     }
     const binding *b = lookup(name);
