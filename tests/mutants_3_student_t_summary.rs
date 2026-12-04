@@ -185,3 +185,15 @@ fn cauchy_power_bracket_accuracy() {
         assert!(ulps <= 2, "k={k}: {got} vs {expected}");
     }
 }
+
+#[test]
+fn dense_gaussian_probe() {
+    for (nu, tag) in [(1e17_f64, "a"), (3e17, "b")] {
+        for k in 1..=512 {
+            let t = 4.0 + f64::from(k) / 512.0;
+            let p = 0.5 * libm::erfc(t * core::f64::consts::FRAC_1_SQRT_2);
+            let got = student_t_quantile(p, nu).unwrap();
+            if (-got).to_bits().abs_diff(t.to_bits()) == 0 { print!("{tag}{k},"); }
+        }
+    }
+}

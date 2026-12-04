@@ -38,3 +38,4 @@ Cauchy cotangent accuracy at power-of-four brackets killed quantile >= at line 2
 The Gaussian probe found 26 independently accurate large-degree points; testing them as one-ulp Newton regressions. All exploratory print-only tests have been removed.
 The Newton lower-endpoint mutant still survives independently accurate Gaussian checks; removed those non-distinguishing exploratory tests and retained the proven mutation regressions.
 Final focused clippy is running after removing probes; checking the reported large-nu defect with optional independent high-precision density quadrature when mpmath is available.
+One final dense normal-limit probe is checking whether a correctly rounded reference distinguishes the Newton comparator; the proven regressions and report remain intact.
