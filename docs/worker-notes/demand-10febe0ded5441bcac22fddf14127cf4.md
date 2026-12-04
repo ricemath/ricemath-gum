@@ -17,3 +17,4 @@ No C API or UDF behavior changes were needed; the fix is confined to Windows lin
 Full gate has passed Rust tests (std and no_std), doctests, documentation, microcontroller builds, C smoke checks and C documentation examples; now checking Go.
 Gate stopped at Go staticcheck because its default cache is outside writable roots. Retrying with XDG_CACHE_HOME inside target/xll; no source change is needed.
 Gate retry uses only task-local caches and a task-local Wine runtime mount; all original gate steps remain enabled.
+Gate retry continues through the original test suite; focused Wine load regression remains verified before and after the link change.
