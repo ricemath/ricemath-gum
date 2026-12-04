@@ -932,9 +932,7 @@ mod tests {
         for (text, expected) in [("abcd", "abc"), ("abé", "ab"), ("éab", "éa"), ("é", "é")] {
             let mut dst = [0; 4];
             copy_text(text, &mut dst);
-            let mut bytes = expected
-                .bytes()
-                .map(|b| c_char::from_ne_bytes([b]));
+            let mut bytes = expected.bytes().map(|b| c_char::from_ne_bytes([b]));
             for slot in dst {
                 assert_eq!(slot, bytes.next().unwrap_or(0));
             }

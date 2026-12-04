@@ -290,3 +290,44 @@ fn detail_text_truncates_at_exact_capacity() {
     assert_eq!(detail.field[31], 0);
     assert_eq!(&detail.reason[126..], &[0, 0]);
 }
+
+unsafe extern "C" fn bad_jet(_: *const f64, _: usize, _: *mut c_void, out: *mut f64) -> f64 {
+    // SAFETY: jet exports supply nine writable coefficient slots.
+    unsafe { core::slice::from_raw_parts_mut(out, 9) }.fill(f64::NAN);
+    f64::NAN
+}
+
+#[test]
+fn derivative_errors_preserve_output_and_report_position() {
+    for (n, model, expected) in [
+        (
+            65,
+            Some(jet_cb as unsafe extern "C" fn(_, _, _, _) -> _),
+            769,
+        ),
+        (3, None, 260),
+        (3, Some(bad_jet), 2),
+    ] {
+        let x = inputs(n);
+        let mut out = [-123.0_f64; 10];
+        let mut detail = fault_of(&ricemath_gum::Error::NoValue { reason: "dirty" }, &[]).detail();
+        // SAFETY: disjoint live buffers cover all lengths; null callback is checked.
+        let code = unsafe {
+            rm_gum_mixed_derivatives(
+                model,
+                ptr::null_mut(),
+                x.as_ptr(),
+                n,
+                0,
+                1,
+                out.as_mut_ptr(),
+                &raw mut detail,
+            )
+        };
+        assert_eq!(code, expected);
+        assert_eq!(detail.code, expected);
+        assert_eq!(rm_gum_error_kind(code), expected & 255);
+        assert_eq!(detail.set, 0);
+        assert_eq!(out.map(f64::to_bits), [-123.0_f64; 10].map(f64::to_bits));
+    }
+}
