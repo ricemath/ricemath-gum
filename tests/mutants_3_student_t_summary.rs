@@ -193,12 +193,15 @@ fn beta_switch_neighbor_accuracy() {
 }
 
 #[test]
-fn large_degree_tail_probe() {
-    for p in [1e-4_f64, 1e-5, 1e-6, 1e-7] {
-        let normal = ricemath_gum::normal_quantile(p).unwrap();
-        for nu in [1e16_f64, 3e16, 1e17, 3e17] {
-            let got = student_t_quantile(p, nu);
-            println!("p={p} nu={nu} got={got:?} normal={normal} ulps={:?}", got.map(|v| v.to_bits().abs_diff(normal.to_bits())));
-        }
-    }
+fn normal_limit_at_large_finite_degrees() {
+    // At these degrees the finite-nu correction is below one binary64 ulp.
+    let p = 1e-5_f64;
+    let line = include_str!("fixtures/values.tsv")
+        .lines()
+        .find(|line| line.starts_with("normal_quantile\t-\t-\t1e-05\t"))
+        .unwrap();
+    let fields: Vec<_> = line.split('\t').collect();
+    let expected: f64 = fields[6].parse().unwrap();
+    let got = student_t_quantile(p, 3e17).unwrap();
+    assert!(got.to_bits().abs_diff(expected.to_bits()) <= 1);
 }

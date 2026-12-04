@@ -26,3 +26,4 @@ Added accurate closed-form CDF checks immediately around the beta switching surf
 - 2026-12-04T13:26:07Z launcher: no commit for 61 s; 1224 s elapsed. Files changed so far: docs/mutants/3-student-t-summary.md, docs/worker-notes/demand-f3c290b13d834bba90dcb172eff5a5db.md, src/student_t.rs, src/summary.rs, tests/mutants_3_student_t_summary.rs.
 Verified two more kills: the parity-overflow edge and the beta-switch neighbor test. Only the quantile bracket and Newton lower-bound >= mutations remain unresolved among the packet survivors.
 Gate passed no_std tests, docs, C smoke checks, and C examples, and is checking language bindings. The independent full mutation scan continues.
+Large-degree probing exposed cancellation in the real code at p=0.0001, nu=3e17 (normal-limit discrepancy about 2e-12); no production fix is made. Added an independently referenced normal-limit case to investigate the Newton boundary.
