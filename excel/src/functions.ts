@@ -286,8 +286,14 @@ export function type_a_covariance_of_means(x: number[][], y: number[][]): number
 }
 
 type Range = number[][];
-function tabulate(fn: () => Record<string, number | readonly number[]>): Range {
+function tabulate<T extends number | boolean>(fn: () => Record<string, T | readonly T[]>): T[][] {
   return call(() => [Object.values(fn()).flat()]);
+}
+function modelId(value: number): number {
+  return integer(value, "model", 0, 2);
+}
+function count(value: number, name: string): number {
+  return integer(value, name, 0, 16777216);
 }
 /** Correlation of paired observation means.
  * @customfunction TYPE_A_CORRELATION
@@ -325,18 +331,16 @@ export function gum_validation(
   u_mc: number,
   significant_digits: number,
 ): (number | boolean)[][] {
-  return call(() => [
-    Object.values(
-      engine().f64.gumValidation(
-        y,
-        u_expanded,
-        low,
-        high,
-        u_mc,
-        integer(significant_digits, "significant_digits", 1, 6),
-      ),
+  return tabulate<number | boolean>(() =>
+    engine().f64.gumValidation(
+      y,
+      u_expanded,
+      low,
+      high,
+      u_mc,
+      integer(significant_digits, "significant_digits", 1, 6),
     ),
-  ]);
+  );
 }
 /** Estimate and covariance of multivariate trials.
  * @customfunction MC_MULTIVARIATE_SUMMARY
@@ -345,9 +349,7 @@ export function gum_validation(
  * @returns One row: estimate in output units, then covariance in output-unit products, row by row.
  */
 export function mc_multivariate_summary(values: Range, m: number): Range {
-  return tabulate(() =>
-    engine().f64.mcMultivariateSummary(integer(m, "m", 0, 16777216), values.flat()),
-  );
+  return tabulate(() => engine().f64.mcMultivariateSummary(count(m, "m"), values.flat()));
 }
 /** Empirical multivariate coverage factor.
  * @customfunction MC_COVERAGE_REGION_FACTOR
@@ -367,7 +369,7 @@ export function mc_coverage_region_factor(
 ): number {
   return call(() =>
     engine().f64.mcCoverageRegionFactor(
-      integer(m, "m", 0, 16777216),
+      count(m, "m"),
       p,
       estimate.flat(),
       covariance.flat(),
@@ -398,10 +400,10 @@ export function monte_carlo_fixed(
 ): Range {
   return tabulate(() =>
     engine().f64.monteCarloFixed(
-      integer(model, "model", 0, 2),
+      modelId(model),
       p,
       word(rng, "rng"),
-      integer(values, "values", 0, 16777216),
+      count(values, "values"),
       distributions(inputs),
     ),
   );
@@ -426,10 +428,10 @@ export function monte_carlo_fixed_correlated(
 ): Range {
   return tabulate(() =>
     engine().f64.monteCarloFixedCorrelated(
-      integer(model, "model", 0, 2),
+      modelId(model),
       p,
       word(rng, "rng"),
-      integer(values, "values", 0, 16777216),
+      count(values, "values"),
       mean.flat(),
       v.flat(),
     ),
@@ -455,10 +457,10 @@ export function monte_carlo_adaptive(
 ): Range {
   return call(() => {
     const v = engine().f64.monteCarloAdaptive(
-      integer(model, "model", 0, 2),
+      modelId(model),
       p,
       word(rng, "rng"),
-      integer(values, "values", 0, 16777216),
+      count(values, "values"),
       integer(significant_digits, "significant_digits", 1, 15),
       distributions(inputs),
     );
@@ -544,14 +546,7 @@ export function uncertainty_budget(
   p: number,
 ): Range {
   return tabulate(() =>
-    engine().f64.uncertaintyBudget(
-      integer(model, "model", 0, 2),
-      p,
-      x.flat(),
-      u.flat(),
-      nu.flat(),
-      r.flat(),
-    ),
+    engine().f64.uncertaintyBudget(modelId(model), p, x.flat(), u.flat(), nu.flat(), r.flat()),
   );
 }
 /** Independent uncertainty contributions.
