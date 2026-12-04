@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { test } from 'node:test';
+
+const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
+const tools = `c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports
+  golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic
+  perltidy podchecker prove python3 ruff rustup staticcheck tsc wine
+  x86_64-w64-mingw32-gcc eslint prettier`.split(/\s+/);
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+
+function sandbox(run) {
+  const root = mkdtempSync(join(tmpdir(), 'gum-gate-'));
+  try {
+    mkdirSync(join(root, 'bin'));
+    mkdirSync(join(root, 'tools'));
+    writeFileSync(join(root, 'tools/gate.sh'), gate);
+    symlinkSync('/usr/bin/dirname', join(root, 'bin/dirname'));
+    return run(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+function prerequisiteCase({ missing, absentTarget, rustupFails, module, component, packageName } = {}) {
+  return sandbox((root) => {
+    for (const tool of tools) {
+      if (tool === missing) continue;
+      let body = 'exit 0';
+      if (tool === 'cargo') body = component
+        ? `exit 9`
+        : `echo 'unexpected cargo invocation' >&2; exit 73`;
+      if (tool === 'rustup') body = rustupFails ? 'exit 9'
+        : `printf '%s\\n' ${targets.filter((t) => t !== absentTarget).join(' ')}`;
+      if ((tool === 'perl' && module === 'perl') || (tool === 'python3' && module === 'python')) body = 'exit 9';
+      writeFileSync(join(root, 'bin', tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+    }
+    const prefix = join(root, '.local/share/ricemath-js-tools');
+    for (const name of ['@types/node', 'typescript-eslint']) {
+      if (name !== packageName) mkdirSync(join(prefix, 'node_modules', name), { recursive: true });
+    }
+    return spawnSync('/bin/bash', ['tools/gate.sh'], {
+      cwd: root, encoding: 'utf8', timeout: 5000,
+      env: { HOME: root, PATH: join(root, 'bin'), RICEMATH_JS_TOOLS: prefix },
+    });
+  });
+}
+
+function failed(result, message) {
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(result.stderr.includes(message), result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+}
+
+for (const tool of tools) {
+  test(`Given missing ${tool}, when gate runs, then prerequisites fail before cargo`, () => {
+    failed(prerequisiteCase({ missing: tool }), `required tool ${tool} is not installed`);
+  });
+}
+for (const target of targets) {
+  test(`Given missing ${target}, when gate runs, then target prerequisite fails`, () => {
+    failed(prerequisiteCase({ absentTarget: target }), `required Rust target ${target} is not installed (rustup target add ${target})`);
+  });
+}
+test('Given failing rustup, when gate runs, then listing error is reported', () => {
+  failed(prerequisiteCase({ rustupFails: true }), 'cannot list installed Rust targets');
+});
+for (const [module, message] of [['perl', 'Perl module Test2::V0'], ['python', 'Python module pytest']]) {
+  test(`Given missing ${module} module, when gate runs, then module prerequisite fails`, () => {
+    failed(prerequisiteCase({ module }), `required ${message} is missing`);
+  });
+}
+for (const packageName of ['@types/node', 'typescript-eslint']) {
+  test(`Given missing ${packageName}, when gate runs, then package prerequisite fails`, () => {
+    failed(prerequisiteCase({ packageName }), `required JavaScript package ${packageName} is not installed`);
+  });
+}
+for (const component of ['rustfmt', 'clippy']) {
+  test(`Given missing ${component}, when gate runs, then component prerequisite fails`, () => {
+    failed(prerequisiteCase({ component }), 'required Rust component rustfmt is not installed');
+  });
+}
+
+function workflowCase(content) {
+  return sandbox((root) => {
+    if (content !== undefined) {
+      mkdirSync(join(root, '.github/workflows'), { recursive: true });
+      writeFileSync(join(root, '.github/workflows/ci.yml'), content);
+    }
+    const start = gate.indexOf('step "workflow actions are pinned by full commit hash"');
+    assert.ok(start >= 0, 'workflow pin check exists');
+    const end = gate.indexOf('\nstep ', start + 1);
+    return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c',
+      `step() { :; }\n${gate.slice(start, end < 0 ? undefined : end)}`], {
+      cwd: root, encoding: 'utf8', timeout: 5000, env: { ...process.env, PATH: process.env.PATH },
+    });
+  });
+}
+for (const [name, content, status] of [
+  ['no workflows', undefined, 0],
+  ['unpinned action', 'steps:\n  - uses: actions/checkout@v4\n', 1],
+  ['pinned action', `steps:\n  - uses: actions/checkout@${'a'.repeat(40)} # v4\n`, 0],
+  ['missing tag', `steps:\n  - uses: actions/checkout@${'a'.repeat(40)}\n`, 1],
+  ['nested action', `steps:\n  - uses: owner/repo/path@${'A'.repeat(40)} # v1\n`, 0],
+]) {
+  test(`Given ${name}, when workflow pin check runs, then status is ${status}`, () => {
+    const result = workflowCase(content);
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, status, result.stdout + result.stderr);
+  });
+}
