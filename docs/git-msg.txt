@@ -1,0 +1,3 @@
+Split the multiple declaration in matlab/src/mex_core.c invoke() for clang-tidy
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
