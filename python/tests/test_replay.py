@@ -160,11 +160,12 @@ def model_callback(kind: int, width: int, precision: str) -> Callable:
                 if width == 1:
                     term = [rounded(left[0] * value[0])]
                 elif width == DUAL_WIDTH:
-                    # Reuse the public dual product helper, rounding each product first.
-                    term = list(product([left[0], left[1], value[0], value[1]])[:1])
+                    scalar, derivative = product([left[0], left[1], value[0], value[1]])
                     term = [
-                        rounded(term[0]),
-                        rounded(rounded(left[1] * value[0]) + rounded(left[0] * value[1])),
+                        rounded(scalar),
+                        rounded(rounded(left[1] * value[0]) + rounded(left[0] * value[1]))
+                        if precision == "f32"
+                        else derivative[0],
                     ]
                 else:
                     term = [0.0] * width
@@ -290,7 +291,9 @@ def compare_call(row: Row) -> str | None:
     args, output, only_output = call_arguments(row)
     code, field, kind, words = 0, "-", 0, ()
     try:
-        result = TABLE[row.name][row.precision == "f32"](*args)
+        double, single, _, _ = TABLE[row.name]
+        function = single if row.precision == "f32" else double
+        result = function(*args)
     except g.GumError as error:
         code, field, kind = error.status, error.name or "-", error.kind
     else:
