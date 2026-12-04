@@ -32,3 +32,4 @@ Go static analysis passed again; race tests now use checkout-local temporary sto
 Main Go package race tests passed; remaining Go checks continue without storage errors.
 Go and C-backed race tests and benchmarks passed; cross-platform Go builds are running.
 Go cross builds passed; Perl syntax and lint checks continue. Blank note lines removed to preserve the task line budget.
+Full gate is blocked by an unchanged-base perltidy mismatch in perl/lib/Math/RiceMath/Gum.pm (one blank line). Protected Perl paths remain unchanged; running remaining gate steps separately.
