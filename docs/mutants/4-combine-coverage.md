@@ -1,4 +1,4 @@
-Previously missed: 36; killed: 21; equivalent: 12. Three normal-quantile mutants remain unresolved.
+Previously missed: 36; killed: 23; equivalent: 12. One normal-quantile mutant remains unresolved.
 
 Production code is unchanged. Tests use exact arithmetic, documented sampling draw order,
 validation error order, and existing independent oracle rows. The worker notes record
@@ -26,13 +26,11 @@ validation commands and execution limits.
 | Location | Mutation | Finding |
 |---|---|---|
 | `normal.rs:136:67`, `normal_quantile` | `<` to `<=` | This accepts a Newton candidate equal to the upper bracket; no distinguishing input or proof covering floating-point rounding has been established, so it is not classified as equivalent. |
-| `normal.rs:141:18`, `normal_quantile` | `-` to `+` | The displacement stop changes subnormal f32 results (for example input bits 11079), but the changed result in the examined cases is closer to the f64 inverse, so no inferior baseline bits are asserted as a reference. |
-| `normal.rs:141:18`, `normal_quantile` | `-` to `/` | As with addition, replacing the displacement stop changes the subnormal result at input bits 11079 and requires a justified regression or a separate numerical-behavior decision. |
 
-At input `f32::from_bits(11079)`, the baseline result is two representable values
-below the nearest f32 rounding of the f64 inverse; both displacement-stop mutants
-return that nearest rounding. This is an observed accuracy limitation, not a claimed
-violation of the existing fixture tolerances. Production code is unchanged.
+The two displacement-stop mutations are caught by an independent Gaussian-tail bound
+at a subnormal f64 probability. Integration by parts gives an alternating expansion of
+the Mills ratio; scaling by the probability avoids underflow and retaining the exact
+square residual avoids cancellation. No production result is stored as a reference.
 
 ## Timeout audit
 
@@ -51,8 +49,8 @@ toward the decimal order for finite positive uncertainty. No production fix is i
 ## Validation
 
 Cargo-mutants 27.1.0, filtered to the exact original 36 mutation names, reports
-21 caught, 15 missed, and zero timeouts with `--lib --test mutants_4_combine_coverage`.
-Every remaining MISSED mutation appears above, including the three unresolved cases.
+23 caught, 13 missed, and zero timeouts with `--lib --test mutants_4_combine_coverage`.
+Every remaining MISSED mutation appears above, including the unresolved upper-bracket comparison.
 The initial unrestricted six-file run was interrupted after its 882-candidate discovery
 and baseline (23 seconds build, 42 seconds test); no complete unrestricted scan is claimed.
 Runs used `nice -n 10`, two workers, and a two-task jobserver per the repository CPU rule.
