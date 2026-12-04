@@ -1,3 +1,8 @@
+/* Clang's size_t typedef is in this private fragment. include-cleaner on some
+   versions does not treat stddef.h as the provider. GCC keeps the public header. */
+#ifdef __clang__
+#include <__stddef_size_t.h>
+#endif
 #include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_gum.h"
@@ -22,23 +27,23 @@ static XLOPER12 *scalar(int32_t code, double value) {
     result.xltype = xltypeNum; result.val.num = value; return &result;
 }
 static int slice(XLOPER12 *input, double *values, size_t *len) {
-    XLOPER12 multi = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 coerced = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type}; int ok = 0;
-    if (excel == NULL || input == NULL || excel(xlCoerce, &multi, 2, args) != xlretSuccess) { return 0; }
-    if ((multi.xltype & 0xfffU) == xltypeMulti && multi.val.array.rows >= 0 &&
-        multi.val.array.columns > 0 && multi.val.array.lparray != NULL) {
-        size_t count = (size_t)multi.val.array.rows * (size_t)multi.val.array.columns;
+    if (excel == NULL || input == NULL || excel(xlCoerce, &coerced, 2, args) != xlretSuccess) { return 0; }
+    if ((coerced.xltype & 0xfffU) == xltypeMulti && coerced.val.array.rows >= 0 &&
+        coerced.val.array.columns > 0 && coerced.val.array.lparray != NULL) {
+        size_t count = (size_t)coerced.val.array.rows * (size_t)coerced.val.array.columns;
         if (count <= CAP) {
             ok = 1; *len = count;
             for (size_t i = 0; i < count; ++i) {
-                const XLOPER12 *cell = &multi.val.array.lparray[i];
+                const XLOPER12 *cell = &coerced.val.array.lparray[i];
                 if (cell->xltype == xltypeNum) { values[i] = cell->val.num; }
                 else if (cell->xltype == xltypeInt) { values[i] = cell->val.w; }
                 else { ok = 0; break; }
             }
         }
     }
-    XLOPER12 *release[] = {&multi}; excel(xlFree, NULL, 1, release); return ok;
+    XLOPER12 *release[] = {&coerced}; excel(xlFree, NULL, 1, release); return ok;
 }
 typedef int32_t (*PairFn)(const double *, size_t, const double *, size_t, double *, rm_gum_error_detail *);
 typedef int32_t (*TripleFn)(const double *, size_t, const double *, size_t, const double *, size_t, double *, rm_gum_error_detail *);
