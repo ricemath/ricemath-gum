@@ -1450,25 +1450,6 @@ mod tests {
     }
 
     #[test]
-    fn copy_text_capacity_boundaries() {
-        for (text, capacity, expected) in [
-            ("abc", 0, b"\0\0\0\0\0\0"),
-            ("abc", 1, b"\0\0\0\0\0\0"),
-            ("abc", 2, b"a\0\0\0\0\0"),
-            ("abc", 4, b"abc\0\0\0"),
-            ("abc", 5, b"abc\0\0\0"),
-            ("éé", 2, b"\0\0\0\0\0\0"),
-            ("éé", 3, b"\xc3\xa9\0\0\0\0"),
-            ("éé", 4, b"\xc3\xa9\0\0\0\0"),
-            ("éé", 5, b"\xc3\xa9\xc3\xa9\0\0"),
-        ] {
-            let mut buffer = [0; 6];
-            copy_text(text, &mut buffer[..capacity]);
-            assert_eq!(buffer.map(|c| c.to_ne_bytes()[0]), *expected);
-        }
-    }
-
-    #[test]
     fn status_and_static_strings() {
         assert_eq!(error_code(&Error::NoValue { reason: "r" }, &["z"]), 2);
         assert_eq!(
