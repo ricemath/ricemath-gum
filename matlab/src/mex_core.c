@@ -38,7 +38,6 @@ static const binding *lookup(const char *name) {
     for (size_t i = 0; i < binding_count(); ++i) {
         if (strcmp(name, bindings[i].name) == 0) { return &bindings[i]; }
     }
-    invalid("Unknown function");
     return NULL;
 }
 static int precision(int n, const mxArray *const *a) {
@@ -59,7 +58,7 @@ static int precision(int n, const mxArray *const *a) {
 }
 static mxArray *evaluate(const binding *b, const mxArray *const *a) {
     const int single = precision(b->nargs, a);
-    mxArray *out = mxCreateNumericArray((mwSize)mxGetNumberOfDimensions(a[0]), mxGetDimensions(a[0]),
+    mxArray *out = mxCreateNumericArray(mxGetNumberOfDimensions(a[0]), mxGetDimensions(a[0]),
                                       single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     for (mwIndex i = 0; (size_t)i < mxGetNumberOfElements(a[0]); ++i) {
         rm_gum_error_detail detail = {0};
@@ -84,6 +83,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         plhs[0] = strcmp(name, "version") == 0 ? mxCreateString(rm_gum_version()) : functions();
     } else {
         const binding *b = lookup(name);
+        if (b == NULL) { invalid("Unknown function"); return; }
         if (nrhs - 1 != b->nargs) { invalid("Incorrect argument count"); }
         plhs[0] = evaluate(b, prhs + 1);
     }
