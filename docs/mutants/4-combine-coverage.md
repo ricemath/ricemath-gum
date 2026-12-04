@@ -59,3 +59,9 @@ The focused tests use validation order, exact zero covariances and correlations,
 negative-variance rounding boundaries, deterministic sampling draw counts, a triangular
 join, inverse-CDF probability error, and quantile monotonicity. No generated fixture,
 production expression, dependency, or lint exception was changed.
+
+`tools/gate.sh` exited zero with final line `GATE GREEN`. The rerun set
+`XDG_CACHE_HOME`, `STATICCHECK_CACHE`, and `GOLANGCI_LINT_CACHE` to directories
+under `target/` because the default staticcheck cache is read-only.
+Latest focused clippy and std/no_std tests also pass; the nine integration tests
+complete in under one second.
