@@ -210,17 +210,16 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) {
         if (nrhs != 1) { invalid("Command takes no arguments"); }
         plhs[0] = strcmp(name, "version") == 0 ? mxCreateString(rm_gum_version()) : functions();
-    } else {
-        const binding *b = lookup(name);
-        if (b == NULL) { invalid("Unknown function"); return; }
-        if (nrhs - 1 != b->nargs) { invalid("Incorrect argument count"); }
-        rm_gum_error_detail detail = {0};
-        plhs[0] = dispatch(b, prhs + 1, &detail, force_single);
-        if (detail.code != 0) {
-            mxDestroyArray(plhs[0]);
-            plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
-        }
-        if (nlhs > 1) { plhs[1] = detail.code == 0 ? mxCreateDoubleMatrix(0, 0, mxREAL) : error_record(&detail); }
-
+        return;
     }
+    const binding *b = lookup(name);
+    if (b == NULL) { invalid("Unknown function"); return; }
+    if (nrhs - 1 != b->nargs) { invalid("Incorrect argument count"); }
+    rm_gum_error_detail detail = {0};
+    plhs[0] = dispatch(b, prhs + 1, &detail, force_single);
+    if (detail.code != 0) {
+        mxDestroyArray(plhs[0]);
+        plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    if (nlhs > 1) { plhs[1] = detail.code == 0 ? mxCreateDoubleMatrix(0, 0, mxREAL) : error_record(&detail); }
 }
