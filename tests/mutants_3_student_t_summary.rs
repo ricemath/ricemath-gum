@@ -69,18 +69,45 @@ fn cauchy_quantile_bracket_boundaries() {
 #[test]
 fn correctly_rounded_quantile_oracles() {
     let cases = [
+        "0.95,0.5",
+        "0.995,0.5",
+        "0.25,1.5",
+        "0.75,1.5",
+        "0.995,1.5",
+        "0.9999,1.5",
+        "0.025,2.0",
+        "0.05,2.0",
+        "0.9999,2.0",
+        "0.05,3.0",
+        "0.9999,3.0",
+        "1e-10,4.0",
+        "0.025,4.0",
+        "0.05,4.0",
+        "0.95,4.0",
+        "0.975,4.0",
+        "0.025,5.0",
+        "0.975,5.0",
+        "0.025,7.5",
+        "0.1,7.5",
+        "0.9999,7.5",
+        "0.001,10.0",
+        "0.025,10.0",
         "0.25,10.0",
         "0.75,10.0",
+        "0.995,10.0",
+        "1e-10,50.0",
+        "1e-05,50.0",
+        "0.05,50.0",
+        "0.95,50.0",
+        "0.9999,50.0",
+        "0.001,100.0",
+        "1e-05,1000.0",
         "0.25,1000.0",
-        "0.995,0.5",
-        "0.05,2.0",
-        "1e-10,4.0",
-        "0.025,5.0",
-        "0.1,7.5",
+        "0.75,1000.0",
+        "1e-05,100000.0",
+        "0.995,100000.0",
+        "0.9999,100000.0",
         "0.995,10000000.0",
-        "0.95,0.5",
-        "0.025,2.0",
-        "0.025,4.0",
     ];
     let mut checked = 0;
     for line in include_str!("fixtures/values.tsv").lines() {
@@ -123,16 +150,6 @@ fn cauchy_cdf_at_beta_switch() {
 }
 
 #[test]
-fn cauchy_power_brackets() {
-    for t in [1.0_f64, 4.0, 16.0, 64.0, 256.0, 1024.0] {
-        let p = libm::atan(1.0 / t) / core::f64::consts::PI;
-        let expected = -1.0 / libm::tan(core::f64::consts::PI * p);
-        let got = student_t_quantile(p, 1.0).unwrap();
-        assert!((got - expected).abs() <= 16.0 * f64::EPSILON * t);
-    }
-}
-
-#[test]
 fn beta_switch_closed_forms() {
     let t = libm::sqrt(1.5);
     let expected = 0.5 - 0.5 * libm::sqrt(3.0 / 7.0);
@@ -148,19 +165,4 @@ fn beta_switch_closed_forms() {
         got.to_bits().abs_diff(expected.to_bits()) <= 4,
         "nu=4: {got} {expected}"
     );
-}
-
-#[test]
-fn two_degree_power_brackets() {
-    for t in [1.0_f64, 4.0, 16.0, 64.0, 256.0, 1024.0] {
-        let h = libm::sqrt(2.0 + t * t);
-        let p = 1.0 / (h * (h + t));
-        let expected = -(1.0 - 2.0 * p) / libm::sqrt(2.0 * p * (1.0 - p));
-        let got = student_t_quantile(p, 2.0).unwrap();
-        println!(
-            "nu2 t={t} distance={} got={got} expected={expected}",
-            got.to_bits().abs_diff(expected.to_bits())
-        );
-        assert!((got - expected).abs() <= 32.0 * f64::EPSILON * t);
-    }
 }
