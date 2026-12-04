@@ -141,7 +141,8 @@ export async function load(source) {
     const functions = { call: (/** @type {string} */ name, /** @type {readonly (number | bigint)[]} */ args) => call(name, args, single) };
     for (const [member, name, schema] of members) {
       const names = schema.split(' ');
-      functions[member] = (.../** @type {unknown[]} */ args) => {
+      /** @param {...unknown} args */
+      functions[member] = (...args) => {
         if (args.length !== names.length) throw new GumError(STATUS.BAD_CALL, 'bad_call', '', 'wrong argument count');
         /** @type {(number | bigint)[]} */
         const slots = [];
