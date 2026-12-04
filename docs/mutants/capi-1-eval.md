@@ -1,6 +1,6 @@
 Mutants not caught before this row: 85. Killed by this row: 85. Listed as equivalent: 0 (the separate TIMEOUT mutant is treated below).
 
-Tests: `capi/tests/mutants_1_eval.rs`. Each test calls the exported C functions with a callback that returns a known cubic model and its Taylor coefficients, and compares the result with the core crate on the same model.
+Tests: `capi/tests/mutants_1_eval.rs`. Derivative tests call the exported C functions with a callback that returns a known cubic model and its Taylor coefficients, and compares the result with the core crate on the same model.
 
 | Location | Mutation | Test that kills it |
 |---|---|---|
@@ -24,6 +24,6 @@ Equivalent mutants: none found. Line 553 is only used in dual mode (`directions`
 
 ## Verification
 
-Two complete runs of cargo-mutants 27.1.0 each tested 156 candidates: 133 caught, 22 unviable, zero missed, and the separate `copy_text` timeout. All 85 mutations at the supplied callback locations were individually reported as caught; none are equivalent. Runs use `nice -n 10` and two workers to obey the repository CPU limit. The regression tests pass in less than five seconds each.
+Three complete runs of cargo-mutants 27.1.0 each tested 156 candidates: 133 caught, 22 unviable, zero missed, and the separate `copy_text` timeout. All 85 mutations at the supplied callback locations were individually reported as caught; none are equivalent. Runs use `nice -n 10` and two workers to obey the repository CPU limit. The regression tests pass in less than five seconds each.
 
 The full project gate passes Rust formatting/lints, workspace tests, no_std tests/builds, C checks, and Go checks, then stops at a pre-existing perltidy difference in `perl/lib/Math/RiceMath/Gum.pm` (a blank line after `%home`). That file is unchanged from the supplied reference commit and is outside this row. Go caches need writable paths here; verification used `XDG_CACHE_HOME`, `GOCACHE`, and `GOLANGCI_LINT_CACHE` under `target/`.
