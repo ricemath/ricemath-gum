@@ -39,7 +39,7 @@ static _Thread_local double replay_args[1048576], replay_expected[5000];
 static _Thread_local XLOPER12 replay_cells[1048576];
 static int hex_values(char *text, double *values, size_t capacity, size_t *count) {
     *count = 0; if (strcmp(text,"-") == 0) { return 1; }
-    char *token = strtok(text,",");
+    const char *token = strtok(text,",");
     while (token != NULL) { char *end = NULL; if (strlen(token) != 16 || *count >= capacity) { return 0; } uint64_t bits = strtoull(token,&end,16); if (*end != '\0') { return 0; } memcpy(&values[*count],&bits,sizeof bits); ++*count; token = strtok(NULL,","); } return *count != 0;
 }
 static void range(XLOPER12 *q, size_t index, size_t start, size_t n) { q[index].xltype = xltypeMulti; q[index].val.array.lparray = replay_cells+start; q[index].val.array.rows = n == 0 ? 0 : 1; q[index].val.array.columns = n == 0 ? 1 : (int32_t)n; }
@@ -48,14 +48,14 @@ static int counted(XLOPER12 *q, size_t index, size_t *at, size_t n) {
     size_t count = (size_t)replay_args[*at]; ++*at; range(q,index,*at,count); *at += count; return 1;
 }
 static int prepare(unsigned id, size_t n, double *b) {
-    double *a = replay_args;
+    const double *a = replay_args;
     static const size_t minimum[43]={1,1,2,2,2,3,2,1,1,2,1,2,1,1,5,5,6,0,1,3,2,1,1,2,2,1,2,2,1,2,2,5,0,1,1,6,1,4,1,1,1,2,2}; if (n < minimum[id]) { return 0; }
     for (size_t i = 0; i < n; ++i) { replay_cells[i].xltype = xltypeNum; replay_cells[i].val.num = a[i]; }
     for (size_t i = 0; i < n && i < 6; ++i) { b[i] = a[i]; }
     return 1;
 }
 static int translate(unsigned id, size_t n, double *b, XLOPER12 *q) {
-    if (!prepare(id,n,b)) { return 0; } double *a=replay_args; size_t at=0;
+    if (!prepare(id,n,b)) { return 0; } const double *a=replay_args; size_t at=0;
     switch (id) {
     case 8: case 10: case 21: case 22: case 33: case 34: if (!counted(q,0,&at,n)) { return 0; } range(q,1,at,n-at); break;
     case 9: case 11: case 23: if (!counted(q,0,&at,n) || !counted(q,1,&at,n)) { return 0; } range(q,2,at,n-at); break;
