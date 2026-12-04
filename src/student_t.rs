@@ -343,4 +343,15 @@ mod mutant_tests {
         assert_eq!(Float::ln(p).to_bits(), tail.to_bits());
         assert!(super::student_t_quantile(p, 0.5).unwrap().is_finite());
     }
+    #[test]
+    fn integer_beta_fraction_at_half() {
+        // Integrating the linear beta(1,2) density gives I_(1/2)=3/4;
+        // dividing by its exact prefactor 1/8 gives a fraction of six.
+        assert_eq!(
+            fraction(1.0, 2.0, 0.5, 0.5 - f64::EPSILON * 0.25)
+                .unwrap()
+                .to_bits(),
+            6.0_f64.to_bits()
+        );
+    }
 }
