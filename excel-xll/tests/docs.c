@@ -31,8 +31,12 @@ static int docs_example(HMODULE dll, char lines[4][160]) {
 static int docs_line(FILE *file, char *line, size_t capacity) {
     if (fgets(line, (int)capacity, file) == NULL) { return 0; }
     size_t len = strlen(line);
+    if (len == 0 || len >= capacity) { return 0; }
     if (len == capacity - 1 && line[len - 1] != '\n') { return 0; }
-    line[strcspn(line, "\r\n")] = '\0';
+    while (len > 0 && (line[len - 1] == '\n' || line[len - 1] == '\r')) {
+        len -= 1;
+        line[len] = '\0';
+    }
     return 1;
 }
 
