@@ -289,6 +289,33 @@ fn report<T: Float>(json: &mut String, kind: &str) {
     });
 }
 #[test]
+fn monte_carlo_fields_reuse_one_simulation() {
+    fn check<T: Float>() {
+        let mut replay = SummaryReplay { last: None };
+        let mut calls = 0;
+        for (index, field) in ["mean", "u", "sym_low", "sym_high", "short_low", "short_high"]
+            .into_iter()
+            .enumerate()
+        {
+            let got = replay.field(&format!("first/normal/s21/d2/{field}"), 1, &[T::ONE], || {
+                calls += 1;
+                Ok(McSummary {
+                    mean: T::ZERO,
+                    standard_uncertainty: T::ONE,
+                    symmetric_low: T::TWO,
+                    symmetric_high: T::from_u32(3),
+                    shortest_low: T::from_u32(4),
+                    shortest_high: T::from_u32(5),
+                })
+            });
+            assert_eq!(report_bits(got.unwrap()), report_bits(T::from_u32(u32::try_from(index).unwrap())));
+        }
+        assert_eq!(calls, 1, "all summary fields must share one simulation");
+    }
+    check::<f64>();
+    check::<f32>();
+}
+#[test]
 fn report_matches_the_committed_file() {
     let mut json = String::from("[\n");
     report::<f64>(&mut json, "f64");
