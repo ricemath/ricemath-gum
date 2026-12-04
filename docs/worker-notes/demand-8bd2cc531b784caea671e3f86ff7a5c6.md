@@ -29,3 +29,5 @@ All MATLAB steps pass: generation 0.151 s, miss_hit 4.826 s, C lint 6.845 s, bui
 - 2026-12-04T02:32:42Z launcher: no commit for 60 s; 579 s elapsed. Files changed so far: AGENTS.md, docs/worker-notes/demand-8bd2cc531b784caea671e3f86ff7a5c6.md, matlab/generated/+ricemath/+gum/coverage_factor.m, matlab/generated/+ricemath/+gum/coverage_factor_arcsine.m, matlab/generated/+ricemath/+gum/coverage_factor_trapezoidal.m, matlab/generated/+ricemath/+gum/coverage_probability.m, matlab/generated/+ricemath/+gum/coverage_probability_trapezoidal.m, matlab/generated/+ricemath/+gum/coverage_region_factor.m, matlab/generated/+ricemath/+gum/coverage_region_probability.m, matlab/generated/+ricemath/+gum/expanded_uncertainty.m, matlab/generated/+ricemath/+gum/normal_cdf.m, matlab/generated/+ricemath/+gum/normal_quantile.m.
 
 Full gate workspace tests passed; no_std tests are in progress. No source changes remain planned.
+
+Full gate stopped at existing Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/, without changing any existing gate step.
