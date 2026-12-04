@@ -25,3 +25,4 @@ Gate remains active in Go cross builds with no new failure output; preserving th
 Go cross builds completed; gate moved to Perl syntax, documentation and lint checks.
 Perl syntax, lint and formatting checks pass; Perl fixture replay tests are running without failures so far.
 Perl: 277 tests pass. WebAssembly: 3833 fixture rows match native bits. Gate continues through Python and Excel wrappers before XLL.
+Python gate suite passes all 106 tests. MATLAB generated-file and lint checks pass; waiting for the remaining gate steps.
