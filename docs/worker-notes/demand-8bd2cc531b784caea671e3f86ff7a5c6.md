@@ -33,3 +33,5 @@ Main Go package race tests passed; remaining Go checks continue without storage 
 Go and C-backed race tests and benchmarks passed; cross-platform Go builds are running.
 Go cross builds passed; Perl syntax and lint checks continue. Blank note lines removed to preserve the task line budget.
 Full gate is blocked by an unchanged-base perltidy mismatch in perl/lib/Math/RiceMath/Gum.pm (one blank line). Protected Perl paths remain unchanged; running remaining gate steps separately.
+Confirmed the perltidy mismatch with the gate Perl environment against byte-identical base content; no task source causes it.
+Remaining gate segment: Perl tests passed (152 tests); WebAssembly and subsequent checks are running.
