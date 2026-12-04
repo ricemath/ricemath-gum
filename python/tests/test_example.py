@@ -59,5 +59,6 @@ def test_document_covers_public_api() -> None:
         if line.startswith("|")
         for name in re.findall(r"`(\w+)`", line.split("|")[1])
     }
-    if names != set(g.__all__):
-        pytest.fail(f"API table differs from __all__: {names ^ set(g.__all__)}")
+    exports = set(vars(g)["__all__"])
+    if names != exports:
+        pytest.fail(f"API table differs from __all__: {names ^ exports}")

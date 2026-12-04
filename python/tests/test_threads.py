@@ -24,7 +24,8 @@ def reference_size(row: Row) -> int:
 def call_bits(row: Row) -> tuple:
     """Capture all result bits, numeric buffers and call-local error details."""
     args, _, _ = call_arguments(row)
-    function = TABLE[row.name][row.precision == "f32"]
+    f64, f32, _, _ = TABLE[row.name]
+    function = f32 if row.precision == "f32" else f64
     try:
         result = function(*args)
     except g.GumError as error:
@@ -33,7 +34,7 @@ def call_bits(row: Row) -> tuple:
     buffers = [arg for arg in args if isinstance(arg, list)]
     numeric = [buffer for buffer in buffers if all(isinstance(x, (int, float)) for x in buffer)]
     return tuple(
-        tuple(struct.pack("<d", float(value)) for value in group) for group in [values, *numeric]
+        tuple(struct.pack("<d", float(value)) for value in group) for group in (values, *numeric)
     )
 
 
