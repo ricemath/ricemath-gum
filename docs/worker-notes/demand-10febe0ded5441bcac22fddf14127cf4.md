@@ -29,3 +29,4 @@ Python gate suite passes all 106 tests. MATLAB generated-file and lint checks pa
 Full gate is blocked by existing MATLAB mex_core.c:60 readability-isolate-declaration, outside authorized paths. Running the exact XLL block separately.
 Standalone XLL clang-tidy found a size_t include-order diagnostic despite stddef.h being present; moved stddef.h before the Windows ABI header in both C translation units.
 Clang AST identifies MinGW corecrt.h as the actual size_t provider; include it directly rather than suppressing misc-include-cleaner.
+Direct corecrt.h includes resolve the MinGW size_t lint diagnostics; standalone XLL clang-tidy now exits 0 without suppressions.
