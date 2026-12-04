@@ -106,6 +106,18 @@ static void edges(HMODULE dll) {
     a.val.array.lparray = NULL; numeric_error(invoke(dll, 0, &a, &b, &b, 1));
 }
 #include "replay.c"
+static double budget_sum(const double *x, size_t n, void *ctx, double *out) {
+    (void)ctx; double value=0, derivative=0; for (size_t i=0; i<n; ++i) { value += x[2*i]; derivative += x[2*i+1]; } *out=derivative; return value;
+}
+static void budget_check(HMODULE dll) {
+    double x[]={2}, u[]={0.3}, nu[]={8}, c[1], expected[6];
+    check(rm_gum_uncertainty_budget(budget_sum,NULL,x,1,u,1,nu,1,x,0,0.9,c,1,expected,NULL) == 0); expected[5]=c[0];
+    XLOPER12 cells[3]={{.val.num=2,.xltype=xltypeNum},{.val.num=0.3,.xltype=xltypeNum},{.val.num=8,.xltype=xltypeNum}};
+    XLOPER12 q[4]={0}; for (size_t i=0; i<4; ++i) { q[i].xltype=xltypeMulti; q[i].val.array.lparray=&cells[i%3]; q[i].val.array.rows=i==3 ? 0 : 1; q[i].val.array.columns=1; }
+    FARPROC proc=GetProcAddress(dll,"xll_uncertainty_budget"); double b[]={0,0.9}; const XLOPER12 *got=replay_budget(proc,b,q); check(got->xltype==xltypeMulti && got->val.array.columns==6);
+    if (got->xltype==xltypeMulti && got->val.array.columns==6) { for (size_t i=0; i<6; ++i) { same_bits(got->val.array.lparray[i].val.num,expected[i]); } }
+    b[0]=0.5; numeric_error(replay_budget(proc,b,q)); size_t n=1; check(hex_values("-",expected,6,&n) && n==0);
+}
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     WCHAR path[1024];
@@ -116,7 +128,7 @@ int main(int argc, char **argv) {
     if (proc == NULL) { return 1; } memcpy((void *)&open_addin, (const void *)&proc, sizeof open_addin);
     check(open_addin() == 1);
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1); }
-    exercise(dll); edges(dll); check(frees > 0); failures += replay(dll, argv[2]);
+    exercise(dll); edges(dll); check(frees > 0); failures += header_coverage(dll); budget_check(dll); failures += replay(dll, argv[2]);
     proc = GetProcAddress(dll, "xlAddInManagerInfo12"); XLOPER12 *(WINAPI *info)(const XLOPER12 *);
     check(proc != NULL);
     if (proc != NULL) {
