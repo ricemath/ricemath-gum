@@ -73,7 +73,7 @@ static void exercise(HMODULE dll) {
     check(rm_gum_combined_standard_uncertainty_correlated(c, 2, u, 2, cov, 4, &expected[1], NULL) == 0);
     check(rm_gum_combined_standard_uncertainty_covariance(c, 2, cov, 4, &expected[2], NULL) == 0);
     check(rm_gum_output_covariance(c, 2, 1, cov, 4, &expected[3], 1, &ignored, NULL) == 0);
-    for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) {
+    for (size_t i = 0; i < 4; ++i) {
         XLOPER12 *result = invoke(dll, i, &a, &b, &v, 1);
         check(result != NULL && result->xltype == (i == 3 ? xltypeMulti : xltypeNum));
         if (result != NULL && result->xltype == (i == 3 ? xltypeMulti : xltypeNum)) {
@@ -104,8 +104,21 @@ static void edges(HMODULE dll) {
     numeric_error(invoke(dll, 0, &bad_range, &b, &b, 1));
     a.val.array.lparray = NULL; numeric_error(invoke(dll, 0, &a, &b, &b, 1));
 }
+#include "replay.c" // NOLINT(bugprone-suspicious-include): Replay shares the harness callback and checks in this translation unit.
+static double budget_sum(const double *x, size_t n, void *ctx, double *out) {
+    (void)ctx; double value=0; double derivative=0; for (size_t i=0; i<n; ++i) { value += x[2*i]; derivative += x[2*i+1]; } *out=derivative; return value;
+}
+static void budget_check(HMODULE dll) {
+    const double x[]={2}; const double u[]={0.3}; const double nu[]={8}; double c[1]; double expected[6];
+    check(rm_gum_uncertainty_budget(budget_sum,NULL,x,1,u,1,nu,1,x,0,0.9,c,1,expected,NULL) == 0); expected[5]=c[0];
+    XLOPER12 cells[3]={{.val.num=2,.xltype=xltypeNum},{.val.num=0.3,.xltype=xltypeNum},{.val.num=8,.xltype=xltypeNum}};
+    XLOPER12 q[4]={0}; for (size_t i=0; i<4; ++i) { q[i].xltype=xltypeMulti; q[i].val.array.lparray=&cells[i%3]; q[i].val.array.rows=i==3 ? 0 : 1; q[i].val.array.columns=1; }
+    FARPROC proc=GetProcAddress(dll,"xll_uncertainty_budget"); if (proc == NULL) { check(0); return; } double b[]={0,0.9}; const XLOPER12 *got=replay_budget(proc,b,q); check(got->xltype==xltypeMulti && got->val.array.columns==6);
+    if (got->xltype==xltypeMulti && got->val.array.columns==6) { for (size_t i=0; i<6; ++i) { same_bits(got->val.array.lparray[i].val.num,expected[i]); } }
+    b[0]=0.5; numeric_error(replay_budget(proc,b,q)); size_t n=1; check(hex_values("-",expected,6,&n) && n==0);
+}
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);
@@ -114,7 +127,7 @@ int main(int argc, char **argv) {
     if (proc == NULL) { return 1; } memcpy((void *)&open_addin, (const void *)&proc, sizeof open_addin);
     check(open_addin() == 1);
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1); }
-    exercise(dll); edges(dll); check(frees > 0);
+    exercise(dll); edges(dll); check(frees > 0); failures += header_coverage(dll); budget_check(dll); failures += replay(dll, argv[2]);
     proc = GetProcAddress(dll, "xlAddInManagerInfo12"); XLOPER12 *(WINAPI *info)(const XLOPER12 *);
     check(proc != NULL);
     if (proc != NULL) {
@@ -126,6 +139,6 @@ int main(int argc, char **argv) {
     proc = GetProcAddress(dll, "xlAutoClose"); check(proc != NULL);
     if (proc != NULL) { memcpy((void *)&open_addin, (const void *)&proc, sizeof open_addin); check(open_addin() == 1); }
     check(FreeLibrary(dll) != 0);
-    printf("XLL: %u registrations, four UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
+    printf("XLL: %u registrations, all UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
