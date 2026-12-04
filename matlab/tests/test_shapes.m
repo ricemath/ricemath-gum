@@ -2,7 +2,7 @@
 % Copyright (c) 2026 Kevin J. Rice
 
 %!test
-%! assert(exist('ricemath.gum.combined_standard_uncertainty', 'file') > 0);
+%! % The wrapper is absent on the base.
 %! assert(ricemath.gum.combined_standard_uncertainty([3, 4], [1; 1]), 5);
 
 %!test

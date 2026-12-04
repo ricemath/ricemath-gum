@@ -75,9 +75,11 @@ def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
             setup.append(f"scalar(a[{index}]);")
             if decl.startswith("size_t"):
                 setup.append(f"size_t {param} = count(a[{index}], 0);")
+                if param == "m":
+                    setup.append('if (m == 0) { invalid("m must be positive"); }')
                 values.append(param)
             else:
-                values.append(argument(decl, index, "REAL").replace("number(", "number("))
+                values.append(argument(decl, index, "REAL").replace(", i)", ", 0)").replace("(float)", "(REAL)"))
             params.append(param)
     fields = [param for param, dist, mutable in buffers if mutable]
     code = f"static mxArray *vector_{name}(const mxArray *const *a, int single) {{\n"
@@ -173,7 +175,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         files[f"+ricemath/+gum/{name}.m"] = (
             f"function result = {name}()\n% VERSION Return the C library version string.\n"
             "% Usage: result = ricemath.gum.version(); no inputs or errors.\n" + COPYRIGHT +
-            "    result = ricemath_gum_call('version');\nend\n")
+            "    result = ricemath_gum_call('version', 0);\nend\n")
     names.append("version")
     return files, names, skipped
 
