@@ -185,3 +185,16 @@ fn cauchy_power_bracket_accuracy() {
         assert!(ulps <= 2, "k={k}: {got} vs {expected}");
     }
 }
+
+#[test]
+fn gaussian_tail_probe() {
+    for k in 1..=64 {
+        let t = 4.0 + f64::from(k) / 64.0;
+        let p = 0.5 * libm::erfc(t * core::f64::consts::FRAC_1_SQRT_2);
+        for nu in [1e17_f64, 3e17] {
+            let got = student_t_quantile(p, nu).unwrap();
+            let ulps = (-got).to_bits().abs_diff(t.to_bits());
+            if ulps <= 1 { println!("k={k} nu={nu} ulps={ulps}"); }
+        }
+    }
+}
