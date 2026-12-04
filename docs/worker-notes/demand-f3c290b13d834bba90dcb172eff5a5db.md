@@ -39,3 +39,4 @@ The Gaussian probe found 26 independently accurate large-degree points; testing 
 The Newton lower-endpoint mutant still survives independently accurate Gaussian checks; removed those non-distinguishing exploratory tests and retained the proven mutation regressions.
 Final focused clippy is running after removing probes; checking the reported large-nu defect with optional independent high-precision density quadrature when mpmath is available.
 One final dense normal-limit probe is checking whether a correctly rounded reference distinguishes the Newton comparator; the proven regressions and report remain intact.
+- 2026-12-04T13:36:24Z launcher: no commit for 60 s; 1841 s elapsed. Files changed so far: docs/mutants/3-student-t-summary.md, docs/worker-notes/demand-f3c290b13d834bba90dcb172eff5a5db.md, src/student_t.rs, src/summary.rs, tests/mutants_3_student_t_summary.rs.
