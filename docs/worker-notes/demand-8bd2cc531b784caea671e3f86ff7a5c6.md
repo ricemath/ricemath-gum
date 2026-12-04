@@ -6,3 +6,5 @@ Run the repository gate and record MATLAB step timings and any unavailable check
 Tests written first failed with exit 4 on the missing gateway. Implementing the scalar adapters; gum_validation has a four-value caller buffer and is deferred to part 2.
 
 Scalar gateway and all four gate steps are written. Checking miss_hit, strict C lint and native fixture bit replay next.
+
+First native bit replay passes, but Octave bsxfun identity expansion did not fill all broadcast elements; replacing it with indexed replication. Strict lint also needs an explicit null guard after lookup.
