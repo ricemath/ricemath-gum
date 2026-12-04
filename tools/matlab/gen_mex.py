@@ -9,48 +9,19 @@ ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 # ABI scope of d1a5adb64f7c; later exports belong to later rows.
 SCOPE = {
-    "combined_standard_uncertainty",
-    "combined_standard_uncertainty_correlated",
-    "combined_standard_uncertainty_covariance",
-    "contribution_shares",
-    "coverage_factor",
-    "coverage_factor_arcsine",
-    "coverage_factor_trapezoidal",
-    "coverage_probability",
-    "coverage_probability_trapezoidal",
-    "coverage_region_factor",
-    "coverage_region_probability",
-    "effective_degrees_of_freedom",
-    "expanded_uncertainty",
-    "gum_validation",
-    "mc_coverage_region_factor",
-    "mc_multivariate_summary",
-    "mc_summary",
-    "mixed_derivatives",
-    "monte_carlo_adaptive",
-    "monte_carlo_fixed",
-    "monte_carlo_fixed_correlated",
-    "normal_cdf",
-    "normal_quantile",
-    "output_correlation",
-    "output_covariance",
-    "relative_uncertainty_power_model",
-    "sample",
-    "second_order_standard_uncertainty",
-    "sensitivity_coefficients",
-    "student_t_cdf",
-    "student_t_quantile",
-    "type_a_correlation",
-    "type_a_covariance_of_means",
-    "type_a_evaluation",
-    "type_b_arcsine",
-    "type_b_curvilinear_trapezoidal",
-    "type_b_degrees_of_freedom",
-    "type_b_rectangular",
-    "type_b_trapezoidal",
-    "type_b_triangular",
-    "uncertainty_budget",
-    "uncertainty_contributions",
+    "combined_standard_uncertainty", "combined_standard_uncertainty_correlated",
+    "combined_standard_uncertainty_covariance", "contribution_shares", "coverage_factor",
+    "coverage_factor_arcsine", "coverage_factor_trapezoidal", "coverage_probability",
+    "coverage_probability_trapezoidal", "coverage_region_factor", "coverage_region_probability",
+    "effective_degrees_of_freedom", "expanded_uncertainty", "gum_validation",
+    "mc_coverage_region_factor", "mc_multivariate_summary", "mc_summary", "mixed_derivatives",
+    "monte_carlo_adaptive", "monte_carlo_fixed", "monte_carlo_fixed_correlated", "normal_cdf",
+    "normal_quantile", "output_correlation", "output_covariance",
+    "relative_uncertainty_power_model", "sample", "second_order_standard_uncertainty",
+    "sensitivity_coefficients", "student_t_cdf", "student_t_quantile", "type_a_correlation",
+    "type_a_covariance_of_means", "type_a_evaluation", "type_b_arcsine",
+    "type_b_curvilinear_trapezoidal", "type_b_degrees_of_freedom", "type_b_rectangular",
+    "type_b_trapezoidal", "type_b_triangular", "uncertainty_budget", "uncertainty_contributions",
     "uniform_open",
 }
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
@@ -78,7 +49,7 @@ def pointer_input(name: str, decl: str, state: tuple) -> None:
         "x": "ninputs",
     }
     if mutable and param != "values":
-        default = "nmean*nmean+2*nmean" if "correlated" in name else "m*m+nvalues/m"
+        default = "nmean*nmean+2*nmean" if "correlated" in name else "m*m+nvalues/(m > 0 ? m : 1)"
         setup.append(f"size_t n{param} = {sizes.get(param, default)};")
         setup.append(f"mxArray *b_{param} = numeric(n{param} > 0 ? n{param} : 1, single);")
     else:
@@ -298,23 +269,17 @@ def main() -> int:
     options = parser.parse_args()
     files, names, skipped = generate()
     if options.list or options.list_skipped:
-        print(
-            "\n".join(skipped if options.list_skipped else names),
-            end="" if options.list_skipped else "\n",
-        )
+        lines = skipped if options.list_skipped else names
+        print("\n".join(lines), end="\n" if lines else "")
         return 0
     existing = {str(p.relative_to(DEST)): p.read_text() for p in DEST.rglob("*") if p.is_file()}
     if options.check:
         for name in sorted(files.keys() | existing.keys()):
             if existing.get(name) != files.get(name):
-                diff = "".join(
-                    difflib.unified_diff(
-                        existing.get(name, "").splitlines(keepends=True),
-                        files.get(name, "").splitlines(keepends=True),
-                        fromfile=f"actual/{name}",
-                        tofile=f"expected/{name}",
-                    )
-                )
+                diff = "".join(difflib.unified_diff(
+                    existing.get(name, "").splitlines(keepends=True),
+                    files.get(name, "").splitlines(keepends=True),
+                    fromfile=f"actual/{name}", tofile=f"expected/{name}"))
                 print(diff or f"--- actual/{name}\n+++ expected/{name}\n", end="")
         return int(files != existing)
     for name in existing.keys() - files.keys():

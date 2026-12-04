@@ -3,6 +3,10 @@ function test_shapes()
     % Copyright (c) 2026 Kevin J. Rice
 end
 
+%!function value = cast_input(value)
+%! if ~isa(value, 'function_handle'), value = single(value); end
+%!endfunction
+
 %!test
 %! % Expected hex was emitted by one native Rust C-boundary run per precision.
 %! % The boundary delegates to the Rust function; no fixture values were edited.
@@ -100,9 +104,7 @@ end
 %!     end
 %! end
 
-%!function value = cast_input(value)
-%! if ~isa(value, 'function_handle'), value = single(value); end
-%!endfunction
+
 
 %!test
 %! try
