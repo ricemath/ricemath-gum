@@ -284,10 +284,9 @@ export function type_a_evaluation(values: number[][]): number[][] {
 export function type_a_covariance_of_means(x: number[][], y: number[][]): number {
   return call(() => engine().f64.typeACovarianceOfMeans(x.flat(), y.flat()));
 }
-
 type Range = number[][];
 function tabulate<T extends number | boolean>(fn: () => Record<string, T | readonly T[]>): T[][] {
-  return call(() => [Object.values(fn()).flat()]);
+  return call(() => [Object.values(fn()).flat() as T[]]);
 }
 function modelId(value: number): number {
   return integer(value, "model", 0, 2);

@@ -51,10 +51,10 @@ function argumentsFor(name: string, raw: string[]): Argument[] {
       i += length;
     }
   }
-  return [...layout[1]].map((index): Argument => {
+  return Array.from(layout[1], (index): Argument => {
     const arg = args[Number(index)];
-    assert.notEqual(arg, undefined);
-    return arg as Argument;
+    assert.ok(arg !== undefined);
+    return arg;
   });
 }
 await test("part 2 exposes every required custom function", (): void => {

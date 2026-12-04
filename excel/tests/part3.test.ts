@@ -19,10 +19,7 @@ function packed(value: unknown): unknown {
 }
 for (const k of [1, 2]) {
   await test(`part 3 matches every wrapper member bit for bit, input ${String(k)}`, (): void => {
-    const a = [
-      [k, 2 * k],
-      [3 * k, 4 * k],
-    ];
+    const a = [[k, 2 * k, 3 * k, 4 * k]];
     const c = [[1, -k]],
       u = [[0, k]],
       nu = [[Infinity, 7]];
@@ -30,7 +27,7 @@ for (const k of [1, 2]) {
     const af = a.flat(),
       cf = c.flat(),
       uf = u.flat(),
-      nf = nuf,
+      nf = nu.flat(),
       df = d.flat();
     const cases: [string, unknown[], unknown[]][] = [
       ["type_a_correlation", [a, a], [af, af]],
