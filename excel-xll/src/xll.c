@@ -8,6 +8,8 @@
 #include <string.h>
 #define CAP ((size_t)1048576)
 static Excel12vFn excel;
+static _Thread_local double inputs[4][CAP], work[CAP], trials[CAP], numbers[RM_GUM_MAX_INPUTS * RM_GUM_MAX_INPUTS + RM_GUM_MAX_INPUTS + 10];
+
 static _Thread_local XLOPER12 result, output[RM_GUM_MAX_INPUTS * RM_GUM_MAX_INPUTS + RM_GUM_MAX_INPUTS + 10];
 static XLOPER12 *failure(int32_t code) {
     int32_t kind = rm_gum_error_kind(code);
@@ -41,17 +43,17 @@ static int slice(XLOPER12 *input, double *values, size_t *len) {
 typedef int32_t (*PairFn)(const double *, size_t, const double *, size_t, double *, rm_gum_error_detail *);
 typedef int32_t (*TripleFn)(const double *, size_t, const double *, size_t, const double *, size_t, double *, rm_gum_error_detail *);
 static XLOPER12 *pair(PairFn fn, XLOPER12 *a, XLOPER12 *b) {
-    static _Thread_local double x[CAP]; static _Thread_local double y[CAP]; double value = 0; size_t nx = 0; size_t ny = 0;
+    double *x = inputs[0]; double *y = inputs[1]; double value = 0; size_t nx = 0; size_t ny = 0;
     if (!slice(a, x, &nx) || !slice(b, y, &ny)) { return failure(RM_GUM_INVALID_INPUT); }
     int32_t code = fn(x, nx, y, ny, &value, NULL); return scalar(code, value);
 }
 static XLOPER12 *triple(TripleFn fn, XLOPER12 *a, XLOPER12 *b, XLOPER12 *c) {
-    static _Thread_local double x[CAP]; static _Thread_local double y[CAP]; static _Thread_local double z[CAP]; double value = 0; size_t nx = 0; size_t ny = 0; size_t nz = 0;
+    double *x = inputs[0]; double *y = inputs[1]; double *z = inputs[2]; double value = 0; size_t nx = 0; size_t ny = 0; size_t nz = 0;
     if (!slice(a, x, &nx) || !slice(b, y, &ny) || !slice(c, z, &nz)) { return failure(RM_GUM_INVALID_INPUT); }
     int32_t code = fn(x, nx, y, ny, z, nz, &value, NULL); return scalar(code, value);
 }
 static XLOPER12 *matrix(XLOPER12 *a, double m, XLOPER12 *b) {
-    static _Thread_local double x[CAP]; static _Thread_local double y[CAP]; static _Thread_local double values[CAP]; size_t nx = 0; size_t ny = 0; uint32_t ignored = 0;
+    double *x = inputs[0]; double *y = inputs[1]; double *values = numbers; size_t nx = 0; size_t ny = 0; uint32_t ignored = 0;
     if (!(m >= 1 && m <= RM_GUM_MAX_INPUTS) || m != floor(m)) { return failure(RM_GUM_INVALID_INPUT); }
     size_t count = (size_t)m; size_t len = count * count;
     if (!slice(a, x, &nx) || !slice(b, y, &ny)) { return failure(RM_GUM_INVALID_INPUT); }
@@ -68,7 +70,6 @@ static XLOPER12 *matrix(XLOPER12 *a, double m, XLOPER12 *b) {
 #define CALL_triple(fn) triple(rm_gum_##fn, a, b, c)
 #define CALL_matrix(fn) matrix(a, m, b)
 /* Scratch and results belong to the calling Excel thread. */
-static _Thread_local double inputs[4][CAP], work[CAP], trials[CAP], numbers[RM_GUM_MAX_INPUTS * RM_GUM_MAX_INPUTS + RM_GUM_MAX_INPUTS + 10];
 static int integer(double value, double maximum) { return value >= 0 && value <= maximum && value == floor(value); }
 static XLOPER12 *record(int32_t code, size_t n) {
     if (code != 0) { return failure(code); }
