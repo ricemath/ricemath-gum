@@ -54,7 +54,7 @@ function metadata() {
         name: id,
         description,
         parameters,
-        result: shape(aliases[match[4]] ?? match[4]),
+        result: shape(aliases[match[4].trim()] ?? match[4].trim()),
       });
     }
   }
@@ -136,8 +136,9 @@ function checkManifest() {
   if (!ns || !strings.some((n) => n.attrs.id === ns && n.attrs.DefaultValue === "GUM"))
     fail("Invalid function namespace");
   const urls = nodes
-    .flatMap((n) => [n.attrs.DefaultValue, n.name === "bt:Url" ? n.attrs.DefaultValue : undefined])
-    .filter((v) => v?.startsWith("https://"));
+    .filter((n) => n.name === "bt:Url" || n.name === "SourceLocation")
+    .map((n) => n.attrs.DefaultValue)
+    .filter(Boolean);
   for (const url of urls) {
     const parsed = new URL(url),
       path = parsed.pathname.slice(1);

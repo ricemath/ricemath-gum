@@ -19,7 +19,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -48,7 +48,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -71,7 +71,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -100,8 +100,8 @@
         }
       ],
       "result": {
-        "type": "number ",
-        "dimensionality": "scalar"
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -123,8 +123,8 @@
         }
       ],
       "result": {
-        "type": "number ",
-        "dimensionality": "scalar"
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -146,8 +146,8 @@
         }
       ],
       "result": {
-        "type": "number ",
-        "dimensionality": "scalar"
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -181,8 +181,8 @@
         }
       ],
       "result": {
-        "type": "number ",
-        "dimensionality": "scalar"
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -198,7 +198,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -215,7 +215,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -232,7 +232,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -273,7 +273,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -302,7 +302,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -325,7 +325,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -348,7 +348,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -371,7 +371,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -394,7 +394,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -411,7 +411,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -434,7 +434,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -463,7 +463,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -486,7 +486,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -509,7 +509,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -532,7 +532,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -549,8 +549,8 @@
         }
       ],
       "result": {
-        "type": "number ",
-        "dimensionality": "scalar"
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -572,7 +572,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -595,7 +595,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -618,8 +618,8 @@
         }
       ],
       "result": {
-        "type": "Range ",
-        "dimensionality": "scalar"
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -666,7 +666,7 @@
       ],
       "result": {
         "type": "any",
-        "dimensionality": "scalar"
+        "dimensionality": "matrix"
       }
     },
     {
@@ -688,8 +688,8 @@
         }
       ],
       "result": {
-        "type": "Range ",
-        "dimensionality": "scalar"
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -729,7 +729,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -770,8 +770,8 @@
         }
       ],
       "result": {
-        "type": "Range ",
-        "dimensionality": "scalar"
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -817,8 +817,8 @@
         }
       ],
       "result": {
-        "type": "Range ",
-        "dimensionality": "scalar"
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -864,8 +864,8 @@
         }
       ],
       "result": {
-        "type": "Range ",
-        "dimensionality": "scalar"
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -893,7 +893,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -910,7 +910,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -927,7 +927,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -944,7 +944,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -961,7 +961,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -984,7 +984,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -1007,7 +1007,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     },
@@ -1054,8 +1054,8 @@
         }
       ],
       "result": {
-        "type": "Range ",
-        "dimensionality": "scalar"
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -1077,8 +1077,8 @@
         }
       ],
       "result": {
-        "type": "Range ",
-        "dimensionality": "scalar"
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -1100,8 +1100,8 @@
         }
       ],
       "result": {
-        "type": "Range ",
-        "dimensionality": "scalar"
+        "type": "number",
+        "dimensionality": "matrix"
       }
     },
     {
@@ -1129,7 +1129,7 @@
         }
       ],
       "result": {
-        "type": "number ",
+        "type": "number",
         "dimensionality": "scalar"
       }
     }
