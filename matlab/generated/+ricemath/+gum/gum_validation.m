@@ -1,13 +1,20 @@
 function result = gum_validation(varargin)
 % GUM_VALIDATION Gum validation.
 % Usage: result = ricemath.gum.gum_validation(y, u_expanded, low, high, u_mc, significant_digits)
-% Input y: real array (dimensionless); scalar expansion supported.
-% Input u_expanded: real array (dimensionless); scalar expansion supported.
-% Input low: real array (dimensionless); scalar expansion supported.
-% Input high: real array (dimensionless); scalar expansion supported.
-% Input u_mc: real array (dimensionless); scalar expansion supported.
-% Input significant_digits: real array (dimensionless); scalar expansion supported.
-% Output: real array, broadcast shape; single if an input is single.
+% Input y: real vector.
+% Input u_expanded: real vector.
+% Input low: real vector.
+% Input high: real vector.
+% Input u_mc: real vector.
+% Input significant_digits: real vector.
+% Slices: real vectors; row-major matrices; no broadcasting.
+% Callbacks: function handles; rng returns a uint64 word.
+% Taylor: 2-by-n duals or 10-by-n jets; return all coefficients.
+% Distributions: 4-by-n columns [a;b;c;kind], as in docs/c-api.md.
+% Mutable buffers are owned copies, returned as named column fields.
+% The out field (or direct result) follows the C record field order.
+% Monte Carlo values set trial count/capacity; work is automatic.
+% Output precision: single if any numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
     result = ricemath_gum_call('gum_validation', 1, varargin{:});
