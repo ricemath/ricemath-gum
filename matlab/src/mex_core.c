@@ -70,7 +70,22 @@ static mxArray *error_record(const rm_gum_error_detail *d) {
     }
     return out;
 }
-typedef struct { const mxArray *fn; size_t stride; int failed; } callback;
+typedef struct { const mxArray *fn; size_t stride; int failed; uint64_t state; int builtin; } callback;
+static callback make_callback(const mxArray *fn, size_t stride) {
+    callback ctx = {fn, stride, 0, 0, 0};
+    if (mxIsUint64(fn)) { scalar(fn); ctx.state = word(fn, 0); return ctx; }
+    mxArray *args[1] = {mxDuplicateArray(fn)}, *text = NULL;
+    if (mexCallMATLAB(1, &text, 1, args, "func2str") == 0) {
+        char name[32];
+        if (mxGetString(text, name, sizeof(name)) == 0) {
+            ctx.builtin = strcmp(name, "sum") == 0 ? 1 : strcmp(name, "prod") == 0 ? 2 :
+                          strcmp(name, "sumsq") == 0 ? 3 : 0;
+        }
+    }
+    mxDestroyArray(args[0]);
+    if (text != NULL) { mxDestroyArray(text); }
+    return ctx;
+}
 static mxArray *invoke(callback *ctx, mxArray *input) {
     mxArray *args[2] = {mxDuplicateArray(ctx->fn), input}, *result = NULL;
     mxArray *caught = mexCallMATLABWithTrap(1, &result, input == NULL ? 1 : 2, args, "feval");
@@ -82,6 +97,13 @@ static mxArray *invoke(callback *ctx, mxArray *input) {
 static uint64_t rng(void *data) {
     callback *ctx = data;
     if (ctx->failed) { return 0; }
+    if (mxIsUint64(ctx->fn)) {
+        ctx->state += UINT64_C(0x9e3779b97f4a7c15);
+        uint64_t z = ctx->state;
+        z = (z ^ (z >> 30)) * UINT64_C(0xbf58476d1ce4e5b9);
+        z = (z ^ (z >> 27)) * UINT64_C(0x94d049bb133111eb);
+        return z ^ (z >> 31);
+    }
     mxArray *result = invoke(ctx, NULL);
     uint64_t bits = 0;
     if (result != NULL && mxIsUint64(result) && mxGetNumberOfElements(result) == 1) {
@@ -109,6 +131,14 @@ static REAL taylor##SUFFIX(const REAL *x, size_t n, void *data, REAL (*out)) { \
 } \
 static REAL model##SUFFIX(const REAL *x, size_t n, void *data) { \
     callback *ctx = data; ctx->stride = 1; \
+    if (ctx->builtin != 0) { \
+        REAL value = ctx->builtin == 2 ? (REAL)1 : (REAL)0; \
+        for (size_t k = 0; k < n; ++k) { \
+            if (ctx->builtin == 2) { value = (REAL)(value * x[k]); } \
+            else { REAL term = ctx->builtin == 3 ? (REAL)(x[k] * x[k]) : x[k]; value = (REAL)(value + term); } \
+        } \
+        return value; \
+    } \
     return taylor##SUFFIX(x, n, data, NULL); \
 } \
 static rm_gum_distribution##SUFFIX *distributions##SUFFIX(const mxArray *a, size_t n) { \

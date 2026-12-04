@@ -399,7 +399,7 @@ static mxArray *vector_mc_summary(const mxArray *const *a, int single, rm_gum_er
 }
 static mxArray *vector_mixed_derivatives(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
-        callback ctx_model = {a[0], 10, 0};
+        callback ctx_model = make_callback(a[0], 10);
         if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
         size_t nx = vector_length(a[1], 1);
         mxArray *b_x = copy_vector(a[1], single);
@@ -417,7 +417,7 @@ static mxArray *vector_mixed_derivatives(const mxArray *const *a, int single, rm
         return out;
     }
     else {
-        callback ctx_model = {a[0], 10, 0};
+        callback ctx_model = make_callback(a[0], 10);
         if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
         size_t nx = vector_length(a[1], 1);
         mxArray *b_x = copy_vector(a[1], single);
@@ -437,12 +437,12 @@ static mxArray *vector_mixed_derivatives(const mxArray *const *a, int single, rm
 }
 static mxArray *vector_monte_carlo_adaptive(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
-        callback ctx_model = {a[0], 2, 0};
+        callback ctx_model = make_callback(a[0], 2);
         if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
         size_t ninputs = vector_length(a[1], 4);
         rm_gum_distribution_f32 *b_inputs = distributions_f32(a[1], ninputs);
-        callback ctx_rng = {a[2], 2, 0};
-        if (!mxIsClass(a[2], "function_handle")) { invalid("Expected callback"); }
+        callback ctx_rng = make_callback(a[2], 2);
+        if (!mxIsClass(a[2], "function_handle") && !mxIsUint64(a[2])) { invalid("Expected callback"); }
         scalar(a[3]);
         scalar(a[4]);
         size_t nx = ninputs;
@@ -477,12 +477,12 @@ static mxArray *vector_monte_carlo_adaptive(const mxArray *const *a, int single,
         return record;
     }
     else {
-        callback ctx_model = {a[0], 2, 0};
+        callback ctx_model = make_callback(a[0], 2);
         if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
         size_t ninputs = vector_length(a[1], 4);
         rm_gum_distribution *b_inputs = distributions(a[1], ninputs);
-        callback ctx_rng = {a[2], 2, 0};
-        if (!mxIsClass(a[2], "function_handle")) { invalid("Expected callback"); }
+        callback ctx_rng = make_callback(a[2], 2);
+        if (!mxIsClass(a[2], "function_handle") && !mxIsUint64(a[2])) { invalid("Expected callback"); }
         scalar(a[3]);
         scalar(a[4]);
         size_t nx = ninputs;
@@ -519,12 +519,12 @@ static mxArray *vector_monte_carlo_adaptive(const mxArray *const *a, int single,
 }
 static mxArray *vector_monte_carlo_fixed(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
-        callback ctx_model = {a[0], 2, 0};
+        callback ctx_model = make_callback(a[0], 2);
         if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
         size_t ninputs = vector_length(a[1], 4);
         rm_gum_distribution_f32 *b_inputs = distributions_f32(a[1], ninputs);
-        callback ctx_rng = {a[2], 2, 0};
-        if (!mxIsClass(a[2], "function_handle")) { invalid("Expected callback"); }
+        callback ctx_rng = make_callback(a[2], 2);
+        if (!mxIsClass(a[2], "function_handle") && !mxIsUint64(a[2])) { invalid("Expected callback"); }
         scalar(a[3]);
         size_t nx = ninputs;
         mxArray *b_x = numeric(nx > 0 ? nx : 1, single);
@@ -555,12 +555,12 @@ static mxArray *vector_monte_carlo_fixed(const mxArray *const *a, int single, rm
         return record;
     }
     else {
-        callback ctx_model = {a[0], 2, 0};
+        callback ctx_model = make_callback(a[0], 2);
         if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
         size_t ninputs = vector_length(a[1], 4);
         rm_gum_distribution *b_inputs = distributions(a[1], ninputs);
-        callback ctx_rng = {a[2], 2, 0};
-        if (!mxIsClass(a[2], "function_handle")) { invalid("Expected callback"); }
+        callback ctx_rng = make_callback(a[2], 2);
+        if (!mxIsClass(a[2], "function_handle") && !mxIsUint64(a[2])) { invalid("Expected callback"); }
         scalar(a[3]);
         size_t nx = ninputs;
         mxArray *b_x = numeric(nx > 0 ? nx : 1, single);
@@ -593,14 +593,14 @@ static mxArray *vector_monte_carlo_fixed(const mxArray *const *a, int single, rm
 }
 static mxArray *vector_monte_carlo_fixed_correlated(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
-        callback ctx_model = {a[0], 2, 0};
+        callback ctx_model = make_callback(a[0], 2);
         if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
         size_t nmean = vector_length(a[1], 1);
         mxArray *b_mean = copy_vector(a[1], single);
         size_t nv = vector_length(a[2], 1);
         mxArray *b_v = copy_vector(a[2], single);
-        callback ctx_rng = {a[3], 2, 0};
-        if (!mxIsClass(a[3], "function_handle")) { invalid("Expected callback"); }
+        callback ctx_rng = make_callback(a[3], 2);
+        if (!mxIsClass(a[3], "function_handle") && !mxIsUint64(a[3])) { invalid("Expected callback"); }
         scalar(a[4]);
         size_t nwork = nmean*nmean+2*nmean;
         mxArray *b_work = numeric(nwork > 0 ? nwork : 1, single);
@@ -632,14 +632,14 @@ static mxArray *vector_monte_carlo_fixed_correlated(const mxArray *const *a, int
         return record;
     }
     else {
-        callback ctx_model = {a[0], 2, 0};
+        callback ctx_model = make_callback(a[0], 2);
         if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
         size_t nmean = vector_length(a[1], 1);
         mxArray *b_mean = copy_vector(a[1], single);
         size_t nv = vector_length(a[2], 1);
         mxArray *b_v = copy_vector(a[2], single);
-        callback ctx_rng = {a[3], 2, 0};
-        if (!mxIsClass(a[3], "function_handle")) { invalid("Expected callback"); }
+        callback ctx_rng = make_callback(a[3], 2);
+        if (!mxIsClass(a[3], "function_handle") && !mxIsUint64(a[3])) { invalid("Expected callback"); }
         scalar(a[4]);
         size_t nwork = nmean*nmean+2*nmean;
         mxArray *b_work = numeric(nwork > 0 ? nwork : 1, single);
@@ -818,8 +818,8 @@ static mxArray *vector_sample(const mxArray *const *a, int single, rm_gum_error_
         size_t ndistribution = vector_length(a[0], 4);
         rm_gum_distribution_f32 *b_distribution = distributions_f32(a[0], ndistribution);
         if (ndistribution != 1) { invalid("Expected one distribution"); }
-        callback ctx_rng = {a[1], 2, 0};
-        if (!mxIsClass(a[1], "function_handle")) { invalid("Expected callback"); }
+        callback ctx_rng = make_callback(a[1], 2);
+        if (!mxIsClass(a[1], "function_handle") && !mxIsUint64(a[1])) { invalid("Expected callback"); }
         mxArray *out = numeric(1, single);
         rm_gum_error_detail detail = {0};
         int32_t status = rm_gum_sample_f32(b_distribution, rng, &ctx_rng, (float *)mxGetData(out), &detail);
@@ -833,8 +833,8 @@ static mxArray *vector_sample(const mxArray *const *a, int single, rm_gum_error_
         size_t ndistribution = vector_length(a[0], 4);
         rm_gum_distribution *b_distribution = distributions(a[0], ndistribution);
         if (ndistribution != 1) { invalid("Expected one distribution"); }
-        callback ctx_rng = {a[1], 2, 0};
-        if (!mxIsClass(a[1], "function_handle")) { invalid("Expected callback"); }
+        callback ctx_rng = make_callback(a[1], 2);
+        if (!mxIsClass(a[1], "function_handle") && !mxIsUint64(a[1])) { invalid("Expected callback"); }
         mxArray *out = numeric(1, single);
         rm_gum_error_detail detail = {0};
         int32_t status = rm_gum_sample(b_distribution, rng, &ctx_rng, (double *)mxGetData(out), &detail);
@@ -847,7 +847,7 @@ static mxArray *vector_sample(const mxArray *const *a, int single, rm_gum_error_
 }
 static mxArray *vector_second_order_standard_uncertainty(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
-        callback ctx_model = {a[0], 10, 0};
+        callback ctx_model = make_callback(a[0], 10);
         if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
         size_t nx = vector_length(a[1], 1);
         mxArray *b_x = copy_vector(a[1], single);
@@ -864,7 +864,7 @@ static mxArray *vector_second_order_standard_uncertainty(const mxArray *const *a
         return out;
     }
     else {
-        callback ctx_model = {a[0], 10, 0};
+        callback ctx_model = make_callback(a[0], 10);
         if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
         size_t nx = vector_length(a[1], 1);
         mxArray *b_x = copy_vector(a[1], single);
@@ -883,7 +883,7 @@ static mxArray *vector_second_order_standard_uncertainty(const mxArray *const *a
 }
 static mxArray *vector_sensitivity_coefficients(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
-        callback ctx_model = {a[0], 2, 0};
+        callback ctx_model = make_callback(a[0], 2);
         if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
         size_t nx = vector_length(a[1], 1);
         mxArray *b_x = copy_vector(a[1], single);
@@ -904,7 +904,7 @@ static mxArray *vector_sensitivity_coefficients(const mxArray *const *a, int sin
         return record;
     }
     else {
-        callback ctx_model = {a[0], 2, 0};
+        callback ctx_model = make_callback(a[0], 2);
         if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
         size_t nx = vector_length(a[1], 1);
         mxArray *b_x = copy_vector(a[1], single);
@@ -1043,7 +1043,7 @@ static int32_t call_type_b_triangular(const mxArray *const *a, mwIndex i, int si
 }
 static mxArray *vector_uncertainty_budget(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
-        callback ctx_model = {a[0], 2, 0};
+        callback ctx_model = make_callback(a[0], 2);
         if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
         size_t nx = vector_length(a[1], 1);
         mxArray *b_x = copy_vector(a[1], single);
@@ -1074,7 +1074,7 @@ static mxArray *vector_uncertainty_budget(const mxArray *const *a, int single, r
         return record;
     }
     else {
-        callback ctx_model = {a[0], 2, 0};
+        callback ctx_model = make_callback(a[0], 2);
         if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
         size_t nx = vector_length(a[1], 1);
         mxArray *b_x = copy_vector(a[1], single);

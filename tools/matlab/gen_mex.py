@@ -70,11 +70,12 @@ def vector_inputs(name: str, args: list[str]) -> tuple:
             values.append("n" + param[:-4])
         elif "_fn" in decl:
             stride = 10 if name in {"mixed_derivatives", "second_order_standard_uncertainty"} else 2
-            setup.append(f"callback ctx_{param} = {{a[{len(params)}], {stride}, 0}};")
+            setup.append(f"callback ctx_{param} = make_callback(a[{len(params)}], {stride});")
             function = "taylorSUFFIX" if "taylor" in decl else "modelSUFFIX"
             values.append("rng" if param == "rng" else function)
             index = len(params)
-            setup.append(f'if (!mxIsClass(a[{index}], "function_handle")) '
+            setup.append(f'if (!mxIsClass(a[{index}], "function_handle")'
+                         + (f' && !mxIsUint64(a[{index}])' if param == "rng" else "") + ") "
                          '{ invalid("Expected callback"); }')
             params.append(param)
         elif "*" in decl:
@@ -200,6 +201,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         if vector:
             help_lines += ["% Slices: real vectors; row-major matrices; no broadcasting.",
                            "% Callbacks: function handles; rng returns a uint64 word.",
+                           "% A uint64 rng input selects call-local SplitMix64 with that seed.",
                            "% Taylor: 2-by-n duals or 10-by-n jets; return all coefficients.",
                            "% Distributions: 4-by-n columns [a;b;c;kind], as in docs/c-api.md.",
                            "% Mutable buffers are owned copies, returned as named column fields.",
