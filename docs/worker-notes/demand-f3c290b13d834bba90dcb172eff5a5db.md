@@ -19,3 +19,4 @@ Gate reached wasm doctests but rustdoc could not load the C API crate despite th
 Investigating three remaining boundary operators with closed-form t distributions and a temporary bracket diagnostic; the diagnostic will not be retained as an accuracy requirement.
 Wasm doctests pass on isolated retry. A temporary diagnostic proved the bracket >= mutation changes quartile bits, so it must not be mislabeled equivalent; seeking an independent accuracy test for it.
 - 2026-12-04T13:22:32Z launcher: no commit for 60 s; 1010 s elapsed. Files changed so far: docs/mutants/3-student-t-summary.md, docs/worker-notes/demand-f3c290b13d834bba90dcb172eff5a5db.md, src/student_t.rs, src/summary.rs, tests/mutants_3_student_t_summary.rs.
+Expanded strict quantile checks to all 39 nonzero fixture cases observed to be correctly rounded, removed temporary diagnostics, and restarted the three-comparison check.
