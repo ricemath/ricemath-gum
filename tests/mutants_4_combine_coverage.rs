@@ -128,3 +128,16 @@ fn normal_oracle_replay_covers_both_precisions() {
     });
     assert!(double.rows > 0 && single.rows > 0);
 }
+
+#[test]
+fn triangular_join_uses_the_upper_branch_at_equal_probability() {
+    let mut rng = Words { words: [0; 4], calls: 0 };
+    let mode = 3.0 / 9_007_199_254_740_992.0;
+    // At the join the exact quantile is mode; the documented upper branch
+    // rounds its subtraction to one ulp of the upper endpoint.
+    let result = ricemath_gum::sample(
+        &Distribution::Triangular { lower: 0.0, mode, upper: 3.0 }, &mut rng,
+    ).unwrap();
+    assert_eq!(result.to_bits(), (1.0_f64 / 2_251_799_813_685_248.0).to_bits());
+    assert_eq!(rng.calls, 1);
+}
