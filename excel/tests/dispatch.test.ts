@@ -16,12 +16,37 @@ setEngine(gum);
 await test("four functions dispatch row-major ranges with identical f64 bits", (): void => {
   const c = [[1, -2]];
   const u = [[3], [4]];
-  const r = [[1, 0.25], [0.25, 1]];
-  const v = [[9, 3], [3, 16]];
-  assert.equal(functions.combined_standard_uncertainty(c, u), gum.f64.combinedStandardUncertainty(c.flat(), u.flat()));
-  assert.equal(functions.combined_standard_uncertainty_correlated(c, u, r), gum.f64.combinedStandardUncertaintyCorrelated(c.flat(), u.flat(), r.flat()));
-  assert.equal(functions.combined_standard_uncertainty_covariance(c, v), gum.f64.combinedStandardUncertaintyCovariance(c.flat(), v.flat()));
-  assert.deepEqual(functions.output_covariance([[1, -2], [0, 1]], 2, v), gum.f64.outputCovariance(2, [1, -2, 0, 1], v.flat()).map((x: number): number[] => [x]));
+  const r = [
+    [1, 0.25],
+    [0.25, 1],
+  ];
+  const v = [
+    [9, 3],
+    [3, 16],
+  ];
+  assert.equal(
+    functions.combined_standard_uncertainty(c, u),
+    gum.f64.combinedStandardUncertainty(c.flat(), u.flat()),
+  );
+  assert.equal(
+    functions.combined_standard_uncertainty_correlated(c, u, r),
+    gum.f64.combinedStandardUncertaintyCorrelated(c.flat(), u.flat(), r.flat()),
+  );
+  assert.equal(
+    functions.combined_standard_uncertainty_covariance(c, v),
+    gum.f64.combinedStandardUncertaintyCovariance(c.flat(), v.flat()),
+  );
+  assert.deepEqual(
+    functions.output_covariance(
+      [
+        [1, -2],
+        [0, 1],
+      ],
+      2,
+      v,
+    ),
+    gum.f64.outputCovariance(2, [1, -2, 0, 1], v.flat()).map((x: number): number[] => [x]),
+  );
 });
 
 await test("invalid inputs name the input and map to NUM", (): void => {
@@ -34,10 +59,28 @@ await test("invalid inputs name the input and map to NUM", (): void => {
 await test("GumError mapping and factory preserve other exceptions", (): void => {
   for (const code of ["invalid_input", "no_value", "no_convergence", "bad_call"]) {
     const expected = code === "invalid_input" || code === "no_value" ? "#NUM!" : "#VALUE!";
-    assert.throws((): unknown => call((): never => { throw new GumError(1, code, "c", "reason"); }), new RegExp(`${expected.replace("!", "!")}.*c`));
+    assert.throws(
+      (): unknown =>
+        call((): never => {
+          throw new GumError(1, code, "c", "reason");
+        }),
+      new RegExp(`${expected}.*c`),
+    );
   }
   const original = new Error("original");
-  assert.throws((): unknown => call((): never => { throw original; }), (error: unknown): boolean => error === original);
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw original;
+      }),
+    (error: unknown): boolean => error === original,
+  );
   setErrorFactory((code: string, message: string): Error => new TypeError(`${code}: ${message}`));
-  assert.throws((): unknown => call((): never => { throw new GumError(1, "invalid_input", "u", "reason"); }), TypeError);
+  assert.throws(
+    (): unknown =>
+      call((): never => {
+        throw new GumError(1, "invalid_input", "u", "reason");
+      }),
+    TypeError,
+  );
 });
