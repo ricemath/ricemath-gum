@@ -67,3 +67,15 @@ end
 %!     assert(~isempty(strfind(caught.message, 'Package output must be outside')));
 %! end
 %! assert(exist(destination, 'dir') == 0);
+
+%!test
+%! % Given an empty output path, When building, Then it fails before staging.
+%! old_path = path();
+%! restore_path = onCleanup(@() path(old_path));
+%! addpath(fullfile(pwd(), 'matlab', 'pkg'));
+%! try
+%!     build_pkg('', which('ricemath_gum_mex'));
+%!     error('test:missing', 'Expected empty output rejection');
+%! catch caught
+%!     assert(~isempty(strfind(caught.message, 'nonempty directory path')));
+%! end
