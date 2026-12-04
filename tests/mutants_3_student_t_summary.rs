@@ -151,6 +151,16 @@ fn beta_switch_closed_forms() {
 }
 
 #[test]
-fn quartile_bracket_diagnostic() {
-    assert!(student_t_quantile(0.25_f64, 1.0).unwrap() > -1.0);
+fn two_degree_power_brackets() {
+    for t in [1.0_f64, 4.0, 16.0, 64.0, 256.0, 1024.0] {
+        let h = libm::sqrt(2.0 + t * t);
+        let p = 1.0 / (h * (h + t));
+        let expected = -(1.0 - 2.0 * p) / libm::sqrt(2.0 * p * (1.0 - p));
+        let got = student_t_quantile(p, 2.0).unwrap();
+        println!(
+            "nu2 t={t} distance={} got={got} expected={expected}",
+            got.to_bits().abs_diff(expected.to_bits())
+        );
+        assert!((got - expected).abs() <= 32.0 * f64::EPSILON * t);
+    }
 }
