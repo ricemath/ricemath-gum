@@ -19,8 +19,8 @@ my $LIMIT = 4_294_967_295;
 my ( $ROUND, $BAD, $VALUE, $FINITE, $CHECK_LEN )
     = map { Math::RiceMath::Gum::Combine->can($_) } qw(_round _bad _value _all_finite _check_len);
 
-sub _r     { my ($v)    = @_; return $ROUND->($v) }
-sub _value { my ($v)    = @_; return $VALUE->($v) }
+sub _r     { my ($v) = @_; return $ROUND->($v) }
+sub _value { my ($v) = @_; return $VALUE->($v) }
 sub _bad   { my ( $n, $t ) = @_; return $BAD->( $n, $t ) }
 
 sub _few { return _bad( 'values', 'too few values for p' ) }
@@ -30,8 +30,8 @@ sub _sum {
     my ( $sum, $comp ) = ( 0, 0 );
     for my $v ( @{$list} ) {
         my $next = _r( $sum + $v );
-        my $lost =
-            abs $sum >= abs $v ? _r( _r( $sum - $next ) + $v ) : _r( _r( $v - $next ) + $sum );
+        my $lost
+            = abs $sum >= abs $v ? _r( _r( $sum - $next ) + $v ) : _r( _r( $v - $next ) + $sum );
         ( $comp, $sum ) = ( _r( $comp + $lost ), $next );
     }
     return _r( $sum + $comp );
@@ -39,7 +39,7 @@ sub _sum {
 
 sub _count {
     my ( $name, $x ) = @_;
-    _bad( $name, 'too many observations' )                if @{$x} > $LIMIT;
+    _bad( $name, 'too many observations' )              if @{$x} > $LIMIT;
     _bad( $name, 'at least two observations required' ) if @{$x} < 2;
     $FINITE->( $name, $x );
     return scalar @{$x};
@@ -169,12 +169,12 @@ sub _tolerance {
 sub gum_validation {    ## no critic (Subroutines::ProhibitManyArgs) -- Rust signature
     my ( $y, $ue, $low, $high, $u_mc, $digits ) = @_;
     my @check = (
-        [ $y == $y && abs $y != $INF,                                        'y' ],
-        [ $ue == $ue && abs $ue != $INF && $ue >= 0,                         'u_expanded' ],
-        [ $low == $low && abs $low != $INF,                                  'low' ],
-        [ $high == $high && abs $high != $INF && $high >= $low,              'high' ],
-        [ $u_mc == $u_mc && abs $u_mc != $INF && $u_mc > 0,                  'u_mc' ],
-        [ $digits >= 1 && $digits <= 6,                                      'significant_digits' ],
+        [ $y == $y       && abs $y != $INF, 'y' ],
+        [ $ue == $ue     && abs $ue != $INF && $ue >= 0, 'u_expanded' ],
+        [ $low == $low   && abs $low != $INF, 'low' ],
+        [ $high == $high && abs $high != $INF && $high >= $low, 'high' ],
+        [ $u_mc == $u_mc && abs $u_mc != $INF && $u_mc > 0, 'u_mc' ],
+        [ $digits >= 1   && $digits <= 6, 'significant_digits' ],
     );
     for my $c (@check) { _bad( $c->[1], 'outside the argument domain' ) if !$c->[0] }
     my $delta = _tolerance( $u_mc, $digits );
@@ -193,7 +193,7 @@ sub _shape {
     $FINITE->( 'values', $values );
     _bad( 'm', 'must be positive and divide values.len()' ) if $m == 0 || @{$values} % $m;
     my $n = @{$values} / $m;
-    _bad( 'values', 'too many trials' )          if $n > $LIMIT;
+    _bad( 'values', 'too many trials' )              if $n > $LIMIT;
     _bad( 'values', 'at least two trials required' ) if $n < 2;
     return ( $n, $m * $m );
 }
@@ -209,7 +209,8 @@ sub mc_multivariate_summary {
     }
     for my $ij ( 0 .. $mm - 1 ) {
         my ( $i, $j ) = ( int( $ij / $m ), $ij % $m );
-        my @p = map { _r( _r( $_->[$i] - $estimate->[$i] ) * _r( $_->[$j] - $estimate->[$j] ) ) } @rows;
+        my @p = map { _r( _r( $_->[$i] - $estimate->[$i] ) * _r( $_->[$j] - $estimate->[$j] ) ) }
+            @rows;
         $covariance->[$ij] = _value( _r( _sum( \@p ) / _r( $n - 1 ) ) );
     }
     return;
@@ -224,7 +225,8 @@ sub _cholesky {
             my $piv = _value( _r( $cov->[ $i * $m + $j ] - $sum ) );
             Math::RiceMath::Gum::Error::NoValue->throw('covariance is not positive definite')
                 if $i == $j && $piv <= 0;
-            $l[ $i * $m + $j ] = _value( $i == $j ? _r( sqrt $piv ) : _r( $piv / $l[ $j * $m + $j ] ) );
+            $l[ $i * $m + $j ]
+                = _value( $i == $j ? _r( sqrt $piv ) : _r( $piv / $l[ $j * $m + $j ] ) );
         }
     }
     return \@l;
