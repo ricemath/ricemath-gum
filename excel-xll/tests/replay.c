@@ -48,7 +48,7 @@ static int counted(XLOPER12 *q, size_t index, size_t *at, size_t n) {
 }
 static int prepare(unsigned id, size_t n, double *b) {
     double *a = replay_args;
-    static const size_t minimum[43]={1,1,2,2,2,3,2,1,1,2,1,2,1,1,5,6,7,0,1,3,2,1,1,2,2,1,2,2,1,2,2,5,0,1,1,6,1,4,1,1,1,2,2}; if (n < minimum[id]) { return 0; }
+    static const size_t minimum[43]={1,1,2,2,2,3,2,1,1,2,1,2,1,1,5,5,6,0,1,3,2,1,1,2,2,1,2,2,1,2,2,5,0,1,1,6,1,4,1,1,1,2,2}; if (n < minimum[id]) { return 0; }
     for (size_t i = 0; i < n; ++i) { replay_cells[i].xltype = xltypeNum; replay_cells[i].val.num = a[i]; }
     for (size_t i = 0; i < n && i < 6; ++i) { b[i] = a[i]; }
     return 1;
@@ -60,7 +60,7 @@ static int translate(unsigned id, size_t n, double *b, XLOPER12 *q) {
     case 9: case 11: case 23: if (!counted(q,0,&at,n) || !counted(q,1,&at,n)) { return 0; } range(q,2,at,n-at); break;
     case 13: range(q,0,1,n-1); break;
     case 14: range(q,0,0,4); b[0]=a[4]; break;
-    case 15: case 16: b[1]=a[2]; b[2]=a[1]; b[3]=a[3]; b[4]=a[4]; at = id == 15 ? 5 : 6; if (at >= n) { return 0; } ++at; range(q,0,at,n-at); break;
+    case 15: case 16: b[1]=a[2]; b[2]=a[1]; b[3]=a[3]; b[4]=a[4]; at = id == 15 ? 4 : 5; if (at >= n) { return 0; } ++at; range(q,0,at,n-at); break;
     case 18: range(q,0,1,n-1); break;
     case 19: range(q,0,3,n-3); break;
     case 20: case 24: at=1; if (!counted(q,0,&at,n)) { return 0; } range(q,1,at,n-at); break;
@@ -81,7 +81,7 @@ static int compare_result(const XLOPER12 *got, size_t n, int32_t status, unsigne
 static unsigned header_coverage(HMODULE dll) {
     FILE *header = fopen("capi/include/ricemath_gum.h","r"); if (header == NULL) { return 1; } char line[2048]; unsigned missing=0;
     while (fgets(line,sizeof line,header) != NULL) { if (strncmp(line,"int32_t rm_gum_",15) != 0) { continue; } char *name=line+15; size_t len=strcspn(name,"("); name[len]='\0'; if (strstr(name,"_f32") != NULL || strcmp(name,"error_kind") == 0) { continue; }
-        size_t i=0; while (i < sizeof replay_rows/sizeof replay_rows[0] && strcmp(name,replay_rows[i].name) != 0) { ++i; } char proc[128]; (void)snprintf(proc,sizeof proc,"xll_%s",name);
+        size_t i=0; while (i < sizeof replay_rows/sizeof replay_rows[0] && strcmp(name,replay_rows[i].name) != 0) { ++i; } char proc[128]; (void)snprintf(proc,sizeof proc,"xll_%.120s",name);
         if (i == sizeof replay_rows/sizeof replay_rows[0] || GetProcAddress(dll,proc) == NULL) { fprintf(stderr,"missing UDF row: rm_gum_%s\n",name); ++missing; }
     } if (ferror(header)) { ++missing; } fclose(header); return missing;
 }
