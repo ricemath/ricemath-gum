@@ -65,7 +65,15 @@ fn student_oracle_accuracy() {
             student_t_cdf(args[0], args[1])
         } else { student_t_quantile(args[0], args[1]) }.unwrap();
         let distance = result.to_bits().abs_diff(expected.to_bits());
-        if distance > 16 { println!("{line}: {distance} ulps"); }
+        if fields[0] == "student_t_quantile" && distance == 0 { println!("{line}"); }
         assert!((result - expected).abs() <= 256.0 * f64::EPSILON * expected.abs().max(1.0));
     }
+}
+
+#[test]
+fn quantile_overflow_reports_no_value() {
+    assert!(matches!(student_t_quantile(1e-200_f64, 0.5),
+        Err(Error::NoValue { reason: "quantile overflows" })));
+    assert!(matches!(student_t_quantile(1e-30_f32, 0.5),
+        Err(Error::NoValue { reason: "quantile overflows" })));
 }
