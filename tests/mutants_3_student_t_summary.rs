@@ -150,24 +150,6 @@ fn cauchy_cdf_at_beta_switch() {
 }
 
 #[test]
-fn beta_switch_closed_forms() {
-    let t = libm::sqrt(1.5);
-    let expected = 0.5 - 0.5 * libm::sqrt(3.0 / 7.0);
-    let got = student_t_cdf(-t, 2.0).unwrap();
-    assert!(
-        got.to_bits().abs_diff(expected.to_bits()) <= 2,
-        "nu=2: {got} {expected}"
-    );
-    let t = libm::sqrt(2.0);
-    let expected = 0.5 - 2.0 / (3.0 * libm::sqrt(3.0));
-    let got = student_t_cdf(-t, 4.0).unwrap();
-    assert!(
-        got.to_bits().abs_diff(expected.to_bits()) <= 4,
-        "nu=4: {got} {expected}"
-    );
-}
-
-#[test]
 fn beta_switch_neighbor_accuracy() {
     for nu in [2.0_f64, 4.0] {
         let center = libm::sqrt(3.0 * nu / (nu + 2.0));

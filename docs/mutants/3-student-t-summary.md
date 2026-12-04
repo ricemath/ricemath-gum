@@ -1,4 +1,4 @@
-Previously not caught: 38; killed by this row: pending verification; equivalent: pending verification.
+Previously not caught: 38; killed by this row: 29; equivalent: 7; unresolved: 2.
 
 The tests use exact integer/rank cases, closed beta and Cauchy identities, and
 independently generated quantile values in `tests/fixtures/values.tsv`.
@@ -16,6 +16,13 @@ line numbers, which still match the production functions.
 | `student_t.rs:274:15`, `student_t_quantile` | `>` to `>=` | Before clamping, `hi` is a power of four, and neither type's finite maximum is a power of four. |
 | `student_t.rs:301:43`, `student_t_quantile` | `<` to `<=` | Probability one half returns zero before the final sign comparison. |
 | `summary.rs:356:19`, `coverage_counts` | `>` to `>=` | When `q == m`, the later `r < 1` check rejects the zero gap anyway. |
+
+## Unresolved survivors
+
+| Location | Mutation | Finding |
+|---|---|---|
+| `student_t.rs:271:29` | `>` to `>=` | The Cauchy quartile takes a different bracket and changes result bits, so this is not claimed equivalent; an independent accuracy regression that rejects it is still needed. |
+| `student_t.rs:295:30` | `>` to `>=` | Equality at the Newton lower endpoint has not been distinguished by the fixture and closed-form tests, and equivalence is not established. |
 
 ## Timeout loop audit
 
@@ -37,4 +44,15 @@ independent safety cap. The fraction and Newton loops have explicit limits of
 
 ## Verification
 
-Verification results will be filled after the mutation sweep and project gate.
+The targeted cargo-mutants 27.1.0 run tested 49 mutations (the 46 packet
+mutations plus three neighboring operators): 28 caught, 13 missed, eight timed
+out; subsequent runs caught `110:18`, `166:25`, `summary.rs:360:20`, and
+`summary.rs:508:29`, leaving the seven equivalents and two unresolved entries.
+Runs use two workers, a ten-second mutation timeout, and the relevant Rust test
+targets to keep verification bounded; the complete 579-mutation sweep is ongoing.
+
+An accuracy issue was also observed at `student_t_quantile(0.0001, 3e17)`:
+`log_tail` near lines 162–172 rounds `x` to one, selects the complementary
+calculation, and loses tail precision; the quantile differs from its normal-limit
+reference by about `2e-12`, while the finite-degree correction is below one ulp.
+Production code is unchanged; this requires a separate implementation row.
