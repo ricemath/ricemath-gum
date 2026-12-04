@@ -47,3 +47,4 @@ The certified exact-bit test killed Newton >=: all 38 packet survivors are resol
 About five minutes remain. Final packet sweep is running, all packet mutations have individual evidence, and the gate is in Go race tests with writable caches; checking final test files and line limits.
 Final focused clippy passed; the packet rerun has so far reproduced only documented equivalent survivors. Waiting for Go race/build checks and the remaining mutation outcomes.
 Five-minute boundary: final Rust tests pass (18 library tests and 10 integration tests; integration suite 0.31 s). The gate remains in Go race tests; production-prefix verification is being checked.
+Final 49-mutation sweep completed exactly as expected: 34 caught (31 packet mutants plus three extras), seven documented equivalent survivors, eight reproduced timeouts. Go root race tests have passed.

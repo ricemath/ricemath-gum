@@ -42,7 +42,7 @@ mutations plus three neighboring operators): 28 caught, 13 missed, eight timed
 out; subsequent runs caught `110:18`, `166:25`, `summary.rs:360:20`, and
 `summary.rs:508:29`, and `student_t.rs:271:29`; an independently certified exact-bit test then caught `student_t.rs:295:30`.
 Runs use two workers, a ten-second mutation timeout, and the relevant Rust test
-targets to keep verification bounded; the 579-mutation sweep was stopped for the session limit, and the final packet-location sweep is running.
+targets to keep verification bounded; the 579-mutation sweep was stopped for the session limit, and the final packet-location sweep completed: **34 caught, seven equivalent survivors, eight timeouts** (including the three extra operators).
 
 An accuracy issue was also observed at `student_t_quantile(0.0001, 3e17)`:
 `log_tail` near lines 162–172 rounds `x` to one, selects the complementary
@@ -55,3 +55,6 @@ digits: integrate the normal density by its alternating power series, use Machin
 arctangent identity for pi, and add `(t^3+t)/(4 nu)` to the normal inverse.
 Each root lies within 0.45 ulp of its dyadic reference; remaining corrections are
 below `1e-30`. The tests require neither decimal arithmetic nor a new fixture.
+
+Final focused Rust tests and clippy pass; the 10 integration tests finish together
+in 0.31 seconds. The project gate is completing its language-binding checks.
