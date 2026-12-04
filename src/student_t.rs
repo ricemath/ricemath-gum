@@ -306,3 +306,46 @@ pub fn student_t_quantile<T: Float>(p: T, nu: T) -> Result<T, Error> {
         reason: "quantile iteration",
     })
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::{Wide, fraction, log_beta};
+    use crate::Float;
+
+    #[test]
+    fn beta_at_asymptotic_boundary() {
+        // For integer n, B(n, 1/2) = 4^n / (n * binomial(2n, n)).
+        // Both integers below are exact in binary64.
+        let expected = Float::ln(4_294_967_296.0_f64 / 9_617_286_240.0);
+        assert_eq!(log_beta(16.0).to_bits(), expected.to_bits());
+    }
+
+    #[test]
+    fn division_preserves_low_residual() {
+        // (1 + 2^-52) / 3 has a nonzero low part; reconstructing the
+        // numerator in compensated arithmetic must recover both parts.
+        let numerator = Wide(1.0, f64::EPSILON);
+        let quotient = numerator.div(Wide(3.0, f64::EPSILON));
+        let residual = quotient.mul(Wide(3.0, f64::EPSILON)).sub(numerator);
+        assert!(Float::abs(residual.0) <= f64::EPSILON * f64::EPSILON);
+    }
+
+    #[test]
+    fn maximum_bracket_tail_is_representable() {
+        let tail = super::log_tail(f64::MAX, 0.5).unwrap();
+        let p = Float::exp(tail);
+        assert_eq!(Float::ln(p).to_bits(), tail.to_bits());
+        assert!(super::student_t_quantile(p, 0.5).unwrap().is_finite());
+    }
+    #[test]
+    fn integer_beta_fraction_at_half() {
+        // Integrating the linear beta(1,2) density gives I_(1/2)=3/4;
+        // dividing by its exact normalized prefactor 1/4 gives three.
+        assert_eq!(
+            fraction(1.0, 2.0, 0.5, 0.5 - f64::EPSILON * 0.25)
+                .unwrap()
+                .to_bits(),
+            3.0_f64.to_bits()
+        );
+    }
+}
