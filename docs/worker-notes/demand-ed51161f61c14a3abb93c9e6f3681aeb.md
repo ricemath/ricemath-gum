@@ -18,3 +18,5 @@ Review: only the six Excel files, gate suffix, AGENTS item, and required worker 
 Measured Excel steps: functions-json 0 s (not present), tsc source plus test checks 19 s, eslint plus prettier 10 s, manifest 0 s (not present), wasm dispatch 0 s (target absent), add-in build 0 s (not present). All available Excel checks pass.
 
 Progress: default and no_std Rust tests, rustdoc, and the C smoke tests passed. The full gate is checking language bindings; no files under excel/ have changed during validation.
+
+Full gate stopped at Go staticcheck: its default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME and Go lint caches under target/ to keep all writes in the checkout.
