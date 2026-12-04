@@ -191,7 +191,7 @@ test('Given the CI workflow, when inspected, then push and pull requests run set
     'actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2',
   ]);
   assert.match(workflow, /node-version: 22/);
-  assert.match(workflow, /go-version: '1\.26\.11'\n        cache: false/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n          cache: false/);
   assert.deepEqual([...workflow.matchAll(/^\s+- run: (.+)$/gm)].map((match) => match[1]), [
     'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
     'rustup default 1.100.1',
