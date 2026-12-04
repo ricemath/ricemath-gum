@@ -99,10 +99,11 @@ def main() -> int:
     if options.check:
         for name in sorted(files.keys() | existing.keys()):
             if existing.get(name) != files.get(name):
-                print("".join(difflib.unified_diff(
+                diff = "".join(difflib.unified_diff(
                     existing.get(name, "").splitlines(keepends=True),
                     files.get(name, "").splitlines(keepends=True),
-                    fromfile=f"actual/{name}", tofile=f"expected/{name}")), end="")
+                    fromfile=f"actual/{name}", tofile=f"expected/{name}"))
+                print(diff or f"--- actual/{name}\n+++ expected/{name}\n", end="")
         return int(files != existing)
     for name in existing.keys() - files.keys():
         (DEST / name).unlink()
