@@ -92,15 +92,16 @@ static void edges(HMODULE dll) {
     XLOPER12 a = {.val.array = {cs, 2, 2}, .xltype = xltypeMulti};
     XLOPER12 b = {.val.array = {vs, 2, 2}, .xltype = xltypeMulti};
     check(rm_gum_output_covariance(c, 4, 2, v, 4, expected, 4, &ignored, NULL) == 0);
-    XLOPER12 *answer = invoke(dll, 3, &a, &b, &b, 2);
+    const XLOPER12 *answer = invoke(dll, 3, &a, &b, &b, 2);
     if (answer != NULL && answer->xltype == xltypeMulti && answer->val.array.rows == 2 && answer->val.array.columns == 2) {
         for (size_t i = 0; i < 4; ++i) { same_bits(answer->val.array.lparray[i].val.num, expected[i]); }
     } else { check(0); }
     numeric_error(invoke(dll, 3, &a, &b, &b, 0)); numeric_error(invoke(dll, 3, &a, &b, &b, 1.5));
     numeric_error(invoke(dll, 3, &a, &b, &b, 65));
     a.val.array.rows = 2147483647; numeric_error(invoke(dll, 0, &a, &b, &b, 1)); a.val.array.rows = 2;
-    cs[0].xltype = xltypeErr; numeric_error(invoke(dll, 0, &a, &b, &b, 1)); cs[0].xltype = xltypeNum;
     coerce_failure = 1; numeric_error(invoke(dll, 0, &a, &b, &b, 1)); coerce_failure = 0;
+    XLOPER12 bad = {.xltype = xltypeErr}; XLOPER12 bad_range = {.val.array = {&bad, 1, 1}, .xltype = xltypeMulti};
+    numeric_error(invoke(dll, 0, &bad_range, &b, &b, 1));
     a.val.array.lparray = NULL; numeric_error(invoke(dll, 0, &a, &b, &b, 1));
 }
 int main(int argc, char **argv) {
