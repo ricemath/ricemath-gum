@@ -1,10 +1,17 @@
 function result = combined_standard_uncertainty_correlated(varargin)
 % COMBINED_STANDARD_UNCERTAINTY_CORRELATED Combined standard uncertainty correlated.
 % Usage: result = ricemath.gum.combined_standard_uncertainty_correlated(c, u, r)
-% Input c: real array (dimensionless); scalar expansion supported.
-% Input u: real array (dimensionless); scalar expansion supported.
-% Input r: real array (dimensionless); scalar expansion supported.
-% Output: real array, broadcast shape; single if an input is single.
+% Input c: real vector.
+% Input u: real vector.
+% Input r: real vector.
+% Slices: real vectors; row-major matrices; no broadcasting.
+% Callbacks: function handles; rng returns a uint64 word.
+% Taylor: 2-by-n duals or 10-by-n jets; return all coefficients.
+% Distributions: 4-by-n columns [a;b;c;kind], as in docs/c-api.md.
+% Mutable buffers are owned copies, returned as named column fields.
+% The out field (or direct result) follows the C record field order.
+% Monte Carlo values set trial count/capacity; work is automatic.
+% Output precision: single if any numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
     result = ricemath_gum_call('combined_standard_uncertainty_correlated', 1, varargin{:});

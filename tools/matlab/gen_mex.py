@@ -100,7 +100,7 @@ def vector_result(name: str, out_decl: str, values: list[str], suffix: str, real
     out_size = {"mixed_derivatives": 10, "type_a_evaluation": 4,
                 "uncertainty_budget": 5, "gum_validation": 4}.get(name, 1)
     code = ""
-    result_type = "rm_gum_mc_result" if name == "monte_carlo_adaptive" else "rm_gum_mc_summary_values"
+    result_type = "rm_gum_mc_result" if name.endswith("adaptive") else "rm_gum_mc_summary_values"
     record = "mc_summary" in out_decl or "mc_result" in out_decl
     if record:
         code += f"        {result_type}{suffix} result = {{0}};\n"
@@ -197,13 +197,13 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             kind = "real vector" if vector else f"real array ({unit}); scalar expansion supported"
             help_lines.append(f"% Input {param}: {kind}.")
         if vector:
-            help_lines += ["% Slices: full real vectors; matrices use row-major order. No broadcasting.",
+            help_lines += ["% Slices: real vectors; row-major matrices; no broadcasting.",
                            "% Callbacks: function handles; rng returns a uint64 word.",
-                           "% Taylor models take 2-by-n duals or 10-by-n jets and return one column.",
+                           "% Taylor: 2-by-n duals or 10-by-n jets; return all coefficients.",
                            "% Distributions: 4-by-n columns [a;b;c;kind], as in docs/c-api.md.",
                            "% Mutable buffers are owned copies, returned as named column fields.",
                            "% The out field (or direct result) follows the C record field order.",
-                           "% Monte Carlo values input sets trial count/capacity; work is automatic."]
+                           "% Monte Carlo values set trial count/capacity; work is automatic."]
         help_lines += [
             "% Output precision: single if any numeric input is single, otherwise double.",
             "% Errors: ricemath:gum:<C kind>; message includes C field and reason.",
