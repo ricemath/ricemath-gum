@@ -18,3 +18,4 @@ Full gate has passed Rust tests (std and no_std), doctests, documentation, micro
 Gate stopped at Go staticcheck because its default cache is outside writable roots. Retrying with XDG_CACHE_HOME inside target/xll; no source change is needed.
 Gate retry uses only task-local caches and a task-local Wine runtime mount; all original gate steps remain enabled.
 Gate retry continues through the original test suite; focused Wine load regression remains verified before and after the link change.
+Gate retry reached Go lint with task-local cache and no reported test failures; waiting for the remaining language and XLL steps.
