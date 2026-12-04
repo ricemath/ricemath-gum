@@ -25,6 +25,11 @@ std = []
 [dependencies]
 libm = "0.2"
 
+# Numerical replay tests need optimized arithmetic under target emulation.
+# Keep the test profile's debug assertions and overflow checks enabled.
+[profile.test]
+opt-level = 1
+
 [lints]
 workspace = true
 
