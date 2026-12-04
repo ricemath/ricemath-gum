@@ -104,8 +104,9 @@ static void edges(HMODULE dll) {
     numeric_error(invoke(dll, 0, &bad_range, &b, &b, 1));
     a.val.array.lparray = NULL; numeric_error(invoke(dll, 0, &a, &b, &b, 1));
 }
+#include "replay.c"
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     WCHAR path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE dll = LoadLibraryW(path);
@@ -114,7 +115,7 @@ int main(int argc, char **argv) {
     if (proc == NULL) { return 1; } memcpy((void *)&open_addin, (const void *)&proc, sizeof open_addin);
     check(open_addin() == 1);
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1); }
-    exercise(dll); edges(dll); check(frees > 0);
+    exercise(dll); edges(dll); check(frees > 0); failures += replay(dll, argv[2]);
     proc = GetProcAddress(dll, "xlAddInManagerInfo12"); XLOPER12 *(WINAPI *info)(const XLOPER12 *);
     check(proc != NULL);
     if (proc != NULL) {
