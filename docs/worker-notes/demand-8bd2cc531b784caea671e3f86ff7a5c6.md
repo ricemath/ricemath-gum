@@ -23,3 +23,4 @@ Full gate has passed Rust lint and reached workspace tests; timed MATLAB checks 
 Hardened --check to print diff headers even for an empty stale file; normal drift and lint checks still pass.
 
 Verified the empty-stale-file edge case. MATLAB scalar wrappers total 19 plus version; 24 slice, caller-buffer or callback functions are explicitly listed as skipped.
+MATLAB step 4: 68.923 seconds.
