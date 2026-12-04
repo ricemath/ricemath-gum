@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { test } from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
@@ -31,7 +31,7 @@ function prerequisiteCase({ missing, absentTarget, rustupFails, module, componen
       if (tool === missing) continue;
       let body = 'exit 0';
       if (tool === 'cargo') body = component
-        ? `exit 9`
+        ? `if [ "$1" = "${component === 'rustfmt' ? 'fmt' : 'clippy'}" ]; then exit 9; fi; exit 0`
         : `echo 'unexpected cargo invocation' >&2; exit 73`;
       if (tool === 'rustup') body = rustupFails ? 'exit 9'
         : `printf '%s\\n' ${targets.filter((t) => t !== absentTarget).join(' ')}`;
@@ -81,7 +81,7 @@ for (const packageName of ['@types/node', 'typescript-eslint']) {
 }
 for (const component of ['rustfmt', 'clippy']) {
   test(`Given missing ${component}, when gate runs, then component prerequisite fails`, () => {
-    failed(prerequisiteCase({ component }), 'required Rust component rustfmt is not installed');
+    failed(prerequisiteCase({ component }), `required Rust component ${component} is not installed`);
   });
 }
 
