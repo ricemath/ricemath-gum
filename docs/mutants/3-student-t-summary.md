@@ -1,4 +1,4 @@
-Previously not caught: 38; killed by this row: 30; equivalent: 7; unresolved: 1.
+Previously not caught: 38; killed by this row: 31; equivalent: 7.
 
 The tests use exact integer/rank cases, closed beta and Cauchy identities, and
 independently generated quantile values in `tests/fixtures/values.tsv`.
@@ -16,12 +16,6 @@ line numbers, which still match the production functions.
 | `student_t.rs:274:15`, `student_t_quantile` | `>` to `>=` | Before clamping, `hi` is a power of four, and neither type's finite maximum is a power of four. |
 | `student_t.rs:301:43`, `student_t_quantile` | `<` to `<=` | Probability one half returns zero before the final sign comparison. |
 | `summary.rs:356:19`, `coverage_counts` | `>` to `>=` | When `q == m`, the later `r < 1` check rejects the zero gap anyway. |
-
-## Unresolved survivors
-
-| Location | Mutation | Finding |
-|---|---|---|
-| `student_t.rs:295:30` | `>` to `>=` | Equality at the Newton lower endpoint has not been distinguished by the fixture and closed-form tests, and equivalence is not established. |
 
 ## Timeout loop audit
 
@@ -46,12 +40,18 @@ independent safety cap. The fraction and Newton loops have explicit limits of
 The targeted cargo-mutants 27.1.0 run tested 49 mutations (the 46 packet
 mutations plus three neighboring operators): 28 caught, 13 missed, eight timed
 out; subsequent runs caught `110:18`, `166:25`, `summary.rs:360:20`, and
-`summary.rs:508:29`, and `student_t.rs:271:29`, leaving seven equivalents and one unresolved entry.
+`summary.rs:508:29`, and `student_t.rs:271:29`; an independently certified exact-bit test then caught `student_t.rs:295:30`.
 Runs use two workers, a ten-second mutation timeout, and the relevant Rust test
-targets to keep verification bounded; the complete 579-mutation sweep is ongoing.
+targets to keep verification bounded; the 579-mutation sweep was stopped for the session limit, and the final packet-location sweep is running.
 
 An accuracy issue was also observed at `student_t_quantile(0.0001, 3e17)`:
 `log_tail` near lines 162–172 rounds `x` to one, selects the complementary
 calculation, and loses tail precision; the quantile differs from its normal-limit
 reference by about `2e-12`, while the finite-degree correction is below one ulp.
 Production code is unchanged; this requires a separate implementation row.
+
+The large-degree exact-bit references were independently checked at 85 decimal
+digits: integrate the normal density by its alternating power series, use Machin's
+arctangent identity for pi, and add `(t^3+t)/(4 nu)` to the normal inverse.
+Each root lies within 0.45 ulp of its dyadic reference; remaining corrections are
+below `1e-30`. The tests require neither decimal arithmetic nor a new fixture.

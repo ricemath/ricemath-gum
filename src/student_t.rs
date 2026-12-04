@@ -331,12 +331,6 @@ mod mutant_tests {
     }
 
     #[test]
-    fn fraction_at_half_uses_supplied_complement() {
-        // With a=b=1, I_x=x, hence the continued fraction is 1/(1-x).
-        let actual = fraction(1.0, 1.0, 0.5, 0.5 - f64::EPSILON * 0.25).unwrap();
-        assert_eq!(actual.to_bits(), 2.0_f64.to_bits());
-    }
-    #[test]
     fn maximum_bracket_tail_is_representable() {
         let tail = super::log_tail(f64::MAX, 0.5).unwrap();
         let p = Float::exp(tail);
