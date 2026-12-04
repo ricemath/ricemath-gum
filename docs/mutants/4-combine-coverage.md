@@ -14,6 +14,8 @@ validation commands and execution limits.
 | `coverage.rs:421`, `coverage_region_factor` | `>` to `==` | The bracket is reached long before doubling 200, so this guard is never reached with either predicate true. |
 | `coverage.rs:421`, `coverage_region_factor` | `>` to `>=` | The bracket is reached long before doubling 200, so equality at 200 is unreachable. |
 | `coverage.rs:421`, `coverage_region_factor` | `||` to `&&` | Both the doubling-limit predicate and nonfinite-upper-bound predicate remain false before the valid-input bracket is found. |
+| `coverage.rs:444`, `coverage_region_factor` | `-` to `+` | When `hi - lo <= eps * hi`, both x and next lie in that bracket so the first stopping condition already holds, while the nonnegative sum cannot introduce an earlier stop. |
+| `coverage.rs:444`, `coverage_region_factor` | `-` to `/` | The width condition is redundant with the first stopping condition, and the quotient condition cannot hold for positive bracket endpoints bounded by 32. |
 | `monte_carlo.rs:313`, `tolerance` | `>` to `>=` | At an exact power of ten the first loop takes one extra decrement and the second loop immediately restores it, yielding the same exponent. |
 | `monte_carlo.rs:375`, `monte_carlo_adaptive` | `<` to `<=` | No reachable multiple of 10,000 and representable f32/f64 probability makes the rounded product exactly 100, as the existing exhaustive nearest-neighbor unit test verifies. |
 | `normal.rs:113`, `normal_quantile` | `>` to `>=` | The only changed case is `p = 1/2`, which returns zero before this comparison. |
