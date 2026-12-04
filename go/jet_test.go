@@ -2,7 +2,6 @@ package gum
 
 import (
 	"math"
-	"strconv"
 	"strings"
 	"testing"
 )
@@ -22,8 +21,8 @@ func replayMixed[T Float](t *testing.T) {
 	t.Helper()
 	r := replay(t, "mixed_derivatives", func(v string, _ int, a []T) (T, error) {
 		p := strings.Split(v, "/")
-		i, _ := strconv.Atoi(p[1][1:])
-		j, _ := strconv.Atoi(p[2][1:])
+		i := integer(t, p[1][1:])
+		j := integer(t, p[2][1:])
 		d, err := MixedDerivatives(jetModel[T](p[0]), a, i, j, make([]Jet[T], len(a)))
 		return d.field(p[3]), err
 	})
