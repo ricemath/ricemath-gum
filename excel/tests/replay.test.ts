@@ -9,6 +9,10 @@ import { bits, fixtures, number, results, words } from "./lib/fixtures.ts";
 type Argument = number | string | number[][];
 function argumentsFor(name: string, raw: string[]): Argument[] {
   const a = raw.map(number);
+  const at = (i: number): number => {
+    assert.ok(i in a);
+    return Number(a[i]);
+  };
   const range = (start: number, end = a.length): number[][] =>
     a.slice(start, end).map((value): number[] => [value]);
   switch (name) {
@@ -19,22 +23,22 @@ function argumentsFor(name: string, raw: string[]): Argument[] {
     case "combined_standard_uncertainty":
     case "combined_standard_uncertainty_covariance":
     case "type_a_covariance_of_means":
-      return [range(1, 1 + a[0]!), range(1 + a[0]!)];
+      return [range(1, 1 + at(0)), range(1 + at(0))];
     case "combined_standard_uncertainty_correlated": {
-      const end = 1 + a[0]!;
-      const last = end + 1 + a[end]!;
+      const end = 1 + at(0);
+      const last = end + 1 + at(end);
       return [range(1, end), range(end + 1, last), range(last)];
     }
     case "output_covariance":
-      return [range(2, 2 + a[1]!), a[0]!, range(2 + a[1]!)];
+      return [range(2, 2 + at(1)), at(0), range(2 + at(1))];
     case "output_correlation":
-      return [range(1), a[0]!];
+      return [range(1), at(0)];
     case "sensitivity_coefficients":
-      return [a[0]!, range(1)];
+      return [at(0), range(1)];
     case "mixed_derivatives":
-      return [a[0]!, range(3), a[1]!, a[2]!];
+      return [at(0), range(3), at(1), at(2)];
     case "second_order_standard_uncertainty":
-      return [a[0]!, range(2, 2 + a[1]!), range(2 + a[1]!)];
+      return [at(0), range(2, 2 + at(1)), range(2 + at(1))];
     case "type_a_evaluation":
       return [range(0)];
     default:
@@ -110,7 +114,7 @@ await test("every bound f64 native fixture replays through Excel with equal bits
   }
   assert.ok(replayed > 0);
   t.diagnostic(
-    `Replayed ${replayed} bound f64 R lines; unbound ${JSON.stringify(Object.fromEntries(unbound))}`,
+    `Replayed ${String(replayed)} bound f64 R lines; unbound ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
 });
 
@@ -118,5 +122,17 @@ await test("empty native fields never parse as hexadecimal", (): void => {
   assert.deepEqual(words("-"), []);
   for (const word of ["0000000000000000", "8000000000000000", "7ff0000000000000"]) {
     assert.equal(bits(number(word)), word);
+  }
+});
+
+await test("integer and u64 inputs reject invalid Excel values", (): void => {
+  for (const value of [NaN, Infinity, -1, 0.5, 2 ** 32]) {
+    assert.throws((): unknown => functions.mixed_derivatives(0, [[1]], value, 0), /#NUM!.*i/);
+    assert.throws((): unknown => functions.sample(value, 0, 1, 0, "0"), /#NUM!.*distribution/);
+    assert.throws((): unknown => functions.coverage_region_factor(0.95, value), /#NUM!.*m/);
+  }
+  for (const value of ["", "-1", "1.5", "0x10", "18446744073709551616"]) {
+    assert.throws((): unknown => functions.uniform_open(value), /#NUM!.*bits/);
+    assert.throws((): unknown => functions.sample(0, 0, 1, 0, value), /#NUM!.*rng/);
   }
 });
