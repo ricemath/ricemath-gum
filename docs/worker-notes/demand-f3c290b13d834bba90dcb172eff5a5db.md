@@ -3,3 +3,4 @@ I will keep production code, fixtures, shared helpers, and the task plan unchang
 I will check representative mutations, document equivalence and loop bounds, and run the gate.
 Added summary rank/domain tests and public error, exponent, interval, and Cauchy boundary tests; baseline mutation run continues.
 Focused tests pass. Replaced the broad exploratory run with a time-bounded run of the listed mutation locations; added exact beta and compensated-division checks.
+Exact beta boundary and compensated arithmetic tests pass; focused clippy passes. Checking mutation outcomes before choosing tighter Student t oracle bounds.
