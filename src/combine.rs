@@ -468,10 +468,10 @@ mod tests {
         let result = super::quadratic_form(
             |_| 1.0_f64,
             |i, j| {
-                if i != j {
-                    -1.0
-                } else {
+                if i == j {
                     1.0 - 4.0 * f64::EPSILON
+                } else {
+                    -1.0
                 }
             },
             2,
