@@ -27,3 +27,4 @@ Perl syntax, lint and formatting checks pass; Perl fixture replay tests are runn
 Perl: 277 tests pass. WebAssembly: 3833 fixture rows match native bits. Gate continues through Python and Excel wrappers before XLL.
 Python gate suite passes all 106 tests. MATLAB generated-file and lint checks pass; waiting for the remaining gate steps.
 Full gate is blocked by existing MATLAB mex_core.c:60 readability-isolate-declaration, outside authorized paths. Running the exact XLL block separately.
+Standalone XLL clang-tidy found a size_t include-order diagnostic despite stddef.h being present; moved stddef.h before the Windows ABI header in both C translation units.
