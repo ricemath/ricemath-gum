@@ -4,3 +4,8 @@ Reproduce the failure, fix its cause, and run the project gate with fresh and ke
 CodeGraph has no indexed symbols for the named files; inspected the current XLL and gate directly.
 Focused reproduction found that the fallback native library list cannot link this toolchain; retrying with cargo native-static-libs as the gate does.
 Wine also needs a writable XDG_RUNTIME_DIR in this sandbox; use a task-local runtime directory for validation.
+The XLL imports libgcc_s_seh-1.dll through thread-local storage; added -static-libgcc for both Windows artifacts.
+Wine 9 is installed, but its server tries to create /run/user/1001/wine outside writable roots; testing an isolated mount view.
+Confirmed -static-libgcc removes libgcc_s_seh-1.dll from the XLL import table; only Windows system DLL imports remain.
+Focused Wine harness passes: 4 registrations, four UDFs, 0 failures. The isolated mount view permits Wine server setup without changing protected host paths.
+Starting the complete project gate with the same isolated mount view; no repository sandbox workaround is added to the gate.
