@@ -34,7 +34,9 @@ await test("metadata is current and the registration map covers exactly 43 ids",
     functions: { id: string }[];
   };
   const register = readFileSync(join(dir, "excel/src/register.ts"), "utf8");
-  const ids = [...register.matchAll(/^  ([A-Z_]+): f\./gm)].map((match): string => match[1]!);
+  const ids = [...register.matchAll(/^  ([A-Z_]+): f\./gm)].map((match): string =>
+    String(match[1]),
+  );
   assert.equal(metadata.functions.length, 43);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
 });
