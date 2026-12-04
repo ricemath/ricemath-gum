@@ -336,4 +336,11 @@ mod mutant_tests {
         let actual = fraction(1.0, 1.0, 0.5, 0.5).unwrap();
         assert_eq!(actual.to_bits(), 2.0_f64.to_bits());
     }
+    #[test]
+    fn maximum_bracket_tail_is_representable() {
+        let tail = super::log_tail(f64::MAX, 0.5).unwrap();
+        let p = Float::exp(tail);
+        assert_eq!(Float::ln(p).to_bits(), tail.to_bits());
+        assert!(super::student_t_quantile(p, 0.5).unwrap().is_finite());
+    }
 }

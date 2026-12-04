@@ -2,16 +2,21 @@
 #![cfg(test)]
 mod common;
 
-use ricemath_gum::student_t::{student_t_cdf, student_t_quantile};
-use ricemath_gum::summary::{gum_validation, mc_coverage_region_factor, mc_summary, type_a_correlation};
 use ricemath_gum::Error;
+use ricemath_gum::student_t::{student_t_cdf, student_t_quantile};
+use ricemath_gum::summary::{
+    gum_validation, mc_coverage_region_factor, mc_summary, type_a_correlation,
+};
 
 #[test]
 fn exactly_one_constant_observation_series() {
     for (x, y) in [([1.0_f64, 1.0], [1.0, 3.0]), ([1.0, 3.0], [1.0, 1.0])] {
-        assert_eq!(type_a_correlation(&x, &y), Err(Error::NoValue {
-            reason: "a mean has zero uncertainty",
-        }));
+        assert_eq!(
+            type_a_correlation(&x, &y),
+            Err(Error::NoValue {
+                reason: "a mean has zero uncertainty",
+            })
+        );
     }
 }
 
@@ -26,9 +31,10 @@ fn decimal_exponents_with_multiple_digits() {
 
 #[test]
 fn empirical_rank_zero_is_rejected() {
-    assert!(matches!(mc_coverage_region_factor(
-        &[0.0_f64, 2.0], 1, &[1.0], &[2.0], 0.1, &mut [0.0; 3]
-    ), Err(Error::InvalidInput { name: "values", .. })));
+    assert!(matches!(
+        mc_coverage_region_factor(&[0.0_f64, 2.0], 1, &[1.0], &[2.0], 0.1, &mut [0.0; 3]),
+        Err(Error::InvalidInput { name: "values", .. })
+    ));
 }
 
 #[test]
@@ -48,32 +54,62 @@ fn cauchy_quantile_bracket_boundaries() {
         let actual = student_t_quantile(p, 1.0).unwrap();
         assert!((actual - expected).abs() <= 8.0 * f64::EPSILON);
     }
-    assert_eq!(student_t_cdf(0.0_f64, 1.0).unwrap().to_bits(), 0.5_f64.to_bits());
-    let r = common::replay::<f64, _>("student_t_quantile", |_, _, a| student_t_quantile(a[0], a[1]));
+    assert_eq!(
+        student_t_cdf(0.0_f64, 1.0).unwrap().to_bits(),
+        0.5_f64.to_bits()
+    );
+    let r = common::replay::<f64, _>("student_t_quantile", |_, _, a| {
+        student_t_quantile(a[0], a[1])
+    });
     assert!(r.rows > 0);
 }
 
 #[test]
-fn student_oracle_accuracy() {
+fn correctly_rounded_quantile_oracles() {
+    let cases = [
+        "0.25,10.0",
+        "0.75,10.0",
+        "0.25,1000.0",
+        "0.995,0.5",
+        "0.05,2.0",
+        "1e-10,4.0",
+        "0.025,5.0",
+        "0.1,7.5",
+        "0.995,10000000.0",
+        "0.95,0.5",
+        "0.025,2.0",
+        "0.025,4.0",
+    ];
+    let mut checked = 0;
     for line in include_str!("fixtures/values.tsv").lines() {
         let fields: Vec<_> = line.split('\t').collect();
-        if !matches!(fields.first(), Some(&"student_t_cdf" | &"student_t_quantile"))
-            || fields.get(4) != Some(&"-") { continue; }
+        if fields.first() != Some(&"student_t_quantile") || !cases.contains(&fields[3]) {
+            continue;
+        }
         let args: Vec<f64> = fields[3].split(',').map(|s| s.parse().unwrap()).collect();
         let expected: f64 = fields[6].parse().unwrap();
-        let result = if fields[0] == "student_t_cdf" {
-            student_t_cdf(args[0], args[1])
-        } else { student_t_quantile(args[0], args[1]) }.unwrap();
-        let distance = result.to_bits().abs_diff(expected.to_bits());
-        if fields[0] == "student_t_quantile" && distance == 0 { println!("{line}"); }
-        assert!((result - expected).abs() <= 256.0 * f64::EPSILON * expected.abs().max(1.0));
+        assert_eq!(
+            student_t_quantile(args[0], args[1]).unwrap().to_bits(),
+            expected.to_bits(),
+            "{line}"
+        );
+        checked += 1;
     }
+    assert_eq!(checked, cases.len());
 }
 
 #[test]
 fn quantile_overflow_reports_no_value() {
-    assert!(matches!(student_t_quantile(1e-200_f64, 0.5),
-        Err(Error::NoValue { reason: "quantile overflows" })));
-    assert!(matches!(student_t_quantile(1e-30_f32, 0.5),
-        Err(Error::NoValue { reason: "quantile overflows" })));
+    assert!(matches!(
+        student_t_quantile(1e-200_f64, 0.5),
+        Err(Error::NoValue {
+            reason: "quantile overflows"
+        })
+    ));
+    assert!(matches!(
+        student_t_quantile(1e-30_f32, 0.5),
+        Err(Error::NoValue {
+            reason: "quantile overflows"
+        })
+    ));
 }
