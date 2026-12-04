@@ -33,3 +33,4 @@ Second gate stopped at staticcheck because its default cache is read-only. Retry
 Testing further Cauchy power-of-four brackets against the independent cotangent inverse; these inputs exercise exact logarithmic bracket equality without pinning an inaccurate quartile result.
 The extra normal-limit test did not distinguish Newton >=. The broad scan has checked 169 mutations so far; its beta-switch survivor is already caught by the later focused neighbor test.
 Selected three Cauchy power brackets whose independent cotangent references agree within two ulps, and am checking whether that valid accuracy bound catches the changed bracket.
+Investigating Newton equality with normal-tail inputs at degrees where the Student correction is below one ulp, using erfc as an independent closed-form input source.
