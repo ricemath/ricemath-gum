@@ -23,11 +23,14 @@ end
 %! cleanup = onCleanup(@() rmdir(folder, 's'));
 %! old_path = path();
 %! restore_path = onCleanup(@() path(old_path));
-%! addpath('matlab/pkg');
+%! addpath(fullfile(pwd(), 'matlab', 'pkg'));
 %! archive = build_pkg(fullfile(folder, 'build'), which('ricemath_gum_mex'));
 %! assert(exist(archive, 'file') == 2);
 %! unpacked = fullfile(folder, 'unpacked');
-%! untar(archive, unpacked);
+%! mkdir(unpacked);
+%! shell_quote = @(x) ['''' strrep(x, '''', '''"''"''') ''''];
+%! [status, output] = system(['tar -xzf ' shell_quote(archive) ' -C ' shell_quote(unpacked)]);
+%! assert(status == 0, output);
 %! packages = dir(fullfile(unpacked, 'ricemath-gum-*'));
 %! assert(numel(packages) == 1);
 %! package = fullfile(unpacked, packages(1).name);
@@ -47,7 +50,6 @@ end
 %! quote = @(x) ['''' strrep(x, '''', '''''') ''''];
 %! command = sprintf('addpath(%s); test_pkg(%s, %s);', ...
 %!                   quote(fullfile(pwd(), 'matlab', 'tests')), quote(folder), quote(archive));
-%! shell_quote = @(x) ['''' strrep(x, '''', '''"''"''') ''''];
 %! [status, output] = system(['octave --no-gui --no-window-system --norc --quiet --eval ' ...
 %!                            shell_quote(command)]);
 %! assert(status == 0, output);
@@ -56,7 +58,7 @@ end
 %! % Given a checkout output path, When building, Then rejection creates no folder.
 %! old_path = path();
 %! restore_path = onCleanup(@() path(old_path));
-%! addpath('matlab/pkg');
+%! addpath(fullfile(pwd(), 'matlab', 'pkg'));
 %! destination = tempname(fullfile(pwd(), 'matlab', 'pkg'));
 %! try
 %!     build_pkg(destination, which('ricemath_gum_mex'));
