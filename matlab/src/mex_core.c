@@ -70,24 +70,15 @@ static mxArray *error_record(const rm_gum_error_detail *d) {
     }
     return out;
 }
-typedef struct { const mxArray *fn; size_t stride; int failed; uint64_t state; int builtin; } callback;
+typedef struct { const mxArray *fn; size_t stride; int failed; uint64_t state; } callback;
 static callback make_callback(const mxArray *fn, size_t stride) {
-    callback ctx = {fn, stride, 0, 0, 0};
-    if (mxIsUint64(fn)) { scalar(fn); ctx.state = word(fn, 0); return ctx; }
-    mxArray *args[1] = {mxDuplicateArray(fn)}, *text = NULL;
-    if (mexCallMATLAB(1, &text, 1, args, "func2str") == 0) {
-        char name[32];
-        if (mxGetString(text, name, sizeof(name)) == 0) {
-            ctx.builtin = strcmp(name, "sum") == 0 ? 1 : strcmp(name, "prod") == 0 ? 2 :
-                          strcmp(name, "sumsq") == 0 ? 3 : 0;
-        }
-    }
-    mxDestroyArray(args[0]);
-    if (text != NULL) { mxDestroyArray(text); }
+    callback ctx = {fn, stride, 0, 0};
+    if (mxIsUint64(fn)) { scalar(fn); ctx.state = word(fn, 0); }
     return ctx;
 }
 static mxArray *invoke(callback *ctx, mxArray *input) {
-    mxArray *args[2] = {mxDuplicateArray(ctx->fn), input}, *result = NULL;
+    mxArray *args[2] = {mxDuplicateArray(ctx->fn), input};
+    mxArray *result = NULL;
     mxArray *caught = mexCallMATLABWithTrap(1, &result, input == NULL ? 1 : 2, args, "feval");
     mxDestroyArray(args[0]);
     if (input != NULL) { mxDestroyArray(input); }
@@ -131,11 +122,11 @@ static REAL taylor##SUFFIX(const REAL *x, size_t n, void *data, REAL (*out)) { \
 } \
 static REAL model##SUFFIX(const REAL *x, size_t n, void *data) { \
     callback *ctx = data; ctx->stride = 1; \
-    if (ctx->builtin != 0) { \
-        REAL value = ctx->builtin == 2 ? (REAL)1 : (REAL)0; \
+    if (mxIsUint64(ctx->fn)) { \
+        REAL value = ctx->state == 1 ? (REAL)1 : (REAL)0; \
         for (size_t k = 0; k < n; ++k) { \
-            if (ctx->builtin == 2) { value = (REAL)(value * x[k]); } \
-            else { REAL term = ctx->builtin == 3 ? (REAL)(x[k] * x[k]) : x[k]; value = (REAL)(value + term); } \
+            if (ctx->state == 1) { value = (REAL)(value * x[k]); } \
+            else { REAL term = ctx->state == 2 ? (REAL)(x[k] * x[k]) : x[k]; value = (REAL)(value + term); } \
         } \
         return value; \
     } \
