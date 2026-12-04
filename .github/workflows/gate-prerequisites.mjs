@@ -153,6 +153,20 @@ function releaseCase(change = (citation, zenodo) => [citation, zenodo]) {
 
 for (const [name, change, status] of [
   ['real release files', undefined, 0],
+  ['explicit blank CFF owner fields', (c, z) => [`${c}\norcid: ""\ndoi: ""\ndate-released: ""\n`, z], 0],
+  ['mismatched titles', (c, z) => [c, JSON.stringify({ ...JSON.parse(z), title: 'other' })], 1],
+  ['wrong CFF version', (c, z) => [c.replace('cff-version: 1.2.0', 'cff-version: 1.1.0'), z], 1],
+  ['wrong CFF license', (c, z) => [c.replace('MIT OR Apache-2.0', 'MIT'), z], 1],
+  ['wrong Zenodo license', (c, z) => [c, JSON.stringify({ ...JSON.parse(z), license: 'MIT' })], 1],
+  ['filled publication date', (c, z) => [c, JSON.stringify({ ...JSON.parse(z), publication_date: '2026-12-04' })], 1],
+  ['filled creator ORCID', (c, z) => {
+    const data = JSON.parse(z);
+    data.creators.push({ name: 'Rice, Kevin J.', orcid: 'filled' });
+    return [c, JSON.stringify(data)];
+  }, 1],
+  ['filled CFF author ORCID', (c, z) => [c.replace('    given-names:', '    orcid: "filled"\n    given-names:'), z], 1],
+  ['filled CFF release date', (c, z) => [`${c}\ndate-released: "2026-12-04"\n`, z], 1],
+  ['invalid JSON', (c) => [c, '{'], 1],
   ['CITATION.cff with a DOI', (c, z) => [`${c}\ndoi: "10.1234/example"\n`, z], 1],
   ['.zenodo.json with a DOI', (c, z) => [c, JSON.stringify({ ...JSON.parse(z), doi: '10.1234/example' })], 1],
 ]) {
