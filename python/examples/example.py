@@ -7,14 +7,21 @@ import sys
 import ricemath_gum as g
 
 
-def splitmix(seed: int) -> object:
-    """Yield SplitMix64 words from a call-local seed."""
-    mask = (1 << 64) - 1
-    while True:
-        seed = (seed + 0x9E3779B97F4A7C15) & mask
+class SplitMix:
+    """Produce SplitMix64 words from a call-local seed."""
+
+    def __init__(self, seed: int) -> None:
+        """Initialize the caller's random state."""
+        self.seed = seed
+
+    def __call__(self) -> int:
+        """Return the next random word."""
+        mask = (1 << 64) - 1
+        seed = (self.seed + 0x9E3779B97F4A7C15) & mask
+        self.seed = seed
         z = ((seed ^ (seed >> 30)) * 0xBF58476D1CE4E5B9) & mask
         z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & mask
-        yield z ^ (z >> 31)
+        return z ^ (z >> 31)
 
 
 def product(x: list[float]) -> float:
@@ -43,7 +50,7 @@ def main() -> None:
     summary = g.monte_carlo_fixed(
         product,
         inputs,
-        splitmix(1).__next__,
+        SplitMix(1),
         0.95,
         [0.0] * 2,
         [0.0] * 20000,
