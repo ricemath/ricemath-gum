@@ -32,3 +32,4 @@ The report now records 29 packet mutants killed, seven proven equivalents, and t
 Second gate stopped at staticcheck because its default cache is read-only. Retrying with XDG_CACHE_HOME, GOCACHE and GOLANGCI_LINT_CACHE under target; no repository configuration changes.
 Testing further Cauchy power-of-four brackets against the independent cotangent inverse; these inputs exercise exact logarithmic bracket equality without pinning an inaccurate quartile result.
 The extra normal-limit test did not distinguish Newton >=. The broad scan has checked 169 mutations so far; its beta-switch survivor is already caught by the later focused neighbor test.
+Selected three Cauchy power brackets whose independent cotangent references agree within two ulps, and am checking whether that valid accuracy bound catches the changed bracket.
