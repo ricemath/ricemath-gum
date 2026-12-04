@@ -176,3 +176,28 @@ fn normal_quantile_orders_neighboring_central_probabilities() {
         ricemath_gum::normal_quantile(p).unwrap() <= ricemath_gum::normal_quantile(next).unwrap()
     );
 }
+
+#[test]
+fn normal_subnormal_inverse_meets_an_independent_tail_bound() {
+    let p = f64::from_bits(713_791_844_257);
+    let x = -ricemath_gum::normal_quantile(p).unwrap();
+    // Integration by parts bounds the Gaussian tail by alternating sums
+    // phi(x) * (1/x - 1/x^3 + 3/x^5 - ...). At x > 37 the omitted
+    // twentieth term is below 1e-35 relative; rounding dominates that bound.
+    assert!(x > 37.0);
+    let mut term = 1.0 / x;
+    let mut mills = term;
+    for j in 1..20 {
+        term *= -f64::from(2 * j - 1) / (x * x);
+        mills += term;
+    }
+    // Scale by p before exponentiating, so the reference never underflows.
+    // Retain the exact square's residual to avoid losing tail accuracy.
+    let square = x * x;
+    let residual = libm::fma(x, x, -square);
+    let exponent = (-0.5 * square - libm::log(p))
+        - 0.5 * libm::log(2.0 * core::f64::consts::PI)
+        - 0.5 * residual;
+    let ratio = libm::exp(exponent) * mills;
+    assert!((ratio - 1.0).abs() <= 1200.0 * f64::EPSILON);
+}
