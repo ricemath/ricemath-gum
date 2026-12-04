@@ -51,3 +51,4 @@ Final 49-mutation sweep completed exactly as expected: 34 caught (31 packet muta
 Go root and cgo race tests and benchmarks passed; the gate is cross-compiling Go. Packet mutation coverage is complete; the broader 579-mutation scan was intentionally stopped before its end.
 Production diff verification confirms only appended cfg(test) modules; byte comparisons through git show were invalid because its output was truncated by the tool wrapper. Go cross builds passed; gate is in Perl checks.
 Verified every final MISSED mutation has a report entry. Final diff is within 400 added lines; all code and test work is complete, awaiting the gate final line.
+Perl tests passed (277 tests); wasm runtime checks were skipped because its target is absent. Python checks and package tests are finishing; final report records the exact mutation invocation limits.
