@@ -177,3 +177,29 @@ for (const [name, change, status] of [
     if (status === 1) assert.match(result.stderr, /gate: ERROR: release files:/);
   });
 }
+
+test('Given the CI workflow, when inspected, then push and pull requests run setup, prerequisites and the gate', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04$/m);
+  const actions = [...workflow.matchAll(/uses: (.+)/g)].map((match) => match[1]);
+  assert.deepEqual(actions, [
+    'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2',
+    'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0',
+    'actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2',
+  ]);
+  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /go-version: '1\.26\.11'\n        cache: false/);
+  assert.deepEqual([...workflow.matchAll(/^\s+- run: (.+)$/gm)].map((match) => match[1]), [
+    'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
+    'rustup default 1.100.1',
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ]);
+  const result = workflowCase(workflow);
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
