@@ -70,12 +70,17 @@ def vector_inputs(name: str, args: list[str]) -> tuple:
             values.append("n" + param[:-4])
         elif "_fn" in decl:
             stride = 10 if name in {"mixed_derivatives", "second_order_standard_uncertainty"} else 2
-            setup.append(f"callback ctx_{param} = {{a[{len(params)}], {stride}, 0}};")
+            setup.append(f"callback ctx_{param} = make_callback(a[{len(params)}], {stride});")
             function = "taylorSUFFIX" if "taylor" in decl else "modelSUFFIX"
             values.append("rng" if param == "rng" else function)
             index = len(params)
-            setup.append(f'if (!mxIsClass(a[{index}], "function_handle")) '
+            native = param == "rng" or name.startswith("monte_carlo_")
+            extra = f" && !mxIsUint64(a[{index}])" if native else ""
+            setup.append(f'if (!mxIsClass(a[{index}], "function_handle"){extra}) '
                          '{ invalid("Expected callback"); }')
+            if param == "model" and name.startswith("monte_carlo_"):
+                setup.append(f'if (mxIsUint64(a[{index}]) && ctx_model.state > 2) '
+                             '{ invalid("Unknown built-in model"); }')
             params.append(param)
         elif "*" in decl:
             pointer_input(name, decl, (params, setup, values, buffers))
@@ -84,8 +89,6 @@ def vector_inputs(name: str, args: list[str]) -> tuple:
             setup.append(f"scalar(a[{index}]);")
             if decl.startswith("size_t"):
                 setup.append(f"size_t {param} = count(a[{index}], 0);")
-                if param == "m":
-                    setup.append('if (m == 0) { invalid("m must be positive"); }')
                 values.append(param)
             else:
                 value = argument(decl, index, "REAL").replace(", i)", ", 0)")
@@ -136,7 +139,8 @@ def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
     """Generate owned vector adapters without numerical formulas."""
     params, setup, values, buffers = vector_inputs(name, args)
     fields = [param for param, dist, mutable in buffers if mutable]
-    code = f"static mxArray *vector_{name}(const mxArray *const *a, int single) {{\n"
+    code = (f"static mxArray *vector_{name}(const mxArray *const *a, int single, "
+            "rm_gum_error_detail *error_detail) {\n")
     for suffix, real, branch in (("_f32", "float", "if (single)"), ("", "double", "else")):
         lines = "".join("        " + concrete(t, suffix, real) + "\n" for t in setup)
         code += f"    {branch} {{\n" + lines
@@ -148,7 +152,7 @@ def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
         for param in params:
             if any(f"ctx_{param} =" in t for t in setup):
                 code += f"        if (ctx_{param}.failed) {{ status = RM_GUM_INVALID_INPUT; }}\n"
-        code += "        check_status(status, &detail);\n"
+        code += "        detail.code = status;\n        *error_detail = detail;\n"
         code += "".join(f"        mxSetM(b_{f}, (mwSize)n{f});\n" for f in fields)
         if fields:
             keys = ", ".join(f'"{f}"' for f in ["out", *fields])
@@ -197,19 +201,28 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             unit = "quantity units" if param in {"u_c", "half_width", "d"} else "dimensionless"
             kind = "real vector" if vector else f"real array ({unit}); scalar expansion supported"
             help_lines.append(f"% Input {param}: {kind}.")
+        help_lines += {"uniform_open": ["% Use uniform_open(bits, 'single') for f32."]}.get(
+            name, [])
         if vector:
             help_lines += ["% Slices: real vectors; row-major matrices; no broadcasting.",
                            "% Callbacks: function handles; rng returns a uint64 word.",
+                           "% A uint64 rng input selects call-local SplitMix64 with that seed.",
+                           "% Monte Carlo uint64 model 0/1/2 selects sum/product/sum of squares.",
                            "% Taylor: 2-by-n duals or 10-by-n jets; return all coefficients.",
                            "% Distributions: 4-by-n columns [a;b;c;kind], as in docs/c-api.md.",
                            "% Mutable buffers are owned copies, returned as named column fields.",
                            "% The out field (or direct result) follows the C record field order.",
                            "% Monte Carlo values set trial count/capacity; work is automatic."]
         help_lines += ["% Precision: single if a numeric input is single, otherwise double.",
-                       "% Errors: ricemath:gum:<C kind>; message includes C field and reason."]
+                       "% Errors: ricemath:gum:<C kind>; message includes C field and reason.",
+                       "% [result, err] returns details on C errors; one output throws."]
         files[f"+ricemath/+gum/{name}.m"] = (
-            f"function result = {name}(varargin)\n" + "\n".join(help_lines) + "\n" + COPYRIGHT +
-            f"    result = ricemath_gum_call('{name}', {int(vector)}, varargin{{:}});\nend\n")
+            f"function [result, err] = {name}(varargin)\n" + "\n".join(help_lines) + "\n" +
+            COPYRIGHT +
+            f"    if nargout > 1\n        [result, err] = ricemath_gum_call('{name}', "
+            f"{int(vector)}, varargin{{:}});\n"
+            f"    else\n        result = ricemath_gum_call('{name}', "
+            f"{int(vector)}, varargin{{:}});\n    end\nend\n")
     table.append("static const binding bindings[] = {\n")
     for n in names:
         args = declarations[n].split(", ")

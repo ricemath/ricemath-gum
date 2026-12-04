@@ -128,6 +128,7 @@ A pure Go port of every function is in `go/` (package `gum`, standard library on
 A pure-Perl port with no runtime dependency outside the Perl core is in `perl/`; see [docs/perl.md](docs/perl.md).
 
 - [Excel XLL](docs/excel-xll.md)
+- [Excel add-in](docs/excel.md)
 
 ## Python
 
