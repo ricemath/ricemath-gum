@@ -14,3 +14,4 @@ Full gate finished; see final result for its exit status. All assigned sites alr
 Gate stopped at staticcheck because its default cache is read-only, after Rust std/no_std tests, docs, C smoke and examples, and Go build/vet/format passed. Rerunning with XDG_CACHE_HOME in /tmp to cover staticcheck as well.
 Continuing the full gate rerun with all tool caches redirected to writable /tmp paths; no further source changes.
 Continuing the full gate rerun with all tool caches redirected to writable /tmp paths; no further source changes.
+Continuing the full gate rerun with all tool caches redirected to writable /tmp paths; no further source changes.
