@@ -49,7 +49,8 @@ await test("part 2 exposes every required custom function", (): void => {
     "coverage_factor_trapezoidal coverage_probability_trapezoidal coverage_factor_arcsine " +
     "coverage_factor expanded_uncertainty coverage_probability coverage_region_probability " +
     "coverage_region_factor type_a_evaluation type_a_covariance_of_means"
-  ).split(" ")) assert.equal(typeof Reflect.get(functions, name), "function", name);
+  ).split(" "))
+    assert.equal(typeof Reflect.get(functions, name), "function", name);
 });
 
 const rows = await results();
@@ -77,24 +78,40 @@ await test("every bound f64 native fixture replays through Excel with equal bits
     assert.ok(table && index);
     let source = sources.get(table);
     if (!source) {
-      source = await fixtures(new URL(`../../tests/${table === "values" ? "fixtures" : "data"}/${table}.tsv`, import.meta.url));
+      source = await fixtures(
+        new URL(
+          `../../tests/${table === "values" ? "fixtures" : "data"}/${table}.tsv`,
+          import.meta.url,
+        ),
+      );
       sources.set(table, source);
     }
     assert.ok(source[Number(index)], origin);
     const invoke = (): number | number[][] => fn(...(argumentsFor(name, words(input)) as never[]));
     if (Number(status) === 0) {
       const value = invoke();
-      assert.deepEqual((typeof value === "number" ? [value] : value.flat()).map(bits), words(output), `${name} ${origin}`);
+      assert.deepEqual(
+        (typeof value === "number" ? [value] : value.flat()).map(bits),
+        words(output),
+        `${name} ${origin}`,
+      );
     } else {
       const kind = Number(status) & 255;
-      assert.throws(invoke, (error: unknown): boolean => error instanceof Error &&
-        error.message.startsWith(kind === 1 || kind === 2 ? "#NUM!:" : "#VALUE!:") &&
-        (field === "-" || error.message.includes(`${field}:`)), `${name} ${origin}`);
+      assert.throws(
+        invoke,
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.message.startsWith(kind === 1 || kind === 2 ? "#NUM!:" : "#VALUE!:") &&
+          (field === "-" || error.message.includes(`${field}:`)),
+        `${name} ${origin}`,
+      );
     }
     replayed++;
   }
   assert.ok(replayed > 0);
-  t.diagnostic(`Replayed ${replayed} bound f64 R lines; unbound ${JSON.stringify(Object.fromEntries(unbound))}`);
+  t.diagnostic(
+    `Replayed ${replayed} bound f64 R lines; unbound ${JSON.stringify(Object.fromEntries(unbound))}`,
+  );
 });
 
 await test("empty native fields never parse as hexadecimal", (): void => {
