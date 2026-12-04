@@ -22,3 +22,4 @@ Progress: default and no_std Rust tests, rustdoc, and the C smoke tests passed. 
 Full gate stopped at Go staticcheck: its default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME and Go lint caches under target/ to keep all writes in the checkout.
 
 Rerun: the cache override is active, and the unchanged gate is progressing through its mandatory checks again. No further source edits are needed.
+- 2026-12-04T06:53:08Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: docs/worker-notes/demand-ed51161f61c14a3abb93c9e6f3681aeb.md, excel/tests/dispatch.test.ts.
