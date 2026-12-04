@@ -74,8 +74,9 @@ def vector_inputs(name: str, args: list[str]) -> tuple:
             function = "taylorSUFFIX" if "taylor" in decl else "modelSUFFIX"
             values.append("rng" if param == "rng" else function)
             index = len(params)
-            setup.append(f'if (!mxIsClass(a[{index}], "function_handle")'
-                         + (f" && !mxIsUint64(a[{index}])" if param == "rng" or name.startswith("monte_carlo_") else "") + ") "
+            native = param == "rng" or name.startswith("monte_carlo_")
+            extra = f" && !mxIsUint64(a[{index}])" if native else ""
+            setup.append(f'if (!mxIsClass(a[{index}], "function_handle"){extra}) '
                          '{ invalid("Expected callback"); }')
             if param == "model" and name.startswith("monte_carlo_"):
                 setup.append(f'if (mxIsUint64(a[{index}]) && ctx_model.state > 2) '

@@ -15,9 +15,6 @@ function test_replay(errors_only)
     seen = false(2, numel(names));
     differences = 0;
     for line = 1:numel(lines) - 1
-        if mod(line, 500) == 0
-            fprintf('Replay line %d\n', line);
-        end
         row = strsplit(lines{line}, sprintf('\t'));
         assert(numel(row) == 8 && strcmp(row{1}, 'R'));
         id = str2double(row{3});
@@ -47,7 +44,7 @@ function test_replay(errors_only)
         end
     end
     fprintf('MATLAB replay: %d lines, %d differences\n', count, differences);
-    assert(strcmp(lines{end}, sprintf('END %d', line)), 'END count mismatch');
+    assert(strcmp(lines{end}, sprintf('END %d', numel(lines) - 1)), 'END count mismatch');
     if errors_only
         assert(all(kinds));
         assert(differences == 0);
