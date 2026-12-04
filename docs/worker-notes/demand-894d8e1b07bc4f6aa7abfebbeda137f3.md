@@ -20,3 +20,5 @@ Continuing the full gate rerun with all tool caches redirected to writable /tmp 
 Continuing the full gate rerun with all tool caches redirected to writable /tmp paths; no further source changes.
 Continuing the full gate rerun with all tool caches redirected to writable /tmp paths; no further source changes.
 Continuing the full gate rerun with all tool caches redirected to writable /tmp paths; no further source changes.
+Continuing the full gate rerun with all tool caches redirected to writable /tmp paths; no further source changes.
+Final result: tools/gate.sh exited 0 and ended GATE GREEN with writable caches. Go lint reports 0 issues, Go/cgo race tests pass, Rust std/no_std fixture replays pass, C smoke and Python/Perl/Octave checks pass. WebAssembly/Excel runtime checks were skipped because wasm32 target is absent. Assigned Go baseline entries were already absent, so baseline remains unchanged; only two ignored jet parse errors were replaced by the existing checked helper. API, arithmetic, and fixtures are unchanged.
