@@ -1,0 +1,193 @@
+//! Tests that kill the mutants of the Taylor and second-order callbacks in `capi/src/lib.rs`.
+//! Each C result is compared with the core crate result for the same model and inputs.
+#![cfg(test)]
+use core::ffi::c_void;
+use core::ops::{Add, Mul};
+use core::ptr;
+use ricemath_gum::{Dual, Jet, Model, Scalar};
+use ricemath_gum_capi::*;
+
+/// Monomial exponents (of s, t) of the ten slots of a Taylor polynomial of degree 3 in two variables.
+const MONO: [(usize, usize); 10] = [
+    (0, 0),
+    (1, 0),
+    (0, 1),
+    (2, 0),
+    (1, 1),
+    (0, 2),
+    (3, 0),
+    (2, 1),
+    (1, 2),
+    (0, 3),
+];
+
+/// A polynomial in s and t, cut after degree 3.
+#[derive(Clone, Copy)]
+struct Poly([f64; 10]);
+impl Add for Poly {
+    type Output = Poly;
+    fn add(self, o: Poly) -> Poly {
+        let mut r = self.0;
+        for (slot, v) in r.iter_mut().zip(o.0) {
+            *slot += v;
+        }
+        Poly(r)
+    }
+}
+impl Mul for Poly {
+    type Output = Poly;
+    fn mul(self, o: Poly) -> Poly {
+        let mut r = [0.0; 10];
+        for (ia, &(sa, ta)) in MONO.iter().enumerate() {
+            for (ib, &(sb, tb)) in MONO.iter().enumerate() {
+                if let Some(ir) = MONO.iter().position(|&m| m == (sa + sb, ta + tb)) {
+                    r[ir] += self.0[ia] * o.0[ib];
+                }
+            }
+        }
+        Poly(r)
+    }
+}
+
+/// The test model, written once for any arithmetic type: every input counts, with terms up to degree 3.
+fn formula<S: Copy + Add<Output = S> + Mul<Output = S>>(x: &[S], k: impl Fn(f64) -> S) -> S {
+    let mut y = k(0.0);
+    let mut w = 1.0;
+    for a in x {
+        y = y + k(w) * *a;
+        w += 0.5;
+    }
+    let (a0, a1, al) = (x[0], x[1], x[x.len() - 1]);
+    y + a0 * a0 * a0 + k(2.0) * a0 * a0 * al + k(3.0) * a0 * al * al + k(5.0) * al * al * al + a1 * a0
+}
+
+struct Core;
+impl Model<f64> for Core {
+    fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
+        formula(x, |v| S::constant(v))
+    }
+}
+
+/// Callback body: reads `n` inputs of `stride` numbers, writes the nine coefficients.
+unsafe fn body(x: *const f64, n: usize, stride: usize, out: *mut f64) -> f64 {
+    // SAFETY: the library passes n inputs of stride numbers each.
+    let raw = unsafe { core::slice::from_raw_parts(x, n * stride) };
+    let polys: Vec<Poly> = raw
+        .chunks(stride)
+        .map(|c| {
+            let mut p = [0.0; 10];
+            p[0] = c[0];
+            p[1] = c[1];
+            if stride == 10 {
+                p[2] = c[2];
+            }
+            Poly(p)
+        })
+        .collect();
+    let y = formula(&polys, |v| {
+        let mut p = [0.0; 10];
+        p[0] = v;
+        Poly(p)
+    });
+    // SAFETY: the library gives room for nine coefficients.
+    let o = unsafe { core::slice::from_raw_parts_mut(out, 9) };
+    o.copy_from_slice(&y.0[1..]);
+    y.0[0]
+}
+unsafe extern "C" fn dual_cb(x: *const f64, n: usize, _: *mut c_void, out: *mut f64) -> f64 {
+    // SAFETY: stride 2 is the dual contract.
+    unsafe { body(x, n, 2, out) }
+}
+unsafe extern "C" fn jet_cb(x: *const f64, n: usize, _: *mut c_void, out: *mut f64) -> f64 {
+    // SAFETY: stride 10 is the jet contract.
+    unsafe { body(x, n, 10, out) }
+}
+
+fn close(a: f64, b: f64, what: &str) {
+    assert!((a - b).abs() <= 1e-9 * (1.0 + b.abs()), "{what}: {a} vs {b}");
+}
+fn inputs(n: usize) -> Vec<f64> {
+    let mut v = 0.7;
+    (0..n)
+        .map(|_| {
+            v += 0.35;
+            if v > 2.0 {
+                v -= 1.9;
+            }
+            v
+        })
+        .collect()
+}
+
+fn check_jet(n: usize, i: usize, j: usize) {
+    let x = inputs(n);
+    let mut out = [0.0_f64; 10];
+    // SAFETY: x holds n values, out ten; the callback follows the jet contract.
+    let code = unsafe { rm_gum_mixed_derivatives(Some(jet_cb), ptr::null_mut(), x.as_ptr(), n, i, j, out.as_mut_ptr(), ptr::null_mut()) };
+    assert_eq!(code, 0);
+    let mut work = vec![Jet::constant(0.0); n];
+    let d = ricemath_gum::mixed_derivatives(&Core, &x, i, j, &mut work).unwrap();
+    let want = [d.value, d.d_i, d.d_j, d.d_ii, d.d_ij, d.d_jj, d.d_iii, d.d_iij, d.d_ijj, d.d_jjj];
+    for (k, (a, b)) in out.iter().zip(want).enumerate() {
+        close(*a, b, &format!("n={n} i={i} j={j} field {k}"));
+    }
+}
+
+#[test]
+fn jet_directions_match_core() {
+    for (i, j) in [(0, 2), (2, 0), (1, 1), (0, 0), (0, 1), (1, 2), (2, 2)] {
+        check_jet(3, i, j);
+    }
+}
+
+#[test]
+fn jet_with_max_inputs_matches_core() {
+    check_jet(64, 63, 62);
+    check_jet(64, 0, 63);
+    check_jet(8, 7, 0);
+    check_jet(9, 8, 3);
+}
+
+fn check_dual(n: usize) {
+    let x = inputs(n);
+    let (mut c, mut y) = (vec![0.0_f64; n], 0.0_f64);
+    // SAFETY: x and c hold n values, y one; the callback follows the dual contract.
+    let code = unsafe { rm_gum_sensitivity_coefficients(Some(dual_cb), ptr::null_mut(), x.as_ptr(), n, c.as_mut_ptr(), n, &raw mut y, ptr::null_mut()) };
+    assert_eq!(code, 0);
+    let mut work = vec![Dual::constant(0.0); n];
+    let mut want = vec![0.0; n];
+    let wy = ricemath_gum::sensitivity_coefficients(&Core, &x, &mut work, &mut want).unwrap();
+    close(y, wy, "value");
+    for (k, (a, b)) in c.iter().zip(&want).enumerate() {
+        close(*a, *b, &format!("n={n} coefficient {k}"));
+    }
+}
+
+#[test]
+fn dual_sensitivities_match_core() {
+    for n in [2, 3, 5] {
+        check_dual(n);
+    }
+}
+
+#[test]
+fn dual_with_many_inputs_matches_core() {
+    for n in [37, 38, 40, 64] {
+        check_dual(n);
+    }
+}
+
+#[test]
+fn second_order_matches_core() {
+    for n in [2, 3, 4] {
+        let x = inputs(n);
+        let u: Vec<f64> = (0..n).map(|k| 0.1 + 0.07 * (k as f64)).collect();
+        let mut out = 0.0_f64;
+        // SAFETY: x and u hold n values; the callback follows the jet contract.
+        let code = unsafe { rm_gum_second_order_standard_uncertainty(Some(jet_cb), ptr::null_mut(), x.as_ptr(), n, u.as_ptr(), n, &raw mut out, ptr::null_mut()) };
+        assert_eq!(code, 0);
+        let mut work = vec![Jet::constant(0.0); n];
+        let want = ricemath_gum::second_order_standard_uncertainty(&Core, &x, &u, &mut work).unwrap();
+        close(out, want, &format!("n={n}"));
+    }
+}
