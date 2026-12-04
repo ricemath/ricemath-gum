@@ -1,6 +1,11 @@
-function test_replay()
+function test_replay(errors_only)
     % TEST_REPLAY Replay every native R record through the public wrappers.
     % Copyright (c) 2026 Kevin J. Rice
+    if nargin == 0
+        errors_only = false;
+    end
+    kinds = false(1, 3);
+    count = 0;
     path = getenv('RICEMATH_GUM_RESULTS');
     assert(~isempty(path), 'RICEMATH_GUM_RESULTS must name the native results file');
     lines = strsplit(strtrim(fileread(path)), sprintf('\n'));
@@ -16,13 +21,34 @@ function test_replay()
         name = names{id + 1};
         single_precision = strcmp(row{2}, 'f32');
         seen(single_precision + 1, id + 1) = true;
+        kind = mod(str2double(row{7}), 256);
+        if errors_only && (kind == 0 || kinds(kind))
+            continue
+        end
+        if kind > 0
+            kinds(kind) = true;
+        end
+        count = count + 1;
         args = replay_args(id, decode(row{5}), single_precision);
         [value, problem] = feval(['ricemath.gum.' name], args{:});
+        if errors_only
+            assert(isempty(value) && problem.set == 0);
+            assert(~isfield(problem, 'expected') && ~isfield(problem, 'found'));
+            try
+                feval(['ricemath.gum.' name], args{:});
+                error('test:missing', 'Expected C status');
+            catch caught
+                assert(strcmp(caught.identifier, ['ricemath:gum:' problem.kind_name]));
+                assert(strcmp(caught.message, problem.message));
+            end
+        end
         status = 0;
         field = '-';
         if ~isempty(problem)
             status = problem.status;
-            if ~isempty(problem.field), field = problem.field; end
+            if ~isempty(problem.field)
+                field = problem.field;
+            end
         end
         % The numbered reference counts core arguments; C counts lengths and contexts.
         expected_status = str2double(row{7});
@@ -32,9 +58,13 @@ function test_replay()
         end
         value = replay_result(id, value);
         words = cellstr(lower(dec2hex(typecast(double(value(:)), 'uint64'), 16)));
-        if isempty(value), words = {}; end
+        if isempty(value)
+            words = {};
+        end
         expected = {};
-        if ~strcmp(row{6}, '-'), expected = strsplit(row{6}, ','); end
+        if ~strcmp(row{6}, '-')
+            expected = strsplit(row{6}, ',');
+        end
         if status ~= expected_status || ~strcmp(field, row{8}) || ~isequal(words(:), expected(:))
             differences = differences + 1;
             if differences <= 10
@@ -43,8 +73,13 @@ function test_replay()
             end
         end
     end
-    fprintf('MATLAB replay: %d lines, %d differences\n', line, differences);
+    fprintf('MATLAB replay: %d lines, %d differences\n', count, differences);
     assert(strcmp(lines{end}, sprintf('END %d', line)), 'END count mismatch');
+    if errors_only
+        assert(all(kinds));
+        assert(differences == 0);
+        return
+    end
     seen(:, 18) = true; % Budget fixtures use models absent from the numbered ABI.
     assert(all(seen(:)), 'Every fixture-backed bound function must have a line');
     assert(differences == 0, 'Fixture replay differences');
@@ -53,7 +88,9 @@ end
 function values = decode(text)
     % Decode raw slots before any conversion to single precision.
     values = [];
-    if strcmp(text, '-'), return; end
+    if strcmp(text, '-')
+        return
+    end
     hex = strsplit(text, ',');
     for k = 1:numel(hex)
         word = bitor(bitshift(uint64(hex2dec(hex{k}(1:8))), 32), ...
@@ -72,7 +109,9 @@ end
 function args = replay_args(id, a, narrow)
     % Adapt numbered layouts to the public MATLAB signatures.
     cast = @double;
-    if narrow, cast = @single; end
+    if narrow
+        cast = @single;
+    end
     raw = a;
     a = cast(a);
     switch id
@@ -92,9 +131,7 @@ function args = replay_args(id, a, narrow)
         case 24
             [first, rest] = counted(a(2:end));
             args = {first, a(1), rest};
-        case 25
-            args = {a(2:end), a(1)};
-        case 36
+        case {25, 36}
             args = {a(2:end), a(1)};
         case 37
             [estimate, rest] = counted(a(3:end));
@@ -103,7 +140,9 @@ function args = replay_args(id, a, narrow)
         case {18, 19, 20}
             model = @(x) replay_model(x, a(1));
             args = {model, a(2:end)};
-            if id == 19, args = {model, a(4:end), a(2), a(3)}; end
+            if id == 19
+                args = {model, a(4:end), a(2), a(3)};
+            end
             if id == 20
                 [x, u] = counted(a(2:end));
                 args = {model, x, u};
@@ -131,7 +170,9 @@ function args = monte_args(id, a, raw, cast)
         distributions = reshape(a(offset + 1:end), 4, []);
         distributions = distributions([2, 3, 4, 1], :);
         args = {model, distributions, rng, a(2)};
-        if id == 16, args{end + 1} = a(5); end
+        if id == 16
+            args{end + 1} = a(5);
+        end
         args{end + 1} = values;
     end
 end
@@ -142,9 +183,17 @@ function out = replay_model(x, kind)
     out(1) = kind == 1;
     for k = 1:size(x, 2)
         term = x(:, k);
-        if kind == 1, term = multiply(out, term); end
-        if kind == 2, term = multiply(term, term); end
-        if kind == 1, out = term; else, out = out + term; end
+        if kind == 1
+            term = multiply(out, term);
+        end
+        if kind == 2
+            term = multiply(term, term);
+        end
+        if kind == 1
+            out = term;
+        else
+            out = out + term;
+        end
     end
 end
 
@@ -155,14 +204,18 @@ function out = multiply(left, right)
     for i = 1:numel(left)
         for j = 1:numel(right)
             k = find(all(bsxfun(@eq, powers(1:numel(left), :), powers(i, :) + powers(j, :)), 2));
-            if ~isempty(k), out(k) = out(k) + left(i) * right(j); end
+            if ~isempty(k)
+                out(k) = out(k) + left(i) * right(j);
+            end
         end
     end
 end
 
 function value = replay_result(id, value)
     % Flatten result records in the numbered reference order, excluding work buffers.
-    if isempty(value), return; end
+    if isempty(value)
+        return
+    end
     if isstruct(value)
         record = value;
         value = record.out;
@@ -173,8 +226,12 @@ function value = replay_result(id, value)
             end
         end
     end
-    if any(id == [24, 25, 36]), value = value(2:end); end
-    if id == 19, value = value(1:6); end
+    if any(id == [24, 25, 36])
+        value = value(2:end);
+    end
+    if id == 19
+        value = value(1:6);
+    end
 end
 
 function assert_position(status, field, name)
@@ -188,7 +245,9 @@ function assert_position(status, field, name)
         position = find(strcmp(params, 'inputs') | strcmp(params, 'distribution'), 1);
     end
     expected = mod(status, 256);
-    if ~isempty(position), expected = expected + 256 * position; end
+    if ~isempty(position)
+        expected = expected + 256 * position;
+    end
     assert(status == expected, 'C argument position mismatch');
 end
 

@@ -34,3 +34,7 @@ end
 %!     assert(strcmp(caught.identifier, ['ricemath:gum:' problem.kind_name]));
 %!     assert(strcmp(caught.message, problem.message));
 %! end
+
+%!test
+%! % Given fixture errors of all three kinds, When both forms run, Then details agree.
+%! test_replay(true);
