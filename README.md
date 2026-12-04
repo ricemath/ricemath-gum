@@ -132,6 +132,8 @@ A pure-Perl port with no runtime dependency outside the Perl core is in `perl/`;
 The Python package `python/ricemath_gum/` uses ctypes to call the C library.
 It is not published and has no wheel; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
+- MATLAB/Octave functions over the C library: [docs/matlab.md](docs/matlab.md).
+
 ## Citations and licence
 
 [PROVENANCE.md](PROVENANCE.md) and [spec/](spec/) record the sources and read states:

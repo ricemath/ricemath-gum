@@ -1,0 +1,10 @@
+Name: ricemath-gum
+Version: 0.1.0
+Date: 2026-12-04
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Title: Measurement uncertainty through the Rust GUM library
+Description: MATLAB-compatible functions over the ricemath-gum C library,
+ with single and double precision and caller-owned error details.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
