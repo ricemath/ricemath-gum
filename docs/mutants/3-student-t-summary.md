@@ -37,12 +37,13 @@ independent safety cap. The fraction and Newton loops have explicit limits of
 
 ## Verification
 
-The targeted cargo-mutants 27.1.0 run tested 49 mutations (the 46 packet
-mutations plus three neighboring operators): 28 caught, 13 missed, eight timed
-out; subsequent runs caught `110:18`, `166:25`, `summary.rs:360:20`, and
-`summary.rs:508:29`, and `student_t.rs:271:29`; an independently certified exact-bit test then caught `student_t.rs:295:30`.
-Runs use two workers, a ten-second mutation timeout, and the relevant Rust test
-targets to keep verification bounded; the 579-mutation sweep was stopped for the session limit, and the final packet-location sweep completed: **34 caught, seven equivalent survivors, eight timeouts** (including the three extra operators).
+The final cargo-mutants 27.1.0 packet-location sweep tested 49 mutations:
+**34 caught** (31 listed survivors plus three neighboring operators), **seven
+MISSED** (the equivalent mutations above), and **eight TIMEOUT**. It used two
+workers, an eight-second timeout, and the library plus the new integration test.
+The broader 579-mutation sweep was started and stopped for the session limit;
+its additional survivors at `166:25`, `271:29`, and `295:30` were caught in
+subsequent focused runs. Every reported MISSED location is accounted for here.
 
 An accuracy issue was also observed at `student_t_quantile(0.0001, 3e17)`:
 `log_tail` near lines 162–172 rounds `x` to one, selects the complementary
