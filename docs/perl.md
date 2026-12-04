@@ -54,7 +54,7 @@ correlations and probabilities are dimensionless, and covariance has product uni
 | `combined_standard_uncertainty_correlated` | `c[]`, `u[]`, `r[]` | Combined uncertainty with correlation matrix |
 | `combined_standard_uncertainty_covariance` | `c[]`, `v[]` | Combined uncertainty with covariance matrix |
 | `output_covariance` | `c[]`, `m`, `v[]`, `out[]` | No return value; writes `m*m` output covariances; `c` has `m` rows of input sensitivities |
-| `output_correlation` | `u_y[]`, `m`, `out[]` | No return value; converts the covariance matrix in `out` to correlations |
+| `output_correlation` | `u_y[]`, `m`, `out[]` | No return value; reads the `m*m` covariance matrix `u_y` and writes correlations to `out` |
 | `sensitivity_coefficients` | `model`, `x[]`, `work[]`, `c[]` | Model value; writes `n` sensitivities and uses `n` work entries |
 | `mixed_derivatives` | `model`, `x[]`, `i`, `j`, `work[]` | Derivatives record; zero-based input directions, `n` work entries |
 | `second_order_standard_uncertainty` | `model`, `x[]`, `u[]`, `work[]` | Second-order uncertainty for independent normal inputs; `n` work entries |
@@ -182,9 +182,42 @@ This script uses five modules and catches a domain error. Run it as shown in Set
 The test keeps this block identical to `perl/examples/example.pl`.
 
 ```perl
+package main;
+use strict;
+use warnings;
+use Carp    qw(croak);
+use FindBin qw($Bin);
+use lib "$FindBin::Bin/../lib";
+use Math::RiceMath::Gum qw(
+    combined_standard_uncertainty normal_quantile coverage_factor
+    type_b_rectangular type_a_evaluation
+);
+
+printf "Combined standard uncertainty: %.6f\n",
+    combined_standard_uncertainty( [ 3, 2 ], [ 0.1, 0.2 ] );
+printf "Normal quantile at 0.975: %.6f\n",         normal_quantile(0.975);
+printf "Coverage factor at p=0.95, nu=10: %.6f\n", coverage_factor( 0.95, 10 );
+printf "Rectangular standard uncertainty: %.6f\n", type_b_rectangular(0.3);
+my $evaluation = type_a_evaluation( [ 9, 10, 11 ] );
+printf "Type A mean: %.6f; standard uncertainty: %.6f\n",
+    $evaluation->{mean}, $evaluation->{standard_uncertainty};
+
+my $ok    = eval { normal_quantile(0); 1 };
+my $error = $@;
+croak 'expected an InvalidInput error'
+    if $ok || !ref($error) || !$error->isa('Math::RiceMath::Gum::Error::InvalidInput');
+printf "Caught %s for %s\n", $error->kind, $error->name;
+
+1;
 ```
 
 <!-- expected output of perl/examples/example.pl -->
 
 ```text
+Combined standard uncertainty: 0.500000
+Normal quantile at 0.975: 1.959964
+Coverage factor at p=0.95, nu=10: 2.228139
+Rectangular standard uncertainty: 0.173205
+Type A mean: 10.000000; standard uncertainty: 0.577350
+Caught InvalidInput for p
 ```
