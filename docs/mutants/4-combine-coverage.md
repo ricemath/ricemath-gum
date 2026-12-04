@@ -68,3 +68,11 @@ complete in under one second.
 
 The upper-bracket mutant also remained MISSED under the complete Rust suite
 (26 seconds build, 41 seconds test); it remains explicitly unresolved.
+
+Review follow-up: the negative-variance unit test now puts the equal-index branch
+first, preserving its values while satisfying `clippy::if_not_else`. The 15 unit
+tests and nine focused integration tests pass in 0.06 and 0.03 seconds respectively.
+Two gate runs passed all preceding checks but stopped at the final XLL Wine harness:
+`wineserver` cannot create `/run/user/1000/wine` on the read-only filesystem.
+Setting `XDG_RUNTIME_DIR` to a writable directory under `target/` did not resolve it;
+neither run reached `GATE GREEN`.
