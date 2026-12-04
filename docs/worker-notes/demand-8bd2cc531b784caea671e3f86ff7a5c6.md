@@ -14,3 +14,5 @@ All four Octave tests pass in 10.138 seconds. GCC analyzer, clang-tidy, cppcheck
 Generator drift checks reject changed and stale files with diffs, using an isolated temporary output tree. Original generated files stayed intact.
 
 Full gate stopped on a generator split lint from the preceding edit; corrected it and rerunning. No baseline or existing gate step changed.
+MATLAB step 1: 0.151 seconds.
+MATLAB step 2: 4.826 seconds.
