@@ -8,6 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import ricemath_gum as g
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -18,9 +19,11 @@ def output_block(document: str, example: str) -> str:
     marker = f"<!-- expected output of {example} -->"
     _, tail = document.split(marker, 1)
     match = re.match(r"\s*```text\n(.+?)```", tail, re.DOTALL)
-    assert match is not None, f"missing output block after {marker}"
+    if match is None:
+        pytest.fail(f"missing output block after {marker}")
     output = match[1]
-    assert output.strip(), "expected output must not be empty"
+    if not output.strip():
+        pytest.fail("expected output must not be empty")
     return output
 
 
@@ -29,24 +32,26 @@ def test_example_matches_python_and_c_documents() -> None:
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     expected = output_block(document, "python/examples/example.py")
     c_document = (ROOT / "docs/c-api.md").read_text(encoding="utf-8")
-    assert expected == output_block(c_document, "capi/examples/example.c")
+    if expected != output_block(c_document, "capi/examples/example.c"):
+        pytest.fail("Python and C documented outputs differ")
     process = subprocess.run(
-        [sys.executable, str(ROOT / "python/examples/example.py")],
+        [sys.executable, "python/examples/example.py"],
         cwd=ROOT,
         capture_output=True,
         text=True,
         check=True,
         timeout=20,
     )
-    assert process.stdout == expected
-    assert not process.stderr
+    if process.stdout != expected or process.stderr:
+        pytest.fail(f"example output differs: {process.stdout!r}; stderr: {process.stderr!r}")
 
 
 def test_document_covers_public_api() -> None:
     """Given the document, when inspected, then all sections and exports are present."""
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
     for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
-        assert f"## {section}\n" in document
+        if f"## {section}\n" not in document:
+            pytest.fail(f"missing section: {section}")
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]
     names = {
         name
@@ -54,4 +59,5 @@ def test_document_covers_public_api() -> None:
         if line.startswith("|")
         for name in re.findall(r"`(\w+)`", line.split("|")[1])
     }
-    assert names == set(g.__all__)
+    if names != set(g.__all__):
+        pytest.fail(f"API table differs from __all__: {names ^ set(g.__all__)}")

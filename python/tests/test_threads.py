@@ -7,9 +7,13 @@ import struct
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
+import pytest
 import ricemath_gum as g
 
 from .test_replay import TABLE, Row, call_arguments, load_rows
+
+
+MAX_SECONDS = 20
 
 
 def call_bits(row: Row) -> tuple:
@@ -32,15 +36,20 @@ def test_threads_equal_serial_bits() -> None:
     """Given eight threads, when every row runs four times, then serial bits agree in 20 s."""
     start = monotonic()
     rows, count = load_rows()
-    assert rows and len(rows) == count
-    assert {(row.name, row.precision) for row in rows} == {
+    if not rows or len(rows) != count:
+        pytest.fail("missing or incomplete native rows")
+    if {(row.name, row.precision) for row in rows} != {
         (name, precision) for name in TABLE for precision in ("f64", "f32")
-    }
+    }:
+        pytest.fail("native rows do not cover every function and precision")
     serial = [call_bits(row) for row in rows]
     # The C library has no state; each call makes its own detail struct. ctypes releases
     # the lock during native calls and reacquires it for Python callbacks.
     with ThreadPoolExecutor(max_workers=8) as executor:
         for repetition in range(4):
-            for row, expected, found in zip(rows, serial, executor.map(call_bits, rows), strict=True):
-                assert found == expected, (repetition, row.precision, row.name, row.label)
-    assert monotonic() - start < 20, "serial and threaded replay exceeded 20 seconds"
+            results = executor.map(call_bits, rows)
+            for row, expected, found in zip(rows, serial, results, strict=True):
+                if found != expected:
+                    pytest.fail(f"{repetition} {row.precision} {row.name} {row.label}: bits differ")
+    if monotonic() - start >= MAX_SECONDS:
+        pytest.fail("serial and threaded replay exceeded 20 seconds")
