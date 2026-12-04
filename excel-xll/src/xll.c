@@ -48,7 +48,7 @@ static XLOPER12 *triple(TripleFn fn, XLOPER12 *a, XLOPER12 *b, XLOPER12 *c) {
 }
 static XLOPER12 *matrix(XLOPER12 *a, double m, XLOPER12 *b) {
     double x[CAP], y[CAP], values[CAP]; size_t nx = 0, ny = 0; uint32_t ignored = 0;
-    if (!isfinite(m) || m < 1 || m > RM_GUM_MAX_INPUTS || m != floor(m)) { return failure(RM_GUM_INVALID_INPUT); }
+    if (!(m >= 1 && m <= RM_GUM_MAX_INPUTS) || m != floor(m)) { return failure(RM_GUM_INVALID_INPUT); }
     size_t count = (size_t)m, len = count * count;
     if (!slice(a, x, &nx) || !slice(b, y, &ny)) { return failure(RM_GUM_INVALID_INPUT); }
     int32_t code = rm_gum_output_covariance(x, nx, count, y, ny, values, len, &ignored, NULL);
@@ -75,7 +75,7 @@ static void text(XLOPER12 *value, XCHAR *buffer, const char *ascii) {
 }
 static int registration(XLOPER12 *module, const char *proc, const char *types, const char *name, const char *help) {
     const char *strings[] = {proc, types, name, "", "", "ricemath gum", "", "", help};
-    XLOPER12 values[9] = {{0}}, answer = {0}; XCHAR buffers[9][256]; XLOPER12 *args[10];
+    XLOPER12 values[9] = {0}, answer = {0}; XCHAR buffers[9][256]; XLOPER12 *args[10];
     args[0] = module;
     for (size_t i = 0; i < 9; ++i) { text(&values[i], buffers[i], strings[i]); args[i + 1] = &values[i]; }
     values[4].xltype = xltypeNum; values[4].val.num = 1;
