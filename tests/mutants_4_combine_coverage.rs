@@ -221,3 +221,12 @@ fn normal_tail_inverse_preserves_probability() {
         assert!((recovered - p).abs() <= 32.0 * f32::EPSILON * p);
     }
 }
+
+#[test]
+fn normal_quantile_orders_neighboring_central_probabilities() {
+    let p = f32::from_bits(1_053_556_995);
+    let next = f32::from_bits(p.to_bits() + 1);
+    assert!(
+        ricemath_gum::normal_quantile(p).unwrap() <= ricemath_gum::normal_quantile(next).unwrap()
+    );
+}
