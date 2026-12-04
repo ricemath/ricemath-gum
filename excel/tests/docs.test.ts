@@ -43,12 +43,18 @@ await test("changed example output fails with the differing line", async (): Pro
     changed[i] = "changed output";
     const altered = document.replace(output, `${changed.join("\n")}\n`);
     assert.throws(
-      (): void => compareOutput(altered, output),
+      (): void => {
+        compareOutput(altered, output);
+      },
       new RegExp(`differs at line ${String(i + 1)}\\b`),
     );
   }
-  assert.throws((): void => compareOutput(document, `${output}extra line\n`), /differs at line 9/);
-  assert.throws((): void => compareOutput(document, ""), /differs at line 1/);
+  assert.throws((): void => {
+    compareOutput(document, `${output}extra line\n`);
+  }, /differs at line 9/);
+  assert.throws((): void => {
+    compareOutput(document, "");
+  }, /differs at line 1/);
 });
 await test("document covers all IDs, sections and owner checks", async (): Promise<void> => {
   const document = await readFile(documentUrl, "utf8");
