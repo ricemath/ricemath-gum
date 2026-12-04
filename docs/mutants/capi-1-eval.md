@@ -20,7 +20,7 @@ Equivalent mutants: none found. Line 553 is only used in dual mode (`directions`
 
 ## Additional boundary checks
 
-`positioned_kinds_and_names_are_exact` checks all seven defined kind names and an unknown kind with zero, positive, and negative upper bytes through the exported helpers. `detail_text_truncates_at_exact_capacity` checks numeric fields and set bits, exact field capacity, UTF-8 truncation, and final NUL bytes. `derivative_errors_preserve_output_and_report_position` checks oversized inputs, missing callbacks, and NaN callbacks while preserving output bits. `derivative_null_and_success_details_are_exact` checks a null input at zero length and complete clearing of dirty detail fields on success. The private text test also checks empty and one-byte buffers and a four-byte character at and beyond capacity.
+`positioned_kinds_and_names_are_exact` checks all seven defined kind names and an unknown kind with zero, positive, and negative upper bytes through the exported helpers. `detail_text_truncates_at_exact_capacity` checks numeric fields and set bits, exact field capacity, UTF-8 truncation, and final NUL bytes. `derivative_errors_preserve_output_and_report_position` checks oversized inputs, missing callbacks, NaN callbacks, and a null input at zero length while preserving output bits. The private text test also checks empty and one-byte buffers and a four-byte character at and beyond capacity.
 
 ## Verification
 
