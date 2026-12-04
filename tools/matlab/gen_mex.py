@@ -9,51 +9,30 @@ ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 # ABI scope of d1a5adb64f7c; later exports belong to later rows.
 SCOPE = {
-    "normal_cdf",
-    "normal_quantile",
-    "student_t_cdf",
-    "student_t_quantile",
-    "coverage_factor",
-    "expanded_uncertainty",
-    "coverage_probability",
-    "type_b_degrees_of_freedom",
-    "combined_standard_uncertainty",
-    "combined_standard_uncertainty_correlated",
-    "combined_standard_uncertainty_covariance",
-    "effective_degrees_of_freedom",
+    "combined_standard_uncertainty", "combined_standard_uncertainty_correlated",
+    "combined_standard_uncertainty_covariance", "contribution_shares", "coverage_factor",
+    "coverage_factor_arcsine", "coverage_factor_trapezoidal", "coverage_probability",
+    "coverage_probability_trapezoidal", "coverage_region_factor", "coverage_region_probability",
+    "effective_degrees_of_freedom", "expanded_uncertainty", "gum_validation",
+    "mc_coverage_region_factor", "mc_multivariate_summary", "mc_summary", "mixed_derivatives",
+    "monte_carlo_adaptive", "monte_carlo_fixed", "monte_carlo_fixed_correlated", "normal_cdf",
+    "normal_quantile", "output_correlation", "output_covariance",
+    "relative_uncertainty_power_model", "sample", "second_order_standard_uncertainty",
+    "sensitivity_coefficients", "student_t_cdf", "student_t_quantile", "type_a_correlation",
+    "type_a_covariance_of_means", "type_a_evaluation", "type_b_arcsine",
+    "type_b_curvilinear_trapezoidal", "type_b_degrees_of_freedom", "type_b_rectangular",
+    "type_b_trapezoidal", "type_b_triangular", "uncertainty_budget", "uncertainty_contributions",
     "uniform_open",
-    "mc_summary",
-    "sample",
-    "monte_carlo_fixed",
-    "monte_carlo_adaptive",
-    "sensitivity_coefficients",
-    "mixed_derivatives",
-    "coverage_factor_trapezoidal",
-    "coverage_probability_trapezoidal",
-    "coverage_factor_arcsine",
-    "type_b_rectangular",
-    "type_b_triangular",
-    "type_b_arcsine",
-    "type_b_trapezoidal",
-    "type_b_curvilinear_trapezoidal",
-    "relative_uncertainty_power_model",
-    "type_a_covariance_of_means",
-    "type_a_correlation",
-    "coverage_region_probability",
-    "coverage_region_factor",
-    "uncertainty_contributions",
-    "contribution_shares",
-    "output_covariance",
-    "output_correlation",
-    "type_a_evaluation",
-    "gum_validation",
-    "mc_multivariate_summary",
-    "mc_coverage_region_factor",
-    "second_order_standard_uncertainty",
-    "uncertainty_budget",
-    "monte_carlo_fixed_correlated",
 }
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
+
+
+def argument(declaration: str, index: int, ctype: str) -> str:
+    """Render a checked scalar read, retaining all 64 bits of random words."""
+    kind = declaration.split()[0]
+    reader = {"uint64_t": "word", "uint32_t": "count", "double": "number"}[kind]
+    value = f"{reader}(a[{index}], i)"
+    return f"(float){value}" if kind == "double" and ctype == "float" else value
 
 
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
@@ -76,17 +55,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                      "int single, void *out, rm_gum_error_detail *detail) {\n")
         for suffix, ctype, branch in (("_f32", "float", "if (single)"),
                                       ("", "double", "else")):
-            values = []
-            for index, arg in enumerate(inputs):
-                kind = arg.split()[0]
-                value = f"number(a[{index}], i)"
-                if kind == "uint64_t":
-                    value = f"word(a[{index}], i)"
-                elif kind == "uint32_t":
-                    value = f"count(a[{index}], i)"
-                elif ctype == "float":
-                    value = f"(float){value}"
-                values.append(value)
+            values = [argument(a, i, ctype) for i, a in enumerate(inputs)]
             table.append(f"    {branch} {{ return rm_gum_{name}{suffix}(" +
                          ", ".join([*values, f"({ctype} *)out", "detail"]) + "); }\n")
         table.append("}\n")
