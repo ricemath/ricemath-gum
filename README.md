@@ -125,6 +125,8 @@ It is not published; see [docs/wasm.md](docs/wasm.md) for building, the rules an
 
 A pure Go port of every function is in `go/` (package `gum`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+A pure-Perl port with no runtime dependency outside the Perl core is in `perl/`; see [docs/perl.md](docs/perl.md).
+
 ## Python
 
 The Python package `python/ricemath_gum/` uses ctypes to call the C library.
