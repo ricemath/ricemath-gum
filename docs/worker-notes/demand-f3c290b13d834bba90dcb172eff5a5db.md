@@ -17,3 +17,4 @@ The 49-mutation sweep finished: 28 caught, 13 survived, eight timed out. Strengt
 Corrected private beta test now passes; strengthened scratch preservation and exact CDF switch tests are under a five-mutation boundary rerun. Full workspace tests have passed in the gate.
 Gate reached wasm doctests but rustdoc could not load the C API crate despite the artifact existing; checking that target separately before rerunning the gate. Boundary diagnosis continues without production edits.
 Investigating three remaining boundary operators with closed-form t distributions and a temporary bracket diagnostic; the diagnostic will not be retained as an accuracy requirement.
+Wasm doctests pass on isolated retry. A temporary diagnostic proved the bracket >= mutation changes quartile bits, so it must not be mislabeled equivalent; seeking an independent accuracy test for it.
