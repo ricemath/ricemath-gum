@@ -1,5 +1,6 @@
 import { GumError, STATUS } from "../../wasm/js/gum.js";
 import { call, engine } from "./engine.ts";
+
 /**
  * Combined standard uncertainty of independent inputs.
  * @customfunction COMBINED_STANDARD_UNCERTAINTY
@@ -10,6 +11,7 @@ import { call, engine } from "./engine.ts";
 export function combined_standard_uncertainty(c: number[][], u: number[][]): number {
   return call(() => engine().f64.combinedStandardUncertainty(c.flat(), u.flat()));
 }
+
 /**
  * Combined standard uncertainty with input correlations.
  * @customfunction COMBINED_STANDARD_UNCERTAINTY_CORRELATED
@@ -27,6 +29,7 @@ export function combined_standard_uncertainty_correlated(
     engine().f64.combinedStandardUncertaintyCorrelated(c.flat(), u.flat(), r.flat()),
   );
 }
+
 /**
  * Combined standard uncertainty from input covariances.
  * @customfunction COMBINED_STANDARD_UNCERTAINTY_COVARIANCE
@@ -37,6 +40,7 @@ export function combined_standard_uncertainty_correlated(
 export function combined_standard_uncertainty_covariance(c: number[][], v: number[][]): number {
   return call(() => engine().f64.combinedStandardUncertaintyCovariance(c.flat(), v.flat()));
 }
+
 /**
  * Output covariance matrix from shared inputs.
  * @customfunction OUTPUT_COVARIANCE
@@ -63,12 +67,7 @@ export function output_covariance(c: number[][], m: number, v: number[][]): numb
 
 function integer(value: number, name: string, low: number, high: number): number {
   if (!Number.isInteger(value) || value < low || value > high) {
-    throw new GumError(
-      STATUS.INVALID_INPUT,
-      "invalid_input",
-      name,
-      `must be an integer in ${String(low)}..${String(high)}`,
-    );
+    throw new GumError(STATUS.INVALID_INPUT, "invalid_input", name, "must be an integer in range");
   }
   return value;
 }
