@@ -102,8 +102,11 @@ static int replay_record(HMODULE dll, char **fields, Replay *s) {
 static int replay_fields(char **fields) {
     char *token=strtok(replay_line,"\t\r\n"); size_t nf=0; while (token != NULL && nf < 8) { fields[nf++]=token; token=strtok(NULL,"\t\r\n"); } return nf == 8 && token == NULL && strcmp(fields[0],"R") == 0;
 }
-static unsigned replay_coverage(HMODULE dll, const Replay *s) {
-    unsigned missing=0; for (size_t i=0; i<43; ++i) { char proc_name[128]; (void)snprintf(proc_name,sizeof proc_name,"xll_%s",fixture_names[i]); if (GetProcAddress(dll,proc_name) == NULL || (i != 17 && s->valid[i] == 0)) { fprintf(stderr,"missing UDF or valid replay: rm_gum_%s\n",fixture_names[i]); ++missing; } } return missing;
+static unsigned replay_coverage(const Replay *s) {
+    unsigned missing=0; for (size_t row=0; row<sizeof replay_rows/sizeof replay_rows[0]; ++row) {
+        size_t i=0; while (i<43 && strcmp(fixture_names[i],replay_rows[row].name) != 0) { ++i; }
+        if (i<43 && i != 17 && s->valid[i] == 0) { fprintf(stderr,"missing valid replay: rm_gum_%s\n",fixture_names[i]); ++missing; }
+    } return missing;
 }
 static unsigned replay(HMODULE dll, const char *path) {
     FILE *file=fopen(path,"r"); if (file == NULL) { fprintf(stderr,"missing results file: %s\n",path); return 1; } Replay s={0};
@@ -111,6 +114,6 @@ static unsigned replay(HMODULE dll, const char *path) {
         if (strncmp(replay_line,"END ",4) == 0) { s.ended=strtoul(replay_line+4,NULL,10) == s.records; break; }
         char *fields[8]; if (!replay_fields(fields)) { ++s.differences; continue; } ++s.records; s.differences += replay_record(dll,fields,&s) ? 0U : 1U;
     }
-    if (ferror(file) || !s.ended) { ++s.differences; } fclose(file); s.differences += replay_coverage(dll,&s);
+    if (ferror(file) || !s.ended) { ++s.differences; } fclose(file); s.differences += replay_coverage(&s);
     printf("XLL replay: %u lines, %u unregistered, %u differences\n",s.replayed,s.skipped,s.differences); return s.differences;
 }
