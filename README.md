@@ -127,6 +127,11 @@ A pure Go port of every function is in `go/` (package `gum`, standard library on
 
 A pure-Perl port with no runtime dependency outside the Perl core is in `perl/`; see [docs/perl.md](docs/perl.md).
 
+## Python
+
+The Python package `python/ricemath_gum/` uses ctypes to call the C library.
+It is not published and has no wheel; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
+
 ## Citations and licence
 
 [PROVENANCE.md](PROVENANCE.md) and [spec/](spec/) record the sources and read states:
