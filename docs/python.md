@@ -150,8 +150,10 @@ separate writable lists and random state, and synchronize any shared callback
 state yourself.
 
 [The thread test](../python/tests/test_threads.py) uses eight workers to replay
-every native `R` record four times, comparing result and buffer bits and error
-class, status and name against serial calls. Budgets, absent from the numbered
+every function four times using native `R` record arguments, comparing result and buffer bits and error
+class, status and name against serial calls. It selects the smallest successful
+and failing reference inputs for each function and precision; the separate replay
+test covers all reference rows. Budgets, absent from the numbered
 reference's fixture models, also run with an identity model in both precisions.
 The test must finish within 20 seconds.
 
