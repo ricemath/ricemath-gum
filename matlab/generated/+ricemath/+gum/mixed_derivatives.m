@@ -1,4 +1,4 @@
-function result = mixed_derivatives(varargin)
+function [result, err] = mixed_derivatives(varargin)
 % MIXED_DERIVATIVES Mixed derivatives.
 % Usage: result = ricemath.gum.mixed_derivatives(model, x, i, j)
 % Input model: real vector.
@@ -15,5 +15,9 @@ function result = mixed_derivatives(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('mixed_derivatives', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('mixed_derivatives', 1, varargin{:});
+    else
+        result = ricemath_gum_call('mixed_derivatives', 1, varargin{:});
+    end
 end

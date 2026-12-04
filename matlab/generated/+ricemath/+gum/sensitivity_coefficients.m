@@ -1,4 +1,4 @@
-function result = sensitivity_coefficients(varargin)
+function [result, err] = sensitivity_coefficients(varargin)
 % SENSITIVITY_COEFFICIENTS Sensitivity coefficients.
 % Usage: result = ricemath.gum.sensitivity_coefficients(model, x)
 % Input model: real vector.
@@ -13,5 +13,9 @@ function result = sensitivity_coefficients(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('sensitivity_coefficients', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('sensitivity_coefficients', 1, varargin{:});
+    else
+        result = ricemath_gum_call('sensitivity_coefficients', 1, varargin{:});
+    end
 end

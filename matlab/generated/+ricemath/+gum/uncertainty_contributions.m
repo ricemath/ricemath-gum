@@ -1,4 +1,4 @@
-function result = uncertainty_contributions(varargin)
+function [result, err] = uncertainty_contributions(varargin)
 % UNCERTAINTY_CONTRIBUTIONS Uncertainty contributions.
 % Usage: result = ricemath.gum.uncertainty_contributions(c, u)
 % Input c: real vector.
@@ -13,5 +13,9 @@ function result = uncertainty_contributions(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('uncertainty_contributions', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('uncertainty_contributions', 1, varargin{:});
+    else
+        result = ricemath_gum_call('uncertainty_contributions', 1, varargin{:});
+    end
 end

@@ -1,4 +1,4 @@
-function result = relative_uncertainty_power_model(varargin)
+function [result, err] = relative_uncertainty_power_model(varargin)
 % RELATIVE_UNCERTAINTY_POWER_MODEL Relative uncertainty power model.
 % Usage: result = ricemath.gum.relative_uncertainty_power_model(p, x, u)
 % Input p: real vector.
@@ -14,5 +14,9 @@ function result = relative_uncertainty_power_model(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('relative_uncertainty_power_model', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('relative_uncertainty_power_model', 1, varargin{:});
+    else
+        result = ricemath_gum_call('relative_uncertainty_power_model', 1, varargin{:});
+    end
 end

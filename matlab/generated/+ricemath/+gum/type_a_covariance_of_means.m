@@ -1,4 +1,4 @@
-function result = type_a_covariance_of_means(varargin)
+function [result, err] = type_a_covariance_of_means(varargin)
 % TYPE_A_COVARIANCE_OF_MEANS Type a covariance of means.
 % Usage: result = ricemath.gum.type_a_covariance_of_means(x, y)
 % Input x: real vector.
@@ -13,5 +13,9 @@ function result = type_a_covariance_of_means(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('type_a_covariance_of_means', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('type_a_covariance_of_means', 1, varargin{:});
+    else
+        result = ricemath_gum_call('type_a_covariance_of_means', 1, varargin{:});
+    end
 end

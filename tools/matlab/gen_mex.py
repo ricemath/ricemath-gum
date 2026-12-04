@@ -136,7 +136,7 @@ def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
     """Generate owned vector adapters without numerical formulas."""
     params, setup, values, buffers = vector_inputs(name, args)
     fields = [param for param, dist, mutable in buffers if mutable]
-    code = f"static mxArray *vector_{name}(const mxArray *const *a, int single) {{\n"
+    code = f"static mxArray *vector_{name}(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {{\n"
     for suffix, real, branch in (("_f32", "float", "if (single)"), ("", "double", "else")):
         lines = "".join("        " + concrete(t, suffix, real) + "\n" for t in setup)
         code += f"    {branch} {{\n" + lines
@@ -148,7 +148,7 @@ def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
         for param in params:
             if any(f"ctx_{param} =" in t for t in setup):
                 code += f"        if (ctx_{param}.failed) {{ status = RM_GUM_INVALID_INPUT; }}\n"
-        code += "        check_status(status, &detail);\n"
+        code += "        detail.code = status;\n        *error_detail = detail;\n"
         code += "".join(f"        mxSetM(b_{f}, (mwSize)n{f});\n" for f in fields)
         if fields:
             keys = ", ".join(f'"{f}"' for f in ["out", *fields])
@@ -208,8 +208,9 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         help_lines += ["% Precision: single if a numeric input is single, otherwise double.",
                        "% Errors: ricemath:gum:<C kind>; message includes C field and reason."]
         files[f"+ricemath/+gum/{name}.m"] = (
-            f"function result = {name}(varargin)\n" + "\n".join(help_lines) + "\n" + COPYRIGHT +
-            f"    result = ricemath_gum_call('{name}', {int(vector)}, varargin{{:}});\nend\n")
+            f"function [result, err] = {name}(varargin)\n" + "\n".join(help_lines) + "\n" + COPYRIGHT +
+            f"    if nargout > 1\n        [result, err] = ricemath_gum_call('{name}', {int(vector)}, varargin{{:}});\n"
+            f"    else\n        result = ricemath_gum_call('{name}', {int(vector)}, varargin{{:}});\n    end\nend\n")
     table.append("static const binding bindings[] = {\n")
     for n in names:
         args = declarations[n].split(", ")

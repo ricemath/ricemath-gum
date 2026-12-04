@@ -5,7 +5,7 @@
 #include <string.h>
 #include "ricemath_gum.h"
 typedef int32_t (*adapter)(const mxArray *const *, mwIndex, int, void *, rm_gum_error_detail *);
-typedef struct { const char *name; int nargs; adapter call; mxArray *(*vector)(const mxArray *const *, int); } binding;
+typedef struct { const char *name; int nargs; adapter call; mxArray *(*vector)(const mxArray *const *, int, rm_gum_error_detail *); } binding;
 static void invalid(const char *message) {
     mexErrMsgIdAndTxt("ricemath:gum:invalid_input", "%s", message);
 }
@@ -48,12 +48,27 @@ static mxArray *copy_vector(const mxArray *a, int single) {
     mxSetM(b, (mwSize)n);
     return b;
 }
-static void check_status(int32_t status, const rm_gum_error_detail *detail) {
-    if (status != 0) {
-        char id[80];
-        (void)snprintf(id, sizeof(id), "ricemath:gum:%s", rm_gum_error_kind_name(status));
-        mexErrMsgIdAndTxt(id, "%s: %s", detail->field, detail->reason);
+static mxArray *error_record(const rm_gum_error_detail *d) {
+    const char *fields[] = {"status", "kind_name", "field", "reason", "set"};
+    mxArray *out = mxCreateStructMatrix(1, 1, 5, fields);
+    mxSetField(out, 0, "status", mxCreateDoubleScalar((double)d->code));
+    mxSetField(out, 0, "kind_name", mxCreateString(rm_gum_error_kind_name(d->code)));
+    mxSetField(out, 0, "field", mxCreateString(d->field));
+    mxSetField(out, 0, "reason", mxCreateString(d->reason));
+    mxSetField(out, 0, "set", mxCreateDoubleScalar((double)d->set));
+    const char *names[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t integers[] = {d->expected, d->found, d->index};
+    const double values[] = {d->expected_value, d->found_value};
+    for (unsigned int k = 0; k < 5; ++k) {
+        if ((d->set & (1U << k)) != 0) {
+            mxArray *value = k < 3 ? mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL) :
+                                    mxCreateDoubleScalar(values[k - 3]);
+            if (k < 3) { *((uint64_t *)mxGetData(value)) = integers[k]; }
+            (void)mxAddField(out, names[k]);
+            mxSetField(out, 0, names[k], value);
+        }
     }
+    return out;
 }
 typedef struct { const mxArray *fn; size_t stride; int failed; } callback;
 static mxArray *invoke(callback *ctx, mxArray *input) {
@@ -142,33 +157,31 @@ static int precision(int n, const mxArray *const *a) {
     }
     return single;
 }
-static mxArray *evaluate(const binding *b, const mxArray *const *a) {
+static mxArray *evaluate(const binding *b, const mxArray *const *a, rm_gum_error_detail *detail) {
     const int single = precision(b->nargs, a);
     mxArray *out = mxCreateNumericArray(mxGetNumberOfDimensions(a[0]), mxGetDimensions(a[0]),
                                       single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
     for (mwIndex i = 0; (size_t)i < mxGetNumberOfElements(a[0]); ++i) {
-        rm_gum_error_detail detail = {0};
         void *slot = single ? (void *)((float *)mxGetData(out) + i) :
                               (void *)((double *)mxGetData(out) + i);
-        const int32_t status = b->call(a, i, single, slot, &detail);
+        const int32_t status = b->call(a, i, single, slot, detail);
         if (status != 0) {
-            char id[80];
-            (void)snprintf(id, sizeof(id), "ricemath:gum:%s", rm_gum_error_kind_name(status));
+            detail->code = status;
             mxDestroyArray(out);
-            mexErrMsgIdAndTxt(id, "%s: %s", detail.field, detail.reason);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
     }
     return out;
 }
-static mxArray *dispatch(const binding *b, const mxArray *const *a) {
-    if (b->vector == NULL) { return evaluate(b, a); }
+static mxArray *dispatch(const binding *b, const mxArray *const *a, rm_gum_error_detail *detail) {
+    if (b->vector == NULL) { return evaluate(b, a, detail); }
     int single = 0;
     for (int k = 0; k < b->nargs; ++k) { if (mxIsSingle(a[k])) { single = 1; } }
-    return b->vector(a, single);
+    return b->vector(a, single, detail);
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     char name[128];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof(name)) != 0) { invalid("Expected function name"); }
     if (strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) {
         if (nrhs != 1) { invalid("Command takes no arguments"); }
@@ -177,7 +190,13 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         const binding *b = lookup(name);
         if (b == NULL) { invalid("Unknown function"); return; }
         if (nrhs - 1 != b->nargs) { invalid("Incorrect argument count"); }
-        plhs[0] = dispatch(b, prhs + 1);
+        rm_gum_error_detail detail = {0};
+        plhs[0] = dispatch(b, prhs + 1, &detail);
+        if (detail.code != 0) {
+            mxDestroyArray(plhs[0]);
+            plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+        }
+        if (nlhs > 1) { plhs[1] = detail.code == 0 ? mxCreateDoubleMatrix(0, 0, mxREAL) : error_record(&detail); }
 
     }
 }

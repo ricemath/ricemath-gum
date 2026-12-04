@@ -1,4 +1,4 @@
-function result = combined_standard_uncertainty(varargin)
+function [result, err] = combined_standard_uncertainty(varargin)
 % COMBINED_STANDARD_UNCERTAINTY Combined standard uncertainty.
 % Usage: result = ricemath.gum.combined_standard_uncertainty(c, u)
 % Input c: real vector.
@@ -13,5 +13,9 @@ function result = combined_standard_uncertainty(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('combined_standard_uncertainty', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('combined_standard_uncertainty', 1, varargin{:});
+    else
+        result = ricemath_gum_call('combined_standard_uncertainty', 1, varargin{:});
+    end
 end

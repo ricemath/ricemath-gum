@@ -1,4 +1,4 @@
-function result = contribution_shares(varargin)
+function [result, err] = contribution_shares(varargin)
 % CONTRIBUTION_SHARES Contribution shares.
 % Usage: result = ricemath.gum.contribution_shares(c, u)
 % Input c: real vector.
@@ -13,5 +13,9 @@ function result = contribution_shares(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('contribution_shares', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('contribution_shares', 1, varargin{:});
+    else
+        result = ricemath_gum_call('contribution_shares', 1, varargin{:});
+    end
 end

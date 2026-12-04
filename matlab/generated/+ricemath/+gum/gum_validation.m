@@ -1,4 +1,4 @@
-function result = gum_validation(varargin)
+function [result, err] = gum_validation(varargin)
 % GUM_VALIDATION Gum validation.
 % Usage: result = ricemath.gum.gum_validation(y, u_expanded, low, high, u_mc, significant_digits)
 % Input y: real vector.
@@ -17,5 +17,9 @@ function result = gum_validation(varargin)
 % Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('gum_validation', 1, varargin{:});
+    if nargout > 1
+        [result, err] = ricemath_gum_call('gum_validation', 1, varargin{:});
+    else
+        result = ricemath_gum_call('gum_validation', 1, varargin{:});
+    end
 end
