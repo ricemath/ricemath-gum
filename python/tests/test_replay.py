@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 import re
 import struct
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -348,7 +348,10 @@ def test_every_function_covered() -> None:
     if len(rows) != end:
         pytest.fail(f"R count {len(rows)} differs from END {end}")
     source = Path(__file__).resolve().parents[2] / "wasm/src/lib.rs"
-    names = re.findall(r'c"([a-z_]+)"', source.read_text(encoding="utf-8"))
+    catalog = (
+        source.read_text(encoding="utf-8").split("pub const FUNCTION_NAMES:")[1].split("];", 1)[0]
+    )
+    names = re.findall(r'c"([a-z_0-9]+)"', catalog)
     if tuple(names) != NAMES:
         pytest.fail("function table differs from numbered ABI")
     # Budget fixtures use models outside the numbered ABI's built-in set.
@@ -363,3 +366,20 @@ def test_missing_results_fails(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_GUM_RESULTS", raising=False)
     with pytest.raises(pytest.fail.Exception, match="RICEMATH_GUM_RESULTS"):
         load_rows()
+
+
+def test_comparison_detects_differences() -> None:
+    """Given altered reference bits or errors, when compared, then report a difference."""
+    rows, _ = load_rows()
+    success = next(row for row in rows if not row.status and row.expected)
+    error = next(row for row in rows if row.status)
+    wrong_bits = f"{int(success.expected[0], 16) ^ 1:016x}"
+    altered = (
+        replace(success, expected=(wrong_bits, *success.expected[1:])),
+        replace(success, status=2),
+        replace(error, status=3),
+        replace(error, field="wrong_field"),
+    )
+    for row in altered:
+        if compare_call(row) is None:
+            pytest.fail(f"comparison missed altered reference: {row}")
