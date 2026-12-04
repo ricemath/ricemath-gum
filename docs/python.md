@@ -52,7 +52,7 @@ by the binding. See [the C API](c-api.md) for input domains and matrix layouts.
 | `uniform_open`, `uniform_open_f32` | `rm_gum_uniform_open`, `rm_gum_uniform_open_f32` | float |
 | `sample`, `sample_f32` | `rm_gum_sample`, `rm_gum_sample_f32` | float |
 | `sensitivity_coefficients`, `sensitivity_coefficients_f32` | `rm_gum_sensitivity_coefficients`, `rm_gum_sensitivity_coefficients_f32` | float |
-| `mixed_derivatives`, `mixed_derivatives_f32` | `rm_gum_mixed_derivatives`, `rm_gum_mixed_derivatives_f32` | tuple of 10 floats (Taylor coefficients) |
+| `mixed_derivatives`, `mixed_derivatives_f32` | `rm_gum_mixed_derivatives`, `rm_gum_mixed_derivatives_f32` | tuple of 10 floats (partial derivatives) |
 | `coverage_factor_trapezoidal`, `coverage_factor_trapezoidal_f32` | `rm_gum_coverage_factor_trapezoidal`, `rm_gum_coverage_factor_trapezoidal_f32` | float |
 | `coverage_probability_trapezoidal`, `coverage_probability_trapezoidal_f32` | `rm_gum_coverage_probability_trapezoidal`, `rm_gum_coverage_probability_trapezoidal_f32` | float |
 | `coverage_factor_arcsine`, `coverage_factor_arcsine_f32` | `rm_gum_coverage_factor_arcsine`, `rm_gum_coverage_factor_arcsine_f32` | float |
@@ -85,8 +85,8 @@ by the binding. See [the C API](c-api.md) for input domains and matrix layouts.
 
 Tuple field order:
 
-- `mixed_derivatives`: `value`, `d_i`, `d_j`, `d_ii / 2`, `d_ij`, `d_jj / 2`,
-  `d_iii / 6`, `d_iij / 2`, `d_ijj / 2`, `d_jjj / 6` (Taylor coefficients).
+- `mixed_derivatives`: `value`, `d_i`, `d_j`, `d_ii`, `d_ij`, `d_jj`,
+  `d_iii`, `d_iij`, `d_ijj`, `d_jjj` (partial derivatives).
 - `type_a_evaluation`: mean, sample standard deviation, standard uncertainty of
   the mean, degrees of freedom.
 - `gum_validation`: lower difference, upper difference, numerical tolerance,
@@ -109,7 +109,8 @@ not used: the C library supplies its derivative workspace.
 
 Plain Monte Carlo models accept a list of inputs and return a float. Derivative
 models accept flattened dual pairs (width 2) or jet blocks (width 10) and return
-`(value, nonconstant_coefficients)`. Coefficients follow the Taylor order above.
+`(value, nonconstant_coefficients)`. Jet coefficients use the derivative order above, divided by factorials: the
+`ii` and `jj` coefficients by 2, `iii` and `jjj` by 6, and `iij` and `ijj` by 2.
 Random callbacks take no arguments and return a 64-bit unsigned integer. The
 caller chooses and owns the random state; the example uses SplitMix64.
 
