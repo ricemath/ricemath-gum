@@ -131,3 +131,26 @@ fn cauchy_power_brackets() {
         assert!((got - expected).abs() <= 16.0 * f64::EPSILON * t);
     }
 }
+
+#[test]
+fn beta_switch_closed_forms() {
+    let t = libm::sqrt(1.5);
+    let expected = 0.5 - 0.5 * libm::sqrt(3.0 / 7.0);
+    let got = student_t_cdf(-t, 2.0).unwrap();
+    assert!(
+        got.to_bits().abs_diff(expected.to_bits()) <= 2,
+        "nu=2: {got} {expected}"
+    );
+    let t = libm::sqrt(2.0);
+    let expected = 0.5 - 2.0 / (3.0 * libm::sqrt(3.0));
+    let got = student_t_cdf(-t, 4.0).unwrap();
+    assert!(
+        got.to_bits().abs_diff(expected.to_bits()) <= 2,
+        "nu=4: {got} {expected}"
+    );
+}
+
+#[test]
+fn quartile_bracket_diagnostic() {
+    assert!(student_t_quantile(0.25_f64, 1.0).unwrap() > -1.0);
+}
