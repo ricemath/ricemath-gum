@@ -6,3 +6,5 @@ I will record failures and outcomes here; the launcher handles commits.
 Inspection: the earlier attempt already supplies the six Excel files and gate steps. The local wasm target is absent; lint checks are running before focused gate checks.
 
 Verification: strict tsc (sources and tests), eslint, and prettier passed. Direct Node tests correctly fail when RICEMATH_GUM_WASM is unset. Added literal f64-bit comparisons and edge input coverage before running the full gate.
+
+Gate checks: missing-tool branches reach GATE GREEN; malformed lint comments fail with line diagnostics. The first temporary checker harness selected the wrong shell argument; corrected harness passes. Full gate remains in progress.
