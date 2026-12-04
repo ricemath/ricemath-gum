@@ -1,8 +1,11 @@
 #include "xll_abi.h"
 #include "ricemath_gum.h"
+#include <stdint.h>
+#include <stddef.h>
+#include <windows.h>
 #include <math.h>
 #include <string.h>
-#define CAP (RM_GUM_MAX_INPUTS * RM_GUM_MAX_INPUTS)
+#define CAP ((size_t)RM_GUM_MAX_INPUTS * RM_GUM_MAX_INPUTS)
 static Excel12vFn excel;
 static _Thread_local XLOPER12 result, output[CAP];
 static XLOPER12 *failure(int32_t code) {
@@ -16,7 +19,7 @@ static XLOPER12 *scalar(int32_t code, double value) {
     result.xltype = xltypeNum; result.val.num = value; return &result;
 }
 static int slice(XLOPER12 *input, double *values, size_t *len) {
-    XLOPER12 multi = {0}, type = {.val.w = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 multi = {0}; XLOPER12 type = {.val.w = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type}; int ok = 0;
     if (excel == NULL || input == NULL || excel(xlCoerce, &multi, 2, args) != xlretSuccess) { return 0; }
     if ((multi.xltype & 0xfffU) == xltypeMulti && multi.val.array.rows > 0 &&
@@ -37,19 +40,19 @@ static int slice(XLOPER12 *input, double *values, size_t *len) {
 typedef int32_t (*PairFn)(const double *, size_t, const double *, size_t, double *, rm_gum_error_detail *);
 typedef int32_t (*TripleFn)(const double *, size_t, const double *, size_t, const double *, size_t, double *, rm_gum_error_detail *);
 static XLOPER12 *pair(PairFn fn, XLOPER12 *a, XLOPER12 *b) {
-    double x[CAP], y[CAP], value = 0; size_t nx = 0, ny = 0;
+    double x[CAP]; double y[CAP]; double value = 0; size_t nx = 0; size_t ny = 0;
     if (!slice(a, x, &nx) || !slice(b, y, &ny)) { return failure(RM_GUM_INVALID_INPUT); }
     int32_t code = fn(x, nx, y, ny, &value, NULL); return scalar(code, value);
 }
 static XLOPER12 *triple(TripleFn fn, XLOPER12 *a, XLOPER12 *b, XLOPER12 *c) {
-    double x[CAP], y[CAP], z[CAP], value = 0; size_t nx = 0, ny = 0, nz = 0;
+    double x[CAP]; double y[CAP]; double z[CAP]; double value = 0; size_t nx = 0; size_t ny = 0; size_t nz = 0;
     if (!slice(a, x, &nx) || !slice(b, y, &ny) || !slice(c, z, &nz)) { return failure(RM_GUM_INVALID_INPUT); }
     int32_t code = fn(x, nx, y, ny, z, nz, &value, NULL); return scalar(code, value);
 }
 static XLOPER12 *matrix(XLOPER12 *a, double m, XLOPER12 *b) {
-    double x[CAP], y[CAP], values[CAP]; size_t nx = 0, ny = 0; uint32_t ignored = 0;
+    double x[CAP]; double y[CAP]; double values[CAP]; size_t nx = 0; size_t ny = 0; uint32_t ignored = 0;
     if (!(m >= 1 && m <= RM_GUM_MAX_INPUTS) || m != floor(m)) { return failure(RM_GUM_INVALID_INPUT); }
-    size_t count = (size_t)m, len = count * count;
+    size_t count = (size_t)m; size_t len = count * count;
     if (!slice(a, x, &nx) || !slice(b, y, &ny)) { return failure(RM_GUM_INVALID_INPUT); }
     int32_t code = rm_gum_output_covariance(x, nx, count, y, ny, values, len, &ignored, NULL);
     if (code != 0) { return failure(code); }
@@ -69,22 +72,23 @@ static XLOPER12 *matrix(XLOPER12 *a, double m, XLOPER12 *b) {
 #include "udf_list.h"
 #undef UDF
 static void text(XLOPER12 *value, XCHAR *buffer, const char *ascii) {
-    size_t len = 0;
-    while (len < 255 && ascii[len] != '\0') { buffer[len + 1] = (unsigned char)ascii[len]; ++len; }
+    size_t len = strlen(ascii);
+    if (len > 255) { len = 255; }
+    for (size_t i = 0; i < len; ++i) { buffer[i + 1] = (unsigned char)ascii[i]; }
     buffer[0] = (XCHAR)len; value->xltype = xltypeStr; value->val.str = buffer;
 }
 static int registration(XLOPER12 *module, const char *proc, const char *types, const char *name, const char *help) {
     const char *strings[] = {proc, types, name, "", "", "ricemath gum", "", "", help};
-    XLOPER12 values[9] = {0}, answer = {0}; XCHAR buffers[9][256]; XLOPER12 *args[10];
+    XLOPER12 values[9] = {0}; XLOPER12 answer = {0}; XCHAR buffers[9][256]; XLOPER12 *args[10];
     args[0] = module;
-    for (size_t i = 0; i < 9; ++i) { text(&values[i], buffers[i], strings[i]); args[i + 1] = &values[i]; }
-    values[4].xltype = xltypeNum; values[4].val.num = 1;
+    for (size_t i = 0; i < 9; ++i) { if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1; }
+        else { text(&values[i], buffers[i], strings[i]); } args[i + 1] = &values[i]; }
     return excel(xlfRegister, &answer, 10, args) == xlretSuccess && answer.xltype == xltypeNum;
 }
 __declspec(dllexport) int WINAPI xlAutoOpen(void);
 int WINAPI xlAutoOpen(void) {
     FARPROC callback = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
-    if (callback == NULL) { return 0; } memcpy(&excel, &callback, sizeof excel);
+    if (callback == NULL) { return 0; } memcpy((void *)&excel, (const void *)&callback, sizeof excel);
     XLOPER12 module = {0};
     if (excel(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
@@ -95,8 +99,8 @@ int WINAPI xlAutoOpen(void) {
 }
 __declspec(dllexport) int WINAPI xlAutoClose(void);
 int WINAPI xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action);
-XLOPER12 *WINAPI xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *WINAPI xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) { return failure(RM_GUM_UNKNOWN_ERROR); }
     text(&result, name, "ricemath gum"); return &result;
