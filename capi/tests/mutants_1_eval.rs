@@ -299,15 +299,8 @@ unsafe extern "C" fn bad_jet(_: *const f64, _: usize, _: *mut c_void, out: *mut 
 
 #[test]
 fn derivative_errors_preserve_output_and_report_position() {
-    for (n, model, expected) in [
-        (
-            65,
-            Some(jet_cb as unsafe extern "C" fn(_, _, _, _) -> _),
-            769,
-        ),
-        (3, None, 260),
-        (3, Some(bad_jet), 2),
-    ] {
+    let good: RmGumTaylorFn<f64> = Some(jet_cb);
+    for (n, model, expected) in [(65, good, 769), (3, None, 260), (3, Some(bad_jet), 2)] {
         let x = inputs(n);
         let mut out = [-123.0_f64; 10];
         let mut detail = fault_of(&ricemath_gum::Error::NoValue { reason: "dirty" }, &[]).detail();
