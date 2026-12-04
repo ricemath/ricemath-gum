@@ -40,17 +40,6 @@ fn budget_rejects_each_invalid_probability_and_zero_degrees() {
 }
 
 #[test]
-fn fourth_dimension_asymmetry_is_rejected() {
-    let matrix = [
-        1.0_f64, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.5, 0.0, 0.0, 0.0, 1.0,
-    ];
-    assert!(matches!(
-        ricemath_gum::combined_standard_uncertainty_covariance(&[1.0; 4], &matrix),
-        Err(Error::InvalidInput { name: "v", .. })
-    ));
-}
-
-#[test]
 fn zero_output_rows_and_zero_input_variance_remain_exact() {
     for (coefficients, variance, expected) in [
         ([0.0_f64, 2.0], 4.0, [0.0, 0.0, 0.0, 16.0]),

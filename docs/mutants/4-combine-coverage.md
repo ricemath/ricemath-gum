@@ -8,6 +8,8 @@ validation commands and execution limits.
 
 | Location | Mutation | Code fact |
 |---|---|---|
+| `combine.rs:46`, `check_matrix` | `+` to `*` | Skipping `i * 1` instead of `i + 1` includes only the additional diagonal self-comparison, which is always equal after the finite-entry check. |
+| `coverage.rs:316`, `region_tail` | `-` to `/` | This branch has odd `m`, for which integer `(m - 1) / 2` and `(m / 1) / 2` are identical. |
 | `coverage.rs:420`, `coverage_region_factor` | `+=` to `*=` | For valid `m <= 100` and representable `0 < p < 1`, the chi-square upper bracket is reached before the doubling counter can approach 200, so a counter stuck at zero changes no result. |
 | `coverage.rs:421`, `coverage_region_factor` | `>` to `==` | The bracket is reached long before doubling 200, so this guard is never reached with either predicate true. |
 | `coverage.rs:421`, `coverage_region_factor` | `>` to `>=` | The bracket is reached long before doubling 200, so equality at 200 is unreachable. |
