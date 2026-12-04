@@ -209,3 +209,15 @@ fn region_solver_matches_independent_oracles() {
         );
     }
 }
+
+#[test]
+fn normal_tail_inverse_preserves_probability() {
+    // Adjacent Newton/bracket rounding decisions occur at these exact f32 inputs.
+    // Validate the inverse through the independently tested CDF, in probability units.
+    for bits in [425_867_677_u32, 425_856_741] {
+        let p = f32::from_bits(bits);
+        let z = ricemath_gum::normal_quantile(p).unwrap();
+        let recovered = ricemath_gum::normal_cdf(z).unwrap();
+        assert!((recovered - p).abs() <= 32.0 * f32::EPSILON * p);
+    }
+}
