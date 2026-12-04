@@ -14,3 +14,5 @@ Fixed build passes with a fresh Wine prefix in 7.63 seconds and with the kept pr
 Full gate has passed fixture/spec checks, Rust clippy, C lint, JavaScript/Python/shell lint and is running Rust tests.
 No C API or UDF behavior changes were needed; the fix is confined to Windows link flags in the existing XLL gate block.
 - 2026-12-04T12:52:04Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: docs/worker-notes/demand-10febe0ded5441bcac22fddf14127cf4.md, excel/src/functions.ts, excel/tests/lib/fixtures.ts, excel/tests/replay.test.ts, tools/gate.sh, wasm/js/gum.js.
+Full gate has passed Rust tests (std and no_std), doctests, documentation, microcontroller builds, C smoke checks and C documentation examples; now checking Go.
+Gate stopped at Go staticcheck because its default cache is outside writable roots. Retrying with XDG_CACHE_HOME inside target/xll; no source change is needed.
