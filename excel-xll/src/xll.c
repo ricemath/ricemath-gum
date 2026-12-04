@@ -99,6 +99,7 @@ static XLOPER12 *contributions(int32_t (*fn)(const double *, size_t, const doubl
 typedef struct { unsigned model; size_t width; } Model;
 static void multiply(const double *a, const double *b, double *out, size_t width) {
     static const unsigned s[] = {0,1,0,2,1,0,3,2,1,0}, t[] = {0,0,1,0,1,2,0,1,2,3};
+    if (width == 2) { out[0] = a[0]*b[0]; out[1] = a[1]*b[0] + a[0]*b[1]; return; }
     memset(out, 0, width * sizeof *out);
     for (size_t i = 0; i < width; ++i) { for (size_t j = 0; j < width; ++j) { for (size_t k = 0; k < width; ++k) {
         if (s[k] == s[i]+s[j] && t[k] == t[i]+t[j]) { out[k] = out[k] + a[i]*b[j]; }

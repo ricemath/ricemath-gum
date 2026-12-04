@@ -48,6 +48,7 @@ static int counted(XLOPER12 *q, size_t index, size_t *at, size_t n) {
 }
 static int translate(unsigned id, size_t n, double *b, XLOPER12 *q) {
     double *a = replay_args; size_t at = 0;
+    static const size_t minimum[43]={1,1,2,2,2,3,2,1,1,2,1,2,1,1,5,6,7,0,1,3,2,1,1,2,2,1,2,2,1,2,2,5,0,1,1,6,1,4,1,1,1,2,2}; if (n < minimum[id]) { return 0; }
     for (size_t i = 0; i < n; ++i) { replay_cells[i].xltype = xltypeNum; replay_cells[i].val.num = a[i]; }
     for (size_t i = 0; i < n && i < 6; ++i) { b[i] = a[i]; }
     switch (id) {
@@ -73,6 +74,13 @@ static int compare_result(const XLOPER12 *got, size_t n, int32_t status, unsigne
     if (got->xltype == xltypeMulti) { size_t actual = (size_t)got->val.array.rows*(size_t)got->val.array.columns; if (actual != n && !(id == 19 && actual == 10 && n == 6)) { return 0; } }
     else if (got->xltype != xltypeNum || n != 1) { return 0; }
     for (size_t i = 0; i < n; ++i) { uint64_t actual, expected; const XLOPER12 *v = got->xltype == xltypeMulti ? &got->val.array.lparray[i] : got; if (v->xltype != xltypeNum) { return 0; } memcpy(&actual,&v->val.num,sizeof actual); memcpy(&expected,&replay_expected[i],sizeof expected); if (actual != expected) { return 0; } } return 1;
+}
+static unsigned header_coverage(HMODULE dll) {
+    FILE *header = fopen("capi/include/ricemath_gum.h","r"); if (header == NULL) { return 1; } char line[2048]; unsigned missing=0;
+    while (fgets(line,sizeof line,header) != NULL) { if (strncmp(line,"int32_t rm_gum_",15) != 0) { continue; } char *name=line+15; size_t len=strcspn(name,"("); name[len]='\0'; if (strstr(name,"_f32") != NULL || strcmp(name,"error_kind") == 0) { continue; }
+        size_t i=0; while (i < sizeof replay_rows/sizeof replay_rows[0] && strcmp(name,replay_rows[i].name) != 0) { ++i; } char proc[128]; (void)snprintf(proc,sizeof proc,"xll_%s",name);
+        if (i == sizeof replay_rows/sizeof replay_rows[0] || GetProcAddress(dll,proc) == NULL) { fprintf(stderr,"missing UDF row: rm_gum_%s\n",name); ++missing; }
+    } if (ferror(header)) { ++missing; } fclose(header); return missing;
 }
 static unsigned replay(HMODULE dll, const char *path) {
     FILE *file = fopen(path,"r"); if (file == NULL) { fprintf(stderr,"missing results file: %s\n",path); return 1; }
