@@ -4,12 +4,19 @@ function archive = build_pkg(out_dir, mex_file)
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     assert(exist(mex_file, 'file') == 3 || exist(mex_file, 'file') == 2, ...
            'MEX file does not exist');
+    ancestor = make_absolute_filename(out_dir);
+    suffix = '';
+    while ~exist(ancestor, 'dir')
+        [ancestor, leaf] = fileparts(ancestor);
+        suffix = fullfile(leaf, suffix);
+    end
+    ancestor = canonicalize_file_name(ancestor);
+    out_dir = fullfile(ancestor, suffix);
+    assert(~strcmp(out_dir, root) && ~strncmp(out_dir, [root filesep], numel(root) + 1), ...
+           'Package output must be outside the checkout');
     if ~exist(out_dir, 'dir')
         mkdir(out_dir);
     end
-    out_dir = canonicalize_file_name(out_dir);
-    assert(~strcmp(out_dir, root) && ~strncmp(out_dir, [root filesep], numel(root) + 1), ...
-           'Package output must be outside the checkout');
     description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
     version = regexp(description, 'Version: ([^\n]+)', 'tokens', 'once');
     manifest = fileread(fullfile(root, 'Cargo.toml'));
@@ -30,7 +37,7 @@ function archive = build_pkg(out_dir, mex_file)
     copyfile(fullfile(root, 'LICENSE-MIT'), folder);
     copyfile(fullfile(root, 'LICENSE-APACHE'), folder);
     [status, listed] = system(sprintf('python3 -I "%s" --list', ...
-                             fullfile(root, 'tools', 'matlab', 'gen_mex.py')));
+                                      fullfile(root, 'tools', 'matlab', 'gen_mex.py')));
     assert(status == 0, 'Could not list bindings');
     names = strsplit(strtrim(listed));
     index = fopen(fullfile(folder, 'INDEX'), 'w');

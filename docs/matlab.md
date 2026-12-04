@@ -115,7 +115,7 @@ the gateway. In rows with a struct, `out` contains the primary numeric result.
 | `rm_gum_mixed_derivatives` | `ricemath.gum.mixed_derivatives(model, x, i, j)` | column [value; d_i; d_j; d_ii; d_ij; d_jj; d_iii; d_iij; d_ijj; d_jjj] |
 | `rm_gum_monte_carlo_adaptive` | `ricemath.gum.monte_carlo_adaptive(model, inputs, rng, p, significant_digits, values)` | struct: out = [mean; standard_uncertainty; symmetric_low; symmetric_high; shortest_low; shortest_high; trials; batches; numerical_tolerance], x, values |
 | `rm_gum_monte_carlo_fixed` | `ricemath.gum.monte_carlo_fixed(model, inputs, rng, p, values)` | struct: out = [mean; standard_uncertainty; symmetric_low; symmetric_high; shortest_low; shortest_high], x, values |
-| `rm_gum_monte_carlo_fixed_correlated` | `ricemath.gum.monte_carlo_fixed_correlated(model, mean, v, rng, p, values)` | struct: out = [mean; standard_uncertainty; symmetric_low; symmetric_high; shortest_low; shortest_high], work, x, values |
+| `rm_gum_monte_carlo_fixed_correlated` | `ricemath.gum.monte_carlo_fixed_correlated(model, mean, v, rng, p, values)` | struct: out = [mean; standard_uncertainty; symmetric_low; symmetric_high; shortest_low; shortest_high], work, values |
 | `rm_gum_normal_cdf` | `ricemath.gum.normal_cdf(z)` | numeric result (scalar, or broadcast array for scalar APIs) |
 | `rm_gum_normal_quantile` | `ricemath.gum.normal_quantile(p)` | numeric result (scalar, or broadcast array for scalar APIs) |
 | `rm_gum_output_correlation` | `ricemath.gum.output_correlation(u_y, m)` | struct: out (zero status slot), correlation |
@@ -144,7 +144,7 @@ Probabilities and factors are dimensionless. Uncertainties use the quantity's
 unit; covariance has products of units. See [the C API](c-api.md) for input
 domains, distribution tags and layouts. `version()` has one output and no errors.
 
-Distribution inputs are 4-by-n columns `[a; b; c; kind]`: tags 1 to 5 mean
+Distribution inputs are 4-by-n columns `[a; b; c; kind]`: tags 0 to 4 mean
 normal, rectangular, triangular, arcsine and Student t respectively.
 Numeric Monte Carlo model selectors `uint64(0/1/2)` mean sum, product and
 sum of squares. A uint64 random seed selects call-local SplitMix64; alternatively

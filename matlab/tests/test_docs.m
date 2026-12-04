@@ -23,7 +23,7 @@ function test_docs(document)
                        index, expected{index}, lines{index}));
     end
     [status, listed] = system(sprintf('python3 -I "%s" --list', ...
-                             fullfile(root, 'tools', 'matlab', 'gen_mex.py')));
+                                      fullfile(root, 'tools', 'matlab', 'gen_mex.py')));
     assert(status == 0);
     names = strsplit(strtrim(listed));
     for index = 1:numel(names)
@@ -39,7 +39,10 @@ end
 %!test
 %! % Given changed documented output, When checked, Then failure names the output line.
 %! document = fileread('docs/matlab.md');
-%! document = strrep(document, 'Combined uncertainty: ', 'Changed uncertainty: ');
+%! marker = '<!-- expected output of matlab/examples/example.m -->';
+%! offset = strfind(document, marker);
+%! document = [document(1:offset - 1), ...
+%!             strrep(document(offset:end), 'Combined uncertainty: ', 'Changed uncertainty: ')];
 %! try
 %!     test_docs(document);
 %!     error('test:missing', 'Expected documentation drift');
