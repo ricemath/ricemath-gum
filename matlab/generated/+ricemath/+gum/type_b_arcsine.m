@@ -5,5 +5,5 @@ function result = type_b_arcsine(varargin)
 % Output: real array, broadcast shape; single if an input is single.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('type_b_arcsine', varargin{:});
+    result = ricemath_gum_call('type_b_arcsine', 0, varargin{:});
 end

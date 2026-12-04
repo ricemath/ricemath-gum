@@ -7,5 +7,5 @@ function result = expanded_uncertainty(varargin)
 % Output: real array, broadcast shape; single if an input is single.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('expanded_uncertainty', varargin{:});
+    result = ricemath_gum_call('expanded_uncertainty', 0, varargin{:});
 end
