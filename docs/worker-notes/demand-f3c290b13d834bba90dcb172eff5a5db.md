@@ -30,3 +30,5 @@ Large-degree probing exposed cancellation in the real code at p=0.0001, nu=3e17 
 Normal fixture probabilities differ from the exploratory grid; checking the existing dyadic tail rows so all retained accuracy references stay in the repository fixtures.
 The report now records 29 packet mutants killed, seven proven equivalents, and two unresolved comparisons; it explicitly avoids claiming equivalence for changed quartile bits.
 Second gate stopped at staticcheck because its default cache is read-only. Retrying with XDG_CACHE_HOME, GOCACHE and GOLANGCI_LINT_CACHE under target; no repository configuration changes.
+Testing further Cauchy power-of-four brackets against the independent cotangent inverse; these inputs exercise exact logarithmic bracket equality without pinning an inaccurate quartile result.
+The extra normal-limit test did not distinguish Newton >=. The broad scan has checked 169 mutations so far; its beta-switch survivor is already caught by the later focused neighbor test.
