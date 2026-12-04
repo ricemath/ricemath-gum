@@ -306,3 +306,34 @@ pub fn student_t_quantile<T: Float>(p: T, nu: T) -> Result<T, Error> {
         reason: "quantile iteration",
     })
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::{Wide, fraction, log_beta};
+    use crate::Float;
+
+    #[test]
+    fn beta_at_asymptotic_boundary() {
+        // For integer n, B(n, 1/2) = 4^n / (n * binomial(2n, n)).
+        // Both integers below are exact in binary64.
+        let expected = Float::ln(4_294_967_296.0_f64 / 9_617_286_240.0);
+        assert!(Float::abs(log_beta(16.0) - expected) <= f64::EPSILON);
+    }
+
+    #[test]
+    fn division_preserves_low_residual() {
+        // (1 + 2^-52) / 3 has a nonzero low part; reconstructing the
+        // numerator in compensated arithmetic must recover both parts.
+        let numerator = Wide(1.0, f64::EPSILON);
+        let quotient = numerator.div(Wide(3.0, f64::EPSILON));
+        let residual = quotient.mul(Wide(3.0, f64::EPSILON)).sub(numerator);
+        assert!(Float::abs(residual.0) <= f64::EPSILON * f64::EPSILON);
+    }
+
+    #[test]
+    fn fraction_at_half_uses_supplied_complement() {
+        // With a=b=1, I_x=x, hence the continued fraction is 1/(1-x).
+        let actual = fraction(1.0, 1.0, 0.5, 0.5).unwrap();
+        assert_eq!(actual.to_bits(), 2.0_f64.to_bits());
+    }
+}
