@@ -40,14 +40,8 @@ def pointer_input(name: str, decl: str, state: tuple) -> None:
     params, setup, values, buffers = state
     param = decl.rsplit(maxsplit=1)[-1].lstrip("*")
     mutable, distribution = not decl.startswith("const"), "distribution" in decl
-    sizes = {
-        "contributions": "nc",
-        "c": "nx",
-        "covariance": "m*m",
-        "correlation": "m*m",
-        "estimate": "m",
-        "x": "ninputs",
-    }
+    sizes = {"contributions": "nc", "c": "nx", "covariance": "m*m",
+             "correlation": "m*m", "estimate": "m", "x": "ninputs"}
     if mutable and param != "values":
         default = "nmean*nmean+2*nmean" if "correlated" in name else "m*m+nvalues/(m > 0 ? m : 1)"
         setup.append(f"size_t n{param} = {sizes.get(param, default)};")
@@ -55,11 +49,9 @@ def pointer_input(name: str, decl: str, state: tuple) -> None:
     else:
         index, stride = len(params), 4 if distribution else 1
         setup.append(f"size_t n{param} = vector_length(a[{index}], {stride});")
-        setup.append(
-            f"DIST *b_{param} = distributionsSUFFIX(a[{index}], n{param});"
-            if distribution
-            else f"mxArray *b_{param} = copy_vector(a[{index}], single);"
-        )
+        copy = (f"DIST *b_{param} = distributionsSUFFIX(a[{index}], n{param});" if distribution
+                else f"mxArray *b_{param} = copy_vector(a[{index}], single);")
+        setup.append(copy)
         params.append(param)
     values.append(f"b_{param}" if distribution else f"(REAL *)mxGetData(b_{param})")
     buffers.append((param, distribution, mutable))
@@ -105,16 +97,10 @@ def concrete(text: str, suffix: str, real: str) -> str:
 
 def vector_result(name: str, out_decl: str, values: list[str], suffix: str, real: str) -> str:
     """Render fixed record storage and copy its named numeric fields."""
-    out_size = {
-        "mixed_derivatives": 10,
-        "type_a_evaluation": 4,
-        "uncertainty_budget": 5,
-        "gum_validation": 4,
-    }.get(name, 1)
+    out_size = {"mixed_derivatives": 10, "type_a_evaluation": 4,
+                "uncertainty_budget": 5, "gum_validation": 4}.get(name, 1)
     code = ""
-    result_type = (
-        "rm_gum_mc_result" if name == "monte_carlo_adaptive" else "rm_gum_mc_summary_values"
-    )
+    result_type = "rm_gum_mc_result" if name == "monte_carlo_adaptive" else "rm_gum_mc_summary_values"
     record = "mc_summary" in out_decl or "mc_result" in out_decl
     if record:
         code += f"        {result_type}{suffix} result = {{0}};\n"
@@ -124,25 +110,15 @@ def vector_result(name: str, out_decl: str, values: list[str], suffix: str, real
         code += "        uint32_t ignored = 0;\n" if "uint32_t" in out_decl else ""
         out = "&ignored" if "uint32_t" in out_decl else f"({real} *)mxGetData(out)"
     code += "        rm_gum_error_detail detail = {0};\n"
-    code += (
-        f"        int32_t status = rm_gum_{name}{suffix}("
-        + ", ".join([*values, out, "&detail"])
-        + ");\n"
-    )
+    call_args = ", ".join([*values, out, "&detail"])
+    code += f"        int32_t status = rm_gum_{name}{suffix}({call_args});\n"
     if record:
         length = 9 if name == "monte_carlo_adaptive" else 6
         code += f"        mxArray *out = numeric({length}, single);\n"
         prefix = "result.summary" if name == "monte_carlo_adaptive" else "result"
-        for i, field in enumerate(
-            [
-                "mean",
-                "standard_uncertainty",
-                "symmetric_low",
-                "symmetric_high",
-                "shortest_low",
-                "shortest_high",
-            ]
-        ):
+        summary_fields = ["mean", "standard_uncertainty", "symmetric_low", "symmetric_high",
+                          "shortest_low", "shortest_high"]
+        for i, field in enumerate(summary_fields):
             code += f"        (({real} *)mxGetData(out))[{i}] = {prefix}.{field};\n"
         if name == "monte_carlo_adaptive":
             for i, field in enumerate(["trials", "batches", "numerical_tolerance"], 6):
@@ -160,9 +136,8 @@ def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
         code += f"    {branch} {{\n" + "".join(
             "        " + concrete(t, suffix, real) + "\n" for t in setup
         )
-        code += vector_result(
-            name, args[-2], [concrete(v, suffix, real) for v in values], suffix, real
-        )
+        arguments = [concrete(v, suffix, real) for v in values]
+        code += vector_result(name, args[-2], arguments, suffix, real)
         for param, dist, mutable in buffers:
             if not mutable:
                 code += f"        {'mxFree' if dist else 'mxDestroyArray'}(b_{param});\n"
@@ -206,28 +181,31 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             raise ValueError(msg)
         names.append(name)
         if not vector:
-            table.append(
-                f"static int32_t call_{name}(const mxArray *const *a, mwIndex i, "
-                "int single, void *out, rm_gum_error_detail *detail) {\n"
-            )
-            for suffix, ctype, branch in (("_f32", "float", "if (single)"), ("", "double", "else")):
+            table.append(f"static int32_t call_{name}(const mxArray *const *a, mwIndex i, "
+                         "int single, void *out, rm_gum_error_detail *detail) {\n")
+            for suffix, ctype, branch in (("_f32", "float", "if (single)"),
+                                          ("", "double", "else")):
                 values = [argument(a, i, ctype) for i, a in enumerate(inputs)]
-                table.append(
-                    f"    {branch} {{ return rm_gum_{name}{suffix}("
-                    + ", ".join([*values, f"({ctype} *)out", "detail"])
-                    + "); }\n"
-                )
+                table.append(f"    {branch} {{ return rm_gum_{name}{suffix}(" +
+                             ", ".join([*values, f"({ctype} *)out", "detail"]) + "); }\n")
             table.append("}\n")
             params = [a.split()[-1] for a in inputs]
-        help_lines = [
-            f"% {name.upper()} {name.replace('_', ' ').capitalize()}.",
-            f"% Usage: result = ricemath.gum.{name}({', '.join(params)})",
-        ]
+        help_lines = [f"% {name.upper()} {name.replace('_', ' ').capitalize()}.",
+                      f"% Usage: result = ricemath.gum.{name}({', '.join(params)})"]
         for param in params:
             unit = "quantity units" if param in {"u_c", "half_width", "d"} else "dimensionless"
-            help_lines.append(f"% Input {param}: real array ({unit}); scalar expansion supported.")
+            kind = "real vector" if vector else f"real array ({unit}); scalar expansion supported"
+            help_lines.append(f"% Input {param}: {kind}.")
+        if vector:
+            help_lines += ["% Slices: full real vectors; matrices use row-major order. No broadcasting.",
+                           "% Callbacks: function handles; rng returns a uint64 word.",
+                           "% Taylor models take 2-by-n duals or 10-by-n jets and return one column.",
+                           "% Distributions: 4-by-n columns [a;b;c;kind], as in docs/c-api.md.",
+                           "% Mutable buffers are owned copies, returned as named column fields.",
+                           "% The out field (or direct result) follows the C record field order.",
+                           "% Monte Carlo values input sets trial count/capacity; work is automatic."]
         help_lines += [
-            "% Output: real array, broadcast shape; single if an input is single.",
+            "% Output precision: single if any numeric input is single, otherwise double.",
             "% Errors: ricemath:gum:<C kind>; message includes C field and reason.",
         ]
         files[f"+ricemath/+gum/{name}.m"] = (
@@ -242,11 +220,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         args = declarations[n].split(", ")
         vector = n == "gum_validation" or any("*" in a or "_fn" in a for a in args[:-2])
         count = len(vector_binding(n, args)[1]) if vector else len(args) - 2
-        table.append(
-            f'    {{"{n}", {count}, '
-            + (f"NULL, vector_{n}" if vector else f"call_{n}, NULL")
-            + "},\n"
-        )
+        target = f"NULL, vector_{n}" if vector else f"call_{n}, NULL"
+        table.append(f'    {{"{n}", {count}, {target}}},\n')
     table.append("};\n")
     files["ricemath_gum_mex_table.h"] = "/* Generated; do not edit. */\n" + "".join(table)
     for name in ("version",):

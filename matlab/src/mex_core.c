@@ -25,7 +25,7 @@ static uint32_t count(const mxArray *a, mwIndex i) {
     return (uint32_t)x;
 }
 static void scalar(const mxArray *a) {
-    if (mxGetNumberOfElements(a) != 1) { invalid("Expected scalar"); }
+    if (mxIsComplex(a) || mxIsSparse(a) || mxGetNumberOfElements(a) != 1) { invalid("Expected scalar"); }
 }
 static size_t vector_length(const mxArray *a, size_t stride) {
     if (mxIsComplex(a) || mxIsSparse(a) || !(mxIsDouble(a) || mxIsSingle(a)) ||
