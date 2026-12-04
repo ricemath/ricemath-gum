@@ -9,16 +9,12 @@ function test_replay(errors_only)
     path = getenv('RICEMATH_GUM_RESULTS');
     assert(~isempty(path), 'RICEMATH_GUM_RESULTS must name the native results file');
     lines = strsplit(strtrim(fileread(path)), sprintf('\n'));
-    clock = tic;
     source = fileread('wasm/src/lib.rs');
     names = regexp(source, 'c"([a-z_]+)"', 'tokens');
     names = cellfun(@(x) x{1}, names(1:43), 'UniformOutput', false);
     seen = false(2, numel(names));
     differences = 0;
     for line = 1:numel(lines) - 1
-        if mod(line, 500) == 0
-            fprintf('Replay %d: %.2fs\n', line, toc(clock));
-        end
         row = strsplit(lines{line}, sprintf('\t'));
         assert(numel(row) == 8 && strcmp(row{1}, 'R'));
         id = str2double(row{3});
@@ -66,6 +62,8 @@ function [status, field] = replay_error(name, args, problem, both_forms)
     if isempty(problem)
         return
     end
+    kinds = {'invalid_input', 'no_value', 'no_convergence'};
+    assert(strcmp(problem.kind_name, kinds{mod(problem.status, 256)}));
     status = problem.status;
     if ~isempty(problem.field)
         field = problem.field;
