@@ -176,15 +176,26 @@ fn beta_switch_neighbor_accuracy() {
 
 #[test]
 fn normal_limit_at_large_finite_degrees() {
+    // The finite-degree correction at these inputs is below one binary64 ulp.
+    let mut checked = 0;
     for line in include_str!("fixtures/values.tsv").lines() {
         let f: Vec<_> = line.split('\t').collect();
-        if f.first() != Some(&"normal_quantile") || f[4] != "-" { continue; }
-        let p: f64 = f[3].parse().unwrap();
-        if !(0.9999..1.0).contains(&p) { continue; }
-        let expected: f64 = f[6].parse().unwrap();
-        for nu in [1e17_f64, 3e17] {
-            let got = student_t_quantile(p, nu).unwrap();
-            println!("p={p} nu={nu} ulps={} got={got} want={expected}", got.to_bits().abs_diff(expected.to_bits()));
+        if f.first() != Some(&"normal_quantile") || f[4] != "-" {
+            continue;
         }
+        let (nu, bound) = match f[3] {
+            "0.9999" => (1e17_f64, 1),
+            "0.9999990463256836" => (3e17, 3),
+            _ => continue,
+        };
+        let p: f64 = f[3].parse().unwrap();
+        let expected: f64 = f[6].parse().unwrap();
+        let got = student_t_quantile(p, nu).unwrap();
+        assert!(
+            got.to_bits().abs_diff(expected.to_bits()) <= bound,
+            "{line}: {got}"
+        );
+        checked += 1;
     }
+    assert_eq!(checked, 2);
 }
