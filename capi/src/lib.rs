@@ -927,6 +927,43 @@ extra_correlated_mc!(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn text_truncation_preserves_utf8_and_final_nul() {
+        for (text, expected) in [
+            ("abcd", "abc"),
+            ("abé", "ab"),
+            ("éab", "éa"),
+            ("é", "é"),
+            ("a😀", "a"),
+            ("😀", ""),
+            ("", ""),
+        ] {
+            let mut dst = [0; 4];
+            copy_text(text, &mut dst);
+            let mut bytes = expected.bytes().map(|b| c_char::from_ne_bytes([b]));
+            for slot in dst {
+                assert_eq!(slot, bytes.next().unwrap_or(0));
+            }
+            assert!(bytes.next().is_none());
+        }
+        copy_text("é", &mut []);
+        let mut one = [0];
+        copy_text("é", &mut one);
+        assert_eq!(one, [0]);
+        let mut exact = [0; 5];
+        copy_text("😀", &mut exact);
+        assert_eq!(
+            exact,
+            [
+                c_char::from_ne_bytes([0xf0]),
+                c_char::from_ne_bytes([0x9f]),
+                c_char::from_ne_bytes([0x98]),
+                c_char::from_ne_bytes([0x80]),
+                0,
+            ]
+        );
+    }
+
     use super::*;
     use core::ffi::CStr;
 
