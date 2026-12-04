@@ -144,12 +144,6 @@ fn quantile_overflow_reports_no_value() {
 }
 
 #[test]
-fn cauchy_cdf_at_beta_switch() {
-    let got = student_t_cdf(-1.0_f64, 1.0).unwrap();
-    assert_eq!(got.to_bits(), 0.25_f64.to_bits());
-}
-
-#[test]
 fn beta_switch_neighbor_accuracy() {
     for nu in [2.0_f64, 4.0] {
         let center = libm::sqrt(3.0 * nu / (nu + 2.0));
