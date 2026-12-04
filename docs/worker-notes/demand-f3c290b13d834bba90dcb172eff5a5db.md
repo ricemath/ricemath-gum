@@ -10,3 +10,4 @@ Strict oracle cases and maximum-bracket equality tests are written; restarting m
 Drafted equivalence explanations and audited all eight timeout loops: neither bracketing nor integer binary search has an independent iteration cap; production code remains unchanged.
 All 18 library tests and eight new integration tests pass; gate started. Cauchy switch and beta boundary references are correctly rounded, so their checks can compare exact bits.
 The mutation baseline exceeded a deliberately short test timeout, not a correctness failure; increased its timeout and restricted both compilation and execution to the relevant Rust targets.
+The gate has passed formatting, clippy, fixture/spec checks, and lint standard v1; it is continuing through language bindings and tests.
