@@ -19,7 +19,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -48,7 +48,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -71,7 +71,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -100,8 +100,8 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "matrix"
+        "type": "number ",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -123,8 +123,8 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "matrix"
+        "type": "number ",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -146,8 +146,8 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "matrix"
+        "type": "number ",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -181,8 +181,8 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "matrix"
+        "type": "number ",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -198,7 +198,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -215,7 +215,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -232,7 +232,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -273,7 +273,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -302,7 +302,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -325,7 +325,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -348,7 +348,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -371,7 +371,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -394,7 +394,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -411,7 +411,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -434,7 +434,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -463,7 +463,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -486,7 +486,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -509,7 +509,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -532,7 +532,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -549,8 +549,8 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "matrix"
+        "type": "number ",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -572,7 +572,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -595,7 +595,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -618,14 +618,61 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "matrix"
+        "type": "Range ",
+        "dimensionality": "scalar"
       }
     },
     {
       "id": "GUM_VALIDATION",
       "name": "GUM_VALIDATION",
       "description": "Validate a GUM interval against Monte Carlo.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Finite estimate in output units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_expanded",
+          "description": "Finite expanded uncertainty >= 0 in output units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "low",
+          "description": "Finite lower endpoint in output units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "high",
+          "description": "Finite upper endpoint >= low in output units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_mc",
+          "description": "Finite Monte Carlo standard uncertainty > 0 in output units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "significant_digits",
+          "description": "Unitless integer in 1..6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MC_MULTIVARIATE_SUMMARY",
+      "name": "MC_MULTIVARIATE_SUMMARY",
+      "description": "Estimate and covariance of multivariate trials.",
       "parameters": [
         {
           "name": "values",
@@ -641,8 +688,8 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "matrix"
+        "type": "Range ",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -682,7 +729,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -723,8 +770,8 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "matrix"
+        "type": "Range ",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -770,8 +817,8 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "matrix"
+        "type": "Range ",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -817,8 +864,8 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "matrix"
+        "type": "Range ",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -846,7 +893,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -863,7 +910,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -880,7 +927,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -897,7 +944,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -914,7 +961,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -937,7 +984,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -960,7 +1007,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     },
@@ -1007,8 +1054,8 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "matrix"
+        "type": "Range ",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -1030,8 +1077,8 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "matrix"
+        "type": "Range ",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -1053,8 +1100,8 @@
         }
       ],
       "result": {
-        "type": "number",
-        "dimensionality": "matrix"
+        "type": "Range ",
+        "dimensionality": "scalar"
       }
     },
     {
@@ -1082,7 +1129,7 @@
         }
       ],
       "result": {
-        "type": "number",
+        "type": "number ",
         "dimensionality": "scalar"
       }
     }
