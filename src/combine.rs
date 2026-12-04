@@ -461,4 +461,22 @@ mod tests {
             Err(Error::NoValue { .. })
         ));
     }
+    #[test]
+    fn negative_variance_rounding_allowance_accumulates_magnitudes() {
+        // This scaled matrix has nonnegative diagonals and an exact sum of -8 eps,
+        // within the documented 2^2 eps allowance times an absolute sum near four.
+        let result = super::quadratic_form(
+            |_| 1.0_f64,
+            |i, j| {
+                if i == j {
+                    1.0 - 4.0 * f64::EPSILON
+                } else {
+                    -1.0
+                }
+            },
+            2,
+        )
+        .unwrap();
+        assert_eq!(result.to_bits(), 0.0_f64.to_bits());
+    }
 }
