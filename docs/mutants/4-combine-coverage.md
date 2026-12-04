@@ -1,0 +1,32 @@
+Previously missed: 36; killed: pending final scan; equivalent: pending final scan.
+
+Production code is unchanged. Tests use exact arithmetic, documented sampling draw order,
+validation error order, and existing independent oracle rows. The worker notes record
+validation commands and execution limits.
+
+## Equivalent mutants
+
+| Location | Mutation | Code fact |
+|---|---|---|
+| `coverage.rs:420`, `coverage_region_factor` | `+=` to `*=` | For valid `m <= 100` and representable `0 < p < 1`, the chi-square upper bracket is reached before the doubling counter can approach 200, so a counter stuck at zero changes no result. |
+| `coverage.rs:421`, `coverage_region_factor` | `>` to `==` | The bracket is reached long before doubling 200, so this guard is never reached with either predicate true. |
+| `coverage.rs:421`, `coverage_region_factor` | `>` to `>=` | The bracket is reached long before doubling 200, so equality at 200 is unreachable. |
+| `coverage.rs:421`, `coverage_region_factor` | `||` to `&&` | Both the doubling-limit predicate and nonfinite-upper-bound predicate remain false before the valid-input bracket is found. |
+| `monte_carlo.rs:313`, `tolerance` | `>` to `>=` | At an exact power of ten the first loop takes one extra decrement and the second loop immediately restores it, yielding the same exponent. |
+| `monte_carlo.rs:375`, `monte_carlo_adaptive` | `<` to `<=` | No reachable multiple of 10,000 and representable f32/f64 probability makes the rounded product exactly 100, as the existing exhaustive nearest-neighbor unit test verifies. |
+| `normal.rs:113`, `normal_quantile` | `>` to `>=` | The only changed case is `p = 1/2`, which returns zero before this comparison. |
+| `normal.rs:125`, `normal_quantile` | `<` to `<=` | Zero residual makes the Newton step zero and the following convergence check returns the current value before the bracket difference can be used. |
+
+## Timeout audit
+
+| Location | Mutation | Iteration limit |
+|---|---|---|
+| `monte_carlo.rs:314`, `tolerance` | `-=` to `+=` | None: for uncertainty below one the exponent increases instead of approaching the target, eventually overflowing the integer exponent. |
+| `monte_carlo.rs:314`, `tolerance` | `-=` to `/=` | None: exponent zero divided by one stays zero, so an uncertainty below one leaves the predicate permanently true. |
+| `monte_carlo.rs:316`, `tolerance` | `<=` to `>` | None: an uncertainty below the next power causes the exponent to increase away from the target, eventually overflowing the integer exponent. |
+| `monte_carlo.rs:317`, `tolerance` | `+=` to `*=` | None: zero multiplied by one remains zero, so an uncertainty at least ten leaves the predicate permanently true. |
+| `monte_carlo.rs:317`, `tolerance` | `+=` to `-=` | None: for uncertainty at least ten the exponent decreases away from the target, eventually overflowing the integer exponent. |
+
+These timeout mutations are not executed without an external timeout. The unchanged
+production loops have no explicit iteration cap; the correct operations move monotonically
+toward the decimal order for finite positive uncertainty. No production fix is included.
