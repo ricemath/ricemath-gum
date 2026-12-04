@@ -237,7 +237,7 @@ static mxArray *vector_mc_coverage_region_factor(const mxArray *const *a, int si
         size_t ncovariance = vector_length(a[3], 1);
         mxArray *b_covariance = copy_vector(a[3], single);
         scalar(a[4]);
-        size_t nwork = m*m+nvalues/m;
+        size_t nwork = m*m+nvalues/(m > 0 ? m : 1);
         mxArray *b_work = numeric(nwork > 0 ? nwork : 1, single);
         mxArray *out = numeric(1, single);
         rm_gum_error_detail detail = {0};
@@ -264,7 +264,7 @@ static mxArray *vector_mc_coverage_region_factor(const mxArray *const *a, int si
         size_t ncovariance = vector_length(a[3], 1);
         mxArray *b_covariance = copy_vector(a[3], single);
         scalar(a[4]);
-        size_t nwork = m*m+nvalues/m;
+        size_t nwork = m*m+nvalues/(m > 0 ? m : 1);
         mxArray *b_work = numeric(nwork > 0 ? nwork : 1, single);
         mxArray *out = numeric(1, single);
         rm_gum_error_detail detail = {0};
