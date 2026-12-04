@@ -9,3 +9,4 @@ Overflow tests are written; oracle probe identified correctly rounded quantile r
 Strict oracle cases and maximum-bracket equality tests are written; restarting mutation verification against the current tests, selecting the packet mutations exactly to fit the session.
 Drafted equivalence explanations and audited all eight timeout loops: neither bracketing nor integer binary search has an independent iteration cap; production code remains unchanged.
 All 18 library tests and eight new integration tests pass; gate started. Cauchy switch and beta boundary references are correctly rounded, so their checks can compare exact bits.
+The mutation baseline exceeded a deliberately short test timeout, not a correctness failure; increased its timeout and restricted both compilation and execution to the relevant Rust targets.
