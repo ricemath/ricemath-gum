@@ -105,7 +105,7 @@ static void edges(HMODULE dll) {
     a.val.array.lparray = NULL; numeric_error(invoke(dll, 0, &a, &b, &b, 1));
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): Replay shares the harness callback and checks in this translation unit.
-#include <../tests/docs.c>
+#include "docs.c"
 static double budget_sum(const double *x, size_t n, void *ctx, double *out) {
     (void)ctx; double value=0; double derivative=0; for (size_t i=0; i<n; ++i) { value += x[2*i]; derivative += x[2*i+1]; } *out=derivative; return value;
 }
