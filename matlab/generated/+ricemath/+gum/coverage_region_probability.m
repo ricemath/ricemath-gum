@@ -3,7 +3,7 @@ function result = coverage_region_probability(varargin)
 % Usage: result = ricemath.gum.coverage_region_probability(k, m)
 % Input k: real array (dimensionless); scalar expansion supported.
 % Input m: real array (dimensionless); scalar expansion supported.
-% Output precision: single if any numeric input is single, otherwise double.
+% Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
     result = ricemath_gum_call('coverage_region_probability', 0, varargin{:});

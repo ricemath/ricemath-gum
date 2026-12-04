@@ -133,9 +133,8 @@ def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
     fields = [param for param, dist, mutable in buffers if mutable]
     code = f"static mxArray *vector_{name}(const mxArray *const *a, int single) {{\n"
     for suffix, real, branch in (("_f32", "float", "if (single)"), ("", "double", "else")):
-        code += f"    {branch} {{\n" + "".join(
-            "        " + concrete(t, suffix, real) + "\n" for t in setup
-        )
+        lines = "".join("        " + concrete(t, suffix, real) + "\n" for t in setup)
+        code += f"    {branch} {{\n" + lines
         arguments = [concrete(v, suffix, real) for v in values]
         code += vector_result(name, args[-2], arguments, suffix, real)
         for param, dist, mutable in buffers:
@@ -147,11 +146,8 @@ def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
         code += "        check_status(status, &detail);\n"
         code += "".join(f"        mxSetM(b_{f}, (mwSize)n{f});\n" for f in fields)
         if fields:
-            code += (
-                '        const char *fields[] = {"out", '
-                + ", ".join(f'"{f}"' for f in fields)
-                + "};\n"
-            )
+            keys = ", ".join(f'"{f}"' for f in ["out", *fields])
+            code += f"        const char *fields[] = {{{keys}}};\n"
             length = len(fields) + 1
             code += f"        mxArray *record = mxCreateStructMatrix(1, 1, {length}, fields);\n"
             code += '        mxSetField(record, 0, "out", out);\n'
@@ -204,17 +200,11 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                            "% Mutable buffers are owned copies, returned as named column fields.",
                            "% The out field (or direct result) follows the C record field order.",
                            "% Monte Carlo values set trial count/capacity; work is automatic."]
-        help_lines += [
-            "% Output precision: single if any numeric input is single, otherwise double.",
-            "% Errors: ricemath:gum:<C kind>; message includes C field and reason.",
-        ]
+        help_lines += ["% Precision: single if a numeric input is single, otherwise double.",
+                       "% Errors: ricemath:gum:<C kind>; message includes C field and reason."]
         files[f"+ricemath/+gum/{name}.m"] = (
-            f"function result = {name}(varargin)\n"
-            + "\n".join(help_lines)
-            + "\n"
-            + COPYRIGHT
-            + f"    result = ricemath_gum_call('{name}', {int(vector)}, varargin{{:}});\nend\n"
-        )
+            f"function result = {name}(varargin)\n" + "\n".join(help_lines) + "\n" + COPYRIGHT +
+            f"    result = ricemath_gum_call('{name}', {int(vector)}, varargin{{:}});\nend\n")
     table.append("static const binding bindings[] = {\n")
     for n in names:
         args = declarations[n].split(", ")

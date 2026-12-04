@@ -3,7 +3,7 @@ function result = student_t_quantile(varargin)
 % Usage: result = ricemath.gum.student_t_quantile(p, nu)
 % Input p: real array (dimensionless); scalar expansion supported.
 % Input nu: real array (dimensionless); scalar expansion supported.
-% Output precision: single if any numeric input is single, otherwise double.
+% Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
     result = ricemath_gum_call('student_t_quantile', 0, varargin{:});
