@@ -5,3 +5,4 @@ The baseline already contains only src/float.rs; none of the assigned Go files h
 Focused Go tests started. Replaced ignored jet fixture index parse errors with the existing checked integer test helper; no numerical code changed.
 The configured golangci-lint run reports 0 issues on the base. The requested counts are already absent; checking the explicitly discarded errors before running the complete gate.
 Pure Go tests passed in 8.224s; the initial cgo test could not link because the C archive had not been built. The gate builds that prerequisite. Rust clippy and lint-baseline checks have passed; the full gate is running with writable Go caches and two CPUs.
+The gate passed fixture integrity, Rust clippy, lint-standard checks, and C/JavaScript/Python/shell lint. C archive is now built; rerunning focused Go tests including cgo while the gate continues.
