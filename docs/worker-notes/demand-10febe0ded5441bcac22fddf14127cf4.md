@@ -20,3 +20,4 @@ Gate retry uses only task-local caches and a task-local Wine runtime mount; all 
 Gate retry continues through the original test suite; focused Wine load regression remains verified before and after the link change.
 Gate retry reached Go lint with task-local cache and no reported test failures; waiting for the remaining language and XLL steps.
 Go staticcheck and golangci-lint report 0 issues; gate continues with Go race tests and remaining wrappers.
+Go race tests pass for the Go and cgo packages; cross builds are running. The retained XLL failure has a confirmed minimal fix.
