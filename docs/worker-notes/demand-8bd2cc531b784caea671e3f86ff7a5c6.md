@@ -19,3 +19,7 @@ MATLAB step 2: 4.826 seconds.
 MATLAB step 3: 6.845 seconds.
 
 Full gate has passed Rust lint and reached workspace tests; timed MATLAB checks are running independently to record the requested step durations.
+
+Hardened --check to print diff headers even for an empty stale file; normal drift and lint checks still pass.
+
+Verified the empty-stale-file edge case. MATLAB scalar wrappers total 19 plus version; 24 slice, caller-buffer or callback functions are explicitly listed as skipped.
