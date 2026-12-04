@@ -1,0 +1,1137 @@
+{
+  "functions": [
+    {
+      "id": "COMBINED_STANDARD_UNCERTAINTY",
+      "name": "COMBINED_STANDARD_UNCERTAINTY",
+      "description": "Combined standard uncertainty of independent inputs.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Nonempty finite sensitivities, output unit per input unit, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u",
+          "description": "Finite standard uncertainties >= 0 in input units, same length as c.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMBINED_STANDARD_UNCERTAINTY_CORRELATED",
+      "name": "COMBINED_STANDARD_UNCERTAINTY_CORRELATED",
+      "description": "Combined standard uncertainty with input correlations.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Nonempty finite sensitivities, output unit per input unit, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u",
+          "description": "Finite standard uncertainties >= 0 in input units, same length as c.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Unitless n by n symmetric correlations in [-1, 1], diagonal 1, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COMBINED_STANDARD_UNCERTAINTY_COVARIANCE",
+      "name": "COMBINED_STANDARD_UNCERTAINTY_COVARIANCE",
+      "description": "Combined standard uncertainty from input covariances.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Nonempty finite sensitivities, output unit per input unit, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "Finite symmetric n by n covariances in input-unit products, diagonal >= 0, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "OUTPUT_COVARIANCE",
+      "name": "OUTPUT_COVARIANCE",
+      "description": "Output covariance matrix from shared inputs.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Nonempty finite m by n sensitivities in output unit per input unit, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "Unitless integer output count from 1 through 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "v",
+          "description": "Finite symmetric n by n covariances in input-unit products, diagonal >= 0, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "OUTPUT_CORRELATION",
+      "name": "OUTPUT_CORRELATION",
+      "description": "Output correlations from an output covariance matrix.",
+      "parameters": [
+        {
+          "name": "u_y",
+          "description": "Finite symmetric m by m covariances in output-unit products, positive diagonal.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "Unitless integer output count in 1..4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SENSITIVITY_COEFFICIENTS",
+      "name": "SENSITIVITY_COEFFICIENTS",
+      "description": "Model value and exact first derivatives.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Unitless model integer: 0 sum, 1 product, 2 sum of squares.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Nonempty finite input estimates in input units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MIXED_DERIVATIVES",
+      "name": "MIXED_DERIVATIVES",
+      "description": "Model value and derivatives in two input directions.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Unitless model integer: 0 sum, 1 product, 2 sum of squares.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Nonempty finite input estimates in input units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i",
+          "description": "Unitless integer input index in 0..x.length-1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "j",
+          "description": "Unitless integer input index in 0..x.length-1; may equal i.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "NORMAL_CDF",
+      "name": "NORMAL_CDF",
+      "description": "Standard normal cumulative probability.",
+      "parameters": [
+        {
+          "name": "z",
+          "description": "Unitless normal variate, not NaN; infinities allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NORMAL_QUANTILE",
+      "name": "NORMAL_QUANTILE",
+      "description": "Standard normal quantile.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite unitless probability strictly between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNIFORM_OPEN",
+      "name": "UNIFORM_OPEN",
+      "description": "Open uniform value from exact random bits.",
+      "parameters": [
+        {
+          "name": "bits",
+          "description": "Unitless u64 digit text in 0..18446744073709551615.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SAMPLE",
+      "name": "SAMPLE",
+      "description": "Draw one sample with a SplitMix64 seed.",
+      "parameters": [
+        {
+          "name": "distribution",
+          "description": "Unitless integer: 0 normal, 1 rectangular, 2 triangular, 3 arcsine, 4 Student t.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Finite mean or lower bound in quantity units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Finite standard deviation >= 0, upper bound > a, triangular mode in [a,c], or t scale > 0; quantity units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Triangular upper bound > a in quantity units, or finite t degrees of freedom > 0; otherwise ignored.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rng",
+          "description": "Unitless u64 seed digit text in 0..18446744073709551615.",
+          "type": "string",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SECOND_ORDER_STANDARD_UNCERTAINTY",
+      "name": "SECOND_ORDER_STANDARD_UNCERTAINTY",
+      "description": "Second-order uncertainty for independent normal inputs.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Unitless model integer: 0 sum, 1 product, 2 sum of squares.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Nonempty finite input estimates in input units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u",
+          "description": "Finite uncertainties >= 0 in input units, same length as x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STUDENT_T_CDF",
+      "name": "STUDENT_T_CDF",
+      "description": "Student t cumulative probability.",
+      "parameters": [
+        {
+          "name": "t",
+          "description": "Unitless t variate, not NaN; infinities allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Finite unitless degrees of freedom > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STUDENT_T_QUANTILE",
+      "name": "STUDENT_T_QUANTILE",
+      "description": "Student t quantile.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite unitless probability strictly between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Finite unitless degrees of freedom > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COVERAGE_FACTOR_TRAPEZOIDAL",
+      "name": "COVERAGE_FACTOR_TRAPEZOIDAL",
+      "description": "Coverage factor trapezoidal.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite unitless probability strictly between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Finite unitless top-to-base ratio in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COVERAGE_PROBABILITY_TRAPEZOIDAL",
+      "name": "COVERAGE_PROBABILITY_TRAPEZOIDAL",
+      "description": "Coverage probability trapezoidal.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Unitless nonnegative factor, not NaN; infinity allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Finite unitless top-to-base ratio in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COVERAGE_FACTOR_ARCSINE",
+      "name": "COVERAGE_FACTOR_ARCSINE",
+      "description": "Coverage factor arcsine.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite unitless probability strictly between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COVERAGE_FACTOR",
+      "name": "COVERAGE_FACTOR",
+      "description": "Coverage factor.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite unitless probability strictly between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Unitless degrees of freedom > 0; positive infinity allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPANDED_UNCERTAINTY",
+      "name": "EXPANDED_UNCERTAINTY",
+      "description": "Expanded uncertainty.",
+      "parameters": [
+        {
+          "name": "u_c",
+          "description": "Finite combined standard uncertainty >= 0 in quantity units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Finite unitless probability strictly between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Unitless degrees of freedom > 0; positive infinity allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COVERAGE_PROBABILITY",
+      "name": "COVERAGE_PROBABILITY",
+      "description": "Coverage probability.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Unitless nonnegative factor, not NaN; infinity allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Unitless degrees of freedom > 0; positive infinity allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COVERAGE_REGION_PROBABILITY",
+      "name": "COVERAGE_REGION_PROBABILITY",
+      "description": "Coverage region probability.",
+      "parameters": [
+        {
+          "name": "k",
+          "description": "Unitless nonnegative factor, not NaN; infinity allowed.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Unitless integer output count in 1..100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "COVERAGE_REGION_FACTOR",
+      "name": "COVERAGE_REGION_FACTOR",
+      "description": "Coverage region factor.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Finite unitless probability strictly between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "m",
+          "description": "Unitless integer output count in 1..100.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TYPE_A_EVALUATION",
+      "name": "TYPE_A_EVALUATION",
+      "description": "Type A statistics of repeated observations.",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "2..4294967295 finite observations in quantity units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TYPE_A_COVARIANCE_OF_MEANS",
+      "name": "TYPE_A_COVARIANCE_OF_MEANS",
+      "description": "Covariance of paired observation means.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "2..4294967295 finite observations in x units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Finite paired observations in y units, same length as x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TYPE_A_CORRELATION",
+      "name": "TYPE_A_CORRELATION",
+      "description": "Correlation of paired observation means.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "2..4294967295 finite observations in x units with nonzero uncertainty.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "y",
+          "description": "Finite paired observations in y units with nonzero uncertainty, same length as x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MC_SUMMARY",
+      "name": "MC_SUMMARY",
+      "description": "Summary of Monte Carlo model values.",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "At least two finite values in output units, row by row; enough for p.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Finite unitless probability strictly between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GUM_VALIDATION",
+      "name": "GUM_VALIDATION",
+      "description": "Validate a GUM interval against Monte Carlo.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Finite estimate in output units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_expanded",
+          "description": "Finite expanded uncertainty >= 0 in output units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "low",
+          "description": "Finite lower endpoint in output units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "high",
+          "description": "Finite upper endpoint >= low in output units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_mc",
+          "description": "Finite Monte Carlo standard uncertainty > 0 in output units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "significant_digits",
+          "description": "Unitless integer in 1..6.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MC_MULTIVARIATE_SUMMARY",
+      "name": "MC_MULTIVARIATE_SUMMARY",
+      "description": "Estimate and covariance of multivariate trials.",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "At least two finite trial rows of m outputs in output units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "Unitless integer output count in 1..16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MC_COVERAGE_REGION_FACTOR",
+      "name": "MC_COVERAGE_REGION_FACTOR",
+      "description": "Empirical multivariate coverage factor.",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "Finite trial rows of m outputs in output units, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "m",
+          "description": "Unitless integer output count in 1..16777216.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "estimate",
+          "description": "m finite estimates in output units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "covariance",
+          "description": "Finite symmetric positive definite m by m covariances in output-unit products.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Finite unitless probability strictly between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MONTE_CARLO_FIXED",
+      "name": "MONTE_CARLO_FIXED",
+      "description": "Propagate independent input distributions.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Unitless model integer: 0 sum, 1 product, 2 sum of squares.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inputs",
+          "description": "Nonempty rows [distribution, a, b, c]: 0 normal (mean, sd >= 0), 1 rectangular (low, high > low), 2 triangular (low, mode, high), 3 arcsine (low, high), 4 t (mean, scale > 0, nu > 0); finite quantity units except unitless nu.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rng",
+          "description": "Unitless u64 seed digit text in 0..18446744073709551615.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Finite unitless probability strictly between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "values",
+          "description": "Unitless integer trial count in 2..16777216; enough for p.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MONTE_CARLO_FIXED_CORRELATED",
+      "name": "MONTE_CARLO_FIXED_CORRELATED",
+      "description": "Propagate correlated normal inputs.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Unitless model integer: 0 sum, 1 product, 2 sum of squares.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mean",
+          "description": "Nonempty finite input means in input units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "v",
+          "description": "Finite symmetric positive semidefinite covariance in input-unit products, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rng",
+          "description": "Unitless u64 seed digit text in 0..18446744073709551615.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Finite unitless probability strictly between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "values",
+          "description": "Unitless integer trial count in 2..16777216; enough for p.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MONTE_CARLO_ADAPTIVE",
+      "name": "MONTE_CARLO_ADAPTIVE",
+      "description": "Propagate until Monte Carlo batch statistics converge.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Unitless model integer: 0 sum, 1 product, 2 sum of squares.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "inputs",
+          "description": "Nonempty rows [distribution, a, b, c]: 0 normal (mean, sd >= 0), 1 rectangular (low, high > low), 2 triangular (low, mode, high), 3 arcsine (low, high), 4 t (mean, scale > 0, nu > 0); finite quantity units except unitless nu.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rng",
+          "description": "Unitless u64 seed digit text in 0..18446744073709551615.",
+          "type": "string",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "p",
+          "description": "Finite unitless probability strictly between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "significant_digits",
+          "description": "Unitless integer in 1..15.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "values",
+          "description": "Unitless integer capacity in 2..16777216; at least two complete batches of >= 10000.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EFFECTIVE_DEGREES_OF_FREEDOM",
+      "name": "EFFECTIVE_DEGREES_OF_FREEDOM",
+      "description": "Effective degrees of freedom of independent inputs.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Nonempty finite sensitivities in output unit per input unit, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u",
+          "description": "Finite standard uncertainties >= 0 in input units, same length as c.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "Unitless degrees of freedom > 0 or positive infinity, same length as c.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TYPE_B_DEGREES_OF_FREEDOM",
+      "name": "TYPE_B_DEGREES_OF_FREEDOM",
+      "description": "Degrees of freedom of a Type B evaluation.",
+      "parameters": [
+        {
+          "name": "relative_uncertainty",
+          "description": "Finite unitless relative uncertainty >= 0; zero gives positive infinity.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TYPE_B_RECTANGULAR",
+      "name": "TYPE_B_RECTANGULAR",
+      "description": "Standard uncertainty of rectangular bounds.",
+      "parameters": [
+        {
+          "name": "half_width",
+          "description": "Finite half-width >= 0 in quantity units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TYPE_B_TRIANGULAR",
+      "name": "TYPE_B_TRIANGULAR",
+      "description": "Standard uncertainty of symmetric triangular bounds.",
+      "parameters": [
+        {
+          "name": "half_width",
+          "description": "Finite half-width >= 0 in quantity units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TYPE_B_ARCSINE",
+      "name": "TYPE_B_ARCSINE",
+      "description": "Standard uncertainty of arcsine bounds.",
+      "parameters": [
+        {
+          "name": "half_width",
+          "description": "Finite half-width >= 0 in quantity units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TYPE_B_TRAPEZOIDAL",
+      "name": "TYPE_B_TRAPEZOIDAL",
+      "description": "Standard uncertainty of symmetric trapezoidal bounds.",
+      "parameters": [
+        {
+          "name": "half_width",
+          "description": "Finite half-width >= 0 in quantity units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "beta",
+          "description": "Finite unitless top-to-base ratio in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TYPE_B_CURVILINEAR_TRAPEZOIDAL",
+      "name": "TYPE_B_CURVILINEAR_TRAPEZOIDAL",
+      "description": "Standard uncertainty of curvilinear trapezoidal bounds.",
+      "parameters": [
+        {
+          "name": "half_width",
+          "description": "Finite half-width >= 0 in quantity units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "d",
+          "description": "Finite spread in quantity units in [0, half_width].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UNCERTAINTY_BUDGET",
+      "name": "UNCERTAINTY_BUDGET",
+      "description": "Complete first-order GUM uncertainty budget.",
+      "parameters": [
+        {
+          "name": "model",
+          "description": "Unitless model integer: 0 sum, 1 product, 2 sum of squares.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Nonempty finite estimates in input units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u",
+          "description": "Finite uncertainties >= 0 in input units, same length as x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "nu",
+          "description": "Unitless degrees of freedom > 0 or positive infinity, same length as x.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "r",
+          "description": "Empty for independent inputs; otherwise symmetric n by n unitless correlations in [-1,1], diagonal 1, all nu infinite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "p",
+          "description": "Finite unitless probability strictly between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UNCERTAINTY_CONTRIBUTIONS",
+      "name": "UNCERTAINTY_CONTRIBUTIONS",
+      "description": "Independent uncertainty contributions.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Nonempty finite sensitivities in output unit per input unit, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u",
+          "description": "Finite standard uncertainties >= 0 in input units, same length as c.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONTRIBUTION_SHARES",
+      "name": "CONTRIBUTION_SHARES",
+      "description": "Independent uncertainty shares.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Nonempty finite sensitivities in output unit per input unit, row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u",
+          "description": "Finite standard uncertainties >= 0 in input units, same length as c.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RELATIVE_UNCERTAINTY_POWER_MODEL",
+      "name": "RELATIVE_UNCERTAINTY_POWER_MODEL",
+      "description": "Relative uncertainty of an independent power model.",
+      "parameters": [
+        {
+          "name": "p",
+          "description": "Nonempty finite unitless exponents.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Finite nonzero estimates in input units, same length as p.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u",
+          "description": "Finite uncertainties >= 0 in input units, same length as p.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
