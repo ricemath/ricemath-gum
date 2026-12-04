@@ -42,7 +42,7 @@ static int docs_output(FILE *file, const char *const expected[4]) {
     for (size_t i = 0; i < 6; ++i) {
         const char *want = wanted[i];
         if (!docs_line(file, line, sizeof line) || strcmp(line, want) != 0) {
-            fprintf(stderr, "XLL docs: example line %zu differs\nexpected: %s\nfound: %s\n", i, want, line);
+            fprintf(stderr, "XLL docs: example line %lu differs\nexpected: %s\nfound: %s\n", (unsigned long)i, want, line);
             return 0;
         }
     }
