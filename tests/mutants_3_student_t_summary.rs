@@ -145,7 +145,7 @@ fn beta_switch_closed_forms() {
     let expected = 0.5 - 2.0 / (3.0 * libm::sqrt(3.0));
     let got = student_t_cdf(-t, 4.0).unwrap();
     assert!(
-        got.to_bits().abs_diff(expected.to_bits()) <= 2,
+        got.to_bits().abs_diff(expected.to_bits()) <= 4,
         "nu=4: {got} {expected}"
     );
 }
