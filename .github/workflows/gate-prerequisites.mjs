@@ -174,5 +174,6 @@ for (const [name, change, status] of [
     const result = releaseCase(change);
     assert.equal(result.error, undefined);
     assert.equal(result.status, status, result.stdout + result.stderr);
+    if (status === 1) assert.match(result.stderr, /gate: ERROR: release files:/);
   });
 }
