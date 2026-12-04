@@ -1,6 +1,7 @@
 /* Scalar gateway; generated adapters contain no numerical formulas. */
 #include <mex.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <string.h>
 #include "ricemath_gum.h"
 typedef int32_t (*adapter)(const mxArray *const *, mwIndex, int, void *, rm_gum_error_detail *);
@@ -58,9 +59,9 @@ static int precision(int n, const mxArray *const *a) {
 }
 static mxArray *evaluate(const binding *b, const mxArray *const *a) {
     const int single = precision(b->nargs, a);
-    mxArray *out = mxCreateNumericArray(mxGetNumberOfDimensions(a[0]), mxGetDimensions(a[0]),
+    mxArray *out = mxCreateNumericArray((mwSize)mxGetNumberOfDimensions(a[0]), mxGetDimensions(a[0]),
                                       single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
-    for (mwIndex i = 0; i < mxGetNumberOfElements(a[0]); ++i) {
+    for (mwIndex i = 0; (size_t)i < mxGetNumberOfElements(a[0]); ++i) {
         rm_gum_error_detail detail = {0};
         void *slot = single ? (void *)((float *)mxGetData(out) + i) :
                               (void *)((double *)mxGetData(out) + i);
