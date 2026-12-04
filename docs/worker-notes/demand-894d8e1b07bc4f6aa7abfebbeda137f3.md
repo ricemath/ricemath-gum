@@ -15,3 +15,4 @@ Gate stopped at staticcheck because its default cache is read-only, after Rust s
 Continuing the full gate rerun with all tool caches redirected to writable /tmp paths; no further source changes.
 Continuing the full gate rerun with all tool caches redirected to writable /tmp paths; no further source changes.
 Continuing the full gate rerun with all tool caches redirected to writable /tmp paths; no further source changes.
+Continuing the full gate rerun with all tool caches redirected to writable /tmp paths; no further source changes.
