@@ -10,3 +10,5 @@ Verification: strict tsc (sources and tests), eslint, and prettier passed. Direc
 Gate checks: missing-tool branches reach GATE GREEN; malformed lint comments fail with line diagnostics. The first temporary checker harness selected the wrong shell argument; corrected harness passes. Full gate remains in progress.
 
 Focused engine checks passed without wasm. Prettier found one wrapping change in the new bit-comparison assertion; formatted the test before the gate reaches Excel.
+
+Progress: the full gate has passed the Rust fixture and property tests so far. Engine-only Node checks pass; wasm dispatch remains unavailable because the wasm32 target is not installed. Timing the Excel gate block separately for the handoff.
