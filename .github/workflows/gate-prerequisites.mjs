@@ -25,12 +25,14 @@ function sandbox(run) {
   }
 }
 
-function prerequisiteCase({ missing, absentTarget, rustupFails, module, component, packageName } = {}) {
+function prerequisiteCase({ missing, absentTarget, rustupFails, module, component, packageName, allPresent } = {}) {
   return sandbox((root) => {
     for (const tool of tools) {
       if (tool === missing) continue;
       let body = 'exit 0';
-      if (tool === 'cargo') body = component
+      if (tool === 'cargo') body = allPresent
+        ? `if [ "$2" = --version ]; then exit 0; fi; echo 'unexpected cargo invocation' >&2; exit 73`
+        : component
         ? `if [ "$1" = "${component === 'rustfmt' ? 'fmt' : 'clippy'}" ]; then exit 9; fi; exit 0`
         : `echo 'unexpected cargo invocation' >&2; exit 73`;
       if (tool === 'rustup') body = rustupFails ? 'exit 9'
@@ -113,3 +115,20 @@ for (const [name, content, status] of [
     assert.equal(result.status, status, result.stdout + result.stderr);
   });
 }
+
+test('Given all prerequisites, when gate runs, then it reaches cargo checks', () => {
+  const result = prerequisiteCase({ allPresent: true });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+  assert.doesNotMatch(result.stderr, /gate: ERROR/);
+});
+
+test('Given gate steps, when optional paths are inspected, then only repository files permit skips', () => {
+  const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
+  assert.equal(skips.length, 5);
+  for (const line of skips) {
+    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present)/);
+  }
+  assert.doesNotMatch(gate, /\b(?:have|have_go|xll_ready)\b|rustup target list.*grep|CGO_ENABLED=0 go test/);
+});
