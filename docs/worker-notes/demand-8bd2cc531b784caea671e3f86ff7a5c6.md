@@ -24,3 +24,5 @@ Hardened --check to print diff headers even for an empty stale file; normal drif
 
 Verified the empty-stale-file edge case. MATLAB scalar wrappers total 19 plus version; 24 slice, caller-buffer or callback functions are explicitly listed as skipped.
 MATLAB step 4: 68.923 seconds.
+
+All MATLAB steps pass: generation 0.151 s, miss_hit 4.826 s, C lint 6.845 s, build/native fixtures/Octave 68.923 s. A transient /tmp space failure blocked one notes append; command launch recovered without deleting files. Full gate continues.
