@@ -28,9 +28,7 @@ function test_replay(errors_only)
         if errors_only && (kind == 0 || kinds(kind))
             continue
         end
-        if kind > 0
-            kinds(kind) = true;
-        end
+        kinds(max(1, kind)) = kind > 0 || kinds(max(1, kind));
         count = count + 1;
         args = replay_args(id, decode(row{5}), single_precision);
         [value, problem] = feval(['ricemath.gum.' name], args{:});
