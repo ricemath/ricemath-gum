@@ -32,7 +32,7 @@ def argument(declaration: str, index: int, ctype: str) -> str:
     kind = declaration.split(maxsplit=1)[0]
     reader = {"uint64_t": "word", "uint32_t": "count", "double": "number"}[kind]
     value = f"{reader}(a[{index}], i)"
-    return f"(float){value}" if kind == "double" and ctype == "float" else value
+    return f"(float){value}" if kind == "double" and ctype in {"float", "REAL"} else value
 
 
 def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
@@ -51,7 +51,7 @@ def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
         elif "_fn" in decl:
             stride = 10 if name in {"mixed_derivatives", "second_order_standard_uncertainty"} else 2
             setup.append(f"callback ctx_{param} = {{a[{len(params)}], {stride}, 0}};")
-            values.append(param + "SUFFIX")
+            values.append("rng" if param == "rng" else ("taylorSUFFIX" if "taylor" in decl else "modelSUFFIX"))
             params.append(param)
         elif "*" in decl:
             mutable = not decl.startswith("const")
@@ -59,7 +59,7 @@ def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
             if mutable and param not in {"values"}:
                 size = sizes.get(param, "nmean*nmean+2*nmean" if "correlated" in name else "m*m+nvalues/m")
                 setup.append(f"size_t n{param} = {size};")
-                setup.append(f'mxArray *b_{param} = numeric(n{param}, single);')
+                setup.append(f'mxArray *b_{param} = numeric(n{param} > 0 ? n{param} : 1, single);')
             else:
                 index = len(params)
                 setup.append(f'size_t n{param} = vector_length(a[{index}], {4 if distribution else 1});')
@@ -110,6 +110,7 @@ def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
             if any(f"ctx_{param} =" in t for t in setup):
                 code += f"        if (ctx_{param}.failed) {{ status = RM_GUM_INVALID_INPUT; }}\n"
         code += "        check_status(status, &detail);\n"
+        code += "".join(f"        mxSetM(b_{f}, (mwSize)n{f});\n" for f in fields)
         if fields:
             code += '        const char *fields[] = {"out", ' + ", ".join(f'"{f}"' for f in fields) + '};\n'
             code += f"        mxArray *record = mxCreateStructMatrix(1, 1, {len(fields)+1}, fields);\n"

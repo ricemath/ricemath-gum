@@ -6,5 +6,5 @@ function result = student_t_quantile(varargin)
 % Output: real array, broadcast shape; single if an input is single.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    result = ricemath_gum_call('student_t_quantile', varargin{:});
+    result = ricemath_gum_call('student_t_quantile', 0, varargin{:});
 end

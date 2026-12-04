@@ -1,6 +1,10 @@
-function result = ricemath_gum_call(name, varargin)
+function result = ricemath_gum_call(name, vector, varargin)
     % RICEMATH_GUM_CALL Broadcast real arrays and call the scalar MEX gateway.
     % Copyright (c) 2026 Kevin J. Rice
+    if vector
+        result = ricemath_gum_mex(name, varargin{:});
+        return;
+    end
     shape = 0;
     for index = 1:numel(varargin)
         value = varargin{index};

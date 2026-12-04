@@ -1,11 +1,11 @@
-/* Scalar gateway; generated adapters contain no numerical formulas. */
+/* Checked gateway; generated adapters contain no numerical formulas. */
 #include <mex.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include "ricemath_gum.h"
 typedef int32_t (*adapter)(const mxArray *const *, mwIndex, int, void *, rm_gum_error_detail *);
-typedef struct { const char *name; int nargs; adapter call; } binding;
+typedef struct { const char *name; int nargs; adapter call; mxArray *(*vector)(const mxArray *const *, int); } binding;
 static void invalid(const char *message) {
     mexErrMsgIdAndTxt("ricemath:gum:invalid_input", "%s", message);
 }
@@ -24,6 +24,92 @@ static uint32_t count(const mxArray *a, mwIndex i) {
     if ((double)(uint32_t)x != x) { invalid("Expected integer"); }
     return (uint32_t)x;
 }
+static void scalar(const mxArray *a) {
+    if (mxGetNumberOfElements(a) != 1) { invalid("Expected scalar"); }
+}
+static size_t vector_length(const mxArray *a, size_t stride) {
+    if (mxIsComplex(a) || mxIsSparse(a) || !(mxIsDouble(a) || mxIsSingle(a)) ||
+        mxGetNumberOfDimensions(a) != 2 ||
+        (stride == 1 ? (mxGetM(a) > 1 && mxGetN(a) > 1) : mxGetM(a) != stride)) {
+        invalid("Expected real vector, or 4-by-n distributions [a;b;c;kind]");
+    }
+    return mxGetNumberOfElements(a) / stride;
+}
+static mxArray *numeric(size_t n, int single) {
+    return mxCreateNumericMatrix((mwSize)n, 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+}
+static mxArray *copy_vector(const mxArray *a, int single) {
+    size_t n = vector_length(a, 1);
+    mxArray *b = numeric(n > 0 ? n : 1, single);
+    for (mwIndex i = 0; (size_t)i < n; ++i) {
+        if (single) { ((float *)mxGetData(b))[i] = (float)number(a, i); }
+        else { ((double *)mxGetData(b))[i] = number(a, i); }
+    }
+    mxSetM(b, (mwSize)n);
+    return b;
+}
+static void check_status(int32_t status, const rm_gum_error_detail *detail) {
+    if (status != 0) {
+        char id[80];
+        (void)snprintf(id, sizeof(id), "ricemath:gum:%s", rm_gum_error_kind_name(status));
+        mexErrMsgIdAndTxt(id, "%s: %s", detail->field, detail->reason);
+    }
+}
+typedef struct { const mxArray *fn; size_t stride; int failed; } callback;
+static mxArray *invoke(callback *ctx, mxArray *input) {
+    mxArray *args[2] = {mxDuplicateArray(ctx->fn), input}, *result = NULL;
+    mxArray *caught = mexCallMATLABWithTrap(1, &result, input == NULL ? 1 : 2, args, "feval");
+    mxDestroyArray(args[0]);
+    if (input != NULL) { mxDestroyArray(input); }
+    if (caught != NULL) { mxDestroyArray(caught); ctx->failed = 1; }
+    return result;
+}
+static uint64_t rng(void *data) {
+    callback *ctx = data;
+    if (ctx->failed) { return 0; }
+    mxArray *result = invoke(ctx, NULL);
+    uint64_t bits = 0;
+    if (result != NULL && mxIsUint64(result) && mxGetNumberOfElements(result) == 1) {
+        bits = ((const uint64_t *)mxGetData(result))[0];
+    } else { ctx->failed = 1; }
+    if (result != NULL) { mxDestroyArray(result); }
+    return bits;
+}
+#define CALLBACKS(SUFFIX, REAL, CLASS) \
+static REAL taylor##SUFFIX(const REAL *x, size_t n, void *data, REAL *out) { \
+    callback *ctx = data; \
+    if (ctx->failed) { return (REAL)mxGetNaN(); } \
+    mxArray *input = mxCreateNumericMatrix((mwSize)ctx->stride, (mwSize)n, CLASS, mxREAL); \
+    if (n > 0) { memcpy(mxGetData(input), x, n * ctx->stride * sizeof(REAL)); } \
+    mxArray *result = invoke(ctx, input); \
+    REAL value = (REAL)mxGetNaN(); \
+    if (result != NULL && !mxIsComplex(result) && !mxIsSparse(result) && \
+        (mxIsDouble(result) || mxIsSingle(result)) && \
+        mxGetNumberOfElements(result) == ctx->stride) { \
+        value = (REAL)number(result, 0); \
+        for (size_t k = 1; k < ctx->stride; ++k) { out[k - 1] = (REAL)number(result, (mwIndex)k); } \
+    } else { ctx->failed = 1; } \
+    if (result != NULL) { mxDestroyArray(result); } \
+    return value; \
+} \
+static REAL model##SUFFIX(const REAL *x, size_t n, void *data) { \
+    callback *ctx = data; ctx->stride = 1; \
+    return taylor##SUFFIX(x, n, data, NULL); \
+} \
+static rm_gum_distribution##SUFFIX *distributions##SUFFIX(const mxArray *a, size_t n) { \
+    rm_gum_distribution##SUFFIX *d = mxCalloc(n > 0 ? n : 1, sizeof(*d)); \
+    for (size_t k = 0; k < n; ++k) { \
+        d[k].a = (REAL)number(a, (mwIndex)(4*k)); \
+        d[k].b = (REAL)number(a, (mwIndex)(4*k+1)); \
+        d[k].c = (REAL)number(a, (mwIndex)(4*k+2)); \
+        uint32_t tag = count(a, (mwIndex)(4*k+3)); \
+        if (tag > 4) { invalid("Unknown distribution kind"); } \
+        d[k].kind = (int32_t)tag; \
+    } \
+    return d; \
+}
+CALLBACKS(, double, mxDOUBLE_CLASS)
+CALLBACKS(_f32, float, mxSINGLE_CLASS)
 #include "ricemath_gum_mex_table.h"
 static size_t binding_count(void) { return sizeof(bindings) / sizeof(bindings[0]); }
 static mxArray *functions(void) {
@@ -85,6 +171,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         const binding *b = lookup(name);
         if (b == NULL) { invalid("Unknown function"); return; }
         if (nrhs - 1 != b->nargs) { invalid("Incorrect argument count"); }
-        plhs[0] = evaluate(b, prhs + 1);
+        if (b->vector != NULL) {
+            int single = 0;
+            for (int k = 1; k < nrhs; ++k) { if (mxIsSingle(prhs[k])) { single = 1; } }
+            plhs[0] = b->vector(prhs + 1, single);
+        } else { plhs[0] = evaluate(b, prhs + 1); }
     }
 }
