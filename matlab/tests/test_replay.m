@@ -15,6 +15,9 @@ function test_replay(errors_only)
     seen = false(2, numel(names));
     differences = 0;
     for line = 1:numel(lines) - 1
+        if mod(line, 500) == 0
+            fprintf('Replay line %d\n', line);
+        end
         row = strsplit(lines{line}, sprintf('\t'));
         assert(numel(row) == 8 && strcmp(row{1}, 'R'));
         id = str2double(row{3});
@@ -100,12 +103,9 @@ function values = decode(text)
     if strcmp(text, '-')
         return
     end
-    hex = strsplit(text, ',');
-    for k = 1:numel(hex)
-        word = bitor(bitshift(uint64(hex2dec(hex{k}(1:8))), 32), ...
-                     uint64(hex2dec(hex{k}(9:16))));
-        values(end + 1) = typecast(word, 'double');
-    end
+    hex = char(strsplit(text, ','));
+    words = bitor(bitshift(uint64(hex2dec(hex(:, 1:8))), 32), uint64(hex2dec(hex(:, 9:16))));
+    values = reshape(typecast(words, 'double'), 1, []);
 end
 
 function [first, rest] = counted(values)
