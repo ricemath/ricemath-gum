@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 import ricemath_gum as g
+from test_part1 import product
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -71,7 +72,7 @@ SIGNATURES = (
     ("type_b_trapezoidal", (), "half_width beta"),
     ("type_b_curvilinear_trapezoidal", (), "half_width d"),
 )
-TABLE = {
+TABLE: dict[str, tuple[Callable, Callable, tuple[int, ...], list[str]]] = {
     name: (getattr(g, name), getattr(g, name + "_f32"), integers, parameters.split())
     for name, integers, parameters in SIGNATURES
 }
@@ -147,22 +148,6 @@ def random_source(seed: int) -> Callable[[], int]:
     return draw
 
 
-def multiply(a: list[float], b: list[float], rounded: Callable[[float], float]) -> list[float]:
-    """Multiply plain, dual or jet inputs in the reference evaluation order."""
-    width = len(a)
-    if width == 1:
-        return [rounded(a[0] * b[0])]
-    if width == DUAL_WIDTH:
-        return [rounded(a[0] * b[0]), rounded(rounded(a[1] * b[0]) + rounded(a[0] * b[1]))]
-    out = [0.0] * width
-    for i, (s, t) in enumerate(POWERS):
-        for j, (u, v) in enumerate(POWERS):
-            if (s + u, t + v) in POWERS:
-                k = POWERS.index((s + u, t + v))
-                out[k] = rounded(out[k] + rounded(a[i] * b[j]))
-    return out
-
-
 def model_callback(kind: int, width: int, precision: str) -> Callable:
     """Evaluate the reference's sum, product or sum of squares in the caller's type."""
 
@@ -173,11 +158,27 @@ def model_callback(kind: int, width: int, precision: str) -> Callable:
         out = [float(kind == 1)] + [0.0] * (width - 1)
         for start in range(0, len(values), width):
             value = values[start : start + width]
-            if kind == 1:
-                out = multiply(out, value, rounded)
+            if kind in {1, SQUARE_MODEL}:
+                left = out if kind == 1 else value
+                if width == 1:
+                    term = [rounded(left[0] * value[0])]
+                elif width == DUAL_WIDTH:
+                    # Reuse the public dual product helper, rounding each product first.
+                    term = list(product([left[0], left[1], value[0], value[1]])[:1])
+                    term = [
+                        rounded(term[0]),
+                        rounded(rounded(left[1] * value[0]) + rounded(left[0] * value[1])),
+                    ]
+                else:
+                    term = [0.0] * width
+                    for i, (s, t) in enumerate(POWERS):
+                        for j, (u, v) in enumerate(POWERS):
+                            if (s + u, t + v) in POWERS:
+                                k = POWERS.index((s + u, t + v))
+                                term[k] = rounded(term[k] + rounded(left[i] * value[j]))
             else:
-                term = multiply(value, value, rounded) if kind == SQUARE_MODEL else value
-                out = [rounded(a + b) for a, b in zip(out, term, strict=True)]
+                term = value
+            out = term if kind == 1 else [rounded(a + b) for a, b in zip(out, term, strict=True)]
         return out[0] if width == 1 else (out[0], out[1:])
 
     return evaluate
@@ -190,41 +191,67 @@ def counted(values: list) -> list:
     return result
 
 
-def slice_arguments(row: Row) -> tuple[list, list, bool]:
-    """Adapt slice and output-buffer layouts, returning arguments and appended outputs."""
+def call_arguments(row: Row) -> tuple[list, list, bool]:
+    """Convert the numbered ABI layout to Python arguments and caller-owned outputs."""
     a, name = list(row.arguments), row.name
-    if name in {"output_covariance", "output_correlation"}:
-        m = int(a.pop(0))
-        c = counted(a) if name == "output_covariance" else a[:]
-        out = [0.0] * (m * m)
-        return ([c, m, a, out] if name == "output_covariance" else [c, m, out]), out, True
-    if name in {"mc_multivariate_summary", "mc_coverage_region_factor"}:
-        m = int(a.pop(0))
-        if name == "mc_multivariate_summary":
-            estimate, covariance = [0.0] * m, [0.0] * (m * m)
-            return [a, m, estimate, covariance], estimate + covariance, True
-        p, estimate, covariance = a.pop(0), counted(a), counted(a)
-        return (
-            [a, m, estimate, covariance, p, [0.0] * (m * m + (len(a) // m if m else 0))],
-            [],
-            False,
-        )
-    first = counted(a)
-    if name in {
+    if name in {"sample", "uniform_open", "mc_summary", "type_a_evaluation"}:
+        layouts = {
+            "sample": lambda: [
+                g.Distribution(g.DistributionKind(int(a[0])), *a[1:4]),
+                random_source(int(a[4])),
+            ],
+            "uniform_open": lambda: a,
+            "mc_summary": lambda: [a[1:], a[0]],
+            "type_a_evaluation": lambda: [a],
+        }
+        return layouts[name](), [], False
+    if name.startswith(
+        ("combined_", "output_", "mc_multi", "mc_coverage_", "contribution_"),
+    ) or name in {
         "effective_degrees_of_freedom",
         "relative_uncertainty_power_model",
-        "combined_standard_uncertainty_correlated",
+        "uncertainty_contributions",
+        "type_a_covariance_of_means",
+        "type_a_correlation",
     }:
-        return [first, counted(a), a], [], False
-    if name in {"uncertainty_contributions", "contribution_shares"}:
-        out = [0.0] * len(first)
-        return [first, a, out], out, False
-    return [first, a], [], False
-
-
-def model_arguments(row: Row) -> tuple[list, list, bool]:
-    """Adapt model calls, including all caller-owned Monte Carlo buffers."""
-    a, name = list(row.arguments), row.name
+        if name in {"output_covariance", "output_correlation"}:
+            m = int(a.pop(0))
+            c = counted(a) if name == "output_covariance" else a.copy()
+            out = [0.0] * (m * m)
+            return ([c, m, a, out] if name == "output_covariance" else [c, m, out]), out, True
+        if name in {"mc_multivariate_summary", "mc_coverage_region_factor"}:
+            m = int(a.pop(0))
+            if name == "mc_multivariate_summary":
+                estimate, covariance = [0.0] * m, [0.0] * (m * m)
+                return [a, m, estimate, covariance], estimate + covariance, True
+            p, estimate, covariance = a.pop(0), counted(a), counted(a)
+            return (
+                [a, m, estimate, covariance, p, [0.0] * (m * m + (len(a) // m if m else 0))],
+                [],
+                False,
+            )
+        first = counted(a)
+        if name in {
+            "effective_degrees_of_freedom",
+            "relative_uncertainty_power_model",
+            "combined_standard_uncertainty_correlated",
+        }:
+            return [first, counted(a), a], [], False
+        if name in {"uncertainty_contributions", "contribution_shares"}:
+            out = [0.0] * len(first)
+            return [first, a, out], out, False
+        return [first, a], [], False
+    if not (
+        name.startswith("monte_carlo_")
+        or name
+        in {
+            "sensitivity_coefficients",
+            "mixed_derivatives",
+            "second_order_standard_uncertainty",
+            "uncertainty_budget",
+        }
+    ):
+        return a, [], False
     kind = int(a.pop(0))
     width = 2 if name in {"sensitivity_coefficients", "uncertainty_budget"} else 10
     model = model_callback(kind, 1 if name.startswith("monte_carlo_") else width, row.precision)
@@ -247,59 +274,10 @@ def model_arguments(row: Row) -> tuple[list, list, bool]:
         return [model, mean, a, rng, p, [0.0] * (len(mean) ** 2 + 2 * len(mean)), values], [], False
     digits = [a.pop(0)] if name == "monte_carlo_adaptive" else []
     n = int(a.pop(0))
-    inputs = [g.Distribution(int(a[i]), *a[i + 1 : i + 4]) for i in range(0, 4 * n, 4)]
+    inputs = [
+        g.Distribution(g.DistributionKind(int(a[i])), *a[i + 1 : i + 4]) for i in range(0, 4 * n, 4)
+    ]
     return [model, inputs, rng, p, *digits, [0.0] * n, values], [], False
-
-
-def call_arguments(row: Row) -> tuple[list, list, bool]:
-    """Convert the numbered ABI layout to the documented Python signature."""
-    a, name = list(row.arguments), row.name
-    if name.startswith("monte_carlo_") or name in {
-        "sensitivity_coefficients",
-        "mixed_derivatives",
-        "second_order_standard_uncertainty",
-        "uncertainty_budget",
-    }:
-        return model_arguments(row)
-    if name in {"sample", "uniform_open", "mc_summary", "type_a_evaluation"}:
-        layouts = {
-            "sample": lambda: [g.Distribution(int(a[0]), *a[1:4]), random_source(int(a[4]))],
-            "uniform_open": lambda: a,
-            "mc_summary": lambda: [a[1:], a[0]],
-            "type_a_evaluation": lambda: [a],
-        }
-        return layouts[name](), [], False
-    if name.startswith(
-        ("combined_", "output_", "mc_multi", "mc_coverage_", "contribution_"),
-    ) or name in {
-        "effective_degrees_of_freedom",
-        "relative_uncertainty_power_model",
-        "uncertainty_contributions",
-        "type_a_covariance_of_means",
-        "type_a_correlation",
-    }:
-        return slice_arguments(row)
-    return a, [], False
-
-
-def c_status(row: Row) -> int:
-    """Translate a core input name to its documented C parameter position."""
-    if row.status & 255 != 1:
-        return row.status
-    names = TABLE[row.name][3]
-    field = row.field
-    if field in {
-        "kind",
-        "mean",
-        "standard_deviation",
-        "lower",
-        "mode",
-        "upper",
-        "scale",
-        "degrees_of_freedom",
-    }:
-        field = next((name for name in names if name in {"distribution", "inputs"}), field)
-    return 1 + 256 * (names.index(field) + 1) if field in names else 1
 
 
 def compare_call(row: Row) -> str | None:
@@ -318,7 +296,25 @@ def compare_call(row: Row) -> str | None:
             output = args[2] + args[3]
         values = output if only_output else values + output
         words = tuple(struct.pack("<d", float(value))[::-1].hex() for value in values)
-    expected = (c_status(row), row.field, row.status & 255, row.expected)
+    names = TABLE[row.name][3]
+    reference_field = row.field
+    if reference_field in {
+        "kind",
+        "mean",
+        "standard_deviation",
+        "lower",
+        "mode",
+        "upper",
+        "scale",
+        "degrees_of_freedom",
+    }:
+        reference_field = next(
+            (name for name in names if name in {"distribution", "inputs"}), reference_field
+        )
+    status = row.status
+    if status & 255 == 1:
+        status = 1 + 256 * (names.index(reference_field) + 1) if reference_field in names else 1
+    expected = (status, row.field, row.status & 255, row.expected)
     found = (code, field, kind, words)
     return (
         f"{row.precision} {row.name} {row.label}: {found} != {expected}"
@@ -341,8 +337,22 @@ def test_fixture_rows_replay() -> None:
     if count:
         pytest.fail(f"{count} replay differences:\n" + "\n".join(differences))
 
+    # A damaged reference must be detected as well.
+    success = next(row for row in rows if not row.status and row.expected)
+    error = next(row for row in rows if row.status)
+    wrong_bits = f"{int(success.expected[0], 16) ^ 1:016x}"
+    altered = (
+        replace(success, expected=(wrong_bits, *success.expected[1:])),
+        replace(success, status=2),
+        replace(error, status=3),
+        replace(error, field="wrong_field"),
+    )
+    for row in altered:
+        if compare_call(row) is None:
+            pytest.fail(f"comparison missed altered reference: {row}")
 
-def test_every_function_covered() -> None:
+
+def test_every_function_covered(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given the reference, when decoded, then its functions and END count are covered."""
     rows, end = load_rows()
     if len(rows) != end:
@@ -360,26 +370,6 @@ def test_every_function_covered() -> None:
         if seen != set(TABLE) - {"uncertainty_budget"}:
             pytest.fail(f"{precision}: missing fixture functions {set(TABLE) - seen}")
 
-
-def test_missing_results_fails(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Given no reference variable, when loading rows, then fail and name it."""
     monkeypatch.delenv("RICEMATH_GUM_RESULTS", raising=False)
     with pytest.raises(pytest.fail.Exception, match="RICEMATH_GUM_RESULTS"):
         load_rows()
-
-
-def test_comparison_detects_differences() -> None:
-    """Given altered reference bits or errors, when compared, then report a difference."""
-    rows, _ = load_rows()
-    success = next(row for row in rows if not row.status and row.expected)
-    error = next(row for row in rows if row.status)
-    wrong_bits = f"{int(success.expected[0], 16) ^ 1:016x}"
-    altered = (
-        replace(success, expected=(wrong_bits, *success.expected[1:])),
-        replace(success, status=2),
-        replace(error, status=3),
-        replace(error, field="wrong_field"),
-    )
-    for row in altered:
-        if compare_call(row) is None:
-            pytest.fail(f"comparison missed altered reference: {row}")
