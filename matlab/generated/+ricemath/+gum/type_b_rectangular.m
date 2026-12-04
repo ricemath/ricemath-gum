@@ -2,7 +2,7 @@ function result = type_b_rectangular(varargin)
 % TYPE_B_RECTANGULAR Type b rectangular.
 % Usage: result = ricemath.gum.type_b_rectangular(half_width)
 % Input half_width: real array (quantity units); scalar expansion supported.
-% Output precision: single if any numeric input is single, otherwise double.
+% Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
     result = ricemath_gum_call('type_b_rectangular', 0, varargin{:});

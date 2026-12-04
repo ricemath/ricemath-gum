@@ -11,7 +11,7 @@ function result = relative_uncertainty_power_model(varargin)
 % Mutable buffers are owned copies, returned as named column fields.
 % The out field (or direct result) follows the C record field order.
 % Monte Carlo values set trial count/capacity; work is automatic.
-% Output precision: single if any numeric input is single, otherwise double.
+% Precision: single if a numeric input is single, otherwise double.
 % Errors: ricemath:gum:<C kind>; message includes C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
     result = ricemath_gum_call('relative_uncertainty_power_model', 1, varargin{:});
