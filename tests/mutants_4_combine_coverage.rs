@@ -222,3 +222,70 @@ fn normal_quantile_exact_oracle_cases() {
         assert_eq!(checked, probabilities.len());
     }
 }
+
+#[test]
+fn budget_reports_probability_before_correlation_degrees_error() {
+    for p in [f64::NAN, f64::NEG_INFINITY, 0.0, 1.0, 2.0] {
+        let result = ricemath_gum::uncertainty_budget(
+            &Identity,
+            &[1.0],
+            &[1.0],
+            &[1.0],
+            Some(&[1.0]),
+            p,
+            &mut [Dual {
+                value: 0.0,
+                derivative: 0.0,
+            }],
+            &mut [0.0],
+        );
+        assert!(matches!(result, Err(Error::InvalidInput { name: "p", .. })));
+    }
+    let result = ricemath_gum::uncertainty_budget(
+        &Identity,
+        &[1.0],
+        &[1.0],
+        &[0.0],
+        Some(&[1.0]),
+        0.5,
+        &mut [Dual {
+            value: 0.0,
+            derivative: 0.0,
+        }],
+        &mut [0.0],
+    );
+    assert_eq!(
+        result.unwrap_err(),
+        Error::InvalidInput {
+            name: "nu",
+            reason: "each value must be positive or positive infinity",
+        }
+    );
+}
+
+#[test]
+fn region_solver_matches_independent_oracles() {
+    use ricemath_gum::coverage::coverage_region_factor;
+    for line in include_str!("data/coverage_region.tsv").lines() {
+        let f: Vec<_> = line.split('\t').collect();
+        if f.first() != Some(&"coverage_region_factor") || f.get(3) != Some(&"-") {
+            continue;
+        }
+        let p: f64 = f[1].parse().unwrap();
+        let m: u32 = f[2].parse().unwrap();
+        let oracle: f64 = f[4].parse().unwrap();
+        let actual = coverage_region_factor(p, m).unwrap();
+        assert!(actual.to_bits().abs_diff(oracle.to_bits()) <= 10, "{line}");
+        if m == 20 && f[1] == "0.6827" {
+            assert_eq!(actual.to_bits(), oracle.to_bits());
+        }
+    }
+    for p in [36.0_f64 / 1024.0, 32_898.0 / 65_536.0] {
+        assert_eq!(
+            coverage_region_factor(p, 1).unwrap().to_bits(),
+            ricemath_gum::coverage_factor(p, f64::INFINITY)
+                .unwrap()
+                .to_bits()
+        );
+    }
+}
