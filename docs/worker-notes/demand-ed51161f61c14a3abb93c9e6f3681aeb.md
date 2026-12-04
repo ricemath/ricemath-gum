@@ -16,3 +16,5 @@ Progress: the full gate has passed the Rust fixture and property tests so far. E
 Review: only the six Excel files, gate suffix, AGENTS item, and required worker note differ from the assigned base (329 added lines total). File hashes confirm the checks leave excel/ unchanged. Native Rust, C-boundary, and wasm-wrapper host tests passed; no_std checks are next.
 
 Measured Excel steps: functions-json 0 s (not present), tsc source plus test checks 19 s, eslint plus prettier 10 s, manifest 0 s (not present), wasm dispatch 0 s (target absent), add-in build 0 s (not present). All available Excel checks pass.
+
+Progress: default and no_std Rust tests, rustdoc, and the C smoke tests passed. The full gate is checking language bindings; no files under excel/ have changed during validation.
