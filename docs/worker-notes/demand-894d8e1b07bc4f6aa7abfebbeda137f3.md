@@ -12,3 +12,4 @@ Focused Go and cgo tests both passed. The full gate continues without failures t
 - 2026-12-04T12:25:35Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-894d8e1b07bc4f6aa7abfebbeda137f3.md, go/jet_test.go.
 Full gate finished; see final result for its exit status. All assigned sites already reported zero configured findings; checked jet parsing and required notes are the only changes.
 Gate stopped at staticcheck because its default cache is read-only, after Rust std/no_std tests, docs, C smoke and examples, and Go build/vet/format passed. Rerunning with XDG_CACHE_HOME in /tmp to cover staticcheck as well.
+Continuing the full gate rerun with all tool caches redirected to writable /tmp paths; no further source changes.
