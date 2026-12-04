@@ -12,3 +12,4 @@ All 18 library tests and eight new integration tests pass; gate started. Cauchy 
 The mutation baseline exceeded a deliberately short test timeout, not a correctness failure; increased its timeout and restricted both compilation and execution to the relevant Rust targets.
 The gate has passed formatting, clippy, fixture/spec checks, and lint standard v1; it is continuing through language bindings and tests.
 Mutation verification confirms the normalized Wide residual and zero-log-ratio mutations survive; adding a more sensitive exact integer-beta half-point case for the fraction switch.
+Verified sweep catches the polynomial terms, overflow comparisons, initial midpoint, and stopping-scale arithmetic. Remaining Student t survivors are boundary comparisons; checking exact Cauchy identities next.
