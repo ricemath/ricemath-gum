@@ -31,10 +31,12 @@ fn decimal_exponents_with_multiple_digits() {
 
 #[test]
 fn empirical_rank_zero_is_rejected() {
+    let mut work = [7.0_f64; 3];
     assert!(matches!(
-        mc_coverage_region_factor(&[0.0_f64, 2.0], 1, &[1.0], &[2.0], 0.1, &mut [0.0; 3]),
+        mc_coverage_region_factor(&[0.0_f64, 2.0], 1, &[1.0], &[2.0], 0.1, &mut work),
         Err(Error::InvalidInput { name: "values", .. })
     ));
+    assert_eq!(work.map(f64::to_bits), [7.0_f64.to_bits(); 3]);
 }
 
 #[test]
@@ -126,7 +128,6 @@ fn cauchy_power_brackets() {
         let p = libm::atan(1.0 / t) / core::f64::consts::PI;
         let expected = -1.0 / libm::tan(core::f64::consts::PI * p);
         let got = student_t_quantile(p, 1.0).unwrap();
-        println!("t={t} p={p} distance={} got={got} expected={expected}", got.to_bits().abs_diff(expected.to_bits()));
         assert!((got - expected).abs() <= 16.0 * f64::EPSILON * t);
     }
 }
