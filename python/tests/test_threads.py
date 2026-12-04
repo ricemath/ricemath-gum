@@ -43,11 +43,13 @@ def test_threads_equal_serial_bits() -> None:
     rows, count = load_rows()
     if not rows or len(rows) != count:
         pytest.fail("missing or incomplete native rows")
-    # Cover each function/precision and both successful and failing calls when present.
-    # Use the smallest reference inputs so four concurrent passes stay below 20 seconds;
-    # test_replay.py separately checks every R record against the native oracle.
+    # Cover each function/precision with small reference inputs. Native Monte Carlo
+    # success records require up to 400,000 trials, so use their error records here;
+    # test_replay.py separately checks every R record, including those long runs.
     selected: dict[tuple, Row] = {}
     for row in rows:
+        if row.name.startswith("monte_carlo_") and not row.status:
+            continue
         key = (row.name, row.precision, bool(row.status))
         previous = selected.get(key)
         if previous is None or reference_size(row) < reference_size(previous):
