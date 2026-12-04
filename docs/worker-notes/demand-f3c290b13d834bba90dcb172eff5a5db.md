@@ -44,3 +44,4 @@ Checking correctly rounded Gaussian-limit cases with an independent standard-lib
 Independent 85-digit decimal normal-density integration certified 35 large-degree roots round to exact dyadic t values; these now provide exact-bit tests for the last Newton mutant.
 - 2026-12-04T13:38:29Z launcher: no commit for 62 s; 1966 s elapsed. Files changed so far: docs/mutants/3-student-t-summary.md, docs/worker-notes/demand-f3c290b13d834bba90dcb172eff5a5db.md, src/student_t.rs, src/summary.rs, tests/mutants_3_student_t_summary.rs.
 The certified exact-bit test killed Newton >=: all 38 packet survivors are resolved (31 killed, seven equivalent). Stopped the broader sweep to reserve time for final packet verification and the gate.
+About five minutes remain. Final packet sweep is running, all packet mutations have individual evidence, and the gate is in Go race tests with writable caches; checking final test files and line limits.
