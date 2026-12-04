@@ -26,6 +26,23 @@ end
 %! addpath('matlab/pkg');
 %! archive = build_pkg(fullfile(folder, 'build'), which('ricemath_gum_mex'));
 %! assert(exist(archive, 'file') == 2);
+%! unpacked = fullfile(folder, 'unpacked');
+%! untar(archive, unpacked);
+%! packages = dir(fullfile(unpacked, 'ricemath-gum-*'));
+%! assert(numel(packages) == 1);
+%! package = fullfile(unpacked, packages(1).name);
+%! assert(strcmp(fileread(fullfile(package, 'LICENSE-MIT')), fileread('LICENSE-MIT')));
+%! assert(strcmp(fileread(fullfile(package, 'LICENSE-APACHE')), fileread('LICENSE-APACHE')));
+%! assert(strcmp(fileread(fullfile(package, 'COPYING')), fileread('LICENSE-MIT')));
+%! copyright = regexp(fileread('LICENSE-MIT'), 'Copyright[^\n]+', 'match', 'once');
+%! description = fileread(fullfile(package, 'DESCRIPTION'));
+%! assert(~isempty(strfind(description, ['Author: ' copyright])));
+%! assert(~isempty(strfind(description, ['Maintainer: ' copyright])));
+%! listing = fileread(fullfile(package, 'INDEX'));
+%! names = ricemath_gum_mex('functions');
+%! for index = 1:numel(names)
+%!     assert(~isempty(strfind(listing, [' ricemath.gum.' names{index} sprintf('\n')])));
+%! end
 %! % Quote both Octave strings and shell arguments, including paths with apostrophes.
 %! quote = @(x) ['''' strrep(x, '''', '''''') ''''];
 %! command = sprintf('addpath(%s); test_pkg(%s, %s);', ...
@@ -34,3 +51,17 @@ end
 %! [status, output] = system(['octave --no-gui --no-window-system --norc --quiet --eval ' ...
 %!                            shell_quote(command)]);
 %! assert(status == 0, output);
+
+%!test
+%! % Given a checkout output path, When building, Then rejection creates no folder.
+%! old_path = path();
+%! restore_path = onCleanup(@() path(old_path));
+%! addpath('matlab/pkg');
+%! destination = tempname(fullfile(pwd(), 'matlab', 'pkg'));
+%! try
+%!     build_pkg(destination, which('ricemath_gum_mex'));
+%!     error('test:missing', 'Expected checkout output rejection');
+%! catch caught
+%!     assert(~isempty(strfind(caught.message, 'Package output must be outside')));
+%! end
+%! assert(exist(destination, 'dir') == 0);
