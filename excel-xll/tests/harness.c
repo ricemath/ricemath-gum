@@ -114,7 +114,18 @@ int main(int argc, char **argv) {
     if (proc == NULL) { return 1; } memcpy((void *)&open_addin, (const void *)&proc, sizeof open_addin);
     check(open_addin() == 1);
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1); }
-    exercise(dll); edges(dll); check(frees > 0); check(FreeLibrary(dll) != 0);
+    exercise(dll); edges(dll); check(frees > 0);
+    proc = GetProcAddress(dll, "xlAddInManagerInfo12"); XLOPER12 *(WINAPI *info)(const XLOPER12 *);
+    check(proc != NULL);
+    if (proc != NULL) {
+        memcpy((void *)&info, (const void *)&proc, sizeof info);
+        XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
+        check(equals(info(&action), "ricemath gum"));
+        const XLOPER12 *error = info(NULL); check(error->xltype == xltypeErr && error->val.err == xlerrValue);
+    }
+    proc = GetProcAddress(dll, "xlAutoClose"); check(proc != NULL);
+    if (proc != NULL) { memcpy((void *)&open_addin, (const void *)&proc, sizeof open_addin); check(open_addin() == 1); }
+    check(FreeLibrary(dll) != 0);
     printf("XLL: %u registrations, four UDFs, %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
