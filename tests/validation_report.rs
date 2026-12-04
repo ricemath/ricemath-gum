@@ -5,6 +5,7 @@ mod common;
 mod models;
 #[path = "common/rng.rs"]
 mod rng;
+use core::cell::RefCell;
 use core::fmt::Write;
 use models::TestModel;
 use ricemath_gum::{
@@ -215,7 +216,57 @@ fn distributions<T: Float>(names: &str, args: &[T]) -> Vec<Distribution<T>> {
         })
         .collect()
 }
-fn monte_carlo<T: Float>(adaptive: bool, variant: &str, n: usize, args: &[T]) -> Result<T, Error> {
+// Each fixture field of a seeded run uses the same summary. Keep only the last
+// case in memory, with every simulation input in its key (including float bits).
+struct SummaryCase<T> {
+    run: String,
+    n: usize,
+    args: Vec<u64>,
+    result: Result<McSummary<T>, Error>,
+}
+struct SummaryReplay<T> {
+    last: Option<SummaryCase<T>>,
+}
+impl<T: Float> SummaryReplay<T> {
+    fn field(
+        &mut self,
+        variant: &str,
+        n: usize,
+        args: &[T],
+        compute: impl FnOnce() -> Result<McSummary<T>, Error>,
+    ) -> Result<T, Error> {
+        let (run, field) = variant.rsplit_once('/').unwrap();
+        let matches = self.last.as_ref().is_some_and(|case| {
+            case.run == run
+                && case.n == n
+                && case.args.len() == args.len()
+                && case
+                    .args
+                    .iter()
+                    .copied()
+                    .eq(args.iter().copied().map(report_bits))
+        });
+        if !matches {
+            self.last = Some(SummaryCase {
+                run: run.to_string(),
+                n,
+                args: args.iter().copied().map(report_bits).collect(),
+                result: compute(),
+            });
+        }
+        self.last
+            .as_ref()
+            .unwrap()
+            .result
+            .map(|s| field_of(&s, field))
+    }
+}
+fn monte_carlo<T: Float>(
+    adaptive: bool,
+    variant: &str,
+    n: usize,
+    args: &[T],
+) -> Result<McSummary<T>, Error> {
     let parts: Vec<_> = variant.split('/').collect();
     let inputs = distributions(parts[1], args);
     let mut rng = SplitMix64::new(parts[2][1..].parse().unwrap());
@@ -228,13 +279,12 @@ fn monte_carlo<T: Float>(adaptive: bool, variant: &str, n: usize, args: &[T]) ->
     };
     let mut y = vec![T::ZERO; capacity];
     let m = TestModel::from_name(variant);
-    let s = if adaptive {
+    if adaptive {
         let digits = parts[3][1..].parse().unwrap();
-        monte_carlo_adaptive(&m, &inputs, &mut rng, p, digits, &mut x, &mut y)?.summary
+        Ok(monte_carlo_adaptive(&m, &inputs, &mut rng, p, digits, &mut x, &mut y)?.summary)
     } else {
-        monte_carlo_fixed(&m, &inputs, &mut rng, p, &mut x, &mut y)?
-    };
-    Ok(field_of(&s, parts[4]))
+        monte_carlo_fixed(&m, &inputs, &mut rng, p, &mut x, &mut y)
+    }
 }
 fn report_bits<T: Float>(value: T) -> u64 {
     value.to_f64().to_bits()
@@ -268,8 +318,19 @@ fn report<T: Float>(json: &mut String, kind: &str) {
     ));
     row!(sensitivity_coefficients, sensitivity::<T>);
     row!(mixed_derivatives, derivatives::<T>);
-    row!(monte_carlo_fixed, |v, n, a| monte_carlo(false, v, n, a));
-    row!(monte_carlo_adaptive, |v, n, a| monte_carlo(true, v, n, a));
+    for adaptive in [false, true] {
+        let replay = RefCell::new(SummaryReplay { last: None });
+        let adapter = |v: &str, n, a: &[T]| {
+            replay
+                .borrow_mut()
+                .field(v, n, a, || monte_carlo(adaptive, v, n, a))
+        };
+        if adaptive {
+            row!(monte_carlo_adaptive, adapter);
+        } else {
+            row!(monte_carlo_fixed, adapter);
+        }
+    }
     row!(normal_cdf, |_, _, a| normal_cdf(a[0]));
     row!(normal_quantile, |_, _, a| normal_quantile(a[0]));
     row!(uniform_open, |v, _, _| Ok(uniform_open::<T>(
@@ -287,6 +348,79 @@ fn report<T: Float>(json: &mut String, kind: &str) {
     row!(type_b_degrees_of_freedom, |_, _, a| {
         type_b_degrees_of_freedom(a[0])
     });
+}
+#[test]
+fn monte_carlo_fields_reuse_one_simulation() {
+    fn check<T: Float>() {
+        let mut replay = SummaryReplay { last: None };
+        let mut calls = 0;
+        for (index, field) in [
+            "mean",
+            "u",
+            "sym_low",
+            "sym_high",
+            "short_low",
+            "short_high",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let got = replay.field(
+                &format!("first/normal/s21/d2/{field}"),
+                1,
+                &[T::ONE],
+                || {
+                    calls += 1;
+                    Ok(McSummary {
+                        mean: T::ZERO,
+                        standard_uncertainty: T::ONE,
+                        symmetric_low: T::TWO,
+                        symmetric_high: T::from_u32(3),
+                        shortest_low: T::from_u32(4),
+                        shortest_high: T::from_u32(5),
+                    })
+                },
+            );
+            assert_eq!(
+                report_bits(got.unwrap()),
+                report_bits(T::from_u32(u32::try_from(index).unwrap()))
+            );
+        }
+        assert_eq!(calls, 1, "all summary fields must share one simulation");
+    }
+    check::<f64>();
+    check::<f32>();
+}
+#[test]
+fn monte_carlo_cache_separates_inputs_and_preserves_errors() {
+    fn check<T: Float>() {
+        let mut replay = SummaryReplay { last: None };
+        let mut calls = 0;
+        let error = Error::NoConvergence { reason: "test" };
+        let mut run = |variant: &str, n, args: &[T], expected_calls| {
+            assert_eq!(
+                replay.field(variant, n, args, || {
+                    calls += 1;
+                    Err(error)
+                }),
+                Err(error)
+            );
+            assert_eq!(calls, expected_calls);
+        };
+        let base = "first/normal/s21/d2/mean";
+        run(base, 1, &[T::ZERO], 1);
+        run("first/normal/s21/d2/u", 1, &[T::ZERO], 1);
+        run(base, 1, &[-T::ZERO], 2);
+        run(base, 1, &[T::ONE], 3);
+        run(base, 2, &[T::ONE], 4);
+        run(base, 2, &[T::ONE, T::ONE], 5);
+        run("first/normal/s22/d2/mean", 2, &[T::ONE, T::ONE], 6);
+        run("first/normal/s22/d3/mean", 2, &[T::ONE, T::ONE], 7);
+        run("linear/normal/s22/d3/mean", 2, &[T::ONE, T::ONE], 8);
+        run("linear/rectangular/s22/d3/mean", 2, &[T::ONE, T::ONE], 9);
+    }
+    check::<f64>();
+    check::<f32>();
 }
 #[test]
 fn report_matches_the_committed_file() {
