@@ -1,4 +1,4 @@
-"""Generate part 1 MATLAB wrappers and scalar MEX adapters from the C header."""
+"""Generate MATLAB wrappers and checked MEX adapters from the C header."""
 
 import argparse
 import difflib
@@ -35,6 +35,93 @@ def argument(declaration: str, index: int, ctype: str) -> str:
     return f"(float){value}" if kind == "double" and ctype == "float" else value
 
 
+def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
+    """Render slice lengths, owned work buffers and callback contexts from the ABI."""
+    params, setup, values, buffers = [], [], [], []
+    sizes = {"contributions": "nc", "c": "nx", "covariance": "m*m",
+             "correlation": "m*m", "estimate": "m", "x": "ninputs"}
+    out_size = {"mixed_derivatives": 10, "type_a_evaluation": 4,
+                "uncertainty_budget": 5, "gum_validation": 4}.get(name, 1)
+    for decl in args[:-2]:
+        param = decl.split()[-1].lstrip("*")
+        if param.endswith("_ctx"):
+            values.append(f"&ctx_{param[:-4]}")
+        elif param.endswith("_len"):
+            values.append("n" + param[:-4])
+        elif "_fn" in decl:
+            stride = 10 if name in {"mixed_derivatives", "second_order_standard_uncertainty"} else 2
+            setup.append(f"callback ctx_{param} = {{a[{len(params)}], {stride}, 0}};")
+            values.append(param + "SUFFIX")
+            params.append(param)
+        elif "*" in decl:
+            mutable = not decl.startswith("const")
+            distribution = "distribution" in decl
+            if mutable and param not in {"values"}:
+                size = sizes.get(param, "nmean*nmean+2*nmean" if "correlated" in name else "m*m+nvalues/m")
+                setup.append(f"size_t n{param} = {size};")
+                setup.append(f'mxArray *b_{param} = numeric(n{param}, single);')
+            else:
+                index = len(params)
+                setup.append(f'size_t n{param} = vector_length(a[{index}], {4 if distribution else 1});')
+                if distribution:
+                    setup.append(f"DIST *b_{param} = distributionsSUFFIX(a[{index}], n{param});")
+                else:
+                    setup.append(f"mxArray *b_{param} = copy_vector(a[{index}], single);")
+                params.append(param)
+            values.append(f"b_{param}" if distribution else f"(REAL *)mxGetData(b_{param})")
+            buffers.append((param, distribution, mutable))
+        else:
+            index = len(params)
+            setup.append(f"scalar(a[{index}]);")
+            if decl.startswith("size_t"):
+                setup.append(f"size_t {param} = count(a[{index}], 0);")
+                values.append(param)
+            else:
+                values.append(argument(decl, index, "REAL").replace("number(", "number("))
+            params.append(param)
+    fields = [param for param, dist, mutable in buffers if mutable]
+    code = f"static mxArray *vector_{name}(const mxArray *const *a, int single) {{\n"
+    for suffix, real, branch in (("_f32", "float", "if (single)"), ("", "double", "else")):
+        replace = lambda t: t.replace("SUFFIX", suffix).replace("REAL", real).replace("DIST", "rm_gum_distribution" + suffix)
+        code += f"    {branch} {{\n" + "".join("        " + replace(t) + "\n" for t in setup)
+        result_type = "rm_gum_mc_result" if name == "monte_carlo_adaptive" else "rm_gum_mc_summary_values"
+        record = "mc_summary" in args[-2] or "mc_result" in args[-2]
+        if record:
+            code += f"        {result_type}{suffix} result = {{0}};\n"
+            out = "&result"
+        else:
+            code += f"        mxArray *out = numeric({out_size}, single);\n"
+            code += "        uint32_t ignored = 0;\n" if "uint32_t" in args[-2] else ""
+            out = "&ignored" if "uint32_t" in args[-2] else f"({real} *)mxGetData(out)"
+        code += "        rm_gum_error_detail detail = {0};\n"
+        code += f"        int32_t status = rm_gum_{name}{suffix}(" + ", ".join([*(replace(v) for v in values), out, "&detail"]) + ");\n"
+        if record:
+            code += f"        mxArray *out = numeric({9 if name == 'monte_carlo_adaptive' else 6}, single);\n"
+            prefix = "result.summary" if name == "monte_carlo_adaptive" else "result"
+            for i, field in enumerate("mean standard_uncertainty symmetric_low symmetric_high shortest_low shortest_high".split()):
+                code += f"        (({real} *)mxGetData(out))[{i}] = {prefix}.{field};\n"
+            if name == "monte_carlo_adaptive":
+                for i, field in enumerate(["trials", "batches", "numerical_tolerance"], 6):
+                    code += f"        (({real} *)mxGetData(out))[{i}] = ({real})result.{field};\n"
+        for param, dist, mutable in buffers:
+            if not mutable:
+                code += f"        {'mxFree' if dist else 'mxDestroyArray'}(b_{param});\n"
+        for param in params:
+            if any(f"ctx_{param} =" in t for t in setup):
+                code += f"        if (ctx_{param}.failed) {{ status = RM_GUM_INVALID_INPUT; }}\n"
+        code += "        check_status(status, &detail);\n"
+        if fields:
+            code += '        const char *fields[] = {"out", ' + ", ".join(f'"{f}"' for f in fields) + '};\n'
+            code += f"        mxArray *record = mxCreateStructMatrix(1, 1, {len(fields)+1}, fields);\n"
+            code += '        mxSetField(record, 0, "out", out);\n'
+            code += "".join(f'        mxSetField(record, 0, "{f}", b_{f});\n' for f in fields)
+            code += "        return record;\n"
+        else:
+            code += "        return out;\n"
+        code += "    }\n"
+    return code + "}\n", params
+
+
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Parse the in-scope declarations and render every generated file in memory."""
     header = (ROOT / "capi/include/ricemath_gum.h").read_text()
@@ -44,22 +131,24 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     for name in sorted(SCOPE):
         args = declarations[name].split(", ")
         inputs = args[:-2]
-        if name == "gum_validation" or any("*" in a or "_fn" in a for a in inputs):
-            skipped.append(name)
-            continue
+        vector = name == "gum_validation" or any("*" in a or "_fn" in a for a in inputs)
+        if vector:
+            code, params = vector_binding(name, args)
+            table.append(code)
         if declarations[name + "_f32"].split(", ")[-1] != args[-1]:
             msg = f"Changed detail signature: {name}"
             raise ValueError(msg)
         names.append(name)
-        table.append(f"static int32_t call_{name}(const mxArray *const *a, mwIndex i, "
+        if not vector:
+            table.append(f"static int32_t call_{name}(const mxArray *const *a, mwIndex i, "
                      "int single, void *out, rm_gum_error_detail *detail) {\n")
-        for suffix, ctype, branch in (("_f32", "float", "if (single)"),
-                                      ("", "double", "else")):
-            values = [argument(a, i, ctype) for i, a in enumerate(inputs)]
-            table.append(f"    {branch} {{ return rm_gum_{name}{suffix}(" +
-                         ", ".join([*values, f"({ctype} *)out", "detail"]) + "); }\n")
-        table.append("}\n")
-        params = [a.split()[-1] for a in inputs]
+            for suffix, ctype, branch in (("_f32", "float", "if (single)"),
+                                          ("", "double", "else")):
+                values = [argument(a, i, ctype) for i, a in enumerate(inputs)]
+                table.append(f"    {branch} {{ return rm_gum_{name}{suffix}(" +
+                             ", ".join([*values, f"({ctype} *)out", "detail"]) + "); }\n")
+            table.append("}\n")
+            params = [a.split()[-1] for a in inputs]
         help_lines = [f"% {name.upper()} {name.replace('_', ' ').capitalize()}.",
                       f"% Usage: result = ricemath.gum.{name}({', '.join(params)})"]
         for param in params:
@@ -69,10 +158,14 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                        "% Errors: ricemath:gum:<C kind>; message includes C field and reason."]
         files[f"+ricemath/+gum/{name}.m"] = (
             f"function result = {name}(varargin)\n" + "\n".join(help_lines) + "\n" +
-            COPYRIGHT + f"    result = ricemath_gum_call('{name}', varargin{{:}});\nend\n")
+            COPYRIGHT + f"    result = ricemath_gum_call('{name}', {int(vector)}, varargin{{:}});\nend\n")
     table.append("static const binding bindings[] = {\n")
-    table.extend(f'    {{"{n}", {len(declarations[n].split(", ")) - 2}, call_{n}}},\n'
-                 for n in names)
+    for n in names:
+        args = declarations[n].split(", ")
+        vector = n == "gum_validation" or any("*" in a or "_fn" in a for a in args[:-2])
+        count = len(vector_binding(n, args)[1]) if vector else len(args) - 2
+        table.append(f'    {{"{n}", {count}, ' +
+                     (f'NULL, vector_{n}' if vector else f'call_{n}, NULL') + '},\n')
     table.append("};\n")
     files["ricemath_gum_mex_table.h"] = "/* Generated; do not edit. */\n" + "".join(table)
     for name in ("version",):
@@ -93,7 +186,7 @@ def main() -> int:
     options = parser.parse_args()
     files, names, skipped = generate()
     if options.list or options.list_skipped:
-        print("\n".join(skipped if options.list_skipped else names))
+        print("\n".join(skipped if options.list_skipped else names), end="" if options.list_skipped else "\n")
         return 0
     existing = {str(p.relative_to(DEST)): p.read_text() for p in DEST.rglob("*") if p.is_file()}
     if options.check:
