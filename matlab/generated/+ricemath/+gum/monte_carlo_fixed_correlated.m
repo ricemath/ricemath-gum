@@ -10,6 +10,7 @@ function [result, err] = monte_carlo_fixed_correlated(varargin)
 % Slices: real vectors; row-major matrices; no broadcasting.
 % Callbacks: function handles; rng returns a uint64 word.
 % A uint64 rng input selects call-local SplitMix64 with that seed.
+% Monte Carlo uint64 model 0/1/2 selects sum/product/sum of squares.
 % Taylor: 2-by-n duals or 10-by-n jets; return all coefficients.
 % Distributions: 4-by-n columns [a;b;c;kind], as in docs/c-api.md.
 % Mutable buffers are owned copies, returned as named column fields.

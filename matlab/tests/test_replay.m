@@ -165,8 +165,7 @@ end
 
 function args = monte_args(id, a, raw, cast)
     % Keep callback models and random state local to one invocation.
-    models = {@sum, @prod, @sumsq};
-    model = models{a(1) + 1};
+    model = uint64(a(1));
     rng = typecast(raw(3), 'uint64');
     values = cast(zeros(1, raw(4)));
     if id == 31

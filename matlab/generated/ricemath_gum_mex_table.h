@@ -438,7 +438,8 @@ static mxArray *vector_mixed_derivatives(const mxArray *const *a, int single, rm
 static mxArray *vector_monte_carlo_adaptive(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
         callback ctx_model = make_callback(a[0], 2);
-        if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
+        if (!mxIsClass(a[0], "function_handle") && !mxIsUint64(a[0])) { invalid("Expected callback"); }
+        if (mxIsUint64(a[0]) && ctx_model.state > 2) { invalid("Unknown built-in model"); }
         size_t ninputs = vector_length(a[1], 4);
         rm_gum_distribution_f32 *b_inputs = distributions_f32(a[1], ninputs);
         callback ctx_rng = make_callback(a[2], 2);
@@ -478,7 +479,8 @@ static mxArray *vector_monte_carlo_adaptive(const mxArray *const *a, int single,
     }
     else {
         callback ctx_model = make_callback(a[0], 2);
-        if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
+        if (!mxIsClass(a[0], "function_handle") && !mxIsUint64(a[0])) { invalid("Expected callback"); }
+        if (mxIsUint64(a[0]) && ctx_model.state > 2) { invalid("Unknown built-in model"); }
         size_t ninputs = vector_length(a[1], 4);
         rm_gum_distribution *b_inputs = distributions(a[1], ninputs);
         callback ctx_rng = make_callback(a[2], 2);
@@ -520,7 +522,8 @@ static mxArray *vector_monte_carlo_adaptive(const mxArray *const *a, int single,
 static mxArray *vector_monte_carlo_fixed(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
         callback ctx_model = make_callback(a[0], 2);
-        if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
+        if (!mxIsClass(a[0], "function_handle") && !mxIsUint64(a[0])) { invalid("Expected callback"); }
+        if (mxIsUint64(a[0]) && ctx_model.state > 2) { invalid("Unknown built-in model"); }
         size_t ninputs = vector_length(a[1], 4);
         rm_gum_distribution_f32 *b_inputs = distributions_f32(a[1], ninputs);
         callback ctx_rng = make_callback(a[2], 2);
@@ -556,7 +559,8 @@ static mxArray *vector_monte_carlo_fixed(const mxArray *const *a, int single, rm
     }
     else {
         callback ctx_model = make_callback(a[0], 2);
-        if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
+        if (!mxIsClass(a[0], "function_handle") && !mxIsUint64(a[0])) { invalid("Expected callback"); }
+        if (mxIsUint64(a[0]) && ctx_model.state > 2) { invalid("Unknown built-in model"); }
         size_t ninputs = vector_length(a[1], 4);
         rm_gum_distribution *b_inputs = distributions(a[1], ninputs);
         callback ctx_rng = make_callback(a[2], 2);
@@ -594,7 +598,8 @@ static mxArray *vector_monte_carlo_fixed(const mxArray *const *a, int single, rm
 static mxArray *vector_monte_carlo_fixed_correlated(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
         callback ctx_model = make_callback(a[0], 2);
-        if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
+        if (!mxIsClass(a[0], "function_handle") && !mxIsUint64(a[0])) { invalid("Expected callback"); }
+        if (mxIsUint64(a[0]) && ctx_model.state > 2) { invalid("Unknown built-in model"); }
         size_t nmean = vector_length(a[1], 1);
         mxArray *b_mean = copy_vector(a[1], single);
         size_t nv = vector_length(a[2], 1);
@@ -633,7 +638,8 @@ static mxArray *vector_monte_carlo_fixed_correlated(const mxArray *const *a, int
     }
     else {
         callback ctx_model = make_callback(a[0], 2);
-        if (!mxIsClass(a[0], "function_handle")) { invalid("Expected callback"); }
+        if (!mxIsClass(a[0], "function_handle") && !mxIsUint64(a[0])) { invalid("Expected callback"); }
+        if (mxIsUint64(a[0]) && ctx_model.state > 2) { invalid("Unknown built-in model"); }
         size_t nmean = vector_length(a[1], 1);
         mxArray *b_mean = copy_vector(a[1], single);
         size_t nv = vector_length(a[2], 1);
