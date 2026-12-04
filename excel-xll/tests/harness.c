@@ -105,6 +105,7 @@ static void edges(HMODULE dll) {
     a.val.array.lparray = NULL; numeric_error(invoke(dll, 0, &a, &b, &b, 1));
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): Replay shares the harness callback and checks in this translation unit.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): Documentation checks share the registered UDF table in this translation unit.
 static double budget_sum(const double *x, size_t n, void *ctx, double *out) {
     (void)ctx; double value=0; double derivative=0; for (size_t i=0; i<n; ++i) { value += x[2*i]; derivative += x[2*i+1]; } *out=derivative; return value;
 }
@@ -126,6 +127,7 @@ int main(int argc, char **argv) {
     FARPROC proc = GetProcAddress(dll, "xlAutoOpen"); int (WINAPI *open_addin)(void);
     if (proc == NULL) { return 1; } memcpy((void *)&open_addin, (const void *)&proc, sizeof open_addin);
     check(open_addin() == 1);
+    failures += docs_check(dll);
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1); }
     exercise(dll); edges(dll); check(frees > 0); failures += header_coverage(dll); budget_check(dll); failures += replay(dll, argv[2]);
     proc = GetProcAddress(dll, "xlAddInManagerInfo12"); XLOPER12 *(WINAPI *info)(const XLOPER12 *);
