@@ -205,6 +205,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             unit = "quantity units" if param in {"u_c", "half_width", "d"} else "dimensionless"
             kind = "real vector" if vector else f"real array ({unit}); scalar expansion supported"
             help_lines.append(f"% Input {param}: {kind}.")
+        if name == "uniform_open":
+            help_lines.append("% Use uniform_open(bits, 'single') for the f32 result.")
         if vector:
             help_lines += ["% Slices: real vectors; row-major matrices; no broadcasting.",
                            "% Callbacks: function handles; rng returns a uint64 word.",
