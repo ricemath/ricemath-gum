@@ -9,6 +9,7 @@ const wasm = process.env.RICEMATH_GUM_WASM;
 assert.ok(wasm);
 const gum = await load(await readFile(wasm));
 setEngine(gum);
+const g = gum.f64;
 function packed(value: unknown): unknown {
   if (typeof value === "number") return bits(value);
   if (typeof value === "boolean") return value;
@@ -26,51 +27,47 @@ for (const k of [1, 2]) {
       u = [[0, k]],
       nu = [[Infinity, 7]];
     const d = [[0, k, 0, 0]];
+    const af = a.flat(),
+      cf = c.flat(),
+      uf = u.flat(),
+      nf = nuf,
+      df = d.flat();
     const same = (actual: unknown, expected: unknown): void => {
       assert.deepEqual(packed(actual), packed(expected));
     };
-    same(f.type_a_correlation(a, a), gum.f64.typeACorrelation(a.flat(), a.flat()));
-    same(f.mc_summary(a, 0.5), gum.f64.mcSummary(0.5, a.flat()));
-    same(
-      f.gum_validation(k, 1, k - 1, k + 1, 1, k),
-      gum.f64.gumValidation(k, 1, k - 1, k + 1, 1, k),
-    );
-    same(f.mc_multivariate_summary(a, 1), gum.f64.mcMultivariateSummary(1, a.flat()));
+    same(f.type_a_correlation(a, a), g.typeACorrelation(af, af));
+    same(f.mc_summary(a, 0.5), g.mcSummary(0.5, af));
+    same(f.gum_validation(k, 1, k - 1, k + 1, 1, k), g.gumValidation(k, 1, k - 1, k + 1, 1, k));
+    same(f.mc_multivariate_summary(a, 1), g.mcMultivariateSummary(1, af));
     same(
       f.mc_coverage_region_factor(a, 1, [[k]], [[1]], 0.5),
-      gum.f64.mcCoverageRegionFactor(1, 0.5, [k], [1], a.flat()),
+      g.mcCoverageRegionFactor(1, 0.5, [k], [1], af),
     );
-    same(
-      f.monte_carlo_fixed(0, d, String(k), 0.5, 8),
-      gum.f64.monteCarloFixed(0, 0.5, BigInt(k), 8, d.flat()),
-    );
+    same(f.monte_carlo_fixed(0, d, String(k), 0.5, 8), g.monteCarloFixed(0, 0.5, BigInt(k), 8, df));
     same(
       f.monte_carlo_fixed_correlated(0, [[k]], [[1]], String(k), 0.5, 8),
-      gum.f64.monteCarloFixedCorrelated(0, 0.5, BigInt(k), 8, [k], [1]),
+      g.monteCarloFixedCorrelated(0, 0.5, BigInt(k), 8, [k], [1]),
     );
     same(
       f.monte_carlo_adaptive(0, d, String(k), 0.5, k, 20000),
-      gum.f64.monteCarloAdaptive(0, 0.5, BigInt(k), 20000, k, d.flat()),
+      g.monteCarloAdaptive(0, 0.5, BigInt(k), 20000, k, df),
     );
-    same(
-      f.effective_degrees_of_freedom(c, u, nu),
-      gum.f64.effectiveDegreesOfFreedom(c.flat(), u.flat(), nu.flat()),
-    );
-    same(f.type_b_degrees_of_freedom(k - 1), gum.f64.typeBDegreesOfFreedom(k - 1));
-    same(f.type_b_rectangular(k - 1), gum.f64.typeBRectangular(k - 1));
-    same(f.type_b_triangular(k), gum.f64.typeBTriangular(k));
-    same(f.type_b_arcsine(k), gum.f64.typeBArcsine(k));
-    same(f.type_b_trapezoidal(k, k - 1), gum.f64.typeBTrapezoidal(k, k - 1));
-    same(f.type_b_curvilinear_trapezoidal(k, k - 1), gum.f64.typeBCurvilinearTrapezoidal(k, k - 1));
+    same(f.effective_degrees_of_freedom(c, u, nu), g.effectiveDegreesOfFreedom(cf, uf, nuf));
+    same(f.type_b_degrees_of_freedom(k - 1), g.typeBDegreesOfFreedom(k - 1));
+    same(f.type_b_rectangular(k - 1), g.typeBRectangular(k - 1));
+    same(f.type_b_triangular(k), g.typeBTriangular(k));
+    same(f.type_b_arcsine(k), g.typeBArcsine(k));
+    same(f.type_b_trapezoidal(k, k - 1), g.typeBTrapezoidal(k, k - 1));
+    same(f.type_b_curvilinear_trapezoidal(k, k - 1), g.typeBCurvilinearTrapezoidal(k, k - 1));
     same(
       f.uncertainty_budget(0, [[k, 2]], u, nu, [], 0.5),
-      gum.f64.uncertaintyBudget(0, 0.5, [k, 2], u.flat(), nu.flat(), []),
+      g.uncertaintyBudget(0, 0.5, [k, 2], uf, nuf, []),
     );
-    same(f.uncertainty_contributions(c, u), gum.f64.uncertaintyContributions(c.flat(), u.flat()));
-    same(f.contribution_shares(c, u), gum.f64.contributionShares(c.flat(), u.flat()));
+    same(f.uncertainty_contributions(c, u), g.uncertaintyContributions(cf, uf));
+    same(f.contribution_shares(c, u), g.contributionShares(cf, uf));
     same(
       f.relative_uncertainty_power_model(c, [[k, 2]], u),
-      gum.f64.relativeUncertaintyPowerModel(c.flat(), [k, 2], u.flat()),
+      g.relativeUncertaintyPowerModel(cf, [k, 2], uf),
     );
   });
 }

@@ -14,25 +14,31 @@ function argumentsFor(name: string, raw: string[]): Argument[] {
   };
   const range = (start: number, end = a.length): number[][] =>
     a.slice(start, end).map((value): number[] => [value]);
+  if (name === "uniform_open") return [BigInt(`0x${raw[0] ?? "0"}`).toString()];
+  if (name === "sample") return [...a.slice(0, 4), BigInt(`0x${raw[4] ?? "0"}`).toString()];
+  if (
+    [
+      "combined_standard_uncertainty",
+      "combined_standard_uncertainty_covariance",
+      "type_a_covariance_of_means",
+      "type_a_correlation",
+      "uncertainty_contributions",
+      "contribution_shares",
+    ].includes(name)
+  )
+    return [range(1, 1 + at(0)), range(1 + at(0))];
+  if (
+    [
+      "effective_degrees_of_freedom",
+      "relative_uncertainty_power_model",
+      "combined_standard_uncertainty_correlated",
+    ].includes(name)
+  ) {
+    const end = 1 + at(0),
+      last = end + 1 + at(end);
+    return [range(1, end), range(end + 1, last), range(last)];
+  }
   switch (name) {
-    case "uniform_open":
-      return [BigInt(`0x${raw[0] ?? "0"}`).toString()];
-    case "sample":
-      return [...a.slice(0, 4), BigInt(`0x${raw[4] ?? "0"}`).toString()];
-    case "combined_standard_uncertainty":
-    case "combined_standard_uncertainty_covariance":
-    case "type_a_covariance_of_means":
-    case "type_a_correlation":
-    case "uncertainty_contributions":
-    case "contribution_shares":
-      return [range(1, 1 + at(0)), range(1 + at(0))];
-    case "effective_degrees_of_freedom":
-    case "relative_uncertainty_power_model":
-    case "combined_standard_uncertainty_correlated": {
-      const end = 1 + at(0);
-      const last = end + 1 + at(end);
-      return [range(1, end), range(end + 1, last), range(last)];
-    }
     case "output_covariance":
       return [range(2, 2 + at(1)), at(0), range(2 + at(1))];
     case "output_correlation":
