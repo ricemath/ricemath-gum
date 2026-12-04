@@ -45,6 +45,14 @@ function argumentsFor(name: string, raw: string[]): Argument[] {
       return [at(0), range(2, 2 + at(1)), range(2 + at(1))];
     case "type_a_evaluation":
       return [range(0)];
+    default:
+      return remainingArguments(name, a, raw);
+  }
+}
+function remainingArguments(name: string, a: number[], raw: string[]): Argument[] {
+  const at = (i: number): number => Number(a[i]);
+  const range = (start: number, end = a.length): number[][] => [a.slice(start, end)];
+  switch (name) {
     case "mc_summary":
       return [range(1), at(0)];
     case "mc_multivariate_summary":
@@ -124,11 +132,15 @@ function complete(bindings: object): void {
     );
   }
 }
-await test("every f64 wrapper member has exactly one custom function", (): void => complete(bound));
+await test("every f64 wrapper member has exactly one custom function", (): void => {
+  complete(bound);
+});
 await test("missing custom function fails and names its wrapper member", (): void => {
   const missing = { ...bound };
   Reflect.deleteProperty(missing, "mc_summary");
-  assert.throws((): void => complete(missing), /Missing custom function for mcSummary/);
+  assert.throws((): void => {
+    complete(missing);
+  }, /Missing custom function for mcSummary/);
 });
 await test("every f64 native fixture replays through Excel with equal bits or errors", async (t): Promise<void> => {
   const sources = new Map<string, string[][]>();
