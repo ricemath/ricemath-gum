@@ -16,10 +16,11 @@ from typing import TYPE_CHECKING
 
 import pytest
 import ricemath_gum as g
-from test_part1 import product
+
+from .test_part1 import product
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
 
 # Reference order: name, integer slot positions, C parameters (lengths/contexts count).
 # The callable is resolved once for each precision, without using binding internals.
@@ -135,17 +136,13 @@ def load_rows() -> tuple[list[Row], int]:
     return [decode_line(line) for line in lines[:-1]], int(lines[-1].split()[1])
 
 
-def random_source(seed: int) -> Callable[[], int]:
-    """Make a call-local SplitMix64 source from the reference's state word."""
-
-    def draw() -> int:
-        nonlocal seed
+def random_source(seed: int) -> Iterator[int]:
+    """Yield call-local SplitMix64 words from the reference's state word."""
+    while True:
         seed = (seed + 0x9E3779B97F4A7C15) & MASK
         z = ((seed ^ (seed >> 30)) * 0xBF58476D1CE4E5B9) & MASK
         z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & MASK
-        return z ^ (z >> 31)
-
-    return draw
+        yield z ^ (z >> 31)
 
 
 def model_callback(kind: int, width: int, precision: str) -> Callable:
@@ -191,6 +188,38 @@ def counted(values: list) -> list:
     return result
 
 
+def slice_arguments(row: Row) -> tuple[list, list, bool]:
+    """Adapt the numbered slice layouts and allocate each call's output buffers."""
+    a, name = list(row.arguments), row.name
+    if name in {"output_covariance", "output_correlation"}:
+        m = int(a.pop(0))
+        c = counted(a) if name == "output_covariance" else a.copy()
+        out = [0.0] * (m * m)
+        return ([c, m, a, out] if name == "output_covariance" else [c, m, out]), out, True
+    if name in {"mc_multivariate_summary", "mc_coverage_region_factor"}:
+        m = int(a.pop(0))
+        if name == "mc_multivariate_summary":
+            estimate, covariance = [0.0] * m, [0.0] * (m * m)
+            return [a, m, estimate, covariance], estimate + covariance, True
+        p, estimate, covariance = a.pop(0), counted(a), counted(a)
+        return (
+            [a, m, estimate, covariance, p, [0.0] * (m * m + (len(a) // m if m else 0))],
+            [],
+            False,
+        )
+    first = counted(a)
+    if name in {
+        "effective_degrees_of_freedom",
+        "relative_uncertainty_power_model",
+        "combined_standard_uncertainty_correlated",
+    }:
+        return [first, counted(a), a], [], False
+    if name in {"uncertainty_contributions", "contribution_shares"}:
+        out = [0.0] * len(first)
+        return [first, a, out], out, False
+    return [first, a], [], False
+
+
 def call_arguments(row: Row) -> tuple[list, list, bool]:
     """Convert the numbered ABI layout to Python arguments and caller-owned outputs."""
     a, name = list(row.arguments), row.name
@@ -198,7 +227,7 @@ def call_arguments(row: Row) -> tuple[list, list, bool]:
         layouts = {
             "sample": lambda: [
                 g.Distribution(g.DistributionKind(int(a[0])), *a[1:4]),
-                random_source(int(a[4])),
+                random_source(int(a[4])).__next__,
             ],
             "uniform_open": lambda: a,
             "mc_summary": lambda: [a[1:], a[0]],
@@ -214,33 +243,7 @@ def call_arguments(row: Row) -> tuple[list, list, bool]:
         "type_a_covariance_of_means",
         "type_a_correlation",
     }:
-        if name in {"output_covariance", "output_correlation"}:
-            m = int(a.pop(0))
-            c = counted(a) if name == "output_covariance" else a.copy()
-            out = [0.0] * (m * m)
-            return ([c, m, a, out] if name == "output_covariance" else [c, m, out]), out, True
-        if name in {"mc_multivariate_summary", "mc_coverage_region_factor"}:
-            m = int(a.pop(0))
-            if name == "mc_multivariate_summary":
-                estimate, covariance = [0.0] * m, [0.0] * (m * m)
-                return [a, m, estimate, covariance], estimate + covariance, True
-            p, estimate, covariance = a.pop(0), counted(a), counted(a)
-            return (
-                [a, m, estimate, covariance, p, [0.0] * (m * m + (len(a) // m if m else 0))],
-                [],
-                False,
-            )
-        first = counted(a)
-        if name in {
-            "effective_degrees_of_freedom",
-            "relative_uncertainty_power_model",
-            "combined_standard_uncertainty_correlated",
-        }:
-            return [first, counted(a), a], [], False
-        if name in {"uncertainty_contributions", "contribution_shares"}:
-            out = [0.0] * len(first)
-            return [first, a, out], out, False
-        return [first, a], [], False
+        return slice_arguments(row)
     if not (
         name.startswith("monte_carlo_")
         or name
@@ -255,20 +258,22 @@ def call_arguments(row: Row) -> tuple[list, list, bool]:
     kind = int(a.pop(0))
     width = 2 if name in {"sensitivity_coefficients", "uncertainty_budget"} else 10
     model = model_callback(kind, 1 if name.startswith("monte_carlo_") else width, row.precision)
-    if name == "sensitivity_coefficients":
-        out = [0.0] * len(a)
-        return [model, a, out], out, False
-    if name == "mixed_derivatives":
-        i, j = a.pop(0), a.pop(0)
-        return [model, a, i, j], [], False
-    if name == "second_order_standard_uncertainty":
-        return [model, counted(a), a], [], False
-    if name == "uncertainty_budget":
-        p, x, u, nu = a.pop(0), counted(a), counted(a), counted(a)
-        out = [0.0] * len(x)
-        return [model, x, u, nu, a, p, [], out], out, False
+    if not name.startswith("monte_carlo_"):
+        out = [0.0] * len(a) if name == "sensitivity_coefficients" else []
+        if name == "sensitivity_coefficients":
+            args = [model, a, out]
+        elif name == "mixed_derivatives":
+            i, j = a.pop(0), a.pop(0)
+            args = [model, a, i, j]
+        elif name == "second_order_standard_uncertainty":
+            args = [model, counted(a), a]
+        else:
+            p, x, u, nu = a.pop(0), counted(a), counted(a), counted(a)
+            out = [0.0] * len(x)
+            args = [model, x, u, nu, a, p, [], out]
+        return args, out, False
     p, seed, n = a.pop(0), int(a.pop(0)), int(a.pop(0))
-    rng, values = random_source(seed), [0.0] * n
+    rng, values = random_source(seed).__next__, [0.0] * n
     if name == "monte_carlo_fixed_correlated":
         mean = counted(a)
         return [model, mean, a, rng, p, [0.0] * (len(mean) ** 2 + 2 * len(mean)), values], [], False
@@ -309,7 +314,8 @@ def compare_call(row: Row) -> str | None:
         "degrees_of_freedom",
     }:
         reference_field = next(
-            (name for name in names if name in {"distribution", "inputs"}), reference_field
+            (name for name in names if name in {"distribution", "inputs"}),
+            reference_field,
         )
     status = row.status
     if status & 255 == 1:
