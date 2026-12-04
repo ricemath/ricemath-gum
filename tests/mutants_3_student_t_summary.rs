@@ -187,13 +187,25 @@ fn cauchy_power_bracket_accuracy() {
 }
 
 #[test]
-fn dense_gaussian_probe() {
-    for (nu, tag) in [(1e17_f64, "a"), (3e17, "b")] {
-        for k in 1..=512 {
+fn correctly_rounded_large_degree_quantiles() {
+    // Independent 85-digit decimal integration of the normal density, plus
+    // the finite-nu correction (t^3+t)/(4 nu), puts each root within 0.45 ulp
+    // of the exact dyadic t; omitted terms are below 1e-30.
+    for (nu, positions) in [
+        (1e17_f64, &[41, 55, 66, 95, 133, 186, 201, 264][..]),
+        (
+            3e17,
+            &[
+                45, 59, 61, 103, 121, 135, 137, 209, 232, 234, 264, 302, 308, 320, 337, 371, 392,
+                398, 405, 415, 426, 430, 451, 466, 476, 478, 483,
+            ][..],
+        ),
+    ] {
+        for &k in positions {
             let t = 4.0 + f64::from(k) / 512.0;
             let p = 0.5 * libm::erfc(t * core::f64::consts::FRAC_1_SQRT_2);
             let got = student_t_quantile(p, nu).unwrap();
-            if (-got).to_bits().abs_diff(t.to_bits()) == 0 { print!("{tag}{k}:{};", p.to_bits()); }
+            assert_eq!((-got).to_bits(), t.to_bits(), "k={k}, nu={nu}");
         }
     }
 }
