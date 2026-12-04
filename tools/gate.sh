@@ -59,6 +59,54 @@ for (const file of existsSync(directory) ? readdirSync(directory).filter((f) => 
 }
 JS
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PYTHON'
+import json
+import pathlib
+import re
+import sys
+
+
+def check():
+    citation = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
+    zenodo = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
+
+    def field(name):
+        values = re.findall(r"^" + re.escape(name) + r":\s*([^\n]*)$", citation, re.M)
+        if len(values) != 1:
+            raise ValueError(f"CITATION.cff needs exactly one {name}")
+        value = values[0].strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        return value
+
+    if field("cff-version") != "1.2.0":
+        raise ValueError("CITATION.cff cff-version must be 1.2.0")
+    title = field("title")
+    if not title or zenodo["title"] != title:
+        raise ValueError("release titles must match and be nonempty")
+    if field("license") != "MIT OR Apache-2.0" or zenodo["license"] != "MIT OR Apache-2.0":
+        raise ValueError("release license must be MIT OR Apache-2.0")
+    for key in ("doi", "publication_date"):
+        if zenodo[key] != "":
+            raise ValueError(f".zenodo.json {key} must be empty")
+    creators = zenodo["creators"]
+    if not isinstance(creators, list) or not creators:
+        raise ValueError(".zenodo.json needs creators")
+    for creator in creators:
+        if creator["orcid"] != "":
+            raise ValueError(".zenodo.json creator orcid must be empty")
+    for match in re.finditer(r"^\s*(?:-\s*)?(orcid|doi|date-released):([^\n]*)$", citation, re.M):
+        if match[2].strip() != '""':
+            raise ValueError(f"CITATION.cff {match[1]} must be absent or an empty string")
+
+
+try:
+    check()
+except (OSError, ValueError, KeyError, TypeError) as error:
+    sys.exit(f"gate: ERROR: release files: {error}")
+PYTHON
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
