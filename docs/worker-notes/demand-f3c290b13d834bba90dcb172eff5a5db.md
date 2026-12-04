@@ -6,3 +6,4 @@ Focused tests pass. Replaced the broad exploratory run with a time-bounded run o
 Exact beta boundary and compensated arithmetic tests pass; focused clippy passes. Checking mutation outcomes before choosing tighter Student t oracle bounds.
 Added finite-type overflow assertions and an oracle accuracy probe; mutation sweep is building and evaluating the listed locations.
 Overflow tests are written; oracle probe identified correctly rounded quantile rows for stricter regression assertions. No production changes were needed.
+Strict oracle cases and maximum-bracket equality tests are written; restarting mutation verification against the current tests, selecting the packet mutations exactly to fit the session.
