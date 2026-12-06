@@ -668,7 +668,7 @@ macro_rules! extra_replay {
                 let v: Vec<_> = x.chunks_exact(2).map(|v| Dual { value: v[0], derivative: v[1] }).collect();
                 let y: Dual<F> = m.eval(&v);
                 // SAFETY: the callback ABI provides nine writable slots.
-                unsafe { core::slice::from_raw_parts_mut(out, 9) }[0] = y.derivative;
+                (unsafe { core::slice::from_raw_parts_mut(out, 9) })[0] = y.derivative;
                 y.value
             }
             unsafe extern "C" fn jet(x: *const F, n: usize, ctx: *mut c_void, out: *mut F) -> F {
@@ -716,7 +716,7 @@ macro_rules! extra_replay {
                     if status == 0 {
                         let field = *parts.last().unwrap();
                         let got = match name {
-                            "sensitivity_coefficients" => if field == "value" { out[0] } else { c[field[1..].parse::<usize>().unwrap()] },
+                            "sensitivity_coefficients" => if field == "y" { out[0] } else { c[field[1..].parse::<usize>().unwrap()] },
                             "mixed_derivatives" => out[["value", "d_i", "d_j", "d_ii", "d_ij", "d_jj", "d_iii", "d_iij", "d_ijj", "d_jjj"].iter().position(|s| *s == field).unwrap()],
                             "uncertainty_budget" => out[["y", "uc", "nu_eff", "k", "U"].iter().position(|s| *s == field).unwrap()],
                             _ => out[0],
@@ -724,7 +724,7 @@ macro_rules! extra_replay {
                         // values.tsv: function variant n args error unit o o_dec scale k x.
                         if f[5] == "eps" { oracle(&[got], f[7], f[8], f[9], false); }
                         else { assert!((got.to_f64()-f[7].parse::<f64>().unwrap()).abs() <= f[9].parse::<f64>().unwrap()*f[8].parse::<f64>().unwrap()); }
-                    } else { assert!(out.iter().all(|x| x.to_bits() == (-123.0 as F).to_bits())); }
+                    } else { assert!(out.iter().all(|x| x.to_bits() == F::from_f64(-123.0).to_bits())); }
                     *counts.entry(name).or_insert(0) += 1;
                 }
                 assert_eq!(counts.len(), 4);
