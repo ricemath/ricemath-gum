@@ -668,6 +668,25 @@ fn fixture_status(status: i32, d: &RmGumErrorDetail, error: &str) {
         }
     }
 }
+/// Inventory comes from the actual header, so additions cannot silently escape replay.
+fn numerical_exports(single: bool) -> BTreeSet<&'static str> {
+    include_str!("../include/ricemath_gum.h")
+        .lines()
+        .filter_map(|line| line.strip_prefix("int32_t rm_gum_"))
+        .filter_map(|line| line.split_once('(').map(|p| p.0))
+        .filter(|name| *name != "error_kind" && name.ends_with("_f32") == single)
+        .map(|name| name.strip_suffix("_f32").unwrap_or(name))
+        .collect()
+}
+fn base_fixture_functions() -> BTreeSet<&'static str> {
+    include_str!("../../tests/fixtures/values.tsv")
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+        .skip(1)
+        .map(|s| s.split('\t').next().unwrap())
+        .filter(|s| !matches!(*s, "model_value" | "splitmix64"))
+        .collect()
+}
 macro_rules! extra_replay {
     ($module:ident, $ty:ty, $pick:ident, $suffix:literal) => {
         mod $module {
@@ -866,7 +885,11 @@ macro_rules! extra_replay {
                         }
                     }
                 }
-                assert_eq!(counts.len(), 22);
+                let header = numerical_exports($suffix == "_f32");
+                assert_eq!(header.len(), 43);
+                assert_eq!(header, numerical_exports($suffix != "_f32"));
+                let base = base_fixture_functions();
+                assert_eq!(counts.keys().copied().collect::<BTreeSet<_>>(), header.difference(&base).copied().collect());
                 println!("additional fixture counts {counts:?}, {:?}", start.elapsed());
             }
             #[test]
@@ -911,7 +934,10 @@ macro_rules! extra_replay {
                     } else { assert!(out.iter().all(|x| x.to_bits() == F::from_f64(-123.0).to_bits())); }
                     *counts.entry(name).or_insert(0) += 1;
                 }
-                assert_eq!(counts.len(), 4);
+                assert_eq!(counts, BTreeMap::from([
+                    ("mixed_derivatives", 344), ("second_order_standard_uncertainty", 15),
+                    ("sensitivity_coefficients", 109), ("uncertainty_budget", 34),
+                ]));
                 println!("model fixture counts {counts:?}, {:?}", start.elapsed());
             }
         }
