@@ -40,15 +40,14 @@ BIPM, cite and do not copy text.
 
 ## Ranked list of the drafts (best use for size first)
 
-The six drafts are in `docs/sverif/proposed/`. Each line says what must be decided before work starts.
+The five drafts are in `docs/sverif/proposed/`. Each line says what must be decided before work starts.
 
 1. `standard_uncertainty_from_expanded.yaml` (candidate 1): decide whether a stated `k` is a second function or an overload (a `k: T` form is `U / k`, with no call); decide the error name for `big_u`.
 2. `type_a_pooled.yaml` (candidate 2): decide the input form of the groups (`&[&[T]]` needs no allocation, but a flat slice with lengths may suit the C binding) and whether `n_new` may be 0.
 3. `conformity_probability.yaml` (candidate 11): decide the owner of the topic (this crate, STAT-6) and the stated use of the result (a probability, not a decision rule); a decision rule is candidate 12.
 4. `en_number.yaml` (candidate 13): decide whether the crate cites the paid standards or only the formula, and whether the owner is this crate or a proficiency-testing crate.
 5. `type_a_accumulator.yaml` (candidate 3): decide if a struct with state is allowed in the public API (the crate has none now) and how the C and wasm bindings hold it.
-6. `sample_exponential.yaml` (candidate 6): decide whether `Distribution` (`#[non_exhaustive]`) gets a variant, which changes `sample`, or a separate function is added.
 
-Not drafted, in order of use: 9 (worked examples; the owner must check the data terms first), 4, 12, 8, 7, 5,
+Not drafted, in order of use: 6 (exponential variant; decide whether `Distribution` gets a variant), 9 (worked examples; the owner must check the data terms first), 4, 12, 8, 7, 5,
 10 (needs an owner decision on rule G1), then 14 to 16 (another crate should own them; ask the owner before
 any work here).
