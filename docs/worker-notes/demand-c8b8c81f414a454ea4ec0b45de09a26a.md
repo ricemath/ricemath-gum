@@ -9,3 +9,4 @@ Both precisions now pass all newly added oracle checks (502 model rows and 704 a
 Added a header-derived inventory assertion, corrected the numerical export count to 43, and added explicit error-detail decoding. Focused replay passes; the full gate is running.
 The inventory accounts for all 43 C numerical functions in both precisions. Explicit error decoding now covers details for kinds 1–4 and names/positions for reserved kinds 5–6; Clippy safety-comment corrections are complete.
 Focused tests pass: 8 C replay tests and 9 callback/error tests. Workspace Clippy passes; the gate has reached the workspace tests after fixture and lint checks.
+Python runtime probes passed for all six error classes with positioned detail records. The gate remains in workspace compilation with two Cargo jobs; no source or fixture change is needed.
