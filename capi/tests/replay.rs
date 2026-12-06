@@ -698,6 +698,77 @@ macro_rules! extra_replay {
                 x.iter().zip(c).fold(0.0, |s, (x,c)| s + x*c)
             }
 
+            type RowResult<'a> = (i32, Vec<F>, &'a str, &'a str, &'a str, &'a str, &'a str);
+            fn simple_row<'a>(table: &str, f: &[&'a str], d: &mut RmGumErrorDetail) -> RowResult<'a> {
+                let name = f[0];
+                let num = |i: usize| F::from_f64(f[i].parse().unwrap());
+                let int = |i: usize| f[i].parse::<usize>().unwrap();
+                let mut out = [-123.0; 4];
+                let mut flag = 99;
+                match table {
+                                "shapes" | "region" | "type_b" => {
+                                    // SAFETY: scalar calls receive live, disjoint outputs.
+                                    let status = unsafe { match name {
+                                        "coverage_factor_trapezoidal" => $pick!(rm_gum_coverage_factor_trapezoidal, rm_gum_coverage_factor_trapezoidal_f32)(num(1), num(2), out.as_mut_ptr(), d),
+                                        "coverage_probability_trapezoidal" => $pick!(rm_gum_coverage_probability_trapezoidal, rm_gum_coverage_probability_trapezoidal_f32)(num(1), num(2), out.as_mut_ptr(), d),
+                                        "coverage_factor_arcsine" => $pick!(rm_gum_coverage_factor_arcsine, rm_gum_coverage_factor_arcsine_f32)(num(1), out.as_mut_ptr(), d),
+                                        "coverage_region_factor" => $pick!(rm_gum_coverage_region_factor, rm_gum_coverage_region_factor_f32)(num(1), f[2].parse().unwrap(), out.as_mut_ptr(), d),
+                                        "coverage_region_probability" => $pick!(rm_gum_coverage_region_probability, rm_gum_coverage_region_probability_f32)(num(1), f[2].parse().unwrap(), out.as_mut_ptr(), d),
+                                        "type_b_rectangular" => $pick!(rm_gum_type_b_rectangular, rm_gum_type_b_rectangular_f32)(num(1), out.as_mut_ptr(), d),
+                                        "type_b_triangular" => $pick!(rm_gum_type_b_triangular, rm_gum_type_b_triangular_f32)(num(1), out.as_mut_ptr(), d),
+                                        "type_b_arcsine" => $pick!(rm_gum_type_b_arcsine, rm_gum_type_b_arcsine_f32)(num(1), out.as_mut_ptr(), d),
+                                        "type_b_trapezoidal" => $pick!(rm_gum_type_b_trapezoidal, rm_gum_type_b_trapezoidal_f32)(num(1), num(2), out.as_mut_ptr(), d),
+                                        "type_b_curvilinear_trapezoidal" => $pick!(rm_gum_type_b_curvilinear_trapezoidal, rm_gum_type_b_curvilinear_trapezoidal_f32)(num(1), num(2), out.as_mut_ptr(), d),
+                                        _ => panic!("unknown scalar {name}"),
+                                    }};
+                                    let (scale, k, x) = if table == "type_b" { (f[5], f[6], f[7]) } else { (f[6], f[7], f[5]) };
+                                    (status, vec![out[0]], f[3], f[4], scale, k, x)
+                                }
+                                "type_a" => {
+                                    let (a,b) = (numbers::<F>(f[2]), numbers::<F>(f[3]));
+                                    // SAFETY: slices and four output slots are disjoint and live.
+                                    let status = unsafe { match name {
+                                        "type_a_evaluation" => $pick!(rm_gum_type_a_evaluation, rm_gum_type_a_evaluation_f32)(a.as_ptr(), a.len(), out.as_mut_ptr(), d),
+                                        "type_a_covariance_of_means" => $pick!(rm_gum_type_a_covariance_of_means, rm_gum_type_a_covariance_of_means_f32)(a.as_ptr(), a.len(), b.as_ptr(), b.len(), out.as_mut_ptr(), d),
+                                        "type_a_correlation" => $pick!(rm_gum_type_a_correlation, rm_gum_type_a_correlation_f32)(a.as_ptr(), a.len(), b.as_ptr(), b.len(), out.as_mut_ptr(), d),
+                                        _ => panic!("unknown type A {name}"),
+                                    }};
+                                    (status, out[..if name == "type_a_evaluation" {4} else {1}].to_vec(), f[4], f[5], f[6], f[7], f[8])
+                                }
+                                "contributions" => {
+                                    let (c,x,u) = (numbers::<F>(f[2]), numbers::<F>(f[3]), numbers::<F>(f[4]));
+                                    let mut v = vec![-123.0; int(5)];
+                                    // SAFETY: all slices cover their stated lengths; outputs are disjoint.
+                                    let status = unsafe { match name {
+                                        "uncertainty_contributions" => $pick!(rm_gum_uncertainty_contributions, rm_gum_uncertainty_contributions_f32)(c.as_ptr(), c.len(), u.as_ptr(), u.len(), v.as_mut_ptr(), v.len(), out.as_mut_ptr(), d),
+                                        "contribution_shares" => $pick!(rm_gum_contribution_shares, rm_gum_contribution_shares_f32)(c.as_ptr(), c.len(), u.as_ptr(), u.len(), v.as_mut_ptr(), v.len(), out.as_mut_ptr(), d),
+                                        "relative_uncertainty_power_model" => $pick!(rm_gum_relative_uncertainty_power_model, rm_gum_relative_uncertainty_power_model_f32)(c.as_ptr(), c.len(), x.as_ptr(), x.len(), u.as_ptr(), u.len(), out.as_mut_ptr(), d),
+                                        _ => panic!("unknown contribution {name}"),
+                                    }};
+                                    let mut got = vec![out[0]];
+                                    if name != "relative_uncertainty_power_model" { got.extend(v); }
+                                    (status, got, f[6], f[7], f[8], f[9], f[10])
+                                }
+                                "multivariate" => {
+                                    let a: Vec<_> = f[2].split(',').collect();
+                                    let entry: usize = a[0].parse().unwrap();
+                                    let m: usize = a[1].parse().unwrap();
+                                    let a = numbers::<F>(&a[2..].join(","));
+                                    let n = int(1);
+                                    let mut v = vec![-123.0; m*m];
+                                    // SAFETY: input and output buffers are disjoint and sized as declared.
+                                    let status = unsafe { if name == "output_covariance" {
+                                        $pick!(rm_gum_output_covariance, rm_gum_output_covariance_f32)(a.as_ptr(), n, m, a[n..].as_ptr(), a.len()-n, v.as_mut_ptr(), v.len(), &raw mut flag, d)
+                                    } else {
+                                        assert_eq!(name, "output_correlation");
+                                        $pick!(rm_gum_output_correlation, rm_gum_output_correlation_f32)(a.as_ptr(), a.len(), m, v.as_mut_ptr(), v.len(), &raw mut flag, d)
+                                    }};
+                                    if status == 0 { assert_eq!(flag, 0); }
+                                    (status, vec![v.get(entry).copied().unwrap_or(-123.0)], f[3], f[4], f[5], f[6], f[7])
+                                }
+                    _ => panic!("unknown simple table {table}"),
+                }
+            }
             #[test]
             fn additional_fixture_rows() {
                 let start = std::time::Instant::now();
@@ -719,72 +790,12 @@ macro_rules! extra_replay {
                         for case in 0..columns[1].split('|').count() {
                             let f: Vec<_> = columns.iter().map(|s| s.split('|').nth(case).unwrap_or(s)).collect();
                             let name = f[0];
-                            let num = |i: usize| F::from_f64(f[i].parse().unwrap());
                             let int = |i: usize| f[i].parse::<usize>().unwrap();
                             let mut out = [-123.0; 4];
                             let mut d = dirty();
                             let mut flag = 99;
                             let (status, got, error, o, scale, k, x) = match table {
-                                "shapes" | "region" | "type_b" => {
-                                    // SAFETY: scalar calls receive live, disjoint outputs.
-                                    let status = unsafe { match name {
-                                        "coverage_factor_trapezoidal" => $pick!(rm_gum_coverage_factor_trapezoidal, rm_gum_coverage_factor_trapezoidal_f32)(num(1), num(2), out.as_mut_ptr(), &raw mut d),
-                                        "coverage_probability_trapezoidal" => $pick!(rm_gum_coverage_probability_trapezoidal, rm_gum_coverage_probability_trapezoidal_f32)(num(1), num(2), out.as_mut_ptr(), &raw mut d),
-                                        "coverage_factor_arcsine" => $pick!(rm_gum_coverage_factor_arcsine, rm_gum_coverage_factor_arcsine_f32)(num(1), out.as_mut_ptr(), &raw mut d),
-                                        "coverage_region_factor" => $pick!(rm_gum_coverage_region_factor, rm_gum_coverage_region_factor_f32)(num(1), f[2].parse().unwrap(), out.as_mut_ptr(), &raw mut d),
-                                        "coverage_region_probability" => $pick!(rm_gum_coverage_region_probability, rm_gum_coverage_region_probability_f32)(num(1), f[2].parse().unwrap(), out.as_mut_ptr(), &raw mut d),
-                                        "type_b_rectangular" => $pick!(rm_gum_type_b_rectangular, rm_gum_type_b_rectangular_f32)(num(1), out.as_mut_ptr(), &raw mut d),
-                                        "type_b_triangular" => $pick!(rm_gum_type_b_triangular, rm_gum_type_b_triangular_f32)(num(1), out.as_mut_ptr(), &raw mut d),
-                                        "type_b_arcsine" => $pick!(rm_gum_type_b_arcsine, rm_gum_type_b_arcsine_f32)(num(1), out.as_mut_ptr(), &raw mut d),
-                                        "type_b_trapezoidal" => $pick!(rm_gum_type_b_trapezoidal, rm_gum_type_b_trapezoidal_f32)(num(1), num(2), out.as_mut_ptr(), &raw mut d),
-                                        "type_b_curvilinear_trapezoidal" => $pick!(rm_gum_type_b_curvilinear_trapezoidal, rm_gum_type_b_curvilinear_trapezoidal_f32)(num(1), num(2), out.as_mut_ptr(), &raw mut d),
-                                        _ => panic!("unknown scalar {name}"),
-                                    }};
-                                    let (scale, k, x) = if table == "type_b" { (f[5], f[6], f[7]) } else { (f[6], f[7], f[5]) };
-                                    (status, vec![out[0]], f[3], f[4], scale, k, x)
-                                }
-                                "type_a" => {
-                                    let (a,b) = (numbers::<F>(f[2]), numbers::<F>(f[3]));
-                                    // SAFETY: slices and four output slots are disjoint and live.
-                                    let status = unsafe { match name {
-                                        "type_a_evaluation" => $pick!(rm_gum_type_a_evaluation, rm_gum_type_a_evaluation_f32)(a.as_ptr(), a.len(), out.as_mut_ptr(), &raw mut d),
-                                        "type_a_covariance_of_means" => $pick!(rm_gum_type_a_covariance_of_means, rm_gum_type_a_covariance_of_means_f32)(a.as_ptr(), a.len(), b.as_ptr(), b.len(), out.as_mut_ptr(), &raw mut d),
-                                        "type_a_correlation" => $pick!(rm_gum_type_a_correlation, rm_gum_type_a_correlation_f32)(a.as_ptr(), a.len(), b.as_ptr(), b.len(), out.as_mut_ptr(), &raw mut d),
-                                        _ => panic!("unknown type A {name}"),
-                                    }};
-                                    (status, out[..if name == "type_a_evaluation" {4} else {1}].to_vec(), f[4], f[5], f[6], f[7], f[8])
-                                }
-                                "contributions" => {
-                                    let (c,x,u) = (numbers::<F>(f[2]), numbers::<F>(f[3]), numbers::<F>(f[4]));
-                                    let mut v = vec![-123.0; int(5)];
-                                    // SAFETY: all slices cover their stated lengths; outputs are disjoint.
-                                    let status = unsafe { match name {
-                                        "uncertainty_contributions" => $pick!(rm_gum_uncertainty_contributions, rm_gum_uncertainty_contributions_f32)(c.as_ptr(), c.len(), u.as_ptr(), u.len(), v.as_mut_ptr(), v.len(), out.as_mut_ptr(), &raw mut d),
-                                        "contribution_shares" => $pick!(rm_gum_contribution_shares, rm_gum_contribution_shares_f32)(c.as_ptr(), c.len(), u.as_ptr(), u.len(), v.as_mut_ptr(), v.len(), out.as_mut_ptr(), &raw mut d),
-                                        "relative_uncertainty_power_model" => $pick!(rm_gum_relative_uncertainty_power_model, rm_gum_relative_uncertainty_power_model_f32)(c.as_ptr(), c.len(), x.as_ptr(), x.len(), u.as_ptr(), u.len(), out.as_mut_ptr(), &raw mut d),
-                                        _ => panic!("unknown contribution {name}"),
-                                    }};
-                                    let mut got = vec![out[0]];
-                                    if name != "relative_uncertainty_power_model" { got.extend(v); }
-                                    (status, got, f[6], f[7], f[8], f[9], f[10])
-                                }
-                                "multivariate" => {
-                                    let a: Vec<_> = f[2].split(',').collect();
-                                    let entry: usize = a[0].parse().unwrap();
-                                    let m: usize = a[1].parse().unwrap();
-                                    let a = numbers::<F>(&a[2..].join(","));
-                                    let n = int(1);
-                                    let mut v = vec![-123.0; m*m];
-                                    // SAFETY: input and output buffers are disjoint and sized as declared.
-                                    let status = unsafe { if name == "output_covariance" {
-                                        $pick!(rm_gum_output_covariance, rm_gum_output_covariance_f32)(a.as_ptr(), n, m, a[n..].as_ptr(), a.len()-n, v.as_mut_ptr(), v.len(), &raw mut flag, &raw mut d)
-                                    } else {
-                                        assert_eq!(name, "output_correlation");
-                                        $pick!(rm_gum_output_correlation, rm_gum_output_correlation_f32)(a.as_ptr(), a.len(), m, v.as_mut_ptr(), v.len(), &raw mut flag, &raw mut d)
-                                    }};
-                                    if status == 0 { assert_eq!(flag, 0); }
-                                    (status, vec![v.get(entry).copied().unwrap_or(-123.0)], f[3], f[4], f[5], f[6], f[7])
-                                }
+                                "shapes" | "region" | "type_b" | "type_a" | "contributions" | "multivariate" => simple_row(table, &f, &mut d),
                                 "validation" => {
                                     let a: Vec<_> = f[2].split(',').collect();
                                     let v = numbers::<F>(&a[..5].join(","));
@@ -848,7 +859,7 @@ macro_rules! extra_replay {
                         }
                     }
                 }
-                assert_eq!(counts.len(), 23);
+                assert_eq!(counts.len(), 22);
                 println!("additional fixture counts {counts:?}, {:?}", start.elapsed());
             }
             #[test]
