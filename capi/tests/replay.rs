@@ -769,6 +769,20 @@ macro_rules! extra_replay {
                     _ => panic!("unknown simple table {table}"),
                 }
             }
+            fn validation_row<'a>(f: &[&'a str], d: &mut RmGumErrorDetail) -> RowResult<'a> {
+                let mut out = [-123.0; 4];
+                match "validation" {
+                                "validation" => {
+                                    let a: Vec<_> = f[2].split(',').collect();
+                                    let v = numbers::<F>(&a[..5].join(","));
+                                    // SAFETY: four writable output slots and detail are disjoint.
+                                    let status = unsafe { $pick!(rm_gum_gum_validation, rm_gum_gum_validation_f32)(v[0],v[1],v[2],v[3],v[4],a[5].parse().unwrap(),out.as_mut_ptr(), d) };
+                                    let index = ["d_low", "d_high", "delta", "passed"].iter().position(|s| *s == f[1]).unwrap_or(0);
+                                    (status, vec![out[index]], f[3], f[4], f[5], f[6], f[7])
+                                }
+                    _ => unreachable!(),
+                }
+            }
             #[test]
             fn additional_fixture_rows() {
                 let start = std::time::Instant::now();
@@ -796,14 +810,7 @@ macro_rules! extra_replay {
                             let mut flag = 99;
                             let (status, got, error, o, scale, k, x) = match table {
                                 "shapes" | "region" | "type_b" | "type_a" | "contributions" | "multivariate" => simple_row(table, &f, &mut d),
-                                "validation" => {
-                                    let a: Vec<_> = f[2].split(',').collect();
-                                    let v = numbers::<F>(&a[..5].join(","));
-                                    // SAFETY: four writable output slots and detail are disjoint.
-                                    let status = unsafe { $pick!(rm_gum_gum_validation, rm_gum_gum_validation_f32)(v[0],v[1],v[2],v[3],v[4],a[5].parse().unwrap(),out.as_mut_ptr(), &raw mut d) };
-                                    let index = ["d_low", "d_high", "delta", "passed"].iter().position(|s| *s == f[1]).unwrap_or(0);
-                                    (status, vec![out[index]], f[3], f[4], f[5], f[6], f[7])
-                                }
+                                "validation" => validation_row(&f, &mut d),
                                 "mc_multi" => {
                                     let (v, mut e, mut c) = (numbers::<F>(f[2]), numbers::<F>(f[3]), numbers::<F>(f[4]));
                                     let m = int(1);

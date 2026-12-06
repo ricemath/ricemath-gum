@@ -5,3 +5,4 @@ I will run focused tests and the declared gate, keeping production code unchange
 The existing C replay skips derivatives and budgets and does not read the newer generated tables; I will add oracle-column checks for both precisions.
 - 2026-12-06T23:53:57Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: capi/tests/replay.rs, docs/worker-notes/demand-c8b8c81f414a454ea4ec0b45de09a26a.md.
 Added C fixture dispatch for shape/region coverage, Type A/B, contributions, multivariate outputs, GUM validation and correlated Monte Carlo; focused compilation and replay are running.
+Both precisions now pass all newly added oracle checks (502 model rows and 704 additional rows each). Gate caught a function-length lint; I am splitting the dispatcher before rerunning it.
