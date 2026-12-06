@@ -27,12 +27,24 @@ INF = float("inf")
 # function: (oracle, list of inputs). Inputs are given as decimals; they are rounded to float32.
 POINTS = {
     "normal_cdf": [(0.3171,), (-2.7183,), (5.4321,), (-8.1234,), (1.0e-6,)],
-    "normal_quantile": [(0.3217,), (0.0123,), (1.0e-7,), (0.9871,), (0.5000001,), (0.4999999,)],
-    "student_t_cdf": [(0.731, 4.5), (-2.37, 11.3), (1.9, 0.7), (3.3, 100000.5), (-0.05, 2.5), (40.5, 1.5)],
-    "student_t_quantile": [(0.8123, 3.7), (0.0217, 29.5), (0.9, 0.6), (0.3, 1000000.5), (0.5000001, 7.3)],
-    "coverage_factor": [(0.9545, 5.5), (0.99, 17.3), (0.6827, 2.2), (0.9123, INF), (0.9973, 1000.5)],
-    "coverage_probability": [(1.37, 6.5), (2.31, 24.7), (0.0123, 3.3), (5.7, 2.4), (2.4137, INF)],
-    "expanded_uncertainty": [(0.0371, 0.9731, 8.5), (12.5, 0.9, 3.3), (0.001, 0.99, 60.5), (470.0, 0.95, INF)],
+    "normal_quantile": [
+        (0.3217,), (0.0123,), (1.0e-7,), (0.9871,), (0.5000001,), (0.4999999,),
+    ],
+    "student_t_cdf": [
+        (0.731, 4.5), (-2.37, 11.3), (1.9, 0.7), (3.3, 100000.5), (-0.05, 2.5), (40.5, 1.5),
+    ],
+    "student_t_quantile": [
+        (0.8123, 3.7), (0.0217, 29.5), (0.9, 0.6), (0.3, 1000000.5), (0.5000001, 7.3),
+    ],
+    "coverage_factor": [
+        (0.9545, 5.5), (0.99, 17.3), (0.6827, 2.2), (0.9123, INF), (0.9973, 1000.5),
+    ],
+    "coverage_probability": [
+        (1.37, 6.5), (2.31, 24.7), (0.0123, 3.3), (5.7, 2.4), (2.4137, INF),
+    ],
+    "expanded_uncertainty": [
+        (0.0371, 0.9731, 8.5), (12.5, 0.9, 3.3), (0.001, 0.99, 60.5), (470.0, 0.95, INF),
+    ],
     "type_b_degrees_of_freedom": [(0.13,), (0.31,), (0.0713,), (0.4321,), (0.9,)],
 }
 
@@ -44,25 +56,20 @@ def f32(x: float) -> float:
         return x
 
 
+ORACLES = {
+    "normal_cdf": lambda a: fm.ncdf(a[0]),
+    "normal_quantile": lambda a: fm.nquantile(a[0]),
+    "student_t_cdf": lambda a: fm.tcdf(a[0], a[1]),
+    "student_t_quantile": lambda a: fm.tquantile(a[0], a[1]),
+    "coverage_factor": lambda a: fm.coverage_factor(a[0], a[1]),
+    "coverage_probability": lambda a: fm.coverage_probability(a[0], a[1]),
+    "expanded_uncertainty": lambda a: a[0] * fm.coverage_factor(a[1], a[2]),
+    "type_b_degrees_of_freedom": lambda a: 1 / (2 * a[0] ** 2),
+}
+
+
 def oracle(name: str, a: list):
-    m = mpmath.mpf
-    if name == "normal_cdf":
-        return fm.ncdf(m(a[0]))
-    if name == "normal_quantile":
-        return fm.nquantile(m(a[0]))
-    if name == "student_t_cdf":
-        return fm.tcdf(m(a[0]), m(a[1]))
-    if name == "student_t_quantile":
-        return fm.tquantile(m(a[0]), m(a[1]))
-    if name == "coverage_factor":
-        return fm.coverage_factor(m(a[0]), m(a[1]))
-    if name == "coverage_probability":
-        return fm.coverage_probability(m(a[0]), m(a[1]))
-    if name == "expanded_uncertainty":
-        return m(a[0]) * fm.coverage_factor(m(a[1]), m(a[2]))
-    if name == "type_b_degrees_of_freedom":
-        return 1 / (2 * m(a[0]) ** 2)
-    raise KeyError(name)
+    return ORACLES[name]([mpmath.mpf(v) for v in a])
 
 
 def scale(name: str, a: list, o) -> mpmath.mpf:
