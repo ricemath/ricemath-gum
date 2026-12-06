@@ -22,6 +22,6 @@ validation:
     what: "scipy.stats.norm and scipy.stats.t cdf differences"
     test: tests/conformity.rs
   - route: P
-    what: "symmetric interval around y gives coverage_probability(k, nu); the whole line gives 1; swapping nothing is monotone in the width"
+    what: "symmetric interval around y gives coverage_probability(k, nu); the whole line gives 1; the value grows with the width of the interval"
     test: tests/conformity.rs
 types: [f32, f64]
