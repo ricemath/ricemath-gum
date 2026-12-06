@@ -1,6 +1,6 @@
 # SVERIF-2 report: release 0.1 checked against docs/sverif/dod.md
 
-Date 2026-12-06. No file under src/, capi/, wasm/, go/, python/, spec/ was changed.
+Date 2026-12-06. The binding-replay follow-up changes capi/tests/ only; production code and generated fixtures are unchanged.
 
 ## What was run
 
@@ -23,13 +23,25 @@ Date 2026-12-06. No file under src/, capi/, wasm/, go/, python/, spec/ was chang
   `cargo test --offline --test sverif -- --ignored` runs 0 tests.
 - Stubs: `grep -rnE 'todo!|unimplemented!|panic!' src/` finds no code line.
 - Docs: `python3 -I tools/lint/check_fn_docs.py`: 43 public functions have their sections.
-- Bindings (D5): the header lists 49 function names (each with `_f32`). `capi/tests/replay.rs`,
-  `capi/tests/mutants_1_eval.rs` and `capi/tests/threads.rs` replay fixture rows for 17 functions only
-  (combined_*, coverage_factor, coverage_probability, expanded_uncertainty, effective_degrees_of_freedom,
-  mc_summary, mixed_derivatives, monte_carlo_*, normal_*, sample, second_order, sensitivity_coefficients,
-  student_t_*, type_b_degrees_of_freedom, uniform_open). `capi/tests/smoke.c` calls the others once, without a
-  fixture replay and mostly without `_f32`. Python tests name each non-trivial function. Go
-  `replay_test.go` replays fixture rows by function name column.
+- Binding replay follow-up: `capi/tests/replay.rs` checks all 43 numerical header names in
+  both precisions (the earlier count of 49 was incorrect). The original replay covers 17 names;
+  `extra_double` and `extra_single` cover the remaining 26. `numerical_exports` reads the header;
+  the tests compare the actual replayed names with that inventory, so a new export cannot hide.
+- `model_fixture_rows` replays 109 sensitivity, 344 mixed-derivative, 15 second-order and 34 budget
+  rows per precision. `additional_fixture_rows` replays every case of the nine generated data tables,
+  including packed multivariate cases, error cases, output buffers and correlated Monte Carlo seeds.
+  Values use the oracle bounds, with X checks where supplied; correlated Monte Carlo uses the
+  fixture's statistical bound. No fixture was edited or regenerated.
+- Error evidence: `mutants_1_eval::error_details_name_kind_argument_and_reason` checks kinds 1–4,
+  argument position, field and reason, plus decoding names and unpositioned codes for 5–6.
+  `positioned_kinds_and_names_are_exact` checks every kind with positioned and signed status words.
+  `capi/src/lib.rs::tests::panic_keeps_output` exercises caught panic; kind 6 is reserved for a
+  future core error variant and cannot be induced from the present enum. Status/name/version utilities
+  have no numerical fixture or f32 counterpart; their contract tests replace numerical replay.
+- Binding surfaces were audited separately: wasm and Python replay enumerate the 43-name numbered
+  ABI and explicitly exclude budget fixtures (their models are outside Builtin); native ABI tests
+  exercise budget calls. Go pure has all 43 numerical APIs under Go names. Go cgo has its declared
+  17-function surface, not the whole pure-Go surface. No binding production code was changed.
 
 ## Tools missing
 
@@ -49,15 +61,12 @@ Date 2026-12-06. No file under src/, capi/, wasm/, go/, python/, spec/ was chang
 
 - F1, grade B: statements that were not individually checked in this run are SKIPPED (table below): fresh points
   exist for 8 functions only; the other functions of D2 and D3, the signature-by-signature comparison of D1,
-  the identities of D4, the binding surfaces of D5.3 to D5.10 and the doc review of D6 and D7 need more
+  the identities of D4, the doc review of D6 and D7 need more
   time or tools. Proof: the table. Follow-up SVERIF-FIX-1 and SVERIF-FIX-2.
-- F2, grade B: D5.11. The C replay tests (capi/tests/replay.rs, mutants_1_eval.rs) replay fixture rows for 17 of
-  the 49 functions. Not replayed there: contribution_shares, coverage_factor_arcsine, coverage_factor_trapezoidal,
-  coverage_probability_trapezoidal, coverage_region_*, gum_validation, mc_multivariate_summary,
-  monte_carlo_fixed_correlated, output_covariance, output_correlation, type_a_*, type_b_arcsine,
-  type_b_rectangular, type_b_triangular, type_b_trapezoidal, uncertainty_budget, uncertainty_contributions,
-  relative_uncertainty_power_model, and the `_f32` forms of mixed_derivatives, second_order and
-  sensitivity_coefficients. No binding lacks a function. Follow-up SVERIF-FIX-2.
+- F2 resolved by the binding-replay follow-up: all 43 present numerical C functions and their f32
+  forms now have fixture replay in `capi/tests/replay.rs`. Remaining cross-binding replay limitations
+  are explicit: numbered wasm/Python budget fixtures use unsupported Builtin models; Go cgo exports
+  only 17 functions. These are surface/model limits, not silently skipped C fixture coverage.
 
 No wrong result was found for the 8 functions at the fresh points (f64 and f32).
 
@@ -161,17 +170,17 @@ No wrong result was found for the 8 functions at the fresh points (f64 and f32).
 | D4.19 | SKIPPED | identity not tested in tests/sverif.rs (F1) |
 | D4.20 | SKIPPED | identity not tested in tests/sverif.rs (F1) |
 | D4.21 | SKIPPED | identity not tested in tests/sverif.rs (F1) |
-| D5.1 | SKIPPED | header read; symbol resolution not run (F1) |
-| D5.2 | SKIPPED | error kinds not decoded in this run (F1) |
-| D5.3 | SKIPPED | wasm names not enumerated (F1) |
-| D5.4 | SKIPPED | wasm failures not decoded (F1) |
-| D5.5 | SKIPPED | Go pure surface not compiled against the list (F1) |
-| D5.6 | SKIPPED | Go helper APIs not checked (F1) |
-| D5.7 | SKIPPED | Go error classes not checked (F1) |
-| D5.8 | SKIPPED | Go cgo surface not checked (F1) |
-| D5.9 | SKIPPED | Python surface not checked (F1) |
-| D5.10 | SKIPPED | Python errors not checked (F1) |
-| D5.11 | no | C replay covers 17 of 49 functions (F2) |
+| D5.1 | yes | header-derived inventory in capi/tests/replay.rs; 43 paired numerical exports resolve in compiled tests; version/error utilities have dedicated tests |
+| D5.2 | yes | mutants_1_eval error_details_name_kind_argument_and_reason and positioned_kinds_and_names_are_exact; capi panic_keeps_output; kind 6 reserved, decoding only |
+| D5.3 | yes | wasm/tests/replay.mjs checks functionNames against every numbered function except the explicitly documented budget model limitation; wasm native budget tests cover that API |
+| D5.4 | yes | wasm native core_errors_give_the_c_code_and_detail and remaining_errors_and_bad_counts; JS replay catches GumError and compares status/input; status-name contract is in wasm/src/lib.rs |
+| D5.5 | yes | all 43 names in this criterion occur in Go pure declarations; go/replay_test.go and module tests compile and replay both precisions |
+| D5.6 | yes | go/scalar_test.go, dual_test.go, jet_test.go and sampling_test.go exercise scalar operations, model/RNG contracts and the five distribution constructors |
+| D5.7 | yes | go/gum_test.go TestErrors checks Error/Is/As and field preservation for all three classes; replay_test.go classifies actual call failures |
+| D5.8 | yes | all 17 names in this criterion occur in go/cgo; gumcgo_test.go asserts 17 replayed functions in both precisions and tests callback panics |
+| D5.9 | yes | python/tests/test_replay.py test_every_function_covered compares all 43 declarations with the numbered ABI; test_part1.py/test_part2.py call both precisions, including budget |
+| D5.10 | yes | python/ricemath_gum/_errors.py maps kinds 1–6 and preserves status/position/field/reason; test_part1.py checks import and error contracts, test_part2.py checks actual error details |
+| D5.11 | yes | C: 43/43 numerical names, both precisions, oracle replay; wasm/Python: 42/43 fixture models plus native budget API tests; Go pure replay; cgo 17/17 declared APIs |
 | D5.12 | yes | each binding folder named separately above; pyo3 and SIMD absent from the base, deferred without a grade |
 | D6.1 | SKIPPED | units of each public item not read one by one (F1); check_fn_docs passes for 43 functions |
 | D6.2 | SKIPPED | doc review not done (F1) |
