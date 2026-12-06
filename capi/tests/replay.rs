@@ -802,6 +802,13 @@ macro_rules! extra_replay {
                     _ => unreachable!(),
                 }
             }
+            fn inventory(counts: &BTreeMap<&str, usize>) {
+                let header = numerical_exports($suffix == "_f32");
+                assert_eq!(header.len(), 43);
+                assert_eq!(header, numerical_exports($suffix != "_f32"));
+                let base = base_fixture_functions();
+                assert_eq!(counts.keys().copied().collect::<BTreeSet<_>>(), header.difference(&base).copied().collect());
+            }
             #[test]
             fn additional_fixture_rows() {
                 let start = std::time::Instant::now();
@@ -885,11 +892,7 @@ macro_rules! extra_replay {
                         }
                     }
                 }
-                let header = numerical_exports($suffix == "_f32");
-                assert_eq!(header.len(), 43);
-                assert_eq!(header, numerical_exports($suffix != "_f32"));
-                let base = base_fixture_functions();
-                assert_eq!(counts.keys().copied().collect::<BTreeSet<_>>(), header.difference(&base).copied().collect());
+                inventory(&counts);
                 println!("additional fixture counts {counts:?}, {:?}", start.elapsed());
             }
             #[test]
@@ -929,7 +932,7 @@ macro_rules! extra_replay {
                             _ => out[0],
                         };
                         // values.tsv: function variant n args error unit o o_dec scale k x.
-                        if f[5] == "eps" { oracle(&[got], f[7], f[8], f[9], false); }
+                        if f[5] == "eps" { oracle(&[got], f[7], f[8], f[9], false); if f[10] != "-" { oracle(&[got], f[10], f[8], f[9], false); } }
                         else { assert!((got.to_f64()-f[7].parse::<f64>().unwrap()).abs() <= f[9].parse::<f64>().unwrap()*f[8].parse::<f64>().unwrap()); }
                     } else { assert!(out.iter().all(|x| x.to_bits() == F::from_f64(-123.0).to_bits())); }
                     *counts.entry(name).or_insert(0) += 1;
