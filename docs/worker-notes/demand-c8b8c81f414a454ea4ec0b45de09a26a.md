@@ -3,3 +3,4 @@ I will add fixture-backed coverage for missing C binding functions and precision
 I will verify error details and audit the other binding surfaces with concrete evidence.
 I will run focused tests and the declared gate, keeping production code unchanged.
 The existing C replay skips derivatives and budgets and does not read the newer generated tables; I will add oracle-column checks for both precisions.
+- 2026-12-06T23:53:57Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: capi/tests/replay.rs, docs/worker-notes/demand-c8b8c81f414a454ea4ec0b45de09a26a.md.
