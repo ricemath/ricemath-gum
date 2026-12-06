@@ -1,0 +1,27 @@
+# Draft spec (not checked by tools/check_specs.py; move to spec/ when the row starts).
+name: sample_exponential
+module: sampling_exponential
+status: proposed
+row: PROPOSED-sample_exponential
+functions: [sample_exponential]
+signatures: |
+  pub fn sample_exponential<T: Float, R: RandomSource>(mean: T, rng: &mut R) -> Result<T, Error>
+summary: "one value of the exponential distribution (a quantity known to be positive with a given mean); the PLAN.md list of later distributions names it"
+fixture: "none yet: the generator in tools/oracle writes it in the row that implements this spec"
+formula: "x = -mean ln(u), u = uniform_open(rng), exact in (0, 1), so x is finite and > 0"
+range_note: "mean finite > 0 (InvalidInput mean)"
+citations:
+  - source: "JCGM 101:2008, Table 1 (distributions of the prior knowledge); free from the BIPM; not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits on the formula above; named error rows"
+    test: tests/sampling_exponential.rs
+  - route: X
+    what: "the float64 mirror of the method on the same uniform values (as the sampling spec)"
+    test: tests/sampling_exponential.rs
+  - route: P
+    what: "support x > 0; determinism of a seed; the mean of many values within 6 standard errors"
+    test: tests/sampling_exponential.rs
+types: [f32, f64]

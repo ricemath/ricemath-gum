@@ -1,0 +1,27 @@
+# Draft spec (not checked by tools/check_specs.py; move to spec/ when the row starts).
+name: type_a_pooled
+module: type_a_pooled
+status: proposed
+row: PROPOSED-type_a_pooled
+functions: [type_a_pooled_evaluation]
+signatures: |
+  pub fn type_a_pooled_evaluation<T: Float>(groups: &[&[T]], n_new: usize) -> Result<TypeA<T>, Error>
+summary: "the pooled standard deviation of several series and the uncertainty of a mean of n_new new observations"
+fixture: "none yet: the generator in tools/oracle writes it in the row that implements this spec"
+formula: "s_p^2 = sum_g (n_g - 1) s_g^2 / sum_g (n_g - 1); u = s_p / sqrt(n_new); nu = sum_g (n_g - 1)"
+range_note: "every group has 2 or more finite values (InvalidInput groups); n_new >= 1 (InvalidInput n_new)"
+citations:
+  - source: "JCGM 100:2008 (GUM); free from the BIPM; not read (GUM 4.2.4)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits on the formula above; named error rows"
+    test: tests/type_a_pooled.rs
+  - route: X
+    what: "numpy var(ddof=1) per group, weighted by hand in float64"
+    test: tests/type_a_pooled.rs
+  - route: P
+    what: "one group gives type_a_evaluation with n_new = n; swapping groups gives the same bits within bounds; equal groups give the group s"
+    test: tests/type_a_pooled.rs
+types: [f32, f64]
