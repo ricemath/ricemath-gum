@@ -367,12 +367,9 @@ fn error_details_name_kind_argument_and_reason() {
         let argument = (d.code > 255).then(|| (d.code >> 8) - 1);
         assert_eq!(argument, position);
         // SAFETY: detail arrays are initialized, NUL-terminated strings.
-        let (actual_field, actual_reason) = unsafe {
-            (
-                CStr::from_ptr(d.field.as_ptr()),
-                CStr::from_ptr(d.reason.as_ptr()),
-            )
-        };
+        let actual_field = unsafe { CStr::from_ptr(d.field.as_ptr()) };
+        // SAFETY: detail reason is initialized and NUL-terminated.
+        let actual_reason = unsafe { CStr::from_ptr(d.reason.as_ptr()) };
         assert_eq!(actual_field.to_str().unwrap(), field);
         assert_eq!(actual_reason.to_str().unwrap(), reason);
     }
@@ -381,12 +378,9 @@ fn error_details_name_kind_argument_and_reason() {
     let code = unsafe { rm_gum_normal_cdf(0.0, ptr::null_mut(), &raw mut d) };
     assert_eq!((rm_gum_error_kind(code), (code >> 8) - 1), (4, 1));
     // SAFETY: the C boundary writes initialized NUL-terminated text arrays.
-    let (field, reason) = unsafe {
-        (
-            CStr::from_ptr(d.field.as_ptr()),
-            CStr::from_ptr(d.reason.as_ptr()),
-        )
-    };
+    let field = unsafe { CStr::from_ptr(d.field.as_ptr()) };
+    // SAFETY: the boundary writes initialized NUL-terminated reason text.
+    let reason = unsafe { CStr::from_ptr(d.reason.as_ptr()) };
     assert_eq!(field, c"out");
     assert_eq!(reason, c"the pointer is null");
     // Kinds 5 and 6 have no argument: panic is boundary-generated and unknown is reserved.
@@ -394,9 +388,7 @@ fn error_details_name_kind_argument_and_reason() {
         assert_eq!(rm_gum_error_kind(code), code);
         assert_eq!(code >> 8, 0);
         // SAFETY: the name export returns a static NUL-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_gum_error_kind_name(code)) },
-            name
-        );
+        let actual = unsafe { CStr::from_ptr(rm_gum_error_kind_name(code)) };
+        assert_eq!(actual, name);
     }
 }
