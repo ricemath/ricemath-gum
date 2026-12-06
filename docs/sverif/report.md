@@ -32,6 +32,8 @@ Date 2026-12-06. The binding-replay follow-up changes capi/tests/ only; producti
   including packed multivariate cases, error cases, output buffers and correlated Monte Carlo seeds.
   Values use the oracle bounds, with X checks where supplied; correlated Monte Carlo uses the
   fixture's statistical bound. No fixture was edited or regenerated.
+- Additional runtime audit: Python kinds 1–6 were passed positioned detail records; each raised
+  the declared subclass and preserved status, position, field and reason.
 - Error evidence: `mutants_1_eval::error_details_name_kind_argument_and_reason` checks kinds 1–4,
   argument position, field and reason, plus decoding names and unpositioned codes for 5–6.
   `positioned_kinds_and_names_are_exact` checks every kind with positioned and signed status words.
