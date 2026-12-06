@@ -11,7 +11,7 @@ script tries to import scipy from PATH (route X); a missing package gives `-`.
 from __future__ import annotations
 
 import argparse
-import datetime
+import datetime as dt
 import struct
 import sys
 from pathlib import Path
@@ -76,7 +76,7 @@ def scale(name: str, a: list, o) -> mpmath.mpf:
     """|o| + sum |a_i do/da_i| (the rounding of each argument), as in the fixture header."""
     s = abs(o)
     for i, v in enumerate(a):
-        if v == INF or v == 0:
+        if v in (INF, 0):
             continue
 
         def g(x, i=i):
@@ -92,7 +92,7 @@ def fixture_keys() -> set:
     keys = set()
     for fn in ("values.tsv", "values_f32.tsv"):
         for line in (ROOT / "tests" / "fixtures" / fn).read_text().splitlines():
-            if line.startswith("#") or line.startswith("function"):
+            if line.startswith(("#", "function")):
                 continue
             f = line.split("\t")
             if len(f) < 4 or f[3] == "-":
@@ -135,10 +135,13 @@ def main() -> None:
         except ImportError:
             version = "none"
     out.append(
-        f"# generator: tools/sverif/fresh_points.py {datetime.date.today().isoformat()} "
+        f"# generator: tools/sverif/fresh_points.py {dt.date.today().isoformat()} "
         f"mpmath {mpmath.__version__} upstream {version}"
     )
-    out.append("# columns: function; args (float32-exact decimals); oracle (17 digits); scale (unit eps); upstream or '-'")
+    out.append(
+        "# columns: function; args (float32-exact decimals); oracle (17 digits); "
+        "scale (unit eps); upstream or '-'"
+    )
     for name, rows in POINTS.items():
         for raw in rows:
             a = [f32(v) for v in raw]
@@ -150,7 +153,13 @@ def main() -> None:
             args = ",".join(repr(v) for v in a)
             out.append(
                 "\t".join(
-                    [name, args, mpmath.nstr(o, 17), mpmath.nstr(sc, 17), upstream(ns.upstream_src, name, a)]
+                    [
+                        name,
+                        args,
+                        mpmath.nstr(o, 17),
+                        mpmath.nstr(sc, 17),
+                        upstream(ns.upstream_src, name, a),
+                    ]
                 )
             )
     target = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
