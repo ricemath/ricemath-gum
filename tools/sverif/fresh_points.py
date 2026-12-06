@@ -11,16 +11,19 @@ script tries to import scipy from PATH (route X); a missing package gives `-`.
 from __future__ import annotations
 
 import argparse
+import importlib
 import struct
 import sys
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
+
+import mpmath as mp
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
-import formulas as fm  # noqa: E402
-import mpmath  # noqa: E402
+fm = importlib.import_module("formulas")
 
 INF = float("inf")
 
@@ -93,28 +96,28 @@ def f32(x: float) -> float:
         return x
 
 
-def oracle(name: str, a: list) -> mpmath.mpf:
+def oracle(name: str, a: Sequence[float | mp.mpf]) -> mp.mpf:
     """Oracle value of one function at the arguments a."""
-    return ORACLES[name]([mpmath.mpf(v) for v in a])
+    return ORACLES[name]([mp.mpf(v) for v in a])
 
 
-def scale(name: str, a: list, o: mpmath.mpf) -> mpmath.mpf:
+def scale(name: str, a: list[float], o: mp.mpf) -> mp.mpf:
     """|o| + sum |a_i do/da_i| (the rounding of each argument), as in the fixture header."""
     s = abs(o)
     for i, v in enumerate(a):
         if v in {INF, 0}:
             continue
 
-        def g(x: mpmath.mpf, i: int = i) -> mpmath.mpf:
-            b = [mpmath.mpf(w) for w in a]
+        def g(x: mp.mpf, i: int = i) -> mp.mpf:
+            b = [mp.mpf(w) for w in a]
             b[i] = x
             return oracle(name, b)
 
-        s += abs(mpmath.mpf(v) * mpmath.diff(g, mpmath.mpf(v)))
+        s += abs(mp.mpf(v) * mp.diff(g, mp.mpf(v)))
     return s
 
 
-def fixture_keys() -> set:
+def fixture_keys() -> set[tuple[str, tuple[float, ...]]]:
     """Set of (function, args) of tests/fixtures/, as float64 and as float32."""
     keys = set()
     for fn in ("values.tsv", "values_f32.tsv"):
@@ -130,13 +133,13 @@ def fixture_keys() -> set:
     return keys
 
 
-def upstream(src: str | None, name: str, a: list) -> str:
+def upstream(src: str | None, name: str, a: list[float]) -> str:
     """Upstream value as text, or `-` when there is none."""
     if src is None:
         return "-"
     sys.path.insert(0, src)
     try:
-        from scipy import stats  # noqa: PLC0415
+        stats = importlib.import_module("scipy.stats")
     except ImportError:
         return "-"
     funcs = {"normal_cdf": stats.norm.cdf, "normal_quantile": stats.norm.ppf}
@@ -150,14 +153,14 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
     ns = ap.parse_args()
-    mpmath.mp.dps = 60
+    mp.mp.dps = 60
     keys = fixture_keys()
     out = []
     version = "none"
     if ns.upstream_src:
         try:
             sys.path.insert(0, ns.upstream_src)
-            import scipy  # noqa: PLC0415
+            scipy = importlib.import_module("scipy")
 
             version = scipy.__version__
         except ImportError:
@@ -165,7 +168,7 @@ def main() -> None:
     today = datetime.now(tz=UTC).date().isoformat()
     out.append(
         f"# generator: tools/sverif/fresh_points.py {today} "
-        f"mpmath {mpmath.__version__} upstream {version}"
+        f"mpmath {mp.__version__} upstream {version}"
     )
     out.append(
         "# columns: function; args (float32-exact decimals); oracle (17 digits); "
@@ -180,7 +183,7 @@ def main() -> None:
             o = oracle(name, a)
             sc = scale(name, a, o)
             args = ",".join(repr(v) for v in a)
-            row = [name, args, mpmath.nstr(o, 17), mpmath.nstr(sc, 17)]
+            row = [name, args, mp.nstr(o, 17), mp.nstr(sc, 17)]
             row.append(upstream(ns.upstream_src, name, a))
             out.append("\t".join(row))
     target = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
