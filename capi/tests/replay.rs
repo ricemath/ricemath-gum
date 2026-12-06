@@ -623,3 +623,115 @@ suite!(
     include_str!("../../tests/fixtures/values_f32.tsv"),
     1199
 );
+
+/// Generated-table replay: the oracle supplies values and bounds, never the core under test.
+fn numbers<T: Float>(s: &str) -> Vec<T> {
+    s.split(',').filter(|s| *s != "-").map(|s| T::from_f64(s.parse().unwrap())).collect()
+}
+fn oracle<T: Float>(got: &[T], want: &str, scale: &str, k: &str, stochastic: bool) {
+    let want = numbers::<f64>(want);
+    let scale = numbers::<f64>(scale);
+    assert_eq!(got.len(), want.len());
+    assert_eq!(got.len(), scale.len());
+    for ((g, w), s) in got.iter().zip(want).zip(scale) {
+        let bound = k.parse::<f64>().unwrap() * s * if stochastic { 1.0 } else { T::EPSILON.to_f64() };
+        assert!(g.to_f64().to_bits() == w.to_bits() || (g.to_f64() - w).abs() <= bound,
+            "oracle: {g} vs {w}, bound {bound}");
+    }
+}
+fn fixture_status(status: i32, d: &RmGumErrorDetail, error: &str) {
+    assert_eq!(status, d.code);
+    let (field, reason) = text(d);
+    if error == "-" {
+        assert_eq!(status, 0);
+        assert!(field.is_empty() && reason.is_empty());
+    } else {
+        let (kind, input) = match error {
+            "NoValue" => (2, None),
+            "NoConvergence" => (3, None),
+            e => (1, Some(e.strip_prefix("InvalidInput:").unwrap_or(e))),
+        };
+        assert_eq!(rm_gum_error_kind(status), kind, "{error}: {field}: {reason}");
+        assert!(!reason.is_empty(), "{error}: missing reason");
+        if let Some(input) = input { assert_eq!(field, input); }
+    }
+}
+macro_rules! extra_replay {
+    ($module:ident, $ty:ty, $pick:ident, $suffix:literal) => {
+        mod $module {
+            use super::*;
+            use gum::{Jet, Dual, Scalar};
+            type F = $ty;
+            unsafe extern "C" fn dual(x: *const F, n: usize, ctx: *mut c_void, out: *mut F) -> F {
+                // SAFETY: the callback ABI supplies n pairs and a live model context.
+                let (x, m) = unsafe { (core::slice::from_raw_parts(x, 2*n), &*ctx.cast::<models::TestModel>()) };
+                let v: Vec<_> = x.chunks_exact(2).map(|v| Dual { value: v[0], derivative: v[1] }).collect();
+                let y: Dual<F> = m.eval(&v);
+                // SAFETY: the callback ABI provides nine writable slots.
+                unsafe { core::slice::from_raw_parts_mut(out, 9) }[0] = y.derivative;
+                y.value
+            }
+            unsafe extern "C" fn jet(x: *const F, n: usize, ctx: *mut c_void, out: *mut F) -> F {
+                // SAFETY: the callback ABI supplies n ten-slot jets and a live model context.
+                let (x, m) = unsafe { (core::slice::from_raw_parts(x, 10*n), &*ctx.cast::<models::TestModel>()) };
+                let v: Vec<_> = x.chunks_exact(10).map(|v| Jet { coefficients: v.try_into().unwrap() }).collect();
+                let y: Jet<F> = m.eval(&v);
+                // SAFETY: the callback ABI provides nine writable slots.
+                unsafe { core::slice::from_raw_parts_mut(out, 9) }.copy_from_slice(&y.coefficients[1..]);
+                y.value()
+            }
+            unsafe extern "C" fn linear(x: *const F, n: usize, ctx: *mut c_void) -> F {
+                // SAFETY: caller keeps n inputs and n coefficients live throughout the call.
+                let (x, c) = unsafe { (core::slice::from_raw_parts(x, n), core::slice::from_raw_parts(ctx.cast::<F>(), n)) };
+                x.iter().zip(c).fold(0.0, |s, (x,c)| s + x*c)
+            }
+            #[test]
+            fn model_fixture_rows() {
+                let start = std::time::Instant::now();
+                let data = include_str!(concat!("../../tests/fixtures/values", $suffix, ".tsv"));
+                let mut counts = BTreeMap::new();
+                for line in data.lines().filter(|l| !l.starts_with('#')).skip(1) {
+                    let f: Vec<_> = line.split('\t').collect();
+                    let name = f[0];
+                    if !matches!(name, "sensitivity_coefficients" | "mixed_derivatives" | "second_order_standard_uncertainty" | "uncertainty_budget") { continue; }
+                    let n: usize = f[2].parse().unwrap();
+                    let a = numbers::<F>(f[3]);
+                    let parts: Vec<_> = f[1].split('/').collect();
+                    let mut m = models::TestModel::from_name(parts[0]);
+                    let ctx = (&raw mut m).cast();
+                    let mut out = [-123.0; 10];
+                    let mut c = vec![-123.0; n];
+                    let mut d = dirty();
+                    // SAFETY: every buffer covers the stated length and is disjoint; contexts live until return.
+                    let status = unsafe { match name {
+                        "sensitivity_coefficients" => $pick!(rm_gum_sensitivity_coefficients, rm_gum_sensitivity_coefficients_f32)(Some(dual), ctx, a.as_ptr(), a.len(), c.as_mut_ptr(), c.len(), out.as_mut_ptr(), &raw mut d),
+                        "mixed_derivatives" => $pick!(rm_gum_mixed_derivatives, rm_gum_mixed_derivatives_f32)(Some(jet), ctx, a.as_ptr(), a.len(), parts[1][1..].parse().unwrap(), parts[2][1..].parse().unwrap(), out.as_mut_ptr(), &raw mut d),
+                        "second_order_standard_uncertainty" => $pick!(rm_gum_second_order_standard_uncertainty, rm_gum_second_order_standard_uncertainty_f32)(Some(jet), ctx, a.as_ptr(), n, a[n..].as_ptr(), a.len()-n, out.as_mut_ptr(), &raw mut d),
+                        _ => {
+                            let r = if parts[1] == "corr" { &a[3*n..a.len()-1] } else { &a[0..0] };
+                            $pick!(rm_gum_uncertainty_budget, rm_gum_uncertainty_budget_f32)(Some(dual), ctx, a.as_ptr(), n, a[n..].as_ptr(), n, a[2*n..].as_ptr(), n, r.as_ptr(), r.len(), *a.last().unwrap(), c.as_mut_ptr(), c.len(), out.as_mut_ptr(), &raw mut d)
+                        }
+                    }};
+                    fixture_status(status, &d, f[4]);
+                    if status == 0 {
+                        let field = *parts.last().unwrap();
+                        let got = match name {
+                            "sensitivity_coefficients" => if field == "value" { out[0] } else { c[field[1..].parse::<usize>().unwrap()] },
+                            "mixed_derivatives" => out[["value", "d_i", "d_j", "d_ii", "d_ij", "d_jj", "d_iii", "d_iij", "d_ijj", "d_jjj"].iter().position(|s| *s == field).unwrap()],
+                            "uncertainty_budget" => out[["y", "uc", "nu_eff", "k", "U"].iter().position(|s| *s == field).unwrap()],
+                            _ => out[0],
+                        };
+                        // values.tsv: function variant n args error unit o o_dec scale k x.
+                        if f[5] == "eps" { oracle(&[got], f[7], f[8], f[9], false); }
+                        else { assert!((got.to_f64()-f[7].parse::<f64>().unwrap()).abs() <= f[9].parse::<f64>().unwrap()*f[8].parse::<f64>().unwrap()); }
+                    } else { assert!(out.iter().all(|x| x.to_bits() == (-123.0 as F).to_bits())); }
+                    *counts.entry(name).or_insert(0) += 1;
+                }
+                assert_eq!(counts.len(), 4);
+                println!("model fixture counts {counts:?}, {:?}", start.elapsed());
+            }
+        }
+    }
+}
+extra_replay!(extra_double, f64, pick64, "");
+extra_replay!(extra_single, f32, pick32, "_f32");
