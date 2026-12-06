@@ -8,3 +8,4 @@ Added C fixture dispatch for shape/region coverage, Type A/B, contributions, mul
 Both precisions now pass all newly added oracle checks (502 model rows and 704 additional rows each). Gate caught a function-length lint; I am splitting the dispatcher before rerunning it.
 Added a header-derived inventory assertion, corrected the numerical export count to 43, and added explicit error-detail decoding. Focused replay passes; the full gate is running.
 The inventory accounts for all 43 C numerical functions in both precisions. Explicit error decoding now covers details for kinds 1–4 and names/positions for reserved kinds 5–6; Clippy safety-comment corrections are complete.
+Focused tests pass: 8 C replay tests and 9 callback/error tests. Workspace Clippy passes; the gate has reached the workspace tests after fixture and lint checks.
