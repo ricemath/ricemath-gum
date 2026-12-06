@@ -4,6 +4,10 @@ Date 2026-12-06. No file under src/, capi/, wasm/, go/, python/, spec/ was chang
 
 ## What was run
 
+- Retained-review gate recheck: using `target/sverif-tmp` for `TMPDIR` fails the existing MATLAB
+  package-install test with `Package output must be outside the checkout` (2/3 package tests pass).
+  Using a temporary directory unique to this run under `/tmp` instead makes all 3 package tests pass.
+  The cache remains `target/sverif-cache`; no protected source file was changed.
 - `python3 -I tools/sverif/fresh_points.py` writes `tests/sverif/generated/fresh_points.tsv` (mpmath 1.3.0,
   route O, 60 digits; inputs rounded to f32 first, none equal to a fixture row after rounding to f32 or f64).
   Functions covered: normal_cdf, normal_quantile, student_t_cdf, student_t_quantile, coverage_factor,
