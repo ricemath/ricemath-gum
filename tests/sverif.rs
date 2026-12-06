@@ -13,7 +13,7 @@ use ricemath_gum::{
 
 const TABLE: &str = include_str!("sverif/generated/fresh_points.tsv");
 
-/// The factor `k` of the fixture header for each function (64 normal_cdf, 256 the others).
+/// The factor `k` of the fixture header for each function (64 `normal_cdf`, 256 the others).
 fn k_of(function: &str) -> f64 {
     match function {
         "normal_cdf" => 64.0,
@@ -45,7 +45,10 @@ fn replay_fresh<T: Float>(function: &str) -> usize {
             continue;
         }
         rows += 1;
-        let a: Vec<T> = f[1].split(',').map(|v| T::from_f64(v.parse().unwrap())).collect();
+        let a: Vec<T> = f[1]
+            .split(',')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect();
         let o: f64 = f[2].parse().unwrap();
         let scale: f64 = f[3].parse().unwrap();
         let bound = k_of(function) * T::EPSILON.to_f64() * scale;
@@ -53,7 +56,11 @@ fn replay_fresh<T: Float>(function: &str) -> usize {
             Ok(y) => {
                 let err = (y.to_f64() - o).abs();
                 if err > bound {
-                    failures.push(format!("{function}({}): got {:e}, oracle {o:e}, bound {bound:e}", f[1], y.to_f64()));
+                    failures.push(format!(
+                        "{function}({}): got {:e}, oracle {o:e}, bound {bound:e}",
+                        f[1],
+                        y.to_f64()
+                    ));
                 }
             }
             Err(e) => failures.push(format!("{function}({}): error {e:?}", f[1])),
@@ -113,20 +120,48 @@ fn edges<T: Float>() {
     for p in [T::ZERO, T::ONE, nan] {
         assert!(invalid(student_t_quantile(p, T::from_f64(3.0)), "p"));
     }
+    edges_coverage::<T>();
+}
+
+fn edges_coverage<T: Float>() {
+    let nan = T::NAN;
+    let inf = T::INFINITY;
     // coverage: nu = +inf is allowed, p and k domains
     assert!(coverage_factor(T::from_f64(0.9), inf).is_ok());
     for p in [T::ZERO, T::ONE, nan] {
         assert!(invalid(coverage_factor(p, T::from_f64(5.0)), "p"));
     }
     assert!(invalid(coverage_factor(T::from_f64(0.9), T::ZERO), "nu"));
-    assert!(invalid(coverage_probability(T::from_f64(-1.0), T::ONE), "k"));
+    assert!(invalid(
+        coverage_probability(T::from_f64(-1.0), T::ONE),
+        "k"
+    ));
     assert!(invalid(coverage_probability(nan, T::ONE), "k"));
-    assert_eq!(coverage_probability(inf, T::from_f64(4.0)).unwrap().to_f64(), 1.0);
-    assert_eq!(coverage_probability(T::ZERO, T::from_f64(4.0)).unwrap().to_f64(), 0.0);
-    assert!(invalid(expanded_uncertainty(T::from_f64(-1.0), T::from_f64(0.9), T::ONE), "u_c"));
-    assert!(invalid(expanded_uncertainty(inf, T::from_f64(0.9), T::ONE), "u_c"));
+    assert_eq!(
+        coverage_probability(inf, T::from_f64(4.0))
+            .unwrap()
+            .to_f64(),
+        1.0
+    );
+    assert_eq!(
+        coverage_probability(T::ZERO, T::from_f64(4.0))
+            .unwrap()
+            .to_f64(),
+        0.0
+    );
+    assert!(invalid(
+        expanded_uncertainty(T::from_f64(-1.0), T::from_f64(0.9), T::ONE),
+        "u_c"
+    ));
+    assert!(invalid(
+        expanded_uncertainty(inf, T::from_f64(0.9), T::ONE),
+        "u_c"
+    ));
     // type B degrees of freedom: zero relative uncertainty gives +inf, negative is invalid
-    assert_eq!(type_b_degrees_of_freedom(T::ZERO).unwrap().to_f64(), f64::INFINITY);
+    assert_eq!(
+        type_b_degrees_of_freedom(T::ZERO).unwrap().to_f64(),
+        f64::INFINITY
+    );
     assert!(type_b_degrees_of_freedom(T::from_f64(-0.1)).is_err());
 }
 
