@@ -1,0 +1,27 @@
+# Draft spec (not checked by tools/check_specs.py; move to spec/ when the row starts).
+name: standard_uncertainty_from_expanded
+module: expanded
+status: proposed
+row: PROPOSED-standard_uncertainty_from_expanded
+functions: [standard_uncertainty_from_expanded]
+signatures: |
+  pub fn standard_uncertainty_from_expanded<T: Float>(big_u: T, p: T, nu: T) -> Result<T, Error>
+summary: "the standard uncertainty from a stated expanded uncertainty, coverage probability and degrees of freedom (inverse of expanded_uncertainty)"
+fixture: "none yet: the generator in tools/oracle writes it in the row that implements this spec"
+formula: "u = U / k_p, k_p = coverage_factor(p, nu); with a stated k: u = U / k"
+range_note: "U finite >= 0 (InvalidInput big_u); p and nu as coverage_factor"
+citations:
+  - source: "JCGM 100:2008 (GUM); free from the BIPM; not read (GUM 4.3.4, 7.2.7)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits on the formula above; named error rows"
+    test: tests/expanded.rs
+  - route: X
+    what: "scipy.stats.t.ppf on target-rounded inputs"
+    test: tests/expanded.rs
+  - route: P
+    what: "expanded_uncertainty(u, p, nu) then this function returns u within the bounds; nu = inf with p = 0.9545 gives about U / 2"
+    test: tests/expanded.rs
+types: [f32, f64]
