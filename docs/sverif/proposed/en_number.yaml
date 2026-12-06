@@ -1,0 +1,27 @@
+# Draft spec (not checked by tools/check_specs.py; move to spec/ when the row starts).
+name: en_number
+module: proficiency
+status: proposed
+row: PROPOSED-en_number
+functions: [en_number]
+signatures: |
+  pub fn en_number<T: Float>(x: T, u_x: T, x_ref: T, u_ref: T) -> Result<T, Error>
+summary: "the En number of a laboratory result against a reference value, with expanded uncertainties (interlaboratory comparison)"
+fixture: "none yet: the generator in tools/oracle writes it in the row that implements this spec"
+formula: "En = (x - x_ref) / sqrt(U_x^2 + U_ref^2), the root scaled by the larger term; |En| <= 1 is satisfactory"
+range_note: "all finite; U_x, U_ref >= 0 and not both 0 (NoValue)"
+citations:
+  - source: "ISO 13528 and ISO/IEC 17043 (standards, paid; the formula is textbook); the owner must decide whether to cite them"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits on the formula above; named error rows"
+    test: tests/proficiency.rs
+  - route: X
+    what: "numpy hypot in float64"
+    test: tests/proficiency.rs
+  - route: P
+    what: "En(x, x) = 0; the sign follows x - x_ref; swapping the two results negates En"
+    test: tests/proficiency.rs
+types: [f32, f64]

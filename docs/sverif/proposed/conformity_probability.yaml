@@ -1,0 +1,27 @@
+# Draft spec (not checked by tools/check_specs.py; move to spec/ when the row starts).
+name: conformity_probability
+module: conformity
+status: proposed
+row: PROPOSED-conformity_probability
+functions: [conformity_probability]
+signatures: |
+  pub fn conformity_probability<T: Float>(y: T, u: T, nu: T, lower: T, upper: T) -> Result<T, Error>
+summary: "the probability that the measurand is inside a tolerance interval, given the estimate and its standard uncertainty (conformity assessment)"
+fixture: "none yet: the generator in tools/oracle writes it in the row that implements this spec"
+formula: "P = F((upper - y) / u) - F((lower - y) / u), F the t distribution (normal for nu = inf); lower tail forms, so no cancellation far from y"
+range_note: "y, u finite, u > 0 (InvalidInput u); lower < upper (InvalidInput lower); nu > 0 or inf"
+citations:
+  - source: "JCGM 106:2012, Role of measurement uncertainty in conformity assessment; free from the BIPM; not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits on the formula above; named error rows"
+    test: tests/conformity.rs
+  - route: X
+    what: "scipy.stats.norm and scipy.stats.t cdf differences"
+    test: tests/conformity.rs
+  - route: P
+    what: "symmetric interval around y gives coverage_probability(k, nu); the whole line gives 1; the value grows with the width of the interval"
+    test: tests/conformity.rs
+types: [f32, f64]

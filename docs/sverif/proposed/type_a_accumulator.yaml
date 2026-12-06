@@ -1,0 +1,27 @@
+# Draft spec (not checked by tools/check_specs.py; move to spec/ when the row starts).
+name: type_a_accumulator
+module: type_a_stream
+status: proposed
+row: PROPOSED-type_a_accumulator
+functions: [TypeAAccumulator::new, push, evaluate]
+signatures: |
+  impl<T: Float> TypeAAccumulator<T> { pub fn new() -> Self; pub fn push(&mut self, x: T) -> Result<(), Error>; pub fn evaluate(&self) -> Result<TypeA<T>, Error> }
+summary: "a running Type A evaluation (one observation at a time, no slice, no allocation) for instruments that stream readings"
+fixture: "none yet: the generator in tools/oracle writes it in the row that implements this spec"
+formula: "Welford update m += (x - m) / n, s2 += (x - m_old)(x - m_new); the result as type_a_evaluation; compensated sums are not needed"
+range_note: "x finite (InvalidInput x); evaluate needs n >= 2 (NoValue)"
+citations:
+  - source: "Welford (1962) paper; not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits on the formula above; named error rows"
+    test: tests/type_a_stream.rs
+  - route: X
+    what: "numpy mean and std(ddof=1) of the same observations"
+    test: tests/type_a_stream.rs
+  - route: P
+    what: "pushing a slice gives type_a_evaluation of it within k eps; order of pushes changes the result only within the bound"
+    test: tests/type_a_stream.rs
+types: [f32, f64]
