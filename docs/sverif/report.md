@@ -8,10 +8,15 @@ Date 2026-12-06. No file under src/, capi/, wasm/, go/, python/, spec/ was chang
   package-install test with `Package output must be outside the checkout` (2/3 package tests pass).
   Using a temporary directory unique to this run under `/tmp` instead makes all 3 package tests pass.
   The cache remains `target/sverif-cache`; no protected source file was changed.
+- The gate rerun passes every stage through XLL compilation/static analysis, including MATLAB,
+  22 Excel Node tests and 106 Python tests. It exits 1 at the final Wine harness before assertions:
+  `wineserver: mkdir <runtime server directory>: Read-only file system` (path redacted).
+  Private runtime-directory overrides and unsetting `XDG_RUNTIME_DIR` give the same failure.
+  SKIPPED: XLL harness execution and a final `GATE GREEN`; this environment limitation belongs to F1.
 - `python3 -I tools/sverif/fresh_points.py` writes `tests/sverif/generated/fresh_points.tsv` (mpmath 1.3.0,
   route O, 60 digits; inputs rounded to f32 first, none equal to a fixture row after rounding to f32 or f64).
   Functions covered: normal_cdf, normal_quantile, student_t_cdf, student_t_quantile, coverage_factor,
-  coverage_probability, expanded_uncertainty, type_b_degrees_of_freedom (5 to 6 inputs each, near the range ends,
+  coverage_probability, expanded_uncertainty, type_b_degrees_of_freedom (4 to 6 inputs each, near the range ends,
   both sides of p = 0.5, nu below 1, nu = +inf).
 - `cargo test --offline --test sverif`: 6 tests pass (fresh points f64 and f32, edges and error variants f64
   and f32, properties f64 and f32). No test is ignored: no finding of grade C, D or F was found, so
@@ -179,6 +184,6 @@ No wrong result was found for the 8 functions at the fresh points (f64 and f32).
 | D7.4 | SKIPPED | not checked (F1) |
 | D7.5 | SKIPPED | not checked (F1) |
 | D7.6 | SKIPPED | not checked (F1) |
-| D7.7 | SKIPPED | not checked (F1) |
+| D7.7 | no | gate exits 1 at Wine startup on a read-only runtime directory; all preceding stages pass (F1) |
 
 SVERIF: B 2026-12-06 f8b46a977b687329e041edc95357d6e51d5aea77
