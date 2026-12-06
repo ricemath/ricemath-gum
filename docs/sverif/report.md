@@ -24,6 +24,11 @@ Date 2026-12-06. No file under src/, capi/, wasm/, go/, python/, spec/ was chang
 
 ## Tools missing
 
+- Retained-review recheck: strict Ruff and lint-standard checks pass after removing generator
+  suppressions and completing annotations. The six SVERIF tests pass; the ignored-test run has zero tests.
+- SKIPPED: regenerating fresh points during this recheck: `python3 -I tools/sverif/fresh_points.py`
+  reports `ModuleNotFoundError: No module named mpmath`. Existing generated points are preserved.
+  No network was used. This unavailable source is included in F1.
 - numpy and scipy are not installed: route X (`--upstream-src`) gave `upstream none`, the column holds `-`.
   SKIPPED: route X comparison of the fresh points.
 - `cargo public-api` and `cargo llvm-cov` were not run. SKIPPED: API list diff (the `pub use` lines of
