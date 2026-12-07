@@ -5,7 +5,7 @@ Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
 The inputs are chosen inside the main range, near the ends of each range_note and on each side of a
 regime change. Every input is rounded to float32 first, so the same row serves f32 and f64. The
 oracle evaluates the specified mathematics independently with mpmath at 60 digits.
-With `--upstream-src PATH` the script tries to import scipy from PATH (route X); 
+With `--upstream-src PATH` the script tries to import scipy from PATH (route X);
 a missing package gives `-`.
 """
 
@@ -286,11 +286,13 @@ POINTS.update(
             ((1.0,), (4.4,), (0.13,)),
             ((3.0, 0.5), (0.31, 91.5), (0.0041, 2.5)),
         ],
-        "coverage_factor_trapezoidal": [(0.95317, 0.31), (0.68137, 0.9), (0.99137, 0.0), (0.30137, 0.5)],
+        "coverage_factor_trapezoidal": [
+            (0.95317, 0.31), (0.68137, 0.9), (0.99137, 0.0), (0.30137, 0.5)],
         "coverage_probability_trapezoidal": [(1.1, 0.31), (0.6, 0.9), (1.5, 0.0), (0.05, 0.5)],
         "coverage_factor_arcsine": [(0.95317,), (0.68137,), (0.99137,), (0.01317,)],
         "coverage_region_probability": [(1.37, 2), (2.31, 5), (3.1, 12), (0.5, 1), (4.7, 30)],
-        "coverage_region_factor": [(0.95317, 2), (0.68137, 5), (0.99137, 12), (0.51317, 1), (0.91317, 30)],
+        "coverage_region_factor": [
+            (0.95317, 2), (0.68137, 5), (0.99137, 12), (0.51317, 1), (0.91317, 30)],
         "gum_validation:d_low": [],
         "gum_validation:d_high": [],
         "gum_validation:delta": [],
