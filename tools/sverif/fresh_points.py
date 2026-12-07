@@ -22,7 +22,6 @@ from pathlib import Path
 import mpmath as mp
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
 def model_value(name: str, x: list[mp.mpf]) -> mp.mpf:
     """Evaluate the ten specified analytic test models with mpmath only."""
@@ -259,7 +258,7 @@ POINTS.update(
     {
         "combined_standard_uncertainty": [
             (C3, U3),
-            (tuple(v * 1000 for v in C3), tuple(v / 3 for v in U3)),
+            (tuple(v * 1.0e20 for v in C3), tuple(v / 3 for v in U3)),
             ((0.3171,), (2.5,)),
         ],
         "combined_standard_uncertainty_correlated": [
@@ -680,9 +679,20 @@ def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
+    ap.add_argument("--check-duplicates", action="store_true")
     ns = ap.parse_args()
     mp.mp.dps = 60
     keys = fixture_keys()
+    for name, rows in POINTS.items():
+        for raw in rows:
+            flat = tuple(chain.from_iterable(groups_of(raw)))
+            if any((name.split(":")[0], tuple(cast(v) for v in flat)) in keys
+                   for cast in (float, f32)):
+                msg = f"input of {name} is in the fixtures: {flat}"
+                raise SystemExit(msg)
+    if ns.check_duplicates:
+        print("fresh arguments differ from all spec data in both target types")
+        return
     out = []
     version = "none"
     if ns.upstream_src:
@@ -703,14 +713,9 @@ def main() -> None:
         "scale (unit eps); upstream or '-'"
     )
     for name, rows in POINTS.items():
-        print(f"generating {name}", flush=True)
         for raw in rows:
             g = groups_of(raw)
             flat = tuple(chain.from_iterable(g))
-            if any((name.split(":")[0], tuple(cast(v) for v in flat)) in keys
-                   for cast in (float, f32)):
-                msg = f"input of {name} is in the fixtures: {flat}"
-                raise SystemExit(msg)
             o = oracle(name, g)
             sc = scale(name, g, o)
             a = flat
