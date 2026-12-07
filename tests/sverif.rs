@@ -338,6 +338,41 @@ fn independent_routes_account_for_every_function_and_precision() {
 #[test]
 fn documentation_accounts_for_members_and_binding_exports() {
     let report = include_str!("../docs/sverif/report.md");
+    check_source_members(report);
+    let header = include_str!("../capi/include/ricemath_gum.h");
+    let row = report
+        .lines()
+        .find(|line| line.starts_with("| `capi/include/ricemath_gum.h` |"))
+        .unwrap();
+    for word in header.split(|c: char| !c.is_alphanumeric() && c != '_') {
+        if word.starts_with("rm_gum_") || word.starts_with("RM_GUM_") {
+            assert!(
+                row.contains(&format!("`{word}`")),
+                "D6 C binding missing {word}"
+            );
+        }
+    }
+    let declarations = include_str!("../wasm/js/gum.d.ts");
+    let row = report
+        .lines()
+        .find(|line| line.starts_with("| `wasm/js/gum.d.ts` |"))
+        .unwrap();
+    for line in declarations.lines().filter(|line| line.starts_with("  ")) {
+        let name = line
+            .trim()
+            .strip_prefix("readonly ")
+            .unwrap_or(line.trim())
+            .split(|c: char| !c.is_alphanumeric() && c != '_')
+            .next()
+            .unwrap();
+        assert!(
+            row.contains(&format!("`{name}`")),
+            "D6 JS binding missing {name}"
+        );
+    }
+}
+
+fn check_source_members(report: &str) {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for entry in std::fs::read_dir(root.join("src")).unwrap() {
         let path = entry.unwrap().path();
@@ -387,36 +422,5 @@ fn documentation_accounts_for_members_and_binding_exports() {
                 }
             }
         }
-    }
-    let header = include_str!("../capi/include/ricemath_gum.h");
-    let row = report
-        .lines()
-        .find(|line| line.starts_with("| `capi/include/ricemath_gum.h` |"))
-        .unwrap();
-    for word in header.split(|c: char| !c.is_alphanumeric() && c != '_') {
-        if word.starts_with("rm_gum_") || word.starts_with("RM_GUM_") {
-            assert!(
-                row.contains(&format!("`{word}`")),
-                "D6 C binding missing {word}"
-            );
-        }
-    }
-    let declarations = include_str!("../wasm/js/gum.d.ts");
-    let row = report
-        .lines()
-        .find(|line| line.starts_with("| `wasm/js/gum.d.ts` |"))
-        .unwrap();
-    for line in declarations.lines().filter(|line| line.starts_with("  ")) {
-        let name = line
-            .trim()
-            .strip_prefix("readonly ")
-            .unwrap_or(line.trim())
-            .split(|c: char| !c.is_alphanumeric() && c != '_')
-            .next()
-            .unwrap();
-        assert!(
-            row.contains(&format!("`{name}`")),
-            "D6 JS binding missing {name}"
-        );
     }
 }
