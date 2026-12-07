@@ -23,14 +23,34 @@ pip install pyrmgum
 import pyrmgum
 ```
 
-The wheel is `py3-none-<platform>`: one wheel for each platform serves every
-Python version from 3.10. `python/setup.py` builds the C library with
-`cargo build --release --locked -p ricemath-gum-capi` (it honours
-`CARGO_BUILD_TARGET`) and copies it into the wheel. `tools/gate.sh` builds the
-wheel, installs it in `target/wheel-venv` and runs `python/tests/test_replay.py`
-outside `python/`. `.github/workflows/wheels.yml` builds the wheels for Linux,
-macOS and Windows with cibuildwheel and keeps them as a workflow artifact; it
-does not publish.
+The wheel uses the compiled module: it holds the pyo3 module
+`pyrmgum._native_pyo3` and the ctypes layer (the Python files and the C library
+in `pyrmgum/_lib/`). `import pyrmgum` takes each function that the compiled
+module has from `pyrmgum._native_pyo3`; the other functions (those with a Python
+callback) come from the ctypes layer. The build backend is maturin
+(`bindings = "pyo3"`, `module-name = "pyrmgum._native_pyo3"`), and the wheel is
+`cp311-abi3-<platform>`: one wheel for each platform serves every Python version
+from 3.11. Before the build, `tools/python/stage_lib.py --build` builds the C
+library with `cargo build --release --locked -p ricemath-gum-capi` (it honours
+`CARGO_BUILD_TARGET`) and copies it into `python/pyrmgum/_lib/`. `tools/gate.sh`
+builds the wheel with `maturin build --offline`, checks its file list, installs
+it in `target/wheel-venv`, checks that `import pyrmgum` uses
+`pyrmgum._native_pyo3` and runs `python/tests/test_replay.py` outside `python/`.
+`.github/workflows/wheels.yml` builds the wheels for Linux (manylinux and
+musllinux), macOS and Windows with maturin-action and keeps them as a workflow
+artifact; it does not publish and uses no secret.
+
+### Call overhead: ctypes compared with pyo3
+
+A ctypes call converts each argument through `argtypes`, crosses the C ABI and
+converts the detail struct back in Python; a pyo3 call converts the arguments in
+compiled code. Measured on one Linux x86_64 machine (CPython 3.14, release
+build, `timeit`, best of 5 runs of 200 000 calls):
+
+OVERHEAD_TABLE
+
+The core computation is the same in both; the difference is call overhead only,
+and it matters most for many short calls.
 
 ## Setup
 
