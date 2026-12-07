@@ -10,3 +10,4 @@ Added a header-derived inventory assertion, corrected the numerical export count
 The inventory accounts for all 43 C numerical functions in both precisions. Explicit error decoding now covers details for kinds 1–4 and names/positions for reserved kinds 5–6; Clippy safety-comment corrections are complete.
 Focused tests pass: 8 C replay tests and 9 callback/error tests. Workspace Clippy passes; the gate has reached the workspace tests after fixture and lint checks.
 Python runtime probes passed for all six error classes with positioned detail records. The gate remains in workspace compilation with two Cargo jobs; no source or fixture change is needed.
+All six SVERIF tests also pass. Waiting for the full gate to finish before recording its final result.
