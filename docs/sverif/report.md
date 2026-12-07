@@ -10,7 +10,9 @@ was demonstrated. The overall grade remains B because verification findings rema
 
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: initially 6 passed,
   0 failed, 0 ignored, execution 0.00 s. No previous finding test needed its ignore removed.
-  The final run includes explicit ignored regressions for the remaining F1 and new F3 findings.
+  The final run: 6 passed, 0 failed, 2 ignored, execution 0.12 s. Both ignored
+  regressions identify the remaining F1 and new F3 findings. Shared fixture replay now
+  accompanies each of the eight fresh dispatches through tests/common/.
 - `cargo test --offline --locked -j 2 --test sverif -- --ignored`: the two new regressions
   fail as intended in 0.00 s: missing fresh dispatch and nonfinite-reference acceptance.
   Their ignore reasons identify the open findings; production behavior is unchanged.
@@ -165,7 +167,7 @@ was demonstrated. The overall grade remains B because verification findings rema
 | D7.3 | no | F1: fixture O/X/P module tests pass, but fresh replay covers eight functions; scipy is unavailable for fresh X, not replaced by core results |
 | D7.4 | no | F1/F3: ignored regression reasons name open findings; SVERIF Type B negative-input check uses is_err rather than matching the declared class/field |
 | D7.5 | no | F1: existing mutants_1 through mutants_4 suites pass; complete mutation-to-criterion map for every named failure mode remains absent |
-| D7.6 | yes | SVERIF tests execute in 0.00 s; new regressions use one header or one retained row; diff contains no Petri or production change |
+| D7.6 | yes | SVERIF tests execute in 0.12 s; new regressions use one header or one retained row; diff contains no Petri or production change |
 | D7.7 | no | Gate recheck in progress; final result recorded below |
 
 SVERIF: B 2026-12-06 392a32dd900a24a0b667eb611149f16cf854ae99
