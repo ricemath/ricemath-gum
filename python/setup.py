@@ -1,12 +1,14 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["setuptools>=68", "wheel"]
+# ///
 """Build the C library with cargo and put it in the platform wheel of `pyrmgum`."""
 
 from __future__ import annotations
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -31,15 +33,9 @@ class BuildWithLibrary(build_py):
     def run(self) -> None:
         """Build the Python files, then the C library."""
         super().run()
-        cargo = shutil.which("cargo")
-        if cargo is None:
-            msg = "cargo is not on PATH; it is needed to build the C library"
-            raise RuntimeError(msg)
-        subprocess.run(
-            [cargo, "build", "--release", "--locked", "-p", "ricemath-gum-capi"],
-            cwd=ROOT,
-            check=True,
-        )
+        manifest = str(ROOT / "Cargo.toml")
+        package = ("-p", "ricemath-gum-capi", "--manifest-path", manifest)
+        self.spawn(["cargo", "build", "--release", "--locked", *package])
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         source = release / LIBRARY
