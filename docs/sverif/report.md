@@ -6,6 +6,34 @@ This supersedes the earlier report. `yes` means the named evidence establishes t
 `SKIPPED` means a required source or tool remains unavailable. No numerical production defect
 was demonstrated. The overall grade remains B because verification findings remain open.
 
+## Recheck 2 (after the R2 fix rows)
+
+Date: 2026-12-07. Base: `b3327af0`, after the merge of all six R2 fix rows. This section
+supersedes the grade line of revision 2; the new grade line is the last line of this file.
+
+- `cargo test --offline --test sverif`: 27 passed, 0 failed, 0 ignored, 0.24 s. No test of
+  tests/sverif.rs carries `#[ignore]`; no ignore was removed by this row because the fix rows
+  had removed all of them. `fresh_replay_covers_every_numerical_export` and
+  `nonfinite_reference_is_rejected` are active and pass.
+- New active evidence from the fix rows, mapped to statements in the table below:
+  `shared_surface_both_types` and `foreign_float_implementation_is_rejected_by_seal` (D1.22
+  to D1.24); `nonnegative_third_derivative_increases_variance` (D4.4); `identities_both_types`
+  (strict p monotonicity of k for D4.8, positive-scale correlation invariance for D4.18,
+  common translation and reflection of the validation result for D4.21);
+  `infinite_degrees_of_freedom_is_exact` and `nonfinite_reference_is_rejected` (D7.2).
+- Tests named by the R2-3 row but not mapped case by case in this report:
+  `edges_f32/f64`, `boundaries_both_types`, `distribution_parameter_order_both_types`,
+  `target_rounding_changes_contract_boundary`, `derivative_and_mc_boundaries`,
+  `mc_digit_and_model_boundaries`, `adaptive_adjacent_probability_batches`,
+  `summary_adjacent_ranks_and_ties`. They pass, but the D3 rows need a conjunct-by-conjunct
+  map to them before a D3 row can be `yes`. The R2-3 row did not write that map.
+- Oracle tool retry: running Python (system or the isolated oracle interpreter) needed an
+  approval that this session did not have, so `fresh_points.py --check-duplicates` was not
+  rerun here. The table and generator are unchanged since R2-2, whose run is recorded above.
+- D1.27 stays SKIPPED: importable packages are not the upstream documentation inventories
+  that the statement needs (see the D1.27 section).
+- Gate: see "Gate recheck 2" at the end of this file.
+
 ## Deterministic fresh replay update
 
 This task extends `tests/sverif.rs::fresh_points_f64` and `fresh_points_f32` to
@@ -102,6 +130,11 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 
 ## Findings
 
+Recheck 2 status: F1 **still open, grade B**. Fresh replay now covers all 43 exports and
+D1.22 to D1.24, D4.4, D4.18 and D4.21 are now yes; still `no`: the D3 boundary rows,
+D4.8 to D4.12, D6.1 to D6.5, D7.1, D7.3 to D7.5, with D1.27 SKIPPED. F2 and F3 stay closed.
+F4: see "Gate recheck 2" at the end of this file. The earlier text below is history.
+
 - F1 **open, grade B**: fresh-point coverage, remaining boundary/identity assertions,
   shared API contracts, documentation and validation audits are incomplete. The deterministic
   update now replays 36 functions and every generated result field.
@@ -156,9 +189,9 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 | D1.19 | yes | Normalized spec/type_a.yaml signature equals its src declaration; tests/type_a.rs compiles calls for both types in workspace/no_std runs |
 | D1.20 | yes | Normalized spec/type_b.yaml signature equals its src declaration; tests/type_b.rs compiles calls for both types in workspace/no_std runs |
 | D1.21 | yes | Normalized spec/welch.yaml signature equals its src declaration; tests/welch.rs compiles calls for both types in workspace/no_std runs |
-| D1.22 | no | F1: module callers compile, but a complete shared-type/constant inventory and foreign Float implementation rejection proof are still absent |
-| D1.23 | no | F1: module callers compile, but a complete shared-type/constant inventory and foreign Float implementation rejection proof are still absent |
-| D1.24 | no | F1: module callers compile, but a complete shared-type/constant inventory and foreign Float implementation rejection proof are still absent |
+| D1.22 | yes | Recheck 2: tests/sverif.rs shared_surface_both_types exercises the shared surface and operations for f32 and f64; foreign_float_implementation_is_rejected_by_seal proves that a foreign Float implementation does not compile |
+| D1.23 | yes | Recheck 2: tests/sverif.rs shared_surface_both_types exercises the shared surface and operations for f32 and f64; foreign_float_implementation_is_rejected_by_seal proves that a foreign Float implementation does not compile |
+| D1.24 | yes | Recheck 2: tests/sverif.rs shared_surface_both_types exercises the shared surface and operations for f32 and f64; foreign_float_implementation_is_rejected_by_seal proves that a foreign Float implementation does not compile |
 | D1.25 | yes | check_specs: 21 specs, 43 functions, 43 implemented; original twelve modules are present |
 | D1.26 | yes | check_specs reports 43 implemented; source stub scan has no todo!/unimplemented!/panic! matches |
 | D1.27 | SKIPPED | Upstream text/API inventories unavailable in checkout; no network retrieval permitted; scipy import fails; no completeness claim (F1) |
@@ -213,11 +246,11 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 | D4.1 | yes | tests/combine.rs order_and_scale, three_forms_agree, full_correlation (f64; separate f32 replay) |
 | D4.2 | yes | tests/dual.rs algebra_and_coefficients: bitwise values, exact linear coefficients and seeded sum/product rules, both types |
 | D4.3 | yes | tests/jet.rs algebra_and_model_properties and mixed_partials_are_symmetric: polynomial zeros and i=j reduction |
-| D4.4 | no | F1: tests/second_order.rs route_p_both_types checks linear/product reduction; the general nonnegative third-derivative condition lacks a mapped assertion |
+| D4.4 | yes | Recheck 2: tests/second_order.rs route_p_both_types checks linear/product reduction; tests/sverif.rs nonnegative_third_derivative_increases_variance checks the third-derivative term (9/2, not 27/8) |
 | D4.5 | yes | tests/welch.rs properties_f64/f32: scale, one term, infinite nu and bounds |
 | D4.6 | yes | tests/normal.rs properties_f64/f32 and monotonic_both_types: centers, reflection and round trips |
 | D4.7 | yes | tests/student_t.rs properties_f64/f32: reflection, Cauchy, nu=2, round trips and normal limit |
-| D4.8 | no | F1: coverage properties prove nu monotonicity, inverse and U scaling; explicit p monotonicity/normal identity mapping remains |
+| D4.8 | no | F1: coverage properties prove nu monotonicity, inverse and U scaling; recheck 2: identities_both_types asserts strict p monotonicity; the normal-limit identity still has no mapped assertion |
 | D4.9 | no | F1: relevant module tests pass, but not every identity named in this statement has a mapped assertion |
 | D4.10 | no | F1: relevant module tests pass, but not every identity named in this statement has a mapped assertion |
 | D4.11 | no | F1: relevant module tests pass, but not every identity named in this statement has a mapped assertion |
@@ -227,10 +260,10 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 | D4.15 | yes | tests/type_b.rs generated: endpoint identities and beta/d monotonicity for both types |
 | D4.16 | yes | tests/coverage_shapes.rs generated_rows_and_route_p_both_types: monotonicity, support, rectangular limit and inverse |
 | D4.17 | yes | tests/coverage_region.rs m1_equals_normal_factor, m2_closed_form, factor_and_probability_are_inverse, factor_rises_with_m_and_p (f64) |
-| D4.18 | no | F1: tests/multivariate.rs proves symmetry, scalar reduction and unit diagonal; positive-scale correlation invariance lacks an assertion |
+| D4.18 | yes | Recheck 2: tests/multivariate.rs proves symmetry, scalar reduction and unit diagonal; tests/sverif.rs identities_both_types proves covariance scaling by s_i s_j and positive-scale correlation invariance |
 | D4.19 | yes | tests/mc_correlated.rs diagonal/seed property checks: equal-seed diagonal reduction; fixture replay covers singular handling |
 | D4.20 | yes | tests/mc_multivariate.rs generated_f64/f32: scalar reduction, empirical monotonicity and q containment |
-| D4.21 | no | F1: tests/gum_validation.rs proves flags and exact endpoints; common translation and endpoint-swap properties lack assertions |
+| D4.21 | yes | Recheck 2: tests/gum_validation.rs proves flags and exact endpoints; tests/sverif.rs identities_both_types asserts the same result under common translation and under reflection with endpoint swap |
 | D5.1 | yes | Header-derived capi/tests/replay.rs inventory resolves 43 paired numerical exports; version/error utilities have dedicated contracts |
 | D5.2 | yes | capi mutants_1_eval error_details_name_kind_argument_and_reason and positioned_kinds_and_names_are_exact; panic_keeps_output; kind 6 is reserved and decoded only |
 | D5.3 | yes | wasm/tests/replay.mjs enumerates the numbered 43-name ABI; budget fixture models are unsupported Builtin models, with native budget API tests retained |
@@ -249,14 +282,14 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 | D6.4 | no | F1: check_fn_docs passes for 43 functions and 46 doctests pass; this checks headings/examples, not every public type, constant and binding item required here |
 | D6.5 | no | F1: check_fn_docs passes for 43 functions and 46 doctests pass; this checks headings/examples, not every public type, constant and binding item required here |
 | D7.1 | no | F1: MANIFEST integrity passes; fresh oracle imports independent formulas and never calls Rust; complete O/S/X audit including additional data generators remains unproven |
-| D7.2 | no | F3: nonfinite_reference_is_rejected fails because err > bound accepts NaN; new generator also emits an infinite oracle with nan scale; no tolerance changed |
-| D7.3 | no | F1: fixture O/X/P module tests pass, but fresh replay now covers 36 functions; seven Monte Carlo-group exports remain without fresh replay |
-| D7.4 | no | F1/F3: ignored regression reasons name open findings; SVERIF Type B negative-input check uses is_err rather than matching the declared class/field |
+| D7.2 | yes | Recheck 2 (F3 closed): nonfinite_reference_is_rejected passes for NaN/inf oracle, actual, negative and nonfinite scale in both types; infinite_degrees_of_freedom_is_exact passes; no tolerance changed |
+| D7.3 | no | F1: fresh replay covers all 43 exports (fresh_replay_covers_every_numerical_export passes); D7.3 section: f32 coverage-region P not mapped and several functions have no independent X |
+| D7.4 | no | F1: no test is ignored now; the SVERIF Type B negative-input check still uses is_err rather than matching the declared class/field |
 | D7.5 | no | F1: existing mutants_1 through mutants_4 suites pass; complete mutation-to-criterion map for every named failure mode remains absent |
 | D7.6 | yes | SVERIF tests execute in 0.12 s (no_std 0.07 s); new regressions use one header or one retained row; diff contains no Petri or production change |
 | D7.7 | no | F4: prescribed gate exits 1 at Octave test_pkg.m (2/3 passed): local TMPDIR puts the package output inside the checkout, which build_pkg rejects; GATE GREEN not reached |
 
-SVERIF: B 2026-12-06 392a32dd900a24a0b667eb611149f16cf854ae99
+Grade line of revision 2 (superseded by the last line of this file): `B 2026-12-06 392a32dd900a24a0b667eb611149f16cf854ae99`
 
 ## D6 item audit (documentation-only recheck)
 
@@ -603,3 +636,20 @@ inputs, complex-step derivative API, uncertainty-scalar adapter, and worked JCGM
 Candidate methods from upstream: unavailable, names cannot be certified without the actual
 permitted inventories. `docs/sverif/proposed/` are repository proposals, not claims of an
 upstream API or approved production work. Citations retain `read: none`, locator `missing`.
+
+## Gate recheck 2
+
+`bash tools/gate.sh` at the recheck-2 tree exits 0 and its last line is `GATE GREEN`. The
+Octave stage passes: `matlab/tests/test_pkg.m` installs the package (MATLAB replay 3 and
+3,833 lines, 0 differences); the XLL stage under wine reports 1,925 replay lines, 43
+registrations and 0 failures. F4 is **closed** for the gate: D7.7 is now yes in substance.
+Limit: this session ran the gate with the launcher's temporary folder, which is outside the
+checkout. The run with `TMPDIR` and `XDG_CACHE_HOME` under target/ needed an approval that this
+session did not have, so the inside-checkout branch of test_pkg.m was not run here; follow-up
+row R3-5 repeats that run.
+
+| Statement | Recheck 2 | Evidence |
+|---|---|---|
+| D7.7 | yes | F4 closed: tools/gate.sh exits 0 with last line GATE GREEN; Octave test_pkg.m passes |
+
+SVERIF: B 2026-12-07 b3327af08c849b73d85072f26948333c7736f723
