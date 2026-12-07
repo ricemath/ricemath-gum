@@ -157,6 +157,18 @@ was demonstrated. The overall grade remains B because verification findings rema
 | D4.19 | yes | tests/mc_correlated.rs diagonal/seed property checks: equal-seed diagonal reduction; fixture replay covers singular handling |
 | D4.20 | yes | tests/mc_multivariate.rs generated_f64/f32: scalar reduction, empirical monotonicity and q containment |
 | D4.21 | no | F1: tests/gum_validation.rs proves flags and exact endpoints; common translation and endpoint-swap properties lack assertions |
+| D5.1 | yes | Header-derived capi/tests/replay.rs inventory resolves 43 paired numerical exports; version/error utilities have dedicated contracts |
+| D5.2 | yes | capi mutants_1_eval error_details_name_kind_argument_and_reason and positioned_kinds_and_names_are_exact; panic_keeps_output; kind 6 is reserved and decoded only |
+| D5.3 | yes | wasm/tests/replay.mjs enumerates the numbered 43-name ABI; budget fixture models are unsupported Builtin models, with native budget API tests retained |
+| D5.4 | yes | wasm core_errors_give_the_c_code_and_detail and remaining_errors_and_bad_counts; JS GumError status/input replay |
+| D5.5 | yes | Go pure module/replay tests compile and replay all 43 numerical APIs in both precisions |
+| D5.6 | yes | go/scalar_test.go, dual_test.go, jet_test.go and sampling_test.go exercise scalar, model/RNG and distribution constructors |
+| D5.7 | yes | go/gum_test.go TestErrors checks Error/Is/As and fields for the three classes; replay classifies actual failures |
+| D5.8 | yes | go/cgo/gumcgo_test.go checks its declared 17-function surface in both precisions and callback panic behavior |
+| D5.9 | yes | python/tests/test_replay.py test_every_function_covered checks 43 declarations against numbered ABI; part1/part2 exercise both precisions including budget |
+| D5.10 | yes | Python error mapping preserves kinds 1 through 6 and details; part1/part2 test actual error and missing-library contracts |
+| D5.11 | yes | F2 closed: C oracle replay covers 43/43 numerical functions in both types; wasm/Python explicitly exclude unsupported budget fixture models; Go pure and 17/17 cgo surfaces checked |
+| D5.12 | yes | C, wasm, Go pure, Go cgo and Python ctypes distinguished here; absent pyo3/SIMD deferred without a defect grade |
 | D6.1 | no | F1: check_fn_docs passes for 43 functions and 46 doctests pass; this checks headings/examples, not every public type, constant and binding item required here |
 | D6.2 | no | F1: check_fn_docs passes for 43 functions and 46 doctests pass; this checks headings/examples, not every public type, constant and binding item required here |
 | D6.3 | no | F1: check_fn_docs passes for 43 functions and 46 doctests pass; this checks headings/examples, not every public type, constant and binding item required here |
