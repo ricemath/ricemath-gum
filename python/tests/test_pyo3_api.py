@@ -27,6 +27,7 @@ if TYPE_CHECKING:
     from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
+HALF = 0.5  # the standard normal CDF at zero
 CALLBACKS = frozenset(
     {
         "sample",
@@ -118,10 +119,10 @@ def test_f64_and_f32_forms() -> None:
     for name in BASES:
         wide, narrow = getattr(native, name), getattr(native, f"{name}_f32")
         same = list(inspect.signature(wide).parameters) == list(
-            inspect.signature(narrow).parameters
+            inspect.signature(narrow).parameters,
         )
         _check(same, f"{name}: the f64 and f32 parameters differ")
-    _check(native.normal_cdf(0.0) == 0.5, "normal_cdf(0) is not 0.5")
+    _check(native.normal_cdf(0.0) == HALF, "normal_cdf(0) is not 0.5")
     third = native.normal_cdf_f32(0.43)
     _check(third == array.array("f", [third])[0], "normal_cdf_f32 is not an f32 value")
 
@@ -134,7 +135,8 @@ def test_same_error_classes(name: str, args: tuple, suffix: str) -> None:
     ours = _error(_functions.FUNCTIONS[name + suffix], args)
     theirs = _error(getattr(native, name + suffix), args)
     _check(
-        type(ours).__name__ == type(theirs).__name__, f"{name}: {ours!r} != {theirs!r}"
+        type(ours).__name__ == type(theirs).__name__,
+        f"{name}: {ours!r} != {theirs!r}",
     )
     _check(isinstance(theirs, native.GumError), f"{name}: not a GumError: {theirs!r}")
     _check(ours.kind == theirs.kind, f"{name}: kind {ours.kind} != {theirs.kind}")
@@ -152,11 +154,13 @@ def test_buffer_protocol_inputs() -> None:
         tuple(map(memoryview, wide)),
     ):
         _check(
-            native.combined_standard_uncertainty(x, y) == expected, f"{type(x)} differs"
+            native.combined_standard_uncertainty(x, y) == expected,
+            f"{type(x)} differs",
         )
     narrow = _functions.FUNCTIONS["combined_standard_uncertainty_f32"](c, u)
     got = native.combined_standard_uncertainty_f32(
-        array.array("f", c), array.array("f", u).tobytes()
+        array.array("f", c),
+        array.array("f", u).tobytes(),
     )
     _check(got == narrow, "the f32 buffer result differs")
 
@@ -205,9 +209,13 @@ def test_import_switch(mode: str, expected: str) -> None:
         "PYTHONPATH": str(ROOT / "python"),
         "PYTHONDONTWRITEBYTECODE": "1",
     }
-    command = [sys.executable, "-c", SWITCH, str(library), mode]
     done = subprocess.run(
-        command, capture_output=True, text=True, env=env, check=False, timeout=50
+        [sys.executable, "-c", SWITCH, str(library), mode],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+        timeout=50,
     )
     _check(done.stdout.strip() == expected, f"{mode}: {done.stdout!r} {done.stderr!r}")
 
@@ -216,12 +224,10 @@ def test_stubs_match() -> None:
     """Each public function of the pyo3 module has a stub with the same parameters."""
     native = _module()
     tree = ast.parse(
-        (ROOT / "python" / "pyrmgum" / "__init__.pyi").read_text(encoding="utf-8")
+        (ROOT / "python" / "pyrmgum" / "__init__.pyi").read_text(encoding="utf-8"),
     )
     stubs = {
-        f.name: [a.arg for a in f.args.args]
-        for f in tree.body
-        if isinstance(f, ast.FunctionDef)
+        f.name: [a.arg for a in f.args.args] for f in tree.body if isinstance(f, ast.FunctionDef)
     }
     for name in NAMES:
         params = list(inspect.signature(getattr(native, name)).parameters)
