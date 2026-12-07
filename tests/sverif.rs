@@ -16,8 +16,8 @@ use ricemath_gum::{budget, combine, dual, jet, second_order, summary, welch};
 
 use ricemath_gum::coverage::{coverage_factor, coverage_probability, expanded_uncertainty};
 use ricemath_gum::{
-    Error, Float, Scalar, effective_degrees_of_freedom, normal_cdf, normal_quantile, student_t_cdf,
-    student_t_quantile, type_b_degrees_of_freedom,
+    effective_degrees_of_freedom, normal_cdf, normal_quantile, student_t_cdf, student_t_quantile,
+    type_b_degrees_of_freedom, Error, Float, Scalar,
 };
 
 const TABLE: &str = include_str!("sverif/generated/fresh_points.tsv");
@@ -969,7 +969,7 @@ fn fresh_multivariate<T: Float>() {
 }
 
 fn student_rank_bounds<T: Float>() {
-    use ricemath_gum::{Distribution, sample};
+    use ricemath_gum::{sample, Distribution};
     let mut rows = 0;
     for line in TABLE
         .lines()
@@ -1737,7 +1737,10 @@ fn adaptive_adjacent_probability_batches() {
             #[allow(clippy::cast_precision_loss)]
             let agree = (batch as f64 - shorthand).abs() < 0.5;
             assert_eq!(agree, rule == "both", "p={p:e}: rule {rule}");
-            assert!(batch as f64 >= shorthand, "PLAN batch is never below the shorthand");
+            assert!(
+                batch as f64 >= shorthand,
+                "PLAN batch is never below the shorthand"
+            );
         }
     }
 }
@@ -1782,16 +1785,28 @@ fn missing_conjuncts<T: Float>() {
     let p9 = t(0.9);
     // D3.3: two invalid arguments report the first in argument order.
     assert!(invalid(combine(&[nan], &[nan]), "c"));
-    assert!(invalid(effective_degrees_of_freedom(&[nan], &[-o], &[z]), "c"));
-    assert!(invalid(effective_degrees_of_freedom(&[o], &[-o], &[z]), "u"));
+    assert!(invalid(
+        effective_degrees_of_freedom(&[nan], &[-o], &[z]),
+        "c"
+    ));
+    assert!(invalid(
+        effective_degrees_of_freedom(&[o], &[-o], &[z]),
+        "u"
+    ));
     assert!(invalid(coverage_factor_trapezoidal(z, t(2.0)), "p"));
     assert!(invalid(type_b_trapezoidal(z, t(2.0)), "beta"));
     assert!(invalid(type_b_curvilinear_trapezoidal(z, o), "d"));
     let g = gum_validation(nan, -o, nan, nan, z, 0);
     assert!(matches!(g, Err(Error::InvalidInput { name: "y", .. })));
     // D3.10: invalid c/u for Welch.
-    assert!(invalid(effective_degrees_of_freedom(&[nan], &[o], &[o]), "c"));
-    assert!(invalid(effective_degrees_of_freedom(&[o], &[nan], &[o]), "u"));
+    assert!(invalid(
+        effective_degrees_of_freedom(&[nan], &[o], &[o]),
+        "c"
+    ));
+    assert!(invalid(
+        effective_degrees_of_freedom(&[o], &[nan], &[o]),
+        "u"
+    ));
     // D3.15: insufficient values and invalid p.
     assert!(matches!(
         ricemath_gum::mc_summary(&mut [o], t(0.5)),
@@ -1829,8 +1844,14 @@ fn missing_conjuncts<T: Float>() {
         "x"
     ));
     assert!(no_value(contribution_shares(&[z], &[o], &mut [z])));
-    assert_eq!(err_name(uncertainty_contributions(&[o], &[o, o], &mut [z])), "u");
-    assert_eq!(err_name(uncertainty_contributions(&[o], &[o], &mut [])), "out");
+    assert_eq!(
+        err_name(uncertainty_contributions(&[o], &[o, o], &mut [z])),
+        "u"
+    );
+    assert_eq!(
+        err_name(uncertainty_contributions(&[o], &[o], &mut [])),
+        "out"
+    );
     same(uncertainty_contributions(&[z], &[o], &mut [o]).unwrap(), z);
     // D3.20: trapezoidal beta [0,1], p (0,1), k >= 0, infinite k gives one.
     for beta in [z, o] {
@@ -1865,8 +1886,14 @@ fn missing_conjuncts<T: Float>() {
         _ => "ok",
     };
     let half = T::HALF;
-    assert_eq!(name(v(o, half, half, t(1.5), t(0.25), 0)), "significant_digits");
-    assert_eq!(name(v(o, half, half, t(1.5), t(0.25), 7)), "significant_digits");
+    assert_eq!(
+        name(v(o, half, half, t(1.5), t(0.25), 0)),
+        "significant_digits"
+    );
+    assert_eq!(
+        name(v(o, half, half, t(1.5), t(0.25), 7)),
+        "significant_digits"
+    );
     assert!(v(o, half, half, t(1.5), t(0.25), 1).is_ok());
     assert!(v(o, half, half, t(1.5), t(0.25), 6).is_ok());
     assert_eq!(name(v(o, -half, half, t(1.5), t(0.25), 2)), "u_expanded");
