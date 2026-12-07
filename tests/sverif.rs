@@ -100,7 +100,7 @@ fn call_grouped<T: Float>(name: &str, g: &[Vec<T>]) -> Result<T, Error> {
         "combined_standard_uncertainty_covariance" => {
             combine::combined_standard_uncertainty_covariance(a, &g[1])
         }
-        "effective_degrees_of_freedom" => welch::effective_degrees_of_freedom(a, &g[1], &g[2]),
+        "effective_degrees_of_freedom" => effective_degrees_of_freedom(a, &g[1], &g[2]),
         "relative_uncertainty_power_model" => {
             budget::relative_uncertainty_power_model(a, &g[1], &g[2])
         }
@@ -403,7 +403,6 @@ fn replay_table<T: Float>(table: &str, function: &str) -> usize {
             f[1],
             f[3]
         );
-        }
     }
     rows
 }
