@@ -329,3 +329,66 @@ fn derivative_errors_preserve_output_and_report_position() {
         assert_eq!(out.map(f64::to_bits), [-123.0_f64; 10].map(f64::to_bits));
     }
 }
+
+#[test]
+fn error_details_name_kind_argument_and_reason() {
+    for (error, kind, position, field, reason) in [
+        (
+            ricemath_gum::Error::InvalidInput {
+                name: "p",
+                reason: "outside domain",
+            },
+            1,
+            Some(1),
+            "p",
+            "outside domain",
+        ),
+        (
+            ricemath_gum::Error::NoValue {
+                reason: "nonfinite model",
+            },
+            2,
+            None,
+            "",
+            "nonfinite model",
+        ),
+        (
+            ricemath_gum::Error::NoConvergence {
+                reason: "iteration limit",
+            },
+            3,
+            None,
+            "",
+            "iteration limit",
+        ),
+    ] {
+        let d = fault_of(&error, &["x", "p"]).detail();
+        assert_eq!(rm_gum_error_kind(d.code), kind);
+        let argument = (d.code > 255).then(|| (d.code >> 8) - 1);
+        assert_eq!(argument, position);
+        // SAFETY: detail arrays are initialized, NUL-terminated strings.
+        let actual_field = unsafe { CStr::from_ptr(d.field.as_ptr()) };
+        // SAFETY: detail reason is initialized and NUL-terminated.
+        let actual_reason = unsafe { CStr::from_ptr(d.reason.as_ptr()) };
+        assert_eq!(actual_field.to_str().unwrap(), field);
+        assert_eq!(actual_reason.to_str().unwrap(), reason);
+    }
+    let mut d = fault_of(&ricemath_gum::Error::NoValue { reason: "dirty" }, &[]).detail();
+    // SAFETY: null out is validated; detail is live writable storage.
+    let code = unsafe { rm_gum_normal_cdf(0.0, ptr::null_mut(), &raw mut d) };
+    assert_eq!((rm_gum_error_kind(code), (code >> 8) - 1), (4, 1));
+    // SAFETY: the C boundary writes initialized NUL-terminated text arrays.
+    let field = unsafe { CStr::from_ptr(d.field.as_ptr()) };
+    // SAFETY: the boundary writes initialized NUL-terminated reason text.
+    let reason = unsafe { CStr::from_ptr(d.reason.as_ptr()) };
+    assert_eq!(field, c"out");
+    assert_eq!(reason, c"the pointer is null");
+    // Kinds 5 and 6 have no argument: panic is boundary-generated and unknown is reserved.
+    for (code, name) in [(5, c"panic"), (6, c"unknown_error")] {
+        assert_eq!(rm_gum_error_kind(code), code);
+        assert_eq!(code >> 8, 0);
+        // SAFETY: the name export returns a static NUL-terminated string.
+        let actual = unsafe { CStr::from_ptr(rm_gum_error_kind_name(code)) };
+        assert_eq!(actual, name);
+    }
+}
