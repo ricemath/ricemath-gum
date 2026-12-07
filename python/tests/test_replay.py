@@ -305,14 +305,14 @@ def native_pyo3() -> ModuleType:
     return importlib.import_module("pyrmgum._native_pyo3")
 
 
-def backend_table(backend: str) -> tuple[dict[str, Callable], tuple[type, ...], int]:
+def backend_table(backend: str) -> tuple[dict[str, Callable], tuple[type[g.GumError], ...], int]:
     """Return the callables of one backend, its error classes and its count of pyo3 callables.
 
     The pyo3 backend takes each function that the pyo3 module has, and the ctypes function for
     the others, as `import pyrmgum` does when the module is present.
     """
     ctypes_layer = dict(_functions.FUNCTIONS)
-    classes = {g.GumError, _errors.GumError}
+    classes: set[type[g.GumError]] = {g.GumError, _errors.GumError}
     if backend == "ctypes":
         return ctypes_layer, tuple(classes), 0
     native = native_pyo3()
@@ -327,7 +327,7 @@ def backend_table(backend: str) -> tuple[dict[str, Callable], tuple[type, ...], 
 
 def compare_call(
     row: Row,
-    backend: tuple[dict[str, Callable], tuple[type, ...], int] | None = None,
+    backend: tuple[dict[str, Callable], tuple[type[g.GumError], ...], int] | None = None,
 ) -> str | None:
     """Replay one call; return a diagnostic on differing bits, status, kind or field."""
     args, output, only_output = call_arguments(row)
