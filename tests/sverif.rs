@@ -1749,6 +1749,16 @@ impl<T: Float> Model<T> for Spread {
     }
 }
 
+fn err_name<T>(r: Result<T, Error>) -> &'static str {
+    match r {
+        Err(Error::InvalidInput { name, .. }) => name,
+        Err(Error::NoValue { .. }) => "NoValue",
+        Err(Error::NoConvergence { .. }) => "NoConvergence",
+        Err(_) => "other",
+        Ok(_) => "ok",
+    }
+}
+
 fn no_value<T>(r: Result<T, Error>) -> bool {
     matches!(r, Err(Error::NoValue { .. }))
 }

@@ -372,12 +372,12 @@ reviewer decides whether the mapped evidence is complete. A conjunct marked "gap
 | D3.17 | batch size at the coverage transition | S: adaptive_adjacent_probability_batches (p = 0.99, 0.995 and one representable value on each side; f64) |
 | D3.17 | PLAN integer-multiple rule against the spec shorthand recorded | S: adaptive_adjacent_probability_batches: each case states "both" (PLAN c*10000 equals ceil(max(10000, 100/(1-p)))) or "PLAN" (only the PLAN rule gives the batch). Below and at 0.99 and 0.995: both; one step above each: PLAN (20000 and 30000 against shorthand 10001 and 20001) |
 | D3.17 | delta at decimal-exponent transitions | mutants_3_student_t_summary: decimal_exponents_with_multiple_digits; mutants_1_monte_carlo: adaptive_accepts_exactly_reached_tolerance |
-| D3.18 | too few observations rejected | S: missing_conjuncts_both_types (length 0, 1 rejected; 2 accepted) |
-| D3.18 | nonfinite observations rejected | type_a: generated_f64/f32 |
-| D3.18 | unequal pairs rejected | S: missing_conjuncts_both_types (lengths 2 and 1) |
+| D3.18 | too few observations rejected | S: missing_conjuncts_both_types (length 0, 1 named values; 2 accepted) |
+| D3.18 | nonfinite observations rejected | S: missing_conjuncts_both_types (NaN named values); type_a: generated_f64/f32 |
+| D3.18 | unequal pairs rejected | S: missing_conjuncts_both_types (lengths 2 and 1 named y) |
 | D3.18 | constant data give zero s/u and NoValue correlation | S: missing_conjuncts_both_types (covariance of means 0; correlation NoValue); mutants_3_student_t_summary: exactly_one_constant_observation_series |
 | D3.18 | Type B width, beta and d endpoints before zero-width return | S: missing_conjuncts_both_types (beta 0, 1, -EPSILON, 1 + EPSILON, NaN; d 0, a, outside; zero width with invalid beta/d) |
-| D3.19 | invalid or unequal inputs rejected | S: missing_conjuncts_both_types (unequal c/u lengths); contributions: generated_f64/f32 |
+| D3.19 | invalid or unequal inputs rejected | S: missing_conjuncts_both_types (unequal c/u lengths named u; short out named out); contributions: generated_f64/f32 |
 | D3.19 | relative power model rejects zero x | S: missing_conjuncts_both_types (named x) |
 | D3.19 | zero combined uncertainty gives NoValue shares | S: missing_conjuncts_both_types |
 | D3.19 | nonfinite terms/results give NoValue | contributions: generated_f64/f32 |
