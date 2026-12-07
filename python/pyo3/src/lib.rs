@@ -39,17 +39,42 @@ const FIELDS: [(&str, u32); 5] = [
 
 /// The error classes: name, Python base (after `GumError`), document and status kind.
 const CLASSES: [(&str, Base, &str, Option<i32>); 6] = [
-    ("InvalidInputError", Base::Value, "The input is invalid (kind 1).", Some(INVALID_INPUT)),
-    ("NoValueError", Base::Arithmetic, "The function has no value (kind 2).", Some(NO_VALUE)),
+    (
+        "InvalidInputError",
+        Base::Value,
+        "The input is invalid (kind 1).",
+        Some(INVALID_INPUT),
+    ),
+    (
+        "NoValueError",
+        Base::Arithmetic,
+        "The function has no value (kind 2).",
+        Some(NO_VALUE),
+    ),
     (
         "NoConvergenceError",
         Base::Arithmetic,
         "An iteration did not converge (kind 3).",
         Some(NO_CONVERGENCE),
     ),
-    ("NullPointerError", Base::Value, "A required pointer is null (kind 4).", Some(NULL_POINTER)),
-    ("PanicError", Base::Arithmetic, "A panic was caught (kind 5).", Some(PANIC)),
-    ("UnknownError", Base::Arithmetic, "An error variant unknown to this version (kind 6).", None),
+    (
+        "NullPointerError",
+        Base::Value,
+        "A required pointer is null (kind 4).",
+        Some(NULL_POINTER),
+    ),
+    (
+        "PanicError",
+        Base::Arithmetic,
+        "A panic was caught (kind 5).",
+        Some(PANIC),
+    ),
+    (
+        "UnknownError",
+        Base::Arithmetic,
+        "An error variant unknown to this version (kind 6).",
+        None,
+    ),
 ];
 
 /// The built-in base class of an error class.
@@ -135,7 +160,12 @@ fn detail_of(e: &Error, code: i32) -> Detail {
         Error::NoValue { reason } | Error::NoConvergence { reason } => ("", *reason),
         _ => ("", ""),
     };
-    Detail { code, field: field.to_owned(), reason: reason.to_owned(), ..Detail::default() }
+    Detail {
+        code,
+        field: field.to_owned(),
+        reason: reason.to_owned(),
+        ..Detail::default()
+    }
 }
 
 /// Return the name of the class that the ctypes layer raises for a status.
@@ -171,11 +201,7 @@ fn text(value: &Bound<'_, PyAny>) -> PyResult<String> {
 /// `GumError.__init__`: copy the fields of `detail`; a number field is None when `set` does not
 /// mark it (as `python/pyrmgum/_errors.py`).
 #[pyfunction]
-fn gum_error_init(
-    this: &Bound<'_, PyAny>,
-    status: i32,
-    detail: &Bound<'_, PyAny>,
-) -> PyResult<()> {
+fn gum_error_init(this: &Bound<'_, PyAny>, status: i32, detail: &Bound<'_, PyAny>) -> PyResult<()> {
     let py = this.py();
     let kind_name = error_kind_name(status);
     let name = text(&detail.getattr("field")?)?;
@@ -196,7 +222,9 @@ fn gum_error_init(
         }
     }
     let message = format!("{kind_name}: {name}: {reason}");
-    py.get_type::<PyException>().getattr("__init__")?.call1((this, message))?;
+    py.get_type::<PyException>()
+        .getattr("__init__")?
+        .call1((this, message))?;
     Ok(())
 }
 
@@ -216,7 +244,10 @@ fn make_class<'py>(
     if let Some(init) = init {
         namespace.set_item("__init__", init)?;
     }
-    let class = py.import("builtins")?.getattr("type")?.call1((name, bases, namespace))?;
+    let class = py
+        .import("builtins")?
+        .getattr("type")?
+        .call1((name, bases, namespace))?;
     module.add(name, &class)?;
     Ok(class)
 }
@@ -225,7 +256,14 @@ fn make_class<'py>(
 #[pyfunction]
 #[pyo3(pass_module)]
 fn raise_status(module: &Bound<'_, PyModule>, status: i32) -> PyResult<()> {
-    Err(error_for(module, status, Detail { code: status, ..Detail::default() })?)
+    Err(error_for(
+        module,
+        status,
+        Detail {
+            code: status,
+            ..Detail::default()
+        },
+    )?)
 }
 
 /// Raise the converted core error of `kind` (1 invalid input, 2 no value, 3 no convergence);
@@ -237,11 +275,18 @@ fn raise_error(module: &Bound<'_, PyModule>, kind: i32, position: Option<usize>)
     const INPUTS: [&str; 3] = ["c", "u", "r"];
     let e = match kind {
         INVALID_INPUT => Error::InvalidInput {
-            name: position.and_then(|p| INPUTS.get(p)).copied().unwrap_or("other"),
+            name: position
+                .and_then(|p| INPUTS.get(p))
+                .copied()
+                .unwrap_or("other"),
             reason: "must be finite",
         },
-        NO_VALUE => Error::NoValue { reason: "the result is above the largest value" },
-        NO_CONVERGENCE => Error::NoConvergence { reason: "the iteration did not converge" },
+        NO_VALUE => Error::NoValue {
+            reason: "the result is above the largest value",
+        },
+        NO_CONVERGENCE => Error::NoConvergence {
+            reason: "the iteration did not converge",
+        },
         _ => return Err(PyValueError::new_err("kind must be 1, 2 or 3")),
     };
     Err(convert(module, &e, &INPUTS))
@@ -249,14 +294,18 @@ fn raise_error(module: &Bound<'_, PyModule>, kind: i32, position: Option<usize>)
 
 /// The module `pyrmgum._native_pyo3`.
 #[pymodule]
-fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pyo3(name = "_native_pyo3")]
+fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     module.add("POSITION_BASE", POSITION_BASE)?;
     module.add_class::<Detail>()?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_error, module)?)?;
     let init = wrap_pyfunction!(gum_error_init, module)?;
-    let init = py.import("functools")?.getattr("partialmethod")?.call1((init,))?;
+    let init = py
+        .import("functools")?
+        .getattr("partialmethod")?
+        .call1((init,))?;
     let gum_error = make_class(
         module,
         "GumError",
@@ -270,7 +319,13 @@ fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
             Base::Value => py.get_type::<PyValueError>().into_any(),
             Base::Arithmetic => py.get_type::<PyArithmeticError>().into_any(),
         };
-        let class = make_class(module, name, &PyTuple::new(py, [&gum_error, &base])?, doc, None)?;
+        let class = make_class(
+            module,
+            name,
+            &PyTuple::new(py, [&gum_error, &base])?,
+            doc,
+            None,
+        )?;
         if let Some(kind) = kind {
             kinds.set_item(kind, class)?;
         }
