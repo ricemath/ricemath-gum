@@ -636,3 +636,20 @@ inputs, complex-step derivative API, uncertainty-scalar adapter, and worked JCGM
 Candidate methods from upstream: unavailable, names cannot be certified without the actual
 permitted inventories. `docs/sverif/proposed/` are repository proposals, not claims of an
 upstream API or approved production work. Citations retain `read: none`, locator `missing`.
+
+## Gate recheck 2
+
+`bash tools/gate.sh` at the recheck-2 tree exits 0 and its last line is `GATE GREEN`. The
+Octave stage passes: `matlab/tests/test_pkg.m` installs the package (MATLAB replay 3 and
+3,833 lines, 0 differences); the XLL stage under wine reports 1,925 replay lines, 43
+registrations and 0 failures. F4 is **closed** for the gate: D7.7 is now yes in substance.
+Limit: this session ran the gate with the launcher's temporary folder, which is outside the
+checkout. The run with `TMPDIR` and `XDG_CACHE_HOME` under target/ needed an approval that this
+session did not have, so the inside-checkout branch of test_pkg.m was not run here; follow-up
+row R3-5 repeats that run.
+
+| Statement | Recheck 2 | Evidence |
+|---|---|---|
+| D7.7 | yes | F4 closed: tools/gate.sh exits 0 with last line GATE GREEN; Octave test_pkg.m passes |
+
+SVERIF: B 2026-12-07 b3327af08c849b73d85072f26948333c7736f723
