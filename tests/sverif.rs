@@ -1734,11 +1734,11 @@ fn adaptive_adjacent_probability_batches() {
             )
             .unwrap();
             assert_eq!((r.trials, r.batches), (batch * 2, 2));
-            #[allow(clippy::cast_precision_loss)]
-            let agree = (batch as f64 - shorthand).abs() < 0.5;
+            let batch_f = f64::from(10_000 * c);
+            let agree = (batch_f - shorthand).abs() < 0.5;
             assert_eq!(agree, rule == "both", "p={p:e}: rule {rule}");
             assert!(
-                batch as f64 >= shorthand,
+                batch_f >= shorthand,
                 "PLAN batch is never below the shorthand"
             );
         }
