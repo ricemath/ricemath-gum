@@ -22,3 +22,4 @@ Go benchmarks passed; cross-platform Go builds are running. No additional test o
 Go cross-builds and Perl lint checks passed. Perl fixture tests are running before wasm, Python and downstream checks.
 Perl tests and wasm type checks passed. Node replay matched all 3,833 fixture records; Python lint passed and binding tests are running.
 - 2026-12-07T00:09:06Z launcher: no commit for 60 s; 1090 s elapsed. Files changed so far: capi/tests/mutants_1_eval.rs, capi/tests/replay.rs, docs/sverif/report.md, docs/worker-notes/demand-c8b8c81f414a454ea4ec0b45de09a26a.md.
+All 106 Python tests passed. MATLAB generated-file checks, lint and replay passed; the gate continues through packaging and Excel checks.
