@@ -260,18 +260,28 @@ fn documentation_inventory_has_item_findings() {
         let relative = path.strip_prefix(root).unwrap().display().to_string();
         for line in source.lines() {
             let line = line.trim();
-            let declaration = ["pub fn ", "pub struct ", "pub enum ", "pub trait ", "pub const "]
-                .into_iter()
-                .find_map(|prefix| line.strip_prefix(prefix));
+            let declaration = [
+                "pub fn ",
+                "pub struct ",
+                "pub enum ",
+                "pub trait ",
+                "pub const ",
+            ]
+            .into_iter()
+            .find_map(|prefix| line.strip_prefix(prefix));
             if let Some(declaration) = declaration {
                 // Sealed is inside a private module, so it is not externally reachable.
-                let name = declaration.split(|c: char| !c.is_alphanumeric() && c != '_')
-                    .next().unwrap();
+                let name = declaration
+                    .split(|c: char| !c.is_alphanumeric() && c != '_')
+                    .next()
+                    .unwrap();
                 if name == "Sealed" {
                     continue;
                 }
                 let key = format!("`{relative}::{name}`");
-                let row = report.lines().find(|row| row.contains(&key))
+                let row = report
+                    .lines()
+                    .find(|row| row.contains(&key))
                     .unwrap_or_else(|| panic!("D6: missing item {key}"));
                 for requirement in ["U:", "D:", "M:", "E:", "C:", "F:", "A:"] {
                     assert!(row.contains(requirement), "{key}: missing {requirement}");
@@ -280,7 +290,10 @@ fn documentation_inventory_has_item_findings() {
             }
         }
     }
-    assert!(count > 55, "inventory must include types, traits and VERSION");
+    assert!(
+        count > 55,
+        "inventory must include types, traits and VERSION"
+    );
 }
 
 #[test]
@@ -289,11 +302,17 @@ fn independent_routes_account_for_every_function_and_precision() {
     let header = include_str!("../capi/include/ricemath_gum.h");
     let mut count = 0;
     for line in header.lines() {
-        let Some(rest) = line.strip_prefix("int32_t rm_gum_") else { continue };
+        let Some(rest) = line.strip_prefix("int32_t rm_gum_") else {
+            continue;
+        };
         let name = rest.split('(').next().unwrap();
-        if name == "error_kind" || name.ends_with("_f32") { continue; }
+        if name == "error_kind" || name.ends_with("_f32") {
+            continue;
+        }
         let key = format!("| `{name}` | f64, f32 |");
-        let row = report.lines().find(|row| row.starts_with(&key))
+        let row = report
+            .lines()
+            .find(|row| row.starts_with(&key))
             .unwrap_or_else(|| panic!("D7.3: missing route matrix entry {name}"));
         for requirement in ["O:", "X:", "P:"] {
             assert!(row.contains(requirement), "{name}: missing {requirement}");
@@ -302,8 +321,16 @@ fn independent_routes_account_for_every_function_and_precision() {
         count += 1;
     }
     assert_eq!(count, 43);
-    for limitation in ["D1.27 remains SKIPPED", "no network", "read: none",
-        "mirror is not an independent method", "SciPy regeneration unavailable"] {
-        assert!(report.contains(limitation), "missing limitation: {limitation}");
+    for limitation in [
+        "D1.27 remains SKIPPED",
+        "no network",
+        "read: none",
+        "mirror is not an independent method",
+        "SciPy regeneration unavailable",
+    ] {
+        assert!(
+            report.contains(limitation),
+            "missing limitation: {limitation}"
+        );
     }
 }
