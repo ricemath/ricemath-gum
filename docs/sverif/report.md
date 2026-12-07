@@ -130,6 +130,10 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 
 ## Findings
 
+Recheck 4 status (row GUM-SVERIF-4-RECHECK-3): F1 **still open, grade B**, now narrowed to
+D3.1, D3.2, D3.4, D3.22, D6.1 to D6.5, D7.1 and D7.3, with D1.27 SKIPPED. F2, F3 and F4 stay
+closed. See "Recheck 4 (row GUM-SVERIF-4-RECHECK-3)" at the end of this file.
+
 Recheck 2 status: F1 **still open, grade B**. Fresh replay now covers all 43 exports and
 D1.22 to D1.24, D4.4, D4.18 and D4.21 are now yes; still `no`: the D3 boundary rows,
 D4.8 to D4.12, D6.1 to D6.5, D7.1, D7.3 to D7.5, with D1.27 SKIPPED. F2 and F3 stay closed.
@@ -863,4 +867,46 @@ both temporary-folder settings.
 | D1.27 | SKIPPED | Upstream inventories and JCGM text not supplied; exact missing material listed above |
 | D7.7 | yes | Gate with TMPDIR and XDG_CACHE_HOME under target/ exits 0, last line GATE GREEN; test_pkg.m 3 of 3 |
 
-SVERIF: B 2026-12-07 b3327af08c849b73d85072f26948333c7736f723
+
+## Recheck 4 (row GUM-SVERIF-4-RECHECK-3)
+
+Date: 2026-12-07. Base: `df88088b`, after the merge of R3-1, R3-3, R3-4 and R3-5. Only this
+report and docs/sverif/followups.md change; no code, test, fixture or generator changes.
+
+- `cargo test --offline --test sverif`: 33 passed, 0 failed, 0 ignored, 0.29 s. No test of
+  tests/sverif.rs carries `#[ignore]`, so no ignore was removed and no open finding has an
+  ignored test.
+- Oracle retry: `python3 -I -c 'import mpmath'` succeeds (mpmath 1.3.0).
+  `python3 -I tools/sverif/fresh_points.py --check-duplicates` prints "fresh arguments differ
+  from all spec data in both target types" and exits 0. `--replay-only` regenerates the
+  stochastic/multivariate block with every value equal to the stored table; the only changed
+  line is the mpmath version label (1.4.1 stored, 1.3.0 here). The stored table was kept.
+- D3: the R3-1 conjunct map names a test for each conjunct. Its named S: tests all exist in
+  tests/sverif.rs and pass. A D3 statement with no "gap" conjunct is now yes; the four
+  statements with a gap stay no.
+- D6: the R3-3 changes close the precision-policy and Errors-prose items; the audit still
+  lists U1, D1, E1, A1, B1 and B2 as open, so D6.1 to D6.5 stay no.
+- D7.1 and D7.3 stay no for the reasons recorded by R3-4. D7.5 and D7.7 stay yes.
+- D1.27 stays SKIPPED: this needs owner-supplied upstream material, which no fix row can
+  supply; it gets no follow-up row.
+- Gate: `mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="$PWD/target/sverif-tmp"
+  XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` exits 0, last line `GATE GREEN`.
+
+Findings: F1 **open, grade B** (narrowed as listed); F2, F3, F4 closed. Grade: B.
+
+| Statement | Recheck 4 | Evidence |
+|---|---|---|
+| D3.3, D3.5 to D3.21 (except D3.7, D3.9), D3.23 to D3.26 | yes | Each conjunct maps to a named test in "D3 conjunct map" with no gap; all 10 named S: tests exist in tests/sverif.rs and pass; named module tests pass in the gate |
+| D3.1 | no | Gap: no per-signature, per-argument matrix (F1) |
+| D3.2 | no | Gap: no executable witness for the u32 length guards (F1) |
+| D3.4 | no | Gap: no case with +0 against -0 off the diagonal (F1) |
+| D3.22 | no | Gap: no executable witness for the u32 length guard without huge buffers (F1) |
+| D4.8 to D4.12, D7.4 | yes | Unchanged from R3-2; identities_both_types and type_b_declared_errors pass |
+| D6.1 to D6.5 | no | R3-3 fixed the precision policy, the summary Errors prose and the lib.rs availability text; U1, D1, E1, A1, B1 and B2 stay open (F1) |
+| D7.1 | no | No generator-written digest of tests/data/ (F1-ROUTES); data_files_name_existing_generators passes |
+| D7.3 | no | Retained fresh replay of the stochastic group is still eight dispatches; X unavailable for seven functions (F1) |
+| D7.5 | yes | failure_modes_map_to_killing_tests passes |
+| D7.7 | yes | Gate with TMPDIR and XDG_CACHE_HOME under target/ exits 0, last line GATE GREEN (this row) |
+| D1.27 | SKIPPED | Upstream inventories and JCGM text still not in the checkout; no network retrieval; missing material as listed in "D1.27 upstream recheck" |
+
+SVERIF: B 2026-12-07 df88088b3424d7817695ecc4ca8c13a04c083202
