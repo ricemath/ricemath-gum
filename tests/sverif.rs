@@ -329,7 +329,8 @@ fn shared_surface_both_types() {
 fn foreign_float_implementation_is_rejected_by_seal() {
     use std::io::Write;
     use std::process::{Command, Stdio};
-    let deps = std::env::current_exe().unwrap().parent().unwrap().to_path_buf();
+    let executable = std::env::current_exe().unwrap();
+    let deps = executable.ancestors().map(|p| p.join("deps")).find(|p| p.is_dir()).expect("cargo dependency directory");
     let library = std::fs::read_dir(&deps).unwrap().map(|e| e.unwrap().path()).find(|p| {
         p.file_name().unwrap().to_str().unwrap().starts_with("libricemath_gum-")
             && p.extension().is_some_and(|e| e == "rlib")
@@ -361,7 +362,7 @@ fn missing_identities<T: Float>() {
         let p = t(p);
         let k = coverage_factor(p, T::INFINITY).unwrap();
         assert!(k > last);
-        same(k, normal_quantile((T::ONE + p) * T::HALF).unwrap());
+        same(k, -normal_quantile((T::ONE - p) * T::HALF).unwrap());
         last = k;
     }
     let c = [t(1.5), -T::TWO, T::HALF, t(3.0)];
@@ -412,4 +413,100 @@ fn nonnegative_third_derivative_increases_variance() {
         assert!(second > first);
     }
     check::<f64>(); check::<f32>();
+}
+
+fn boundary_contract<T: Float>() {
+    use ricemath_gum::{combined_standard_uncertainty as combine, effective_degrees_of_freedom as welch};
+    use ricemath_gum::combine::{combined_standard_uncertainty_correlated as correlated, combined_standard_uncertainty_covariance as covariance};
+    let t = T::from_f64;
+    for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
+        for index in 0..2 {
+            let mut c = [T::ONE; 2]; c[index] = bad;
+            assert!(invalid(combine(&c, &[-T::ONE; 2]), "c"));
+            let mut u = [T::ONE; 2]; u[index] = bad;
+            assert!(invalid(combine(&[T::ONE; 2], &u), "u"));
+        }
+    }
+    assert!(invalid(combine::<T>(&[], &[]), "c"));
+    assert!(invalid(combine(&[T::ONE], &[]), "u"));
+    assert!(invalid(combine(&[T::ONE], &[-T::ONE]), "u"));
+    for c in [-T::ZERO, T::ZERO, -T::ONE, T::MIN_POSITIVE, T::MAX] {
+        same(combine(&[c], &[T::ONE]).unwrap(), c.abs());
+    }
+    assert!(matches!(combine(&[T::MAX; 2], &[T::ONE; 2]), Err(Error::NoValue { .. })));
+    for r in [
+        vec![], vec![T::ONE; 3], vec![T::TWO, T::ZERO, T::ZERO, T::ONE],
+        vec![T::ONE, T::HALF, T::ZERO, T::ONE],
+        vec![T::ONE, T::TWO, T::TWO, T::ONE],
+        vec![T::ONE, T::NAN, T::NAN, T::ONE],
+    ] { assert!(invalid(correlated(&[T::ONE; 2], &[T::ONE; 2], &r), "r")); }
+    let near = T::ONE + T::EPSILON;
+    same(covariance(&[T::ONE, -T::ONE], &[T::ONE, near, near, T::ONE]).unwrap(), T::ZERO);
+    assert!(matches!(covariance(&[T::ONE, -T::ONE], &[T::ONE, T::TWO, T::TWO, T::ONE]), Err(Error::NoValue { .. })));
+    let tiny = T::MIN_POSITIVE;
+    same(combine(&[T::ONE], &[tiny]).unwrap(), tiny);
+    same(welch(&[T::ONE], &[tiny], &[t(8.0)]).unwrap(), t(8.0));
+    for nu in [T::ZERO, -T::ZERO, -T::ONE, T::NAN, -T::INFINITY] {
+        assert!(invalid(welch(&[T::ONE], &[T::ONE], &[nu]), "nu"));
+    }
+    assert!(matches!(welch(&[T::ZERO], &[T::ONE], &[T::ONE]), Err(Error::NoValue { .. })));
+    same(welch(&[T::ONE], &[T::ONE], &[T::INFINITY]).unwrap(), T::INFINITY);
+    assert!(matches!(type_b_degrees_of_freedom(tiny), Err(Error::NoValue { .. })));
+    same(student_t_cdf(-T::INFINITY, T::ONE).unwrap(), T::ZERO);
+    same(student_t_cdf(T::INFINITY, T::ONE).unwrap(), T::ONE);
+    assert!(invalid(student_t_cdf(T::NAN, T::ZERO), "t"));
+    assert!(invalid(student_t_quantile(T::ZERO, T::ZERO), "p"));
+    // Retained-bit boundaries of the exact midpoint uniform map.
+    let shift = 65 - T::MANTISSA_DIGITS;
+    let step = 1_u64 << shift;
+    let first = ricemath_gum::uniform_open::<T>(0);
+    let next = ricemath_gum::uniform_open::<T>(step);
+    same(ricemath_gum::uniform_open::<T>(step-1), first);
+    same(ricemath_gum::uniform_open::<T>(step+1), next);
+    same(next, first * t(3.0));
+    assert!(first > T::ZERO && ricemath_gum::uniform_open::<T>(u64::MAX) < T::ONE);
+}
+
+#[test]
+fn boundaries_both_types() { boundary_contract::<f64>(); boundary_contract::<f32>(); }
+
+fn distribution_fields<T: Float>() {
+    let z = T::ZERO; let o = T::ONE; let nan = T::NAN;
+    for (distribution, field) in [
+        (Distribution::Normal { mean: nan, standard_deviation: -o }, "mean"),
+        (Distribution::Normal { mean: z, standard_deviation: -o }, "standard_deviation"),
+        (Distribution::Rectangular { lower: nan, upper: nan }, "lower"),
+        (Distribution::Rectangular { lower: z, upper: z }, "upper"),
+        (Distribution::Arcsine { lower: z, upper: z }, "upper"),
+        (Distribution::Triangular { lower: nan, mode: nan, upper: nan }, "lower"),
+        (Distribution::Triangular { lower: z, mode: -o, upper: nan }, "mode"),
+        (Distribution::Triangular { lower: z, mode: z, upper: z }, "upper"),
+        (Distribution::StudentT { mean: nan, scale: -o, degrees_of_freedom: z }, "mean"),
+        (Distribution::StudentT { mean: z, scale: -o, degrees_of_freedom: z }, "scale"),
+        (Distribution::StudentT { mean: z, scale: z, degrees_of_freedom: z }, "degrees_of_freedom"),
+    ] { assert!(invalid(ricemath_gum::sample(&distribution, &mut Word(1 << 62)), field)); }
+    same(ricemath_gum::sample(&Distribution::Normal { mean: o, standard_deviation: z }, &mut Word(1 << 62)).unwrap(), o);
+    for nu in [T::HALF, o, T::TWO] {
+        same(ricemath_gum::sample(&Distribution::StudentT { mean: o, scale: z, degrees_of_freedom: nu }, &mut Word(1 << 62)).unwrap(), o);
+    }
+    for mode in [z, o] {
+        let got = ricemath_gum::sample(&Distribution::Triangular { lower: z, mode, upper: o }, &mut Word(1 << 62)).unwrap();
+        assert!(got >= z && got <= o);
+    }
+}
+#[test]
+fn distribution_parameter_order_both_types() { distribution_fields::<f64>(); distribution_fields::<f32>(); }
+
+#[test]
+fn target_rounding_changes_contract_boundary() {
+    let p = 1.0 - f64::from(f32::EPSILON) / 4.0;
+    assert!(normal_quantile(p).is_ok());
+    let single: f32 = Float::from_f64(p);
+    assert!(invalid(normal_quantile(single), "p"));
+    let width = f64::from(f32::MAX) * 2.0;
+    assert!(ricemath_gum::welch::type_b_rectangular(width).is_ok());
+    assert!(invalid(ricemath_gum::welch::type_b_rectangular(<f32 as Float>::from_f64(width)), "half_width"));
+    let tiny = f64::from(f32::from_bits(1));
+    same(ricemath_gum::combined_standard_uncertainty(&[1.0_f32], &[f32::from_bits(1)]).unwrap(), f32::from_bits(1));
+    same(ricemath_gum::combined_standard_uncertainty(&[1.0_f64], &[tiny]).unwrap(), tiny);
 }
