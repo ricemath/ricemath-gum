@@ -57,4 +57,15 @@ globals().update(_public)
 globals().update(_classes)
 __version__ = _functions.__version__
 __all__ = list(_public)
-__all__ += ["Distribution", "DistributionKind", *ERRORS, "LibraryNotFoundError"]
+__all__ += [
+    "Distribution",
+    "DistributionKind",
+    "GumError",
+    "InvalidInputError",
+    "LibraryNotFoundError",
+    "NoConvergenceError",
+    "NoValueError",
+    "NullPointerError",
+    "PanicError",
+    "UnknownError",
+]

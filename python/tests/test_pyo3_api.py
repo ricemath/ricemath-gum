@@ -208,7 +208,7 @@ def test_import_switch(mode: str, expected: str) -> None:
     command = [sys.executable, "-c", SWITCH, str(library), mode]
     done = subprocess.run(
         command, capture_output=True, text=True, env=env, check=False, timeout=50
-    )  # noqa: S603
+    )
     _check(done.stdout.strip() == expected, f"{mode}: {done.stdout!r} {done.stderr!r}")
 
 
