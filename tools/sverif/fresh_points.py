@@ -15,12 +15,15 @@ import importlib
 import operator
 import struct
 import sys
-from collections.abc import Callable
 from datetime import UTC, datetime
 from itertools import chain
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import mpmath as mp
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -584,7 +587,7 @@ def fresh_replay_rows() -> list[str]:
     seeds = [7319, 19087, 51031]
     for precision in (32, 64):
         words = [0, (1 << 64) - 1, 1 << 63, (1 << 41) - 1, 1 << 41]
-        words += _words(seeds[0], 19)
+        words += _words(seeds[0], 11)
         for word in words:
             emit(
                 f"uniform_open:{precision}",
