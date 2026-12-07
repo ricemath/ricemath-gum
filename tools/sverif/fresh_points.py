@@ -12,16 +12,14 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import operator
 import struct
 import sys
 from datetime import UTC, datetime
+from itertools import chain
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import mpmath as mp
-
-if TYPE_CHECKING:
-    from collections.abc import Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -29,6 +27,15 @@ sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 fm = importlib.import_module("formulas")
 
 INF = float("inf")
+
+
+def f32(x: float) -> float:
+    """Round x to the nearest float32."""
+    try:
+        return struct.unpack("f", struct.pack("f", x))[0]
+    except OverflowError:
+        return x
+
 
 # function: list of inputs. Inputs are given as decimals; they are rounded to float32.
 POINTS = {
@@ -79,6 +86,152 @@ POINTS = {
     "type_b_degrees_of_freedom": [(0.13,), (0.31,), (0.0713,), (0.4321,), (0.9,)],
 }
 
+
+def _vals(n: int, seed: float) -> tuple[float, ...]:
+    """Deterministic distinct sample values (not a fixture value)."""
+    return tuple(f32(round(7.0 * mp.sin(seed + 1.7 * i) + 0.37 * i, 3)) for i in range(n))
+
+
+C3 = (0.7131, -2.4137, 5.3171)
+U3 = (0.0371, 0.1213, 0.0057)
+NU3 = (4.5, 11.3, 29.5)
+R3 = (1.0, 0.31, -0.2, 0.31, 1.0, 0.45, -0.2, 0.45, 1.0)
+V3 = (0.0014, 0.0003, -0.0001, 0.0003, 0.0147, 0.0002, -0.0001, 0.0002, 0.00004)
+X3 = (3.3171, 1.4131, 2.8186)
+MODEL_POINTS = {
+    "linear": [(1.7131, -0.3171, 2.2183), (-12.5, 0.071, 41.5)],
+    "product": [(1.7131, 0.3171, 2.2183), (12.5, 0.071, 41.5)],
+    "power": [(1.7131, 0.3171, 2.2183), (12.5, 7.1, 1.5)],
+    "decay": [(1.7131, 0.3171, 2.2183), (12.5, 0.071, 1.5)],
+    "trig": [(1.7131, 0.3171), (0.5, 2.5)],
+    "log_ratio": [(1.7131, 0.3171, 2.2183), (12.5, 7.1, 1.5)],
+    "gauge": [(100.31, 1.1e-5, 3.7, 0.0013, 1.7e-5), (25.13, 2.3e-5, -4.3, 0.0021, 0.9e-5)],
+    "product2": [(1.7131, 0.3171), (-3.5, 2.5)],
+    "first": [(1.7131,), (-3.5,)],
+    "square": [(1.7131,), (-3.5,)],
+}
+NIN = {k: len(v[0]) for k, v in MODEL_POINTS.items()}
+DERIV_FIELDS = {
+    "value": (0, 0),
+    "d_i": (1, 0),
+    "d_j": (0, 1),
+    "d_ii": (2, 0),
+    "d_ij": (1, 1),
+    "d_jj": (0, 2),
+    "d_iii": (3, 0),
+    "d_iij": (2, 1),
+    "d_ijj": (1, 2),
+    "d_jjj": (0, 3),
+}
+TYPE_A = [
+    (0.31, 0.37, 0.29, 0.34, 0.33),
+    (100.0013, 100.0021, 99.9987, 100.0004),
+    (-2.5, 7.25, 1.125, 0.5, 3.75, -0.3125),
+]
+TYPE_A_Y = [
+    (1.1, 1.4, 0.9, 1.3, 1.2),
+    (3.0013, 3.0001, 2.9987, 3.0044),
+    (4.5, -1.25, 2.0, 0.75, 1.5, 0.25),
+]
+MCV = [(_vals(20, 0.3), 0.9), (_vals(25, 1.1), 0.5), (_vals(31, 2.2), 0.95)]
+MC_FIELDS = {
+    "mean": "mean",
+    "standard_uncertainty": "u",
+    "symmetric_low": "sym_low",
+    "symmetric_high": "sym_high",
+    "shortest_low": "short_low",
+    "shortest_high": "short_high",
+}
+EXACT_FIELDS = {"symmetric_low", "symmetric_high", "shortest_low", "shortest_high", "passed"}
+GV = [
+    (10.0, 0.4, 9.58, 10.43, 0.0123, 2),
+    (1.0, 0.0731, 0.9, 1.1, 0.00417, 3),
+    (250.0, 3.3, 246.5, 253.9, 1.7, 1),
+]
+
+POINTS.update(
+    {
+        "combined_standard_uncertainty": [
+            (C3, U3),
+            (tuple(v * 1000 for v in C3), tuple(v / 3 for v in U3)),
+            ((0.3171,), (2.5,)),
+        ],
+        "combined_standard_uncertainty_correlated": [
+            (C3, U3, R3),
+            ((1.5, -1.5), (0.5, 0.5), (1.0, 0.9, 0.9, 1.0)),
+            ((0.3171, 2.3), (0.7, 0.031), (1.0, -0.5, -0.5, 1.0)),
+        ],
+        "combined_standard_uncertainty_covariance": [
+            (C3, V3),
+            ((1.5, 2.5), (0.25, 0.1, 0.1, 0.0625)),
+            ((0.3171,), (0.0371,)),
+        ],
+        "effective_degrees_of_freedom": [
+            (C3, U3, NU3),
+            (C3, U3, (INF, 11.3, INF)),
+            ((1.5, 2.5), (0.5, 0.25), (7.5, 3.5)),
+            (C3, U3, (INF, INF, INF)),
+        ],
+        "type_b_rectangular": [(0.37,), (1200.5,), (1.0e-5,)],
+        "type_b_triangular": [(0.37,), (1200.5,), (1.0e-5,)],
+        "type_b_arcsine": [(0.37,), (1200.5,), (1.0e-5,)],
+        "type_b_trapezoidal": [(0.37, 0.31), (1200.5, 0.9), (1.0e-5, 0.05)],
+        "type_b_curvilinear_trapezoidal": [(0.37, 0.31), (1200.5, 1200.0), (1.0e-5, 0.0)],
+        "uncertainty_contributions": [
+            (C3, U3),
+            ((0.3171, -2.5), (1.5, 0.0031)),
+            ((1.0e-3, 4.0e3, 7.0), (3.0e3, 2.0e-4, 0.011)),
+        ],
+        "contribution_shares": [
+            (C3, U3),
+            ((0.3171, -2.5), (1.5, 0.0031)),
+            ((1.0e-3, 4.0e3, 7.0), (3.0e3, 2.0e-4, 0.011)),
+        ],
+        "relative_uncertainty_power_model": [
+            ((2.0, -1.5, 0.5), X3, (0.0371, 0.0213, 0.0157)),
+            ((1.0,), (4.4,), (0.13,)),
+            ((3.0, 0.5), (0.31, 91.5), (0.0041, 2.5)),
+        ],
+        "coverage_factor_trapezoidal": [(0.9545, 0.31), (0.6827, 0.9), (0.99, 0.0), (0.3, 0.5)],
+        "coverage_probability_trapezoidal": [(1.1, 0.31), (0.6, 0.9), (1.5, 0.0), (0.05, 0.5)],
+        "coverage_factor_arcsine": [(0.9545,), (0.6827,), (0.99,), (0.01,)],
+        "coverage_region_probability": [(1.37, 2), (2.31, 5), (3.1, 12), (0.5, 1), (4.7, 30)],
+        "coverage_region_factor": [(0.9545, 2), (0.6827, 5), (0.99, 12), (0.5, 1), (0.9, 30)],
+        "gum_validation:d_low": [],
+        "gum_validation:d_high": [],
+        "gum_validation:delta": [],
+        "gum_validation:passed": [],
+    }
+)
+for f in ("mean", "standard_deviation", "standard_uncertainty", "degrees_of_freedom"):
+    POINTS[f"type_a_evaluation:{f}"] = [(v,) for v in TYPE_A]
+POINTS["type_a_covariance_of_means"] = list(zip(TYPE_A, TYPE_A_Y, strict=True))
+POINTS["type_a_correlation"] = list(zip(TYPE_A, TYPE_A_Y, strict=True))
+for f in MC_FIELDS:
+    POINTS[f"mc_summary:{f}"] = [(v, (p,)) for v, p in MCV]
+for g in GV:
+    for f in ("d_low", "d_high", "delta", "passed"):
+        POINTS[f"gum_validation:{f}"].append(((g[0], g[1], g[2], g[3], g[4]), (float(g[5]),)))
+for m, pts in MODEL_POINTS.items():
+    n = NIN[m]
+    for i in range(n):
+        POINTS[f"sensitivity_coefficients:{m}:c{i}"] = [(x,) for x in pts]
+    POINTS[f"sensitivity_coefficients:{m}:y"] = [(x,) for x in pts]
+    uu = tuple(0.0171 + 0.0031 * i for i in range(n))
+    POINTS[f"second_order_standard_uncertainty:{m}"] = [(x, uu) for x in pts]
+    nus = tuple(5.5 + 3.0 * i for i in range(n))
+    for f in (
+        "y",
+        "combined_standard_uncertainty",
+        "effective_degrees_of_freedom",
+        "coverage_factor",
+        "expanded_uncertainty",
+    ):
+        POINTS[f"uncertainty_budget:{m}:{f}"] = [(x, uu, nus, (0.9545,)) for x in pts[:1]]
+    if n >= 2:
+        for f in DERIV_FIELDS:
+            POINTS[f"mixed_derivatives:{m}:0:{n - 1}:{f}"] = [(x,) for x in pts]
+
 ORACLES = {
     "normal_cdf": lambda a: fm.ncdf(a[0]),
     "normal_quantile": lambda a: fm.nquantile(a[0]),
@@ -88,35 +241,202 @@ ORACLES = {
     "coverage_probability": lambda a: fm.coverage_probability(a[0], a[1]),
     "expanded_uncertainty": lambda a: a[0] * fm.coverage_factor(a[1], a[2]),
     "type_b_degrees_of_freedom": lambda a: 1 / (2 * a[0] ** 2),
+    "combined_standard_uncertainty": lambda g: fm.combined(g[0], g[1]),
+    "combined_standard_uncertainty_correlated": lambda g: mp.sqrt(
+        fm.combined_cov(g[0], fm.corr_to_cov(g[1], g[2]))
+    ),
+    "combined_standard_uncertainty_covariance": lambda g: mp.sqrt(fm.combined_cov(g[0], g[1])),
+    "effective_degrees_of_freedom": lambda g: fm.effective_dof(g[0], g[1], g[2]),
+    "type_b_rectangular": lambda a: a[0] / mp.sqrt(3),
+    "type_b_triangular": lambda a: a[0] / mp.sqrt(6),
+    "type_b_arcsine": lambda a: a[0] / mp.sqrt(2),
+    "type_b_trapezoidal": lambda a: a[0] * mp.sqrt((1 + a[1] ** 2) / 6),
+    "type_b_curvilinear_trapezoidal": lambda a: mp.sqrt(a[0] ** 2 / 3 + a[1] ** 2 / 9),
+    "uncertainty_contributions": lambda g: fm.combined(g[0], g[1]),
+    "contribution_shares": lambda g: fm.combined(g[0], g[1]),
+    "relative_uncertainty_power_model": lambda g: mp.sqrt(
+        mp.fsum((p * u / x) ** 2 for p, x, u in zip(g[0], g[1], g[2], strict=True))
+    ),
+    "coverage_factor_trapezoidal": lambda a: _trap_k(a[0], a[1]),
+    "coverage_probability_trapezoidal": lambda a: _trap_p(a[0], a[1]),
+    "coverage_factor_arcsine": lambda a: mp.sin(a[0] * mp.pi / 2) * mp.sqrt(2),
+    "coverage_region_probability": lambda a: _chi2_cdf(a[0], a[1]),
+    "coverage_region_factor": lambda a: _region_k(a[0], a[1]),
+    "type_a_covariance_of_means": lambda g: _sxy(g[0], g[1])[0] / (len(g[0]) * (len(g[0]) - 1)),
+    "type_a_correlation": lambda g: (
+        _sxy(g[0], g[1])[0] / mp.sqrt(_sxy(g[0], g[1])[1] * _sxy(g[0], g[1])[2])
+    ),
 }
+# Arguments that are integers or settings and are not perturbed for the scale.
+NO_SCALE = {"coverage_region_probability": {1}, "coverage_region_factor": {1}}
 
 
-def f32(x: float) -> float:
-    """Round x to the nearest float32."""
-    try:
-        return struct.unpack("f", struct.pack("f", x))[0]
-    except OverflowError:
-        return x
+def _mean_sd(v: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf]:
+    n = len(v)
+    m = mp.fsum(v) / n
+    return m, mp.sqrt(mp.fsum((x - m) ** 2 for x in v) / (n - 1))
 
 
-def oracle(name: str, a: Sequence[float | mp.mpf]) -> mp.mpf:
-    """Oracle value of one function at the arguments a."""
-    return ORACLES[name]([mp.mpf(v) for v in a])
+def _sxy(x: list[mp.mpf], y: list[mp.mpf]) -> tuple[mp.mpf, mp.mpf, mp.mpf]:
+    mx, my = mp.fsum(x) / len(x), mp.fsum(y) / len(y)
+    return (
+        mp.fsum((a - mx) * (b - my) for a, b in zip(x, y, strict=True)),
+        mp.fsum((a - mx) ** 2 for a in x),
+        mp.fsum((b - my) ** 2 for b in y),
+    )
 
 
-def scale(name: str, a: list[float], o: mp.mpf) -> mp.mpf:
+def _trap_k(p: mp.mpf, b: mp.mpf) -> mp.mpf:
+    u = mp.sqrt((1 + b * b) / 6)
+    x = p * (1 + b) / 2 if p <= 2 * b / (1 + b) else 1 - mp.sqrt((1 - p) * (1 - b * b))
+    return x / u
+
+
+def _trap_p(k: mp.mpf, b: mp.mpf) -> mp.mpf:
+    x = k * mp.sqrt((1 + b * b) / 6)
+    if x >= 1:
+        return mp.mpf(1)
+    return 2 * x / (1 + b) if x <= b else 1 - (1 - x) ** 2 / (1 - b * b)
+
+
+def _chi2_cdf(k: mp.mpf, m: mp.mpf) -> mp.mpf:
+    return mp.gammainc(m / 2, 0, k * k / 2, regularized=True)
+
+
+def _region_k(p: mp.mpf, m: mp.mpf) -> mp.mpf:
+    lo, hi = mp.mpf(0), mp.mpf(64)
+    for _ in range(220):
+        mid = (lo + hi) / 2
+        if _chi2_cdf(mid, m) < p:
+            lo = mid
+        else:
+            hi = mid
+    return (lo + hi) / 2
+
+
+def _delta(u: mp.mpf, n: int) -> mp.mpf:
+    return mp.mpf(10) ** (mp.floor(mp.log10(u)) - (n - 1)) / 2
+
+
+def _gv(key: str, g: list[list[mp.mpf]]) -> mp.mpf:
+    y, ue, lo, hi, um = g[0]
+    n = int(g[1][0])
+    dl, dh, de = abs(y - ue - lo), abs(y + ue - hi), _delta(um, n)
+    return {"d_low": dl, "d_high": dh, "delta": de, "passed": mp.mpf(int(dl <= de and dh <= de))}[
+        key
+    ]
+
+
+def _budget(m: str, f: str, g: list[list[mp.mpf]]) -> mp.mpf:
+    x, u, nu, p = g
+    c = [fm.sym_derivative(m, x, fm.unit_orders(len(x), i)) for i in range(len(x))]
+    uc = fm.combined(c, u)
+    neff = fm.effective_dof(c, u, nu)
+    k = fm.coverage_factor(p[0], neff)
+    return {
+        "y": fm.model_value(m, x),
+        "combined_standard_uncertainty": uc,
+        "effective_degrees_of_freedom": neff,
+        "coverage_factor": k,
+        "expanded_uncertainty": k * uc,
+    }[f]
+
+
+def _summary_ctx(parts: list[str], g: list[list[mp.mpf]]) -> mp.mpf:
+    """Evaluate summary and validation fields."""
+    fn = parts[0]
+    if fn == "type_a_evaluation":
+        n = len(g[0])
+        mean, sd = _mean_sd(g[0])
+        return {
+            "mean": mean,
+            "standard_deviation": sd,
+            "standard_uncertainty": sd / mp.sqrt(n),
+            "degrees_of_freedom": mp.mpf(n - 1),
+        }[parts[1]]
+    if fn == "mc_summary":
+        r = fm.summary([float(v) for v in g[0]], float(g[1][0]), operator.sub)
+        return mp.mpf(r[MC_FIELDS[parts[1]]])
+    if fn == "gum_validation":
+        return _gv(parts[1], g)
+    raise KeyError(parts[0])
+
+
+def _ctx(name: str, g: list[list[mp.mpf]]) -> mp.mpf:
+    """Oracle of the keyed (function:model:field) rows."""
+    parts = name.split(":")
+    fn = parts[0]
+    if fn in {"type_a_evaluation", "mc_summary", "gum_validation"}:
+        return _summary_ctx(parts, g)
+    if fn == "sensitivity_coefficients":
+        x = g[0]
+        if parts[2] == "y":
+            return fm.model_value(parts[1], x)
+        return fm.sym_derivative(parts[1], x, fm.unit_orders(len(x), int(parts[2][1:])))
+    if fn == "second_order_standard_uncertainty":
+        return mp.sqrt(fm.second_order_variance(parts[1], g[0], g[1], fm.sym_derivative))
+    if fn == "uncertainty_budget":
+        return _budget(parts[1], parts[2], g)
+    if fn == "mixed_derivatives":
+        x, i, j = g[0], int(parts[2]), int(parts[3])
+        a, b = DERIV_FIELDS[parts[4]]
+        o = [0] * len(x)
+        o[i] += a
+        o[j] += b
+        return (
+            fm.model_value(parts[1], x)
+            if parts[4] == "value"
+            else fm.sym_derivative(parts[1], x, o)
+        )
+    raise KeyError(name)
+
+
+def groups_of(point: tuple) -> list[list[float]]:
+    """Return argument groups; treat a flat point of scalars as one group."""
+    if point and isinstance(point[0], tuple):
+        return [[f32(v) for v in grp] for grp in point]
+    return [[f32(v) for v in point]]
+
+
+def oracle(name: str, g: list[list[float | mp.mpf]]) -> mp.mpf:
+    """Oracle value of one function at the argument groups g."""
+    m = [[mp.mpf(v) for v in grp] for grp in g]
+    if name in ORACLES:
+        # The old scalar functions take one flat list; the new ones take the groups.
+        return ORACLES[name](m[0] if len(m) == 1 and name in FLAT else m)
+    return _ctx(name, m)
+
+
+FLAT = {n for n in ORACLES if n in POINTS and isinstance(POINTS[n][0][0], float)}
+
+
+def scale(name: str, g: list[list[float]], o: mp.mpf) -> mp.mpf:
     """|o| + sum |a_i do/da_i| (the rounding of each argument), as in the fixture header."""
+    if name.rsplit(":", maxsplit=1)[-1] in EXACT_FIELDS:
+        return mp.mpf(0)
     s = abs(o)
-    for i, v in enumerate(a):
-        if v in {INF, 0}:
+    skip = NO_SCALE.get(name, set())
+    if name.startswith("mc_summary"):
+        skip = {("p",)}
+    for gi, grp in enumerate(g):
+        if name.startswith(("mc_summary", "gum_validation:passed")) and gi == 1:
             continue
+        if name.startswith("uncertainty_budget") and gi == 3:
+            continue
+        for ei, v in enumerate(grp):
+            if v in {INF, 0} or (len(g) == 1 and ei in skip):
+                continue
+            if name.startswith("gum_validation") and (
+                gi == 1 or (ei == 4 and name.endswith("delta"))
+            ):
+                continue
 
-        def g(x: mp.mpf, i: int = i) -> mp.mpf:
-            b = [mp.mpf(w) for w in a]
-            b[i] = x
-            return oracle(name, b)
+            def h(x: mp.mpf, gi: int = gi, ei: int = ei) -> mp.mpf:
+                b = [[mp.mpf(w) for w in grp2] for grp2 in g]
+                b[gi][ei] = x
+                return oracle(name, b)
 
-        s += abs(mp.mpf(v) * mp.diff(g, mp.mpf(v)))
+            s += abs(mp.mpf(v) * mp.diff(h, mp.mpf(v)))
     return s
 
 
@@ -179,15 +499,17 @@ def main() -> None:
     )
     for name, rows in POINTS.items():
         for raw in rows:
-            a = [f32(v) for v in raw]
-            if (name, tuple(a)) in keys:
-                msg = f"input of {name} is in the fixtures: {a}"
+            g = groups_of(raw)
+            flat = tuple(chain.from_iterable(g))
+            if (name.split(":")[0], flat) in keys:
+                msg = f"input of {name} is in the fixtures: {flat}"
                 raise SystemExit(msg)
-            o = oracle(name, a)
-            sc = scale(name, a, o)
-            args = ",".join(repr(v) for v in a)
+            o = oracle(name, g)
+            sc = scale(name, g, o)
+            a = flat
+            args = "|".join(",".join(repr(v) for v in grp) for grp in g)
             row = [name, args, mp.nstr(o, 17), mp.nstr(sc, 17)]
-            row.append(upstream(ns.upstream_src, name, a))
+            row.append(upstream(ns.upstream_src, name, list(a)))
             out.append("\t".join(row))
     target = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     target.parent.mkdir(parents=True, exist_ok=True)
