@@ -12,3 +12,4 @@
 - 2026-12-07T06:06:52Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: docs/worker-notes/demand-04c7dcec4a7e4355bb7c64476dc8dac3.md.
 - 2026-12-07T06:07:52Z launcher: no commit for 60 s; 574 s elapsed. Files changed so far: docs/worker-notes/demand-04c7dcec4a7e4355bb7c64476dc8dac3.md.
 - 2026-12-07T06:08:54Z launcher: no commit for 60 s; 635 s elapsed. Files changed so far: docs/worker-notes/demand-04c7dcec4a7e4355bb7c64476dc8dac3.md.
+- 06:08 sverif: 27 passed 0 ignored; gate running (plain, launcher TMPDIR)
