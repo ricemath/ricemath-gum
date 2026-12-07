@@ -331,6 +331,7 @@ cargo clippy --offline --locked $J --quiet --all-targets --manifest-path python/
 cargo build --offline --locked $J --quiet --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 rm -rf target/pyo3/module
 mkdir -p target/pyo3/module
+cargo metadata --offline --locked --no-deps --format-version 1 > target/pyo3/metadata.json
 cp target/pyo3/release/lib_native_pyo3.so target/pyo3/module/_native_pyo3.abi3.so
 
 step "Python: package tests under pytest (ctypes over the C library)"
