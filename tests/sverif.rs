@@ -641,9 +641,7 @@ fn boundaries_both_types() {
 }
 
 fn distribution_fields<T: Float>() {
-    let z = T::ZERO;
-    let o = T::ONE;
-    let nan = T::NAN;
+    let (z, o, nan) = (T::ZERO, T::ONE, T::NAN);
     for (distribution, field) in [
         (
             Distribution::Normal {
