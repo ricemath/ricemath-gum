@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 10:19:04 UTC
+Updated: 2026-12-07 17:48:46 UTC
 Development branch: `dev-001`
-Commits main..dev-001: 111
-Commits to the 500 close: 389
+Commits main..dev-001: 113
+Commits to the 500 close: 387
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 113 | 0 | 0 | 1 |
+| 115 | 0 | 0 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `GUM-REFACTORY-5-CALLBACKS-GUMCGO-TEST-GUMCGO-COMBINE`
+- None.
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
