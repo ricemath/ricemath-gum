@@ -170,7 +170,10 @@ fn edges_coverage<T: Float>() {
         type_b_degrees_of_freedom(T::ZERO).unwrap().to_f64(),
         f64::INFINITY
     );
-    assert!(invalid(type_b_degrees_of_freedom(T::from_f64(-0.1)), "relative_uncertainty"));
+    assert!(invalid(
+        type_b_degrees_of_freedom(T::from_f64(-0.1)),
+        "relative_uncertainty"
+    ));
 }
 
 #[test]
@@ -270,46 +273,91 @@ fn shared_contract<T: Float + Scalar<T>>() {
     assert!(T::NAN.is_nan() && !T::NAN.is_finite());
     assert!(!T::INFINITY.is_finite() && T::INFINITY > T::MAX);
     assert!(T::MAX.is_finite() && T::MIN_POSITIVE > T::ZERO);
-    same(T::ONE + T::EPSILON, T::ONE + T::from_f64(2.0_f64.powi(1 - i32::try_from(T::MANTISSA_DIGITS).unwrap())));
+    same(
+        T::ONE + T::EPSILON,
+        T::ONE + T::from_f64(2.0_f64.powi(1 - i32::try_from(T::MANTISSA_DIGITS).unwrap())),
+    );
     for (got, want) in [
         (Float::abs(-T::TWO), T::TWO),
-        (T::ONE.min(T::TWO), T::ONE), (T::ONE.max(T::TWO), T::TWO),
-        (T::NAN.min(T::ONE), T::ONE), (T::NAN.max(T::ONE), T::ONE),
-        (T::HALF.floor(), T::ZERO), (Float::sqrt(T::from_u32(4)), T::TWO),
-        (Float::exp(T::ZERO), T::ONE), (T::ZERO.exp_m1(), T::ZERO),
-        (Float::ln(T::ONE), T::ZERO), (T::ZERO.ln_1p(), T::ZERO),
-        (Float::sin(T::ZERO), T::ZERO), (Float::cos(T::ZERO), T::ONE),
+        (T::ONE.min(T::TWO), T::ONE),
+        (T::ONE.max(T::TWO), T::TWO),
+        (T::NAN.min(T::ONE), T::ONE),
+        (T::NAN.max(T::ONE), T::ONE),
+        (T::HALF.floor(), T::ZERO),
+        (Float::sqrt(T::from_u32(4)), T::TWO),
+        (Float::exp(T::ZERO), T::ONE),
+        (T::ZERO.exp_m1(), T::ZERO),
+        (Float::ln(T::ONE), T::ZERO),
+        (T::ZERO.ln_1p(), T::ZERO),
+        (Float::sin(T::ZERO), T::ZERO),
+        (Float::cos(T::ZERO), T::ONE),
         (Float::powi(T::TWO, -2), T::from_f64(0.25)),
         (T::from_u32(4).powf(T::HALF), T::TWO),
-        (T::ZERO.erf(), T::ZERO), (T::ZERO.erfc(), T::ONE),
+        (T::ZERO.erf(), T::ZERO),
+        (T::ZERO.erfc(), T::ONE),
         (T::ONE.ln_gamma(), T::ZERO),
-    ] { same(got, want); }
+    ] {
+        same(got, want);
+    }
     let x = T::from_f64(2.25);
     let base: T = Expression.eval(&[x]);
-    let dual: Dual<T> = Expression.eval(&[Dual { value: x, derivative: T::ONE }]);
+    let dual: Dual<T> = Expression.eval(&[Dual {
+        value: x,
+        derivative: T::ONE,
+    }]);
     let jet: Jet<T> = Expression.eval(&[<Jet<T> as Scalar<T>>::constant(x)]);
     same(Scalar::value(base), dual.value);
     same(Scalar::value(jet), base);
-    let mut work = [Jet { coefficients: [T::ZERO; 10] }];
-    let d: Derivatives<T> = ricemath_gum::mixed_derivatives(&Expression, &[x], 0, 0, &mut work).unwrap();
+    let mut work = [Jet {
+        coefficients: [T::ZERO; 10],
+    }];
+    let d: Derivatives<T> =
+        ricemath_gum::mixed_derivatives(&Expression, &[x], 0, 0, &mut work).unwrap();
     same(d.value, base);
     let mut coefficients = [T::ZERO];
     let budget: Budget<T> = ricemath_gum::uncertainty_budget(
-        &Expression, &[x], &[T::HALF], &[T::INFINITY], None, T::HALF,
-        &mut [Dual { value: T::ZERO, derivative: T::ZERO }], &mut coefficients,
-    ).unwrap();
-    same(budget.expanded_uncertainty, budget.coverage_factor * budget.combined_standard_uncertainty);
+        &Expression,
+        &[x],
+        &[T::HALF],
+        &[T::INFINITY],
+        None,
+        T::HALF,
+        &mut [Dual {
+            value: T::ZERO,
+            derivative: T::ZERO,
+        }],
+        &mut coefficients,
+    )
+    .unwrap();
+    same(
+        budget.expanded_uncertainty,
+        budget.coverage_factor * budget.combined_standard_uncertainty,
+    );
     let summary: McSummary<T> = ricemath_gum::mc_summary(&mut [T::ONE; 4], T::HALF).unwrap();
-    let result = McResult { summary, trials: 4, batches: 1, numerical_tolerance: T::ZERO };
+    let result = McResult {
+        summary,
+        trials: 4,
+        batches: 1,
+        numerical_tolerance: T::ZERO,
+    };
     same(result.summary.mean, T::ONE);
     assert_eq!((result.trials, result.batches), (4, 1));
     same(result.numerical_tolerance, T::ZERO);
-    let error = Error::InvalidInput { name: "x", reason: "contract" };
+    let error = Error::InvalidInput {
+        name: "x",
+        reason: "contract",
+    };
     let typed: &dyn core::error::Error = &error;
     assert!(typed.source().is_none());
     assert_eq!(error.to_string(), "invalid input x: contract");
-    assert_eq!(Error::NoValue { reason: "contract" }.to_string(), "no value: contract");
-    assert_eq!(Error::NoConvergence { reason: "contract" }.to_string(), "no convergence: contract");
+    assert_eq!(
+        Error::NoValue { reason: "contract" }.to_string(),
+        "no value: contract"
+    );
+    assert_eq!(
+        Error::NoConvergence { reason: "contract" }.to_string(),
+        "no convergence: contract"
+    );
 }
 
 #[test]
@@ -330,7 +378,10 @@ fn foreign_float_implementation_is_rejected_by_seal() {
     use std::io::Write;
     use std::process::{Command, Stdio};
     let executable = std::env::current_exe().unwrap();
-    let profile = executable.ancestors().find(|p| p.join("deps").is_dir() || p.join("build").is_dir()).unwrap();
+    let profile = executable
+        .ancestors()
+        .find(|p| p.join("deps").is_dir() || p.join("build").is_dir())
+        .unwrap();
     let mut directories = vec![profile.join("deps")];
     // Cargo may place each unit in build/<crate>/<hash>/out.
     if let Ok(crates) = std::fs::read_dir(profile.join("build")) {
@@ -342,19 +393,48 @@ fn foreign_float_implementation_is_rejected_by_seal() {
             }
         }
     }
-    let library = directories.iter().filter_map(|p| std::fs::read_dir(p).ok())
-        .flatten().map(|e| e.unwrap().path()).find(|p| {
-            p.file_name().unwrap().to_str().unwrap().starts_with("libricemath_gum-")
+    let library = directories
+        .iter()
+        .filter_map(|p| std::fs::read_dir(p).ok())
+        .flatten()
+        .map(|e| e.unwrap().path())
+        .find(|p| {
+            p.file_name()
+                .unwrap()
+                .to_str()
+                .unwrap()
+                .starts_with("libricemath_gum-")
                 && p.extension().is_some_and(|e| e == "rlib")
-        }).unwrap();
+        })
+        .unwrap();
     let mut command = Command::new("rustc");
-    for directory in &directories { command.arg("-L").arg(format!("dependency={}", directory.display())); }
-    let mut compiler = command.args(["--edition=2024", "--crate-type=lib", "--emit=metadata", "-o"])
+    for directory in &directories {
+        command
+            .arg("-L")
+            .arg(format!("dependency={}", directory.display()));
+    }
+    let mut compiler = command
+        .args([
+            "--edition=2024",
+            "--crate-type=lib",
+            "--emit=metadata",
+            "-o",
+        ])
         .arg(std::env::temp_dir().join(format!("sverif-seal-{}.rmeta", std::process::id())))
-        .arg("--extern").arg(format!("ricemath_gum={}", library.display()))
+        .arg("--extern")
+        .arg(format!("ricemath_gum={}", library.display()))
         .arg("-")
-        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
-    compiler.stdin.take().unwrap().write_all(b"struct Foreign; impl ricemath_gum::Float for Foreign {}\n").unwrap();
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    compiler
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(b"struct Foreign; impl ricemath_gum::Float for Foreign {}\n")
+        .unwrap();
     let output = compiler.wait_with_output().unwrap();
     let diagnostic = String::from_utf8(output.stderr).unwrap();
     assert!(!output.status.success());
@@ -364,7 +444,9 @@ fn foreign_float_implementation_is_rejected_by_seal() {
 
 struct Word(u64);
 impl RandomSource for Word {
-    fn next_u64(&mut self) -> u64 { self.0 }
+    fn next_u64(&mut self) -> u64 {
+        self.0
+    }
 }
 
 fn missing_identities<T: Float>() {
@@ -384,60 +466,101 @@ fn missing_identities<T: Float>() {
     let mut covariance = [T::ZERO; 4];
     output_covariance(&c, 2, &v, &mut covariance).unwrap();
     let scales = [T::TWO, t(4.0)];
-    let scaled_c = [c[0]*scales[0], c[1]*scales[0], c[2]*scales[1], c[3]*scales[1]];
+    let scaled_c = [
+        c[0] * scales[0],
+        c[1] * scales[0],
+        c[2] * scales[1],
+        c[3] * scales[1],
+    ];
     let mut scaled = [T::ZERO; 4];
     output_covariance(&scaled_c, 2, &v, &mut scaled).unwrap();
-    for i in 0..2 { for j in 0..2 {
-        same(scaled[2*i+j], covariance[2*i+j]*scales[i]*scales[j]);
-    } }
+    for i in 0..2 {
+        for j in 0..2 {
+            same(
+                scaled[2 * i + j],
+                covariance[2 * i + j] * scales[i] * scales[j],
+            );
+        }
+    }
     let mut a = [T::ZERO; 4];
     let mut b = a;
     output_correlation(&covariance, 2, &mut a).unwrap();
     output_correlation(&scaled, 2, &mut b).unwrap();
-    for (a,b) in a.into_iter().zip(b) { same(a,b); }
+    for (a, b) in a.into_iter().zip(b) {
+        same(a, b);
+    }
     for (low, high) in [(t(7.5), t(12.0)), (t(8.0), t(12.5)), (t(8.0), t(12.0))] {
         let a = gum_validation(t(10.0), T::TWO, low, high, T::ONE, 1).unwrap();
-        let shifted = gum_validation(t(26.0), T::TWO, low+t(16.0), high+t(16.0), T::ONE, 1).unwrap();
+        let shifted =
+            gum_validation(t(26.0), T::TWO, low + t(16.0), high + t(16.0), T::ONE, 1).unwrap();
         let reflected = gum_validation(t(-10.0), T::TWO, -high, -low, T::ONE, 1).unwrap();
-        same(a.d_low, shifted.d_low); same(a.d_high, shifted.d_high);
-        same(a.d_low, reflected.d_high); same(a.d_high, reflected.d_low);
-        same(a.delta, shifted.delta); same(a.delta, reflected.delta);
+        same(a.d_low, shifted.d_low);
+        same(a.d_high, shifted.d_high);
+        same(a.d_low, reflected.d_high);
+        same(a.d_high, reflected.d_low);
+        same(a.delta, shifted.delta);
+        same(a.delta, reflected.delta);
         assert_eq!(a.passed, a.d_low <= a.delta && a.d_high <= a.delta);
-        assert_eq!(a.passed, shifted.passed); assert_eq!(a.passed, reflected.passed);
+        assert_eq!(a.passed, shifted.passed);
+        assert_eq!(a.passed, reflected.passed);
     }
 }
 
 #[test]
-fn identities_both_types() { missing_identities::<f64>(); missing_identities::<f32>(); }
+fn identities_both_types() {
+    missing_identities::<f64>();
+    missing_identities::<f32>();
+}
 
 struct Cubic;
 impl<T: Float> Model<T> for Cubic {
-    fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0].powi(3) }
+    fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
+        x[0].powi(3)
+    }
 }
 #[test]
 fn nonnegative_third_derivative_increases_variance() {
     fn check<T: Float>() {
-        let mut work = [Jet { coefficients: [T::ZERO; 10] }];
+        let mut work = [Jet {
+            coefficients: [T::ZERO; 10],
+        }];
         let d = ricemath_gum::mixed_derivatives(&Cubic, &[T::ONE], 0, 0, &mut work).unwrap();
         assert!(d.d_i * d.d_iii > T::ZERO);
         let first = ricemath_gum::combined_standard_uncertainty(&[d.d_i], &[T::HALF]).unwrap();
-        let second = ricemath_gum::second_order_standard_uncertainty(&Cubic, &[T::ONE], &[T::HALF], &mut work).unwrap();
+        let second = ricemath_gum::second_order_standard_uncertainty(
+            &Cubic,
+            &[T::ONE],
+            &[T::HALF],
+            &mut work,
+        )
+        .unwrap();
         // 9/4 + ((6^2)/2 + 3*6)/16 = 9/2. Omitting c*f''' leaves 27/8.
-        assert!((second * second - T::from_f64(4.5)).abs() <= T::from_u32(16)*T::EPSILON*T::from_f64(4.5));
+        assert!(
+            (second * second - T::from_f64(4.5)).abs()
+                <= T::from_u32(16) * T::EPSILON * T::from_f64(4.5)
+        );
         assert!(second > first);
     }
-    check::<f64>(); check::<f32>();
+    check::<f64>();
+    check::<f32>();
 }
 
 fn boundary_contract<T: Float>() {
-    use ricemath_gum::{combined_standard_uncertainty as combine, effective_degrees_of_freedom as welch};
-    use ricemath_gum::combine::{combined_standard_uncertainty_correlated as correlated, combined_standard_uncertainty_covariance as covariance};
+    use ricemath_gum::combine::{
+        combined_standard_uncertainty_correlated as correlated,
+        combined_standard_uncertainty_covariance as covariance,
+    };
+    use ricemath_gum::{
+        combined_standard_uncertainty as combine, effective_degrees_of_freedom as welch,
+    };
     let t = T::from_f64;
     for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
         for index in 0..2 {
-            let mut c = [T::ONE; 2]; c[index] = bad;
+            let mut c = [T::ONE; 2];
+            c[index] = bad;
             assert!(invalid(combine(&c, &[-T::ONE; 2]), "c"));
-            let mut u = [T::ONE; 2]; u[index] = bad;
+            let mut u = [T::ONE; 2];
+            u[index] = bad;
             assert!(invalid(combine(&[T::ONE; 2], &u), "u"));
         }
     }
@@ -447,25 +570,47 @@ fn boundary_contract<T: Float>() {
     for c in [-T::ZERO, T::ZERO, -T::ONE, T::MIN_POSITIVE, T::MAX] {
         same(combine(&[c], &[T::ONE]).unwrap(), c.abs());
     }
-    assert!(matches!(combine(&[T::MAX; 2], &[T::ONE; 2]), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        combine(&[T::MAX; 2], &[T::ONE; 2]),
+        Err(Error::NoValue { .. })
+    ));
     for r in [
-        vec![], vec![T::ONE; 3], vec![T::TWO, T::ZERO, T::ZERO, T::ONE],
+        vec![],
+        vec![T::ONE; 3],
+        vec![T::TWO, T::ZERO, T::ZERO, T::ONE],
         vec![T::ONE, T::HALF, T::ZERO, T::ONE],
         vec![T::ONE, T::TWO, T::TWO, T::ONE],
         vec![T::ONE, T::NAN, T::NAN, T::ONE],
-    ] { assert!(invalid(correlated(&[T::ONE; 2], &[T::ONE; 2], &r), "r")); }
+    ] {
+        assert!(invalid(correlated(&[T::ONE; 2], &[T::ONE; 2], &r), "r"));
+    }
     let near = T::ONE + T::EPSILON;
-    same(covariance(&[T::ONE, -T::ONE], &[T::ONE, near, near, T::ONE]).unwrap(), T::ZERO);
-    assert!(matches!(covariance(&[T::ONE, -T::ONE], &[T::ONE, T::TWO, T::TWO, T::ONE]), Err(Error::NoValue { .. })));
+    same(
+        covariance(&[T::ONE, -T::ONE], &[T::ONE, near, near, T::ONE]).unwrap(),
+        T::ZERO,
+    );
+    assert!(matches!(
+        covariance(&[T::ONE, -T::ONE], &[T::ONE, T::TWO, T::TWO, T::ONE]),
+        Err(Error::NoValue { .. })
+    ));
     let tiny = T::MIN_POSITIVE;
     same(combine(&[T::ONE], &[tiny]).unwrap(), tiny);
     same(welch(&[T::ONE], &[tiny], &[t(8.0)]).unwrap(), t(8.0));
     for nu in [T::ZERO, -T::ZERO, -T::ONE, T::NAN, -T::INFINITY] {
         assert!(invalid(welch(&[T::ONE], &[T::ONE], &[nu]), "nu"));
     }
-    assert!(matches!(welch(&[T::ZERO], &[T::ONE], &[T::ONE]), Err(Error::NoValue { .. })));
-    same(welch(&[T::ONE], &[T::ONE], &[T::INFINITY]).unwrap(), T::INFINITY);
-    assert!(matches!(type_b_degrees_of_freedom(tiny), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        welch(&[T::ZERO], &[T::ONE], &[T::ONE]),
+        Err(Error::NoValue { .. })
+    ));
+    same(
+        welch(&[T::ONE], &[T::ONE], &[T::INFINITY]).unwrap(),
+        T::INFINITY,
+    );
+    assert!(matches!(
+        type_b_degrees_of_freedom(tiny),
+        Err(Error::NoValue { .. })
+    ));
     same(student_t_cdf(-T::INFINITY, T::ONE).unwrap(), T::ZERO);
     same(student_t_cdf(T::INFINITY, T::ONE).unwrap(), T::ONE);
     assert!(invalid(student_t_cdf(T::NAN, T::ZERO), "t"));
@@ -475,41 +620,143 @@ fn boundary_contract<T: Float>() {
     let step = 1_u64 << shift;
     let first = ricemath_gum::uniform_open::<T>(0);
     let next = ricemath_gum::uniform_open::<T>(step);
-    same(ricemath_gum::uniform_open::<T>(step-1), first);
-    same(ricemath_gum::uniform_open::<T>(step+1), next);
+    same(ricemath_gum::uniform_open::<T>(step - 1), first);
+    same(ricemath_gum::uniform_open::<T>(step + 1), next);
     same(next, first * t(3.0));
     assert!(first > T::ZERO && ricemath_gum::uniform_open::<T>(u64::MAX) < T::ONE);
 }
 
 #[test]
-fn boundaries_both_types() { boundary_contract::<f64>(); boundary_contract::<f32>(); }
+fn boundaries_both_types() {
+    boundary_contract::<f64>();
+    boundary_contract::<f32>();
+}
 
 fn distribution_fields<T: Float>() {
-    let z = T::ZERO; let o = T::ONE; let nan = T::NAN;
+    let z = T::ZERO;
+    let o = T::ONE;
+    let nan = T::NAN;
     for (distribution, field) in [
-        (Distribution::Normal { mean: nan, standard_deviation: -o }, "mean"),
-        (Distribution::Normal { mean: z, standard_deviation: -o }, "standard_deviation"),
-        (Distribution::Rectangular { lower: nan, upper: nan }, "lower"),
+        (
+            Distribution::Normal {
+                mean: nan,
+                standard_deviation: -o,
+            },
+            "mean",
+        ),
+        (
+            Distribution::Normal {
+                mean: z,
+                standard_deviation: -o,
+            },
+            "standard_deviation",
+        ),
+        (
+            Distribution::Rectangular {
+                lower: nan,
+                upper: nan,
+            },
+            "lower",
+        ),
         (Distribution::Rectangular { lower: z, upper: z }, "upper"),
         (Distribution::Arcsine { lower: z, upper: z }, "upper"),
-        (Distribution::Triangular { lower: nan, mode: nan, upper: nan }, "lower"),
-        (Distribution::Triangular { lower: z, mode: -o, upper: nan }, "mode"),
-        (Distribution::Triangular { lower: z, mode: z, upper: z }, "upper"),
-        (Distribution::StudentT { mean: nan, scale: -o, degrees_of_freedom: z }, "mean"),
-        (Distribution::StudentT { mean: z, scale: -o, degrees_of_freedom: z }, "scale"),
-        (Distribution::StudentT { mean: z, scale: z, degrees_of_freedom: z }, "degrees_of_freedom"),
-    ] { assert!(invalid(ricemath_gum::sample(&distribution, &mut Word(1 << 62)), field)); }
-    same(ricemath_gum::sample(&Distribution::Normal { mean: o, standard_deviation: z }, &mut Word(1 << 62)).unwrap(), o);
+        (
+            Distribution::Triangular {
+                lower: nan,
+                mode: nan,
+                upper: nan,
+            },
+            "lower",
+        ),
+        (
+            Distribution::Triangular {
+                lower: z,
+                mode: -o,
+                upper: nan,
+            },
+            "mode",
+        ),
+        (
+            Distribution::Triangular {
+                lower: z,
+                mode: z,
+                upper: z,
+            },
+            "upper",
+        ),
+        (
+            Distribution::StudentT {
+                mean: nan,
+                scale: -o,
+                degrees_of_freedom: z,
+            },
+            "mean",
+        ),
+        (
+            Distribution::StudentT {
+                mean: z,
+                scale: -o,
+                degrees_of_freedom: z,
+            },
+            "scale",
+        ),
+        (
+            Distribution::StudentT {
+                mean: z,
+                scale: z,
+                degrees_of_freedom: z,
+            },
+            "degrees_of_freedom",
+        ),
+    ] {
+        assert!(invalid(
+            ricemath_gum::sample(&distribution, &mut Word(1 << 62)),
+            field
+        ));
+    }
+    same(
+        ricemath_gum::sample(
+            &Distribution::Normal {
+                mean: o,
+                standard_deviation: z,
+            },
+            &mut Word(1 << 62),
+        )
+        .unwrap(),
+        o,
+    );
     for nu in [T::HALF, o, T::TWO] {
-        same(ricemath_gum::sample(&Distribution::StudentT { mean: o, scale: z, degrees_of_freedom: nu }, &mut Word(1 << 62)).unwrap(), o);
+        same(
+            ricemath_gum::sample(
+                &Distribution::StudentT {
+                    mean: o,
+                    scale: z,
+                    degrees_of_freedom: nu,
+                },
+                &mut Word(1 << 62),
+            )
+            .unwrap(),
+            o,
+        );
     }
     for mode in [z, o] {
-        let got = ricemath_gum::sample(&Distribution::Triangular { lower: z, mode, upper: o }, &mut Word(1 << 62)).unwrap();
+        let got = ricemath_gum::sample(
+            &Distribution::Triangular {
+                lower: z,
+                mode,
+                upper: o,
+            },
+            &mut Word(1 << 62),
+        )
+        .unwrap();
         assert!(got >= z && got <= o);
     }
 }
 #[test]
-fn distribution_parameter_order_both_types() { distribution_fields::<f64>(); distribution_fields::<f32>(); }
+fn distribution_parameter_order_both_types() {
+    distribution_fields::<f64>();
+    distribution_fields::<f32>();
+}
 
 #[test]
 fn target_rounding_changes_contract_boundary() {
@@ -519,63 +766,176 @@ fn target_rounding_changes_contract_boundary() {
     assert!(invalid(normal_quantile(single), "p"));
     let width = f64::from(f32::MAX) * 2.0;
     assert!(ricemath_gum::welch::type_b_rectangular(width).is_ok());
-    assert!(invalid(ricemath_gum::welch::type_b_rectangular(<f32 as Float>::from_f64(width)), "half_width"));
+    assert!(invalid(
+        ricemath_gum::welch::type_b_rectangular(<f32 as Float>::from_f64(width)),
+        "half_width"
+    ));
     let tiny = f64::from(f32::from_bits(1));
-    same(ricemath_gum::combined_standard_uncertainty(&[1.0_f32], &[f32::from_bits(1)]).unwrap(), f32::from_bits(1));
-    same(ricemath_gum::combined_standard_uncertainty(&[1.0_f64], &[tiny]).unwrap(), tiny);
+    same(
+        ricemath_gum::combined_standard_uncertainty(&[1.0_f32], &[f32::from_bits(1)]).unwrap(),
+        f32::from_bits(1),
+    );
+    same(
+        ricemath_gum::combined_standard_uncertainty(&[1.0_f64], &[tiny]).unwrap(),
+        tiny,
+    );
 }
 
 #[test]
 fn derivative_and_mc_boundaries() {
-    use ricemath_gum::{mixed_derivatives, monte_carlo_adaptive, monte_carlo_fixed, sensitivity_coefficients};
-    let mut jets = [Jet { coefficients: [0.0_f64; 10] }];
-    for (x, i, j, name) in [(&[][..], 0, 0, "x"), (&[f64::NAN][..], 0, 0, "x"), (&[1.0][..], 1, 1, "i"), (&[1.0][..], 0, 1, "j")] {
-        assert!(matches!(mixed_derivatives(&Cubic, x, i, j, &mut jets), Err(Error::InvalidInput { name: got, .. }) if got == name));
+    use ricemath_gum::{
+        mixed_derivatives, monte_carlo_adaptive, monte_carlo_fixed, sensitivity_coefficients,
+    };
+    let mut jets = [Jet {
+        coefficients: [0.0_f64; 10],
+    }];
+    for (x, i, j, name) in [
+        (&[][..], 0, 0, "x"),
+        (&[f64::NAN][..], 0, 0, "x"),
+        (&[1.0][..], 1, 1, "i"),
+        (&[1.0][..], 0, 1, "j"),
+    ] {
+        assert!(
+            matches!(mixed_derivatives(&Cubic, x, i, j, &mut jets), Err(Error::InvalidInput { name: got, .. }) if got == name)
+        );
     }
-    assert!(matches!(mixed_derivatives(&Cubic, &[1.0], 0, 0, &mut []), Err(Error::InvalidInput { name: "work", .. })));
+    assert!(matches!(
+        mixed_derivatives(&Cubic, &[1.0], 0, 0, &mut []),
+        Err(Error::InvalidInput { name: "work", .. })
+    ));
     for x in [f64::MAX, f64::INFINITY, f64::NEG_INFINITY] {
-        let result = sensitivity_coefficients(&Cubic, &[x], &mut [Dual { value: 0.0, derivative: 0.0 }], &mut [0.0]);
-        if x.is_finite() { assert!(matches!(result, Err(Error::NoValue { .. }))); }
-        else { assert!(invalid(result, "x")); }
+        let result = sensitivity_coefficients(
+            &Cubic,
+            &[x],
+            &mut [Dual {
+                value: 0.0,
+                derivative: 0.0,
+            }],
+            &mut [0.0],
+        );
+        if x.is_finite() {
+            assert!(matches!(result, Err(Error::NoValue { .. })));
+        } else {
+            assert!(invalid(result, "x"));
+        }
     }
     struct Negative;
     impl Model<f64> for Negative {
-        fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S { x[0] - x[0].powi(3) }
+        fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
+            x[0] - x[0].powi(3)
+        }
     }
-    assert!(matches!(ricemath_gum::second_order_standard_uncertainty(&Negative, &[0.0], &[1.0], &mut jets), Err(Error::NoValue { reason: "the second-order variance is negative" })));
-    let inputs = [Distribution::Normal { mean: 1.0_f64, standard_deviation: 0.0 }];
-    assert!(matches!(monte_carlo_fixed(&Cubic, &inputs, &mut Word(1 << 62), 0.5, &mut [], &mut [0.0; 4]), Err(Error::InvalidInput { name: "x", .. })));
+    assert!(matches!(
+        ricemath_gum::second_order_standard_uncertainty(&Negative, &[0.0], &[1.0], &mut jets),
+        Err(Error::NoValue {
+            reason: "the second-order variance is negative"
+        })
+    ));
+    let inputs = [Distribution::Normal {
+        mean: 1.0_f64,
+        standard_deviation: 0.0,
+    }];
+    assert!(matches!(
+        monte_carlo_fixed(
+            &Cubic,
+            &inputs,
+            &mut Word(1 << 62),
+            0.5,
+            &mut [],
+            &mut [0.0; 4]
+        ),
+        Err(Error::InvalidInput { name: "x", .. })
+    ));
     for digits in [0, 16] {
-        assert!(matches!(monte_carlo_adaptive(&Cubic, &inputs, &mut Word(1 << 62), 0.5, digits, &mut [0.0], &mut []), Err(Error::InvalidInput { name: "significant_digits", .. })));
+        assert!(matches!(
+            monte_carlo_adaptive(
+                &Cubic,
+                &inputs,
+                &mut Word(1 << 62),
+                0.5,
+                digits,
+                &mut [0.0],
+                &mut []
+            ),
+            Err(Error::InvalidInput {
+                name: "significant_digits",
+                ..
+            })
+        ));
     }
     for digits in [1, 15] {
-        let r = monte_carlo_adaptive(&Cubic, &inputs, &mut Word(1 << 62), 0.5, digits, &mut [0.0], &mut vec![0.0; 20_000]).unwrap();
+        let r = monte_carlo_adaptive(
+            &Cubic,
+            &inputs,
+            &mut Word(1 << 62),
+            0.5,
+            digits,
+            &mut [0.0],
+            &mut vec![0.0; 20_000],
+        )
+        .unwrap();
         assert_eq!((r.trials, r.batches), (20_000, 2));
         same(r.summary.standard_uncertainty, 0.0);
     }
-    assert!(matches!(monte_carlo_fixed(&Cubic, &[Distribution::Normal { mean: f64::MAX, standard_deviation: 0.0 }], &mut Word(1 << 62), 0.5, &mut [0.0], &mut [0.0; 4]), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        monte_carlo_fixed(
+            &Cubic,
+            &[Distribution::Normal {
+                mean: f64::MAX,
+                standard_deviation: 0.0
+            }],
+            &mut Word(1 << 62),
+            0.5,
+            &mut [0.0],
+            &mut [0.0; 4]
+        ),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
 fn adaptive_adjacent_probability_batches() {
     // PLAN's integer multiple is stricter than the spec's max(10000,100/(1-p)) shorthand.
     for center in [0.99_f64, 0.995] {
-        for bits in center.to_bits()-1..=center.to_bits()+1 {
+        for bits in center.to_bits() - 1..=center.to_bits() + 1 {
             let p = f64::from_bits(bits);
-            let c = (1..=4).find(|c| f64::from(10_000*c)*(1.0-p) >= 100.0).unwrap();
-            let batch = usize::try_from(c).unwrap()*10_000;
-            let r = ricemath_gum::monte_carlo_adaptive(&Cubic, &[Distribution::Normal { mean: 1.0_f64, standard_deviation: 0.0 }], &mut Word(1 << 62), p, 1, &mut [0.0], &mut vec![0.0; batch*2]).unwrap();
-            assert_eq!((r.trials, r.batches), (batch*2, 2));
+            let c = (1..=4)
+                .find(|c| f64::from(10_000 * c) * (1.0 - p) >= 100.0)
+                .unwrap();
+            let batch = usize::try_from(c).unwrap() * 10_000;
+            let r = ricemath_gum::monte_carlo_adaptive(
+                &Cubic,
+                &[Distribution::Normal {
+                    mean: 1.0_f64,
+                    standard_deviation: 0.0,
+                }],
+                &mut Word(1 << 62),
+                p,
+                1,
+                &mut [0.0],
+                &mut vec![0.0; batch * 2],
+            )
+            .unwrap();
+            assert_eq!((r.trials, r.batches), (batch * 2, 2));
         }
     }
 }
 
 #[test]
 fn summary_adjacent_ranks_and_ties() {
-    for (center, below, at) in [(0.3125_f64, [2.0, 5.0], [1.0, 5.0]), (0.4375, [1.0, 5.0], [1.0, 6.0])] {
-        for (p, expected) in [(f64::from_bits(center.to_bits()-1), below), (center, at), (f64::from_bits(center.to_bits()+1), at)] {
-            let s = ricemath_gum::mc_summary(&mut [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0], p).unwrap();
-            same(s.symmetric_low, expected[0]); same(s.symmetric_high, expected[1]);
+    for (center, below, at) in [
+        (0.3125_f64, [2.0, 5.0], [1.0, 5.0]),
+        (0.4375, [1.0, 5.0], [1.0, 6.0]),
+    ] {
+        for (p, expected) in [
+            (f64::from_bits(center.to_bits() - 1), below),
+            (center, at),
+            (f64::from_bits(center.to_bits() + 1), at),
+        ] {
+            let s =
+                ricemath_gum::mc_summary(&mut [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0], p).unwrap();
+            same(s.symmetric_low, expected[0]);
+            same(s.symmetric_high, expected[1]);
             same(s.shortest_low, 0.0); // Equal widths choose the smallest s.
         }
     }
