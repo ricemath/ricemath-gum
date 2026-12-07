@@ -14,6 +14,13 @@ Date 2026-12-06. No file under src/, capi/, wasm/, go/, python/, spec/ was chang
 - SKIPPED: fresh-point regeneration. The system Python lacks mpmath; the supplied oracle
   environment has mpmath but lacks sympy, required by `tools/oracle/formulas.py`.
   Generation stops before writing the output table. No generated value was changed by hand.
+- Full gate recheck: the first run stops at Go staticcheck because its default cache is
+  read-only. With `XDG_CACHE_HOME` set to `target/sverif-cache`, all stages pass through
+  XLL compilation and static analysis: workspace and no_std tests, documentation, microcontroller
+  builds, C smoke tests, Go tests and cross builds, 277 Perl tests, 3,833 WebAssembly replay rows,
+  106 Python tests, MATLAB checks and replay, and 22 Excel Node tests.
+  The final Wine harness exits before assertions because its runtime server directory is
+  read-only. The gate exits 1; `GATE GREEN` was not reached. Repository checks remain enabled.
 - The retained table and Rust replay still cover eight functions. Broader fresh-point replay,
   edge and identity coverage, and the D1 to D4 report closure remain incomplete; the lint fix
   alone does not establish those acceptance criteria.
