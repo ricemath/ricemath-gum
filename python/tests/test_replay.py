@@ -13,7 +13,7 @@ import re
 import struct
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pyrmgum as g
 import pytest
@@ -312,7 +312,7 @@ def backend_table(backend: str) -> tuple[dict[str, Callable], tuple[type[g.GumEr
     the others, as `import pyrmgum` does when the module is present.
     """
     ctypes_layer = dict(_functions.FUNCTIONS)
-    classes: set[type[g.GumError]] = {g.GumError, _errors.GumError}
+    classes: set[type[g.GumError]] = {g.GumError, cast("type[g.GumError]", _errors.GumError)}
     if backend == "ctypes":
         return ctypes_layer, tuple(classes), 0
     native = native_pyo3()
