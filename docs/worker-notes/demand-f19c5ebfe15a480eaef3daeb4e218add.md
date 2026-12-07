@@ -3,3 +3,4 @@
 Task GUM-PYTHON-PYO3-PYRMGUM-3: replay through pyo3 backend, maturin pyproject, wheels.yml via maturin-action, gate wheel step, docs/python.md.
 Plan: read AGENTS.md/PLAN.md, inspect python/ layout and gate wheel step, then edit pyproject, tests, gate, workflow, docs.
 Run gate at end; commit often.
+- turn 10: maturin is a CLI only (no python module); gate wheel step will call maturin build; removed setup.py; C lib staged to python/pyrmgum/_lib (ignored)
