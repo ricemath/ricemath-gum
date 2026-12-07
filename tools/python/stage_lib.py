@@ -27,7 +27,7 @@ def main(arguments: list[str]) -> None:
     if arguments[:1] == ["--build"]:
         command = ["cargo", "build", "--release", "--locked", "-p", "ricemath-gum-capi"]
         manifest = ["--manifest-path", str(ROOT / "Cargo.toml")]
-        subprocess.run([*command, *manifest, *arguments[1:]], check=True)  # noqa: S603
+        subprocess.run([*command, *manifest, *arguments[1:]], check=True)
     triple = os.environ.get("CARGO_BUILD_TARGET")
     release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
     source = release / LIBRARY

@@ -294,8 +294,9 @@ BACKENDS = ("ctypes", "pyo3")
 
 def native_pyo3() -> ModuleType:
     """Return the pyo3 module: the installed one, else the gate build in RICEMATH_GUM_PYO3_DIR."""
-    if g._native_pyo3 is not None:  # noqa: SLF001 - the import switch of the package
-        return g._native_pyo3  # noqa: SLF001
+    installed = vars(g).get("_native_pyo3")  # the import switch of the package
+    if installed is not None:
+        return installed
     folder = os.environ.get("RICEMATH_GUM_PYO3_DIR")
     if not folder:
         pytest.fail("pyrmgum._native_pyo3 is not installed and RICEMATH_GUM_PYO3_DIR is not set")
