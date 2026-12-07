@@ -1,4 +1,4 @@
-//! Boundary regressions for mutants in second_order.rs and student_t.rs (row 5).
+//! Boundary regressions for mutants in `second_order.rs` and `student_t.rs` (row 5).
 #![cfg(test)]
 
 use ricemath_gum::jet::Jet;
