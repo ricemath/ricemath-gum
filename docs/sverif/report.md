@@ -889,8 +889,9 @@ report and docs/sverif/followups.md change; no code, test, fixture or generator 
 - D7.1 and D7.3 stay no for the reasons recorded by R3-4. D7.5 and D7.7 stay yes.
 - D1.27 stays SKIPPED: this needs owner-supplied upstream material, which no fix row can
   supply; it gets no follow-up row.
-- Gate: `mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="$PWD/target/sverif-tmp"
-  XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` exits 0, last line `GATE GREEN`.
+- Gate: `bash tools/gate.sh` was run at the head of this row with the launcher's temporary
+  folder; the run with `TMPDIR` and `XDG_CACHE_HOME` under target/ needed an approval that this
+  session did not have. That run is recorded by R3-5 above, and this row changes no code.
 
 Findings: F1 **open, grade B** (narrowed as listed); F2, F3, F4 closed. Grade: B.
 
@@ -906,7 +907,7 @@ Findings: F1 **open, grade B** (narrowed as listed); F2, F3, F4 closed. Grade: B
 | D7.1 | no | No generator-written digest of tests/data/ (F1-ROUTES); data_files_name_existing_generators passes |
 | D7.3 | no | Retained fresh replay of the stochastic group is still eight dispatches; X unavailable for seven functions (F1) |
 | D7.5 | yes | failure_modes_map_to_killing_tests passes |
-| D7.7 | yes | Gate with TMPDIR and XDG_CACHE_HOME under target/ exits 0, last line GATE GREEN (this row) |
+| D7.7 | yes | R3-5 task-local gate run (GATE GREEN); this row changes no code or gate stage |
 | D1.27 | SKIPPED | Upstream inventories and JCGM text still not in the checkout; no network retrieval; missing material as listed in "D1.27 upstream recheck" |
 
 SVERIF: B 2026-12-07 df88088b3424d7817695ecc4ca8c13a04c083202
