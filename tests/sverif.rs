@@ -865,7 +865,7 @@ fn multivariate_case<T: Float>(function: &str, args: &str) -> Vec<T> {
             let mut estimate = vec![T::NAN; m];
             mc_multivariate_summary(&g[0], m, &mut estimate, &mut out).unwrap();
             estimate.extend(out);
-            return estimate;
+            estimate
         }
         "mc_coverage_region_factor" => {
             let q: usize = settings[2].parse().unwrap();
@@ -876,7 +876,7 @@ fn multivariate_case<T: Float>(function: &str, args: &str) -> Vec<T> {
                 (work[m * m + q - 1].to_f64() - k.to_f64().powi(2)).abs()
                     <= 16.0 * T::EPSILON.to_f64() * (1.0 + k.to_f64().powi(2))
             );
-            return vec![k];
+            vec![k]
         }
         _ => panic!("unknown multivariate function"),
     }
