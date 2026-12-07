@@ -16,8 +16,8 @@ use ricemath_gum::{budget, combine, dual, jet, second_order, summary, welch};
 
 use ricemath_gum::coverage::{coverage_factor, coverage_probability, expanded_uncertainty};
 use ricemath_gum::{
-    effective_degrees_of_freedom, normal_cdf, normal_quantile, student_t_cdf, student_t_quantile,
-    type_b_degrees_of_freedom, Error, Float, Scalar,
+    Error, Float, Scalar, effective_degrees_of_freedom, normal_cdf, normal_quantile, student_t_cdf,
+    student_t_quantile, type_b_degrees_of_freedom,
 };
 
 const TABLE: &str = include_str!("sverif/generated/fresh_points.tsv");
@@ -969,7 +969,7 @@ fn fresh_multivariate<T: Float>() {
 }
 
 fn student_rank_bounds<T: Float>() {
-    use ricemath_gum::{sample, Distribution};
+    use ricemath_gum::{Distribution, sample};
     let mut rows = 0;
     for line in TABLE
         .lines()
