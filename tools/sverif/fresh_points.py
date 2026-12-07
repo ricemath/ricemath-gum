@@ -383,14 +383,14 @@ def _summary_ctx(parts: list[str], g: list[list[mp.mpf]]) -> mp.mpf:
     if fn == "mc_summary":
         v, p = sorted(g[0]), g[1][0]
         mean, sd = _mean_sd(v)
-        # Nearest-rank symmetric interval, shortest span with ceil(p*n) entries.
+        # Rounded probability rank q; symmetric r and shortest span of q gaps.
         n = len(v)
-        q = int(mp.floor((1-p)*n/2))
-        width = int(mp.ceil(p*n))
-        start = min(range(n-width+1), key=lambda i: v[i+width-1]-v[i])
+        q = int(mp.floor(p*n + mp.mpf("0.5")))
+        r = (n-q+1)//2
+        start = min(range(n-q), key=lambda i: v[i+q]-v[i])
         return {"mean": mean, "standard_uncertainty": sd,
-                "symmetric_low": v[q], "symmetric_high": v[n-1-q],
-                "shortest_low": v[start], "shortest_high": v[start+width-1]}[parts[1]]
+                "symmetric_low": v[r-1], "symmetric_high": v[r+q-1],
+                "shortest_low": v[start], "shortest_high": v[start+q]}[parts[1]]
     if fn == "gum_validation":
         return _gv(parts[1], g)
     raise KeyError(parts[0])
