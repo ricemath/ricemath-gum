@@ -75,7 +75,7 @@ func scalar[T gum.Float](f func(unsafe.Pointer, *C.rm_gum_error_detail) C.int32_
 	return out, status(code, &d)
 }
 
-func parameters[T gum.Float](d gum.Distribution[T]) (T, T, T) {
+func parameters[T gum.Float](d gum.Distribution[T]) (first, second, third T) {
 	switch d.Kind {
 	case gum.DistributionNormal:
 		return d.Mean, d.StandardDeviation, 0

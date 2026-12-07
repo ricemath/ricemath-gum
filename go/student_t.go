@@ -181,7 +181,7 @@ func StudentTQuantile[T Float](p, nu T) (T, error) {
 	return 0, &NoConvergenceError{Reason: "quantile iteration"}
 }
 
-func studentBracket(target, n, largest float64) (float64, float64, error) {
+func studentBracket(target, n, largest float64) (lower, upper float64, failure error) {
 	lo, hi := 0.0, 1.0
 	for {
 		tail, err := studentLogTail(hi, n)

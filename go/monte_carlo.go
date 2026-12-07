@@ -133,8 +133,8 @@ func MonteCarloFixedCorrelated[T Float](model Model[Plain[T]], mean, v []T, rng 
 	}
 	n := len(mean)
 	l, z, x := work[:nn], work[nn:nn+n], work[nn+n:nn+2*n]
-	if err = mcCholesky(v, n, l); err != nil {
-		return summary, err
+	if choleskyErr := mcCholesky(v, n, l); choleskyErr != nil {
+		return summary, choleskyErr
 	}
 	plain := make([]Plain[T], n)
 	unit := NewNormal[T](0, 1)
