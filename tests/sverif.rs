@@ -5,6 +5,8 @@
 //! (`k * eps * scale`, k as in the fixture header) to its own table.
 #![cfg(test)]
 
+mod common;
+
 use ricemath_gum::coverage::{coverage_factor, coverage_probability, expanded_uncertainty};
 use ricemath_gum::{
     Error, Float, normal_cdf, normal_quantile, student_t_cdf, student_t_quantile,
@@ -36,10 +38,10 @@ fn call<T: Float>(function: &str, a: &[T]) -> Result<T, Error> {
     }
 }
 
-fn replay_fresh<T: Float>(function: &str) -> usize {
+fn replay_table<T: Float>(table: &str, function: &str) -> usize {
     let mut rows = 0;
     let mut failures = Vec::new();
-    for line in TABLE.lines().filter(|l| !l.starts_with('#')) {
+    for line in table.lines().filter(|l| !l.starts_with('#')) {
         let f: Vec<&str> = line.split('\t').collect();
         if f[0] != function {
             continue;
@@ -68,6 +70,12 @@ fn replay_fresh<T: Float>(function: &str) -> usize {
     }
     assert!(failures.is_empty(), "failed rows:\n{}", failures.join("\n"));
     rows
+}
+
+fn replay_fresh<T: Float>(function: &str) -> usize {
+    let report = common::replay::<T, _>(function, |_, _, args| call(function, args));
+    assert!(report.rows > 0);
+    replay_table::<T>(TABLE, function)
 }
 
 const FUNCTIONS: [&str; 8] = [
@@ -202,4 +210,37 @@ fn properties_f64() {
 #[test]
 fn properties_f32() {
     properties::<f32>();
+}
+
+#[test]
+#[ignore = "F3 open: fresh replay silently accepts nonfinite oracle values and scales"]
+fn nonfinite_reference_is_rejected() {
+    let row = TABLE.lines().find(|line| !line.starts_with('#')).unwrap();
+    for column in [2, 3] {
+        let mut fields: Vec<_> = row.split('\t').collect();
+        fields[column] = "NaN";
+        let invalid = fields.join("\t");
+        assert!(
+            std::panic::catch_unwind(|| replay_table::<f64>(&invalid, fields[0])).is_err(),
+            "F3: nonfinite reference column {column} was accepted"
+        );
+    }
+}
+
+#[test]
+#[ignore = "F1 open: fresh replay dispatch covers eight of 43 numerical functions"]
+fn fresh_replay_covers_every_numerical_export() {
+    let header = include_str!("../capi/include/ricemath_gum.h");
+    let mut missing = Vec::new();
+    for line in header.lines() {
+        let Some(rest) = line.strip_prefix("int32_t rm_gum_") else {
+            continue;
+        };
+        let name = rest.split('(').next().unwrap();
+        if name != "error_kind" && !name.ends_with("_f32") && !FUNCTIONS.contains(&name) {
+            missing.push(name);
+        }
+    }
+    assert_eq!(missing.len() + FUNCTIONS.len(), 43);
+    assert!(missing.is_empty(), "F1: no fresh replay for {missing:?}");
 }
