@@ -16,3 +16,4 @@
 - 06:09 wrote recheck-2 section; next: statement rows, findings, grade line, followups
 - 06:09 statement rows + findings updated; waiting for gate; writing followups
 - 06:10 gate GREEN (launcher tmp); report grade line B appended; writing followups
+- 06:10 followups written (5 R3 rows); gate GREEN was run before the doc-only edits; done
