@@ -18,6 +18,13 @@ mod private {
 /// The trait is sealed: other crates cannot implement it. In a module that also imports
 /// [`crate::Scalar`], call these methods by their path (`Float::sqrt(x)`), because both traits
 /// have methods of the same names.
+///
+/// # Citation
+/// Source: none; this item is a design of the crate, with no published source; locator: missing;
+/// read: none.
+/// # Precision
+/// Implemented for `f32` and `f64` only; each method computes in the implementing type, through
+/// `libm`. `from_f64` rounds once and `to_f64` is exact.
 pub trait Float:
     Copy
     + Debug

@@ -37,6 +37,12 @@ use crate::float::Float;
 /// The operations are those of an ordinary real number. A model that needs a constant
 /// writes `S::constant(v)`. A function that is not in this list cannot be used in a model
 /// (write it from these, for example `tan(x) = sin(x) / cos(x)`).
+///
+/// # Citation
+/// Source: none; this item is a design of the crate, with no published source; locator: missing;
+/// read: none.
+/// # Precision
+/// The fields and operations use the number type `T` of the item; no f64 coefficient is used.
 pub trait Scalar<T: Float>:
     Copy
     + Debug
@@ -113,6 +119,12 @@ impl<T: Float> Scalar<T> for T {
 /// the wrong length is the caller's error: the functions of the crate always pass a slice
 /// of the length of their input estimates. A model may return NaN for an input outside its
 /// domain; the functions then return an error.
+///
+/// # Citation
+/// Source: none; this item is a design of the crate, with no published source; locator: missing;
+/// read: none.
+/// # Precision
+/// The fields and operations use the number type `T` of the item; no f64 coefficient is used.
 pub trait Model<T: Float> {
     /// The output of the model at the inputs `x`.
     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S;

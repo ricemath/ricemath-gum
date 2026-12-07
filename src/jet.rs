@@ -25,6 +25,12 @@ use crate::error::{check_all_finite, check_len, check_not_empty, invalid};
 use crate::{Error, Float, Model, Scalar};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 /// A third-order Taylor polynomial in two directions, with factorial-scaled coefficients.
+///
+/// # Citation
+/// Source: truncated Taylor series arithmetic, as the numerical-analysis textbooks give it;
+/// locator: missing; read: none. The citations of the spec are in `spec/jet.yaml`.
+/// # Precision
+/// The fields and operations use the number type `T` of the item; no f64 coefficient is used.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Jet<T> {
     /// Coefficients in the order `1, s, t, s², st, t², s³, s²t, st², t³`.
@@ -179,6 +185,12 @@ impl<T: Float> Scalar<T> for Jet<T> {
     }
 }
 /// A model value and its partial derivatives through order three in inputs `i` and `j`.
+///
+/// # Citation
+/// Source: truncated Taylor series arithmetic, as the numerical-analysis textbooks give it;
+/// locator: missing; read: none. The citations of the spec are in `spec/jet.yaml`.
+/// # Precision
+/// The fields and operations use the number type `T` of the item; no f64 coefficient is used.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Derivatives<T> {
     /// The model value.
@@ -230,6 +242,12 @@ pub struct Derivatives<T> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: truncated Taylor series arithmetic, as the numerical-analysis textbooks give it;
+/// locator: missing; read: none. The citations of the spec are in `spec/jet.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`sensitivity_coefficients`](crate::sensitivity_coefficients): first derivatives only, all inputs.

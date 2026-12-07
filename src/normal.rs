@@ -59,6 +59,12 @@ use crate::{Error, Float};
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: the normal distribution, as the statistics textbooks give it; locator: missing; read:
+/// none. The citations of the spec are in `spec/normal.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`normal_quantile`]: the inverse.
@@ -98,6 +104,12 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: the normal distribution, as the statistics textbooks give it; locator: missing; read:
+/// none. The citations of the spec are in `spec/normal.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`normal_cdf`]: the inverse.

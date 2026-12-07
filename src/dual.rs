@@ -41,6 +41,12 @@ use crate::error::{Error, check_all_finite, check_len, check_not_empty, value};
 use crate::{Float, Model, Scalar};
 
 /// A value and its first derivative with respect to one seeded direction.
+///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/dual.yaml`.
+/// # Precision
+/// The fields and operations use the number type `T` of the item; no f64 coefficient is used.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Dual<T> {
     /// The value of the expression.
@@ -202,6 +208,12 @@ impl<T: Float> Scalar<T> for Dual<T> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/dual.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`mixed_derivatives`](crate::mixed_derivatives): derivatives up to third order in two inputs.

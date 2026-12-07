@@ -66,6 +66,12 @@ fn check_beta<T: Float>(beta: T) -> Result<(), Error> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/coverage_shapes.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// [`coverage_probability_trapezoidal`] is the inverse; [`coverage_factor_arcsine`]
@@ -108,6 +114,12 @@ pub fn coverage_factor_trapezoidal<T: Float>(p: T, beta: T) -> Result<T, Error> 
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/coverage_shapes.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// [`coverage_factor_trapezoidal`] gives the inverse.
@@ -146,6 +158,12 @@ pub fn coverage_probability_trapezoidal<T: Float>(k: T, beta: T) -> Result<T, Er
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/coverage_shapes.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// [`coverage_factor_trapezoidal`] handles a trapezoidal output.
@@ -194,6 +212,13 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/coverage.yaml`.
+/// # Precision
+/// Computes in `T`, except the t-distribution quantile from
+/// [`student_t_quantile`](crate::student_t::student_t_quantile), which computes in f64 and rounds
+/// once to `T`.
 /// # See also
 ///
 /// - [`coverage_probability`]: the inverse: `p` from `k`.
@@ -240,6 +265,13 @@ pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/coverage.yaml`.
+/// # Precision
+/// Computes in `T`, except the coverage factor from
+/// [`student_t_quantile`](crate::student_t::student_t_quantile), which computes in f64 and rounds
+/// once to `T`.
 /// # See also
 ///
 /// - [`coverage_factor`]: only the factor `k`.
@@ -278,6 +310,13 @@ pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/coverage.yaml`.
+/// # Precision
+/// Computes in `T`, except the t-distribution value from
+/// [`student_t_cdf`](crate::student_t::student_t_cdf), which computes in f64 and rounds once to
+/// `T`.
 /// # See also
 ///
 /// - [`coverage_factor`]: the inverse: `k` from `p`.
@@ -354,6 +393,12 @@ fn check_region_m(m: u32) -> Result<(), Error> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the
+/// spec are in `spec/coverage_region.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`coverage_region_factor`]: the inverse: `k` from `p`.
@@ -398,6 +443,12 @@ pub fn coverage_region_probability<T: Float>(k: T, m: u32) -> Result<T, Error> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the
+/// spec are in `spec/coverage_region.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`coverage_region_probability`]: the inverse: `p` from `k`.
