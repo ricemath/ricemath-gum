@@ -438,7 +438,12 @@ fn compensated_sum<T: Float>(values: impl Iterator<Item = T>) -> T {
 /// # Usage
 /// `m` outputs; buffers have lengths `m` and `m * m`.
 /// # Errors
-/// Named invalid inputs or `NoValue` for nonfinite results.
+/// Checks run in this order; the first failure is returned and names its argument:
+/// `values` holds a nonfinite entry (`InvalidInput`, name `values`); `m` is zero or does not
+/// divide `values.len()` (name `m`); fewer than two trials or more than `u32::MAX` trials
+/// (name `values`); `m * m` overflows (name `m`); `estimate.len() != m` (name `estimate`);
+/// `covariance.len() != m * m` (name `covariance`). A nonfinite mean or covariance entry
+/// gives `NoValue`. On an error the output buffers can hold partial results.
 /// # Examples
 /// ```
 /// let (mut e, mut c) = ([0.0_f64], [0.0]);
@@ -474,7 +479,17 @@ pub fn mc_multivariate_summary<T: Float>(
 /// Row-major trials, estimate, covariance, `0 < p < 1`, and `m*m + M` scratch entries.
 /// Returns distance at rank `floor(p M + 1/2)`; zero rank is invalid `values`.
 /// # Errors
-/// Named invalid inputs; nonpositive Cholesky pivots or nonfinite results give `NoValue`.
+/// Checks run in this order; the first failure is returned and names its argument:
+/// `values` holds a nonfinite entry (`InvalidInput`, name `values`); `m` is zero or does not
+/// divide `values.len()` (name `m`); fewer than two trials or more than `u32::MAX` trials
+/// (name `values`); `m * m` overflows (name `m`); `estimate.len() != m` (name `estimate`);
+/// `estimate` holds a nonfinite entry (name `estimate`); `covariance.len() != m * m`
+/// (name `covariance`); `covariance` holds a nonfinite entry (name `covariance`); `p` is not
+/// finite or not in `(0, 1)` (name `p`); the `work` length overflows or is not
+/// `m * m + values.len() / m` (name `work`); the rank `floor(p M + 1/2)` is zero (name
+/// `values`). The function does not check that `covariance` is symmetric: it reads only the
+/// lower triangle and the diagonal. A nonpositive Cholesky pivot or a nonfinite intermediate
+/// or result gives `NoValue`. On an error `work` can hold partial results.
 /// # Examples
 /// ```
 /// let k = ricemath_gum::summary::mc_coverage_region_factor(

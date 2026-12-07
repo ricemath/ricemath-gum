@@ -7,14 +7,21 @@
 //! of freedom by the Welch-Satterthwaite formula; the coverage factor from the t distribution
 //! and the expanded uncertainty; a complete uncertainty budget; and the propagation of
 //! distributions by the Monte Carlo method with the adaptive stopping rule, with a random
-//! source that the caller gives. Every function returns a value or an [`Error`]. The
+//! source that the caller gives. Every fallible function returns `Result<_, Error>` (a value
+//! or an [`Error`]); [`uniform_open`], the trait methods of [`Float`], [`Scalar`] and
+//! [`Model`], and the arithmetic of [`Dual`] and [`Jet`] are infallible. The
 //! functions are generic over the sealed trait [`Float`]; a measurement model is written once,
 //! generic over [`Scalar`] (trait [`Model`]).
 //!
 //! The crate is unit-neutral: an uncertainty has the unit of its quantity, and a sensitivity
 //! coefficient has the unit of the output divided by the unit of the input.
 //!
-//! Public functions and types are available both at the crate root and in their modules.
+//! [`Error`], [`Float`], [`Scalar`], [`Model`] and [`VERSION`] are available only at the crate
+//! root. The functions and types in the `use` list below are available both at the crate root
+//! and in their modules. The other public items (for example [`budget::contribution_shares`],
+//! [`combine::output_covariance`], [`coverage::coverage_factor_trapezoidal`],
+//! [`summary::TypeA`], [`summary::GumValidation`], [`summary::type_a_evaluation`] and
+//! [`welch::type_b_rectangular`]) are available only in their modules.
 //!
 //! ```
 //! use ricemath_gum::{
