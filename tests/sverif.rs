@@ -2012,9 +2012,16 @@ fn mc_digit_and_model_boundaries() {
 #[test]
 fn adaptive_adjacent_probability_batches() {
     // PLAN's integer multiple is stricter than the spec's max(10000,100/(1-p)) shorthand.
-    for center in [0.99_f64, 0.995] {
-        for bits in center.to_bits() - 1..=center.to_bits() + 1 {
+    // Each case states the rule it proves: "both" = the PLAN batch c*10000 equals the
+    // spec shorthand ceil(max(10000, 100/(1-p))); "PLAN" = only the PLAN integer-multiple
+    // rule gives the observed batch, and the shorthand would give a smaller count.
+    for (center, rules) in [
+        (0.99_f64, ["both", "both", "PLAN"]),
+        (0.995, ["both", "both", "PLAN"]),
+    ] {
+        for (bits, rule) in (center.to_bits() - 1..=center.to_bits() + 1).zip(rules) {
             let p = f64::from_bits(bits);
+            let shorthand = (100.0 / (1.0 - p)).max(10_000.0).ceil();
             let c = (1..=4)
                 .find(|c| f64::from(10_000 * c) * (1.0 - p) >= 100.0)
                 .unwrap();
@@ -2033,8 +2040,243 @@ fn adaptive_adjacent_probability_batches() {
             )
             .unwrap();
             assert_eq!((r.trials, r.batches), (batch * 2, 2));
+            let batch_f = f64::from(10_000 * c);
+            let agree = (batch_f - shorthand).abs() < 0.5;
+            assert_eq!(agree, rule == "both", "p={p:e}: rule {rule}");
+            assert!(
+                batch_f >= shorthand,
+                "PLAN batch is never below the shorthand"
+            );
         }
     }
+}
+
+struct Spread;
+impl<T: Float> Model<T> for Spread {
+    fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
+        x[0]
+    }
+}
+
+fn err_name<T>(r: &Result<T, Error>) -> &'static str {
+    match r {
+        Err(Error::InvalidInput { name, .. }) => name,
+        Err(Error::NoValue { .. }) => "NoValue",
+        Err(Error::NoConvergence { .. }) => "NoConvergence",
+        Err(_) => "other",
+        Ok(_) => "ok",
+    }
+}
+
+const fn no_value<T>(r: &Result<T, Error>) -> bool {
+    matches!(r, Err(Error::NoValue { .. }))
+}
+
+fn as_error(e: &dyn core::error::Error) -> String {
+    e.to_string()
+}
+
+/// R3 conjunct map, D3.3, D3.10 and D3.15 (see report "D3 conjunct map").
+fn missing_conjuncts_argument_order<T: Float>() {
+    use ricemath_gum::coverage::coverage_factor_trapezoidal;
+    use ricemath_gum::summary::gum_validation;
+    use ricemath_gum::welch::{type_b_curvilinear_trapezoidal, type_b_trapezoidal};
+    use ricemath_gum::{combined_standard_uncertainty as combine, effective_degrees_of_freedom};
+    let (z, o, nan) = (T::ZERO, T::ONE, T::NAN);
+    let t = T::from_f64;
+    // D3.3: two invalid arguments report the first in argument order.
+    assert!(invalid(combine(&[nan], &[nan]), "c"));
+    assert!(invalid(
+        effective_degrees_of_freedom(&[nan], &[-o], &[z]),
+        "c"
+    ));
+    assert!(invalid(
+        effective_degrees_of_freedom(&[o], &[-o], &[z]),
+        "u"
+    ));
+    assert!(invalid(coverage_factor_trapezoidal(z, t(2.0)), "p"));
+    assert!(invalid(type_b_trapezoidal(z, t(2.0)), "beta"));
+    assert!(invalid(type_b_curvilinear_trapezoidal(z, o), "d"));
+    let g = gum_validation(nan, -o, nan, nan, z, 0);
+    assert!(matches!(g, Err(Error::InvalidInput { name: "y", .. })));
+    // D3.10: invalid c/u for Welch.
+    assert!(invalid(
+        effective_degrees_of_freedom(&[nan], &[o], &[o]),
+        "c"
+    ));
+    assert!(invalid(
+        effective_degrees_of_freedom(&[o], &[nan], &[o]),
+        "u"
+    ));
+    // D3.15: insufficient values and invalid p.
+    assert!(matches!(
+        ricemath_gum::mc_summary(&mut [o], t(0.5)),
+        Err(Error::InvalidInput { name: "values", .. })
+    ));
+    for p in [z, o, nan] {
+        assert!(matches!(
+            ricemath_gum::mc_summary(&mut [z, o, t(2.0)], p),
+            Err(Error::InvalidInput { name: "p", .. })
+        ));
+    }
+}
+
+/// R3 conjunct map, D3.18 (see report "D3 conjunct map").
+fn missing_conjuncts_type_a_b<T: Float>() {
+    use ricemath_gum::summary::{
+        type_a_correlation, type_a_covariance_of_means, type_a_evaluation,
+    };
+    use ricemath_gum::welch::{type_b_curvilinear_trapezoidal, type_b_trapezoidal};
+    let (z, o, nan) = (T::ZERO, T::ONE, T::NAN);
+    let t = T::from_f64;
+    // D3.18: Type A lengths, constants and pairs; Type B beta and d endpoints.
+    assert_eq!(err_name(&type_a_evaluation::<T>(&[])), "values");
+    assert_eq!(err_name(&type_a_evaluation(&[o])), "values");
+    assert_eq!(err_name(&type_a_evaluation(&[nan, o])), "values");
+    assert!(type_a_evaluation(&[o, t(2.0)]).is_ok());
+    same(type_a_covariance_of_means(&[o, o], &[o, o]).unwrap(), z);
+    assert!(no_value(&type_a_correlation(&[o, o], &[o, t(2.0)])));
+    assert_eq!(err_name(&type_a_correlation(&[o, t(2.0)], &[o])), "y");
+    for beta in [z, o] {
+        assert!(type_b_trapezoidal(o, beta).is_ok());
+    }
+    for beta in [-T::EPSILON, o + T::EPSILON, nan] {
+        assert!(invalid(type_b_trapezoidal(o, beta), "beta"));
+    }
+    for d in [z, o] {
+        assert!(type_b_curvilinear_trapezoidal(o, d).is_ok());
+    }
+    for d in [-T::EPSILON, o + T::EPSILON] {
+        assert!(invalid(type_b_curvilinear_trapezoidal(o, d), "d"));
+    }
+}
+
+/// R3 conjunct map, D3.19 (see report "D3 conjunct map").
+fn missing_conjuncts_budget<T: Float>() {
+    use ricemath_gum::budget::{
+        contribution_shares, relative_uncertainty_power_model, uncertainty_contributions,
+    };
+    let (z, o) = (T::ZERO, T::ONE);
+    // D3.19: zero x, zero combined uncertainty and unequal inputs.
+    assert!(invalid(
+        relative_uncertainty_power_model(&[o], &[z], &[o]),
+        "x"
+    ));
+    assert!(no_value(&contribution_shares(&[z], &[o], &mut [z])));
+    assert_eq!(
+        err_name(&uncertainty_contributions(&[o], &[o, o], &mut [z])),
+        "u"
+    );
+    assert_eq!(
+        err_name(&uncertainty_contributions(&[o], &[o], &mut [])),
+        "out"
+    );
+    same(uncertainty_contributions(&[z], &[o], &mut [o]).unwrap(), z);
+}
+
+/// R3 conjunct map, D3.20 and D3.21 (see report "D3 conjunct map").
+fn missing_conjuncts_coverage<T: Float>() {
+    use ricemath_gum::coverage::{
+        coverage_factor_trapezoidal, coverage_probability_trapezoidal, coverage_region_factor,
+        coverage_region_probability,
+    };
+    let (z, o, nan, inf) = (T::ZERO, T::ONE, T::NAN, T::INFINITY);
+    let p9 = T::from_f64(0.9);
+    // D3.20: trapezoidal beta [0,1], p (0,1), k >= 0, infinite k gives one.
+    for beta in [z, o] {
+        assert!(coverage_factor_trapezoidal(p9, beta).is_ok());
+    }
+    for beta in [-T::EPSILON, o + T::EPSILON] {
+        assert!(invalid(coverage_factor_trapezoidal(p9, beta), "beta"));
+        assert!(invalid(coverage_probability_trapezoidal(o, beta), "beta"));
+    }
+    for p in [z, o, nan] {
+        assert!(invalid(coverage_factor_trapezoidal(p, T::HALF), "p"));
+    }
+    assert!(invalid(coverage_probability_trapezoidal(-o, T::HALF), "k"));
+    same(coverage_probability_trapezoidal(inf, T::HALF).unwrap(), o);
+    // D3.21: m restricted to 1..=100, named p/k, infinite k gives one.
+    for m in [0, 101] {
+        assert!(invalid(coverage_region_factor(p9, m), "m"));
+        assert!(invalid(coverage_region_probability(o, m), "m"));
+    }
+    for m in [1, 100] {
+        assert!(coverage_region_factor(p9, m).is_ok());
+        same(coverage_region_probability(inf, m).unwrap(), o);
+    }
+    for p in [z, o, nan] {
+        assert!(invalid(coverage_region_factor(p, 2), "p"));
+    }
+    assert!(invalid(coverage_region_probability(-o, 2), "k"));
+}
+
+/// R3 conjunct map, D3.24 (see report "D3 conjunct map").
+fn missing_conjuncts_validation<T: Float>() {
+    use ricemath_gum::summary::gum_validation;
+    let (z, o, inf) = (T::ZERO, T::ONE, T::INFINITY);
+    let t = T::from_f64;
+    // D3.24: finite ordered endpoints, nonnegative U, positive u_mc, digits 1..=6.
+    let v = |y: T, u: T, low: T, high: T, u_mc: T, d: u32| gum_validation(y, u, low, high, u_mc, d);
+    let name = |r: Result<_, Error>| match r {
+        Err(Error::InvalidInput { name, .. }) => name,
+        _ => "ok",
+    };
+    let half = T::HALF;
+    assert_eq!(
+        name(v(o, half, half, t(1.5), t(0.25), 0)),
+        "significant_digits"
+    );
+    assert_eq!(
+        name(v(o, half, half, t(1.5), t(0.25), 7)),
+        "significant_digits"
+    );
+    assert!(v(o, half, half, t(1.5), t(0.25), 1).is_ok());
+    assert!(v(o, half, half, t(1.5), t(0.25), 6).is_ok());
+    assert_eq!(name(v(o, -half, half, t(1.5), t(0.25), 2)), "u_expanded");
+    assert_eq!(name(v(o, half, inf, t(1.5), t(0.25), 2)), "low");
+    assert_eq!(name(v(o, half, t(1.5), half, t(0.25), 2)), "high");
+    assert_eq!(name(v(o, half, half, t(1.5), z, 2)), "u_mc");
+}
+
+/// R3 conjunct map, D3.26 (see report "D3 conjunct map").
+fn missing_conjuncts_errors<T: Float>() {
+    use ricemath_gum::combined_standard_uncertainty as combine;
+    let (z, o) = (T::ZERO, T::ONE);
+    // D3.26: each variant is reachable, with Display and core::error::Error.
+    let e = normal_quantile(z).unwrap_err();
+    assert!(as_error(&e).starts_with("invalid input p: "));
+    let e = combine(&[T::MAX; 2], &[o; 2]).unwrap_err();
+    assert!(as_error(&e).starts_with("no value: "));
+    let e = ricemath_gum::monte_carlo_adaptive(
+        &Spread,
+        &[Distribution::Normal {
+            mean: z,
+            standard_deviation: o,
+        }],
+        &mut rng::SplitMix64::new(1),
+        T::HALF,
+        15,
+        &mut [z],
+        &mut [z; 20_000],
+    )
+    .unwrap_err();
+    assert!(matches!(e, Error::NoConvergence { .. }));
+    assert!(as_error(&e).starts_with("no convergence: "));
+}
+
+fn missing_conjuncts<T: Float>() {
+    missing_conjuncts_argument_order::<T>();
+    missing_conjuncts_type_a_b::<T>();
+    missing_conjuncts_budget::<T>();
+    missing_conjuncts_coverage::<T>();
+    missing_conjuncts_validation::<T>();
+    missing_conjuncts_errors::<T>();
+}
+
+#[test]
+fn missing_conjuncts_both_types() {
+    missing_conjuncts::<f64>();
+    missing_conjuncts::<f32>();
 }
 
 #[test]
