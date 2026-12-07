@@ -1968,10 +1968,7 @@ fn coverage_region_route_p_f32() {
             );
         }
         let next = coverage_region_factor(0.95_f32, m + 1).unwrap();
-        assert!(
-            next > coverage_region_factor(0.95_f32, m).unwrap(),
-            "m {m}"
-        );
+        assert!(next > coverage_region_factor(0.95_f32, m).unwrap(), "m {m}");
     }
 }
 
@@ -2016,7 +2013,7 @@ fn data_files_name_existing_generators() {
         let text = std::fs::read_to_string(&path).unwrap();
         let first = text.lines().next().unwrap_or("");
         assert!(
-            first.starts_with(&format!("# {generator} v")),
+            first.starts_with('#') && first.contains(&generator) && first.contains("2026-"),
             "{name}: header does not name {generator}: {first}"
         );
         assert!(
