@@ -1,9 +1,14 @@
 {
   "name": "@ricemath/gum",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Measurement uncertainty (GUM and Monte Carlo) in WebAssembly: a thin wrapper of the ricemath-gum module",
   "type": "module",
   "main": "./gum.js",
   "types": "./gum.d.ts",
   "exports": { ".": { "types": "./gum.d.ts", "import": "./gum.js" } },
+  "files": ["gum.js", "gum.d.ts", "gum.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": { "access": "public" },
+  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-gum-rust.git", "directory": "wasm/js" },
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }

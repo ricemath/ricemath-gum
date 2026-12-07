@@ -11,7 +11,7 @@ const values = /\bexport\s+(?:async\s+)?(?:const|let|var|function|class)\s+(\w+)
 assert.doesNotMatch(source, /\bexport\s*(?:\{|default\b)/);
 assert.deepEqual(names(source, values), Object.keys(api).sort(), "JavaScript value exports");
 assert.deepEqual(names(types, values), Object.keys(api).sort(), "declaration value exports");
-assert.equal(pkg.private, true, "package must remain private");
+assert.equal(pkg.private, undefined, "package is publishable (no private key)");
 for (const key of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
   assert.equal(Object.keys(pkg[key] ?? {}).length, 0, `${key} must be empty`);
 }
