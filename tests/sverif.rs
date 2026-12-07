@@ -20,7 +20,7 @@ use ricemath_gum::{
 
 const TABLE: &str = include_str!("sverif/generated/fresh_points.tsv");
 
-/// The factor `k` of the fixture header for each function (64 `normal_cdf`, 256 the others).
+/// The declared fixture-family factors; the original eight retain their bounds.
 fn k_of(function: &str) -> f64 {
     match function {
         "normal_cdf" => 64.0,
@@ -154,7 +154,17 @@ fn summary_field<T: Float>(parts: &[&str], g: &[Vec<T>]) -> Result<T, Error> {
             }
         }
         "mc_summary" => {
-            let r = summary::mc_summary(&mut a.clone(), g[1][0])?;
+            let mut values = a.clone();
+            let r = summary::mc_summary(&mut values, g[1][0])?;
+            let mut expected: Vec<_> = a.iter().map(|v| v.to_f64()).collect();
+            expected.sort_by(f64::total_cmp);
+            assert_eq!(
+                values
+                    .iter()
+                    .map(|v| v.to_f64().to_bits())
+                    .collect::<Vec<_>>(),
+                expected.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
+            );
             match parts[1] {
                 "mean" => r.mean,
                 "standard_uncertainty" => r.standard_uncertainty,
@@ -248,6 +258,95 @@ fn model_field<T: Float>(parts: &[&str], g: &[Vec<T>]) -> Result<T, Error> {
             })
         }
         _ => panic!("unknown model function"),
+    }
+}
+
+fn require_fields(table: &str) {
+    use std::collections::{BTreeMap, BTreeSet};
+    let mut groups = BTreeMap::<String, BTreeSet<String>>::new();
+    for line in table.lines().filter(|l| !l.starts_with('#')) {
+        let f: Vec<_> = line.split('\t').collect();
+        let Some((prefix, field)) = f[0].rsplit_once(':') else {
+            continue;
+        };
+        groups
+            .entry(format!("{prefix}\t{}", f[1]))
+            .or_default()
+            .insert(field.to_owned());
+    }
+    for (key, fields) in groups {
+        let (prefix, args) = key.split_once('\t').unwrap();
+        let function = prefix.split(':').next().unwrap();
+        let n = args.split('|').next().unwrap().split(',').count();
+        let required: Vec<String> = match function {
+            "sensitivity_coefficients" => std::iter::once("y".to_owned())
+                .chain((0..n).map(|i| format!("c{i}")))
+                .collect(),
+            "uncertainty_budget" => [
+                "y",
+                "combined_standard_uncertainty",
+                "effective_degrees_of_freedom",
+                "coverage_factor",
+                "expanded_uncertainty",
+            ]
+            .into_iter()
+            .map(str::to_owned)
+            .chain((0..n).map(|i| format!("c{i}")))
+            .collect(),
+            "mixed_derivatives" => [
+                "value", "d_i", "d_j", "d_ii", "d_ij", "d_jj", "d_iii", "d_iij", "d_ijj", "d_jjj",
+            ]
+            .into_iter()
+            .map(str::to_owned)
+            .collect(),
+            "type_a_evaluation" => [
+                "mean",
+                "standard_deviation",
+                "standard_uncertainty",
+                "degrees_of_freedom",
+            ]
+            .into_iter()
+            .map(str::to_owned)
+            .collect(),
+            "mc_summary" => [
+                "mean",
+                "standard_uncertainty",
+                "symmetric_low",
+                "symmetric_high",
+                "shortest_low",
+                "shortest_high",
+            ]
+            .into_iter()
+            .map(str::to_owned)
+            .collect(),
+            "gum_validation" => ["d_low", "d_high", "delta", "passed"]
+                .into_iter()
+                .map(str::to_owned)
+                .collect(),
+            "uncertainty_contributions" | "contribution_shares" => {
+                std::iter::once("return".to_owned())
+                    .chain((0..n).map(|i| i.to_string()))
+                    .collect()
+            }
+            "output_covariance" | "output_correlation" => {
+                let m: usize = args
+                    .rsplit('|')
+                    .next()
+                    .unwrap()
+                    .parse::<f64>()
+                    .unwrap()
+                    .to_string()
+                    .parse()
+                    .unwrap();
+                (0..m * m).map(|i| i.to_string()).collect()
+            }
+            _ => continue,
+        };
+        assert_eq!(
+            fields,
+            required.into_iter().collect(),
+            "missing/unknown fields: {key}"
+        );
     }
 }
 
@@ -356,6 +455,7 @@ const DETERMINISTIC: [&str; 28] = [
 ];
 
 fn replay_deterministic<T: Float>() {
+    require_fields(TABLE);
     for function in DETERMINISTIC {
         assert!(
             replay_table::<T>(TABLE, function) >= 3,
