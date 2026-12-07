@@ -6,6 +6,8 @@
 #![cfg(test)]
 
 mod common;
+#[path = "common/rng.rs"]
+mod rng;
 
 use ricemath_gum::coverage::{coverage_factor, coverage_probability, expanded_uncertainty};
 use ricemath_gum::{
@@ -243,4 +245,28 @@ fn fresh_replay_covers_every_numerical_export() {
     }
     assert_eq!(missing.len() + FUNCTIONS.len(), 43);
     assert!(missing.is_empty(), "F1: no fresh replay for {missing:?}");
+}
+
+// Given fresh seeds in either precision, when stochastic exports run, then independently
+// generated word/summary expectations and analytic distribution bounds must hold.
+#[test]
+fn fresh_stochastic_f64() {
+    fresh_stochastic::<f64>();
+}
+
+#[test]
+fn fresh_stochastic_f32() {
+    fresh_stochastic::<f32>();
+}
+
+// Given fresh matrices/trials, when multivariate exports run, then every field and region
+// order statistic must match the independently generated matrix-inverse oracle.
+#[test]
+fn fresh_multivariate_f64() {
+    fresh_multivariate::<f64>();
+}
+
+#[test]
+fn fresh_multivariate_f32() {
+    fresh_multivariate::<f32>();
 }
