@@ -25,3 +25,4 @@ Perl tests and wasm type checks passed. Node replay matched all 3,833 fixture re
 All 106 Python tests passed. MATLAB generated-file checks, lint and replay passed; the gate continues through packaging and Excel checks.
 MATLAB packaging and the 3,833-row packaged replay passed. All 22 Excel Node tests passed; the remaining gate stages are the XLL build, analysis and Wine harness.
 Every gate stage before Wine passed. Wine still selects read-only /run/user/1000 despite task-local environment overrides; I will inspect the test launch command to determine whether the runtime path can be corrected within scope.
+Final: all requested replay coverage, error decoding and binding report updates are complete. Focused tests (8 replay, 9 callback/error, 6 SVERIF) and all gate stages before Wine pass. The XLL harness cannot start because Wine selects protected /run/user/1000 despite writable runtime overrides; no gate check was weakened.

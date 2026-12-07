@@ -4,15 +4,16 @@ Date 2026-12-06. The binding-replay follow-up changes capi/tests/ only; producti
 
 ## What was run
 
-- Retained-review gate recheck: using `target/sverif-tmp` for `TMPDIR` fails the existing MATLAB
-  package-install test with `Package output must be outside the checkout` (2/3 package tests pass).
-  Using a temporary directory unique to this run under `/tmp` instead makes all 3 package tests pass.
-  The cache remains `target/sverif-cache`; no protected source file was changed.
-- The gate rerun passes every stage through XLL compilation/static analysis, including MATLAB,
-  22 Excel Node tests and 106 Python tests. It exits 1 at the final Wine harness before assertions:
-  `wineserver: mkdir <runtime server directory>: Read-only file system` (path redacted).
-  Private runtime-directory overrides and unsetting `XDG_RUNTIME_DIR` give the same failure.
-  SKIPPED: XLL harness execution and a final `GATE GREEN`; this environment limitation belongs to F1.
+- Binding-replay follow-up gate: `nice -n 10 tools/gate.sh` was run with task-owned temporary
+  cache and runtime directories under `/tmp`. This fixes the default staticcheck cache write failure.
+  All stages through XLL compilation and static analysis pass: Rust std/no_std tests, Clippy,
+  fixture integrity, Go race tests and cross-builds, Perl, wasm replay (3,833 records), Python
+  (106 tests), MATLAB packaging/replay (3,833 records) and Excel (22 tests).
+- The gate exits 1 before the Wine harness assertions:
+  `wineserver: mkdir /run/user/1000/wine/server-…: Read-only file system`.
+  An explicit writable `XDG_RUNTIME_DIR` does not change the selected server directory.
+  SKIPPED: XLL harness execution and final `GATE GREEN`; the protected runtime directory cannot be
+  changed within this test-only task. No gate check was disabled or weakened.
 - `python3 -I tools/sverif/fresh_points.py` writes `tests/sverif/generated/fresh_points.tsv` (mpmath 1.3.0,
   route O, 60 digits; inputs rounded to f32 first, none equal to a fixture row after rounding to f32 or f64).
   Functions covered: normal_cdf, normal_quantile, student_t_cdf, student_t_quantile, coverage_factor,
@@ -40,7 +41,7 @@ Date 2026-12-06. The binding-replay follow-up changes capi/tests/ only; producti
   argument position, field and reason, plus decoding names and unpositioned codes for 5–6.
   `positioned_kinds_and_names_are_exact` checks every kind with positioned and signed status words.
   `capi/src/lib.rs::tests::panic_keeps_output` exercises caught panic; kind 6 is reserved for a
-  future core error variant and cannot be induced from the present enum. Status/name/version utilities
+  future core error variant and cannot be induced from the present enum. `rm_gum_error_kind`, `rm_gum_error_kind_name` and `rm_gum_version`
   have no numerical fixture or f32 counterpart; their contract tests replace numerical replay.
 - Binding surfaces were audited separately: wasm and Python replay enumerate the 43-name numbered
   ABI and explicitly exclude budget fixtures (their models are outside Builtin); native ABI tests
@@ -66,7 +67,7 @@ Date 2026-12-06. The binding-replay follow-up changes capi/tests/ only; producti
 - F1, grade B: statements that were not individually checked in this run are SKIPPED (table below): fresh points
   exist for 8 functions only; the other functions of D2 and D3, the signature-by-signature comparison of D1,
   the identities of D4, the doc review of D6 and D7 need more
-  time or tools. Proof: the table. Follow-up SVERIF-FIX-1 and SVERIF-FIX-2.
+  time or tools. Proof: the table. Binding items are resolved below; the remaining audit work belongs to SVERIF-FIX-1.
 - F2 resolved by the binding-replay follow-up: all 43 present numerical C functions and their f32
   forms now have fixture replay in `capi/tests/replay.rs`. Remaining cross-binding replay limitations
   are explicit: numbered wasm/Python budget fixtures use unsupported Builtin models; Go cgo exports
