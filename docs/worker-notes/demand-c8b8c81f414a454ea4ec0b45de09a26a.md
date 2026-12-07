@@ -14,3 +14,4 @@ All six SVERIF tests also pass. Waiting for the full gate to finish before recor
 The workspace gate tests, wasm ABI tests and doctests passed. The gate is now building the no-default-features host tests; remaining binding execution will follow.
 - 2026-12-07T00:01:32Z launcher: no commit for 60 s; 635 s elapsed. Files changed so far: capi/tests/mutants_1_eval.rs, capi/tests/replay.rs, docs/sverif/report.md, docs/worker-notes/demand-c8b8c81f414a454ea4ec0b45de09a26a.md.
 The gate reached Go staticcheck and failed because its default cache is read-only. I will rerun with task-owned /tmp cache, temporary and runtime paths, without changing the gate or project settings.
+- 2026-12-07T00:03:03Z launcher: no commit for 60 s; 726 s elapsed. Files changed so far: capi/tests/mutants_1_eval.rs, capi/tests/replay.rs, docs/sverif/report.md, docs/worker-notes/demand-c8b8c81f414a454ea4ec0b45de09a26a.md.
