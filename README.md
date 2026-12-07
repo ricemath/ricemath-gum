@@ -153,7 +153,7 @@ A pure-Perl port with no runtime dependency outside the Perl core is in `perl/`;
 
 ## Python
 
-The Python package `python/ricemath_gum/` uses ctypes to call the C library.
+The Python package `python/pyrmgum/` uses ctypes to call the C library. Its PyPI package is `pyrmgum` (`pip install pyrmgum`).
 It is not published and has no wheel; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
 
 - MATLAB/Octave functions over the C library: [docs/matlab.md](docs/matlab.md).

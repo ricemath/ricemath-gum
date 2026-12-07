@@ -10,7 +10,7 @@ from __future__ import annotations
 import struct
 
 import pytest
-import ricemath_gum as g
+import pyrmgum as g
 
 
 def identity(x: list[float]) -> float:

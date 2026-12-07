@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-import ricemath_gum as g
+import pyrmgum as g
 
 from .test_part1 import product
 

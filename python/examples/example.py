@@ -4,7 +4,7 @@
 
 import sys
 
-import ricemath_gum as g
+import pyrmgum as g
 
 
 class SplitMix:

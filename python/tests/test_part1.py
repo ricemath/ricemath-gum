@@ -17,7 +17,7 @@ import struct
 from pathlib import Path
 
 import pytest
-import ricemath_gum as g
+import pyrmgum as g
 
 EXIT_NOT_FOUND = 7
 ROOT = Path(__file__).resolve().parents[2]
@@ -458,7 +458,7 @@ def test_error_of_the_c_code(
 
 def test_stubs_match_the_functions() -> None:
     """Every name of `__all__` is in the stub, with the same parameter names."""
-    tree = ast.parse((ROOT / "python/ricemath_gum/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmgum/__init__.pyi").read_text())
     stub = {
         node.name: [a.arg for a in node.args.args] if isinstance(node, ast.FunctionDef) else None
         for node in tree.body
@@ -486,7 +486,7 @@ def test_missing_library_fails_the_import(monkeypatch: pytest.MonkeyPatch) -> No
     """A missing `RICEMATH_GUM_LIB` file makes the import of a fresh process fail."""
     monkeypatch.setenv("RICEMATH_GUM_LIB", str(ROOT / "target/none.so"))
     code = (
-        "import sys\ntry:\n    import ricemath_gum\nexcept OSError as error:\n"
+        "import sys\ntry:\n    import pyrmgum\nexcept OSError as error:\n"
         "    sys.exit(7 if type(error).__name__ == 'LibraryNotFoundError' else 1)"
     )
     process = multiprocessing.get_context("spawn").Process(target=exec, args=(code,))

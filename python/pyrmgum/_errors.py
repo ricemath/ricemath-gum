@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from ricemath_gum import _native
+from pyrmgum import _native
 
 POSITION_BASE = 256
 _FIELDS = (

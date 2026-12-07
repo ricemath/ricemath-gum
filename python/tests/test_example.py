@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 import pytest
-import ricemath_gum as g
+import pyrmgum as g
 
 ROOT = Path(__file__).resolve().parents[2]
 

@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
 import pytest
-import ricemath_gum as g
+import pyrmgum as g
 
 from .test_replay import TABLE, Row, call_arguments, load_rows
 
