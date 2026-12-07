@@ -199,7 +199,7 @@ fn model_field<T: Float>(parts: &[&str], g: &[Vec<T>]) -> Result<T, Error> {
     let x = &g[0];
     let model = TestModel::from_name(parts[1]);
     let mut work = vec![
-        dual::Dual {
+        Dual {
             value: T::NAN,
             derivative: T::NAN
         };
@@ -241,7 +241,7 @@ fn model_field<T: Float>(parts: &[&str], g: &[Vec<T>]) -> Result<T, Error> {
                 x,
                 parts[2].parse().unwrap(),
                 parts[3].parse().unwrap(),
-                &mut vec![jet::Jet::constant(T::NAN); x.len()],
+                &mut vec![Jet::constant(T::NAN); x.len()],
             )?;
             Ok(match parts[4] {
                 "value" => d.value,
@@ -621,7 +621,7 @@ fn fresh_replay_covers_every_numerical_export() {
 }
 
 use ricemath_gum::{
-    Budget, Derivatives, Distribution, Dual, Jet, McResult, McSummary, Model, RandomSource, Scalar,
+    Budget, Derivatives, Distribution, Dual, Jet, McResult, McSummary, Model, RandomSource,
 };
 
 fn same<T: Float>(a: T, b: T) {
@@ -1150,9 +1150,9 @@ fn target_rounding_changes_contract_boundary() {
     let single: f32 = Float::from_f64(p);
     assert!(invalid(normal_quantile(single), "p"));
     let width = f64::from(f32::MAX) * 2.0;
-    assert!(ricemath_gum::welch::type_b_rectangular(width).is_ok());
+    assert!(welch::type_b_rectangular(width).is_ok());
     assert!(invalid(
-        ricemath_gum::welch::type_b_rectangular(<f32 as Float>::from_f64(width)),
+        welch::type_b_rectangular(<f32 as Float>::from_f64(width)),
         "half_width"
     ));
     let tiny = f64::from(f32::from_bits(1));
