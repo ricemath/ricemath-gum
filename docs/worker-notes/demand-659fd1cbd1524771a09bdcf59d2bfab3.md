@@ -14,3 +14,4 @@ SVERIF line, rewrite followups.md with R4 rows (or grade A line), run gate with 
 - 2026-12-07T09:15:42Z launcher: no commit for 60 s; 603 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-659fd1cbd1524771a09bdcf59d2bfab3.md, tests/data/mc_correlated.tsv, tests/data/mc_correlated_f32.tsv, tests/sverif/generated/fresh_points.tsv.
 - 2026-12-07T09:16:42Z launcher: no commit for 60 s; 663 s elapsed. Files changed so far: docs/sverif/followups.md, docs/sverif/report.md, docs/worker-notes/demand-659fd1cbd1524771a09bdcf59d2bfab3.md, tests/data/mc_correlated.tsv, tests/data/mc_correlated_f32.tsv, tests/sverif/generated/fresh_points.tsv.
 - local TMPDIR gate form needed approval; ran plain gate in background; report text corrected
+- gate exit 0, last line GATE GREEN; done
