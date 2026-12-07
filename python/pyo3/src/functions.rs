@@ -9,10 +9,10 @@
 //! `second_order_standard_uncertainty`, `monte_carlo_*` and `uncertainty_budget`) are not here
 //! yet; `pyrmgum` takes them from the ctypes layer.
 
+use pyo3::IntoPyObjectExt;
 use pyo3::buffer::{Element, PyBuffer};
 use pyo3::prelude::*;
 use pyo3::types::PySlice;
-use pyo3::IntoPyObjectExt;
 use ricemath_gum::{Error, Float};
 
 use crate::convert;
@@ -56,7 +56,11 @@ fn read<T: Real>(value: &Bound<'_, PyAny>) -> PyResult<Vec<T>> {
     if let Ok(buffer) = PyBuffer::<T>::get(value) {
         return buffer.to_vec(py);
     }
-    if let Ok(view) = py.import("builtins")?.getattr("memoryview")?.call1((value,)) {
+    if let Ok(view) = py
+        .import("builtins")?
+        .getattr("memoryview")?
+        .call1((value,))
+    {
         let cast = view.call_method1("cast", (T::FORMAT,))?;
         return PyBuffer::<T>::get(&cast)?.to_vec(py);
     }
@@ -360,7 +364,16 @@ fn out_covariance<T: Real>(
 ) -> PyResult<Py<PyAny>> {
     let (c, m, v) = (read::<T>(c)?, m.extract::<usize>()?, read::<T>(v)?);
     let mut data = read::<T>(out)?;
-    let names = ["c", "c_len", "m", "v", "v_len", "out", "covariance_len", "result"];
+    let names = [
+        "c",
+        "c_len",
+        "m",
+        "v",
+        "v_len",
+        "out",
+        "covariance_len",
+        "result",
+    ];
     run(module, &names, || {
         ricemath_gum::combine::output_covariance(&c, m, &v, &mut data)
     })?;
@@ -408,7 +421,15 @@ fn contributions<T: Real>(
 ) -> PyResult<Py<PyAny>> {
     let (c, u) = (read::<T>(c)?, read::<T>(u)?);
     let mut data = read::<T>(out)?;
-    let names = ["c", "c_len", "u", "u_len", "out", "contributions_len", "result"];
+    let names = [
+        "c",
+        "c_len",
+        "u",
+        "u_len",
+        "out",
+        "contributions_len",
+        "result",
+    ];
     let y = run(module, &names, || {
         if shares {
             ricemath_gum::budget::contribution_shares(&c, &u, &mut data)
@@ -538,7 +559,12 @@ pair!(
     means,
     (x, y)
 );
-pair!(type_a_correlation, type_a_correlation_f32, correlation, (x, y));
+pair!(
+    type_a_correlation,
+    type_a_correlation_f32,
+    correlation,
+    (x, y)
+);
 
 /// `mc_summary(values, p)`: sorts `values` in place and returns the six summary numbers.
 fn summary<T: Real>(
