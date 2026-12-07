@@ -184,7 +184,9 @@ function packageList() {
   if (repositoryList === undefined) {
     const result = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
       cwd: repositoryRoot, encoding: 'utf8', timeout: 50000,
+      env: { ...process.env, PATH: `${process.env.PATH}:${process.env.HOME}/.cargo/bin` },
     });
+    assert.equal(result.error, undefined);
     assert.equal(result.status, 0, result.stderr);
     repositoryList = result.stdout.split('\n').filter((line) => line !== '');
   }
