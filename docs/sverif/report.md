@@ -1,6 +1,18 @@
 # SVERIF-2 report: release 0.1 checked against docs/sverif/dod.md
 
-Date 2026-12-06. The binding-replay follow-up changes capi/tests/ only; production code and generated fixtures are unchanged.
+Date 2026-12-06. Recheck base: `392a32dd900a24a0b667eb611149f16cf854ae99`.
+The sections below retain the earlier evidence; the revision 2 recheck records supersede earlier tool availability and gate results.
+
+## Revision 2 recheck (2026-12-06)
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: 6 passed, 0 failed,
+  0 ignored; execution 0.00 s. There are no ignored finding tests to enable.
+- System isolated Python now imports mpmath 1.3.0, sympy 1.14.0 and numpy 2.3.5.
+  scipy remains unavailable (`ModuleNotFoundError`). The alternate isolated interpreter
+  still lacks sympy. A new full generator attempt and the prescribed gate are in progress.
+- The broader generator is present, but the retained table and the Rust dispatch each
+  cover eight functions. A passing replay cannot close the broader F1 coverage finding.
+
 
 ## Retained-review lint correction (2026-12-07)
 
