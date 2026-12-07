@@ -51,6 +51,16 @@ def unit_orders(n: int, i: int) -> list[int]:
 
 def derivative(name: str, x: list[mp.mpf], orders: list[int]) -> mp.mpf:
     """Differentiate the analytic model independently at working precision."""
+    # These variables are polynomials of known degree. Avoid residual numerical
+    # differentiation noise for their mathematically exact zero higher partials.
+    degrees = {"linear": {0: 1, 1: 1, 2: 1}, "product": {0: 1, 1: 1},
+               "power": {0: 2}, "decay": {0: 1}, "log_ratio": {2: 1},
+               "gauge": {0: 1, 1: 1, 3: 1}, "product2": {0: 1, 1: 1},
+               "first": {0: 1}, "square": {0: 2}}
+    if any(orders[i] > degree for i, degree in degrees.get(name, {}).items()):
+        return mp.mpf(0)
+    if name == "linear" and sum(orders) > 1:
+        return mp.mpf(0)
     return mp.diff(lambda *a: model_value(name, list(a)), tuple(x), tuple(orders))
 
 
