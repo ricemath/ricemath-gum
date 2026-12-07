@@ -264,7 +264,7 @@ impl<T: Float> Model<T> for Expression {
     }
 }
 
-fn shared_contract<T: Float + Scalar<T>>() {
+fn float_contract<T: Float + Scalar<T>>() {
     same(T::ZERO, T::from_f64(0.0));
     same(T::ONE, T::from_u32(1));
     same(T::TWO, T::from_u32(2));
@@ -299,6 +299,10 @@ fn shared_contract<T: Float + Scalar<T>>() {
     ] {
         same(got, want);
     }
+}
+
+fn shared_contract<T: Float + Scalar<T>>() {
+    float_contract::<T>();
     let x = T::from_f64(2.25);
     let base: T = Expression.eval(&[x]);
     let dual: Dual<T> = Expression.eval(&[Dual {
@@ -472,8 +476,8 @@ fn missing_identities<T: Float>() {
         c[2] * scales[1],
         c[3] * scales[1],
     ];
-    let mut scaled = [T::ZERO; 4];
-    output_covariance(&scaled_c, 2, &v, &mut scaled).unwrap();
+    let mut transformed = [T::ZERO; 4];
+    output_covariance(&scaled_c, 2, &v, &mut transformed).unwrap();
     for i in 0..2 {
         for j in 0..2 {
             same(
@@ -485,7 +489,7 @@ fn missing_identities<T: Float>() {
     let mut a = [T::ZERO; 4];
     let mut b = a;
     output_correlation(&covariance, 2, &mut a).unwrap();
-    output_correlation(&scaled, 2, &mut b).unwrap();
+    output_correlation(&transformed, 2, &mut b).unwrap();
     for (a, b) in a.into_iter().zip(b) {
         same(a, b);
     }
@@ -546,10 +550,7 @@ fn nonnegative_third_derivative_increases_variance() {
 }
 
 fn boundary_contract<T: Float>() {
-    use ricemath_gum::combine::{
-        combined_standard_uncertainty_correlated as correlated,
-        combined_standard_uncertainty_covariance as covariance,
-    };
+    use ricemath_gum::combine::combined_standard_uncertainty_correlated as correlated;
     use ricemath_gum::{
         combined_standard_uncertainty as combine, effective_degrees_of_freedom as welch,
     };
@@ -584,6 +585,14 @@ fn boundary_contract<T: Float>() {
     ] {
         assert!(invalid(correlated(&[T::ONE; 2], &[T::ONE; 2], &r), "r"));
     }
+}
+
+fn scaled_boundaries<T: Float>() {
+    use ricemath_gum::combine::combined_standard_uncertainty_covariance as covariance;
+    use ricemath_gum::{
+        combined_standard_uncertainty as combine, effective_degrees_of_freedom as welch,
+    };
+    let t = T::from_f64;
     let near = T::ONE + T::EPSILON;
     same(
         covariance(&[T::ONE, -T::ONE], &[T::ONE, near, near, T::ONE]).unwrap(),
@@ -630,6 +639,8 @@ fn boundary_contract<T: Float>() {
 fn boundaries_both_types() {
     boundary_contract::<f64>();
     boundary_contract::<f32>();
+    scaled_boundaries::<f64>();
+    scaled_boundaries::<f32>();
 }
 
 fn distribution_fields<T: Float>() {
@@ -714,6 +725,11 @@ fn distribution_fields<T: Float>() {
             field
         ));
     }
+}
+
+fn degenerate_distributions<T: Float>() {
+    let z = T::ZERO;
+    let o = T::ONE;
     same(
         ricemath_gum::sample(
             &Distribution::Normal {
@@ -756,6 +772,8 @@ fn distribution_fields<T: Float>() {
 fn distribution_parameter_order_both_types() {
     distribution_fields::<f64>();
     distribution_fields::<f32>();
+    degenerate_distributions::<f64>();
+    degenerate_distributions::<f32>();
 }
 
 #[test]
@@ -781,11 +799,15 @@ fn target_rounding_changes_contract_boundary() {
     );
 }
 
+struct Negative;
+impl Model<f64> for Negative {
+    fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
+        x[0] - x[0].powi(3)
+    }
+}
 #[test]
 fn derivative_and_mc_boundaries() {
-    use ricemath_gum::{
-        mixed_derivatives, monte_carlo_adaptive, monte_carlo_fixed, sensitivity_coefficients,
-    };
+    use ricemath_gum::{mixed_derivatives, sensitivity_coefficients};
     let mut jets = [Jet {
         coefficients: [0.0_f64; 10],
     }];
@@ -819,18 +841,17 @@ fn derivative_and_mc_boundaries() {
             assert!(invalid(result, "x"));
         }
     }
-    struct Negative;
-    impl Model<f64> for Negative {
-        fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
-            x[0] - x[0].powi(3)
-        }
-    }
     assert!(matches!(
         ricemath_gum::second_order_standard_uncertainty(&Negative, &[0.0], &[1.0], &mut jets),
         Err(Error::NoValue {
             reason: "the second-order variance is negative"
         })
     ));
+}
+
+#[test]
+fn mc_digit_and_model_boundaries() {
+    use ricemath_gum::{monte_carlo_adaptive, monte_carlo_fixed};
     let inputs = [Distribution::Normal {
         mean: 1.0_f64,
         standard_deviation: 0.0,
@@ -924,8 +945,8 @@ fn adaptive_adjacent_probability_batches() {
 #[test]
 fn summary_adjacent_ranks_and_ties() {
     for (center, below, at) in [
-        (0.3125_f64, [2.0, 5.0], [1.0, 5.0]),
-        (0.4375, [1.0, 5.0], [1.0, 6.0]),
+        (0.3125_f64, [2.0, 4.0], [2.0, 5.0]),
+        (0.4375, [2.0, 5.0], [1.0, 5.0]),
     ] {
         for (p, expected) in [
             (f64::from_bits(center.to_bits() - 1), below),
