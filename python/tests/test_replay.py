@@ -317,7 +317,11 @@ def backend_table(backend: str) -> tuple[dict[str, Callable], tuple[type, ...], 
     native = native_pyo3()
     names = [name for name in ctypes_layer if callable(getattr(native, name, None))]
     classes.add(native.GumError)
-    return ctypes_layer | {name: getattr(native, name) for name in names}, tuple(classes), len(names)
+    return (
+        ctypes_layer | {name: getattr(native, name) for name in names},
+        tuple(classes),
+        len(names),
+    )
 
 
 def compare_call(
