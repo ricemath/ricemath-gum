@@ -28,6 +28,7 @@ fm = importlib.import_module("formulas")
 
 INF = float("inf")
 
+
 def f32(x: float) -> float:
     """Round x to the nearest float32."""
     try:
@@ -85,6 +86,7 @@ POINTS = {
     "type_b_degrees_of_freedom": [(0.13,), (0.31,), (0.0713,), (0.4321,), (0.9,)],
 }
 
+
 def _vals(n: int, seed: float) -> tuple[float, ...]:
     """Deterministic distinct sample values (not a fixture value)."""
     return tuple(f32(round(7.0 * mp.sin(seed + 1.7 * i) + 0.37 * i, 3)) for i in range(n))
@@ -110,8 +112,16 @@ MODEL_POINTS = {
 }
 NIN = {k: len(v[0]) for k, v in MODEL_POINTS.items()}
 DERIV_FIELDS = {
-    "value": (0, 0), "d_i": (1, 0), "d_j": (0, 1), "d_ii": (2, 0), "d_ij": (1, 1),
-    "d_jj": (0, 2), "d_iii": (3, 0), "d_iij": (2, 1), "d_ijj": (1, 2), "d_jjj": (0, 3),
+    "value": (0, 0),
+    "d_i": (1, 0),
+    "d_j": (0, 1),
+    "d_ii": (2, 0),
+    "d_ij": (1, 1),
+    "d_jj": (0, 2),
+    "d_iii": (3, 0),
+    "d_iij": (2, 1),
+    "d_ijj": (1, 2),
+    "d_jjj": (0, 3),
 }
 TYPE_A = [
     (0.31, 0.37, 0.29, 0.34, 0.33),
@@ -125,8 +135,12 @@ TYPE_A_Y = [
 ]
 MCV = [(_vals(20, 0.3), 0.9), (_vals(25, 1.1), 0.5), (_vals(31, 2.2), 0.95)]
 MC_FIELDS = {
-    "mean": "mean", "standard_uncertainty": "u", "symmetric_low": "sym_low",
-    "symmetric_high": "sym_high", "shortest_low": "short_low", "shortest_high": "short_high",
+    "mean": "mean",
+    "standard_uncertainty": "u",
+    "symmetric_low": "sym_low",
+    "symmetric_high": "sym_high",
+    "shortest_low": "short_low",
+    "shortest_high": "short_high",
 }
 EXACT_FIELDS = {"symmetric_low", "symmetric_high", "shortest_low", "shortest_high", "passed"}
 GV = [
@@ -135,28 +149,60 @@ GV = [
     (250.0, 3.3, 246.5, 253.9, 1.7, 1),
 ]
 
-POINTS.update({
-    "combined_standard_uncertainty": [
-        (C3, U3), (tuple(v * 1000 for v in C3), tuple(v / 3 for v in U3)), ((0.3171,), (2.5,))],
-    "combined_standard_uncertainty_correlated": [(C3, U3, R3), ((1.5, -1.5), (0.5, 0.5), (1.0, 0.9, 0.9, 1.0)), ((0.3171, 2.3), (0.7, 0.031), (1.0, -0.5, -0.5, 1.0))],
-    "combined_standard_uncertainty_covariance": [(C3, V3), ((1.5, 2.5), (0.25, 0.1, 0.1, 0.0625)), ((0.3171,), (0.0371,))],
-    "effective_degrees_of_freedom": [(C3, U3, NU3), (C3, U3, (INF, 11.3, INF)), ((1.5, 2.5), (0.5, 0.25), (7.5, 3.5)), (C3, U3, (INF, INF, INF))],
-    "type_b_rectangular": [(0.37,), (1200.5,), (1.0e-5,)],
-    "type_b_triangular": [(0.37,), (1200.5,), (1.0e-5,)],
-    "type_b_arcsine": [(0.37,), (1200.5,), (1.0e-5,)],
-    "type_b_trapezoidal": [(0.37, 0.31), (1200.5, 0.9), (1.0e-5, 0.05)],
-    "type_b_curvilinear_trapezoidal": [(0.37, 0.31), (1200.5, 1200.0), (1.0e-5, 0.0)],
-    "uncertainty_contributions": [(C3, U3), ((0.3171, -2.5), (1.5, 0.0031)), ((1.0e-3, 4.0e3, 7.0), (3.0e3, 2.0e-4, 0.011))],
-    "contribution_shares": [(C3, U3), ((0.3171, -2.5), (1.5, 0.0031)), ((1.0e-3, 4.0e3, 7.0), (3.0e3, 2.0e-4, 0.011))],
-    "relative_uncertainty_power_model": [((2.0, -1.5, 0.5), X3, (0.0371, 0.0213, 0.0157)), ((1.0,), (4.4,), (0.13,)), ((3.0, 0.5), (0.31, 91.5), (0.0041, 2.5))],
-    "coverage_factor_trapezoidal": [(0.9545, 0.31), (0.6827, 0.9), (0.99, 0.0), (0.3, 0.5)],
-    "coverage_probability_trapezoidal": [(1.1, 0.31), (0.6, 0.9), (1.5, 0.0), (0.05, 0.5)],
-    "coverage_factor_arcsine": [(0.9545,), (0.6827,), (0.99,), (0.01,)],
-    "coverage_region_probability": [(1.37, 2), (2.31, 5), (3.1, 12), (0.5, 1), (4.7, 30)],
-    "coverage_region_factor": [(0.9545, 2), (0.6827, 5), (0.99, 12), (0.5, 1), (0.9, 30)],
-    "gum_validation:d_low": [], "gum_validation:d_high": [], "gum_validation:delta": [],
-    "gum_validation:passed": [],
-})
+POINTS.update(
+    {
+        "combined_standard_uncertainty": [
+            (C3, U3),
+            (tuple(v * 1000 for v in C3), tuple(v / 3 for v in U3)),
+            ((0.3171,), (2.5,)),
+        ],
+        "combined_standard_uncertainty_correlated": [
+            (C3, U3, R3),
+            ((1.5, -1.5), (0.5, 0.5), (1.0, 0.9, 0.9, 1.0)),
+            ((0.3171, 2.3), (0.7, 0.031), (1.0, -0.5, -0.5, 1.0)),
+        ],
+        "combined_standard_uncertainty_covariance": [
+            (C3, V3),
+            ((1.5, 2.5), (0.25, 0.1, 0.1, 0.0625)),
+            ((0.3171,), (0.0371,)),
+        ],
+        "effective_degrees_of_freedom": [
+            (C3, U3, NU3),
+            (C3, U3, (INF, 11.3, INF)),
+            ((1.5, 2.5), (0.5, 0.25), (7.5, 3.5)),
+            (C3, U3, (INF, INF, INF)),
+        ],
+        "type_b_rectangular": [(0.37,), (1200.5,), (1.0e-5,)],
+        "type_b_triangular": [(0.37,), (1200.5,), (1.0e-5,)],
+        "type_b_arcsine": [(0.37,), (1200.5,), (1.0e-5,)],
+        "type_b_trapezoidal": [(0.37, 0.31), (1200.5, 0.9), (1.0e-5, 0.05)],
+        "type_b_curvilinear_trapezoidal": [(0.37, 0.31), (1200.5, 1200.0), (1.0e-5, 0.0)],
+        "uncertainty_contributions": [
+            (C3, U3),
+            ((0.3171, -2.5), (1.5, 0.0031)),
+            ((1.0e-3, 4.0e3, 7.0), (3.0e3, 2.0e-4, 0.011)),
+        ],
+        "contribution_shares": [
+            (C3, U3),
+            ((0.3171, -2.5), (1.5, 0.0031)),
+            ((1.0e-3, 4.0e3, 7.0), (3.0e3, 2.0e-4, 0.011)),
+        ],
+        "relative_uncertainty_power_model": [
+            ((2.0, -1.5, 0.5), X3, (0.0371, 0.0213, 0.0157)),
+            ((1.0,), (4.4,), (0.13,)),
+            ((3.0, 0.5), (0.31, 91.5), (0.0041, 2.5)),
+        ],
+        "coverage_factor_trapezoidal": [(0.9545, 0.31), (0.6827, 0.9), (0.99, 0.0), (0.3, 0.5)],
+        "coverage_probability_trapezoidal": [(1.1, 0.31), (0.6, 0.9), (1.5, 0.0), (0.05, 0.5)],
+        "coverage_factor_arcsine": [(0.9545,), (0.6827,), (0.99,), (0.01,)],
+        "coverage_region_probability": [(1.37, 2), (2.31, 5), (3.1, 12), (0.5, 1), (4.7, 30)],
+        "coverage_region_factor": [(0.9545, 2), (0.6827, 5), (0.99, 12), (0.5, 1), (0.9, 30)],
+        "gum_validation:d_low": [],
+        "gum_validation:d_high": [],
+        "gum_validation:delta": [],
+        "gum_validation:passed": [],
+    }
+)
 for f in ("mean", "standard_deviation", "standard_uncertainty", "degrees_of_freedom"):
     POINTS[f"type_a_evaluation:{f}"] = [(v,) for v in TYPE_A]
 POINTS["type_a_covariance_of_means"] = list(zip(TYPE_A, TYPE_A_Y, strict=True))
@@ -174,8 +220,13 @@ for m, pts in MODEL_POINTS.items():
     uu = tuple(0.0171 + 0.0031 * i for i in range(n))
     POINTS[f"second_order_standard_uncertainty:{m}"] = [(x, uu) for x in pts]
     nus = tuple(5.5 + 3.0 * i for i in range(n))
-    for f in ("y", "combined_standard_uncertainty", "effective_degrees_of_freedom",
-              "coverage_factor", "expanded_uncertainty"):
+    for f in (
+        "y",
+        "combined_standard_uncertainty",
+        "effective_degrees_of_freedom",
+        "coverage_factor",
+        "expanded_uncertainty",
+    ):
         POINTS[f"uncertainty_budget:{m}:{f}"] = [(x, uu, nus, (0.9545,)) for x in pts[:1]]
     if n >= 2:
         for f in DERIV_FIELDS:
@@ -211,9 +262,7 @@ ORACLES = {
     "coverage_factor_arcsine": lambda a: mp.sin(a[0] * mp.pi / 2) * mp.sqrt(2),
     "coverage_region_probability": lambda a: _chi2_cdf(a[0], a[1]),
     "coverage_region_factor": lambda a: _region_k(a[0], a[1]),
-    "type_a_covariance_of_means": lambda g: (
-        _sxy(g[0], g[1])[0] / (len(g[0]) * (len(g[0]) - 1))
-    ),
+    "type_a_covariance_of_means": lambda g: _sxy(g[0], g[1])[0] / (len(g[0]) * (len(g[0]) - 1)),
     "type_a_correlation": lambda g: (
         _sxy(g[0], g[1])[0] / mp.sqrt(_sxy(g[0], g[1])[1] * _sxy(g[0], g[1])[2])
     ),
@@ -273,7 +322,9 @@ def _gv(key: str, g: list[list[mp.mpf]]) -> mp.mpf:
     y, ue, lo, hi, um = g[0]
     n = int(g[1][0])
     dl, dh, de = abs(y - ue - lo), abs(y + ue - hi), _delta(um, n)
-    return {"d_low": dl, "d_high": dh, "delta": de, "passed": mp.mpf(int(dl <= de and dh <= de))}[key]
+    return {"d_low": dl, "d_high": dh, "delta": de, "passed": mp.mpf(int(dl <= de and dh <= de))}[
+        key
+    ]
 
 
 def _budget(m: str, f: str, g: list[list[mp.mpf]]) -> mp.mpf:
@@ -282,25 +333,41 @@ def _budget(m: str, f: str, g: list[list[mp.mpf]]) -> mp.mpf:
     uc = fm.combined(c, u)
     neff = fm.effective_dof(c, u, nu)
     k = fm.coverage_factor(p[0], neff)
-    return {"y": fm.model_value(m, x), "combined_standard_uncertainty": uc,
-            "effective_degrees_of_freedom": neff, "coverage_factor": k,
-            "expanded_uncertainty": k * uc}[f]
+    return {
+        "y": fm.model_value(m, x),
+        "combined_standard_uncertainty": uc,
+        "effective_degrees_of_freedom": neff,
+        "coverage_factor": k,
+        "expanded_uncertainty": k * uc,
+    }[f]
+
+
+def _summary_ctx(parts: list[str], g: list[list[mp.mpf]]) -> mp.mpf:
+    """Evaluate summary and validation fields."""
+    fn = parts[0]
+    if fn == "type_a_evaluation":
+        n = len(g[0])
+        mean, sd = _mean_sd(g[0])
+        return {
+            "mean": mean,
+            "standard_deviation": sd,
+            "standard_uncertainty": sd / mp.sqrt(n),
+            "degrees_of_freedom": mp.mpf(n - 1),
+        }[parts[1]]
+    if fn == "mc_summary":
+        r = fm.summary([float(v) for v in g[0]], float(g[1][0]), operator.sub)
+        return mp.mpf(r[MC_FIELDS[parts[1]]])
+    if fn == "gum_validation":
+        return _gv(parts[1], g)
+    raise KeyError(parts[0])
 
 
 def _ctx(name: str, g: list[list[mp.mpf]]) -> mp.mpf:
     """Oracle of the keyed (function:model:field) rows."""
     parts = name.split(":")
     fn = parts[0]
-    if fn == "type_a_evaluation":
-        n = len(g[0])
-        mean, sd = _mean_sd(g[0])
-        return {"mean": mean, "standard_deviation": sd, "standard_uncertainty": sd / mp.sqrt(n),
-                "degrees_of_freedom": mp.mpf(n - 1)}[parts[1]]
-    if fn == "mc_summary":
-        r = fm.summary([float(v) for v in g[0]], float(g[1][0]), operator.sub)
-        return mp.mpf(r[MC_FIELDS[parts[1]]])
-    if fn == "gum_validation":
-        return _gv(parts[1], g)
+    if fn in {"type_a_evaluation", "mc_summary", "gum_validation"}:
+        return _summary_ctx(parts, g)
     if fn == "sensitivity_coefficients":
         x = g[0]
         if parts[2] == "y":
@@ -316,12 +383,16 @@ def _ctx(name: str, g: list[list[mp.mpf]]) -> mp.mpf:
         o = [0] * len(x)
         o[i] += a
         o[j] += b
-        return fm.model_value(parts[1], x) if parts[4] == "value" else fm.sym_derivative(parts[1], x, o)
+        return (
+            fm.model_value(parts[1], x)
+            if parts[4] == "value"
+            else fm.sym_derivative(parts[1], x, o)
+        )
     raise KeyError(name)
 
 
 def groups_of(point: tuple) -> list[list[float]]:
-    """The argument groups of a point; a flat point of scalars is one group."""
+    """Return argument groups; treat a flat point of scalars as one group."""
     if point and isinstance(point[0], tuple):
         return [[f32(v) for v in grp] for grp in point]
     return [[f32(v) for v in point]]
@@ -341,7 +412,7 @@ FLAT = {n for n in ORACLES if n in POINTS and isinstance(POINTS[n][0][0], float)
 
 def scale(name: str, g: list[list[float]], o: mp.mpf) -> mp.mpf:
     """|o| + sum |a_i do/da_i| (the rounding of each argument), as in the fixture header."""
-    if name.split(":")[-1] in EXACT_FIELDS:
+    if name.rsplit(":", maxsplit=1)[-1] in EXACT_FIELDS:
         return mp.mpf(0)
     s = abs(o)
     skip = NO_SCALE.get(name, set())
@@ -355,7 +426,9 @@ def scale(name: str, g: list[list[float]], o: mp.mpf) -> mp.mpf:
         for ei, v in enumerate(grp):
             if v in {INF, 0} or (len(g) == 1 and ei in skip):
                 continue
-            if name.startswith("gum_validation") and (gi == 1 or ei == 4 and name.endswith("delta")):
+            if name.startswith("gum_validation") and (
+                gi == 1 or (ei == 4 and name.endswith("delta"))
+            ):
                 continue
 
             def h(x: mp.mpf, gi: int = gi, ei: int = ei) -> mp.mpf:
