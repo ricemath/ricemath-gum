@@ -3,22 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-07 04:03:28 UTC
+Updated: 2026-12-07 10:19:04 UTC
 Development branch: `dev-001`
-Commits main..dev-001: 96
-Commits to the 500 close: 404
+Commits main..dev-001: 111
+Commits to the 500 close: 389
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 98 | 0 | 1 | 3 |
+| 113 | 0 | 0 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `GUM-SVERIF-FIX-R2-2-MONTE-CARLO-REPLAY`
-- `GUM-SVERIF-FIX-R2-3-CONTRACT-EDGE-IDENTITIES`
-- `GUM-SVERIF-FIX-R2-4-DOCUMENT-ROUTE-AUDIT`
+- `GUM-REFACTORY-5-CALLBACKS-GUMCGO-TEST-GUMCGO-COMBINE`
 
 Last cycle close: none recorded.
 <!-- factory-progress:end -->
