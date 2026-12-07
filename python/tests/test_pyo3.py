@@ -15,9 +15,8 @@ import re
 import tomllib
 from typing import TYPE_CHECKING
 
-import pytest
-
 import pyrmgum
+import pytest
 from pyrmgum import _errors, _native
 
 if TYPE_CHECKING:
@@ -195,9 +194,7 @@ def test_pyo3_status_maps_to_the_same_class(status: int) -> None:
         (3, None, 3, ""),
     ],
 )
-def test_pyo3_rust_error_maps_to_the_same_class(
-    kind: int, position: int | None, status: int, name: str
-) -> None:
+def test_pyo3_rust_error_class(kind: int, position: int | None, status: int, name: str) -> None:
     """Given a core Rust error, when the module raises it, then the class of its C status."""
     native = _module()
     expected = _errors.KINDS[status & 255]
