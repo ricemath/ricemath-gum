@@ -449,3 +449,114 @@ finite/symmetry checks from its Errors prose. `lib.rs` says every function retur
 or Error although trait operations and uniform_open are infallible; its root-and-module
 availability statement omits the later functions and TypeA/GumValidation that are module-only.
 These are documentation findings for a later row; public API behavior is unchanged.
+
+## D7.1 generator dependency audit
+
+Audit boundary: independent means expected values do not execute the Rust crate, C library,
+wasm or another binding. It does not mean O and X share no inputs or Python utilities.
+P deliberately calls the implementation to test relations; it does not construct an O/X value.
+A float mirror is not an independent method: it estimates target-arithmetic errors for k.
+Binding-vs-native result tables are ABI consistency tests, not independent numerical oracles.
+
+| Generator / dependencies | Expected-value construction and independence limits |
+|---|---|
+| `tools/oracle/gen_fixtures.py` → `formulas.py`, `models.py`, `sampling.py`, `mirror.py`, mpmath/sympy/numpy/scipy | O: 60-digit closed forms, exact fractions, symbolic derivatives and analytic MC distributions. S: fraction sums, density quadrature, erfinv/closed quantiles, mpmath.diff. S is selective, not present on every row. X: textbook NumPy sums, complex step, SciPy CDF/PPF and selected exact normal moments; absent X stays absent. Mirror only sets k/decision consistency. No crate/binding import or execution. |
+| `tools/oracle/gen_contributions.py` → `mirror.py`, mpmath/numpy | O: each norm and output entry from defining sums; X: float64 hypot and normalized squares, including each buffer entry; mirror sets k. No crate calls. |
+| `tools/oracle/gen_type_a.py` → Fraction/mpmath/numpy | O: exact rounded-input moments, then roots; X: mean/std/cov/corrcoef float64. Target compensated mirror sets k, not O. No crate calls. |
+| `tools/oracle/gen_type_b.py` → mpmath/numpy/scipy.stats/scipy.integrate | O: closed moments; X: unit-width SciPy moments/dblquad scaled back to physical width. Typed mirror sets k; no crate calls. |
+| `tools/oracle/gen_coverage_shapes.py` → mpmath/numpy/scipy.stats | O: piecewise trapezoid and sine arcsine formulas; X: SciPy distribution PPF/CDF. No crate calls. |
+| `tools/oracle/gen_coverage_region.py` → mpmath/numpy/scipy.stats | O: gammainc and findroot, with SciPy chi2 PPF as initial guess. X: chi2 CDF/PPF. O's root equation is independent of the crate but its starting point depends on X; not two fully isolated calculations. Target tail mirror sets k. |
+| `tools/oracle/gen_multivariate.py` → Fraction/Decimal/numpy | O: exact bilinear products, Decimal roots at precision 80; X: NumPy matrix multiplication / float64 correlation normalization. Mirror sets k. No crate calls. |
+| `tools/oracle/gen_mc_correlated.py` → Fraction/statistics/numpy | O: exact linear mean/variance, float64 root and NormalDist quantile, not 60-digit O. X: NumPy eigensystem and fresh standard_normal trials, checked against statistical bound before writing; X numerical results are not retained in the TSV (last column is seed/field). Rust replay checks O only; no retained per-row X replay. |
+| `tools/oracle/gen_mc_multivariate.py` → Fraction/mpmath/numpy/scipy.linalg | O: exact moments and 60-digit Cholesky distances; X: NumPy moments/SciPy triangular solve. Valid grouped summary rows contain region-factor values as well; standalone region rows are errors. No crate calls. |
+| `tools/oracle/gen_gum_validation.py` → Decimal/numpy | O: 1200-digit decimal differences and significant rounding; X: float64 scientific formatting. Both branches share fields() but execute different arithmetic. Mirror sets k; no crate calls. |
+| `tools/sverif/fresh_points.py` → oracle formulas/models, mpmath | O: same independent oracle building blocks, not independent of the original oracle. It calls no core/binding. Only eight fresh function dispatches are retained; fresh-X generation absent. F1 and F3 stay open. |
+
+New audit finding F1-ROUTES: `tools/check_fixtures.py` covers the seven MANIFEST entries
+(two value files and five generator sources), not `tests/data/` or its nine generators.
+The additional data have generator headers but lack the equivalent manifest integrity gate.
+`gen_mc_correlated.py` has a generator-time X check, not a saved numerical X column;
+its header label x must not be interpreted as a replayed independent result.
+The active audit test guards these limits, not just the existence of a field named x.
+No fixtures, generators, tolerances or citation locators were edited or regenerated.
+
+## D7.3 function and precision route matrix
+
+Each row covers f64 and f32 with the named test target. O describes retained expected
+values; X describes retained independent evidence where present. A retained SciPy column
+is historical evidence, not a new SciPy run: SciPy regeneration unavailable in this session.
+P names the executable property entry points. Neither O nor P is replaced by binding replay.
+The incomplete full boundary/property/fresh coverage findings in earlier statements remain.
+
+| Function | Precisions | Expected values and executable evidence |
+|---|---|---|
+| `normal_cdf` | f64, f32 | O:formulas.py erfc/root; selective quadrature/erfinv S; X:SciPy norm; P:`tests/normal.rs::properties_f64/f32, monotonic_both_types` |
+| `normal_quantile` | f64, f32 | O:formulas.py erfc/root; selective quadrature/erfinv S; X:SciPy norm; P:`tests/normal.rs::properties_f64/f32, monotonic_both_types` |
+| `student_t_cdf` | f64, f32 | O:formulas.py betainc/root; selective quadrature/closed S; X:SciPy t; P:`tests/student_t.rs::properties_f64/f32` |
+| `student_t_quantile` | f64, f32 | O:formulas.py betainc/root; selective quadrature/closed S; X:SciPy t; P:`tests/student_t.rs::properties_f64/f32` |
+| `coverage_factor` | f64, f32 | O:formulas.py normal/t composition; X:SciPy norm/t composition; P:`tests/coverage.rs::properties_f64/f32` |
+| `expanded_uncertainty` | f64, f32 | O:formulas.py normal/t composition; X:SciPy norm/t composition; P:`tests/coverage.rs::properties_f64/f32` |
+| `coverage_probability` | f64, f32 | O:formulas.py normal/t composition; X:SciPy norm/t composition; P:`tests/coverage.rs::properties_f64/f32` |
+| `type_b_degrees_of_freedom` | f64, f32 | O:formulas.py effective_dof + exact fraction S; X:NumPy textbook dof; P:`tests/welch.rs::properties_f64/f32` |
+| `combined_standard_uncertainty` | f64, f32 | O:formulas.py combined/cov + exact fraction S; X:NumPy textbook quadratic forms; P:`tests/combine.rs::order_and_scale, three_forms_agree, full_correlation` |
+| `combined_standard_uncertainty_correlated` | f64, f32 | O:formulas.py combined/cov + exact fraction S; X:NumPy textbook quadratic forms; P:`tests/combine.rs::order_and_scale, three_forms_agree, full_correlation` |
+| `combined_standard_uncertainty_covariance` | f64, f32 | O:formulas.py combined/cov + exact fraction S; X:NumPy textbook quadratic forms; P:`tests/combine.rs::order_and_scale, three_forms_agree, full_correlation` |
+| `effective_degrees_of_freedom` | f64, f32 | O:formulas.py effective_dof + exact fraction S; X:NumPy textbook dof; P:`tests/welch.rs::properties_f64/f32` |
+| `uniform_open` | f64, f32 | O:sampling.py exact bits / high precision draws; X:unavailable; exact bit mapping O and P instead; P:`tests/sampling.rs::uniform_endpoints_exact, support_and_determinism` |
+| `mc_summary` | f64, f32 | O:Fraction moments; sorted rank definitions in formulas.py; X:unavailable; no retained X; P:`tests/summary.rs::route_p_f64/f32` |
+| `sample` | f64, f32 | O:sampling.py exact bits / high precision draws; X:NumPy draw mirror for sample; method shares design; P:`tests/sampling.rs::uniform_endpoints_exact, support_and_determinism` |
+| `monte_carlo_fixed` | f64, f32 | O:analytic distribution fields with statistical/adaptive bounds; X:unavailable; no retained X; P:`tests/monte_carlo.rs::route_p_both_types` |
+| `monte_carlo_adaptive` | f64, f32 | O:analytic distribution fields with statistical/adaptive bounds; X:unavailable; no retained X; P:`tests/monte_carlo.rs::route_p_both_types` |
+| `sensitivity_coefficients` | f64, f32 | O:sympy derivatives; mpmath.diff S; X:NumPy complex step (coefficients only); P:`tests/dual.rs::algebra_and_coefficients` |
+| `mixed_derivatives` | f64, f32 | O:sympy derivatives; mpmath.diff S through order two; X:unavailable; no retained X; P:`tests/jet.rs::algebra_and_model_properties, mixed_partials_are_symmetric` |
+| `coverage_factor_trapezoidal` | f64, f32 | O:gen_coverage_shapes.py piecewise/sine formulas; X:SciPy trapezoid/arcsine; P:`tests/coverage_shapes.rs::generated_rows_and_route_p_both_types` |
+| `coverage_probability_trapezoidal` | f64, f32 | O:gen_coverage_shapes.py piecewise/sine formulas; X:SciPy trapezoid/arcsine; P:`tests/coverage_shapes.rs::generated_rows_and_route_p_both_types` |
+| `coverage_factor_arcsine` | f64, f32 | O:gen_coverage_shapes.py piecewise/sine formulas; X:SciPy trapezoid/arcsine; P:`tests/coverage_shapes.rs::generated_rows_and_route_p_both_types` |
+| `type_b_rectangular` | f64, f32 | O:gen_type_b.py closed moments; X:SciPy moments/dblquad; P:`tests/type_b.rs::generated (both types)` |
+| `type_b_triangular` | f64, f32 | O:gen_type_b.py closed moments; X:SciPy moments/dblquad; P:`tests/type_b.rs::generated (both types)` |
+| `type_b_arcsine` | f64, f32 | O:gen_type_b.py closed moments; X:SciPy moments/dblquad; P:`tests/type_b.rs::generated (both types)` |
+| `type_b_trapezoidal` | f64, f32 | O:gen_type_b.py closed moments; X:SciPy moments/dblquad; P:`tests/type_b.rs::generated (both types)` |
+| `type_b_curvilinear_trapezoidal` | f64, f32 | O:gen_type_b.py closed moments; X:SciPy moments/dblquad; P:`tests/type_b.rs::generated (both types)` |
+| `relative_uncertainty_power_model` | f64, f32 | O:gen_contributions.py defining sums, every output; X:NumPy hypot and normalized squares; P:`tests/contributions.rs::generated_f64/f32 (properties)` |
+| `type_a_covariance_of_means` | f64, f32 | O:gen_type_a.py Fraction moments/mpmath roots; X:NumPy mean/std/cov/corrcoef; P:`tests/type_a.rs::generated_f64/f32 (properties)` |
+| `type_a_correlation` | f64, f32 | O:gen_type_a.py Fraction moments/mpmath roots; X:NumPy mean/std/cov/corrcoef; P:`tests/type_a.rs::generated_f64/f32 (properties)` |
+| `coverage_region_probability` | f64, f32 | O:gen_coverage_region.py gammainc/root (SciPy-seeded); X:SciPy chi2; P:`tests/coverage_region.rs::m1_equals_normal_factor, m2_closed_form, factor_and_probability_are_inverse (f64 only; f32 P unavailable)` |
+| `coverage_region_factor` | f64, f32 | O:gen_coverage_region.py gammainc/root (SciPy-seeded); X:SciPy chi2; P:`tests/coverage_region.rs::m1_equals_normal_factor, m2_closed_form, factor_and_probability_are_inverse (f64 only; f32 P unavailable)` |
+| `uncertainty_contributions` | f64, f32 | O:gen_contributions.py defining sums, every output; X:NumPy hypot and normalized squares; P:`tests/contributions.rs::generated_f64/f32 (properties)` |
+| `contribution_shares` | f64, f32 | O:gen_contributions.py defining sums, every output; X:NumPy hypot and normalized squares; P:`tests/contributions.rs::generated_f64/f32 (properties)` |
+| `output_covariance` | f64, f32 | O:gen_multivariate.py Fraction/Decimal products; X:NumPy matrix products/normalization; P:`tests/multivariate.rs::generated_bounds_and_errors (both types; properties)` |
+| `output_correlation` | f64, f32 | O:gen_multivariate.py Fraction/Decimal products; X:NumPy matrix products/normalization; P:`tests/multivariate.rs::generated_bounds_and_errors (both types; properties)` |
+| `type_a_evaluation` | f64, f32 | O:gen_type_a.py Fraction moments/mpmath roots; X:NumPy mean/std/cov/corrcoef; P:`tests/type_a.rs::generated_f64/f32 (properties)` |
+| `gum_validation` | f64, f32 | O:gen_gum_validation.py Decimal rounding/differences; X:NumPy float64 formatting/differences (shared dispatcher); P:`tests/gum_validation.rs::replay_and_properties (both types)` |
+| `mc_multivariate_summary` | f64, f32 | O:gen_mc_multivariate.py Fraction moments/mpmath distances; valid grouped rows; X:NumPy/SciPy solve; grouped xref values; P:`tests/mc_multivariate.rs::generated_f64/f32 (properties)` |
+| `mc_coverage_region_factor` | f64, f32 | O:gen_mc_multivariate.py Fraction moments/mpmath distances; valid grouped rows; X:NumPy/SciPy solve; grouped xref values; P:`tests/mc_multivariate.rs::generated_f64/f32 (properties)` |
+| `second_order_standard_uncertainty` | f64, f32 | O:sympy derivatives/formulas.py variance; numerical derivative S; X:selected product/square/linear exact moments only; P:`tests/second_order.rs::route_p_both_types` |
+| `uncertainty_budget` | f64, f32 | O:gen_fixtures.py budget_chain, symbolic derivatives; X:unavailable; no retained X; P:`tests/budget.rs::properties_f64/f32` |
+| `monte_carlo_fixed_correlated` | f64, f32 | O:gen_mc_correlated.py analytic linear normal; float64 endpoints; X:NumPy generator-time statistical check only; unavailable retained X values; P:`tests/mc_correlated.rs::diagonal_matches_independent_f64/f32` |
+
+D7.1 is yes for independence from code under test of the inspected numerical expected-value
+routes, with the graph and limitations above. It does not certify full O/S/X coverage or
+integrity of additional data. D7.3 remains no: f32 coverage-region P is not mapped, several
+functions have no independent X, and retained fresh replay is still only eight functions.
+The new tests prove accounting and preserve these absences; they do not create missing routes.
+
+## D1.27 upstream recheck
+
+D1.27 remains SKIPPED. Exact unavailable material: pinned mpmath 1.3.0, sympy 1.14.0,
+numpy 2.3.5 and scipy 1.16.3 upstream documentation/API inventories; source text of
+JCGM 100:2008 and JCGM 101:2008, Welch (1947), Satterthwaite (1946), Box and Muller
+(1958), and Marsaglia and Tsang (2000). PROVENANCE permits the listed documentation/text,
+but none of those upstream inventories/texts is supplied in this checkout; this task permits
+no network retrieval and forbids reading scipy source. Numerical Recipes, GSL and all
+GPL/LGPL code remain prohibited. Importable packages or locally generated Rust API docs
+are not upstream method inventories. No unavailable source is marked read.
+
+Repository-only scope reconciliation (not an upstream completeness inventory):
+covered: first/second-order independent-normal propagation, correlations/covariances,
+dual/jet derivatives, Welch, normal/t coverage, five input distributions, fixed/adaptive
+MC, Type A/Type B, multivariate covariance/regions and GUM interval validation (the 43
+matrix rows). Excluded/deferred per PLAN later-scope paragraph: exponential/multivariate-t
+inputs, complex-step derivative API, uncertainty-scalar adapter, and worked JCGM examples.
+Candidate methods from upstream: unavailable, names cannot be certified without the actual
+permitted inventories. `docs/sverif/proposed/` are repository proposals, not claims of an
+upstream API or approved production work. Citations retain `read: none`, locator `missing`.
