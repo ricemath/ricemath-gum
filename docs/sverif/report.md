@@ -616,6 +616,49 @@ integrity of additional data. D7.3 remains no: f32 coverage-region P is not mapp
 functions have no independent X, and retained fresh replay is still only eight functions.
 The new tests prove accounting and preserve these absences; they do not create missing routes.
 
+## Revision 3 route integrity and mutation map (R3-4)
+
+Changes: `tests/sverif.rs` gains four tests; no fixture, generator, tolerance, production
+code or citation locator changed.
+
+- D7.1, additional data: `data_files_name_existing_generators` reads each of the 18 files of
+  `tests/data/` and checks that its first line names `gen_<stem>.py`, that this generator exists
+  in `tools/oracle/` (nine generators) and that the file has rows.
+  D7.1 stays open: no generator-written digest covers tests/data/. `tools/check_fixtures.py`
+  checks only the MANIFEST of `tests/fixtures/`, which `gen_fixtures.py` writes. A digest of
+  `tests/data/` must come from the nine generators (or their run), and `tools/oracle/` may not
+  change in this row; a digest typed by hand would not be generator evidence. F1-ROUTES stays
+  open for the digest only.
+- D7.3: f32 coverage-region P is now mapped: `coverage_region_route_p_f32` checks the
+  one-output identity against `coverage_factor`, the factor/probability inverse and the order
+  in p and m, all in f32. The route test checks that each matrix row names X or marks it
+  unavailable, and that both coverage-region rows name the f32 P test. X stays unavailable
+  (not present) for `uniform_open`, `mc_summary`, `monte_carlo_fixed`, `monte_carlo_adaptive`,
+  `mixed_derivatives`, `uncertainty_budget` and `monte_carlo_fixed_correlated` (retained values);
+  these absences are recorded, not filled. Fresh replay of more than eight dispatches is not
+  added here, so D7.3 stays no for that reason only.
+- D7.5: the map below names, for each failure mode of D7.5, the suite and the test that kills it.
+  `failure_modes_map_to_killing_tests` checks that each named file holds each named test.
+  The mutant suites are `tests/mutants_<n>_*.rs` with their survivor notes in `docs/mutants/`.
+  No mutant suite was written for the unscaled sum; the counterexample
+  `unscaled_sum_counterexample_both_types` fails for an unscaled sum of squares (overflow at
+  3e200 and underflow at 3e-200 in f64, 1e30 and 1e-30 in f32). It is a counterexample, not a
+  cargo-mutants run; no mutant of the scaling was run in this session.
+
+| Failure mode | Suite and killing tests |
+|---|---|
+| wrong formula | `tests/mutants_2_coverage.rs::strict_oracle_neighborhoods`, `tests/mutants_3_student_t_summary.rs::correctly_rounded_quantile_oracles`, `tests/mutants_4_combine_coverage.rs::normal_quantile_orders_neighboring_central_probabilities` |
+| missing third-order term | `tests/mutants_6_jet_summary.rs::jet_sqrt_third_order_coefficient_is_exact_at_four`, `tests/mutants_6_jet_summary.rs::jet_sqrt_third_order_coefficient_f32`, `tests/sverif.rs::nonnegative_third_derivative_increases_variance` |
+| unstable unscaled sum | `tests/sverif.rs::unscaled_sum_counterexample_both_types`, `tests/mutants_4_combine_coverage.rs::correlation_checks_every_diagonal_and_uses_its_own_scale` |
+| wrong interval rank | `tests/mutants_3_student_t_summary.rs::smallest_valid_interval_and_equal_upper_rank`, `tests/mutants_3_student_t_summary.rs::empirical_rank_zero_is_rejected`, `tests/sverif.rs::summary_adjacent_ranks_and_ties` |
+| incorrect error mapping | `tests/mutants_4_combine_coverage.rs::budget_reports_probability_before_correlation_degrees_error`, `tests/mutants_1_monte_carlo.rs::invalid_probabilities_fail_before_evaluating_model`, `tests/mutants_5_coverage_student_t.rs::second_order_total_boundaries` |
+
+| ID | Status | Evidence |
+|---|---|---|
+| D7.1 | no | R3-4: data headers and generators checked by data_files_name_existing_generators; D7.1 stays open for the missing generator-written digest of tests/data/ |
+| D7.3 | no | R3-4: f32 coverage-region P mapped (coverage_region_route_p_f32); absent X marked unavailable; retained fresh replay still eight dispatches |
+| D7.5 | yes | R3-4: every failure mode maps to a suite and killing test (failure_modes_map_to_killing_tests); the unscaled sum is a counterexample, not a mutant run |
+
 ## D1.27 upstream recheck
 
 D1.27 remains SKIPPED. Exact unavailable material: pinned mpmath 1.3.0, sympy 1.14.0,
