@@ -24,7 +24,7 @@ import mpmath as mp
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
-fm = None  # Loaded only for the general oracle, not independent replay-only generation.
+fm = None if "--replay-only" in sys.argv else importlib.import_module("formulas")
 
 INF = float("inf")
 
@@ -555,14 +555,16 @@ def fresh_replay_rows() -> list[str]:
         f"# fresh stochastic/multivariate: mpmath {mp.__version__} 60 digits; no crate oracle"
     ]
 
-    def emit(name: str, groups: list[list], values: list, exact: bool = False) -> None:
+    def emit(
+        name: str, groups: list[list], values: list, *, exact: bool = False
+    ) -> None:
         args = "|".join(
             ",".join(mp.nstr(v, 65) if isinstance(v, mp.mpf) else str(v) for v in g)
             for g in groups
         )
         scales = [
             0
-            if exact or i >= 6 and name.startswith("monte_carlo_adaptive")
+            if exact or (i >= 6 and name.startswith("monte_carlo_adaptive"))
             else 1 + abs(v)
             for i, v in enumerate(values)
         ]
@@ -584,7 +586,10 @@ def fresh_replay_rows() -> list[str]:
         words += _words(seeds[0], 19)
         for word in words:
             emit(
-                f"uniform_open:{precision}", [[word]], [_uniform(word, precision)], True
+                f"uniform_open:{precision}",
+                [[word]],
+                [_uniform(word, precision)],
+                exact=True,
             )
         for seed in seeds:
             words = _words(seed, 520)
@@ -654,7 +659,7 @@ def fresh_replay_rows() -> list[str]:
         summary = _fresh_summary(values, mp.mpf(".75"))
         delta = mp.mpf(".5") * 10 ** int(mp.floor(mp.log10(summary[1])))
         emit(
-            f"monte_carlo_adaptive:{precision}", [[27183]], summary + [20000, 2, delta]
+            f"monte_carlo_adaptive:{precision}", [[27183]], [*summary, 20000, 2, delta]
         )
 
     for nu in (mp.mpf(".75"), mp.mpf("1.5"), mp.mpf("7.5")):
@@ -665,6 +670,12 @@ def fresh_replay_rows() -> list[str]:
             )
             emit("sample:student_rank", [[nu, t]], [tail if t < 0 else 1 - tail])
 
+    _fresh_matrix_rows(emit)
+    return out
+
+
+def _fresh_matrix_rows(emit) -> None:
+    """Generate covariance and inverse-quadratic expectations in dimensions 1–3."""
     for m in (1, 2, 3):
         c = mp.matrix(
             [
@@ -680,7 +691,10 @@ def fresh_replay_rows() -> list[str]:
             ]
         )
         cov = c * v * c.T
-        flat = lambda a: [a[i, j] for i in range(a.rows) for j in range(a.cols)]
+
+        def flat(a: mp.matrix) -> list:
+            return [a[i, j] for i in range(a.rows) for j in range(a.cols)]
+
         emit("output_covariance:fresh", [flat(c), flat(v), [m]], flat(cov))
         corr = [
             cov[i, j] / mp.sqrt(cov[i, i] * cov[j, j])
@@ -726,7 +740,6 @@ def fresh_replay_rows() -> list[str]:
                 [trials, means, flat(empirical), [m, p, q]],
                 [mp.sqrt(distances[q - 1][0])],
             )
-    return out
 
 
 def main() -> None:
@@ -741,8 +754,6 @@ def main() -> None:
         original = target.read_text().split("# fresh stochastic/multivariate:")[0]
         target.write_text(original + "\n".join(fresh_replay_rows()) + "\n")
         return
-    global fm
-    fm = importlib.import_module("formulas")
     keys = fixture_keys()
     out = []
     version = "none"
