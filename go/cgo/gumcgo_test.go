@@ -273,39 +273,40 @@ func TestConcurrentCallDetails(t *testing.T) {
 func benchmark(b *testing.B, name string, a api[float64]) {
 	b.Helper()
 	for _, r := range rows(b, "values.tsv") {
-		if r["function"] == name && r["error"] == "-" {
-			args := parsed(fixture.Floats(r["args"], ","))
-			n := integer(r["n"])
-			call := func() error { _, e := a.two[name](args[:n], args[n:]); return e }
-			if name == "monte_carlo_fixed" {
-				parts := strings.Split(r["variant"], "/")
-				inputs := make([]gum.Distribution[float64], 0, n)
-				offset := 0
-				for _, d := range strings.Split(parts[1], ".") {
-					inputs = append(inputs, dist(d, args[offset:]))
-					offset += 2
-					if d == "triangular" || d == "student_t" {
-						offset++
-					}
-				}
-				seed := word(parts[2][1:])
-				values := make([]float64, integer(parts[3][1:]))
-				x := make([]float64, n)
-				m := model[float64](r["variant"])
-				call = func() error {
-					rng := source{seed}
-					_, e := a.fixed(m, inputs, &rng, args[len(args)-1], x, values)
-					return e
-				}
-			}
-			b.ResetTimer()
-			for range b.N {
-				if e := call(); e != nil {
-					b.Fatal(e)
-				}
-			}
-			return
+		if r["function"] != name || r["error"] != "-" {
+			continue
 		}
+		args := parsed(fixture.Floats(r["args"], ","))
+		n := integer(r["n"])
+		call := func() error { _, e := a.two[name](args[:n], args[n:]); return e }
+		if name == "monte_carlo_fixed" {
+			parts := strings.Split(r["variant"], "/")
+			inputs := make([]gum.Distribution[float64], 0, n)
+			offset := 0
+			for _, d := range strings.Split(parts[1], ".") {
+				inputs = append(inputs, dist(d, args[offset:]))
+				offset += 2
+				if d == "triangular" || d == "student_t" {
+					offset++
+				}
+			}
+			seed := word(parts[2][1:])
+			values := make([]float64, integer(parts[3][1:]))
+			x := make([]float64, n)
+			m := model[float64](r["variant"])
+			call = func() error {
+				rng := source{seed}
+				_, e := a.fixed(m, inputs, &rng, args[len(args)-1], x, values)
+				return e
+			}
+		}
+		b.ResetTimer()
+		for range b.N {
+			if e := call(); e != nil {
+				b.Fatal(e)
+			}
+		}
+		return
 	}
 	b.Fatal("missing benchmark row")
 }
@@ -383,11 +384,18 @@ func panicChecks[T gum.Float](t *testing.T, a api[T]) {
 	inputs := []gum.Distribution[T]{gum.NewNormal[T](0, 1)}
 	badModel := gum.ModelFunc[gum.Plain[T]](func([]gum.Plain[T]) gum.Plain[T] { panic(token) })
 	for _, call := range []func(){
-		func() { _, _ = a.sample(inputs[0], panicSource{token}) },
-		func() { _, _ = a.fixed(badModel, inputs, &source{}, T(0.95), make([]T, 1), make([]T, 2)) },
-		func() { _, _ = a.adaptive(badModel, inputs, &source{}, T(0.95), 1, make([]T, 1), make([]T, 20000)) },
+		func() { _, err := a.sample(inputs[0], panicSource{token}); t.Errorf("sample returned: %v", err) },
 		func() {
-			_, _ = a.fixed(model[T]("first"), inputs, panicSource{token}, T(0.95), make([]T, 1), make([]T, 2))
+			_, err := a.fixed(badModel, inputs, &source{}, T(0.95), make([]T, 1), make([]T, 2))
+			t.Errorf("fixed returned: %v", err)
+		},
+		func() {
+			_, err := a.adaptive(badModel, inputs, &source{}, T(0.95), 1, make([]T, 1), make([]T, 20000))
+			t.Errorf("adaptive returned: %v", err)
+		},
+		func() {
+			_, err := a.fixed(model[T]("first"), inputs, panicSource{token}, T(0.95), make([]T, 1), make([]T, 2))
+			t.Errorf("fixed returned: %v", err)
 		},
 	} {
 		func() {

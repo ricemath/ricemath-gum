@@ -186,7 +186,7 @@ func NewMcSummary[T Float](values []T, p T) (McSummary[T], error) {
 	return McSummary[T]{Mean: a.Mean, StandardUncertainty: a.StandardDeviation, SymmetricLow: values[r-1], SymmetricHigh: values[r+q-1], ShortestLow: values[best], ShortestHigh: values[best+q]}, nil
 }
 
-func summaryCoverageCounts(m int, p float64) (int, int, error) {
+func summaryCoverageCounts(m int, p float64) (coverCount, lowRank int, failure error) {
 	q := int(math.Floor(p*float64(m) + 0.5))
 	gap := m - q
 	r := gap/2 + gap%2
@@ -233,7 +233,7 @@ func NewGumValidation[T Float](y, uExpanded, low, high, uMc T, significantDigits
 	return Validation[T]{DLow: dl, DHigh: dh, Delta: delta, Passed: dl <= delta && dh <= delta}, nil
 }
 
-func multivariateShape[T Float](values []T, m int) (int, int, error) {
+func multivariateShape[T Float](values []T, m int) (trials, cells int, failure error) {
 	if err := checkAllFinite("values", values); err != nil {
 		return 0, 0, err
 	}
@@ -286,7 +286,7 @@ func McMultivariateSummary[T Float](values []T, m int, estimate, covariance []T)
 	return nil
 }
 
-func summaryRegionInputs[T Float](values []T, m int, estimate, covariance []T, p T, work []T) (int, int, error) {
+func summaryRegionInputs[T Float](values []T, m int, estimate, covariance []T, p T, work []T) (trials, cells int, failure error) {
 	n, mm, err := multivariateShape(values, m)
 	if err != nil {
 		return 0, 0, err

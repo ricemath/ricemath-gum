@@ -25,7 +25,13 @@ func (s *callbackState) repanic() {
 		panic(s.failure)
 	}
 }
-func state(ctx unsafe.Pointer) *callbackState { return (*cgo.Handle)(ctx).Value().(*callbackState) }
+func state(ctx unsafe.Pointer) *callbackState {
+	s, ok := (*cgo.Handle)(ctx).Value().(*callbackState)
+	if !ok {
+		panic("gumcgo: callback context holds no callback state")
+	}
+	return s
+}
 func guarded[T any](s *callbackState, f func() T) (out T) {
 	if s.failure != nil {
 		return out
@@ -50,7 +56,11 @@ func eval[T gum.Float](s *callbackState, x []T) T {
 		for i, v := range x {
 			plain[i].V = v
 		}
-		return s.model.(gum.Model[gum.Plain[T]]).Eval(plain).V
+		m, ok := s.model.(gum.Model[gum.Plain[T]])
+		if !ok {
+			panic("gumcgo: callback model has the wrong type")
+		}
+		return m.Eval(plain).V
 	})
 	if s.failure != nil {
 		return T(math.NaN())
@@ -70,7 +80,7 @@ func goGumModelF32(x *C.float, n C.size_t, ctx unsafe.Pointer) C.float {
 	return C.float(eval(state(ctx), values))
 }
 
-func callback(rng gum.RandomSource, model any) (unsafe.Pointer, func()) {
+func callback(rng gum.RandomSource, model any) (ctx unsafe.Pointer, release func()) {
 	s := &callbackState{rng: rng, model: model}
 	h := cgo.NewHandle(s)
 	return unsafe.Pointer(&h), func() { defer h.Delete(); s.repanic() }

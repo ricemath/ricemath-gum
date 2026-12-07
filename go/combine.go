@@ -27,10 +27,10 @@ func checkMatrix[T Float](name string, a []T, n int, diagonal func(T) bool, reas
 	if err != nil {
 		return err
 	}
-	if err = checkLen(name, a, size); err != nil {
+	if err := checkLen(name, a, size); err != nil {
 		return err
 	}
-	if err = checkAllFinite(name, a); err != nil {
+	if err := checkAllFinite(name, a); err != nil {
 		return err
 	}
 	for i := range n {
@@ -218,7 +218,7 @@ func OutputCovariance[T Float](c []T, m int, v, out []T) error {
 	if err != nil {
 		return err
 	}
-	if err = checkLen("out", out, size); err != nil {
+	if err := checkLen("out", out, size); err != nil {
 		return err
 	}
 	mv := maxAbs(v)

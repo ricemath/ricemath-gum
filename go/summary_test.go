@@ -49,7 +49,7 @@ func summaryData[T Float](t *testing.T, name string, header bool) [][]string {
 	if is32[T]() {
 		name += "_f32"
 	}
-	data, err := os.ReadFile(filepath.Clean(filepath.Join("../tests/data", name+".tsv")))
+	data, err := os.ReadFile(filepath.Clean(filepath.Join("..", "tests", "data", name+".tsv")))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -238,7 +238,7 @@ func summaryProperties[T Float](t *testing.T) {
 		bitsEq(t, x, T(2.5))
 	}
 	for _, v := range [][]T{{1, T(math.NaN()), 1}, {1, 2, 3}} {
-		_, err := NewMcSummary(v, T(0.95))
+		_, err = NewMcSummary(v, T(0.95))
 		wantInvalid(t, err, "values")
 	}
 	a, err := TypeAEvaluation([]T{7, 7, 7, 7, 7})
