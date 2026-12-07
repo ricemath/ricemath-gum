@@ -14,8 +14,8 @@ use ricemath_gum::{budget, combine, dual, jet, second_order, summary, welch};
 
 use ricemath_gum::coverage::{coverage_factor, coverage_probability, expanded_uncertainty};
 use ricemath_gum::{
-    Error, Float, Scalar, normal_cdf, normal_quantile, student_t_cdf, student_t_quantile,
-    type_b_degrees_of_freedom,
+    Error, Float, Scalar, effective_degrees_of_freedom, normal_cdf, normal_quantile, student_t_cdf,
+    student_t_quantile, type_b_degrees_of_freedom,
 };
 
 const TABLE: &str = include_str!("sverif/generated/fresh_points.tsv");
@@ -57,6 +57,10 @@ fn k_of(function: &str) -> f64 {
 
 fn call<T: Float>(function: &str, a: &[T]) -> Result<T, Error> {
     match function {
+        "effective_degrees_of_freedom" => {
+            let n = a.len() / 3;
+            effective_degrees_of_freedom(&a[..n], &a[n..2 * n], &a[2 * n..])
+        }
         "normal_cdf" => normal_cdf(a[0]),
         "normal_quantile" => normal_quantile(a[0]),
         "student_t_cdf" => student_t_cdf(a[0], a[1]),
@@ -67,6 +71,22 @@ fn call<T: Float>(function: &str, a: &[T]) -> Result<T, Error> {
         "type_b_degrees_of_freedom" => type_b_degrees_of_freedom(a[0]),
         other => panic!("unknown function {other}"),
     }
+}
+
+// Exact infinity is a separate contract; subtraction cannot compare infinities.
+fn reference_matches(actual: f64, oracle: f64, scale: &str, epsilon: f64, k: f64) -> bool {
+    if scale == "exact" {
+        return oracle.to_bits() == f64::INFINITY.to_bits() && actual.to_bits() == oracle.to_bits();
+    }
+    let scale: f64 = scale.parse().unwrap();
+    let bound = k * epsilon * scale;
+    actual.is_finite()
+        && oracle.is_finite()
+        && scale.is_finite()
+        && scale >= 0.0
+        && bound.is_finite()
+        && bound >= 0.0
+        && (actual - oracle).abs() <= bound
 }
 
 fn call_grouped<T: Float>(name: &str, g: &[Vec<T>]) -> Result<T, Error> {
@@ -80,7 +100,7 @@ fn call_grouped<T: Float>(name: &str, g: &[Vec<T>]) -> Result<T, Error> {
         "combined_standard_uncertainty_covariance" => {
             combine::combined_standard_uncertainty_covariance(a, &g[1])
         }
-        "effective_degrees_of_freedom" => welch::effective_degrees_of_freedom(a, &g[1], &g[2]),
+        "effective_degrees_of_freedom" => effective_degrees_of_freedom(a, &g[1], &g[2]),
         "relative_uncertainty_power_model" => {
             budget::relative_uncertainty_power_model(a, &g[1], &g[2])
         }
@@ -375,25 +395,14 @@ fn replay_table<T: Float>(table: &str, function: &str) -> usize {
             })
             .collect();
         let o: f64 = f[2].parse().unwrap();
-        let scale: f64 = f[3].parse().unwrap();
-        assert!(scale.is_finite() && scale >= 0.0, "invalid scale: {line}");
         let y = call_grouped(f[0], &groups).unwrap().to_f64();
-        if o.is_infinite() {
-            assert_eq!(y.to_bits(), o.to_bits(), "{line}");
-        } else {
-            assert!(
-                o.is_finite() && y.is_finite(),
-                "nonfinite value: {line}: {y}"
-            );
-            let bound = k_of(function) * T::EPSILON.to_f64() * scale;
-            assert!(bound.is_finite(), "nonfinite bound: {line}");
-            assert!(
-                (y - o).abs() <= bound,
-                "{}({}): got {y:e}, oracle {o:e}, bound {bound:e}",
-                f[0],
-                f[1]
-            );
-        }
+        assert!(
+            reference_matches(y, o, f[3], T::EPSILON.to_f64(), k_of(function)),
+            "{}({}): got {y:e}, oracle {o:e}, scale {}",
+            f[0],
+            f[1],
+            f[3]
+        );
     }
     rows
 }
@@ -584,17 +593,78 @@ fn properties_f32() {
     properties::<f32>();
 }
 
+fn corrupt_references<T: Float>() {
+    let row = TABLE.lines().find(|line| !line.starts_with('#')).unwrap();
+    let function = row.split('\t').next().unwrap();
+    assert_eq!(replay_table::<T>(row, function), 1);
+    for column in [2, 3] {
+        for corrupt in ["NaN", "inf", "-inf"] {
+            let mut fields: Vec<_> = row.split('\t').collect();
+            fields[column] = corrupt;
+            let invalid = fields.join("\t");
+            assert!(
+                std::panic::catch_unwind(|| replay_table::<T>(&invalid, function)).is_err(),
+                "F3: invalid reference column {column} ({corrupt}) was accepted"
+            );
+        }
+    }
+    for corrupt in ["-1", "exact"] {
+        let mut fields: Vec<_> = row.split('\t').collect();
+        fields[3] = corrupt;
+        assert!(
+            std::panic::catch_unwind(|| replay_table::<T>(&fields.join("\t"), function)).is_err()
+        );
+    }
+}
+
 #[test]
 fn nonfinite_reference_is_rejected() {
-    let row = TABLE.lines().find(|line| !line.starts_with('#')).unwrap();
-    for column in [2, 3] {
-        let mut fields: Vec<_> = row.split('\t').collect();
-        fields[column] = "NaN";
-        let invalid = fields.join("\t");
-        assert!(
-            std::panic::catch_unwind(|| replay_table::<f64>(&invalid, fields[0])).is_err(),
-            "F3: nonfinite reference column {column} was accepted"
-        );
+    corrupt_references::<f64>();
+    corrupt_references::<f32>();
+    for actual in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(!reference_matches(actual, 1.0, "1", f64::EPSILON, 64.0));
+    }
+    for scale in ["NaN", "inf", "-inf", "-1"] {
+        assert!(!reference_matches(1.0, 1.0, scale, f64::EPSILON, 64.0));
+    }
+    // A finite scale can still overflow the computed bound.
+    assert!(!reference_matches(1.0, 1.0, "2", 1.0, f64::MAX));
+}
+
+#[test]
+fn infinite_degrees_of_freedom_is_exact() {
+    let row = TABLE
+        .lines()
+        .find(|line| {
+            line.starts_with("effective_degrees_of_freedom\t")
+                && line.split('\t').nth(1).unwrap().ends_with("|inf,inf,inf")
+        })
+        .unwrap();
+    let fields: Vec<_> = row.split('\t').collect();
+    assert_eq!(
+        fields[2].parse::<f64>().unwrap().to_bits(),
+        f64::INFINITY.to_bits()
+    );
+    assert_eq!(fields[3], "exact");
+    assert_eq!(replay_table::<f64>(row, fields[0]), 1);
+    assert_eq!(replay_table::<f32>(row, fields[0]), 1);
+    for actual in [f64::NAN, f64::NEG_INFINITY, f64::MAX, 0.0] {
+        assert!(!reference_matches(
+            actual,
+            f64::INFINITY,
+            "exact",
+            f64::EPSILON,
+            256.0
+        ));
+    }
+    for oracle in [f64::NAN, f64::NEG_INFINITY, 1.0] {
+        assert!(!reference_matches(
+            f64::INFINITY,
+            oracle,
+            "exact",
+            f64::EPSILON,
+            256.0
+        ));
     }
 }
 
