@@ -24,7 +24,33 @@ const TABLE: &str = include_str!("sverif/generated/fresh_points.tsv");
 fn k_of(function: &str) -> f64 {
     match function {
         "normal_cdf" => 64.0,
-        "type_b_degrees_of_freedom" => 16.0,
+        "type_b_degrees_of_freedom"
+        | "combined_standard_uncertainty"
+        | "combined_standard_uncertainty_correlated"
+        | "combined_standard_uncertainty_covariance"
+        | "effective_degrees_of_freedom"
+        | "type_b_rectangular"
+        | "type_b_triangular"
+        | "type_b_arcsine"
+        | "type_b_trapezoidal"
+        | "type_b_curvilinear_trapezoidal"
+        | "mc_summary"
+        | "gum_validation"
+        | "output_covariance"
+        | "output_correlation" => 16.0,
+        "sensitivity_coefficients" | "coverage_region_factor" | "coverage_region_probability" => {
+            64.0
+        }
+        "mixed_derivatives" | "second_order_standard_uncertainty" => 128.0,
+        "uncertainty_contributions"
+        | "contribution_shares"
+        | "relative_uncertainty_power_model"
+        | "type_a_evaluation"
+        | "type_a_covariance_of_means"
+        | "type_a_correlation" => 8.0,
+        "coverage_factor_trapezoidal"
+        | "coverage_probability_trapezoidal"
+        | "coverage_factor_arcsine" => 32.0,
         _ => 256.0,
     }
 }
