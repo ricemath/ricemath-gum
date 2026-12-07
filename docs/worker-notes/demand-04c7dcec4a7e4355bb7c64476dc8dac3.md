@@ -14,3 +14,4 @@
 - 2026-12-07T06:08:54Z launcher: no commit for 60 s; 635 s elapsed. Files changed so far: docs/worker-notes/demand-04c7dcec4a7e4355bb7c64476dc8dac3.md.
 - 06:08 sverif: 27 passed 0 ignored; gate running (plain, launcher TMPDIR)
 - 06:09 wrote recheck-2 section; next: statement rows, findings, grade line, followups
+- 06:09 statement rows + findings updated; waiting for gate; writing followups
