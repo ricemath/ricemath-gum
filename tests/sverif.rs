@@ -170,7 +170,7 @@ fn edges_coverage<T: Float>() {
         type_b_degrees_of_freedom(T::ZERO).unwrap().to_f64(),
         f64::INFINITY
     );
-    assert!(type_b_degrees_of_freedom(T::from_f64(-0.1)).is_err());
+    assert!(invalid(type_b_degrees_of_freedom(T::from_f64(-0.1)), "relative_uncertainty"));
 }
 
 #[test]
@@ -243,4 +243,173 @@ fn fresh_replay_covers_every_numerical_export() {
     }
     assert_eq!(missing.len() + FUNCTIONS.len(), 43);
     assert!(missing.is_empty(), "F1: no fresh replay for {missing:?}");
+}
+
+use ricemath_gum::{
+    Budget, Derivatives, Distribution, Dual, Jet, McResult, McSummary, Model, RandomSource, Scalar,
+};
+
+fn same<T: Float>(a: T, b: T) {
+    assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+}
+
+struct Expression;
+impl<T: Float> Model<T> for Expression {
+    fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
+        let one = S::constant(T::ONE);
+        ((x[0].sqrt().ln().exp().powi(2) + x[0].sin() - x[0].cos()) * one) / -(-one)
+    }
+}
+
+fn shared_contract<T: Float + Scalar<T>>() {
+    same(T::ZERO, T::from_f64(0.0));
+    same(T::ONE, T::from_u32(1));
+    same(T::TWO, T::from_u32(2));
+    same(T::HALF * T::TWO, T::ONE);
+    same(T::PI, T::from_f64(core::f64::consts::PI));
+    assert!(T::NAN.is_nan() && !T::NAN.is_finite());
+    assert!(!T::INFINITY.is_finite() && T::INFINITY > T::MAX);
+    assert!(T::MAX.is_finite() && T::MIN_POSITIVE > T::ZERO);
+    same(T::ONE + T::EPSILON, T::ONE + T::from_f64(2.0_f64.powi(1 - i32::try_from(T::MANTISSA_DIGITS).unwrap())));
+    for (got, want) in [
+        (Float::abs(-T::TWO), T::TWO),
+        (T::ONE.min(T::TWO), T::ONE), (T::ONE.max(T::TWO), T::TWO),
+        (T::NAN.min(T::ONE), T::ONE), (T::NAN.max(T::ONE), T::ONE),
+        (T::HALF.floor(), T::ZERO), (Float::sqrt(T::from_u32(4)), T::TWO),
+        (Float::exp(T::ZERO), T::ONE), (T::ZERO.exp_m1(), T::ZERO),
+        (Float::ln(T::ONE), T::ZERO), (T::ZERO.ln_1p(), T::ZERO),
+        (Float::sin(T::ZERO), T::ZERO), (Float::cos(T::ZERO), T::ONE),
+        (Float::powi(T::TWO, -2), T::from_f64(0.25)),
+        (T::from_u32(4).powf(T::HALF), T::TWO),
+        (T::ZERO.erf(), T::ZERO), (T::ZERO.erfc(), T::ONE),
+        (T::ONE.ln_gamma(), T::ZERO),
+    ] { same(got, want); }
+    let x = T::from_f64(2.25);
+    let base: T = Expression.eval(&[x]);
+    let dual: Dual<T> = Expression.eval(&[Dual { value: x, derivative: T::ONE }]);
+    let jet: Jet<T> = Expression.eval(&[<Jet<T> as Scalar<T>>::constant(x)]);
+    same(Scalar::value(base), dual.value);
+    same(Scalar::value(jet), base);
+    let mut work = [Jet { coefficients: [T::ZERO; 10] }];
+    let d: Derivatives<T> = ricemath_gum::mixed_derivatives(&Expression, &[x], 0, 0, &mut work).unwrap();
+    same(d.value, base);
+    let mut coefficients = [T::ZERO];
+    let budget: Budget<T> = ricemath_gum::uncertainty_budget(
+        &Expression, &[x], &[T::HALF], &[T::INFINITY], None, T::HALF,
+        &mut [Dual { value: T::ZERO, derivative: T::ZERO }], &mut coefficients,
+    ).unwrap();
+    same(budget.expanded_uncertainty, budget.coverage_factor * budget.combined_standard_uncertainty);
+    let summary: McSummary<T> = ricemath_gum::mc_summary(&mut [T::ONE; 4], T::HALF).unwrap();
+    let result = McResult { summary, trials: 4, batches: 1, numerical_tolerance: T::ZERO };
+    same(result.summary.mean, T::ONE);
+    assert_eq!((result.trials, result.batches), (4, 1));
+    same(result.numerical_tolerance, T::ZERO);
+    let error = Error::InvalidInput { name: "x", reason: "contract" };
+    let typed: &dyn core::error::Error = &error;
+    assert!(typed.source().is_none());
+    assert_eq!(error.to_string(), "invalid input x: contract");
+    assert_eq!(Error::NoValue { reason: "contract" }.to_string(), "no value: contract");
+    assert_eq!(Error::NoConvergence { reason: "contract" }.to_string(), "no convergence: contract");
+}
+
+#[test]
+fn shared_surface_both_types() {
+    shared_contract::<f64>();
+    shared_contract::<f32>();
+    assert_eq!(ricemath_gum::VERSION, env!("CARGO_PKG_VERSION"));
+    assert_eq!(<f32 as Float>::MANTISSA_DIGITS, 24);
+    assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
+    same(<f32 as Float>::MAX, f32::MAX);
+    same(<f64 as Float>::MAX, f64::MAX);
+    same(<f32 as Float>::MIN_POSITIVE, f32::MIN_POSITIVE);
+    same(<f64 as Float>::MIN_POSITIVE, f64::MIN_POSITIVE);
+}
+
+#[test]
+fn foreign_float_implementation_is_rejected_by_seal() {
+    use std::io::Write;
+    use std::process::{Command, Stdio};
+    let deps = std::env::current_exe().unwrap().parent().unwrap().to_path_buf();
+    let library = std::fs::read_dir(&deps).unwrap().map(|e| e.unwrap().path()).find(|p| {
+        p.file_name().unwrap().to_str().unwrap().starts_with("libricemath_gum-")
+            && p.extension().is_some_and(|e| e == "rlib")
+    }).expect("compiled core library");
+    let mut compiler = Command::new("rustc").args(["--edition=2024", "--crate-type=lib", "--emit=metadata", "-o"])
+        .arg(std::env::temp_dir().join(format!("sverif-seal-{}.rmeta", std::process::id())))
+        .arg("--extern").arg(format!("ricemath_gum={}", library.display()))
+        .arg("-L").arg(format!("dependency={}", deps.display())).arg("-")
+        .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
+    compiler.stdin.take().unwrap().write_all(b"struct Foreign; impl ricemath_gum::Float for Foreign {}\n").unwrap();
+    let output = compiler.wait_with_output().unwrap();
+    let diagnostic = String::from_utf8(output.stderr).unwrap();
+    assert!(!output.status.success());
+    assert!(diagnostic.contains("Sealed"), "{diagnostic}");
+    assert!(diagnostic.contains("sealed trait"), "{diagnostic}");
+}
+
+struct Word(u64);
+impl RandomSource for Word {
+    fn next_u64(&mut self) -> u64 { self.0 }
+}
+
+fn missing_identities<T: Float>() {
+    use ricemath_gum::combine::{output_correlation, output_covariance};
+    use ricemath_gum::summary::gum_validation;
+    let t = T::from_f64;
+    let mut last = T::ZERO;
+    for p in [0.25, 0.5, 0.75, 0.9] {
+        let p = t(p);
+        let k = coverage_factor(p, T::INFINITY).unwrap();
+        assert!(k > last);
+        same(k, normal_quantile((T::ONE + p) * T::HALF).unwrap());
+        last = k;
+    }
+    let c = [t(1.5), -T::TWO, T::HALF, t(3.0)];
+    let v = [t(4.0), -T::ONE, -T::ONE, t(9.0)];
+    let mut covariance = [T::ZERO; 4];
+    output_covariance(&c, 2, &v, &mut covariance).unwrap();
+    let scales = [T::TWO, t(4.0)];
+    let scaled_c = [c[0]*scales[0], c[1]*scales[0], c[2]*scales[1], c[3]*scales[1]];
+    let mut scaled = [T::ZERO; 4];
+    output_covariance(&scaled_c, 2, &v, &mut scaled).unwrap();
+    for i in 0..2 { for j in 0..2 {
+        same(scaled[2*i+j], covariance[2*i+j]*scales[i]*scales[j]);
+    } }
+    let mut a = [T::ZERO; 4];
+    let mut b = a;
+    output_correlation(&covariance, 2, &mut a).unwrap();
+    output_correlation(&scaled, 2, &mut b).unwrap();
+    for (a,b) in a.into_iter().zip(b) { same(a,b); }
+    for (low, high) in [(t(7.5), t(12.0)), (t(8.0), t(12.5)), (t(8.0), t(12.0))] {
+        let a = gum_validation(t(10.0), T::TWO, low, high, T::ONE, 1).unwrap();
+        let shifted = gum_validation(t(26.0), T::TWO, low+t(16.0), high+t(16.0), T::ONE, 1).unwrap();
+        let reflected = gum_validation(t(-10.0), T::TWO, -high, -low, T::ONE, 1).unwrap();
+        same(a.d_low, shifted.d_low); same(a.d_high, shifted.d_high);
+        same(a.d_low, reflected.d_high); same(a.d_high, reflected.d_low);
+        same(a.delta, shifted.delta); same(a.delta, reflected.delta);
+        assert_eq!(a.passed, a.d_low <= a.delta && a.d_high <= a.delta);
+        assert_eq!(a.passed, shifted.passed); assert_eq!(a.passed, reflected.passed);
+    }
+}
+
+#[test]
+fn identities_both_types() { missing_identities::<f64>(); missing_identities::<f32>(); }
+
+struct Cubic;
+impl<T: Float> Model<T> for Cubic {
+    fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0].powi(3) }
+}
+#[test]
+fn nonnegative_third_derivative_increases_variance() {
+    fn check<T: Float>() {
+        let mut work = [Jet { coefficients: [T::ZERO; 10] }];
+        let d = ricemath_gum::mixed_derivatives(&Cubic, &[T::ONE], 0, 0, &mut work).unwrap();
+        assert!(d.d_i * d.d_iii > T::ZERO);
+        let first = ricemath_gum::combined_standard_uncertainty(&[d.d_i], &[T::HALF]).unwrap();
+        let second = ricemath_gum::second_order_standard_uncertainty(&Cubic, &[T::ONE], &[T::HALF], &mut work).unwrap();
+        // 9/4 + ((6^2)/2 + 3*6)/16 = 9/2. Omitting c*f''' leaves 27/8.
+        assert!((second * second - T::from_f64(4.5)).abs() <= T::from_u32(16)*T::EPSILON*T::from_f64(4.5));
+        assert!(second > first);
+    }
+    check::<f64>(); check::<f32>();
 }
