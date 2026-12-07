@@ -139,7 +139,7 @@ def f32(x: float) -> float:
     try:
         return struct.unpack("f", struct.pack("f", x))[0]
     except OverflowError:
-        return x
+        return -INF if x < 0 else INF
 
 
 # function: list of inputs. Inputs are given as decimals; they are rounded to float32.
@@ -252,6 +252,8 @@ GV = [
     (10.0, 0.4, 9.58, 10.43, 0.0123, 2),
     (1.0, 0.0731, 0.9, 1.1, 0.00417, 3),
     (250.0, 3.3, 246.5, 253.9, 1.7, 1),
+    (1.25, 0.125, 1.125, 1.375, 0.03125, 2),
+    (2.5, 0.25, 1.75, 3.25, 3.31, 1),
 ]
 
 POINTS.update(
