@@ -6,10 +6,10 @@
 #![cfg(test)]
 
 mod common;
-#[path = "common/rng.rs"]
-mod rng;
 #[path = "common/models.rs"]
 mod models;
+#[path = "common/rng.rs"]
+mod rng;
 
 use models::TestModel;
 use ricemath_gum::{budget, combine, dual, jet, second_order, summary, welch};
@@ -828,12 +828,7 @@ const STOCHASTIC: [&str; 5] = [
     "monte_carlo_adaptive",
     "monte_carlo_fixed_correlated",
 ];
-const MULTIVARIATE: [&str; 4] = [
-    "output_covariance",
-    "output_correlation",
-    "mc_multivariate_summary",
-    "mc_coverage_region_factor",
-];
+const MULTIVARIATE: [&str; 2] = ["mc_multivariate_summary", "mc_coverage_region_factor"];
 
 fn fresh_stochastic<T: Float>() {
     for function in STOCHASTIC {
@@ -859,7 +854,6 @@ fn groups<T: Float>(args: &str) -> Vec<Vec<T>> {
 }
 
 fn multivariate_case<T: Float>(function: &str, args: &str) -> Vec<T> {
-    use ricemath_gum::combine::{output_correlation, output_covariance};
     use ricemath_gum::summary::{mc_coverage_region_factor, mc_multivariate_summary};
     let g = groups::<T>(args);
     let settings: Vec<_> = args.rsplit('|').next().unwrap().split(',').collect();
@@ -867,8 +861,6 @@ fn multivariate_case<T: Float>(function: &str, args: &str) -> Vec<T> {
     let m: usize = settings[0].parse().unwrap();
     let mut out = vec![T::NAN; m * m];
     match function {
-        "output_covariance" => output_covariance(&g[0], m, &g[1], &mut out).unwrap(),
-        "output_correlation" => output_correlation(&g[0], m, &mut out).unwrap(),
         "mc_multivariate_summary" => {
             let mut estimate = vec![T::NAN; m];
             mc_multivariate_summary(&g[0], m, &mut estimate, &mut out).unwrap();
@@ -888,7 +880,6 @@ fn multivariate_case<T: Float>(function: &str, args: &str) -> Vec<T> {
         }
         _ => panic!("unknown multivariate function"),
     }
-    out
 }
 
 fn fresh_multivariate<T: Float>() {

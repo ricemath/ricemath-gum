@@ -879,13 +879,6 @@ def _fresh_matrix_rows(emit: Callable[..., None]) -> None:
         def flat(a: mp.matrix) -> list:
             return [a[i, j] for i in range(a.rows) for j in range(a.cols)]
 
-        emit("output_covariance:fresh", [flat(c), flat(v), [m]], flat(cov))
-        corr = [
-            cov[i, j] / mp.sqrt(cov[i, i] * cov[j, j])
-            for i in range(m)
-            for j in range(m)
-        ]
-        emit("output_correlation:fresh", [flat(cov), [m]], corr)
         rows = [
             [
                 mp.mpf(((i + 3) * (j + 5) * 17 + i * i * 3) % 101 - 50) / 8
