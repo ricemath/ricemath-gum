@@ -474,6 +474,7 @@ fn fresh_stochastic<T: Float>() {
         }
     }
     student_rank_bounds::<T>();
+    adaptive_seeded_bounds::<T>();
 }
 
 fn groups<T: Float>(args: &str) -> Vec<Vec<T>> {
@@ -564,4 +565,44 @@ fn student_rank_bounds<T: Float>() {
         rows += 1;
     }
     assert_eq!(rows, 12);
+}
+
+fn adaptive_seeded_bounds<T: Float>() {
+    use ricemath_gum::monte_carlo_adaptive;
+    let mut values = vec![T::ZERO; 30000];
+    let r = monte_carlo_adaptive(
+        &Affine,
+        &[distribution(1)],
+        &mut rng::SplitMix64::new(29383),
+        T::from_f64(0.75),
+        1,
+        &mut [T::ZERO],
+        &mut values,
+    )
+    .unwrap();
+    let n = f64::from(u32::try_from(r.trials).unwrap());
+    assert!((r.summary.mean.to_f64() - 0.5).abs() <= 7.0 * (4.0 / (3.0 * n)).sqrt());
+    // Uniform(-1.5,2.5): variance=4/3, fourth central moment=16/5.
+    let variance_bound = 7.0 * ((3.2 - (n - 3.0) / (n - 1.0) * 16.0 / 9.0) / n).sqrt();
+    assert!((r.summary.standard_uncertainty.to_f64().powi(2) - 4.0 / 3.0).abs() <= variance_bound);
+    // DKW: P(sup|F_n-F|>e) <= 2 exp(-2 n e^2), with alpha=1e-9.
+    let rank_bound = 4.0 * ((2.0_f64 / 1e-9).ln() / (2.0 * n)).sqrt() + 8.0 / n;
+    assert!((r.summary.symmetric_low.to_f64() + 1.0).abs() <= rank_bound);
+    assert!((r.summary.symmetric_high.to_f64() - 2.0).abs() <= rank_bound);
+    assert!(
+        (r.summary.shortest_high.to_f64() - r.summary.shortest_low.to_f64() - 3.0).abs()
+            <= 2.0 * rank_bound
+    );
+    // Independent batches cannot satisfy 15-digit stability in this two-batch buffer.
+    let error = monte_carlo_adaptive(
+        &Affine,
+        &[distribution(1)],
+        &mut rng::SplitMix64::new(29383),
+        T::from_f64(0.75),
+        15,
+        &mut [T::ZERO],
+        &mut values[..20000],
+    )
+    .unwrap_err();
+    assert!(matches!(error, Error::NoConvergence { .. }));
 }
