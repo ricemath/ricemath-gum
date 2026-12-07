@@ -9,6 +9,16 @@ readme = "README.md"
 keywords = ["uncertainty", "gum", "metrology", "monte-carlo", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-gum-rust"
+# The crates.io package: the crate and its release files. The second group are files outside
+# src/ and tests/ that a test reads (docs/release-checklist-0.1.md names each test).
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/capi/include/ricemath_gum.h", "/docs/guide/**", "/docs/metadata.toml",
+    "/docs/sverif/report.md", "/docs/validation-report.json", "/tools/lint/check_fn_docs.py",
+    "/wasm/js/gum.d.ts",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 

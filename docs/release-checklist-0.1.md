@@ -128,6 +128,38 @@ errors against the fixture bounds. These points remain open:
 - No CI workflow file exists; adding one remains an owner step.
 - Speed has not been measured.
 
+## crates.io package
+
+The `include` key of `Cargo.toml` limits the package to the crate and its release files. The gate
+step `crates.io package: file list and size` checks the list of `cargo package --list` and the size
+of the archive. Its output line on 2026-12-07:
+
+    crates.io package: 97 files, archive 566363 bytes
+
+Extra paths of the `include` list (outside `src/`, `tests/` and `examples/`), each read by a test:
+
+| Path | Test that reads it |
+| --- | --- |
+| `capi/include/ricemath_gum.h` | `tests/sverif.rs` (`include_str!`) |
+| `docs/guide/**` | `tests/doc_examples.rs` (`read_dir` and `read_to_string` of `docs/guide`) |
+| `docs/metadata.toml` | `tests/doc_examples.rs`, `package_and_repository_metadata_meet_search_limits` |
+| `docs/sverif/report.md` | `tests/sverif.rs` (`include_str!`) |
+| `docs/validation-report.json` | `tests/validation_report.rs` (`read_to_string`) |
+| `tools/lint/check_fn_docs.py` | `tests/check_fn_docs.rs` (runs the script) |
+| `wasm/js/gum.d.ts` | `tests/sverif.rs` (`include_str!`) |
+
+Trusted publishing, owner steps after the first publish by hand:
+
+1. crates.io: crate `ricemath-gum`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-gum-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: repository settings, Environments: add the environment `crates-io` with required reviewers.
+3. Remove `publish = false` from `Cargo.toml` in the release commit. A pushed tag `v<version>` then
+   runs `.github/workflows/release.yml`; it publishes nothing for a version that is on crates.io.
+
+Proof of the packed files (`cargo package --allow-dirty --offline`, then `cargo test --offline` in a
+copy of `package/ricemath-gum-0.1.0/` outside the repository): not run yet. The worker session
+could not start `cargo` outside the gate; the last lines of both commands are still to be written here.
+
 ## Seed decisions the owner can change
 
 PLAN.md lists nine seed decisions. They remain unchanged in this release preparation:
