@@ -481,7 +481,7 @@ fn missing_identities<T: Float>() {
     for i in 0..2 {
         for j in 0..2 {
             same(
-                scaled[2 * i + j],
+                transformed[2 * i + j],
                 covariance[2 * i + j] * scales[i] * scales[j],
             );
         }
@@ -551,10 +551,7 @@ fn nonnegative_third_derivative_increases_variance() {
 
 fn boundary_contract<T: Float>() {
     use ricemath_gum::combine::combined_standard_uncertainty_correlated as correlated;
-    use ricemath_gum::{
-        combined_standard_uncertainty as combine, effective_degrees_of_freedom as welch,
-    };
-    let t = T::from_f64;
+    use ricemath_gum::combined_standard_uncertainty as combine;
     for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
         for index in 0..2 {
             let mut c = [T::ONE; 2];

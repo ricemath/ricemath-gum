@@ -7,3 +7,4 @@ Read the D1/D3/D4/D7 checklist and existing module/mutant tests; identified miss
 Added shared Float/Scalar API contracts, foreign-seal compilation rejection, covariance scaling, reflected/translated intervals, and cubic third-order evidence; compiling focused tests now.
 Focused compilation exposed incorrect new-test assumptions (field spelling, tail identity, custom executable location); corrected them without changing production code or bounds. Added named domain/order and target-rounding assertions.
 Added derivative index/work/model failures, a negative second-order variance, adaptive digit endpoints and adjacent coverage batch transitions, and summary rank/tie assertions. Running focused tests before report mapping.
+Seal rejection now passes against the public compiled library. Split new helpers to meet lint complexity limits; corrected independent summary rank expectations. Started the project gate.
