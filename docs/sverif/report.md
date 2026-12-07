@@ -6,6 +6,7 @@ This supersedes the earlier report. `yes` means the named evidence establishes t
 `SKIPPED` means a required source or tool remains unavailable. No numerical production defect
 was demonstrated. The overall grade remains B because verification findings remain open.
 
+<<<<<<< HEAD
 ## Fresh stochastic and multivariate replay follow-up
 
 The retained `tests/sverif.rs` dispatch now covers 17 of the 43 numerical exports.
@@ -33,6 +34,47 @@ exports: `combined_standard_uncertainty`, `combined_standard_uncertainty_correla
 F3 remains open for the older scalar comparator; the new checks do not silently accept nonfinite values.
 
 ## Earlier recheck commands and evidence
+=======
+## Deterministic fresh replay update
+
+This task extends `tests/sverif.rs::fresh_points_f64` and `fresh_points_f32` to
+36 of the 43 numerical exports. The original eight dispatches and bounds remain.
+The regenerated table contains independent 60-digit mpmath values. Analytic models
+and their partials are evaluated with mpmath; exact polynomial-degree rules eliminate
+numerical differentiation residuals for mathematically zero higher partials. The
+fresh generator needs mpmath only, and never imports or calls the crate.
+
+Each returned scalar, contribution/share entry, budget coefficient, all ten mixed
+partials, Type A field, six scalar-summary fields, validation difference/tolerance/
+boolean, and output covariance/correlation entry has its own reference row and scale.
+The replay checks complete field sets per argument tuple and checks every element
+of the summary's sorted values buffer. Infinite effective degrees of freedom are
+matched exactly with finite zero scale. Nonfinite references/scales are rejected.
+The nonfinite regression is now active; the all-export completeness regression
+remains ignored because the Monte Carlo group is incomplete.
+
+`fresh_points.py --check-duplicates` checks target-rounded argument tuples against
+both main tables and every spec-named additional data table, including f32 twins.
+It projects unused columns and output selectors away before comparing. This check
+caught reused shape-factor and region-factor inputs; those points were replaced
+before generation. No protected fixture or production file changed.
+
+Fresh route O is available for the deterministic groups below. The installed
+oracle interpreter also provides scipy, so optional fresh normal CDF/quantile
+route X values can be requested with `--upstream-src`; the retained table uses O.
+Existing fixture O/S/X and module properties remain separate supporting evidence,
+and are not counted as fresh replay. No new source text or citation locator was read.
+
+Remaining fresh names (7): `uniform_open`, `sample`, `monte_carlo_fixed`,
+`monte_carlo_adaptive`, `monte_carlo_fixed_correlated`, `mc_multivariate_summary`,
+`mc_coverage_region_factor`. D2.10, D2.12, D2.19 and D2.20 therefore remain open.
+F1 remains open for these and the other outstanding audit/boundary findings.
+
+Validation of this update is recorded below after the final gate run.
+Earlier command observations below describe the preceding recheck, not this update.
+
+## Commands and evidence
+>>>>>>> origin/dev-001
 
 - `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: initially 6 passed,
   0 failed, 0 ignored, execution 0.00 s. No previous finding test needed its ignore removed.
@@ -89,10 +131,10 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 ## Findings
 
 - F1 **open, grade B**: fresh-point coverage, remaining boundary/identity assertions,
-  shared API contracts, documentation and validation audits are incomplete. The merged
-  generator expands to 34 functions, while the retained Rust dispatcher/table cover eight.
-  `fresh_replay_covers_every_numerical_export` is the ignored failing regression: it
-  inventories 43 numerical C names and reports the 35 without a fresh dispatcher.
+  shared API contracts, documentation and validation audits are incomplete. The deterministic
+  update now replays 36 functions and every generated result field.
+  `fresh_replay_covers_every_numerical_export` remains ignored: its 43-name inventory
+  reports the seven remaining Monte Carlo-group functions named above.
   Every earlier SKIPPED statement was reconsidered below. Available signatures, normal/t
   fresh checks and existing identities now have evidence; incomplete audits are `no`.
 - F2 **closed**: the binding fix retains header-derived C replay of all 43 numerical
@@ -100,12 +142,11 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
   `capi/tests/replay.rs` replays original and additional model/data cases. Workspace replay
   and error-contract tests pass. The D5 table retains the explicit wasm/Python budget-model
   limitation and the 17-function cgo surface; those limits are not hidden omissions.
-- F3 **open, grade B**: the verification comparator can silently accept nonfinite reference
-  values or scales because it only rejects `err > bound`. The ignored regression
-  `nonfinite_reference_is_rejected` injects NaN into an existing row and fails with
-  `F3: nonfinite reference column 2 was accepted`. A generator retry also emits a nan scale
-  for a mathematically infinite result. This is a verification weakness, not evidence of
-  a wrong core numerical value. Neither generator mathematics nor replay acceptance was fixed.
+- F3 **closed by deterministic replay prerequisites**: the comparator now rejects
+  nonfinite oracle/actual values, nonfinite or negative scales, and nonfinite computed
+  bounds. Mathematical infinite expectations require an exact bit match and finite
+  scale. The generator gives infinite effective degrees of freedom a zero scale.
+  `nonfinite_reference_is_rejected` is active and passes; no tolerance was widened.
 
 - F4 **open, grade B**: the required gate environment conflicts with the MATLAB package
   test's existing destination guard. `matlab/tests/test_pkg.m` is its failing native
@@ -146,14 +187,15 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 | D1.26 | yes | check_specs reports 43 implemented; source stub scan has no todo!/unimplemented!/panic! matches |
 | D1.27 | SKIPPED | Upstream text/API inventories unavailable in checkout; no network retrieval permitted; scipy import fails; no completeness claim (F1) |
 | D1.28 | yes | PLAN later-scope list reconciled with mc_correlated, multivariate, mc_multivariate, gum_validation, type_b, coverage_shapes and coverage_region specs; absent later APIs deferred |
-| D2.1 | no | F1: generator retry succeeds, but no retained fresh replay for this complete function group; existing fixtures alone do not prove fresh points |
-| D2.2 | no | F1: generator retry succeeds, but no retained fresh replay for this complete function group; existing fixtures alone do not prove fresh points |
-| D2.3 | no | F1: generator retry succeeds, but no retained fresh replay for this complete function group; existing fixtures alone do not prove fresh points |
-| D2.4 | no | F1: generator retry succeeds, but no retained fresh replay for this complete function group; existing fixtures alone do not prove fresh points |
-| D2.5 | no | F1: fresh Type B degrees-of-freedom passes; effective_degrees_of_freedom has no fresh dispatch and generates +inf with nan scale (F3) |
+| D2.1 | yes | tests/sverif.rs fresh_points_f64/f32: independent 60-digit fresh replay of all three combination functions, including overflow-prone f32 term squares; complete field sets checked |
+| D2.2 | yes | tests/sverif.rs fresh_points_f64/f32: independent 60-digit fresh replay of model values and every sensitivity coefficient; complete field sets checked |
+| D2.3 | yes | tests/sverif.rs fresh_points_f64/f32: independent 60-digit fresh replay of all ten mixed derivative fields; complete field sets checked |
+| D2.4 | yes | tests/sverif.rs fresh_points_f64/f32: independent 60-digit fresh replay of second-order propagation across the analytic models; complete field sets checked |
+| D2.5 | yes | tests/sverif.rs fresh_points_f64/f32: independent 60-digit fresh replay of effective degrees of freedom, mixed/all infinite nu, and Type B degrees of freedom; complete field sets checked |
 | D2.6 | yes | fresh_points_f64/f32 pass for the named normal/t/coverage functions; retained rows regenerated by the 60-digit oracle |
 | D2.7 | yes | fresh_points_f64/f32 pass for the named normal/t/coverage functions; retained rows regenerated by the 60-digit oracle |
 | D2.8 | yes | fresh_points_f64/f32 pass for the named normal/t/coverage functions; retained rows regenerated by the 60-digit oracle |
+<<<<<<< HEAD
 | D2.9 | no | F1: generator retry succeeds, but no retained fresh replay for this complete function group; existing fixtures alone do not prove fresh points |
 | D2.10 | yes | tests/sverif.rs fresh_stochastic_f32/f64: exact word mappings, direct transforms and independent Student-t CDF rank bounds |
 | D2.11 | no | F1: generator retry succeeds, but no retained fresh replay for this complete function group; existing fixtures alone do not prove fresh points |
@@ -167,6 +209,21 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 | D2.19 | yes | tests/sverif.rs fresh_multivariate_f32/f64: every output covariance and correlation entry for dimensions 1–3 |
 | D2.20 | yes | tests/sverif.rs fresh_multivariate_f32/f64: every empirical mean/covariance field and inverse-quadratic first/central/last region ranks |
 | D2.21 | no | F1: generator retry succeeds, but no retained fresh replay for this complete function group; existing fixtures alone do not prove fresh points |
+=======
+| D2.9 | yes | tests/sverif.rs fresh_points_f64/f32: independent 60-digit fresh replay of all five budget scalars and every sensitivity output; complete field sets checked |
+| D2.10 | no | F1: fresh replay still missing for uniform_open and sample; existing fixture/statistical routes are not fresh evidence |
+| D2.11 | yes | tests/sverif.rs fresh_points_f64/f32: independent 60-digit fresh replay of all six scalar-summary fields and the sorted output buffer; complete field sets checked |
+| D2.12 | no | F1: fresh replay still missing for monte_carlo_fixed and monte_carlo_adaptive; existing fixture/statistical routes are not fresh evidence |
+| D2.13 | yes | tests/sverif.rs fresh_points_f64/f32: independent 60-digit fresh replay of returned norms and every contribution/share entry, and relative power-model uncertainty; complete field sets checked |
+| D2.14 | yes | tests/sverif.rs fresh_points_f64/f32: independent 60-digit fresh replay of all four Type A fields, covariance of means and correlation; complete field sets checked |
+| D2.15 | yes | tests/sverif.rs fresh_points_f64/f32: independent 60-digit fresh replay of all five Type B bound functions; complete field sets checked |
+| D2.16 | yes | tests/sverif.rs fresh_points_f64/f32: independent 60-digit fresh replay of both trapezoidal functions and the arcsine factor; complete field sets checked |
+| D2.17 | yes | tests/sverif.rs fresh_points_f64/f32: independent 60-digit fresh replay of chi-square region factor and probability; complete field sets checked |
+| D2.18 | yes | tests/sverif.rs fresh_points_f64/f32: independent 60-digit fresh replay of every entry of output covariance and correlation matrices; complete field sets checked |
+| D2.19 | no | F1: fresh replay still missing for monte_carlo_fixed_correlated; existing fixture/statistical routes are not fresh evidence |
+| D2.20 | no | F1: fresh replay still missing for mc_multivariate_summary and mc_coverage_region_factor; existing fixture/statistical routes are not fresh evidence |
+| D2.21 | yes | tests/sverif.rs fresh_points_f64/f32: independent 60-digit fresh replay of both endpoint differences, delta and inclusive pass boolean; complete field sets checked |
+>>>>>>> origin/dev-001
 | D3.1 | no | F1: existing module and mutant tests pass, but the complete boundary/error matrix of this statement has no retained case-by-case proof |
 | D3.2 | no | F1: existing module and mutant tests pass, but the complete boundary/error matrix of this statement has no retained case-by-case proof |
 | D3.3 | no | F1: existing module and mutant tests pass, but the complete boundary/error matrix of this statement has no retained case-by-case proof |
@@ -233,7 +290,7 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 | D6.5 | no | F1: check_fn_docs passes for 43 functions and 46 doctests pass; this checks headings/examples, not every public type, constant and binding item required here |
 | D7.1 | no | F1: MANIFEST integrity passes; fresh oracle imports independent formulas and never calls Rust; complete O/S/X audit including additional data generators remains unproven |
 | D7.2 | no | F3: nonfinite_reference_is_rejected fails because err > bound accepts NaN; new generator also emits an infinite oracle with nan scale; no tolerance changed |
-| D7.3 | no | F1: fixture O/X/P module tests pass, but fresh replay covers eight functions; scipy is unavailable for fresh X, not replaced by core results |
+| D7.3 | no | F1: fixture O/X/P module tests pass, but fresh replay now covers 36 functions; seven Monte Carlo-group exports remain without fresh replay |
 | D7.4 | no | F1/F3: ignored regression reasons name open findings; SVERIF Type B negative-input check uses is_err rather than matching the declared class/field |
 | D7.5 | no | F1: existing mutants_1 through mutants_4 suites pass; complete mutation-to-criterion map for every named failure mode remains absent |
 | D7.6 | yes | SVERIF tests execute in 0.12 s (no_std 0.07 s); new regressions use one header or one retained row; diff contains no Petri or production change |
