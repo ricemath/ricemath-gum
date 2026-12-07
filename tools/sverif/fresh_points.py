@@ -429,15 +429,17 @@ def main() -> None:
     )
     for name, rows in POINTS.items():
         for raw in rows:
-            a = [f32(v) for v in raw]
-            if (name, tuple(a)) in keys:
-                msg = f"input of {name} is in the fixtures: {a}"
+            g = groups_of(raw)
+            flat = tuple(v for grp in g for v in grp)
+            if (name.split(":")[0], flat) in keys:
+                msg = f"input of {name} is in the fixtures: {flat}"
                 raise SystemExit(msg)
-            o = oracle(name, a)
-            sc = scale(name, a, o)
-            args = ",".join(repr(v) for v in a)
+            o = oracle(name, g)
+            sc = scale(name, g, o)
+            a = flat
+            args = "|".join(",".join(repr(v) for v in grp) for grp in g)
             row = [name, args, mp.nstr(o, 17), mp.nstr(sc, 17)]
-            row.append(upstream(ns.upstream_src, name, a))
+            row.append(upstream(ns.upstream_src, name, list(a)))
             out.append("\t".join(row))
     target = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     target.parent.mkdir(parents=True, exist_ok=True)
