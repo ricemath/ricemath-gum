@@ -4,3 +4,4 @@ Use independent exact word/rank expectations and statistically derived bounds in
 Run focused sverif tests and the declared project gate; retain F1 if the full inventory remains incomplete.
 Read existing dispatcher and APIs: eight exports currently replay; generator has broader unused rows. Add independent mpmath stochastic/matrix records and dedicated Rust dispatch, retaining unrelated F1/F3 findings.
 Added initial failing Rust entry tests and independent generator definitions. System Python lacks mpmath; the existing sverif interpreter has mpmath but not sympy, so isolate replay-only generation from unrelated derivative imports.
+Generated fresh exact uniforms, transform draws, fixed/adaptive/correlated summaries, all matrix entries and inverse-quadratic region ranks. Added Student-t binomial rank bounds for nu below/above one and two. Focused replay now running; next correct any independent-oracle mismatches and lint.
