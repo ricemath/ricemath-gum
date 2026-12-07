@@ -89,7 +89,9 @@ POINTS = {
 
 def _vals(n: int, seed: float) -> tuple[float, ...]:
     """Deterministic distinct sample values (not a fixture value)."""
-    return tuple(f32(round(7.0 * mp.sin(seed + 1.7 * i) + 0.37 * i, 3)) for i in range(n))
+    return tuple(
+        f32(round(7.0 * mp.sin(seed + 1.7 * i) + 0.37 * i, 3)) for i in range(n)
+    )
 
 
 C3 = (0.7131, -2.4137, 5.3171)
@@ -105,7 +107,10 @@ MODEL_POINTS = {
     "decay": [(1.7131, 0.3171, 2.2183), (12.5, 0.071, 1.5)],
     "trig": [(1.7131, 0.3171), (0.5, 2.5)],
     "log_ratio": [(1.7131, 0.3171, 2.2183), (12.5, 7.1, 1.5)],
-    "gauge": [(100.31, 1.1e-5, 3.7, 0.0013, 1.7e-5), (25.13, 2.3e-5, -4.3, 0.0021, 0.9e-5)],
+    "gauge": [
+        (100.31, 1.1e-5, 3.7, 0.0013, 1.7e-5),
+        (25.13, 2.3e-5, -4.3, 0.0021, 0.9e-5),
+    ],
     "product2": [(1.7131, 0.3171), (-3.5, 2.5)],
     "first": [(1.7131,), (-3.5,)],
     "square": [(1.7131,), (-3.5,)],
@@ -142,7 +147,13 @@ MC_FIELDS = {
     "shortest_low": "short_low",
     "shortest_high": "short_high",
 }
-EXACT_FIELDS = {"symmetric_low", "symmetric_high", "shortest_low", "shortest_high", "passed"}
+EXACT_FIELDS = {
+    "symmetric_low",
+    "symmetric_high",
+    "shortest_low",
+    "shortest_high",
+    "passed",
+}
 GV = [
     (10.0, 0.4, 9.58, 10.43, 0.0123, 2),
     (1.0, 0.0731, 0.9, 1.1, 0.00417, 3),
@@ -176,7 +187,11 @@ POINTS.update(
         "type_b_triangular": [(0.37,), (1200.5,), (1.0e-5,)],
         "type_b_arcsine": [(0.37,), (1200.5,), (1.0e-5,)],
         "type_b_trapezoidal": [(0.37, 0.31), (1200.5, 0.9), (1.0e-5, 0.05)],
-        "type_b_curvilinear_trapezoidal": [(0.37, 0.31), (1200.5, 1200.0), (1.0e-5, 0.0)],
+        "type_b_curvilinear_trapezoidal": [
+            (0.37, 0.31),
+            (1200.5, 1200.0),
+            (1.0e-5, 0.0),
+        ],
         "uncertainty_contributions": [
             (C3, U3),
             ((0.3171, -2.5), (1.5, 0.0031)),
@@ -192,11 +207,33 @@ POINTS.update(
             ((1.0,), (4.4,), (0.13,)),
             ((3.0, 0.5), (0.31, 91.5), (0.0041, 2.5)),
         ],
-        "coverage_factor_trapezoidal": [(0.9545, 0.31), (0.6827, 0.9), (0.99, 0.0), (0.3, 0.5)],
-        "coverage_probability_trapezoidal": [(1.1, 0.31), (0.6, 0.9), (1.5, 0.0), (0.05, 0.5)],
+        "coverage_factor_trapezoidal": [
+            (0.9545, 0.31),
+            (0.6827, 0.9),
+            (0.99, 0.0),
+            (0.3, 0.5),
+        ],
+        "coverage_probability_trapezoidal": [
+            (1.1, 0.31),
+            (0.6, 0.9),
+            (1.5, 0.0),
+            (0.05, 0.5),
+        ],
         "coverage_factor_arcsine": [(0.9545,), (0.6827,), (0.99,), (0.01,)],
-        "coverage_region_probability": [(1.37, 2), (2.31, 5), (3.1, 12), (0.5, 1), (4.7, 30)],
-        "coverage_region_factor": [(0.9545, 2), (0.6827, 5), (0.99, 12), (0.5, 1), (0.9, 30)],
+        "coverage_region_probability": [
+            (1.37, 2),
+            (2.31, 5),
+            (3.1, 12),
+            (0.5, 1),
+            (4.7, 30),
+        ],
+        "coverage_region_factor": [
+            (0.9545, 2),
+            (0.6827, 5),
+            (0.99, 12),
+            (0.5, 1),
+            (0.9, 30),
+        ],
         "gum_validation:d_low": [],
         "gum_validation:d_high": [],
         "gum_validation:delta": [],
@@ -211,7 +248,9 @@ for f in MC_FIELDS:
     POINTS[f"mc_summary:{f}"] = [(v, (p,)) for v, p in MCV]
 for g in GV:
     for f in ("d_low", "d_high", "delta", "passed"):
-        POINTS[f"gum_validation:{f}"].append(((g[0], g[1], g[2], g[3], g[4]), (float(g[5]),)))
+        POINTS[f"gum_validation:{f}"].append(
+            ((g[0], g[1], g[2], g[3], g[4]), (float(g[5]),))
+        )
 for m, pts in MODEL_POINTS.items():
     n = NIN[m]
     for i in range(n):
@@ -227,7 +266,9 @@ for m, pts in MODEL_POINTS.items():
         "coverage_factor",
         "expanded_uncertainty",
     ):
-        POINTS[f"uncertainty_budget:{m}:{f}"] = [(x, uu, nus, (0.9545,)) for x in pts[:1]]
+        POINTS[f"uncertainty_budget:{m}:{f}"] = [
+            (x, uu, nus, (0.9545,)) for x in pts[:1]
+        ]
     if n >= 2:
         for f in DERIV_FIELDS:
             POINTS[f"mixed_derivatives:{m}:0:{n - 1}:{f}"] = [(x,) for x in pts]
@@ -245,7 +286,9 @@ ORACLES = {
     "combined_standard_uncertainty_correlated": lambda g: mp.sqrt(
         fm.combined_cov(g[0], fm.corr_to_cov(g[1], g[2]))
     ),
-    "combined_standard_uncertainty_covariance": lambda g: mp.sqrt(fm.combined_cov(g[0], g[1])),
+    "combined_standard_uncertainty_covariance": lambda g: mp.sqrt(
+        fm.combined_cov(g[0], g[1])
+    ),
     "effective_degrees_of_freedom": lambda g: fm.effective_dof(g[0], g[1], g[2]),
     "type_b_rectangular": lambda a: a[0] / mp.sqrt(3),
     "type_b_triangular": lambda a: a[0] / mp.sqrt(6),
@@ -262,7 +305,9 @@ ORACLES = {
     "coverage_factor_arcsine": lambda a: mp.sin(a[0] * mp.pi / 2) * mp.sqrt(2),
     "coverage_region_probability": lambda a: _chi2_cdf(a[0], a[1]),
     "coverage_region_factor": lambda a: _region_k(a[0], a[1]),
-    "type_a_covariance_of_means": lambda g: _sxy(g[0], g[1])[0] / (len(g[0]) * (len(g[0]) - 1)),
+    "type_a_covariance_of_means": lambda g: (
+        _sxy(g[0], g[1])[0] / (len(g[0]) * (len(g[0]) - 1))
+    ),
     "type_a_correlation": lambda g: (
         _sxy(g[0], g[1])[0] / mp.sqrt(_sxy(g[0], g[1])[1] * _sxy(g[0], g[1])[2])
     ),
@@ -322,9 +367,12 @@ def _gv(key: str, g: list[list[mp.mpf]]) -> mp.mpf:
     y, ue, lo, hi, um = g[0]
     n = int(g[1][0])
     dl, dh, de = abs(y - ue - lo), abs(y + ue - hi), _delta(um, n)
-    return {"d_low": dl, "d_high": dh, "delta": de, "passed": mp.mpf(int(dl <= de and dh <= de))}[
-        key
-    ]
+    return {
+        "d_low": dl,
+        "d_high": dh,
+        "delta": de,
+        "passed": mp.mpf(int(dl <= de and dh <= de)),
+    }[key]
 
 
 def _budget(m: str, f: str, g: list[list[mp.mpf]]) -> mp.mpf:
@@ -374,7 +422,9 @@ def _ctx(name: str, g: list[list[mp.mpf]]) -> mp.mpf:
             return fm.model_value(parts[1], x)
         return fm.sym_derivative(parts[1], x, fm.unit_orders(len(x), int(parts[2][1:])))
     if fn == "second_order_standard_uncertainty":
-        return mp.sqrt(fm.second_order_variance(parts[1], g[0], g[1], fm.sym_derivative))
+        return mp.sqrt(
+            fm.second_order_variance(parts[1], g[0], g[1], fm.sym_derivative)
+        )
     if fn == "uncertainty_budget":
         return _budget(parts[1], parts[2], g)
     if fn == "mixed_derivatives":
@@ -492,7 +542,7 @@ def _uniform(word: int, precision: int) -> mp.mpf:
 def _fresh_summary(values: list[mp.mpf], p: mp.mpf) -> list[mp.mpf]:
     v = sorted(values)
     n = len(v)
-    q = int(mp.floor(p * n + mp.mpf('0.5')))
+    q = int(mp.floor(p * n + mp.mpf("0.5")))
     r = (n - q + 1) // 2
     start = min(range(n - q), key=lambda i: v[i + q] - v[i])
     mean, sd = _mean_sd(v)
@@ -501,94 +551,175 @@ def _fresh_summary(values: list[mp.mpf], p: mp.mpf) -> list[mp.mpf]:
 
 def fresh_replay_rows() -> list[str]:
     """Exact uniforms, high precision transforms/moments, and inverse-matrix ranks."""
-    out = ['# fresh stochastic/multivariate: mpmath 60 digits; no crate oracle']
+    out = ["# fresh stochastic/multivariate: mpmath 60 digits; no crate oracle"]
 
     def emit(name: str, groups: list[list], values: list, exact: bool = False) -> None:
-        args = '|'.join(','.join(mp.nstr(v, 65) if isinstance(v, mp.mpf) else str(v) for v in g) for g in groups)
+        args = "|".join(
+            ",".join(mp.nstr(v, 65) if isinstance(v, mp.mpf) else str(v) for v in g)
+            for g in groups
+        )
         for field, value in enumerate(values):
             scale = mp.mpf(0) if exact else 1 + abs(value)
-            out.append('\t'.join([f'{name}:{field}', args, mp.nstr(value, 25),
-                                  mp.nstr(scale, 25), '-']))
+            out.append(
+                "\t".join(
+                    [
+                        f"{name}:{field}",
+                        args,
+                        mp.nstr(value, 25),
+                        mp.nstr(scale, 25),
+                        "-",
+                    ]
+                )
+            )
 
     seeds = [7319, 19087, 51031]
     for precision in (32, 64):
         words = [0, (1 << 64) - 1, 1 << 63, (1 << 41) - 1, 1 << 41]
         words += _words(seeds[0], 19)
         for word in words:
-            emit(f'uniform_open:{precision}', [[word]], [_uniform(word, precision)], True)
+            emit(
+                f"uniform_open:{precision}", [[word]], [_uniform(word, precision)], True
+            )
         for seed in seeds:
             words = _words(seed, 520)
             u = [_uniform(w, precision) for w in words]
-            normal = [mp.sqrt(-2 * mp.log(u[i])) * mp.cos(2 * mp.pi * u[i + 1])
-                      for i in range(0, 514, 2)]
+            normal = [
+                mp.sqrt(-2 * mp.log(u[i])) * mp.cos(2 * mp.pi * u[i + 1])
+                for i in range(0, 514, 2)
+            ]
             for kind in range(4):
                 t = u[0]
                 # N(1.25, 0.75^2), U(-1.5,2.5), triangular(-1.5,-0.5,2.5), arcsine.
-                value = [mp.mpf('1.25') + mp.mpf('.75') * normal[0],
-                         -mp.mpf('1.5') + 4 * t,
-                         -mp.mpf('1.5') + mp.sqrt(4 * t) if t < mp.mpf('.25')
-                         else mp.mpf('2.5') - mp.sqrt(12 * (1 - t)),
-                         mp.mpf('.5') + 2 * mp.sin(mp.pi * (t - mp.mpf('.5'))) ][kind]
-                emit(f'sample:{precision}', [[seed, kind]], [value])
+                value = [
+                    mp.mpf("1.25") + mp.mpf(".75") * normal[0],
+                    -mp.mpf("1.5") + 4 * t,
+                    -mp.mpf("1.5") + mp.sqrt(4 * t)
+                    if t < mp.mpf(".25")
+                    else mp.mpf("2.5") - mp.sqrt(12 * (1 - t)),
+                    mp.mpf(".5") + 2 * mp.sin(mp.pi * (t - mp.mpf(".5"))),
+                ][kind]
+                emit(f"sample:{precision}", [[seed, kind]], [value])
             # Identity and nontrivial affine model: y = 2*x0 - x1, independent uniforms.
-            values = [2 * (-mp.mpf('1.5') + 4 * u[2*i]) -
-                      (mp.mpf('.25') + 2 * u[2*i+1]) for i in range(257)]
-            emit(f'monte_carlo_fixed:{precision}', [[seed]],
-                 _fresh_summary(values, mp.mpf('.75')))
+            values = [
+                2 * (-mp.mpf("1.5") + 4 * u[2 * i]) - (mp.mpf(".25") + 2 * u[2 * i + 1])
+                for i in range(257)
+            ]
+            emit(
+                f"monte_carlo_fixed:{precision}",
+                [[seed]],
+                _fresh_summary(values, mp.mpf(".75")),
+            )
             # Cholesky factors known by construction, including rank-one and zero variance.
-            for case, (a, b) in enumerate([(mp.mpf('.5'), mp.mpf('.75')),
-                                           (-mp.mpf('.5'), mp.mpf('.75')),
-                                           (mp.mpf('.5'), mp.mpf(0)),
-                                           (mp.mpf(0), mp.mpf(0))]):
+            for case, (a, b) in enumerate(
+                [
+                    (mp.mpf(".5"), mp.mpf(".75")),
+                    (-mp.mpf(".5"), mp.mpf(".75")),
+                    (mp.mpf(".5"), mp.mpf(0)),
+                    (mp.mpf(0), mp.mpf(0)),
+                ]
+            ):
                 # Each trial consumes two independent Box-Muller pairs.
                 us = [_uniform(w, precision) for w in _words(seed, 4 * 257)]
-                z = [mp.sqrt(-2 * mp.log(us[i])) * mp.cos(2 * mp.pi * us[i+1])
-                     for i in range(0, len(us), 2)]
-                values = [2 * (mp.mpf('1.25') + b * z[2*i]) -
-                          (-mp.mpf('.5') + (a * z[2*i+1] if b == 0 else a * z[2*i] + b * z[2*i+1]))
-                          for i in range(257)]
-                emit(f'monte_carlo_fixed_correlated:{precision}', [[seed, case]],
-                     _fresh_summary(values, mp.mpf('.75')))
+                z = [
+                    mp.sqrt(-2 * mp.log(us[i])) * mp.cos(2 * mp.pi * us[i + 1])
+                    for i in range(0, len(us), 2)
+                ]
+                values = [
+                    2 * (mp.mpf("1.25") + b * z[2 * i])
+                    - (
+                        -mp.mpf(".5")
+                        + (
+                            a * z[2 * i + 1]
+                            if b == 0
+                            else a * z[2 * i] + b * z[2 * i + 1]
+                        )
+                    )
+                    for i in range(257)
+                ]
+                emit(
+                    f"monte_carlo_fixed_correlated:{precision}",
+                    [[seed, case]],
+                    _fresh_summary(values, mp.mpf(".75")),
+                )
         # A 10,000-word cycle gives identical batches, so the first possible stop is exact.
         # Dyadic uniforms and nonuniform widths keep shortest ranks stable in both types.
         cycle = [_uniform(w, precision) for w in _words(27183, 10000)]
-        values = [4 * u - mp.mpf('1.5') for u in cycle] * 2
-        summary = _fresh_summary(values, mp.mpf('.75'))
-        delta = mp.mpf('.5') * 10 ** int(mp.floor(mp.log10(summary[1])))
-        emit(f'monte_carlo_adaptive:{precision}', [[27183]], summary + [20000, 2, delta])
+        values = [4 * u - mp.mpf("1.5") for u in cycle] * 2
+        summary = _fresh_summary(values, mp.mpf(".75"))
+        delta = mp.mpf(".5") * 10 ** int(mp.floor(mp.log10(summary[1])))
+        emit(
+            f"monte_carlo_adaptive:{precision}", [[27183]], summary + [20000, 2, delta]
+        )
 
     for nu in (mp.mpf(".75"), mp.mpf("1.5"), mp.mpf("7.5")):
         for t in (mp.mpf(-2), mp.mpf("-.25"), mp.mpf(".75"), mp.mpf(3)):
-            tail = mp.betainc(nu/2, mp.mpf(".5"), 0, nu/(nu+t*t), regularized=True)/2
-            emit("sample:student_rank", [[nu, t]], [tail if t < 0 else 1-tail])
+            tail = (
+                mp.betainc(nu / 2, mp.mpf(".5"), 0, nu / (nu + t * t), regularized=True)
+                / 2
+            )
+            emit("sample:student_rank", [[nu, t]], [tail if t < 0 else 1 - tail])
 
     for m in (1, 2, 3):
-        c = mp.matrix([[mp.mpf((i+1)*(j+2) % 7 - 3) / 4 for j in range(3)]
-                       for i in range(m)])
-        v = mp.matrix([[2, mp.mpf('.25'), -mp.mpf('.5')],
-                       [mp.mpf('.25'), 1, mp.mpf('.125')],
-                       [-mp.mpf('.5'), mp.mpf('.125'), 3]])
+        c = mp.matrix(
+            [
+                [mp.mpf((i + 1) * (j + 2) % 7 - 3) / 4 for j in range(3)]
+                for i in range(m)
+            ]
+        )
+        v = mp.matrix(
+            [
+                [2, mp.mpf(".25"), -mp.mpf(".5")],
+                [mp.mpf(".25"), 1, mp.mpf(".125")],
+                [-mp.mpf(".5"), mp.mpf(".125"), 3],
+            ]
+        )
         cov = c * v * c.T
         flat = lambda a: [a[i, j] for i in range(a.rows) for j in range(a.cols)]
-        emit('output_covariance:fresh', [flat(c), flat(v), [m]], flat(cov))
-        corr = [cov[i, j] / mp.sqrt(cov[i, i] * cov[j, j])
-                for i in range(m) for j in range(m)]
-        emit('output_correlation:fresh', [flat(cov), [m]], corr)
-        rows = [[mp.mpf(((i+3)*(j+5)*17 + i*i*3) % 101 - 50) / 8
-                 for j in range(m)] for i in range(37)]
+        emit("output_covariance:fresh", [flat(c), flat(v), [m]], flat(cov))
+        corr = [
+            cov[i, j] / mp.sqrt(cov[i, i] * cov[j, j])
+            for i in range(m)
+            for j in range(m)
+        ]
+        emit("output_correlation:fresh", [flat(cov), [m]], corr)
+        rows = [
+            [
+                mp.mpf(((i + 3) * (j + 5) * 17 + i * i * 3) % 101 - 50) / 8
+                for j in range(m)
+            ]
+            for i in range(37)
+        ]
         means = [mp.fsum(row[j] for row in rows) / len(rows) for j in range(m)]
-        empirical = mp.matrix([[mp.fsum((r[i]-means[i])*(r[j]-means[j]) for r in rows)
-                                / (len(rows)-1) for j in range(m)] for i in range(m)])
+        empirical = mp.matrix(
+            [
+                [
+                    mp.fsum((r[i] - means[i]) * (r[j] - means[j]) for r in rows)
+                    / (len(rows) - 1)
+                    for j in range(m)
+                ]
+                for i in range(m)
+            ]
+        )
         trials = list(chain.from_iterable(rows))
-        emit('mc_multivariate_summary:fresh', [trials, [m]], means + flat(empirical))
+        emit("mc_multivariate_summary:fresh", [trials, [m]], means + flat(empirical))
         # Use an inverse quadratic form, independent of the implementation's Cholesky solve.
-        inverse = empirical ** -1
-        distances = sorted([(mp.matrix(r)-mp.matrix(means)).T * inverse *
-                            (mp.matrix(r)-mp.matrix(means)) for r in rows], key=lambda a: a[0])
-        for p in (mp.mpf('.015625'), mp.mpf('.5'), mp.mpf('.75'), mp.mpf('.984375')):
-            q = int(mp.floor(p * len(rows) + mp.mpf('.5')))
-            emit('mc_coverage_region_factor:fresh',
-                 [trials, means, flat(empirical), [m, p, q]], [mp.sqrt(distances[q-1][0])])
+        inverse = empirical**-1
+        distances = sorted(
+            [
+                (mp.matrix(r) - mp.matrix(means)).T
+                * inverse
+                * (mp.matrix(r) - mp.matrix(means))
+                for r in rows
+            ],
+            key=lambda a: a[0],
+        )
+        for p in (mp.mpf(".015625"), mp.mpf(".5"), mp.mpf(".75"), mp.mpf(".984375")):
+            q = int(mp.floor(p * len(rows) + mp.mpf(".5")))
+            emit(
+                "mc_coverage_region_factor:fresh",
+                [trials, means, flat(empirical), [m, p, q]],
+                [mp.sqrt(distances[q - 1][0])],
+            )
     return out
 
 
