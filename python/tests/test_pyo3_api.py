@@ -80,7 +80,7 @@ def _error(function: Callable[..., object], args: tuple) -> BaseException:
     """Return the exception that `function(*args)` raises."""
     try:
         function(*[list(a) if isinstance(a, list) else a for a in args])
-    except Exception as error:  # noqa: BLE001 - the class is the result under test
+    except (ValueError, TypeError, ArithmeticError) as error:
         return error
     pytest.fail(f"{function.__name__}{args} raised nothing")
 
