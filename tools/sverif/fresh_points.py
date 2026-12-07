@@ -465,16 +465,16 @@ def _budget(m: str, f: str, g: list[list[mp.mpf]]) -> mp.mpf:
     c = [derivative(m, x, unit_orders(len(x), i)) for i in range(len(x))]
     if f.startswith("c") and f[1:].isdigit():
         return c[int(f[1:])]
+    if f == "y":
+        return model_value(m, x)
     uc = combined(c, u)
+    if f == "combined_standard_uncertainty":
+        return uc
     neff = effective_dof(c, u, nu)
+    if f == "effective_degrees_of_freedom":
+        return neff
     k = coverage_k(p[0], neff)
-    return {
-        "y": model_value(m, x),
-        "combined_standard_uncertainty": uc,
-        "effective_degrees_of_freedom": neff,
-        "coverage_factor": k,
-        "expanded_uncertainty": k * uc,
-    }[f]
+    return k if f == "coverage_factor" else k * uc
 
 
 def _summary_ctx(parts: list[str], g: list[list[mp.mpf]]) -> mp.mpf:
