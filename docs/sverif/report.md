@@ -291,6 +291,119 @@ F4: see "Gate recheck 2" at the end of this file. The earlier text below is hist
 
 Grade line of revision 2 (superseded by the last line of this file): `B 2026-12-06 392a32dd900a24a0b667eb611149f16cf854ae99`
 
+## D3 conjunct map (revision 3, GUM-SVERIF-FIX-R3-1)
+
+Each D3 statement of docs/sverif/dod.md is split into its conjuncts. Each conjunct names the test that
+proves it. `S:` is a test in tests/sverif.rs; `file:` is a module test in tests/<file>.rs. Each S: test
+runs for f32 and f64 unless it says f64. `missing_conjuncts_both_types` is new in revision 3 and holds only
+the assertions that no earlier test held. This map does not change a verdict in the Statements table; a
+reviewer decides whether the mapped evidence is complete. A conjunct marked "gap" has no exact test yet.
+
+| D3 | Conjunct | Test that proves it |
+| --- | --- | --- |
+| D3.1 | signed zero accepted where valid | S: boundaries_both_types (combine c = -0, +0 gives abs) |
+| D3.1 | negative values per domain | S: boundaries_both_types (c = -1 accepted, u = -1 named u); S: edges_f32/f64 (k, u_c, relative_uncertainty negative named) |
+| D3.1 | NaN in each argument, slice element and distribution field | S: boundaries_both_types (c[i], u[i] NaN at each index); S: distribution_parameter_order_both_types (each field); S: edges_f32/f64 (z, t, nu, p, k) |
+| D3.1 | both infinities | S: boundaries_both_types (c[i], u[i] = +inf, -inf); S: edges_f32/f64 (normal_cdf, student_t_cdf limits, coverage infinite k and nu) |
+| D3.1 | smallest subnormal | S: target_rounding_changes_contract_boundary (from_bits(1) in f32 and f64) |
+| D3.1 | minimum normal | S: boundaries_both_types (c = MIN_POSITIVE; welch and combine with u = MIN_POSITIVE) |
+| D3.1 | largest finite | S: boundaries_both_types (c = MAX; two MAX terms give NoValue) |
+| D3.1 | every signature has a full per-argument matrix | gap: no generated per-signature matrix; the cases above cover combine, welch, normal, student-t, coverage and sample only |
+| D3.2 | zero-length slices | S: boundaries_both_types (combine empty c); S: derivative_and_mc_boundaries (empty x); S: mc_digit_and_model_boundaries (empty x); S: missing_conjuncts_both_types (type_a empty) |
+| D3.2 | output capacity endpoint and one outside | S: derivative_and_mc_boundaries (work of length 0 named work); mutants_1_monte_carlo: adaptive_batch_size_and_capacity_boundaries, correlated_zero_variance_and_work_boundary |
+| D3.2 | index endpoint and one outside | S: derivative_and_mc_boundaries (i = 1, j = 1 for n = 1 named i, j) |
+| D3.2 | integer parameter endpoints | S: mc_digit_and_model_boundaries (digits 0, 1, 15, 16); S: missing_conjuncts_both_types (region m 0, 1, 100, 101; validation digits 0, 1, 6, 7) |
+| D3.2 | interval endpoints | S: missing_conjuncts_both_types (Type B beta 0, 1 and one EPSILON outside; d 0, a and one EPSILON outside; trapezoidal beta) |
+| D3.2 | huge-length limits | gap: no executable witness for the u32 length guards |
+| D3.3 | first invalid argument in argument order | S: missing_conjuncts_both_types (combine c and u NaN gives c; welch c/u/nu gives c then u; trapezoidal p before beta; gum_validation gives y); dual: errors_and_validation_order; multivariate: boundaries_and_validation_order; welch: input_checks_precede_arithmetic; mutants_4_combine_coverage: budget_reports_probability_before_correlation_degrees_error |
+| D3.3 | distribution errors name the field | S: distribution_parameter_order_both_types (mean, standard_deviation, lower, upper, mode, scale, degrees_of_freedom, two invalid fields at once) |
+| D3.3 | zero-width Type B with invalid beta or d | S: missing_conjuncts_both_types (type_b_trapezoidal(0, 2) named beta; type_b_curvilinear_trapezoidal(0, 1) named d) |
+| D3.4 | nonfinite or empty c | S: boundaries_both_types (NaN, +inf, -inf at each index; empty c named c) |
+| D3.4 | negative/nonfinite u | S: boundaries_both_types (u = -1, NaN, +inf, -inf named u) |
+| D3.4 | mismatched lengths | S: boundaries_both_types (c length 1, u length 0 named u) |
+| D3.4 | malformed matrix | S: boundaries_both_types (empty r, r of length 3 named r) |
+| D3.4 | nonunit correlation diagonal | S: boundaries_both_types (diagonal 2 named r); mutants_4_combine_coverage: correlation_checks_every_diagonal_and_uses_its_own_scale |
+| D3.4 | out-of-range entries | S: boundaries_both_types (entry 2, NaN named r) |
+| D3.4 | bit-asymmetric matrix | S: boundaries_both_types (0.5 against 0 named r) |
+| D3.4 | signed-zero symmetry difference | gap: no case with +0 against -0 off the diagonal |
+| D3.5 | rounding-negative form within the G6 bound gives zero | S: boundaries_both_types (covariance with 1 + EPSILON gives exactly 0) |
+| D3.5 | materially negative variance gives NoValue | S: boundaries_both_types (covariance off-diagonal 2 gives NoValue) |
+| D3.5 | true result overflow gives NoValue | S: boundaries_both_types (two MAX terms give NoValue) |
+| D3.6 | scaled combination avoids spurious underflow | S: boundaries_both_types (u = MIN_POSITIVE gives MIN_POSITIVE); S: target_rounding_changes_contract_boundary (subnormal) |
+| D3.6 | scaled combination avoids spurious overflow | combine: no_overflow_and_f32_agrees |
+| D3.6 | Welch avoids fourth-power overflow/underflow | welch: scaled_form_avoids_fourth_power_overflow; S: boundaries_both_types (welch with u = MIN_POSITIVE gives nu) |
+| D3.7 | (yes in table) NaN z rejected, infinite z exact, quantile open interval | S: edges_f32/f64; normal: properties_f64/f32 |
+| D3.8 | nonpositive, infinite, NaN nu rejected | S: edges_f32/f64 (0, -1, NaN, inf named nu for cdf and quantile) |
+| D3.8 | infinite t gives distribution limits | S: boundaries_both_types (student_t_cdf(+-inf, 1) gives 1 and 0 bit for bit) |
+| D3.8 | NaN t rejected | S: edges_f32/f64; S: boundaries_both_types (t before nu) |
+| D3.8 | invalid p rejected | S: edges_f32/f64 (0, 1, NaN named p) |
+| D3.8 | quantile that cannot fit gives NoValue | mutants_3_student_t_summary: quantile_overflow_reports_no_value |
+| D3.9 | (yes in table) | S: edges_f32/f64 (edges_coverage); coverage: validation_both_types |
+| D3.10 | nonpositive/NaN nu rejected | S: boundaries_both_types (0, -0, -1, NaN, -inf named nu) |
+| D3.10 | invalid c/u rejected | S: missing_conjuncts_both_types (NaN c named c; NaN u named u) |
+| D3.10 | all zero weighted terms give NoValue | S: boundaries_both_types (c = 0 gives NoValue) |
+| D3.10 | all infinite nonzero-term nu give infinity | S: boundaries_both_types (nu = inf gives inf) |
+| D3.10 | Type B relative uncertainty zero gives infinity | S: edges_f32/f64 |
+| D3.10 | Type B overflow gives NoValue | S: boundaries_both_types (relative uncertainty MIN_POSITIVE gives NoValue) |
+| D3.11 | empty/nonfinite x rejected | S: derivative_and_mc_boundaries (empty, NaN, +-inf named x; f64) |
+| D3.11 | wrong work/output lengths rejected | S: derivative_and_mc_boundaries (work named work; f64); dual: errors_and_validation_order |
+| D3.11 | invalid i/j rejected | S: derivative_and_mc_boundaries (i, j; f64) |
+| D3.11 | nonfinite model value or derivative gives NoValue | S: derivative_and_mc_boundaries (x = MAX gives NoValue; f64) |
+| D3.11 | second-order negative total gives NoValue | S: derivative_and_mc_boundaries (exact reason text; f64) |
+| D3.12 | budget with r and finite nu gives InvalidInput nu | mutants_4_combine_coverage: budget_reports_probability_before_correlation_degrees_error |
+| D3.12 | inherits component checks | budget: properties_f64/f32 |
+| D3.13 | every active distribution parameter validated | S: distribution_parameter_order_both_types |
+| D3.13 | zero normal deviation and t scale accepted | S: distribution_parameter_order_both_types (degenerate_distributions, nu 0.5, 1, 2) |
+| D3.13 | triangular mode endpoints accepted | S: distribution_parameter_order_both_types; mutants_4_combine_coverage: triangular_upper_mode_is_valid_and_consumes_one_word |
+| D3.13 | equal rectangular/arcsine bounds rejected | S: distribution_parameter_order_both_types (named upper); sampling: invalid_bounds |
+| D3.13 | NoConvergence after 1000 gamma rounds | sampling: gamma_rejection_limit |
+| D3.14 | strictly inside (0, 1) at 0 and u64::MAX | S: boundaries_both_types; sampling: uniform_endpoints_exact |
+| D3.14 | changes only at retained-bit boundaries | S: boundaries_both_types (step - 1, step, step + 1 for each mantissa size) |
+| D3.15 | nonfinite values rejected | summary: route_p_f64/f32 |
+| D3.15 | insufficient values rejected | S: missing_conjuncts_both_types (one value named values); mutants_3_student_t_summary: empirical_rank_zero_is_rejected |
+| D3.15 | invalid p rejected | S: missing_conjuncts_both_types (0, 1, NaN named p) |
+| D3.15 | ties choose the smallest s | S: summary_adjacent_ranks_and_ties (shortest_low = 0; f64) |
+| D3.15 | rank rounding and parity at adjacent probabilities | S: summary_adjacent_ranks_and_ties (p = 0.3125, 0.4375 and their neighbors; f64) |
+| D3.16 | empty inputs / wrong x length rejected | S: mc_digit_and_model_boundaries (x of length 0 named x; f64) |
+| D3.16 | invalid p rejected | mutants_1_monte_carlo: invalid_probabilities_fail_before_evaluating_model |
+| D3.16 | significant_digits outside 1..15 rejected | S: mc_digit_and_model_boundaries (0, 16 named significant_digits; 1, 15 accepted; f64) |
+| D3.16 | nonfinite model output gives NoValue | S: mc_digit_and_model_boundaries (mean MAX gives NoValue; f64) |
+| D3.16 | exhausted adaptive buffer gives NoConvergence | S: missing_conjuncts_both_types (20000-value buffer, 15 digits); mutants_1_monte_carlo: adaptive_batch_size_and_capacity_boundaries |
+| D3.17 | batch size at the coverage transition | S: adaptive_adjacent_probability_batches (p = 0.99, 0.995 and one representable value on each side; f64) |
+| D3.17 | PLAN integer-multiple rule against the spec shorthand recorded | S: adaptive_adjacent_probability_batches: each case states "both" (PLAN c*10000 equals ceil(max(10000, 100/(1-p)))) or "PLAN" (only the PLAN rule gives the batch). Below and at 0.99 and 0.995: both; one step above each: PLAN (20000 and 30000 against shorthand 10001 and 20001) |
+| D3.17 | delta at decimal-exponent transitions | mutants_3_student_t_summary: decimal_exponents_with_multiple_digits; mutants_1_monte_carlo: adaptive_accepts_exactly_reached_tolerance |
+| D3.18 | too few observations rejected | S: missing_conjuncts_both_types (length 0, 1 rejected; 2 accepted) |
+| D3.18 | nonfinite observations rejected | type_a: generated_f64/f32 |
+| D3.18 | unequal pairs rejected | S: missing_conjuncts_both_types (lengths 2 and 1) |
+| D3.18 | constant data give zero s/u and NoValue correlation | S: missing_conjuncts_both_types (covariance of means 0; correlation NoValue); mutants_3_student_t_summary: exactly_one_constant_observation_series |
+| D3.18 | Type B width, beta and d endpoints before zero-width return | S: missing_conjuncts_both_types (beta 0, 1, -EPSILON, 1 + EPSILON, NaN; d 0, a, outside; zero width with invalid beta/d) |
+| D3.19 | invalid or unequal inputs rejected | S: missing_conjuncts_both_types (unequal c/u lengths); contributions: generated_f64/f32 |
+| D3.19 | relative power model rejects zero x | S: missing_conjuncts_both_types (named x) |
+| D3.19 | zero combined uncertainty gives NoValue shares | S: missing_conjuncts_both_types |
+| D3.19 | nonfinite terms/results give NoValue | contributions: generated_f64/f32 |
+| D3.20 | beta in [0, 1] | S: missing_conjuncts_both_types (0, 1 accepted; -EPSILON, 1 + EPSILON named beta) |
+| D3.20 | p in (0, 1) | S: missing_conjuncts_both_types (0, 1, NaN named p) |
+| D3.20 | k nonnegative; infinite k gives one | S: missing_conjuncts_both_types (-1 named k; inf gives 1) |
+| D3.20 | continuous central probabilities on both sides of x = beta | coverage_shapes: generated_rows_and_route_p_both_types |
+| D3.21 | m restricted to 1..100 | S: missing_conjuncts_both_types (0, 101 named m; 1, 100 accepted); coverage_region: boundaries |
+| D3.21 | invalid p/k named | S: missing_conjuncts_both_types (p 0, 1, NaN; k -1) |
+| D3.21 | infinite k gives one | S: missing_conjuncts_both_types (m = 1 and 100) |
+| D3.21 | dimension/probability endpoints obey chi-square limits | coverage_region: boundaries, m1_equals_normal_factor, m2_closed_form |
+| D3.22 | shape/finite constraints, pivots, rank zero | multivariate: boundaries_and_validation_order, generated_bounds_and_errors; mutants_3_student_t_summary: empirical_rank_zero_is_rejected |
+| D3.22 | u32 length guard without huge buffers | gap: no executable witness |
+| D3.23 | semidefinite pivot within threshold accepted as zero column | mutants_1_monte_carlo: correlated_zero_variance_and_work_boundary |
+| D3.23 | below negative threshold gives NoValue; malformed covariance named v | mc_correlated: rows_f64/f32 |
+| D3.24 | finite ordered endpoints | S: missing_conjuncts_both_types (low = inf named low; high < low named high) |
+| D3.24 | nonnegative U | S: missing_conjuncts_both_types (-0.5 named u_expanded) |
+| D3.24 | positive u_mc | S: missing_conjuncts_both_types (0 named u_mc) |
+| D3.24 | significant_digits 1..6 | S: missing_conjuncts_both_types (0, 7 named; 1, 6 accepted) |
+| D3.24 | overflowed endpoint differences give NoValue; equality with delta passes | gum_validation: replay_and_properties |
+| D3.25 | separately target-rounded inputs give the type-specific result | S: target_rounding_changes_contract_boundary (normal_quantile p, Type B width, subnormal combine) |
+| D3.26 | InvalidInput reachable with payload and Display | S: missing_conjuncts_both_types (normal_quantile(0) displays "invalid input p: ") |
+| D3.26 | NoValue reachable with Display | S: missing_conjuncts_both_types (two MAX terms display "no value: ") |
+| D3.26 | NoConvergence reachable with Display | S: missing_conjuncts_both_types (exhausted adaptive buffer displays "no convergence: ") |
+| D3.26 | core::error::Error caller compiles | S: missing_conjuncts_both_types (as_error takes &dyn core::error::Error) |
+
 ## D6 item audit (documentation-only recheck)
 
 This audit records defects for a later authorized documentation row. None of the five D6

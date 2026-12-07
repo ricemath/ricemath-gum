@@ -1794,12 +1794,13 @@ fn missing_conjuncts<T: Float>() {
         ));
     }
     // D3.18: Type A lengths, constants and pairs; Type B beta and d endpoints.
-    assert!(type_a_evaluation::<T>(&[]).is_err());
-    assert!(type_a_evaluation(&[o]).is_err());
+    assert_eq!(err_name(type_a_evaluation::<T>(&[])), "values");
+    assert_eq!(err_name(type_a_evaluation(&[o])), "values");
+    assert_eq!(err_name(type_a_evaluation(&[nan, o])), "values");
     assert!(type_a_evaluation(&[o, t(2.0)]).is_ok());
     same(type_a_covariance_of_means(&[o, o], &[o, o]).unwrap(), z);
     assert!(no_value(type_a_correlation(&[o, o], &[o, t(2.0)])));
-    assert!(type_a_correlation(&[o, t(2.0)], &[o]).is_err());
+    assert_eq!(err_name(type_a_correlation(&[o, t(2.0)], &[o])), "y");
     for beta in [z, o] {
         assert!(type_b_trapezoidal(o, beta).is_ok());
     }
@@ -1818,7 +1819,8 @@ fn missing_conjuncts<T: Float>() {
         "x"
     ));
     assert!(no_value(contribution_shares(&[z], &[o], &mut [z])));
-    assert!(uncertainty_contributions(&[o], &[o, o], &mut [z]).is_err());
+    assert_eq!(err_name(uncertainty_contributions(&[o], &[o, o], &mut [z])), "u");
+    assert_eq!(err_name(uncertainty_contributions(&[o], &[o], &mut [])), "out");
     same(uncertainty_contributions(&[z], &[o], &mut [o]).unwrap(), z);
     // D3.20: trapezoidal beta [0,1], p (0,1), k >= 0, infinite k gives one.
     for beta in [z, o] {
