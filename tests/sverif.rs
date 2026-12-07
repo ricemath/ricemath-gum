@@ -213,7 +213,6 @@ fn properties_f32() {
 }
 
 #[test]
-#[ignore = "F3 open: fresh replay silently accepts nonfinite oracle values and scales"]
 fn nonfinite_reference_is_rejected() {
     let row = TABLE.lines().find(|line| !line.starts_with('#')).unwrap();
     for column in [2, 3] {
