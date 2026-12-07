@@ -63,6 +63,24 @@ fn cdf_at_zero_is_one_half<T: Float>() {
 }
 
 #[test]
+fn scratch_sweep() {
+    use ricemath_gum::{normal_quantile, student_t_quantile};
+    let mut h: u64 = 0;
+    let mut errs = 0;
+    for i in 1..20000_u32 {
+        let p = f64::from(i) / 20000.0;
+        for v in [normal_quantile(p), normal_quantile(p * 1e-200), student_t_quantile(p, 3.0), student_t_quantile(p, 0.7), student_t_cdf(p * 40.0 - 20.0, 2.5)] {
+            match v { Ok(x) => h = h.rotate_left(5) ^ x.to_bits(), Err(_) => errs += 1 }
+        }
+        let pf = i as f32 / 20000.0;
+        for v in [normal_quantile(pf), student_t_quantile(pf, 3.0), student_t_cdf(pf * 40.0 - 20.0, 2.5_f32)] {
+            match v { Ok(x) => h = h.rotate_left(5) ^ u64::from(x.to_bits()), Err(_) => errs += 1 }
+        }
+    }
+    println!("SWEEP {h:x} {errs}");
+}
+
+#[test]
 fn student_t_cdf_at_zero() {
     cdf_at_zero_is_one_half::<f64>();
     cdf_at_zero_is_one_half::<f32>();
