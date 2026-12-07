@@ -184,7 +184,6 @@ fn model_field<T: Float>(parts: &[&str], g: &[Vec<T>]) -> Result<T, Error> {
             x,
             &g[1],
             &mut vec![jet::Jet::constant(T::NAN); x.len()],
-            &mut c,
         ),
         "uncertainty_budget" => {
             let b = budget::uncertainty_budget(

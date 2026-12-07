@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import argparse
 import importlib
-import operator
 import struct
 import sys
 from datetime import UTC, datetime
@@ -232,6 +231,31 @@ for m, pts in MODEL_POINTS.items():
         for f in DERIV_FIELDS:
             POINTS[f"mixed_derivatives:{m}:0:{n - 1}:{f}"] = [(x,) for x in pts]
 
+# Each output entry has its own independently evaluated reference and scale.
+for fn in ("uncertainty_contributions", "contribution_shares"):
+    rows = POINTS.pop(fn)
+    POINTS[f"{fn}:return"] = rows
+    for i in range(max(len(g[0]) for g in rows)):
+        POINTS[f"{fn}:{i}"] = [g for g in rows if len(g[0]) > i]
+for model, pts in MODEL_POINTS.items():
+    n = NIN[model]
+    u = tuple(0.0171 + 0.0031*i for i in range(n))
+    nu = tuple(5.5 + 3.0*i for i in range(n))
+    for i in range(n):
+        POINTS[f"uncertainty_budget:{model}:c{i}"] = [(pts[0], u, nu, (0.9545,))]
+for m, c, v in (
+    (1, (0.7131, -2.4137, 5.3171), V3),
+    (2, (0.7131, -2.4137, 1.3171, 0.371), (0.71, 0.13, 0.13, 1.31)),
+    (3, (0.7131, -2.4137, 1.3171, 0.371, -0.57, 2.31), (0.71, 0.13, 0.13, 1.31)),
+):
+    for i in range(m*m):
+        POINTS.setdefault(f"output_covariance:{i}", []).append((c, v, (float(m),)))
+    # Independent positive-definite output covariance input.
+    cov = tuple(0.7131 + 0.31*i if i == j else 0.0713
+                for i in range(m) for j in range(m))
+    for i in range(m*m):
+        POINTS.setdefault(f"output_correlation:{i}", []).append((cov, (), (float(m),)))
+
 ORACLES = {
     "normal_cdf": lambda a: fm.ncdf(a[0]),
     "normal_quantile": lambda a: fm.nquantile(a[0]),
@@ -330,6 +354,8 @@ def _gv(key: str, g: list[list[mp.mpf]]) -> mp.mpf:
 def _budget(m: str, f: str, g: list[list[mp.mpf]]) -> mp.mpf:
     x, u, nu, p = g
     c = [fm.sym_derivative(m, x, fm.unit_orders(len(x), i)) for i in range(len(x))]
+    if f.startswith("c") and f[1:].isdigit():
+        return c[int(f[1:])]
     uc = fm.combined(c, u)
     neff = fm.effective_dof(c, u, nu)
     k = fm.coverage_factor(p[0], neff)
@@ -355,8 +381,16 @@ def _summary_ctx(parts: list[str], g: list[list[mp.mpf]]) -> mp.mpf:
             "degrees_of_freedom": mp.mpf(n - 1),
         }[parts[1]]
     if fn == "mc_summary":
-        r = fm.summary([float(v) for v in g[0]], float(g[1][0]), operator.sub)
-        return mp.mpf(r[MC_FIELDS[parts[1]]])
+        v, p = sorted(g[0]), g[1][0]
+        mean, sd = _mean_sd(v)
+        # Nearest-rank symmetric interval, shortest span with ceil(p*n) entries.
+        n = len(v)
+        q = int(mp.floor((1-p)*n/2))
+        width = int(mp.ceil(p*n))
+        start = min(range(n-width+1), key=lambda i: v[i+width-1]-v[i])
+        return {"mean": mean, "standard_uncertainty": sd,
+                "symmetric_low": v[q], "symmetric_high": v[n-1-q],
+                "shortest_low": v[start], "shortest_high": v[start+width-1]}[parts[1]]
     if fn == "gum_validation":
         return _gv(parts[1], g)
     raise KeyError(parts[0])
@@ -368,6 +402,20 @@ def _ctx(name: str, g: list[list[mp.mpf]]) -> mp.mpf:
     fn = parts[0]
     if fn in {"type_a_evaluation", "mc_summary", "gum_validation"}:
         return _summary_ctx(parts, g)
+    if fn in {"uncertainty_contributions", "contribution_shares"}:
+        if parts[1] == "return":
+            return fm.combined(g[0], g[1])
+        i = int(parts[1])
+        a = [abs(c) * u for c, u in zip(g[0], g[1], strict=True)]
+        return a[i] if fn == "uncertainty_contributions" else a[i] ** 2 / mp.fsum(v*v for v in a)
+    if fn in {"output_covariance", "output_correlation"}:
+        m, index = int(g[2][0]), int(parts[1])
+        i, j = divmod(index, m)
+        if fn == "output_correlation":
+            return g[0][index] / mp.sqrt(g[0][i*m+i] * g[0][j*m+j])
+        n = len(g[0]) // m
+        return mp.fsum(g[0][i*n+a] * g[1][a*n+b] * g[0][j*n+b]
+                       for a in range(n) for b in range(n))
     if fn == "sensitivity_coefficients":
         x = g[0]
         if parts[2] == "y":
@@ -414,12 +462,16 @@ def scale(name: str, g: list[list[float]], o: mp.mpf) -> mp.mpf:
     """|o| + sum |a_i do/da_i| (the rounding of each argument), as in the fixture header."""
     if name.rsplit(":", maxsplit=1)[-1] in EXACT_FIELDS:
         return mp.mpf(0)
+    if mp.isinf(o):
+        return mp.mpf(0)
     s = abs(o)
     skip = NO_SCALE.get(name, set())
     if name.startswith("mc_summary"):
         skip = {("p",)}
     for gi, grp in enumerate(g):
         if name.startswith(("mc_summary", "gum_validation:passed")) and gi == 1:
+            continue
+        if name.startswith(("output_covariance", "output_correlation")) and gi == 2:
             continue
         if name.startswith("uncertainty_budget") and gi == 3:
             continue
@@ -491,7 +543,7 @@ def main() -> None:
     today = datetime.now(tz=UTC).date().isoformat()
     out.append(
         f"# generator: tools/sverif/fresh_points.py {today} "
-        f"mpmath {mp.__version__} upstream {version}"
+        f"mpmath {mp.__version__} precision 60 digits upstream {version}"
     )
     out.append(
         "# columns: function; args (float32-exact decimals); oracle (17 digits); "
@@ -507,7 +559,7 @@ def main() -> None:
             o = oracle(name, g)
             sc = scale(name, g, o)
             a = flat
-            args = "|".join(",".join(repr(v) for v in grp) for grp in g)
+            args = "|".join(",".join(repr(v) for v in grp) or "-" for grp in g)
             row = [name, args, mp.nstr(o, 17), mp.nstr(sc, 17)]
             row.append(upstream(ns.upstream_src, name, list(a)))
             out.append("\t".join(row))
