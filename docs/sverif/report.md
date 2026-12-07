@@ -6,6 +6,34 @@ This supersedes the earlier report. `yes` means the named evidence establishes t
 `SKIPPED` means a required source or tool remains unavailable. No numerical production defect
 was demonstrated. The overall grade remains B because verification findings remain open.
 
+## Recheck 2 (after the R2 fix rows)
+
+Date: 2026-12-07. Base: `b3327af0`, after the merge of all six R2 fix rows. This section
+supersedes the grade line of revision 2; the new grade line is the last line of this file.
+
+- `cargo test --offline --test sverif`: 27 passed, 0 failed, 0 ignored, 0.24 s. No test of
+  tests/sverif.rs carries `#[ignore]`; no ignore was removed by this row because the fix rows
+  had removed all of them. `fresh_replay_covers_every_numerical_export` and
+  `nonfinite_reference_is_rejected` are active and pass.
+- New active evidence from the fix rows, mapped to statements in the table below:
+  `shared_surface_both_types` and `foreign_float_implementation_is_rejected_by_seal` (D1.22
+  to D1.24); `nonnegative_third_derivative_increases_variance` (D4.4); `identities_both_types`
+  (strict p monotonicity of k for D4.8, positive-scale correlation invariance for D4.18,
+  common translation and reflection of the validation result for D4.21);
+  `infinite_degrees_of_freedom_is_exact` and `nonfinite_reference_is_rejected` (D7.2).
+- Tests named by the R2-3 row but not mapped case by case in this report:
+  `edges_f32/f64`, `boundaries_both_types`, `distribution_parameter_order_both_types`,
+  `target_rounding_changes_contract_boundary`, `derivative_and_mc_boundaries`,
+  `mc_digit_and_model_boundaries`, `adaptive_adjacent_probability_batches`,
+  `summary_adjacent_ranks_and_ties`. They pass, but the D3 rows need a conjunct-by-conjunct
+  map to them before a D3 row can be `yes`. The R2-3 row did not write that map.
+- Oracle tool retry: running Python (system or the isolated oracle interpreter) needed an
+  approval that this session did not have, so `fresh_points.py --check-duplicates` was not
+  rerun here. The table and generator are unchanged since R2-2, whose run is recorded above.
+- D1.27 stays SKIPPED: importable packages are not the upstream documentation inventories
+  that the statement needs (see the D1.27 section).
+- Gate: see "Gate recheck 2" at the end of this file.
+
 ## Deterministic fresh replay update
 
 This task extends `tests/sverif.rs::fresh_points_f64` and `fresh_points_f32` to
