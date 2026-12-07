@@ -1824,6 +1824,18 @@ fn independent_routes_account_for_every_function_and_precision() {
             assert!(row.contains(requirement), "{name}: missing {requirement}");
         }
         assert!(row.contains("tests/"), "{name}: no executable evidence");
+        let x = row.split("X:").nth(1).unwrap_or("");
+        assert!(
+            !x.trim_start().starts_with(';') && !x.trim_start().starts_with("P:"),
+            "{name}: X must be named or marked unavailable"
+        );
+        if name.starts_with("coverage_region_") {
+            assert!(
+                row.contains("`tests/sverif.rs::coverage_region_route_p_f32` (f32)")
+                    && !row.contains("f32 P unavailable"),
+                "{name}: f32 coverage-region P must be mapped"
+            );
+        }
         count += 1;
     }
     assert_eq!(count, 43);
