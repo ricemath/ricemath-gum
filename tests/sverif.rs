@@ -14,7 +14,7 @@ use ricemath_gum::{budget, combine, dual, jet, second_order, summary, welch};
 
 use ricemath_gum::coverage::{coverage_factor, coverage_probability, expanded_uncertainty};
 use ricemath_gum::{
-    Error, Float, normal_cdf, normal_quantile, student_t_cdf, student_t_quantile,
+    Error, Float, Scalar, normal_cdf, normal_quantile, student_t_cdf, student_t_quantile,
     type_b_degrees_of_freedom,
 };
 
@@ -237,6 +237,7 @@ fn replay_table<T: Float>(table: &str, function: &str) -> usize {
             .split('|')
             .map(|g| {
                 g.split(',')
+                    .filter(|v| *v != "-")
                     .map(|v| T::from_f64(v.parse().unwrap()))
                     .collect()
             })

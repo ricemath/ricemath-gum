@@ -493,18 +493,52 @@ def scale(name: str, g: list[list[float]], o: mp.mpf) -> mp.mpf:
 
 
 def fixture_keys() -> set[tuple[str, tuple[float, ...]]]:
-    """Set of (function, args) of tests/fixtures/, as float64 and as float32."""
+    """Read main and every spec-named data table, including each target-type twin.
+
+    Project table storage to the arguments actually passed to each function; output
+    entry selectors and unused columns are not numerical inputs. Compare after both
+    binary64 and binary32 rounding, not by decimal spelling.
+    """
+    paths = {ROOT / "tests/fixtures/values.tsv", ROOT / "tests/fixtures/values_f32.tsv"}
+    for spec in (ROOT / "spec").glob("*.yaml"):
+        for line in spec.read_text().splitlines():
+            if line.startswith("fixture:"):
+                path = (ROOT / "tests/fixtures" / line.split()[1]).resolve()
+                paths.add(path)
+                twin = path.with_name(path.stem + "_f32.tsv")
+                if twin.exists():
+                    paths.add(twin)
     keys = set()
-    for fn in ("values.tsv", "values_f32.tsv"):
-        for line in (ROOT / "tests" / "fixtures" / fn).read_text().splitlines():
+    for path in sorted(paths):
+        for line in path.read_text().splitlines():
             if line.startswith(("#", "function")):
                 continue
             f = line.split("\t")
-            if len(f) < 4 or f[3] == "-":
+            name = f[0]
+            # Packed stochastic tables have no corresponding fresh group here.
+            if name not in {n.split(":")[0] for n in POINTS}:
                 continue
-            args = [float(v) for v in f[3].split(",")]
-            keys.add((f[0], tuple(args)))
-            keys.add((f[0], tuple(f32(v) for v in args)))
+            stem = path.stem.removesuffix("_f32")
+            if stem == "values":
+                cells = [f[3]]
+            elif stem == "type_a":
+                cells = [f[2]] if name == "type_a_evaluation" else f[2:4]
+            elif stem == "contributions":
+                cells = f[2:5] if name == "relative_uncertainty_power_model" else [f[2], f[4]]
+            elif stem in {"type_b", "coverage_shapes", "coverage_region"}:
+                cells = [f[1]] if name in {
+                    "type_b_rectangular", "type_b_triangular", "type_b_arcsine",
+                    "coverage_factor_arcsine"} else f[1:3]
+            elif stem == "gum_validation":
+                cells = [f[2]]
+            elif stem == "multivariate":
+                a = f[2].split(",")
+                cells = [",".join(a[2:]), a[1]]
+            else:
+                raise ValueError(f"no argument decoder for spec data {path}")
+            args = tuple(float(v) for cell in cells if cell != "-" for v in cell.split(","))
+            keys.add((name, args))
+            keys.add((name, tuple(f32(v) for v in args)))
     return keys
 
 
@@ -553,7 +587,8 @@ def main() -> None:
         for raw in rows:
             g = groups_of(raw)
             flat = tuple(chain.from_iterable(g))
-            if (name.split(":")[0], flat) in keys:
+            if any((name.split(":")[0], tuple(cast(v) for v in flat)) in keys
+                   for cast in (float, f32)):
                 msg = f"input of {name} is in the fixtures: {flat}"
                 raise SystemExit(msg)
             o = oracle(name, g)
