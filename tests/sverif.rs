@@ -656,7 +656,7 @@ impl ricemath_gum::RandomSource for rng::SplitMix64 {
 
 struct Affine;
 impl<T: Float> ricemath_gum::Model<T> for Affine {
-    fn eval<S: ricemath_gum::Scalar<T>>(&self, x: &[S]) -> S {
+    fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
         if x.len() == 1 {
             x[0]
         } else {
