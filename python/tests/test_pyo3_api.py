@@ -175,25 +175,6 @@ def test_output_slices_are_written() -> None:
         _check(list(out) == expected, f"{type(out)}: {list(out)} != {expected}")
 
 
-SWITCH = """
-import importlib.util, sys
-spec = importlib.util.spec_from_file_location("pyrmgum._native_pyo3", sys.argv[1])
-if sys.argv[2] == "present":
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    sys.modules["pyrmgum._native_pyo3"] = module
-else:
-    sys.modules["pyrmgum._native_pyo3"] = None
-import pyrmgum
-tail = [f.__module__.rsplit(".", 1)[-1] for f in (pyrmgum.normal_cdf, pyrmgum.sample)]
-print(*tail, pyrmgum.InvalidInputError.__module__)
-try:
-    pyrmgum.mc_summary([1.0, 2.0], 2.0)
-except pyrmgum.InvalidInputError:
-    print("caught")
-"""
-
-
 @pytest.mark.parametrize(
     ("mode", "expected"),
     [
@@ -208,9 +189,31 @@ def test_import_switch(mode: str, expected: str) -> None:
         **os.environ,
         "PYTHONPATH": str(ROOT / "python"),
         "PYTHONDONTWRITEBYTECODE": "1",
+        "PYO3_LIBRARY": str(library),
+        "PYO3_MODE": mode,
     }
     done = subprocess.run(
-        [sys.executable, "-c", SWITCH, str(library), mode],
+        [
+            sys.executable,
+            "-c",
+            """
+import importlib.util, os, sys
+spec = importlib.util.spec_from_file_location("pyrmgum._native_pyo3", os.environ["PYO3_LIBRARY"])
+if os.environ["PYO3_MODE"] == "present":
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    sys.modules["pyrmgum._native_pyo3"] = module
+else:
+    sys.modules["pyrmgum._native_pyo3"] = None
+import pyrmgum
+tail = [f.__module__.rsplit(".", 1)[-1] for f in (pyrmgum.normal_cdf, pyrmgum.sample)]
+print(*tail, pyrmgum.InvalidInputError.__module__)
+try:
+    pyrmgum.mc_summary([1.0, 2.0], 2.0)
+except pyrmgum.InvalidInputError:
+    print("caught")
+""",
+        ],
         capture_output=True,
         text=True,
         env=env,
