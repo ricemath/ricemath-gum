@@ -44,6 +44,19 @@ was demonstrated. The overall grade remains B because verification findings rema
   Existing property tests below were read before assigning their evidence; this is a recheck,
   not a claim of blind test authorship. Fixture replay is not relabeled as fresh-point evidence.
 
+## Gate recheck
+
+The prescribed command used `TMPDIR` and `XDG_CACHE_HOME` under target, with `nice -n 10`.
+It exits 1 during MATLAB/Octave tests. Both replay summaries report zero differences
+(3 error-kind rows and 3,833 full rows). Per-file BIST counts identify `test_pkg.m`:
+2/3 pass. A verbose rerun of that file reports `Package output must be outside the checkout`
+in its first test, which chooses its package staging folder with `tempname()`.
+The mandated local TMPDIR therefore conflicts with the existing packaging destination guard.
+No protected packaging or gate file was changed. Excel and XLL stages were not reached
+in this gate attempt; previous evidence is not presented as a new successful gate.
+Final focused std/no_std replay passes (6 tests, 2 finding-linked ignores), as does final
+workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
+
 ## Findings
 
 - F1 **open, grade B**: fresh-point coverage, remaining boundary/identity assertions,
@@ -64,6 +77,13 @@ was demonstrated. The overall grade remains B because verification findings rema
   `F3: nonfinite reference column 2 was accepted`. A generator retry also emits a nan scale
   for a mathematically infinite result. This is a verification weakness, not evidence of
   a wrong core numerical value. Neither generator mathematics nor replay acceptance was fixed.
+
+- F4 **open, grade B**: the required gate environment conflicts with the MATLAB package
+  test's existing destination guard. `matlab/tests/test_pkg.m` is its failing native
+  regression; it is not ignored or changed by this row. The failure occurs before package
+  installation and demonstrates a test-environment conflict, not a numerical discrepancy.
+  Reproduction and the exact rejection are recorded above. A separate follow-up must
+  reconcile the temporary-directory policy without weakening protected-source checks.
 
 ## Statements
 
@@ -188,6 +208,6 @@ was demonstrated. The overall grade remains B because verification findings rema
 | D7.4 | no | F1/F3: ignored regression reasons name open findings; SVERIF Type B negative-input check uses is_err rather than matching the declared class/field |
 | D7.5 | no | F1: existing mutants_1 through mutants_4 suites pass; complete mutation-to-criterion map for every named failure mode remains absent |
 | D7.6 | yes | SVERIF tests execute in 0.12 s; new regressions use one header or one retained row; diff contains no Petri or production change |
-| D7.7 | no | Gate recheck in progress; final result recorded below |
+| D7.7 | no | F4: prescribed gate exits 1 at Octave test_pkg.m (2/3 passed): local TMPDIR puts the package output inside the checkout, which build_pkg rejects; GATE GREEN not reached |
 
 SVERIF: B 2026-12-06 392a32dd900a24a0b667eb611149f16cf854ae99
