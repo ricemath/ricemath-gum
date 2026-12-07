@@ -11,6 +11,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict, PyTuple};
 use ricemath_gum::Error;
 
+mod functions;
+
 /// The status of success.
 const OK: i32 = 0;
 /// The status kind of an invalid input.
@@ -185,7 +187,7 @@ fn error_for(module: &Bound<'_, PyModule>, code: i32, detail: Detail) -> PyResul
 }
 
 /// Convert a core error into the Python exception that the ctypes layer raises for its status.
-fn convert(module: &Bound<'_, PyModule>, e: &Error, inputs: &[&str]) -> PyErr {
+pub(crate) fn convert(module: &Bound<'_, PyModule>, e: &Error, inputs: &[&str]) -> PyErr {
     let code = status_of(e, inputs);
     error_for(module, code, detail_of(e, code)).unwrap_or_else(|err| err)
 }
@@ -331,5 +333,5 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
         }
     }
     module.add("KINDS", kinds)?;
-    Ok(())
+    functions::register(module)
 }
