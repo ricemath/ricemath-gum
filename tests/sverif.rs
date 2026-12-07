@@ -1391,12 +1391,10 @@ type Law<T> = (
     u64,
 );
 
-/// D4.10: support, seed reproduction and moment bounds for each law.
-fn sampling_identities<T: Float>() {
-    use ricemath_gum::sample;
+/// The five D4.10 laws with moments derived before sampling.
+fn sampling_laws<T: Float>() -> [Law<T>; 5] {
     let t = T::from_f64;
-    let n = 10_000.0_f64;
-    let laws: [Law<T>; 5] = [
+    [
         (
             Distribution::Normal {
                 mean: T::ONE,
@@ -1454,8 +1452,14 @@ fn sampling_identities<T: Float>() {
             None,
             4105,
         ),
-    ];
-    for (law, support, mean, var, radius, seed) in laws {
+    ]
+}
+
+/// D4.10: support, seed reproduction and moment bounds for each law.
+fn sampling_identities<T: Float>() {
+    use ricemath_gum::sample;
+    let n = 10_000.0_f64;
+    for (law, support, mean, var, radius, seed) in sampling_laws::<T>() {
         let draw = |seed: u64| -> Vec<T> {
             let mut rng = rng::SplitMix64::new(seed);
             (0..10_000)
@@ -1490,7 +1494,7 @@ fn sampling_identities<T: Float>() {
     }
 }
 
-/// D4.11: mc_summary sorts, keeps the mean between the extrema, shortest <= symmetric.
+/// D4.11: `mc_summary` sorts, keeps the mean between the extrema, shortest <= symmetric.
 fn summary_identities<T: Float>() {
     let sets: [&[f64]; 3] = [
         &[3.0, -1.0, 7.0, 0.5, 2.0, 2.0, 9.5, -4.0, 1.0, 6.0],
@@ -1570,7 +1574,7 @@ fn monte_carlo_identities<T: Float>() {
     assert_eq!((c.batches, c.trials), (2, 20_000), "D4.12 two batches");
 }
 
-/// D7.4: each Type B negative or out-of-range input returns InvalidInput with its declared field.
+/// D7.4: each Type B negative or out-of-range input returns `InvalidInput` with its declared field.
 fn type_b_declared_errors<T: Float>() {
     let neg = T::from_f64(-0.5);
     assert!(invalid(
