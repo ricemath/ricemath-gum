@@ -340,3 +340,112 @@ also when a consuming function has stronger documentation.
 | `src/summary.rs::TypeA` members | `mean`, `standard_deviation`, `standard_uncertainty`, `degrees_of_freedom` |
 | `src/summary.rs::McSummary` members | `mean`, `standard_uncertainty`, `symmetric_low`, `symmetric_high`, `shortest_low`, `shortest_high` |
 | `src/summary.rs::GumValidation` members | `d_low`, `d_high`, `delta`, `passed` |
+
+Binding inventory: each explicitly listed name below has U/D/M/E:guide plus open B2;
+C/F/A:open B1. This is an item-by-item open disposition, not a blanket documentation pass.
+Nested public fields and callback signatures are part of their enclosing declaration.
+Private helpers (leading underscore, Go lowercase, C static, MATLAB local helpers) are
+excluded. Exported aliases refer to the original contract. The C header is the canonical
+inventory for both Rust C exports and the generated MATLAB MEX dispatch.
+
+| Declaration source | Named binding items with the above dispositions |
+|---|---|
+| `capi/include/ricemath_gum.h` | `RM_GUM_MAX_INPUTS`, `RM_GUM_OK`, `RM_GUM_INVALID_INPUT`, `RM_GUM_NO_VALUE`, `RM_GUM_NO_CONVERGENCE`, `RM_GUM_NULL_POINTER`, `RM_GUM_PANIC`, `RM_GUM_UNKNOWN_ERROR`, `RM_GUM_DETAIL_EXPECTED`, `RM_GUM_DETAIL_FOUND`, `RM_GUM_DETAIL_INDEX`, `RM_GUM_DETAIL_EXPECTED_VALUE`, `RM_GUM_DETAIL_FOUND_VALUE`, `RM_GUM_DIST_NORMAL`, `RM_GUM_DIST_RECTANGULAR`, `RM_GUM_DIST_TRIANGULAR`, `RM_GUM_DIST_ARCSINE`, `RM_GUM_DIST_STUDENT_T`, `rm_gum_error_detail`, `rm_gum_distribution`, `rm_gum_distribution_f32`, `rm_gum_mc_summary_values`, `rm_gum_mc_summary_values_f32`, `rm_gum_mc_result`, `rm_gum_mc_result_f32`, `rm_gum_random_fn`, `rm_gum_model_fn`, `rm_gum_model_fn_f32`, `rm_gum_taylor_fn`, `rm_gum_taylor_fn_f32`, `rm_gum_error_kind`, `rm_gum_error_kind_name`, `rm_gum_version`, `rm_gum_normal_cdf`, `rm_gum_normal_cdf_f32`, `rm_gum_normal_quantile`, `rm_gum_normal_quantile_f32`, `rm_gum_student_t_cdf`, `rm_gum_student_t_cdf_f32`, `rm_gum_student_t_quantile`, `rm_gum_student_t_quantile_f32`, `rm_gum_coverage_factor`, `rm_gum_coverage_factor_f32`, `rm_gum_expanded_uncertainty`, `rm_gum_expanded_uncertainty_f32`, `rm_gum_coverage_probability`, `rm_gum_coverage_probability_f32`, `rm_gum_type_b_degrees_of_freedom`, `rm_gum_type_b_degrees_of_freedom_f32`, `rm_gum_combined_standard_uncertainty`, `rm_gum_combined_standard_uncertainty_f32`, `rm_gum_combined_standard_uncertainty_correlated`, `rm_gum_combined_standard_uncertainty_correlated_f32`, `rm_gum_combined_standard_uncertainty_covariance`, `rm_gum_combined_standard_uncertainty_covariance_f32`, `rm_gum_effective_degrees_of_freedom`, `rm_gum_effective_degrees_of_freedom_f32`, `rm_gum_uniform_open`, `rm_gum_uniform_open_f32`, `rm_gum_mc_summary`, `rm_gum_mc_summary_f32`, `rm_gum_sample`, `rm_gum_sample_f32`, `rm_gum_monte_carlo_fixed`, `rm_gum_monte_carlo_fixed_f32`, `rm_gum_monte_carlo_adaptive`, `rm_gum_monte_carlo_adaptive_f32`, `rm_gum_sensitivity_coefficients`, `rm_gum_sensitivity_coefficients_f32`, `rm_gum_mixed_derivatives`, `rm_gum_mixed_derivatives_f32`, `rm_gum_coverage_factor_trapezoidal`, `rm_gum_coverage_factor_trapezoidal_f32`, `rm_gum_coverage_probability_trapezoidal`, `rm_gum_coverage_probability_trapezoidal_f32`, `rm_gum_coverage_factor_arcsine`, `rm_gum_coverage_factor_arcsine_f32`, `rm_gum_type_b_rectangular`, `rm_gum_type_b_rectangular_f32`, `rm_gum_type_b_triangular`, `rm_gum_type_b_triangular_f32`, `rm_gum_type_b_arcsine`, `rm_gum_type_b_arcsine_f32`, `rm_gum_type_b_trapezoidal`, `rm_gum_type_b_trapezoidal_f32`, `rm_gum_type_b_curvilinear_trapezoidal`, `rm_gum_type_b_curvilinear_trapezoidal_f32`, `rm_gum_relative_uncertainty_power_model`, `rm_gum_relative_uncertainty_power_model_f32`, `rm_gum_type_a_covariance_of_means`, `rm_gum_type_a_covariance_of_means_f32`, `rm_gum_type_a_correlation`, `rm_gum_type_a_correlation_f32`, `rm_gum_coverage_region_probability`, `rm_gum_coverage_region_probability_f32`, `rm_gum_coverage_region_factor`, `rm_gum_coverage_region_factor_f32`, `rm_gum_uncertainty_contributions`, `rm_gum_uncertainty_contributions_f32`, `rm_gum_contribution_shares`, `rm_gum_contribution_shares_f32`, `rm_gum_output_covariance`, `rm_gum_output_covariance_f32`, `rm_gum_output_correlation`, `rm_gum_output_correlation_f32`, `rm_gum_type_a_evaluation`, `rm_gum_type_a_evaluation_f32`, `rm_gum_gum_validation`, `rm_gum_gum_validation_f32`, `rm_gum_mc_multivariate_summary`, `rm_gum_mc_multivariate_summary_f32`, `rm_gum_mc_coverage_region_factor`, `rm_gum_mc_coverage_region_factor_f32`, `rm_gum_second_order_standard_uncertainty`, `rm_gum_second_order_standard_uncertainty_f32`, `rm_gum_uncertainty_budget`, `rm_gum_uncertainty_budget_f32`, `rm_gum_monte_carlo_fixed_correlated`, `rm_gum_monte_carlo_fixed_correlated_f32` |
+| `wasm/js/gum.d.ts` | `STATUS`, `GumError`, `Values`, `McSummary`, `McResult`, `Budget`, `Derivatives`, `Sensitivity`, `TypeA`, `GumValidation`, `Contributions`, `Shares`, `MultivariateSummary`, `Functions`, `GumModule`, `load`, `constructor`, `status`, `code`, `input`, `reason`, `call`, `normalCdf`, `normalQuantile`, `studentTCdf`, `studentTQuantile`, `coverageFactor`, `expandedUncertainty`, `coverageProbability`, `typeBDegreesOfFreedom`, `combinedStandardUncertainty`, `combinedStandardUncertaintyCorrelated`, `combinedStandardUncertaintyCovariance`, `effectiveDegreesOfFreedom`, `uniformOpen`, `mcSummary`, `sample`, `monteCarloFixed`, `monteCarloAdaptive`, `uncertaintyBudget`, `sensitivityCoefficients`, `mixedDerivatives`, `secondOrderStandardUncertainty`, `uncertaintyContributions`, `contributionShares`, `relativeUncertaintyPowerModel`, `outputCovariance`, `outputCorrelation`, `coverageFactorTrapezoidal`, `coverageProbabilityTrapezoidal`, `coverageFactorArcsine`, `coverageRegionProbability`, `coverageRegionFactor`, `monteCarloFixedCorrelated`, `typeAEvaluation`, `typeACovarianceOfMeans`, `typeACorrelation`, `gumValidation`, `mcMultivariateSummary`, `mcCoverageRegionFactor`, `typeBRectangular`, `typeBTriangular`, `typeBArcsine`, `typeBTrapezoidal`, `typeBCurvilinearTrapezoidal`, `version`, `exports`, `functionNames`, `f64`, `f32`, `OK`, `INVALID_INPUT`, `NO_VALUE`, `NO_CONVERGENCE`, `NULL_POINTER`, `PANIC`, `UNKNOWN_ERROR`, `BAD_CALL`, `mean`, `standard_uncertainty`, `symmetric_low`, `symmetric_high`, `shortest_low`, `shortest_high`, `summary`, `trials`, `batches`, `numerical_tolerance`, `y`, `combined_standard_uncertainty`, `effective_degrees_of_freedom`, `coverage_factor`, `expanded_uncertainty`, `c`, `value`, `d_i`, `d_j`, `d_ii`, `d_ij`, `d_jj`, `standard_deviation`, `degrees_of_freedom`, `d_low`, `d_high`, `delta`, `passed`, `contributions`, `shares`, `estimate`, `covariance`, `name`, `args`, `z`, `p`, `t`, `nu`, `u_c`, `k`, `relative_uncertainty`, `u`, `r`, `v`, `bits`, `values`, `kind`, `a`, `b`, `seed`, `model`, `distributions`, `capacity`, `significant_digits`, `x`, `i`, `j`, `m`, `u_y`, `beta`, `u_expanded`, `low`, `high`, `u_mc`, `half_width`, `d`, `source` |
+| `go/budget.go` | `UncertaintyBudget`, `UncertaintyContributions`, `ContributionShares`, `RelativeUncertaintyPowerModel`, `Budget` |
+| `go/combine.go` | `CombinedStandardUncertainty`, `CombinedStandardUncertaintyCorrelated`, `CombinedStandardUncertaintyCovariance`, `OutputCovariance`, `OutputCorrelation` |
+| `go/coverage.go` | `CoverageFactorTrapezoidal`, `CoverageProbabilityTrapezoidal`, `CoverageFactorArcsine`, `CoverageFactor`, `ExpandedUncertainty`, `CoverageProbability`, `CoverageRegionProbability`, `CoverageRegionFactor` |
+| `go/dual.go` | `Add`, `Sub`, `Mul`, `Div`, `Neg`, `From`, `Constant`, `Value`, `Sqrt`, `Exp`, `Ln`, `Sin`, `Cos`, `Powi`, `SensitivityCoefficients`, `Dual` |
+| `go/errors.go` | `Error`, `Is`, `ErrInvalidInput`, `ErrNoValue`, `ErrNoConvergence`, `InvalidInputError`, `NoValueError`, `NoConvergenceError` |
+| `go/gum.go` | `Version`, `Float` |
+| `go/jet.go` | `Jet`, `Add`, `Sub`, `Mul`, `Div`, `Neg`, `From`, `Constant`, `Value`, `Sqrt`, `Exp`, `Ln`, `Sin`, `Cos`, `Powi`, `MixedDerivatives`, `Derivatives` |
+| `go/monte_carlo.go` | `MonteCarloFixed`, `MonteCarloFixedCorrelated`, `MonteCarloAdaptive`, `McResult`, `Summary`, `NumericalTolerance` |
+| `go/normal.go` | `NormalCdf`, `NormalQuantile` |
+| `go/sampling.go` | `NewNormal`, `NewRectangular`, `NewTriangular`, `NewArcsine`, `NewStudentT`, `UniformOpen`, `Sample`, `RandomSource`, `DistributionKind`, `Distribution`, `DistributionNormal`, `Kind` |
+| `go/scalar.go` | `Eval`, `EvalFloat`, `Add`, `Sub`, `Mul`, `Div`, `Neg`, `From`, `Constant`, `Sqrt`, `Exp`, `Ln`, `Sin`, `Cos`, `Powi`, `Value`, `Scalar`, `Model`, `Plain`, `ModelFunc` |
+| `go/second_order.go` | `SecondOrderStandardUncertainty` |
+| `go/student_t.go` | `StudentTCdf`, `StudentTQuantile` |
+| `go/summary.go` | `TypeAEvaluation`, `TypeACovarianceOfMeans`, `TypeACorrelation`, `NewMcSummary`, `NewGumValidation`, `McMultivariateSummary`, `McCoverageRegionFactor`, `TypeA`, `McSummary`, `Validation`, `Passed` |
+| `go/welch.go` | `EffectiveDegreesOfFreedom`, `TypeBDegreesOfFreedom`, `TypeBRectangular`, `TypeBTriangular`, `TypeBArcsine`, `TypeBTrapezoidal`, `TypeBCurvilinearTrapezoidal` |
+| `go/cgo/gumcgo.go` | `NormalCdf`, `NormalQuantile`, `StudentTCdf`, `StudentTQuantile`, `CoverageFactor`, `ExpandedUncertainty`, `CoverageProbability`, `TypeBDegreesOfFreedom`, `CombinedStandardUncertainty`, `CombinedStandardUncertaintyCorrelated`, `CombinedStandardUncertaintyCovariance`, `EffectiveDegreesOfFreedom`, `UniformOpen`, `NewMcSummary`, `Sample`, `MonteCarloFixed`, `MonteCarloAdaptive`, `NormalCdfF32`, `NormalQuantileF32`, `StudentTCdfF32`, `StudentTQuantileF32`, `CoverageFactorF32`, `ExpandedUncertaintyF32`, `CoverageProbabilityF32`, `TypeBDegreesOfFreedomF32`, `CombinedStandardUncertaintyF32`, `CombinedStandardUncertaintyCorrelatedF32`, `CombinedStandardUncertaintyCovarianceF32`, `EffectiveDegreesOfFreedomF32`, `UniformOpenF32`, `NewMcSummaryF32`, `SampleF32`, `MonteCarloFixedF32`, `MonteCarloAdaptiveF32` |
+| `python/ricemath_gum/__init__.py` | `__version__`, `__all__`, `Distribution`, `DistributionKind`, `GumError`, `InvalidInputError`, `LibraryNotFoundError`, `NoConvergenceError`, `NoValueError`, `NullPointerError`, `PanicError`, `UnknownError` |
+| `python/ricemath_gum/_errors.py` | `GumError`, `InvalidInputError`, `NoValueError`, `NoConvergenceError`, `NullPointerError`, `PanicError`, `UnknownError`, `check` |
+| `python/ricemath_gum/_functions.py` | `DistributionKind`, `Distribution`, `g`, `q`, `w`, `h`, `ao`, `dg`, `r`, `f`, `x`, `u`, `t`, `s` |
+| `python/ricemath_gum/_native.py` | `LibraryNotFoundError`, `Detail`, `taylor`, `argtypes`, `load` |
+| `perl/lib/Math/RiceMath/Gum.pm` | `VERSION`, `EXPORT_OK`, `effective_degrees_of_freedom`, `type_b_degrees_of_freedom`, `type_b_rectangular`, `type_b_triangular`, `type_b_arcsine`, `type_b_trapezoidal`, `type_b_curvilinear_trapezoidal`, `uncertainty_budget`, `uncertainty_contributions`, `contribution_shares`, `relative_uncertainty_power_model`, `combined_standard_uncertainty`, `combined_standard_uncertainty_correlated`, `combined_standard_uncertainty_covariance`, `output_covariance`, `output_correlation`, `normal_cdf`, `normal_quantile`, `uniform_open`, `second_order_standard_uncertainty`, `sensitivity_coefficients`, `mixed_derivatives`, `student_t_cdf`, `student_t_quantile`, `coverage_factor_trapezoidal`, `coverage_probability_trapezoidal`, `coverage_factor_arcsine`, `coverage_factor`, `expanded_uncertainty`, `coverage_probability`, `coverage_region_probability`, `coverage_region_factor`, `type_a_evaluation`, `type_a_covariance_of_means`, `type_a_correlation`, `mc_summary`, `gum_validation`, `mc_multivariate_summary`, `mc_coverage_region_factor`, `monte_carlo_fixed`, `monte_carlo_fixed_correlated`, `monte_carlo_adaptive` |
+| `perl/lib/Math/RiceMath/Gum/Budget.pm` | `new`, `uncertainty_budget`, `uncertainty_contributions`, `contribution_shares`, `relative_uncertainty_power_model`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/Combine.pm` | `combined_standard_uncertainty`, `combined_standard_uncertainty_correlated`, `combined_standard_uncertainty_covariance`, `output_covariance`, `output_correlation`, `VERSION`, `EXPORT_OK`, `PRECISION` |
+| `perl/lib/Math/RiceMath/Gum/Coverage.pm` | `coverage_factor_trapezoidal`, `coverage_probability_trapezoidal`, `coverage_factor_arcsine`, `coverage_factor`, `expanded_uncertainty`, `coverage_probability`, `coverage_region_probability`, `coverage_region_factor`, `EXPORT_OK`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/Dual.pm` | `new`, `constant`, `value`, `sqrt`, `exp`, `ln`, `sin`, `cos`, `powi`, `sensitivity_coefficients`, `VERSION`, `EXPORT_OK` |
+| `perl/lib/Math/RiceMath/Gum/Error.pm` | `new`, `throw`, `kind`, `message`, `name`, `reason`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/Jet.pm` | `new`, `constant`, `value`, `sqrt`, `exp`, `ln`, `sin`, `cos`, `powi`, `mixed_derivatives`, `VERSION`, `EXPORT_OK` |
+| `perl/lib/Math/RiceMath/Gum/Normal.pm` | `normal_cdf`, `normal_quantile`, `EXPORT_OK`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/Sampling.pm` | `uniform_open`, `sample`, `new`, `next_u64`, `EXPORT_OK`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/Scalar.pm` | `new`, `constant`, `value`, `sqrt`, `exp`, `ln`, `sin`, `cos`, `powi`, `eval`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/SecondOrder.pm` | `second_order_standard_uncertainty`, `EXPORT_OK`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/StudentT.pm` | `student_t_cdf`, `student_t_quantile`, `EXPORT_OK`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/Summary.pm` | `type_a_evaluation`, `type_a_covariance_of_means`, `type_a_correlation`, `mc_summary`, `gum_validation`, `mc_multivariate_summary`, `mc_coverage_region_factor`, `new`, `VERSION`, `EXPORT_OK` |
+| `perl/lib/Math/RiceMath/Gum/Welch.pm` | `effective_degrees_of_freedom`, `type_b_degrees_of_freedom`, `type_b_rectangular`, `type_b_triangular`, `type_b_arcsine`, `type_b_trapezoidal`, `type_b_curvilinear_trapezoidal`, `VERSION` |
+| `matlab/generated/+ricemath/+gum/combined_standard_uncertainty.m` | `combined_standard_uncertainty` |
+| `matlab/generated/+ricemath/+gum/combined_standard_uncertainty_correlated.m` | `combined_standard_uncertainty_correlated` |
+| `matlab/generated/+ricemath/+gum/combined_standard_uncertainty_covariance.m` | `combined_standard_uncertainty_covariance` |
+| `matlab/generated/+ricemath/+gum/contribution_shares.m` | `contribution_shares` |
+| `matlab/generated/+ricemath/+gum/coverage_factor.m` | `coverage_factor` |
+| `matlab/generated/+ricemath/+gum/coverage_factor_arcsine.m` | `coverage_factor_arcsine` |
+| `matlab/generated/+ricemath/+gum/coverage_factor_trapezoidal.m` | `coverage_factor_trapezoidal` |
+| `matlab/generated/+ricemath/+gum/coverage_probability.m` | `coverage_probability` |
+| `matlab/generated/+ricemath/+gum/coverage_probability_trapezoidal.m` | `coverage_probability_trapezoidal` |
+| `matlab/generated/+ricemath/+gum/coverage_region_factor.m` | `coverage_region_factor` |
+| `matlab/generated/+ricemath/+gum/coverage_region_probability.m` | `coverage_region_probability` |
+| `matlab/generated/+ricemath/+gum/effective_degrees_of_freedom.m` | `effective_degrees_of_freedom` |
+| `matlab/generated/+ricemath/+gum/expanded_uncertainty.m` | `expanded_uncertainty` |
+| `matlab/generated/+ricemath/+gum/gum_validation.m` | `gum_validation` |
+| `matlab/generated/+ricemath/+gum/mc_coverage_region_factor.m` | `mc_coverage_region_factor` |
+| `matlab/generated/+ricemath/+gum/mc_multivariate_summary.m` | `mc_multivariate_summary` |
+| `matlab/generated/+ricemath/+gum/mc_summary.m` | `mc_summary` |
+| `matlab/generated/+ricemath/+gum/mixed_derivatives.m` | `mixed_derivatives` |
+| `matlab/generated/+ricemath/+gum/monte_carlo_adaptive.m` | `monte_carlo_adaptive` |
+| `matlab/generated/+ricemath/+gum/monte_carlo_fixed.m` | `monte_carlo_fixed` |
+| `matlab/generated/+ricemath/+gum/monte_carlo_fixed_correlated.m` | `monte_carlo_fixed_correlated` |
+| `matlab/generated/+ricemath/+gum/normal_cdf.m` | `normal_cdf` |
+| `matlab/generated/+ricemath/+gum/normal_quantile.m` | `normal_quantile` |
+| `matlab/generated/+ricemath/+gum/output_correlation.m` | `output_correlation` |
+| `matlab/generated/+ricemath/+gum/output_covariance.m` | `output_covariance` |
+| `matlab/generated/+ricemath/+gum/relative_uncertainty_power_model.m` | `relative_uncertainty_power_model` |
+| `matlab/generated/+ricemath/+gum/sample.m` | `sample` |
+| `matlab/generated/+ricemath/+gum/second_order_standard_uncertainty.m` | `second_order_standard_uncertainty` |
+| `matlab/generated/+ricemath/+gum/sensitivity_coefficients.m` | `sensitivity_coefficients` |
+| `matlab/generated/+ricemath/+gum/student_t_cdf.m` | `student_t_cdf` |
+| `matlab/generated/+ricemath/+gum/student_t_quantile.m` | `student_t_quantile` |
+| `matlab/generated/+ricemath/+gum/type_a_correlation.m` | `type_a_correlation` |
+| `matlab/generated/+ricemath/+gum/type_a_covariance_of_means.m` | `type_a_covariance_of_means` |
+| `matlab/generated/+ricemath/+gum/type_a_evaluation.m` | `type_a_evaluation` |
+| `matlab/generated/+ricemath/+gum/type_b_arcsine.m` | `type_b_arcsine` |
+| `matlab/generated/+ricemath/+gum/type_b_curvilinear_trapezoidal.m` | `type_b_curvilinear_trapezoidal` |
+| `matlab/generated/+ricemath/+gum/type_b_degrees_of_freedom.m` | `type_b_degrees_of_freedom` |
+| `matlab/generated/+ricemath/+gum/type_b_rectangular.m` | `type_b_rectangular` |
+| `matlab/generated/+ricemath/+gum/type_b_trapezoidal.m` | `type_b_trapezoidal` |
+| `matlab/generated/+ricemath/+gum/type_b_triangular.m` | `type_b_triangular` |
+| `matlab/generated/+ricemath/+gum/uncertainty_budget.m` | `uncertainty_budget` |
+| `matlab/generated/+ricemath/+gum/uncertainty_contributions.m` | `uncertainty_contributions` |
+| `matlab/generated/+ricemath/+gum/uniform_open.m` | `uniform_open` |
+| `matlab/generated/+ricemath/+gum/version.m` | `version` |
+| `excel/src/engine.ts` | `ExcelErrorCode`, `setEngine`, `engine`, `setErrorFactory`, `call` |
+| `excel/src/functions.ts` | `combined_standard_uncertainty`, `combined_standard_uncertainty_correlated`, `combined_standard_uncertainty_covariance`, `output_covariance`, `output_correlation`, `sensitivity_coefficients`, `mixed_derivatives`, `normal_cdf`, `normal_quantile`, `uniform_open`, `sample`, `second_order_standard_uncertainty`, `student_t_cdf`, `student_t_quantile`, `coverage_factor_trapezoidal`, `coverage_probability_trapezoidal`, `coverage_factor_arcsine`, `coverage_factor`, `expanded_uncertainty`, `coverage_probability`, `coverage_region_probability`, `coverage_region_factor`, `type_a_evaluation`, `type_a_covariance_of_means`, `type_a_correlation`, `mc_summary`, `gum_validation`, `mc_multivariate_summary`, `mc_coverage_region_factor`, `monte_carlo_fixed`, `monte_carlo_fixed_correlated`, `monte_carlo_adaptive`, `effective_degrees_of_freedom`, `type_b_degrees_of_freedom`, `type_b_rectangular`, `type_b_triangular`, `type_b_arcsine`, `type_b_trapezoidal`, `type_b_curvilinear_trapezoidal`, `uncertainty_budget`, `uncertainty_contributions`, `contribution_shares`, `relative_uncertainty_power_model` |
+| `excel/src/register.ts` | `registrations` |
+| `excel-xll/src/udf_list.h` | `combined_standard_uncertainty`, `combined_standard_uncertainty_correlated`, `combined_standard_uncertainty_covariance`, `output_covariance`, `normal_cdf`, `normal_quantile`, `coverage_factor_arcsine`, `type_b_degrees_of_freedom`, `type_b_rectangular`, `type_b_triangular`, `type_b_arcsine`, `student_t_cdf`, `student_t_quantile`, `coverage_factor`, `coverage_probability`, `coverage_factor_trapezoidal`, `coverage_probability_trapezoidal`, `type_b_trapezoidal`, `type_b_curvilinear_trapezoidal`, `expanded_uncertainty`, `coverage_region_probability`, `coverage_region_factor`, `uniform_open`, `type_a_evaluation`, `mc_summary`, `output_correlation`, `uncertainty_contributions`, `contribution_shares`, `sensitivity_coefficients`, `mixed_derivatives`, `second_order_standard_uncertainty`, `gum_validation`, `mc_multivariate_summary`, `mc_coverage_region_factor`, `uncertainty_budget`, `sample`, `monte_carlo_fixed`, `monte_carlo_adaptive`, `monte_carlo_fixed_correlated`, `type_a_covariance_of_means`, `type_a_correlation`, `effective_degrees_of_freedom`, `relative_uncertainty_power_model`, `xlAutoOpen`, `xlAutoClose`, `xlAutoFree12` |
+| `excel-xll/src/xll_abi.h` | `XLL`, `XLOPER12`, `xltype`, `xltypeNum`, `xltypeStr`, `xltypeErr`, `xltypeMulti`, `xltypeInt`, `xlerrValue`, `xlerrNum`, `xlretSuccess`, `xlSpecial`, `xlFree`, `xlGetName`, `xlCoerce`, `xlfRegister` |
+
+Binding evidence sources: `docs/c-api.md` (callbacks, buffers, error detail and examples),
+`docs/wasm.md` and `wasm/js/example.mjs` (load, f64/f32 and copied arrays), `docs/go.md`
+and `go/example_test.go`, `go/cgo/doc.go` (17 numerical functions per precision),
+`docs/python.md` and `python/examples/example.py`, `docs/perl.md` and `perl/t/20-docs.t`,
+`docs/matlab.md` and `matlab/tests/test_docs.m`, `docs/excel.md` and `excel/tests/`,
+`docs/excel-xll.md` and `excel-xll/tests/harness.c`. These execute examples or check
+contracts at surface level; B1 remains open for individual constants, fields and utility items.
+Concrete additional gaps: `summary::mc_multivariate_summary` says only "Named invalid inputs"
+and does not enumerate argument names/ranges/order; `mc_coverage_region_factor` omits the
+finite/symmetry checks from its Errors prose. `lib.rs` says every function returns a value
+or Error although trait operations and uniform_open are infallible; its root-and-module
+availability statement omits the later functions and TypeA/GumValidation that are module-only.
+These are documentation findings for a later row; public API behavior is unchanged.
