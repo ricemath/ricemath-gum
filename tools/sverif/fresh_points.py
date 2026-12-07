@@ -396,12 +396,9 @@ def _summary_ctx(parts: list[str], g: list[list[mp.mpf]]) -> mp.mpf:
     raise KeyError(parts[0])
 
 
-def _ctx(name: str, g: list[list[mp.mpf]]) -> mp.mpf:
-    """Oracle of the keyed (function:model:field) rows."""
-    parts = name.split(":")
+def _buffer_ctx(parts: list[str], g: list[list[mp.mpf]]) -> mp.mpf:
+    """Independent formula for one writable output entry."""
     fn = parts[0]
-    if fn in {"type_a_evaluation", "mc_summary", "gum_validation"}:
-        return _summary_ctx(parts, g)
     if fn in {"uncertainty_contributions", "contribution_shares"}:
         if parts[1] == "return":
             return fm.combined(g[0], g[1])
@@ -416,6 +413,15 @@ def _ctx(name: str, g: list[list[mp.mpf]]) -> mp.mpf:
         n = len(g[0]) // m
         return mp.fsum(g[0][i*n+a] * g[1][a*n+b] * g[0][j*n+b]
                        for a in range(n) for b in range(n))
+    raise KeyError(fn)
+
+
+def _ctx(name: str, g: list[list[mp.mpf]]) -> mp.mpf:
+    """Oracle of the keyed (function:model:field) rows."""
+    parts = name.split(":")
+    fn = parts[0]
+    if fn in {"type_a_evaluation", "mc_summary", "gum_validation"}:
+        return _summary_ctx(parts, g)
     if fn == "sensitivity_coefficients":
         x = g[0]
         if parts[2] == "y":
@@ -436,7 +442,7 @@ def _ctx(name: str, g: list[list[mp.mpf]]) -> mp.mpf:
             if parts[4] == "value"
             else fm.sym_derivative(parts[1], x, o)
         )
-    raise KeyError(name)
+    return _buffer_ctx(parts, g)
 
 
 def groups_of(point: tuple) -> list[list[float]]:
@@ -458,29 +464,27 @@ def oracle(name: str, g: list[list[float | mp.mpf]]) -> mp.mpf:
 FLAT = {n for n in ORACLES if n in POINTS and isinstance(POINTS[n][0][0], float)}
 
 
+def _skip_scale(name: str, g: list[list[float]], gi: int, ei: int, v: float) -> bool:
+    """Keep settings, integer dimensions and infinite degrees of freedom fixed."""
+    if v in {INF, 0} or (len(g) == 1 and ei in NO_SCALE.get(name, set())):
+        return True
+    if name.startswith("mc_summary"):
+        return gi == 1
+    if name.startswith(("output_covariance", "output_correlation")):
+        return gi == 2
+    if name.startswith("uncertainty_budget"):
+        return gi == 3
+    return name.startswith("gum_validation") and (gi == 1 or (ei == 4 and name.endswith("delta")))
+
+
 def scale(name: str, g: list[list[float]], o: mp.mpf) -> mp.mpf:
     """|o| + sum |a_i do/da_i| (the rounding of each argument), as in the fixture header."""
-    if name.rsplit(":", maxsplit=1)[-1] in EXACT_FIELDS:
-        return mp.mpf(0)
-    if mp.isinf(o):
+    if name.rsplit(":", maxsplit=1)[-1] in EXACT_FIELDS or mp.isinf(o):
         return mp.mpf(0)
     s = abs(o)
-    skip = NO_SCALE.get(name, set())
-    if name.startswith("mc_summary"):
-        skip = {("p",)}
     for gi, grp in enumerate(g):
-        if name.startswith(("mc_summary", "gum_validation:passed")) and gi == 1:
-            continue
-        if name.startswith(("output_covariance", "output_correlation")) and gi == 2:
-            continue
-        if name.startswith("uncertainty_budget") and gi == 3:
-            continue
         for ei, v in enumerate(grp):
-            if v in {INF, 0} or (len(g) == 1 and ei in skip):
-                continue
-            if name.startswith("gum_validation") and (
-                gi == 1 or (ei == 4 and name.endswith("delta"))
-            ):
+            if _skip_scale(name, g, gi, ei, v):
                 continue
 
             def h(x: mp.mpf, gi: int = gi, ei: int = ei) -> mp.mpf:
@@ -490,6 +494,29 @@ def scale(name: str, g: list[list[float]], o: mp.mpf) -> mp.mpf:
 
             s += abs(mp.mpf(v) * mp.diff(h, mp.mpf(v)))
     return s
+
+
+def fixture_cells(stem: str, name: str, f: list[str]) -> list[str]:
+    """Project a table row to the numerical call arguments."""
+    if stem == "values":
+        cells = [f[3]]
+    elif stem == "type_a":
+        cells = [f[2]] if name == "type_a_evaluation" else f[2:4]
+    elif stem == "contributions":
+        cells = f[2:5] if name == "relative_uncertainty_power_model" else [f[2], f[4]]
+    elif stem in {"type_b", "coverage_shapes", "coverage_region"}:
+        cells = [f[1]] if name in {
+            "type_b_rectangular", "type_b_triangular", "type_b_arcsine",
+            "coverage_factor_arcsine"} else f[1:3]
+    elif stem == "gum_validation":
+        cells = [f[2]]
+    elif stem == "multivariate":
+        a = f[2].split(",")
+        cells = [",".join(a[2:]), a[1]]
+    else:
+        msg = f"no argument decoder for spec data {stem}"
+        raise ValueError(msg)
+    return cells
 
 
 def fixture_keys() -> set[tuple[str, tuple[float, ...]]]:
@@ -519,23 +546,7 @@ def fixture_keys() -> set[tuple[str, tuple[float, ...]]]:
             if name not in {n.split(":")[0] for n in POINTS}:
                 continue
             stem = path.stem.removesuffix("_f32")
-            if stem == "values":
-                cells = [f[3]]
-            elif stem == "type_a":
-                cells = [f[2]] if name == "type_a_evaluation" else f[2:4]
-            elif stem == "contributions":
-                cells = f[2:5] if name == "relative_uncertainty_power_model" else [f[2], f[4]]
-            elif stem in {"type_b", "coverage_shapes", "coverage_region"}:
-                cells = [f[1]] if name in {
-                    "type_b_rectangular", "type_b_triangular", "type_b_arcsine",
-                    "coverage_factor_arcsine"} else f[1:3]
-            elif stem == "gum_validation":
-                cells = [f[2]]
-            elif stem == "multivariate":
-                a = f[2].split(",")
-                cells = [",".join(a[2:]), a[1]]
-            else:
-                raise ValueError(f"no argument decoder for spec data {path}")
+            cells = fixture_cells(stem, name, f)
             args = tuple(float(v) for cell in cells if cell != "-" for v in cell.split(","))
             keys.add((name, args))
             keys.add((name, tuple(f32(v) for v in args)))
