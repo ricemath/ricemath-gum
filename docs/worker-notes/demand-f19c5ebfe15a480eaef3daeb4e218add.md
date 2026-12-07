@@ -7,3 +7,4 @@ Run gate at end; commit often.
 - turn 16: pyproject (maturin), gate wheel step, replay parametrized ctypes/pyo3, wheels.yml via maturin-action written; next docs + config tests, then gate
 - turn 20: ruff clean; running tools/gate.sh in background
 - turn 22: gate failed on noqa ban (check_lints); removed noqa, rerunning gate
+- turn 24: S603 not allowed; stage_lib now copy-only, cargo build runs before it; rerun gate
