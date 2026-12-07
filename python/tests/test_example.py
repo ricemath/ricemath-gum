@@ -49,7 +49,7 @@ def test_example_matches_python_and_c_documents() -> None:
 def test_document_covers_public_api() -> None:
     """Given the document, when inspected, then all sections and exports are present."""
     document = (ROOT / "docs/python.md").read_text(encoding="utf-8")
-    for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
+    for section in ("Status", "Why ctypes", "Install", "Setup", "API", "Threads", "Equal bits", "Example"):
         if f"## {section}\n" not in document:
             pytest.fail(f"missing section: {section}")
     api = document.split("## API\n", 1)[1].split("\n## ", 1)[0]

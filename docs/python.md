@@ -32,7 +32,7 @@ outside `python/`. `.github/workflows/wheels.yml` builds the wheels for Linux,
 macOS and Windows with cibuildwheel and keeps them as a workflow artifact; it
 does not publish.
 
-## Setup from the checkout
+## Setup
 
 From the repository root, build the C library and expose the Python source directory:
 
