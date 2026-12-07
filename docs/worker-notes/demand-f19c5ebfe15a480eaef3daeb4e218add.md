@@ -1,0 +1,5 @@
+# Worker notes demand-f19c5ebfe15a480eaef3daeb4e218add
+
+Task GUM-PYTHON-PYO3-PYRMGUM-3: replay through pyo3 backend, maturin pyproject, wheels.yml via maturin-action, gate wheel step, docs/python.md.
+Plan: read AGENTS.md/PLAN.md, inspect python/ layout and gate wheel step, then edit pyproject, tests, gate, workflow, docs.
+Run gate at end; commit often.
