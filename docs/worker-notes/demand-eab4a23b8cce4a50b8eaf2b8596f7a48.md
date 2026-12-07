@@ -5,3 +5,4 @@ Run focused Rust tests and tools/gate.sh, retaining the numerical replay ignore.
 Read the D1/D3/D4/D7 checklist and existing module/mutant tests; identified missing shared-surface, scaling, translation, and boundary evidence.
 - 2026-12-07T02:56:59Z launcher: no commit for 60 s; 123 s elapsed. Files changed so far: docs/worker-notes/demand-eab4a23b8cce4a50b8eaf2b8596f7a48.md.
 Added shared Float/Scalar API contracts, foreign-seal compilation rejection, covariance scaling, reflected/translated intervals, and cubic third-order evidence; compiling focused tests now.
+Focused compilation exposed incorrect new-test assumptions (field spelling, tail identity, custom executable location); corrected them without changing production code or bounds. Added named domain/order and target-rounding assertions.
