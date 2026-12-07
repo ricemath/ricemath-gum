@@ -251,3 +251,349 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 | D7.7 | no | F4: prescribed gate exits 1 at Octave test_pkg.m (2/3 passed): local TMPDIR puts the package output inside the checkout, which build_pkg rejects; GATE GREEN not reached |
 
 SVERIF: B 2026-12-06 392a32dd900a24a0b667eb611149f16cf854ae99
+
+## D6 item audit (documentation-only recheck)
+
+This audit records defects for a later authorized documentation row. None of the five D6
+statements is promoted to yes. A source cell identifies the exact declaration's rustdoc,
+not a claim that a heading proves its content. U=units, D=domain/infinities,
+M=mutation, E=errors/validation order, C=citation, F=precision policy, A=example.
+Codes apply separately to each named item, including each member named in a grouped row.
+N/A means the requirement has no operation to constrain, not missing evidence.
+
+Concrete open documentation findings (all part of F1):
+
+- C1: public rustdoc lacks the source/locator/read triple. Spec citations are evidence
+  of honest `read: none`, locator `missing`, not a replacement for missing API citation metadata.
+- F1-D45: saying f32/f64 are supported does not state whether operations run in T or
+  use f64 coefficients and round once. The item lacks that calculation-policy statement.
+  No published coefficient source was read; no D45 conformance is inferred from a type parameter.
+- U1: declaration docs lack an explicit unit or dimensionless/unit-neutral statement.
+  Crate-level G3 prose does not settle the item-local requirement of D6.1.
+- E1: docs describe errors but do not explicitly establish all validation precedence.
+  G4 in private error-module docs is not visible as an item-local public contract.
+- D1: trait/record docs do not specify all nonfinite/domain constraints of operations or fields;
+  users can construct these public records directly. No new constructor restriction is asserted.
+- A1: no compiling example attached to this item. An example of a consuming function is
+  useful indirect evidence, but does not meet D6.5's per-item example condition.
+- B1: binding declaration lacks item-local source/locator/read metadata (C), calculation
+  precision policy (F), and a dedicated compiling example (A). These omissions alone keep
+  D6 open even where a guide supplies units, domains, mutation and errors. U/D/M/E binding
+  evidence is identified below; missing per-item statements are recorded as B2.
+- B2: guide-level contracts are not repeated or linked for each declared member's units,
+  valid domain/infinities, mutation-on-error, and validation precedence. This is a concrete
+  documentation coverage gap, not a claim that each implementation mishandles those cases.
+
+The active test `documentation_inventory_has_item_findings` compares source declarations
+against this ledger; it detects an omitted item, not semantic correctness of prose.
+Existing doctests execute function examples; they do not prove citation or precision claims.
+
+| Public item | Source and requirement disposition |
+|---|---|
+| `src/budget.rs::Budget` | rustdoc `src/budget.rs:49`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/budget.rs::uncertainty_budget` | rustdoc `src/budget.rs:111`; U:rustdoc; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/budget.rs::uncertainty_contributions` | rustdoc `src/budget.rs:174`; U:open U1; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/budget.rs::contribution_shares` | rustdoc `src/budget.rs:196`; U:open U1; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/budget.rs::relative_uncertainty_power_model` | rustdoc `src/budget.rs:242`; U:open U1; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/combine.rs::combined_standard_uncertainty` | rustdoc `src/combine.rs:126`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/combine.rs::combined_standard_uncertainty_correlated` | rustdoc `src/combine.rs:181`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/combine.rs::combined_standard_uncertainty_covariance` | rustdoc `src/combine.rs:253`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/combine.rs::output_covariance` | rustdoc `src/combine.rs:314`; U:open U1; D:rustdoc Usage/Errors; M:open B2 (buffer effects); E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/combine.rs::output_correlation` | rustdoc `src/combine.rs:381`; U:open U1; D:rustdoc Usage/Errors; M:open B2 (buffer effects); E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::coverage_factor_trapezoidal` | rustdoc `src/coverage.rs:73`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::coverage_probability_trapezoidal` | rustdoc `src/coverage.rs:114`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::coverage_factor_arcsine` | rustdoc `src/coverage.rs:152`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::coverage_factor` | rustdoc `src/coverage.rs:202`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::expanded_uncertainty` | rustdoc `src/coverage.rs:247`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::coverage_probability` | rustdoc `src/coverage.rs:286`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::coverage_region_probability` | rustdoc `src/coverage.rs:361`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::coverage_region_factor` | rustdoc `src/coverage.rs:405`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/dual.rs::Dual` | rustdoc `src/dual.rs:45`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/dual.rs::sensitivity_coefficients` | rustdoc `src/dual.rs:209`; U:rustdoc; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/error.rs::Error` | rustdoc `src/error.rs:14`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/float.rs::Float` | rustdoc `src/float.rs:21`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/jet.rs::Jet` | rustdoc `src/jet.rs:29`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/jet.rs::Derivatives` | rustdoc `src/jet.rs:183`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/jet.rs::mixed_derivatives` | rustdoc `src/jet.rs:237`; U:rustdoc; D:rustdoc Usage/Errors; M:open B2 (buffer effects); E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/lib.rs::VERSION` | rustdoc `src/lib.rs:83`; U:N/A version text; D:Cargo package version; M:N/A constant; E:N/A constant; C:open C1; F:open F1-D45; A:open A1 |
+| `src/monte_carlo.rs::McResult` | rustdoc `src/monte_carlo.rs:67`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/monte_carlo.rs::monte_carlo_fixed` | rustdoc `src/monte_carlo.rs:139`; U:rustdoc; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/monte_carlo.rs::monte_carlo_fixed_correlated` | rustdoc `src/monte_carlo.rs:226`; U:open U1; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/monte_carlo.rs::monte_carlo_adaptive` | rustdoc `src/monte_carlo.rs:361`; U:open U1; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/normal.rs::normal_cdf` | rustdoc `src/normal.rs:67`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/normal.rs::normal_quantile` | rustdoc `src/normal.rs:106`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/sampling.rs::RandomSource` | rustdoc `src/sampling.rs:76`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/sampling.rs::Distribution` | rustdoc `src/sampling.rs:84`; U:rustdoc; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/sampling.rs::uniform_open` | rustdoc `src/sampling.rs:148`; U:open U1; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:N/A infallible; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/sampling.rs::sample` | rustdoc `src/sampling.rs:237`; U:rustdoc; D:rustdoc Usage/Errors; M:open B2 (buffer effects); E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/scalar.rs::Scalar` | rustdoc `src/scalar.rs:40`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/scalar.rs::Model` | rustdoc `src/scalar.rs:116`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/second_order.rs::second_order_standard_uncertainty` | rustdoc `src/second_order.rs:81`; U:rustdoc; D:rustdoc Usage/Errors; M:open B2 (buffer effects); E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/student_t.rs::student_t_cdf` | rustdoc `src/student_t.rs:213`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/student_t.rs::student_t_quantile` | rustdoc `src/student_t.rs:255`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/summary.rs::TypeA` | rustdoc `src/summary.rs:29`; U:rustdoc; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/summary.rs::type_a_evaluation` | rustdoc `src/summary.rs:53`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/summary.rs::type_a_covariance_of_means` | rustdoc `src/summary.rs:71`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/summary.rs::type_a_correlation` | rustdoc `src/summary.rs:91`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/summary.rs::McSummary` | rustdoc `src/summary.rs:142`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/summary.rs::mc_summary` | rustdoc `src/summary.rs:195`; U:rustdoc; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/summary.rs::GumValidation` | rustdoc `src/summary.rs:229`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/summary.rs::gum_validation` | rustdoc `src/summary.rs:259`; U:open U1; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/summary.rs::mc_multivariate_summary` | rustdoc `src/summary.rs:450`; U:open U1; D:rustdoc Usage/Errors; M:open B2 (buffer effects); E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/summary.rs::mc_coverage_region_factor` | rustdoc `src/summary.rs:487`; U:rustdoc; D:rustdoc Usage/Errors; M:open B2 (buffer effects); E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/welch.rs::effective_degrees_of_freedom` | rustdoc `src/welch.rs:84`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/welch.rs::type_b_degrees_of_freedom` | rustdoc `src/welch.rs:154`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/welch.rs::type_b_rectangular` | rustdoc `src/welch.rs:175`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/welch.rs::type_b_triangular` | rustdoc `src/welch.rs:193`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/welch.rs::type_b_arcsine` | rustdoc `src/welch.rs:211`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/welch.rs::type_b_trapezoidal` | rustdoc `src/welch.rs:231`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/welch.rs::type_b_curvilinear_trapezoidal` | rustdoc `src/welch.rs:256`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+
+Module aliases in `src/lib.rs` resolve to the same declaration above; re-exports do not
+create a second implementation. Private `float::private::Sealed` is excluded. The twelve
+public modules have module rustdoc (U:crate G3; D/M/E:their function rows; C:C1; F:F1-D45;
+A:module examples where present). Trait arithmetic implementations use the trait contracts;
+no claim of independent examples for each Add/Sub/Mul/Div/Neg/Display implementation is made.
+
+Public members are explicitly included below; the source is the enclosing type's declaration.
+For each member U:open U1 unless its field doc says dimensionless or inherits the type's
+stated measurement unit; D:open D1; M:public field or trait receiver; E:N/A field/constant,
+open D1 for methods; C:open C1; F:open F1-D45; A:open A1. This conservative finding applies
+also when a consuming function has stronger documentation.
+
+| Enclosing item | Every declared member (including variant payloads) |
+|---|---|
+| `src/budget.rs::Budget` members | `y`, `combined_standard_uncertainty`, `effective_degrees_of_freedom`, `coverage_factor`, `expanded_uncertainty` |
+| `src/dual.rs::Dual` members | `value`, `derivative` |
+| `src/error.rs::Error` members | `InvalidInput`, `name`, `reason`, `NoValue`, `NoConvergence` |
+| `src/float.rs::Float` members | `ZERO`, `ONE`, `TWO`, `HALF`, `PI`, `NAN`, `INFINITY`, `EPSILON`, `MAX`, `MIN_POSITIVE`, `MANTISSA_DIGITS`, `from_f64`, `to_f64`, `from_u32`, `abs`, `min`, `max`, `floor`, `sqrt`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `powi`, `powf`, `erf`, `erfc`, `ln_gamma`, `is_nan`, `is_finite` |
+| `src/jet.rs::Jet` members | `coefficients` |
+| `src/jet.rs::Derivatives` members | `value`, `d_i`, `d_j`, `d_ii`, `d_ij`, `d_jj`, `d_iii`, `d_iij`, `d_ijj`, `d_jjj` |
+| `src/monte_carlo.rs::McResult` members | `summary`, `trials`, `batches`, `numerical_tolerance` |
+| `src/sampling.rs::RandomSource` members | `next_u64` |
+| `src/sampling.rs::Distribution` members | `Normal`, `mean`, `standard_deviation`, `Rectangular`, `lower`, `upper`, `Triangular`, `mode`, `Arcsine`, `StudentT`, `scale`, `degrees_of_freedom` |
+| `src/scalar.rs::Scalar` members | `constant`, `value`, `sqrt`, `exp`, `ln`, `sin`, `cos`, `powi` |
+| `src/scalar.rs::Model` members | `eval` |
+| `src/summary.rs::TypeA` members | `mean`, `standard_deviation`, `standard_uncertainty`, `degrees_of_freedom` |
+| `src/summary.rs::McSummary` members | `mean`, `standard_uncertainty`, `symmetric_low`, `symmetric_high`, `shortest_low`, `shortest_high` |
+| `src/summary.rs::GumValidation` members | `d_low`, `d_high`, `delta`, `passed` |
+
+Binding inventory: each explicitly listed name below has U/D/M/E:guide plus open B2;
+C/F/A:open B1. This is an item-by-item open disposition, not a blanket documentation pass.
+Nested public fields and callback signatures are part of their enclosing declaration.
+Private helpers (leading underscore, Go lowercase, C static, MATLAB local helpers) are
+excluded. Exported aliases refer to the original contract. The C header is the canonical
+inventory for both Rust C exports and the generated MATLAB MEX dispatch.
+
+| Declaration source | Named binding items with the above dispositions |
+|---|---|
+| `capi/include/ricemath_gum.h` | `RM_GUM_MAX_INPUTS`, `RM_GUM_OK`, `RM_GUM_INVALID_INPUT`, `RM_GUM_NO_VALUE`, `RM_GUM_NO_CONVERGENCE`, `RM_GUM_NULL_POINTER`, `RM_GUM_PANIC`, `RM_GUM_UNKNOWN_ERROR`, `RM_GUM_DETAIL_EXPECTED`, `RM_GUM_DETAIL_FOUND`, `RM_GUM_DETAIL_INDEX`, `RM_GUM_DETAIL_EXPECTED_VALUE`, `RM_GUM_DETAIL_FOUND_VALUE`, `RM_GUM_DIST_NORMAL`, `RM_GUM_DIST_RECTANGULAR`, `RM_GUM_DIST_TRIANGULAR`, `RM_GUM_DIST_ARCSINE`, `RM_GUM_DIST_STUDENT_T`, `rm_gum_error_detail`, `rm_gum_distribution`, `rm_gum_distribution_f32`, `rm_gum_mc_summary_values`, `rm_gum_mc_summary_values_f32`, `rm_gum_mc_result`, `rm_gum_mc_result_f32`, `rm_gum_random_fn`, `rm_gum_model_fn`, `rm_gum_model_fn_f32`, `rm_gum_taylor_fn`, `rm_gum_taylor_fn_f32`, `rm_gum_error_kind`, `rm_gum_error_kind_name`, `rm_gum_version`, `rm_gum_normal_cdf`, `rm_gum_normal_cdf_f32`, `rm_gum_normal_quantile`, `rm_gum_normal_quantile_f32`, `rm_gum_student_t_cdf`, `rm_gum_student_t_cdf_f32`, `rm_gum_student_t_quantile`, `rm_gum_student_t_quantile_f32`, `rm_gum_coverage_factor`, `rm_gum_coverage_factor_f32`, `rm_gum_expanded_uncertainty`, `rm_gum_expanded_uncertainty_f32`, `rm_gum_coverage_probability`, `rm_gum_coverage_probability_f32`, `rm_gum_type_b_degrees_of_freedom`, `rm_gum_type_b_degrees_of_freedom_f32`, `rm_gum_combined_standard_uncertainty`, `rm_gum_combined_standard_uncertainty_f32`, `rm_gum_combined_standard_uncertainty_correlated`, `rm_gum_combined_standard_uncertainty_correlated_f32`, `rm_gum_combined_standard_uncertainty_covariance`, `rm_gum_combined_standard_uncertainty_covariance_f32`, `rm_gum_effective_degrees_of_freedom`, `rm_gum_effective_degrees_of_freedom_f32`, `rm_gum_uniform_open`, `rm_gum_uniform_open_f32`, `rm_gum_mc_summary`, `rm_gum_mc_summary_f32`, `rm_gum_sample`, `rm_gum_sample_f32`, `rm_gum_monte_carlo_fixed`, `rm_gum_monte_carlo_fixed_f32`, `rm_gum_monte_carlo_adaptive`, `rm_gum_monte_carlo_adaptive_f32`, `rm_gum_sensitivity_coefficients`, `rm_gum_sensitivity_coefficients_f32`, `rm_gum_mixed_derivatives`, `rm_gum_mixed_derivatives_f32`, `rm_gum_coverage_factor_trapezoidal`, `rm_gum_coverage_factor_trapezoidal_f32`, `rm_gum_coverage_probability_trapezoidal`, `rm_gum_coverage_probability_trapezoidal_f32`, `rm_gum_coverage_factor_arcsine`, `rm_gum_coverage_factor_arcsine_f32`, `rm_gum_type_b_rectangular`, `rm_gum_type_b_rectangular_f32`, `rm_gum_type_b_triangular`, `rm_gum_type_b_triangular_f32`, `rm_gum_type_b_arcsine`, `rm_gum_type_b_arcsine_f32`, `rm_gum_type_b_trapezoidal`, `rm_gum_type_b_trapezoidal_f32`, `rm_gum_type_b_curvilinear_trapezoidal`, `rm_gum_type_b_curvilinear_trapezoidal_f32`, `rm_gum_relative_uncertainty_power_model`, `rm_gum_relative_uncertainty_power_model_f32`, `rm_gum_type_a_covariance_of_means`, `rm_gum_type_a_covariance_of_means_f32`, `rm_gum_type_a_correlation`, `rm_gum_type_a_correlation_f32`, `rm_gum_coverage_region_probability`, `rm_gum_coverage_region_probability_f32`, `rm_gum_coverage_region_factor`, `rm_gum_coverage_region_factor_f32`, `rm_gum_uncertainty_contributions`, `rm_gum_uncertainty_contributions_f32`, `rm_gum_contribution_shares`, `rm_gum_contribution_shares_f32`, `rm_gum_output_covariance`, `rm_gum_output_covariance_f32`, `rm_gum_output_correlation`, `rm_gum_output_correlation_f32`, `rm_gum_type_a_evaluation`, `rm_gum_type_a_evaluation_f32`, `rm_gum_gum_validation`, `rm_gum_gum_validation_f32`, `rm_gum_mc_multivariate_summary`, `rm_gum_mc_multivariate_summary_f32`, `rm_gum_mc_coverage_region_factor`, `rm_gum_mc_coverage_region_factor_f32`, `rm_gum_second_order_standard_uncertainty`, `rm_gum_second_order_standard_uncertainty_f32`, `rm_gum_uncertainty_budget`, `rm_gum_uncertainty_budget_f32`, `rm_gum_monte_carlo_fixed_correlated`, `rm_gum_monte_carlo_fixed_correlated_f32` |
+| `wasm/js/gum.d.ts` | `STATUS`, `GumError`, `Values`, `McSummary`, `McResult`, `Budget`, `Derivatives`, `Sensitivity`, `TypeA`, `GumValidation`, `Contributions`, `Shares`, `MultivariateSummary`, `Functions`, `GumModule`, `load`, `constructor`, `status`, `code`, `input`, `reason`, `call`, `normalCdf`, `normalQuantile`, `studentTCdf`, `studentTQuantile`, `coverageFactor`, `expandedUncertainty`, `coverageProbability`, `typeBDegreesOfFreedom`, `combinedStandardUncertainty`, `combinedStandardUncertaintyCorrelated`, `combinedStandardUncertaintyCovariance`, `effectiveDegreesOfFreedom`, `uniformOpen`, `mcSummary`, `sample`, `monteCarloFixed`, `monteCarloAdaptive`, `uncertaintyBudget`, `sensitivityCoefficients`, `mixedDerivatives`, `secondOrderStandardUncertainty`, `uncertaintyContributions`, `contributionShares`, `relativeUncertaintyPowerModel`, `outputCovariance`, `outputCorrelation`, `coverageFactorTrapezoidal`, `coverageProbabilityTrapezoidal`, `coverageFactorArcsine`, `coverageRegionProbability`, `coverageRegionFactor`, `monteCarloFixedCorrelated`, `typeAEvaluation`, `typeACovarianceOfMeans`, `typeACorrelation`, `gumValidation`, `mcMultivariateSummary`, `mcCoverageRegionFactor`, `typeBRectangular`, `typeBTriangular`, `typeBArcsine`, `typeBTrapezoidal`, `typeBCurvilinearTrapezoidal`, `version`, `exports`, `functionNames`, `f64`, `f32`, `OK`, `INVALID_INPUT`, `NO_VALUE`, `NO_CONVERGENCE`, `NULL_POINTER`, `PANIC`, `UNKNOWN_ERROR`, `BAD_CALL`, `mean`, `standard_uncertainty`, `symmetric_low`, `symmetric_high`, `shortest_low`, `shortest_high`, `summary`, `trials`, `batches`, `numerical_tolerance`, `y`, `combined_standard_uncertainty`, `effective_degrees_of_freedom`, `coverage_factor`, `expanded_uncertainty`, `c`, `value`, `d_i`, `d_j`, `d_ii`, `d_ij`, `d_jj`, `standard_deviation`, `degrees_of_freedom`, `d_low`, `d_high`, `delta`, `passed`, `contributions`, `shares`, `estimate`, `covariance`, `name`, `args`, `z`, `p`, `t`, `nu`, `u_c`, `k`, `relative_uncertainty`, `u`, `r`, `v`, `bits`, `values`, `kind`, `a`, `b`, `seed`, `model`, `distributions`, `capacity`, `significant_digits`, `x`, `i`, `j`, `m`, `u_y`, `beta`, `u_expanded`, `low`, `high`, `u_mc`, `half_width`, `d`, `source` |
+| `go/budget.go` | `UncertaintyBudget`, `UncertaintyContributions`, `ContributionShares`, `RelativeUncertaintyPowerModel`, `Budget` |
+| `go/combine.go` | `CombinedStandardUncertainty`, `CombinedStandardUncertaintyCorrelated`, `CombinedStandardUncertaintyCovariance`, `OutputCovariance`, `OutputCorrelation` |
+| `go/coverage.go` | `CoverageFactorTrapezoidal`, `CoverageProbabilityTrapezoidal`, `CoverageFactorArcsine`, `CoverageFactor`, `ExpandedUncertainty`, `CoverageProbability`, `CoverageRegionProbability`, `CoverageRegionFactor` |
+| `go/dual.go` | `Add`, `Sub`, `Mul`, `Div`, `Neg`, `From`, `Constant`, `Value`, `Sqrt`, `Exp`, `Ln`, `Sin`, `Cos`, `Powi`, `SensitivityCoefficients`, `Dual` |
+| `go/errors.go` | `Error`, `Is`, `ErrInvalidInput`, `ErrNoValue`, `ErrNoConvergence`, `InvalidInputError`, `NoValueError`, `NoConvergenceError` |
+| `go/gum.go` | `Version`, `Float` |
+| `go/jet.go` | `Jet`, `Add`, `Sub`, `Mul`, `Div`, `Neg`, `From`, `Constant`, `Value`, `Sqrt`, `Exp`, `Ln`, `Sin`, `Cos`, `Powi`, `MixedDerivatives`, `Derivatives` |
+| `go/monte_carlo.go` | `MonteCarloFixed`, `MonteCarloFixedCorrelated`, `MonteCarloAdaptive`, `McResult`, `Summary`, `NumericalTolerance` |
+| `go/normal.go` | `NormalCdf`, `NormalQuantile` |
+| `go/sampling.go` | `NewNormal`, `NewRectangular`, `NewTriangular`, `NewArcsine`, `NewStudentT`, `UniformOpen`, `Sample`, `RandomSource`, `DistributionKind`, `Distribution`, `DistributionNormal`, `Kind` |
+| `go/scalar.go` | `Eval`, `EvalFloat`, `Add`, `Sub`, `Mul`, `Div`, `Neg`, `From`, `Constant`, `Sqrt`, `Exp`, `Ln`, `Sin`, `Cos`, `Powi`, `Value`, `Scalar`, `Model`, `Plain`, `ModelFunc` |
+| `go/second_order.go` | `SecondOrderStandardUncertainty` |
+| `go/student_t.go` | `StudentTCdf`, `StudentTQuantile` |
+| `go/summary.go` | `TypeAEvaluation`, `TypeACovarianceOfMeans`, `TypeACorrelation`, `NewMcSummary`, `NewGumValidation`, `McMultivariateSummary`, `McCoverageRegionFactor`, `TypeA`, `McSummary`, `Validation`, `Passed` |
+| `go/welch.go` | `EffectiveDegreesOfFreedom`, `TypeBDegreesOfFreedom`, `TypeBRectangular`, `TypeBTriangular`, `TypeBArcsine`, `TypeBTrapezoidal`, `TypeBCurvilinearTrapezoidal` |
+| `go/cgo/gumcgo.go` | `NormalCdf`, `NormalQuantile`, `StudentTCdf`, `StudentTQuantile`, `CoverageFactor`, `ExpandedUncertainty`, `CoverageProbability`, `TypeBDegreesOfFreedom`, `CombinedStandardUncertainty`, `CombinedStandardUncertaintyCorrelated`, `CombinedStandardUncertaintyCovariance`, `EffectiveDegreesOfFreedom`, `UniformOpen`, `NewMcSummary`, `Sample`, `MonteCarloFixed`, `MonteCarloAdaptive`, `NormalCdfF32`, `NormalQuantileF32`, `StudentTCdfF32`, `StudentTQuantileF32`, `CoverageFactorF32`, `ExpandedUncertaintyF32`, `CoverageProbabilityF32`, `TypeBDegreesOfFreedomF32`, `CombinedStandardUncertaintyF32`, `CombinedStandardUncertaintyCorrelatedF32`, `CombinedStandardUncertaintyCovarianceF32`, `EffectiveDegreesOfFreedomF32`, `UniformOpenF32`, `NewMcSummaryF32`, `SampleF32`, `MonteCarloFixedF32`, `MonteCarloAdaptiveF32` |
+| `python/ricemath_gum/__init__.py` | `__version__`, `__all__`, `Distribution`, `DistributionKind`, `GumError`, `InvalidInputError`, `LibraryNotFoundError`, `NoConvergenceError`, `NoValueError`, `NullPointerError`, `PanicError`, `UnknownError` |
+| `python/ricemath_gum/_errors.py` | `GumError`, `InvalidInputError`, `NoValueError`, `NoConvergenceError`, `NullPointerError`, `PanicError`, `UnknownError`, `check` |
+| `python/ricemath_gum/_functions.py` | `DistributionKind`, `Distribution`, `g`, `q`, `w`, `h`, `ao`, `dg`, `r`, `f`, `x`, `u`, `t`, `s` |
+| `python/ricemath_gum/_native.py` | `LibraryNotFoundError`, `Detail`, `taylor`, `argtypes`, `load` |
+| `perl/lib/Math/RiceMath/Gum.pm` | `VERSION`, `EXPORT_OK`, `effective_degrees_of_freedom`, `type_b_degrees_of_freedom`, `type_b_rectangular`, `type_b_triangular`, `type_b_arcsine`, `type_b_trapezoidal`, `type_b_curvilinear_trapezoidal`, `uncertainty_budget`, `uncertainty_contributions`, `contribution_shares`, `relative_uncertainty_power_model`, `combined_standard_uncertainty`, `combined_standard_uncertainty_correlated`, `combined_standard_uncertainty_covariance`, `output_covariance`, `output_correlation`, `normal_cdf`, `normal_quantile`, `uniform_open`, `second_order_standard_uncertainty`, `sensitivity_coefficients`, `mixed_derivatives`, `student_t_cdf`, `student_t_quantile`, `coverage_factor_trapezoidal`, `coverage_probability_trapezoidal`, `coverage_factor_arcsine`, `coverage_factor`, `expanded_uncertainty`, `coverage_probability`, `coverage_region_probability`, `coverage_region_factor`, `type_a_evaluation`, `type_a_covariance_of_means`, `type_a_correlation`, `mc_summary`, `gum_validation`, `mc_multivariate_summary`, `mc_coverage_region_factor`, `monte_carlo_fixed`, `monte_carlo_fixed_correlated`, `monte_carlo_adaptive` |
+| `perl/lib/Math/RiceMath/Gum/Budget.pm` | `new`, `uncertainty_budget`, `uncertainty_contributions`, `contribution_shares`, `relative_uncertainty_power_model`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/Combine.pm` | `combined_standard_uncertainty`, `combined_standard_uncertainty_correlated`, `combined_standard_uncertainty_covariance`, `output_covariance`, `output_correlation`, `VERSION`, `EXPORT_OK`, `PRECISION` |
+| `perl/lib/Math/RiceMath/Gum/Coverage.pm` | `coverage_factor_trapezoidal`, `coverage_probability_trapezoidal`, `coverage_factor_arcsine`, `coverage_factor`, `expanded_uncertainty`, `coverage_probability`, `coverage_region_probability`, `coverage_region_factor`, `EXPORT_OK`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/Dual.pm` | `new`, `constant`, `value`, `sqrt`, `exp`, `ln`, `sin`, `cos`, `powi`, `sensitivity_coefficients`, `VERSION`, `EXPORT_OK` |
+| `perl/lib/Math/RiceMath/Gum/Error.pm` | `new`, `throw`, `kind`, `message`, `name`, `reason`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/Jet.pm` | `new`, `constant`, `value`, `sqrt`, `exp`, `ln`, `sin`, `cos`, `powi`, `mixed_derivatives`, `VERSION`, `EXPORT_OK` |
+| `perl/lib/Math/RiceMath/Gum/Normal.pm` | `normal_cdf`, `normal_quantile`, `EXPORT_OK`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/Sampling.pm` | `uniform_open`, `sample`, `new`, `next_u64`, `EXPORT_OK`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/Scalar.pm` | `new`, `constant`, `value`, `sqrt`, `exp`, `ln`, `sin`, `cos`, `powi`, `eval`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/SecondOrder.pm` | `second_order_standard_uncertainty`, `EXPORT_OK`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/StudentT.pm` | `student_t_cdf`, `student_t_quantile`, `EXPORT_OK`, `VERSION` |
+| `perl/lib/Math/RiceMath/Gum/Summary.pm` | `type_a_evaluation`, `type_a_covariance_of_means`, `type_a_correlation`, `mc_summary`, `gum_validation`, `mc_multivariate_summary`, `mc_coverage_region_factor`, `new`, `VERSION`, `EXPORT_OK` |
+| `perl/lib/Math/RiceMath/Gum/Welch.pm` | `effective_degrees_of_freedom`, `type_b_degrees_of_freedom`, `type_b_rectangular`, `type_b_triangular`, `type_b_arcsine`, `type_b_trapezoidal`, `type_b_curvilinear_trapezoidal`, `VERSION` |
+| `matlab/generated/+ricemath/+gum/combined_standard_uncertainty.m` | `combined_standard_uncertainty` |
+| `matlab/generated/+ricemath/+gum/combined_standard_uncertainty_correlated.m` | `combined_standard_uncertainty_correlated` |
+| `matlab/generated/+ricemath/+gum/combined_standard_uncertainty_covariance.m` | `combined_standard_uncertainty_covariance` |
+| `matlab/generated/+ricemath/+gum/contribution_shares.m` | `contribution_shares` |
+| `matlab/generated/+ricemath/+gum/coverage_factor.m` | `coverage_factor` |
+| `matlab/generated/+ricemath/+gum/coverage_factor_arcsine.m` | `coverage_factor_arcsine` |
+| `matlab/generated/+ricemath/+gum/coverage_factor_trapezoidal.m` | `coverage_factor_trapezoidal` |
+| `matlab/generated/+ricemath/+gum/coverage_probability.m` | `coverage_probability` |
+| `matlab/generated/+ricemath/+gum/coverage_probability_trapezoidal.m` | `coverage_probability_trapezoidal` |
+| `matlab/generated/+ricemath/+gum/coverage_region_factor.m` | `coverage_region_factor` |
+| `matlab/generated/+ricemath/+gum/coverage_region_probability.m` | `coverage_region_probability` |
+| `matlab/generated/+ricemath/+gum/effective_degrees_of_freedom.m` | `effective_degrees_of_freedom` |
+| `matlab/generated/+ricemath/+gum/expanded_uncertainty.m` | `expanded_uncertainty` |
+| `matlab/generated/+ricemath/+gum/gum_validation.m` | `gum_validation` |
+| `matlab/generated/+ricemath/+gum/mc_coverage_region_factor.m` | `mc_coverage_region_factor` |
+| `matlab/generated/+ricemath/+gum/mc_multivariate_summary.m` | `mc_multivariate_summary` |
+| `matlab/generated/+ricemath/+gum/mc_summary.m` | `mc_summary` |
+| `matlab/generated/+ricemath/+gum/mixed_derivatives.m` | `mixed_derivatives` |
+| `matlab/generated/+ricemath/+gum/monte_carlo_adaptive.m` | `monte_carlo_adaptive` |
+| `matlab/generated/+ricemath/+gum/monte_carlo_fixed.m` | `monte_carlo_fixed` |
+| `matlab/generated/+ricemath/+gum/monte_carlo_fixed_correlated.m` | `monte_carlo_fixed_correlated` |
+| `matlab/generated/+ricemath/+gum/normal_cdf.m` | `normal_cdf` |
+| `matlab/generated/+ricemath/+gum/normal_quantile.m` | `normal_quantile` |
+| `matlab/generated/+ricemath/+gum/output_correlation.m` | `output_correlation` |
+| `matlab/generated/+ricemath/+gum/output_covariance.m` | `output_covariance` |
+| `matlab/generated/+ricemath/+gum/relative_uncertainty_power_model.m` | `relative_uncertainty_power_model` |
+| `matlab/generated/+ricemath/+gum/sample.m` | `sample` |
+| `matlab/generated/+ricemath/+gum/second_order_standard_uncertainty.m` | `second_order_standard_uncertainty` |
+| `matlab/generated/+ricemath/+gum/sensitivity_coefficients.m` | `sensitivity_coefficients` |
+| `matlab/generated/+ricemath/+gum/student_t_cdf.m` | `student_t_cdf` |
+| `matlab/generated/+ricemath/+gum/student_t_quantile.m` | `student_t_quantile` |
+| `matlab/generated/+ricemath/+gum/type_a_correlation.m` | `type_a_correlation` |
+| `matlab/generated/+ricemath/+gum/type_a_covariance_of_means.m` | `type_a_covariance_of_means` |
+| `matlab/generated/+ricemath/+gum/type_a_evaluation.m` | `type_a_evaluation` |
+| `matlab/generated/+ricemath/+gum/type_b_arcsine.m` | `type_b_arcsine` |
+| `matlab/generated/+ricemath/+gum/type_b_curvilinear_trapezoidal.m` | `type_b_curvilinear_trapezoidal` |
+| `matlab/generated/+ricemath/+gum/type_b_degrees_of_freedom.m` | `type_b_degrees_of_freedom` |
+| `matlab/generated/+ricemath/+gum/type_b_rectangular.m` | `type_b_rectangular` |
+| `matlab/generated/+ricemath/+gum/type_b_trapezoidal.m` | `type_b_trapezoidal` |
+| `matlab/generated/+ricemath/+gum/type_b_triangular.m` | `type_b_triangular` |
+| `matlab/generated/+ricemath/+gum/uncertainty_budget.m` | `uncertainty_budget` |
+| `matlab/generated/+ricemath/+gum/uncertainty_contributions.m` | `uncertainty_contributions` |
+| `matlab/generated/+ricemath/+gum/uniform_open.m` | `uniform_open` |
+| `matlab/generated/+ricemath/+gum/version.m` | `version` |
+| `excel/src/engine.ts` | `ExcelErrorCode`, `setEngine`, `engine`, `setErrorFactory`, `call` |
+| `excel/src/functions.ts` | `combined_standard_uncertainty`, `combined_standard_uncertainty_correlated`, `combined_standard_uncertainty_covariance`, `output_covariance`, `output_correlation`, `sensitivity_coefficients`, `mixed_derivatives`, `normal_cdf`, `normal_quantile`, `uniform_open`, `sample`, `second_order_standard_uncertainty`, `student_t_cdf`, `student_t_quantile`, `coverage_factor_trapezoidal`, `coverage_probability_trapezoidal`, `coverage_factor_arcsine`, `coverage_factor`, `expanded_uncertainty`, `coverage_probability`, `coverage_region_probability`, `coverage_region_factor`, `type_a_evaluation`, `type_a_covariance_of_means`, `type_a_correlation`, `mc_summary`, `gum_validation`, `mc_multivariate_summary`, `mc_coverage_region_factor`, `monte_carlo_fixed`, `monte_carlo_fixed_correlated`, `monte_carlo_adaptive`, `effective_degrees_of_freedom`, `type_b_degrees_of_freedom`, `type_b_rectangular`, `type_b_triangular`, `type_b_arcsine`, `type_b_trapezoidal`, `type_b_curvilinear_trapezoidal`, `uncertainty_budget`, `uncertainty_contributions`, `contribution_shares`, `relative_uncertainty_power_model` |
+| `excel/src/register.ts` | `registrations` |
+| `excel-xll/src/udf_list.h` | `combined_standard_uncertainty`, `combined_standard_uncertainty_correlated`, `combined_standard_uncertainty_covariance`, `output_covariance`, `normal_cdf`, `normal_quantile`, `coverage_factor_arcsine`, `type_b_degrees_of_freedom`, `type_b_rectangular`, `type_b_triangular`, `type_b_arcsine`, `student_t_cdf`, `student_t_quantile`, `coverage_factor`, `coverage_probability`, `coverage_factor_trapezoidal`, `coverage_probability_trapezoidal`, `type_b_trapezoidal`, `type_b_curvilinear_trapezoidal`, `expanded_uncertainty`, `coverage_region_probability`, `coverage_region_factor`, `uniform_open`, `type_a_evaluation`, `mc_summary`, `output_correlation`, `uncertainty_contributions`, `contribution_shares`, `sensitivity_coefficients`, `mixed_derivatives`, `second_order_standard_uncertainty`, `gum_validation`, `mc_multivariate_summary`, `mc_coverage_region_factor`, `uncertainty_budget`, `sample`, `monte_carlo_fixed`, `monte_carlo_adaptive`, `monte_carlo_fixed_correlated`, `type_a_covariance_of_means`, `type_a_correlation`, `effective_degrees_of_freedom`, `relative_uncertainty_power_model`, `xlAutoOpen`, `xlAutoClose`, `xlAutoFree12` |
+| `excel-xll/src/xll_abi.h` | `XLL`, `XLOPER12`, `xltype`, `xltypeNum`, `xltypeStr`, `xltypeErr`, `xltypeMulti`, `xltypeInt`, `xlerrValue`, `xlerrNum`, `xlretSuccess`, `xlSpecial`, `xlFree`, `xlGetName`, `xlCoerce`, `xlfRegister` |
+
+Binding evidence sources: `docs/c-api.md` (callbacks, buffers, error detail and examples),
+`docs/wasm.md` and `wasm/js/example.mjs` (load, f64/f32 and copied arrays), `docs/go.md`
+and `go/example_test.go`, `go/cgo/doc.go` (17 numerical functions per precision),
+`docs/python.md` and `python/examples/example.py`, `docs/perl.md` and `perl/t/20-docs.t`,
+`docs/matlab.md` and `matlab/tests/test_docs.m`, `docs/excel.md` and `excel/tests/`,
+`docs/excel-xll.md` and `excel-xll/tests/harness.c`. These execute examples or check
+contracts at surface level; B1 remains open for individual constants, fields and utility items.
+Concrete additional gaps: `summary::mc_multivariate_summary` says only "Named invalid inputs"
+and does not enumerate argument names/ranges/order; `mc_coverage_region_factor` omits the
+finite/symmetry checks from its Errors prose. `lib.rs` says every function returns a value
+or Error although trait operations and uniform_open are infallible; its root-and-module
+availability statement omits the later functions and TypeA/GumValidation that are module-only.
+These are documentation findings for a later row; public API behavior is unchanged.
+
+## D7.1 generator dependency audit
+
+Audit boundary: independent means expected values do not execute the Rust crate, C library,
+wasm or another binding. It does not mean O and X share no inputs or Python utilities.
+P deliberately calls the implementation to test relations; it does not construct an O/X value.
+A float mirror is not an independent method: it estimates target-arithmetic errors for k.
+Binding-vs-native result tables are ABI consistency tests, not independent numerical oracles.
+
+| Generator / dependencies | Expected-value construction and independence limits |
+|---|---|
+| `tools/oracle/gen_fixtures.py` → `formulas.py`, `models.py`, `sampling.py`, `mirror.py`, mpmath/sympy/numpy/scipy | O: 60-digit closed forms, exact fractions, symbolic derivatives and analytic MC distributions. S: fraction sums, density quadrature, erfinv/closed quantiles, mpmath.diff. S is selective, not present on every row. X: textbook NumPy sums, complex step, SciPy CDF/PPF and selected exact normal moments; absent X stays absent. Mirror only sets k/decision consistency. No crate/binding import or execution. |
+| `tools/oracle/gen_contributions.py` → `mirror.py`, mpmath/numpy | O: each norm and output entry from defining sums; X: float64 hypot and normalized squares, including each buffer entry; mirror sets k. No crate calls. |
+| `tools/oracle/gen_type_a.py` → Fraction/mpmath/numpy | O: exact rounded-input moments, then roots; X: mean/std/cov/corrcoef float64. Target compensated mirror sets k, not O. No crate calls. |
+| `tools/oracle/gen_type_b.py` → mpmath/numpy/scipy.stats/scipy.integrate | O: closed moments; X: unit-width SciPy moments/dblquad scaled back to physical width. Typed mirror sets k; no crate calls. |
+| `tools/oracle/gen_coverage_shapes.py` → mpmath/numpy/scipy.stats | O: piecewise trapezoid and sine arcsine formulas; X: SciPy distribution PPF/CDF. No crate calls. |
+| `tools/oracle/gen_coverage_region.py` → mpmath/numpy/scipy.stats | O: gammainc and findroot, with SciPy chi2 PPF as initial guess. X: chi2 CDF/PPF. O's root equation is independent of the crate but its starting point depends on X; not two fully isolated calculations. Target tail mirror sets k. |
+| `tools/oracle/gen_multivariate.py` → Fraction/Decimal/numpy | O: exact bilinear products, Decimal roots at precision 80; X: NumPy matrix multiplication / float64 correlation normalization. Mirror sets k. No crate calls. |
+| `tools/oracle/gen_mc_correlated.py` → Fraction/statistics/numpy | O: exact linear mean/variance, float64 root and NormalDist quantile, not 60-digit O. X: NumPy eigensystem and fresh standard_normal trials, checked against statistical bound before writing; X numerical results are not retained in the TSV (last column is seed/field). Rust replay checks O only; no retained per-row X replay. |
+| `tools/oracle/gen_mc_multivariate.py` → Fraction/mpmath/numpy/scipy.linalg | O: exact moments and 60-digit Cholesky distances; X: NumPy moments/SciPy triangular solve. Valid grouped summary rows contain region-factor values as well; standalone region rows are errors. No crate calls. |
+| `tools/oracle/gen_gum_validation.py` → Decimal/numpy | O: 1200-digit decimal differences and significant rounding; X: float64 scientific formatting. Both branches share fields() but execute different arithmetic. Mirror sets k; no crate calls. |
+| `tools/sverif/fresh_points.py` → oracle formulas/models, mpmath | O: same independent oracle building blocks, not independent of the original oracle. It calls no core/binding. Only eight fresh function dispatches are retained; fresh-X generation absent. F1 and F3 stay open. |
+
+New audit finding F1-ROUTES: `tools/check_fixtures.py` covers the seven MANIFEST entries
+(two value files and five generator sources), not `tests/data/` or its nine generators.
+The additional data have generator headers but lack the equivalent manifest integrity gate.
+`gen_mc_correlated.py` has a generator-time X check, not a saved numerical X column;
+its header label x must not be interpreted as a replayed independent result.
+The active audit test guards these limits, not just the existence of a field named x.
+No fixtures, generators, tolerances or citation locators were edited or regenerated.
+
+## D7.3 function and precision route matrix
+
+Each row covers f64 and f32 with the named test target. O describes retained expected
+values; X describes retained independent evidence where present. A retained SciPy column
+is historical evidence, not a new SciPy run: SciPy regeneration unavailable in this session.
+P names the executable property entry points. Neither O nor P is replaced by binding replay.
+The incomplete full boundary/property/fresh coverage findings in earlier statements remain.
+
+| Function | Precisions | Expected values and executable evidence |
+|---|---|---|
+| `normal_cdf` | f64, f32 | O:formulas.py erfc/root; selective quadrature/erfinv S; X:SciPy norm; P:`tests/normal.rs::properties_f64/f32, monotonic_both_types` |
+| `normal_quantile` | f64, f32 | O:formulas.py erfc/root; selective quadrature/erfinv S; X:SciPy norm; P:`tests/normal.rs::properties_f64/f32, monotonic_both_types` |
+| `student_t_cdf` | f64, f32 | O:formulas.py betainc/root; selective quadrature/closed S; X:SciPy t; P:`tests/student_t.rs::properties_f64/f32` |
+| `student_t_quantile` | f64, f32 | O:formulas.py betainc/root; selective quadrature/closed S; X:SciPy t; P:`tests/student_t.rs::properties_f64/f32` |
+| `coverage_factor` | f64, f32 | O:formulas.py normal/t composition; X:SciPy norm/t composition; P:`tests/coverage.rs::properties_f64/f32` |
+| `expanded_uncertainty` | f64, f32 | O:formulas.py normal/t composition; X:SciPy norm/t composition; P:`tests/coverage.rs::properties_f64/f32` |
+| `coverage_probability` | f64, f32 | O:formulas.py normal/t composition; X:SciPy norm/t composition; P:`tests/coverage.rs::properties_f64/f32` |
+| `type_b_degrees_of_freedom` | f64, f32 | O:formulas.py effective_dof + exact fraction S; X:NumPy textbook dof; P:`tests/welch.rs::properties_f64/f32` |
+| `combined_standard_uncertainty` | f64, f32 | O:formulas.py combined/cov + exact fraction S; X:NumPy textbook quadratic forms; P:`tests/combine.rs::order_and_scale, three_forms_agree, full_correlation` |
+| `combined_standard_uncertainty_correlated` | f64, f32 | O:formulas.py combined/cov + exact fraction S; X:NumPy textbook quadratic forms; P:`tests/combine.rs::order_and_scale, three_forms_agree, full_correlation` |
+| `combined_standard_uncertainty_covariance` | f64, f32 | O:formulas.py combined/cov + exact fraction S; X:NumPy textbook quadratic forms; P:`tests/combine.rs::order_and_scale, three_forms_agree, full_correlation` |
+| `effective_degrees_of_freedom` | f64, f32 | O:formulas.py effective_dof + exact fraction S; X:NumPy textbook dof; P:`tests/welch.rs::properties_f64/f32` |
+| `uniform_open` | f64, f32 | O:sampling.py exact bits / high precision draws; X:unavailable; exact bit mapping O and P instead; P:`tests/sampling.rs::uniform_endpoints_exact, support_and_determinism` |
+| `mc_summary` | f64, f32 | O:Fraction moments; sorted rank definitions in formulas.py; X:unavailable; no retained X; P:`tests/summary.rs::route_p_f64/f32` |
+| `sample` | f64, f32 | O:sampling.py exact bits / high precision draws; X:NumPy draw mirror for sample; method shares design; P:`tests/sampling.rs::uniform_endpoints_exact, support_and_determinism` |
+| `monte_carlo_fixed` | f64, f32 | O:analytic distribution fields with statistical/adaptive bounds; X:unavailable; no retained X; P:`tests/monte_carlo.rs::route_p_both_types` |
+| `monte_carlo_adaptive` | f64, f32 | O:analytic distribution fields with statistical/adaptive bounds; X:unavailable; no retained X; P:`tests/monte_carlo.rs::route_p_both_types` |
+| `sensitivity_coefficients` | f64, f32 | O:sympy derivatives; mpmath.diff S; X:NumPy complex step (coefficients only); P:`tests/dual.rs::algebra_and_coefficients` |
+| `mixed_derivatives` | f64, f32 | O:sympy derivatives; mpmath.diff S through order two; X:unavailable; no retained X; P:`tests/jet.rs::algebra_and_model_properties, mixed_partials_are_symmetric` |
+| `coverage_factor_trapezoidal` | f64, f32 | O:gen_coverage_shapes.py piecewise/sine formulas; X:SciPy trapezoid/arcsine; P:`tests/coverage_shapes.rs::generated_rows_and_route_p_both_types` |
+| `coverage_probability_trapezoidal` | f64, f32 | O:gen_coverage_shapes.py piecewise/sine formulas; X:SciPy trapezoid/arcsine; P:`tests/coverage_shapes.rs::generated_rows_and_route_p_both_types` |
+| `coverage_factor_arcsine` | f64, f32 | O:gen_coverage_shapes.py piecewise/sine formulas; X:SciPy trapezoid/arcsine; P:`tests/coverage_shapes.rs::generated_rows_and_route_p_both_types` |
+| `type_b_rectangular` | f64, f32 | O:gen_type_b.py closed moments; X:SciPy moments/dblquad; P:`tests/type_b.rs::generated (both types)` |
+| `type_b_triangular` | f64, f32 | O:gen_type_b.py closed moments; X:SciPy moments/dblquad; P:`tests/type_b.rs::generated (both types)` |
+| `type_b_arcsine` | f64, f32 | O:gen_type_b.py closed moments; X:SciPy moments/dblquad; P:`tests/type_b.rs::generated (both types)` |
+| `type_b_trapezoidal` | f64, f32 | O:gen_type_b.py closed moments; X:SciPy moments/dblquad; P:`tests/type_b.rs::generated (both types)` |
+| `type_b_curvilinear_trapezoidal` | f64, f32 | O:gen_type_b.py closed moments; X:SciPy moments/dblquad; P:`tests/type_b.rs::generated (both types)` |
+| `relative_uncertainty_power_model` | f64, f32 | O:gen_contributions.py defining sums, every output; X:NumPy hypot and normalized squares; P:`tests/contributions.rs::generated_f64/f32 (properties)` |
+| `type_a_covariance_of_means` | f64, f32 | O:gen_type_a.py Fraction moments/mpmath roots; X:NumPy mean/std/cov/corrcoef; P:`tests/type_a.rs::generated_f64/f32 (properties)` |
+| `type_a_correlation` | f64, f32 | O:gen_type_a.py Fraction moments/mpmath roots; X:NumPy mean/std/cov/corrcoef; P:`tests/type_a.rs::generated_f64/f32 (properties)` |
+| `coverage_region_probability` | f64, f32 | O:gen_coverage_region.py gammainc/root (SciPy-seeded); X:SciPy chi2; P:`tests/coverage_region.rs::m1_equals_normal_factor, m2_closed_form, factor_and_probability_are_inverse (f64 only; f32 P unavailable)` |
+| `coverage_region_factor` | f64, f32 | O:gen_coverage_region.py gammainc/root (SciPy-seeded); X:SciPy chi2; P:`tests/coverage_region.rs::m1_equals_normal_factor, m2_closed_form, factor_and_probability_are_inverse (f64 only; f32 P unavailable)` |
+| `uncertainty_contributions` | f64, f32 | O:gen_contributions.py defining sums, every output; X:NumPy hypot and normalized squares; P:`tests/contributions.rs::generated_f64/f32 (properties)` |
+| `contribution_shares` | f64, f32 | O:gen_contributions.py defining sums, every output; X:NumPy hypot and normalized squares; P:`tests/contributions.rs::generated_f64/f32 (properties)` |
+| `output_covariance` | f64, f32 | O:gen_multivariate.py Fraction/Decimal products; X:NumPy matrix products/normalization; P:`tests/multivariate.rs::generated_bounds_and_errors (both types; properties)` |
+| `output_correlation` | f64, f32 | O:gen_multivariate.py Fraction/Decimal products; X:NumPy matrix products/normalization; P:`tests/multivariate.rs::generated_bounds_and_errors (both types; properties)` |
+| `type_a_evaluation` | f64, f32 | O:gen_type_a.py Fraction moments/mpmath roots; X:NumPy mean/std/cov/corrcoef; P:`tests/type_a.rs::generated_f64/f32 (properties)` |
+| `gum_validation` | f64, f32 | O:gen_gum_validation.py Decimal rounding/differences; X:NumPy float64 formatting/differences (shared dispatcher); P:`tests/gum_validation.rs::replay_and_properties (both types)` |
+| `mc_multivariate_summary` | f64, f32 | O:gen_mc_multivariate.py Fraction moments/mpmath distances; valid grouped rows; X:NumPy/SciPy solve; grouped xref values; P:`tests/mc_multivariate.rs::generated_f64/f32 (properties)` |
+| `mc_coverage_region_factor` | f64, f32 | O:gen_mc_multivariate.py Fraction moments/mpmath distances; valid grouped rows; X:NumPy/SciPy solve; grouped xref values; P:`tests/mc_multivariate.rs::generated_f64/f32 (properties)` |
+| `second_order_standard_uncertainty` | f64, f32 | O:sympy derivatives/formulas.py variance; numerical derivative S; X:selected product/square/linear exact moments only; P:`tests/second_order.rs::route_p_both_types` |
+| `uncertainty_budget` | f64, f32 | O:gen_fixtures.py budget_chain, symbolic derivatives; X:unavailable; no retained X; P:`tests/budget.rs::properties_f64/f32` |
+| `monte_carlo_fixed_correlated` | f64, f32 | O:gen_mc_correlated.py analytic linear normal; float64 endpoints; X:NumPy generator-time statistical check only; unavailable retained X values; P:`tests/mc_correlated.rs::diagonal_matches_independent_f64/f32` |
+
+D7.1 is yes for independence from code under test of the inspected numerical expected-value
+routes, with the graph and limitations above. It does not certify full O/S/X coverage or
+integrity of additional data. D7.3 remains no: f32 coverage-region P is not mapped, several
+functions have no independent X, and retained fresh replay is still only eight functions.
+The new tests prove accounting and preserve these absences; they do not create missing routes.
+
+## D1.27 upstream recheck
+
+D1.27 remains SKIPPED. Exact unavailable material: pinned mpmath 1.3.0, sympy 1.14.0,
+numpy 2.3.5 and scipy 1.16.3 upstream documentation/API inventories; source text of
+JCGM 100:2008 and JCGM 101:2008, Welch (1947), Satterthwaite (1946), Box and Muller
+(1958), and Marsaglia and Tsang (2000). PROVENANCE permits the listed documentation/text,
+but none of those upstream inventories/texts is supplied in this checkout; this task permits
+no network retrieval and forbids reading scipy source. Numerical Recipes, GSL and all
+GPL/LGPL code remain prohibited. Importable packages or locally generated Rust API docs
+are not upstream method inventories. No unavailable source is marked read.
+
+Repository-only scope reconciliation (not an upstream completeness inventory):
+covered: first/second-order independent-normal propagation, correlations/covariances,
+dual/jet derivatives, Welch, normal/t coverage, five input distributions, fixed/adaptive
+MC, Type A/Type B, multivariate covariance/regions and GUM interval validation (the 43
+matrix rows). Excluded/deferred per PLAN later-scope paragraph: exponential/multivariate-t
+inputs, complex-step derivative API, uncertainty-scalar adapter, and worked JCGM examples.
+Candidate methods from upstream: unavailable, names cannot be certified without the actual
+permitted inventories. `docs/sverif/proposed/` are repository proposals, not claims of an
+upstream API or approved production work. Citations retain `read: none`, locator `missing`.
