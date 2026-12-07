@@ -24,7 +24,7 @@ import mpmath as mp
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
-fm = importlib.import_module("formulas")
+fm = None  # Loaded only for the general oracle, not independent replay-only generation.
 
 INF = float("inf")
 
@@ -540,8 +540,6 @@ def fresh_replay_rows() -> list[str]:
                                            (-mp.mpf('.5'), mp.mpf('.75')),
                                            (mp.mpf('.5'), mp.mpf(0)),
                                            (mp.mpf(0), mp.mpf(0))]):
-                z = [mp.sqrt(-2 * mp.log(u[i])) * mp.cos(2 * mp.pi * u[i+1])
-                     for i in range(0, 4 * 257, 2)] if len(u) >= 4 * 257 else []
                 # Each trial consumes two independent Box-Muller pairs.
                 us = [_uniform(w, precision) for w in _words(seed, 4 * 257)]
                 z = [mp.sqrt(-2 * mp.log(us[i])) * mp.cos(2 * mp.pi * us[i+1])
@@ -601,6 +599,8 @@ def main() -> None:
         original = target.read_text().split("# fresh stochastic/multivariate:")[0]
         target.write_text(original + "\n".join(fresh_replay_rows()) + "\n")
         return
+    global fm
+    fm = importlib.import_module("formulas")
     keys = fixture_keys()
     out = []
     version = "none"
