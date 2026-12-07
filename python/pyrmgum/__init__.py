@@ -40,11 +40,17 @@ _public = dict(_functions.FUNCTIONS)
 _classes = {name: getattr(_errors, name) for name in ERRORS}
 if _native_pyo3 is not None:
     _public.update(
-        {name: getattr(_native_pyo3, name) for name in _public if hasattr(_native_pyo3, name)},
+        {
+            name: getattr(_native_pyo3, name)
+            for name in _public
+            if hasattr(_native_pyo3, name)
+        },
     )
     _classes = {name: getattr(_native_pyo3, name) for name in ERRORS}
     # The ctypes layer raises the pyo3 classes, so that one `except` catches both layers.
-    _errors.KINDS = {kind: _classes[cls.__name__] for kind, cls in _errors.KINDS.items()}
+    _errors.KINDS = {
+        kind: _classes[cls.__name__] for kind, cls in _errors.KINDS.items()
+    }
     _errors.UnknownError = _classes["UnknownError"]
 
 globals().update(_public)
@@ -52,4 +58,3 @@ globals().update(_classes)
 __version__ = _functions.__version__
 __all__ = list(_public)
 __all__ += ["Distribution", "DistributionKind", *ERRORS, "LibraryNotFoundError"]
-__all__.sort()
