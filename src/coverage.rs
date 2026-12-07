@@ -217,7 +217,7 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
 /// `spec/coverage.yaml`.
 /// # Precision
 /// Computes in `T`, except the t-distribution quantile from
-/// [`student_t_quantile`](crate::student_t::student_t_quantile), which computes in f64 and rounds
+/// [`student_t_quantile`], which computes in f64 and rounds
 /// once to `T`.
 /// # See also
 ///
@@ -270,7 +270,7 @@ pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error> {
 /// `spec/coverage.yaml`.
 /// # Precision
 /// Computes in `T`, except the coverage factor from
-/// [`student_t_quantile`](crate::student_t::student_t_quantile), which computes in f64 and rounds
+/// [`student_t_quantile`], which computes in f64 and rounds
 /// once to `T`.
 /// # See also
 ///
@@ -315,7 +315,7 @@ pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error> {
 /// `spec/coverage.yaml`.
 /// # Precision
 /// Computes in `T`, except the t-distribution value from
-/// [`student_t_cdf`](crate::student_t::student_t_cdf), which computes in f64 and rounds once to
+/// [`student_t_cdf`], which computes in f64 and rounds once to
 /// `T`.
 /// # See also
 ///
