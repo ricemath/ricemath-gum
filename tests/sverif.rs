@@ -5,6 +5,8 @@
 //! (`k * eps * scale`, k as in the fixture header) to its own table.
 #![cfg(test)]
 
+mod common;
+
 use ricemath_gum::coverage::{coverage_factor, coverage_probability, expanded_uncertainty};
 use ricemath_gum::{
     Error, Float, normal_cdf, normal_quantile, student_t_cdf, student_t_quantile,
@@ -229,7 +231,7 @@ fn fresh_replay_covers_every_numerical_export() {
     let header = include_str!("../capi/include/ricemath_gum.h");
     let mut missing = Vec::new();
     for line in header.lines() {
-        let Some(rest) = line.strip_prefix("int rm_gum_") else {
+        let Some(rest) = line.strip_prefix("int32_t rm_gum_") else {
             continue;
         };
         let name = rest.split('(').next().unwrap();
@@ -237,6 +239,6 @@ fn fresh_replay_covers_every_numerical_export() {
             missing.push(name);
         }
     }
-    assert!(!missing.is_empty() || FUNCTIONS.len() == 43);
+    assert_eq!(missing.len() + FUNCTIONS.len(), 43);
     assert!(missing.is_empty(), "F1: no fresh replay for {missing:?}");
 }
