@@ -19,3 +19,4 @@ The temporary cache fixed staticcheck and golangci-lint (zero issues). The gate 
 Go pure and cgo race-detector tests passed (29.4 s and 38.3 s). The gate continues through benchmarks and the remaining binding checks.
 - 2026-12-07T00:05:35Z launcher: no commit for 60 s; 878 s elapsed. Files changed so far: capi/tests/mutants_1_eval.rs, capi/tests/replay.rs, docs/sverif/report.md, docs/worker-notes/demand-c8b8c81f414a454ea4ec0b45de09a26a.md.
 Go benchmarks passed; cross-platform Go builds are running. No additional test or production changes are needed.
+Go cross-builds and Perl lint checks passed. Perl fixture tests are running before wasm, Python and downstream checks.
