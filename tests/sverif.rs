@@ -616,3 +616,183 @@ fn fresh_replay_covers_every_numerical_export() {
     assert_eq!(missing.len() + FUNCTIONS.len() + DETERMINISTIC.len(), 43);
     assert!(missing.is_empty(), "F1: no fresh replay for {missing:?}");
 }
+
+/// Documentation review records evidence or a finding; it does not certify doc quality.
+#[test]
+fn documentation_inventory_has_item_findings() {
+    let report = include_str!("../docs/sverif/report.md");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut count = 0;
+    for entry in std::fs::read_dir(root.join("src")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
+        let source = std::fs::read_to_string(&path).unwrap();
+        let relative = path.strip_prefix(root).unwrap().display().to_string();
+        for line in source.lines() {
+            let line = line.trim();
+            let declaration = [
+                "pub fn ",
+                "pub struct ",
+                "pub enum ",
+                "pub trait ",
+                "pub const ",
+            ]
+            .into_iter()
+            .find_map(|prefix| line.strip_prefix(prefix));
+            if let Some(declaration) = declaration {
+                // Sealed is inside a private module, so it is not externally reachable.
+                let name = declaration
+                    .split(|c: char| !c.is_alphanumeric() && c != '_')
+                    .next()
+                    .unwrap();
+                if name == "Sealed" {
+                    continue;
+                }
+                let key = format!("`{relative}::{name}`");
+                let row = report
+                    .lines()
+                    .find(|row| row.contains(&key))
+                    .unwrap_or_else(|| panic!("D6: missing item {key}"));
+                for requirement in ["U:", "D:", "M:", "E:", "C:", "F:", "A:"] {
+                    assert!(row.contains(requirement), "{key}: missing {requirement}");
+                }
+                count += 1;
+            }
+        }
+    }
+    assert!(
+        count > 55,
+        "inventory must include types, traits and VERSION"
+    );
+}
+
+#[test]
+fn independent_routes_account_for_every_function_and_precision() {
+    let report = include_str!("../docs/sverif/report.md");
+    let header = include_str!("../capi/include/ricemath_gum.h");
+    let mut count = 0;
+    for line in header.lines() {
+        let Some(rest) = line.strip_prefix("int32_t rm_gum_") else {
+            continue;
+        };
+        let name = rest.split('(').next().unwrap();
+        if name == "error_kind" || name.ends_with("_f32") {
+            continue;
+        }
+        let key = format!("| `{name}` | f64, f32 |");
+        let row = report
+            .lines()
+            .find(|row| row.starts_with(&key))
+            .unwrap_or_else(|| panic!("D7.3: missing route matrix entry {name}"));
+        for requirement in ["O:", "X:", "P:"] {
+            assert!(row.contains(requirement), "{name}: missing {requirement}");
+        }
+        assert!(row.contains("tests/"), "{name}: no executable evidence");
+        count += 1;
+    }
+    assert_eq!(count, 43);
+    for limitation in [
+        "D1.27 remains SKIPPED",
+        "no network",
+        "read: none",
+        "mirror is not an independent method",
+        "SciPy regeneration unavailable",
+    ] {
+        assert!(
+            report.contains(limitation),
+            "missing limitation: {limitation}"
+        );
+    }
+}
+
+#[test]
+fn documentation_accounts_for_members_and_binding_exports() {
+    let report = include_str!("../docs/sverif/report.md");
+    check_source_members(report);
+    let header = include_str!("../capi/include/ricemath_gum.h");
+    let row = report
+        .lines()
+        .find(|line| line.starts_with("| `capi/include/ricemath_gum.h` |"))
+        .unwrap();
+    for word in header.split(|c: char| !c.is_alphanumeric() && c != '_') {
+        if word.starts_with("rm_gum_") || word.starts_with("RM_GUM_") {
+            assert!(
+                row.contains(&format!("`{word}`")),
+                "D6 C binding missing {word}"
+            );
+        }
+    }
+    let declarations = include_str!("../wasm/js/gum.d.ts");
+    let row = report
+        .lines()
+        .find(|line| line.starts_with("| `wasm/js/gum.d.ts` |"))
+        .unwrap();
+    for line in declarations.lines().filter(|line| line.starts_with("  ")) {
+        let name = line
+            .trim()
+            .strip_prefix("readonly ")
+            .unwrap_or(line.trim())
+            .split(|c: char| !c.is_alphanumeric() && c != '_')
+            .next()
+            .unwrap();
+        assert!(
+            row.contains(&format!("`{name}`")),
+            "D6 JS binding missing {name}"
+        );
+    }
+}
+
+fn check_source_members(report: &str) {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for entry in std::fs::read_dir(root.join("src")).unwrap() {
+        let path = entry.unwrap().path();
+        let source = std::fs::read_to_string(&path).unwrap();
+        let relative = path.strip_prefix(root).unwrap().display().to_string();
+        let mut owner = None;
+        let mut depth = 0;
+        for raw in source.lines() {
+            let line = raw.trim();
+            if line.starts_with("//") {
+                continue;
+            }
+            if let Some(declaration) = ["pub struct ", "pub enum ", "pub trait "]
+                .into_iter()
+                .find_map(|prefix| line.strip_prefix(prefix))
+            {
+                let name = declaration
+                    .split(|c: char| !c.is_alphanumeric() && c != '_')
+                    .next()
+                    .unwrap();
+                if name != "Sealed" {
+                    owner = Some(format!("`{relative}::{name}` members"));
+                }
+            } else if let Some(key) = &owner {
+                let declaration = line.strip_prefix("pub ").or_else(|| {
+                    line.strip_prefix("fn ")
+                        .or_else(|| line.strip_prefix("const "))
+                });
+                let member = declaration
+                    .or_else(|| (line.contains(':') || line.ends_with('{')).then_some(line));
+                if let Some(member) = member {
+                    let name = member
+                        .split(|c: char| !c.is_alphanumeric() && c != '_')
+                        .next()
+                        .unwrap();
+                    if !name.is_empty() {
+                        let row = report.lines().find(|row| row.contains(key)).unwrap();
+                        assert!(row.contains(&format!("`{name}`")), "{key}: missing {name}");
+                    }
+                }
+            }
+            if owner.is_some() {
+                depth += line.chars().filter(|c| *c == '{').count();
+                depth -= line.chars().filter(|c| *c == '}').count();
+                if depth == 0 {
+                    owner = None;
+                }
+            }
+        }
+    }
+}
