@@ -1875,7 +1875,7 @@ fn missing_conjuncts<T: Float>() {
             mean: z,
             standard_deviation: o,
         }],
-        &mut ricemath_gum::sampling::SplitMix64::new(1),
+        &mut rng::SplitMix64::new(1),
         T::HALF,
         15,
         &mut [z],
