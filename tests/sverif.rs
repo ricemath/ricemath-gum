@@ -73,6 +73,8 @@ fn replay_table<T: Float>(table: &str, function: &str) -> usize {
 }
 
 fn replay_fresh<T: Float>(function: &str) -> usize {
+    let report = common::replay::<T, _>(function, |_, _, args| call(function, args));
+    assert!(report.rows > 0);
     replay_table::<T>(TABLE, function)
 }
 
@@ -235,7 +237,7 @@ fn fresh_replay_covers_every_numerical_export() {
             continue;
         };
         let name = rest.split('(').next().unwrap();
-        if !name.ends_with("_f32") && !FUNCTIONS.contains(&name) {
+        if name != "error_kind" && !name.ends_with("_f32") && !FUNCTIONS.contains(&name) {
             missing.push(name);
         }
     }
