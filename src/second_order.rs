@@ -73,6 +73,12 @@ use crate::{Float, Model};
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/second_order.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`combined_standard_uncertainty`](crate::combined_standard_uncertainty): first order, from coefficients.

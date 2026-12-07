@@ -118,6 +118,12 @@ fn quadratic_form<T: Float>(
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/combine.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`combined_standard_uncertainty_correlated`]: takes a correlation matrix.
@@ -174,6 +180,12 @@ pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Er
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/combine.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`combined_standard_uncertainty`]: independent inputs, no matrix.
@@ -246,6 +258,12 @@ pub fn combined_standard_uncertainty_correlated<T: Float>(
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/combine.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`combined_standard_uncertainty_correlated`]: takes `u` and correlations.
@@ -294,6 +312,12 @@ fn covariance_product<T: Float>(factors: [T; 4]) -> Result<T, Error> {
 /// row, `v` is the `n x n` covariance matrix of the inputs, and `out` receives the `m x m`
 /// covariance matrix of the outputs.
 ///
+/// # Citation
+/// Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the
+/// spec are in `spec/multivariate.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`output_correlation`] converts the result to a correlation matrix.
@@ -362,6 +386,12 @@ pub fn output_covariance<T: Float>(c: &[T], m: usize, v: &[T], out: &mut [T]) ->
 /// Use to read the correlation of outputs from their covariance matrix `u_y` (`m x m`,
 /// symmetric, positive diagonal); `out` receives `m * m` values.
 ///
+/// # Citation
+/// Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the
+/// spec are in `spec/multivariate.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`output_covariance`] computes the covariance matrix of the outputs.

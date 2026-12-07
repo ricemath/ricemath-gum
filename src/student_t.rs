@@ -205,6 +205,11 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: the t distribution and the regularized incomplete beta function, as the references give
+/// them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
+/// # Precision
+/// Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
 /// # See also
 ///
 /// - [`student_t_quantile`]: the inverse.
@@ -247,6 +252,11 @@ pub fn student_t_cdf<T: Float>(t: T, nu: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: the t distribution and the regularized incomplete beta function, as the references give
+/// them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
+/// # Precision
+/// Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
 /// # See also
 ///
 /// - [`student_t_cdf`]: the inverse.

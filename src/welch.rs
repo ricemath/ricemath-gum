@@ -76,6 +76,12 @@ use crate::float::Float;
 /// assert_eq!(nu.to_bits(), 7.0_f64.to_bits());
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/welch.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`type_b_degrees_of_freedom`] estimates an input's degrees of freedom from relative uncertainty.
@@ -147,6 +153,12 @@ pub fn effective_degrees_of_freedom<T: Float>(c: &[T], u: &[T], nu: &[T]) -> Res
 /// assert_eq!(nu.to_bits(), 2.0_f64.to_bits());
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/welch.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`effective_degrees_of_freedom`] combines degrees of freedom for independent inputs.
@@ -170,6 +182,12 @@ pub fn type_b_degrees_of_freedom<T: Float>(relative_uncertainty: T) -> Result<T,
 /// let u = ricemath_gum::welch::type_b_rectangular(1.0_f64).unwrap();
 /// assert!(u > 0.57 && u < 0.58);
 /// ```
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/type_b.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 /// [`type_b_trapezoidal`] includes rectangular bounds at `beta = 1`.
 pub fn type_b_rectangular<T: Float>(half_width: T) -> Result<T, Error> {
@@ -188,6 +206,12 @@ pub fn type_b_rectangular<T: Float>(half_width: T) -> Result<T, Error> {
 /// let u = ricemath_gum::welch::type_b_triangular(1.0_f64).unwrap();
 /// assert!(u > 0.40 && u < 0.41);
 /// ```
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/type_b.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 /// [`type_b_trapezoidal`] includes triangular bounds at `beta = 0`.
 pub fn type_b_triangular<T: Float>(half_width: T) -> Result<T, Error> {
@@ -206,6 +230,12 @@ pub fn type_b_triangular<T: Float>(half_width: T) -> Result<T, Error> {
 /// let u = ricemath_gum::welch::type_b_arcsine(1.0_f64).unwrap();
 /// assert!(u > 0.70 && u < 0.71);
 /// ```
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/type_b.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 /// [`type_b_rectangular`] uses a uniform density within the bounds.
 pub fn type_b_arcsine<T: Float>(half_width: T) -> Result<T, Error> {
@@ -226,6 +256,12 @@ pub fn type_b_arcsine<T: Float>(half_width: T) -> Result<T, Error> {
 /// let u = ricemath_gum::welch::type_b_trapezoidal(1.0_f64, 0.5).unwrap();
 /// assert!(u > 0.45 && u < 0.46);
 /// ```
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/type_b.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 /// [`type_b_triangular`] and [`type_b_rectangular`] are the endpoint shapes.
 pub fn type_b_trapezoidal<T: Float>(half_width: T, beta: T) -> Result<T, Error> {
@@ -251,6 +287,12 @@ pub fn type_b_trapezoidal<T: Float>(half_width: T, beta: T) -> Result<T, Error> 
 /// let u = ricemath_gum::welch::type_b_curvilinear_trapezoidal(1.0_f64, 1.0).unwrap();
 /// assert!(u > 0.66 && u < 0.67);
 /// ```
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/type_b.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 /// [`type_b_rectangular`] is the limiting case `d = 0`.
 pub fn type_b_curvilinear_trapezoidal<T: Float>(half_width: T, d: T) -> Result<T, Error> {
