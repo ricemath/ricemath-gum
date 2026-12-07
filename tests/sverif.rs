@@ -1930,3 +1930,134 @@ fn check_source_members(report: &str) {
         }
     }
 }
+
+/// Route P for f32 coverage regions: the one-output identity, the inverse relation and the
+/// order in m and p, all in f32 (D7.3; `tests/coverage_region.rs` checks f64 only).
+#[test]
+fn coverage_region_route_p_f32() {
+    use ricemath_gum::coverage::{coverage_region_factor, coverage_region_probability};
+    let eps = f64::from(f32::EPSILON);
+    for p in [0.5_f32, 0.6827, 0.95, 0.999] {
+        let a = f64::from(coverage_region_factor(p, 1).unwrap());
+        let b = f64::from(coverage_factor(p, f32::INFINITY).unwrap());
+        assert!((a - b).abs() <= 64.0 * eps * b, "m 1 p {p}: {a} {b}");
+    }
+    for m in [1_u32, 2, 3, 7, 10, 50] {
+        let mut last = 0.0_f32;
+        for p in [0.1_f32, 0.5, 0.9, 0.99] {
+            let k = coverage_region_factor(p, m).unwrap();
+            assert!(k > last, "m {m} p {p}: factor does not rise with p");
+            last = k;
+            let back = coverage_region_probability(k, m).unwrap();
+            let bound = 64.0 * eps * f64::from(k) * f64::from(m).sqrt();
+            assert!(
+                (f64::from(back) - f64::from(p)).abs() <= bound,
+                "m {m} p {p}: inverse gives {back}"
+            );
+        }
+        let next = coverage_region_factor(0.95_f32, m + 1).unwrap();
+        assert!(
+            next > coverage_region_factor(0.95_f32, m).unwrap(),
+            "m {m}"
+        );
+    }
+}
+
+/// D7.5 counterexample for an unscaled sum: squares of 3e200 overflow f64 and squares of
+/// 3e-200 underflow, so only a scaled sum gives 5e200 and 5e-200 (the same in f32 with 1e30).
+#[test]
+fn unscaled_sum_counterexample_both_types() {
+    fn check<T: Float>(big: f64, tiny: f64) {
+        for s in [big, tiny] {
+            let u = [T::from_f64(3.0 * s), T::from_f64(4.0 * s)];
+            let one = [T::ONE, T::ONE];
+            let got = combine::combined_standard_uncertainty(&one, &u)
+                .unwrap()
+                .to_f64();
+            let want = 5.0 * s;
+            assert!(
+                (got - want).abs() <= 8.0 * T::EPSILON.to_f64() * want,
+                "scale {s}: {got}"
+            );
+        }
+    }
+    check::<f64>(1e200, 1e-200);
+    check::<f32>(1e30, 1e-30);
+}
+
+/// D7.1: every file of `tests/data/` names its own generator in its first line, and that
+/// generator exists in `tools/oracle/`. No generator writes a digest of `tests/data/`, so the
+/// report keeps D7.1 open with that reason (`tools/oracle/` may not change in this row).
+#[test]
+fn data_files_name_existing_generators() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut generators = std::collections::BTreeSet::new();
+    let mut count = 0;
+    for entry in std::fs::read_dir(root.join("tests/data")).unwrap() {
+        let path = entry.unwrap().path();
+        let name = path.file_name().unwrap().to_str().unwrap().to_owned();
+        let stem = name
+            .strip_suffix(".tsv")
+            .unwrap_or_else(|| panic!("{name}: not a .tsv file"));
+        let stem = stem.strip_suffix("_f32").unwrap_or(stem);
+        let generator = format!("gen_{stem}.py");
+        let text = std::fs::read_to_string(&path).unwrap();
+        let first = text.lines().next().unwrap_or("");
+        assert!(
+            first.starts_with(&format!("# {generator} v")),
+            "{name}: header does not name {generator}: {first}"
+        );
+        assert!(
+            root.join("tools/oracle").join(&generator).is_file(),
+            "{name}: {generator} missing"
+        );
+        assert!(
+            text.lines()
+                .any(|l| !l.starts_with('#') && !l.trim().is_empty()),
+            "{name}: no rows"
+        );
+        generators.insert(generator);
+        count += 1;
+    }
+    assert_eq!(generators.len(), 9, "nine data generators");
+    assert_eq!(count, 18, "one f64 and one f32 file per generator");
+    let report = include_str!("../docs/sverif/report.md");
+    assert!(
+        report.contains("D7.1 stays open: no generator-written digest covers tests/data/"),
+        "report must keep D7.1 open with its reason"
+    );
+}
+
+/// D7.5: each named failure mode has a map row that names a suite file and a test in it.
+#[test]
+fn failure_modes_map_to_killing_tests() {
+    let report = include_str!("../docs/sverif/report.md");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for mode in [
+        "wrong formula",
+        "missing third-order term",
+        "unstable unscaled sum",
+        "wrong interval rank",
+        "incorrect error mapping",
+    ] {
+        let key = format!("| {mode} |");
+        let row = report
+            .lines()
+            .find(|l| l.starts_with(&key))
+            .unwrap_or_else(|| panic!("D7.5: no map row for {mode}"));
+        let mut found = 0;
+        for cell in row.split('`').skip(1).step_by(2) {
+            let Some((file, test)) = cell.split_once("::") else {
+                continue;
+            };
+            let source = std::fs::read_to_string(root.join(file))
+                .unwrap_or_else(|_| panic!("{mode}: {file} missing"));
+            assert!(
+                source.contains(&format!("fn {test}(")),
+                "{mode}: {file} has no test {test}"
+            );
+            found += 1;
+        }
+        assert!(found > 0, "{mode}: no suite::test named");
+    }
+}
