@@ -133,7 +133,7 @@ pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
             return value(if upper { -x } else { x });
         }
         let newton = x - step;
-        let next = if newton.is_finite() && newton > lo && newton <= hi {
+        let next = if newton.is_finite() && newton > lo && newton < hi {
             newton
         } else {
             lo + (hi - lo) * T::HALF
