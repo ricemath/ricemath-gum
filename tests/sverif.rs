@@ -1706,9 +1706,16 @@ fn mc_digit_and_model_boundaries() {
 #[test]
 fn adaptive_adjacent_probability_batches() {
     // PLAN's integer multiple is stricter than the spec's max(10000,100/(1-p)) shorthand.
-    for center in [0.99_f64, 0.995] {
-        for bits in center.to_bits() - 1..=center.to_bits() + 1 {
+    // Each case states the rule it proves: "both" = the PLAN batch c*10000 equals the
+    // spec shorthand ceil(max(10000, 100/(1-p))); "PLAN" = only the PLAN integer-multiple
+    // rule gives the observed batch, and the shorthand would give a smaller count.
+    for (center, rules) in [
+        (0.99_f64, ["both", "both", "PLAN"]),
+        (0.995, ["both", "both", "PLAN"]),
+    ] {
+        for (bits, rule) in (center.to_bits() - 1..=center.to_bits() + 1).zip(rules) {
             let p = f64::from_bits(bits);
+            let shorthand = (100.0 / (1.0 - p)).max(10_000.0).ceil();
             let c = (1..=4)
                 .find(|c| f64::from(10_000 * c) * (1.0 - p) >= 100.0)
                 .unwrap();
