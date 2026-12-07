@@ -8,3 +8,4 @@ Added shared Float/Scalar API contracts, foreign-seal compilation rejection, cov
 Focused compilation exposed incorrect new-test assumptions (field spelling, tail identity, custom executable location); corrected them without changing production code or bounds. Added named domain/order and target-rounding assertions.
 Added derivative index/work/model failures, a negative second-order variance, adaptive digit endpoints and adjacent coverage batch transitions, and summary rank/tie assertions. Running focused tests before report mapping.
 Seal rejection now passes against the public compiled library. Split new helpers to meet lint complexity limits; corrected independent summary rank expectations. Started the project gate.
+Focused SVERIF now passes 17 tests with the two finding-linked ignores retained (0.29 s total). Gate rerun started after resolving helper-length lint.
