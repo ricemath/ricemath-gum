@@ -17,11 +17,13 @@ Fixed independent and correlated Monte Carlo replay compares all six summary fie
 mpmath expectations from fresh seeds. Correlated cases include positive and negative covariance,
 a zero-variance input and a constant model output. Adaptive replay uses a 10,000-word cycle:
 identical batches establish the exact earliest stop, trial/batch counts, tolerance, final summary,
-and untouched buffer tail. Every new comparison rejects nonfinite actual/reference values.
+and untouched buffer tail. A separate seeded adaptive run checks analytic moments, DKW interval bounds
+and nonconvergence at 15 digits. Every new comparison rejects nonfinite actual/reference values.
 
 `fresh_multivariate_f32/f64` checks every output covariance/correlation entry, every empirical
 estimate/covariance entry, and first, central and last empirical region ranks in dimensions 1–3.
 Region oracles use an inverse quadratic form, independently of the crate's Cholesky algorithm.
+New TSV rows hold vectors of expected fields and their per-field scales; zero scale requests exact bits.
 All new values are generated with `tools/sverif/fresh_points.py --replay-only` (mpmath 1.4.1,
 60 digits); this mode preserves the existing scalar rows and does not import derivative packages.
 No crate output is used to construct expectations. Original fixtures and production code are unchanged.
