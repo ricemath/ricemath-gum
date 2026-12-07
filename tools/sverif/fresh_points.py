@@ -4,7 +4,7 @@ Usage: python3 -I tools/sverif/fresh_points.py [--upstream-src PATH]
 
 The inputs are chosen inside the main range, near the ends of each range_note and on each side of a
 regime change. Every input is rounded to float32 first, so the same row serves f32 and f64. The
-oracle is route O of tools/oracle/formulas.py (mpmath, 60 digits). With `--upstream-src PATH` the
+oracle evaluates the specified mathematics independently with mpmath at 60 digits. With `--upstream-src PATH` the
 script tries to import scipy from PATH (route X); a missing package gives `-`.
 """
 
@@ -23,7 +23,101 @@ import mpmath as mp
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
-fm = importlib.import_module("formulas")
+def model_value(name: str, x: list[mp.mpf]) -> mp.mpf:
+    """Evaluate the ten specified analytic test models with mpmath only."""
+    a = x[0]
+    b = x[1] if len(x) > 1 else mp.mpf(0)
+    c = x[2] if len(x) > 2 else mp.mpf(0)
+    models = {
+        "linear": lambda: a + 2*b - 3*c,
+        "product": lambda: a*b/c,
+        "power": lambda: a*a*mp.sqrt(b)/c**3,
+        "decay": lambda: a*mp.exp(-b*c),
+        "trig": lambda: a*mp.sin(b)+mp.cos(a*b),
+        "log_ratio": lambda: c*mp.log(a/b),
+        "gauge": lambda: (a*(1+b*c)+x[3])/(1+x[4]*c),
+        "product2": lambda: a*b,
+        "first": lambda: a,
+        "square": lambda: a*a,
+    }
+    return models[name]()
+
+
+def unit_orders(n: int, i: int) -> list[int]:
+    """Return one first-partial derivative order."""
+    return [int(k == i) for k in range(n)]
+
+
+def derivative(name: str, x: list[mp.mpf], orders: list[int]) -> mp.mpf:
+    """Differentiate the analytic model independently at working precision."""
+    return mp.diff(lambda *a: model_value(name, list(a)), tuple(x), tuple(orders))
+
+
+def combined(c: list[mp.mpf], u: list[mp.mpf]) -> mp.mpf:
+    """Evaluate the Euclidean norm in high precision."""
+    return mp.sqrt(mp.fsum((a*b)**2 for a, b in zip(c, u, strict=True)))
+
+
+def combined_cov(c: list[mp.mpf], v: list[mp.mpf]) -> mp.mpf:
+    """Evaluate the covariance quadratic form."""
+    n = len(c)
+    return mp.fsum(c[i]*v[i*n+j]*c[j] for i in range(n) for j in range(n))
+
+
+def corr_to_cov(u: list[mp.mpf], r: list[mp.mpf]) -> list[mp.mpf]:
+    """Convert correlations to covariances."""
+    n = len(u)
+    return [u[i]*u[j]*r[i*n+j] for i in range(n) for j in range(n)]
+
+
+def effective_dof(c: list[mp.mpf], u: list[mp.mpf], nu: list[mp.mpf]) -> mp.mpf:
+    """Evaluate the fourth-power quotient, omitting infinite degrees of freedom."""
+    den = mp.fsum((a*b)**4/n for a, b, n in zip(c, u, nu, strict=True) if not mp.isinf(n))
+    return combined(c, u)**4/den if den else mp.inf
+
+
+def second_variance(name: str, x: list[mp.mpf], u: list[mp.mpf]) -> mp.mpf:
+    """Evaluate the first, Hessian and first-times-third contributions."""
+    n = len(x)
+    c = [derivative(name, x, unit_orders(n, i)) for i in range(n)]
+    terms = [(c[i]*u[i])**2 for i in range(n)]
+    for i in range(n):
+        for j in range(n):
+            orders = unit_orders(n, i)
+            orders[j] += 1
+            h = derivative(name, x, orders)
+            orders[j] += 1
+            t = derivative(name, x, orders)
+            terms.append((h*h/2+c[i]*t)*u[i]**2*u[j]**2)
+    return mp.fsum(terms)
+
+
+def tcdf(t: mp.mpf, nu: mp.mpf) -> mp.mpf:
+    """Evaluate the lower tail through the regularized beta integral."""
+    tail = mp.betainc(nu/2, mp.mpf("0.5"), 0, nu/(nu+t*t), regularized=True)/2
+    return tail if t < 0 else 1-tail
+
+
+def tquantile(p: mp.mpf, nu: mp.mpf) -> mp.mpf:
+    """Invert the beta-integral CDF by a bracketed root."""
+    if p > mp.mpf("0.5"):
+        return -tquantile(1-p, nu)
+    lo, hi = mp.mpf(-1), mp.mpf(0)
+    while tcdf(lo, nu) > p:
+        lo *= 2
+    return mp.findroot(lambda t: tcdf(t, nu)-p, (lo, hi), solver="anderson")
+
+
+def coverage_k(p: mp.mpf, nu: mp.mpf) -> mp.mpf:
+    """Evaluate a central normal or t coverage factor."""
+    q = (1+p)/2
+    return mp.sqrt(2)*mp.erfinv(2*q-1) if mp.isinf(nu) else tquantile(q, nu)
+
+
+def coverage_p(k: mp.mpf, nu: mp.mpf) -> mp.mpf:
+    """Evaluate the central coverage probability."""
+    return 1-2*(mp.ncdf(-k) if mp.isinf(nu) else tcdf(-k, nu))
+
 
 INF = float("inf")
 
@@ -257,27 +351,27 @@ for m, c, v in (
         POINTS.setdefault(f"output_correlation:{i}", []).append((cov, (), (float(m),)))
 
 ORACLES = {
-    "normal_cdf": lambda a: fm.ncdf(a[0]),
-    "normal_quantile": lambda a: fm.nquantile(a[0]),
-    "student_t_cdf": lambda a: fm.tcdf(a[0], a[1]),
-    "student_t_quantile": lambda a: fm.tquantile(a[0], a[1]),
-    "coverage_factor": lambda a: fm.coverage_factor(a[0], a[1]),
-    "coverage_probability": lambda a: fm.coverage_probability(a[0], a[1]),
-    "expanded_uncertainty": lambda a: a[0] * fm.coverage_factor(a[1], a[2]),
+    "normal_cdf": lambda a: mp.ncdf(a[0]),
+    "normal_quantile": lambda a: mp.sqrt(2)*mp.erfinv(2*a[0]-1),
+    "student_t_cdf": lambda a: tcdf(a[0], a[1]),
+    "student_t_quantile": lambda a: tquantile(a[0], a[1]),
+    "coverage_factor": lambda a: coverage_k(a[0], a[1]),
+    "coverage_probability": lambda a: coverage_p(a[0], a[1]),
+    "expanded_uncertainty": lambda a: a[0] * coverage_k(a[1], a[2]),
     "type_b_degrees_of_freedom": lambda a: 1 / (2 * a[0] ** 2),
-    "combined_standard_uncertainty": lambda g: fm.combined(g[0], g[1]),
+    "combined_standard_uncertainty": lambda g: combined(g[0], g[1]),
     "combined_standard_uncertainty_correlated": lambda g: mp.sqrt(
-        fm.combined_cov(g[0], fm.corr_to_cov(g[1], g[2]))
+        combined_cov(g[0], corr_to_cov(g[1], g[2]))
     ),
-    "combined_standard_uncertainty_covariance": lambda g: mp.sqrt(fm.combined_cov(g[0], g[1])),
-    "effective_degrees_of_freedom": lambda g: fm.effective_dof(g[0], g[1], g[2]),
+    "combined_standard_uncertainty_covariance": lambda g: mp.sqrt(combined_cov(g[0], g[1])),
+    "effective_degrees_of_freedom": lambda g: effective_dof(g[0], g[1], g[2]),
     "type_b_rectangular": lambda a: a[0] / mp.sqrt(3),
     "type_b_triangular": lambda a: a[0] / mp.sqrt(6),
     "type_b_arcsine": lambda a: a[0] / mp.sqrt(2),
     "type_b_trapezoidal": lambda a: a[0] * mp.sqrt((1 + a[1] ** 2) / 6),
     "type_b_curvilinear_trapezoidal": lambda a: mp.sqrt(a[0] ** 2 / 3 + a[1] ** 2 / 9),
-    "uncertainty_contributions": lambda g: fm.combined(g[0], g[1]),
-    "contribution_shares": lambda g: fm.combined(g[0], g[1]),
+    "uncertainty_contributions": lambda g: combined(g[0], g[1]),
+    "contribution_shares": lambda g: combined(g[0], g[1]),
     "relative_uncertainty_power_model": lambda g: mp.sqrt(
         mp.fsum((p * u / x) ** 2 for p, x, u in zip(g[0], g[1], g[2], strict=True))
     ),
@@ -353,14 +447,14 @@ def _gv(key: str, g: list[list[mp.mpf]]) -> mp.mpf:
 
 def _budget(m: str, f: str, g: list[list[mp.mpf]]) -> mp.mpf:
     x, u, nu, p = g
-    c = [fm.sym_derivative(m, x, fm.unit_orders(len(x), i)) for i in range(len(x))]
+    c = [derivative(m, x, unit_orders(len(x), i)) for i in range(len(x))]
     if f.startswith("c") and f[1:].isdigit():
         return c[int(f[1:])]
-    uc = fm.combined(c, u)
-    neff = fm.effective_dof(c, u, nu)
-    k = fm.coverage_factor(p[0], neff)
+    uc = combined(c, u)
+    neff = effective_dof(c, u, nu)
+    k = coverage_k(p[0], neff)
     return {
-        "y": fm.model_value(m, x),
+        "y": model_value(m, x),
         "combined_standard_uncertainty": uc,
         "effective_degrees_of_freedom": neff,
         "coverage_factor": k,
@@ -401,7 +495,7 @@ def _buffer_ctx(parts: list[str], g: list[list[mp.mpf]]) -> mp.mpf:
     fn = parts[0]
     if fn in {"uncertainty_contributions", "contribution_shares"}:
         if parts[1] == "return":
-            return fm.combined(g[0], g[1])
+            return combined(g[0], g[1])
         i = int(parts[1])
         a = [abs(c) * u for c, u in zip(g[0], g[1], strict=True)]
         return a[i] if fn == "uncertainty_contributions" else a[i] ** 2 / mp.fsum(v*v for v in a)
@@ -424,10 +518,10 @@ def _ctx(name: str, g: list[list[mp.mpf]]) -> mp.mpf:
         return _summary_ctx(parts, g)
     if fn == "sensitivity_coefficients":
         x = g[0]
-        return (fm.model_value(parts[1], x) if parts[2] == "y" else
-                fm.sym_derivative(parts[1], x, fm.unit_orders(len(x), int(parts[2][1:]))))
+        return (model_value(parts[1], x) if parts[2] == "y" else
+                derivative(parts[1], x, unit_orders(len(x), int(parts[2][1:]))))
     if fn == "second_order_standard_uncertainty":
-        return mp.sqrt(fm.second_order_variance(parts[1], g[0], g[1], fm.sym_derivative))
+        return mp.sqrt(second_variance(parts[1], g[0], g[1]))
     if fn == "uncertainty_budget":
         return _budget(parts[1], parts[2], g)
     if fn == "mixed_derivatives":
@@ -437,9 +531,9 @@ def _ctx(name: str, g: list[list[mp.mpf]]) -> mp.mpf:
         o[i] += a
         o[j] += b
         return (
-            fm.model_value(parts[1], x)
+            model_value(parts[1], x)
             if parts[4] == "value"
-            else fm.sym_derivative(parts[1], x, o)
+            else derivative(parts[1], x, o)
         )
     return _buffer_ctx(parts, g)
 
