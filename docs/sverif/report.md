@@ -23,6 +23,8 @@ Date 2026-12-06. The binding-replay follow-up changes capi/tests/ only; producti
   `cargo test --offline --test sverif -- --ignored` runs 0 tests.
 - Stubs: `grep -rnE 'todo!|unimplemented!|panic!' src/` finds no code line.
 - Docs: `python3 -I tools/lint/check_fn_docs.py`: 43 public functions have their sections.
+- Focused follow-up validation: 8 C replay tests, 9 callback/error tests and 6 SVERIF tests pass;
+  workspace Clippy passes with warnings denied.
 - Binding replay follow-up: `capi/tests/replay.rs` checks all 43 numerical header names in
   both precisions (the earlier count of 49 was incorrect). The original replay covers 17 names;
   `extra_double` and `extra_single` cover the remaining 26. `numerical_exports` reads the header;
