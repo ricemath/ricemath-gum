@@ -230,20 +230,26 @@ fn nonfinite_reference_is_rejected() {
 }
 
 #[test]
-#[ignore = "F1 open: fresh replay dispatch covers eight of 43 numerical functions"]
+#[ignore = "F1 open: remaining combined_standard_uncertainty, combined_standard_uncertainty_correlated, combined_standard_uncertainty_covariance, effective_degrees_of_freedom, mc_summary, sensitivity_coefficients, mixed_derivatives, coverage_factor_trapezoidal, coverage_probability_trapezoidal, coverage_factor_arcsine, type_b_rectangular, type_b_triangular, type_b_arcsine, type_b_trapezoidal, type_b_curvilinear_trapezoidal, relative_uncertainty_power_model, type_a_covariance_of_means, type_a_correlation, coverage_region_probability, coverage_region_factor, uncertainty_contributions, contribution_shares, type_a_evaluation, gum_validation, second_order_standard_uncertainty, uncertainty_budget"]
 fn fresh_replay_covers_every_numerical_export() {
     let header = include_str!("../capi/include/ricemath_gum.h");
+    let covered: Vec<_> = FUNCTIONS
+        .iter()
+        .chain(STOCHASTIC.iter())
+        .chain(MULTIVARIATE.iter())
+        .copied()
+        .collect();
     let mut missing = Vec::new();
     for line in header.lines() {
         let Some(rest) = line.strip_prefix("int32_t rm_gum_") else {
             continue;
         };
         let name = rest.split('(').next().unwrap();
-        if name != "error_kind" && !name.ends_with("_f32") && !FUNCTIONS.contains(&name) {
+        if name != "error_kind" && !name.ends_with("_f32") && !covered.contains(&name) {
             missing.push(name);
         }
     }
-    assert_eq!(missing.len() + FUNCTIONS.len(), 43);
+    assert_eq!(missing.len() + covered.len(), 43);
     assert!(missing.is_empty(), "F1: no fresh replay for {missing:?}");
 }
 
@@ -280,7 +286,11 @@ impl ricemath_gum::RandomSource for rng::SplitMix64 {
 struct Affine;
 impl<T: Float> ricemath_gum::Model<T> for Affine {
     fn eval<S: ricemath_gum::Scalar<T>>(&self, x: &[S]) -> S {
-        if x.len() == 1 { x[0] } else { S::constant(T::TWO) * x[0] - x[1] }
+        if x.len() == 1 {
+            x[0]
+        } else {
+            S::constant(T::TWO) * x[0] - x[1]
+        }
     }
 }
 
@@ -297,8 +307,14 @@ impl ricemath_gum::RandomSource for Cycle {
 }
 
 fn summary_fields<T: Float>(s: ricemath_gum::McSummary<T>) -> Vec<T> {
-    vec![s.mean, s.standard_uncertainty, s.symmetric_low, s.symmetric_high,
-         s.shortest_low, s.shortest_high]
+    vec![
+        s.mean,
+        s.standard_uncertainty,
+        s.symmetric_low,
+        s.symmetric_high,
+        s.shortest_low,
+        s.shortest_high,
+    ]
 }
 
 fn fresh_check<T: Float>(line: &str, got: T) {
@@ -310,24 +326,43 @@ fn fresh_check<T: Float>(line: &str, got: T) {
     if scale.to_bits() == 0.0_f64.to_bits() {
         assert_eq!(got.to_f64().to_bits(), want.to_bits(), "{line}");
     } else {
-        assert!((got.to_f64() - want).abs() <= 256.0 * T::EPSILON.to_f64() * scale,
-                "{line}: got {:?}", got);
+        assert!(
+            (got.to_f64() - want).abs() <= 256.0 * T::EPSILON.to_f64() * scale,
+            "{line}: got {:?}",
+            got
+        );
     }
 }
 
 fn fresh_lines<T: Float>(function: &str) -> Vec<&'static str> {
     let precision = if T::MANTISSA_DIGITS == 53 { 64 } else { 32 };
     let prefix = format!("{function}:{precision}:");
-    TABLE.lines().filter(|line| line.starts_with(&prefix)).collect()
+    TABLE
+        .lines()
+        .filter(|line| line.starts_with(&prefix))
+        .collect()
 }
 
 fn distribution<T: Float>(kind: usize) -> ricemath_gum::Distribution<T> {
     use ricemath_gum::Distribution;
     match kind {
-        0 => Distribution::Normal { mean: T::from_f64(1.25), standard_deviation: T::from_f64(0.75) },
-        1 => Distribution::Rectangular { lower: T::from_f64(-1.5), upper: T::from_f64(2.5) },
-        2 => Distribution::Triangular { lower: T::from_f64(-1.5), mode: T::from_f64(-0.5), upper: T::from_f64(2.5) },
-        3 => Distribution::Arcsine { lower: T::from_f64(-1.5), upper: T::from_f64(2.5) },
+        0 => Distribution::Normal {
+            mean: T::from_f64(1.25),
+            standard_deviation: T::from_f64(0.75),
+        },
+        1 => Distribution::Rectangular {
+            lower: T::from_f64(-1.5),
+            upper: T::from_f64(2.5),
+        },
+        2 => Distribution::Triangular {
+            lower: T::from_f64(-1.5),
+            mode: T::from_f64(-0.5),
+            upper: T::from_f64(2.5),
+        },
+        3 => Distribution::Arcsine {
+            lower: T::from_f64(-1.5),
+            upper: T::from_f64(2.5),
+        },
         _ => panic!("unknown distribution"),
     }
 }
@@ -341,42 +376,90 @@ fn stochastic_case<T: Float>(function: &str, args: &str) -> Vec<T> {
     match function {
         "uniform_open" => vec![ricemath_gum::uniform_open(seed)],
         "sample" => vec![sample(&distribution(args[1].parse().unwrap()), &mut random).unwrap()],
-        "monte_carlo_fixed" => summary_fields(monte_carlo_fixed(&Affine,
-            &[distribution(1), ricemath_gum::Distribution::Rectangular {
-                lower: T::from_f64(0.25), upper: T::from_f64(2.25) }],
-            &mut random, T::from_f64(0.75), &mut [T::ZERO; 2], &mut values).unwrap()),
+        "monte_carlo_fixed" => summary_fields(
+            monte_carlo_fixed(
+                &Affine,
+                &[
+                    distribution(1),
+                    ricemath_gum::Distribution::Rectangular {
+                        lower: T::from_f64(0.25),
+                        upper: T::from_f64(2.25),
+                    },
+                ],
+                &mut random,
+                T::from_f64(0.75),
+                &mut [T::ZERO; 2],
+                &mut values,
+            )
+            .unwrap(),
+        ),
         "monte_carlo_adaptive" => {
             let words = (0..10000).map(|_| random.next()).collect();
             let mut cycle = Cycle { words, draws: 0 };
             values.resize(30000, T::NAN);
-            let result = monte_carlo_adaptive(&Affine, &[distribution(1)], &mut cycle,
-                T::from_f64(0.75), 1, &mut [T::ZERO], &mut values).unwrap();
+            let result = monte_carlo_adaptive(
+                &Affine,
+                &[distribution(1)],
+                &mut cycle,
+                T::from_f64(0.75),
+                1,
+                &mut [T::ZERO],
+                &mut values,
+            )
+            .unwrap();
             assert_eq!(cycle.draws, result.trials);
             assert!(values[result.trials..].iter().all(|v| v.is_nan()));
             let mut fields = summary_fields(result.summary);
-            fields.extend([T::from_u32(u32::try_from(result.trials).unwrap()),
-                T::from_u32(u32::try_from(result.batches).unwrap()), result.numerical_tolerance]);
+            fields.extend([
+                T::from_u32(u32::try_from(result.trials).unwrap()),
+                T::from_u32(u32::try_from(result.batches).unwrap()),
+                result.numerical_tolerance,
+            ]);
             fields
         }
-        "monte_carlo_fixed_correlated" => correlated_case(args[1].parse().unwrap(), &mut random, &mut values),
+        "monte_carlo_fixed_correlated" => {
+            correlated_case(args[1].parse().unwrap(), &mut random, &mut values)
+        }
         _ => panic!("unknown stochastic function {function}"),
     }
 }
 
-fn correlated_case<T: Float>(case: usize, random: &mut rng::SplitMix64, values: &mut [T]) -> Vec<T> {
+fn correlated_case<T: Float>(
+    case: usize,
+    random: &mut rng::SplitMix64,
+    values: &mut [T],
+) -> Vec<T> {
     let (a, b) = [(0.5, 0.75), (-0.5, 0.75), (0.5, 0.0), (0.0, 0.0)][case];
-    let covariance = [b*b, b*a, b*a, a*a+b*b].map(T::from_f64);
+    let covariance = [b * b, b * a, b * a, a * a + b * b].map(T::from_f64);
     // Rank-one case uses X0 with variance zero: the documented zero-column convention
     // leaves X1's independent variance a^2 (the oracle uses the corresponding independent Z).
-    summary_fields(ricemath_gum::monte_carlo::monte_carlo_fixed_correlated(&Affine,
-        &[T::from_f64(1.25), T::from_f64(-0.5)], &covariance, random,
-        T::from_f64(0.75), &mut [T::ZERO; 8], values).unwrap())
+    summary_fields(
+        ricemath_gum::monte_carlo::monte_carlo_fixed_correlated(
+            &Affine,
+            &[T::from_f64(1.25), T::from_f64(-0.5)],
+            &covariance,
+            random,
+            T::from_f64(0.75),
+            &mut [T::ZERO; 8],
+            values,
+        )
+        .unwrap(),
+    )
 }
 
-const STOCHASTIC: [&str; 5] = ["uniform_open", "sample", "monte_carlo_fixed",
-    "monte_carlo_adaptive", "monte_carlo_fixed_correlated"];
-const MULTIVARIATE: [&str; 4] = ["output_covariance", "output_correlation",
-    "mc_multivariate_summary", "mc_coverage_region_factor"];
+const STOCHASTIC: [&str; 5] = [
+    "uniform_open",
+    "sample",
+    "monte_carlo_fixed",
+    "monte_carlo_adaptive",
+    "monte_carlo_fixed_correlated",
+];
+const MULTIVARIATE: [&str; 4] = [
+    "output_covariance",
+    "output_correlation",
+    "mc_multivariate_summary",
+    "mc_coverage_region_factor",
+];
 
 fn fresh_stochastic<T: Float>() {
     for function in STOCHASTIC {
@@ -392,7 +475,13 @@ fn fresh_stochastic<T: Float>() {
 }
 
 fn groups<T: Float>(args: &str) -> Vec<Vec<T>> {
-    args.split('|').map(|g| g.split(',').map(|s| T::from_f64(s.parse().unwrap())).collect()).collect()
+    args.split('|')
+        .map(|g| {
+            g.split(',')
+                .map(|s| T::from_f64(s.parse().unwrap()))
+                .collect()
+        })
+        .collect()
 }
 
 fn multivariate_case<T: Float>(function: &str, args: &str) -> Vec<T> {
@@ -402,7 +491,7 @@ fn multivariate_case<T: Float>(function: &str, args: &str) -> Vec<T> {
     let settings: Vec<_> = args.rsplit('|').next().unwrap().split(',').collect();
     // Dimension is an integer decimal generated separately from the numerical buffers.
     let m: usize = settings[0].parse().unwrap();
-    let mut out = vec![T::NAN; m*m];
+    let mut out = vec![T::NAN; m * m];
     match function {
         "output_covariance" => output_covariance(&g[0], m, &g[1], &mut out).unwrap(),
         "output_correlation" => output_correlation(&g[0], m, &mut out).unwrap(),
@@ -414,11 +503,13 @@ fn multivariate_case<T: Float>(function: &str, args: &str) -> Vec<T> {
         }
         "mc_coverage_region_factor" => {
             let q: usize = settings[2].parse().unwrap();
-            let mut work = vec![T::NAN; m*m + g[0].len()/m];
+            let mut work = vec![T::NAN; m * m + g[0].len() / m];
             let k = mc_coverage_region_factor(&g[0], m, &g[1], &g[2], g[3][1], &mut work).unwrap();
             // The q-th squared distance is checked too; this catches rank errors directly.
-            assert!((work[m*m+q-1].to_f64() - k.to_f64().powi(2)).abs()
-                <= 16.0 * T::EPSILON.to_f64() * (1.0 + k.to_f64().powi(2)));
+            assert!(
+                (work[m * m + q - 1].to_f64() - k.to_f64().powi(2)).abs()
+                    <= 16.0 * T::EPSILON.to_f64() * (1.0 + k.to_f64().powi(2))
+            );
             return vec![k];
         }
         _ => panic!("unknown multivariate function"),
@@ -443,23 +534,32 @@ fn fresh_multivariate<T: Float>() {
 fn student_rank_bounds<T: Float>() {
     use ricemath_gum::{Distribution, sample};
     let mut rows = 0;
-    for line in TABLE.lines().filter(|s| s.starts_with("sample:student_rank:")) {
+    for line in TABLE
+        .lines()
+        .filter(|s| s.starts_with("sample:student_rank:"))
+    {
         let f: Vec<_> = line.split('\t').collect();
         let a: Vec<f64> = f[1].split(',').map(|v| v.parse().unwrap()).collect();
         let probability: f64 = f[2].parse().unwrap();
         let mut random = rng::SplitMix64::new(79031);
-        let d = Distribution::StudentT { mean: T::from_f64(1.25), scale: T::from_f64(0.75),
-            degrees_of_freedom: T::from_f64(a[0]) };
+        let d = Distribution::StudentT {
+            mean: T::from_f64(1.25),
+            scale: T::from_f64(0.75),
+            degrees_of_freedom: T::from_f64(a[0]),
+        };
         let mut below = 0u32;
         for _ in 0..16384 {
             let y = sample(&d, &mut random).unwrap();
             assert!(y.is_finite());
-            below += u32::from(y.to_f64() <= 1.25 + 0.75*a[1]);
+            below += u32::from(y.to_f64() <= 1.25 + 0.75 * a[1]);
         }
         // A Bernoulli indicator has variance p(1-p). Seven standard deviations plus
         // one count bounds each independent CDF rank, even for t with infinite variance.
-        let bound = 7.0 * (16384.0*probability*(1.0-probability)).sqrt() + 1.0;
-        assert!((f64::from(below)-16384.0*probability).abs() <= bound, "{line}: {below}");
+        let bound = 7.0 * (16384.0 * probability * (1.0 - probability)).sqrt() + 1.0;
+        assert!(
+            (f64::from(below) - 16384.0 * probability).abs() <= bound,
+            "{line}: {below}"
+        );
         rows += 1;
     }
     assert_eq!(rows, 12);
