@@ -23,7 +23,6 @@ const TABLE: &str = include_str!("sverif/generated/fresh_points.tsv");
 /// The declared fixture-family factors; the original eight retain their bounds.
 fn k_of(function: &str) -> f64 {
     match function {
-        "normal_cdf" => 64.0,
         "type_b_degrees_of_freedom"
         | "combined_standard_uncertainty"
         | "combined_standard_uncertainty_correlated"
@@ -38,9 +37,10 @@ fn k_of(function: &str) -> f64 {
         | "gum_validation"
         | "output_covariance"
         | "output_correlation" => 16.0,
-        "sensitivity_coefficients" | "coverage_region_factor" | "coverage_region_probability" => {
-            64.0
-        }
+        "normal_cdf"
+        | "sensitivity_coefficients"
+        | "coverage_region_factor"
+        | "coverage_region_probability" => 64.0,
         "mixed_derivatives" | "second_order_standard_uncertainty" => 128.0,
         "uncertainty_contributions"
         | "contribution_shares"
@@ -278,75 +278,82 @@ fn require_fields(table: &str) {
         let (prefix, args) = key.split_once('\t').unwrap();
         let function = prefix.split(':').next().unwrap();
         let n = args.split('|').next().unwrap().split(',').count();
-        let required: Vec<String> = match function {
-            "sensitivity_coefficients" => std::iter::once("y".to_owned())
-                .chain((0..n).map(|i| format!("c{i}")))
-                .collect(),
-            "uncertainty_budget" => [
-                "y",
-                "combined_standard_uncertainty",
-                "effective_degrees_of_freedom",
-                "coverage_factor",
-                "expanded_uncertainty",
-            ]
-            .into_iter()
-            .map(str::to_owned)
-            .chain((0..n).map(|i| format!("c{i}")))
-            .collect(),
-            "mixed_derivatives" => [
-                "value", "d_i", "d_j", "d_ii", "d_ij", "d_jj", "d_iii", "d_iij", "d_ijj", "d_jjj",
-            ]
-            .into_iter()
-            .map(str::to_owned)
-            .collect(),
-            "type_a_evaluation" => [
-                "mean",
-                "standard_deviation",
-                "standard_uncertainty",
-                "degrees_of_freedom",
-            ]
-            .into_iter()
-            .map(str::to_owned)
-            .collect(),
-            "mc_summary" => [
-                "mean",
-                "standard_uncertainty",
-                "symmetric_low",
-                "symmetric_high",
-                "shortest_low",
-                "shortest_high",
-            ]
-            .into_iter()
-            .map(str::to_owned)
-            .collect(),
-            "gum_validation" => ["d_low", "d_high", "delta", "passed"]
-                .into_iter()
-                .map(str::to_owned)
-                .collect(),
-            "uncertainty_contributions" | "contribution_shares" => {
-                std::iter::once("return".to_owned())
-                    .chain((0..n).map(|i| i.to_string()))
-                    .collect()
-            }
-            "output_covariance" | "output_correlation" => {
-                let m: usize = args
-                    .rsplit('|')
-                    .next()
-                    .unwrap()
-                    .parse::<f64>()
-                    .unwrap()
-                    .to_string()
-                    .parse()
-                    .unwrap();
-                (0..m * m).map(|i| i.to_string()).collect()
-            }
-            _ => continue,
-        };
+        let required = required_fields(function, n, args);
+        if required.is_empty() {
+            continue;
+        }
         assert_eq!(
             fields,
             required.into_iter().collect(),
             "missing/unknown fields: {key}"
         );
+    }
+}
+
+fn required_fields(function: &str, n: usize, args: &str) -> Vec<String> {
+    match function {
+        "sensitivity_coefficients" => core::iter::once("y".to_owned())
+            .chain((0..n).map(|i| format!("c{i}")))
+            .collect(),
+        "uncertainty_budget" => [
+            "y",
+            "combined_standard_uncertainty",
+            "effective_degrees_of_freedom",
+            "coverage_factor",
+            "expanded_uncertainty",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .chain((0..n).map(|i| format!("c{i}")))
+        .collect(),
+        "mixed_derivatives" => [
+            "value", "d_i", "d_j", "d_ii", "d_ij", "d_jj", "d_iii", "d_iij", "d_ijj", "d_jjj",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .collect(),
+        "type_a_evaluation" => [
+            "mean",
+            "standard_deviation",
+            "standard_uncertainty",
+            "degrees_of_freedom",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .collect(),
+        "mc_summary" => [
+            "mean",
+            "standard_uncertainty",
+            "symmetric_low",
+            "symmetric_high",
+            "shortest_low",
+            "shortest_high",
+        ]
+        .into_iter()
+        .map(str::to_owned)
+        .collect(),
+        "gum_validation" => ["d_low", "d_high", "delta", "passed"]
+            .into_iter()
+            .map(str::to_owned)
+            .collect(),
+        "uncertainty_contributions" | "contribution_shares" => {
+            core::iter::once("return".to_owned())
+                .chain((0..n).map(|i| i.to_string()))
+                .collect()
+        }
+        "output_covariance" | "output_correlation" => {
+            let m: usize = args
+                .rsplit('|')
+                .next()
+                .unwrap()
+                .parse::<f64>()
+                .unwrap()
+                .to_string()
+                .parse()
+                .unwrap();
+            (0..m * m).map(|i| i.to_string()).collect()
+        }
+        _ => Vec::new(),
     }
 }
 
@@ -379,6 +386,7 @@ fn replay_table<T: Float>(table: &str, function: &str) -> usize {
                 "nonfinite value: {line}: {y}"
             );
             let bound = k_of(function) * T::EPSILON.to_f64() * scale;
+            assert!(bound.is_finite(), "nonfinite bound: {line}");
             assert!(
                 (y - o).abs() <= bound,
                 "{}({}): got {y:e}, oracle {o:e}, bound {bound:e}",
