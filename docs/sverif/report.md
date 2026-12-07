@@ -113,7 +113,7 @@ was demonstrated. The overall grade remains B because verification findings rema
 | D3.3 | no | F1: existing module and mutant tests pass, but the complete boundary/error matrix of this statement has no retained case-by-case proof |
 | D3.4 | no | F1: existing module and mutant tests pass, but the complete boundary/error matrix of this statement has no retained case-by-case proof |
 | D3.5 | no | F1: existing module and mutant tests pass, but the complete boundary/error matrix of this statement has no retained case-by-case proof |
-| D3.6 | yes | tests/combine.rs no_overflow_and_f32_agrees and tests/welch.rs scaled_form_avoids_fourth_power_overflow; replay includes underflow cases |
+| D3.6 | no | F1: combine no_overflow_and_f32_agrees and Welch scaled_form_avoids_fourth_power_overflow pass; full underflow case mapping remains incomplete |
 | D3.7 | yes | tests/normal.rs identities and properties_f64/f32, tests/sverif.rs edges_f64/f32: named z/p errors and exact infinite limits |
 | D3.8 | no | F1: existing module and mutant tests pass, but the complete boundary/error matrix of this statement has no retained case-by-case proof |
 | D3.9 | yes | tests/coverage.rs validation_both_types, replay and properties; SVERIF edges: infinite nu/k, named invalid p/nu/k/u_c, nonnegative finite uncertainty |
@@ -152,7 +152,7 @@ was demonstrated. The overall grade remains B because verification findings rema
 | D4.16 | yes | tests/coverage_shapes.rs generated_rows_and_route_p_both_types: monotonicity, support, rectangular limit and inverse |
 | D4.17 | yes | tests/coverage_region.rs m1_equals_normal_factor, m2_closed_form, factor_and_probability_are_inverse, factor_rises_with_m_and_p (f64) |
 | D4.18 | no | F1: tests/multivariate.rs proves symmetry, scalar reduction and unit diagonal; positive-scale correlation invariance lacks an assertion |
-| D4.19 | yes | tests/mc_correlated.rs diagonal_matches_independent_both_types: equal-seed diagonal reduction; fixture replay covers singular handling |
+| D4.19 | yes | tests/mc_correlated.rs diagonal/seed property checks: equal-seed diagonal reduction; fixture replay covers singular handling |
 | D4.20 | yes | tests/mc_multivariate.rs generated_f64/f32: scalar reduction, empirical monotonicity and q containment |
 | D4.21 | no | F1: tests/gum_validation.rs proves flags and exact endpoints; common translation and endpoint-swap properties lack assertions |
 | D6.1 | no | F1: check_fn_docs passes for 43 functions and 46 doctests pass; this checks headings/examples, not every public type, constant and binding item required here |
