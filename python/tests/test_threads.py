@@ -7,8 +7,8 @@ import struct
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 
+import pyrmgum as g
 import pytest
-import ricemath_gum as g
 
 from .test_replay import TABLE, Row, call_arguments, load_rows
 

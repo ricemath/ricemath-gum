@@ -14,8 +14,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+import pyrmgum as g
 import pytest
-import ricemath_gum as g
 
 from .test_part1 import product
 

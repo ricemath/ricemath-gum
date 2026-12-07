@@ -6,8 +6,8 @@ The budget accepts a compatibility `work` buffer; the C library manages that wor
 
 from __future__ import annotations
 
-from ricemath_gum import _functions
-from ricemath_gum._errors import (
+from pyrmgum import _functions
+from pyrmgum._errors import (
     GumError,
     InvalidInputError,
     NoConvergenceError,
@@ -16,8 +16,8 @@ from ricemath_gum._errors import (
     PanicError,
     UnknownError,
 )
-from ricemath_gum._functions import Distribution, DistributionKind
-from ricemath_gum._native import LibraryNotFoundError
+from pyrmgum._functions import Distribution, DistributionKind
+from pyrmgum._native import LibraryNotFoundError
 
 globals().update(_functions.FUNCTIONS)
 __version__ = _functions.__version__

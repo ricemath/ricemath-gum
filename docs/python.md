@@ -2,16 +2,35 @@
 
 ## Status
 
-`python/ricemath_gum/` is a local Python package over the C library. It is not
-published, and no wheel is provided. Runtime code uses the Python standard
-library only. Tests use pytest; the offline gate runs them when pytest is installed.
+`python/pyrmgum/` is a Python package over the C library. Its PyPI name is
+`pyrmgum`; each platform wheel holds the C library in `pyrmgum/_lib/`. Runtime
+code uses the Python standard library only. Tests use pytest; the offline gate runs them when pytest is installed.
 
 ## Why ctypes
 
 `ctypes` calls the existing C library rather than implementing the formulas again.
 The Rust core remains responsible for validation and numerical results. No Python
 extension build or additional runtime package is needed. Type signatures are in
-[the stub](../python/ricemath_gum/__init__.pyi).
+[the stub](../python/pyrmgum/__init__.pyi).
+
+## Install
+
+```sh
+pip install pyrmgum
+```
+
+```python
+import pyrmgum
+```
+
+The wheel is `py3-none-<platform>`: one wheel for each platform serves every
+Python version from 3.10. `python/setup.py` builds the C library with
+`cargo build --release --locked -p ricemath-gum-capi` (it honours
+`CARGO_BUILD_TARGET`) and copies it into the wheel. `tools/gate.sh` builds the
+wheel, installs it in `target/wheel-venv` and runs `python/tests/test_replay.py`
+outside `python/`. `.github/workflows/wheels.yml` builds the wheels for Linux,
+macOS and Windows with cibuildwheel and keeps them as a workflow artifact; it
+does not publish.
 
 ## Setup
 
@@ -22,16 +41,18 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-gum-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The package looks in `target/release/` for `libricemath_gum_capi.so` on Linux,
-`libricemath_gum_capi.dylib` on macOS, or `ricemath_gum_capi.dll` on Windows.
+The package looks for `libricemath_gum_capi.so` on Linux,
+`libricemath_gum_capi.dylib` on macOS, or `ricemath_gum_capi.dll` on Windows in
+this order: the full path in `RICEMATH_GUM_LIB`, then `_lib/` next to
+`_native.py` (an installed wheel), then `target/release/` of the checkout.
 To use another build, set `RICEMATH_GUM_LIB` to the shared library's full path
 before importing the package. `PYTHONPATH=python` is still needed to locate the
 package in this checkout. A missing library raises `LibraryNotFoundError` at import.
-`ricemath_gum.__version__` reports the loaded C library version.
+`pyrmgum.__version__` reports the loaded C library version.
 
 ## API
 
-Import as `import ricemath_gum as g`. Unsuffixed functions use f64; `_f32` twins
+Import as `import pyrmgum as g`. Unsuffixed functions use f64; `_f32` twins
 convert numeric inputs to f32 and return those results as Python floats. Each table
 row names both public functions and their corresponding C functions. Arguments
 follow the Python stub: sequence lengths and native output pointers are supplied
