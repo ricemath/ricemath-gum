@@ -6,3 +6,4 @@ Run gate at end; commit often.
 - turn 10: maturin is a CLI only (no python module); gate wheel step will call maturin build; removed setup.py; C lib staged to python/pyrmgum/_lib (ignored)
 - turn 16: pyproject (maturin), gate wheel step, replay parametrized ctypes/pyo3, wheels.yml via maturin-action written; next docs + config tests, then gate
 - turn 20: ruff clean; running tools/gate.sh in background
+- turn 22: gate failed on noqa ban (check_lints); removed noqa, rerunning gate
