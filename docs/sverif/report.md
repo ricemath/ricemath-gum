@@ -120,6 +120,10 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
   scale. The generator gives infinite effective degrees of freedom a zero scale.
   `nonfinite_reference_is_rejected` is active and passes; no tolerance was widened.
 
+- F4 revision 2 change: `matlab/tests/test_pkg.m` now picks a temporary root outside the checkout
+  when `TMPDIR` lies inside it. `build_pkg` keeps its destination rule. Not yet run: the gate run
+  was blocked in this session.
+
 - F4 **open, grade B**: the required gate environment conflicts with the MATLAB package
   test's existing destination guard. `matlab/tests/test_pkg.m` is its failing native
   regression; it is not ignored or changed by this row. The failure occurs before package

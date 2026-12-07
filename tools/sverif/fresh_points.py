@@ -904,6 +904,17 @@ def _fresh_matrix_rows(emit: Callable[..., None]) -> None:
             )
 
 
+def reference_scale(name: str, g: list, o: mp.mpf) -> str:
+    """Return the scale column: exact for +inf, else a validated finite scale."""
+    if mp.isinf(o) and o > 0:
+        return "exact"
+    sc = scale(name, g, o)
+    if not mp.isfinite(o) or not mp.isfinite(sc) or sc < 0:
+        msg = f"invalid reference for {name}: oracle {o}, scale {sc}"
+        raise SystemExit(msg)
+    return mp.nstr(sc, 17)
+
+
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     ap = argparse.ArgumentParser()
@@ -945,17 +956,17 @@ def main() -> None:
     )
     out.append(
         "# columns: function; args (float32-exact decimals); oracle (17 digits); "
-        "scale (unit eps); upstream or '-'"
+        "scale (unit eps, or exact for +inf); upstream or '-'"
     )
     for name, rows in POINTS.items():
         for raw in rows:
             g = groups_of(raw)
             flat = tuple(chain.from_iterable(g))
             o = oracle(name, g)
-            sc = scale(name, g, o)
+            sc = reference_scale(name, g, o)
             a = flat
             args = "|".join(",".join(repr(v) for v in grp) or "-" for grp in g)
-            row = [name, args, mp.nstr(o, 17), mp.nstr(sc, 17)]
+            row = [name, args, mp.nstr(o, 17), sc]
             row.append(upstream(ns.upstream_src, name, list(a)))
             out.append("\t".join(row))
     out.extend(fresh_replay_rows())
