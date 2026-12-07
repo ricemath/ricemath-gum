@@ -25,7 +25,7 @@ hand, the tests were run, and the change was undone (step 1 of the row, second p
 | `coverage.rs:444`, `coverage_region_factor` | `-` to `/` | Same fact: `hi / lo <= EPSILON * hi` is false for `0 <= lo < hi`, and the step test covers the width test. |
 | `monte_carlo.rs:313`, `tolerance` | `>` to `>=` | If the first loop stops one power lower, the second loop (`10^(e+1) <= u`) raises `e` to the same largest `e` with `10^e <= u`, so the result is equal. |
 | `monte_carlo.rs:375`, `monte_carlo_adaptive` | `<` to `<=` | `1 - p` is exact for `p` in `[0.5, 1)`, so `m * (1 - p)` is `N * 2^-53` (f64) or `N * 2^-24` (f32) with `N` a multiple of 10000; `100 * 2^53` and `100 * 2^24` are 800 and 1600 from the nearest multiple of 10000, more than the rounding half-width 64, so the product is never exactly 100 (and for `p < 0.5` it is at least 5000). |
-| `normal.rs:113`, `normal_quantile` | `>` to `>=` | `p == 0.5` returns 0 at line 110 before this line runs. |
+| `normal.rs:113`, `normal_quantile` | `>` to `>=` | `p == 0.5` returns 0 at lines 110-111 before this line runs. |
 | `student_t.rs:152`, `log_tail` | `>` to `>=` | When `log_ratio == 0` both branches give `lx = ly = -ln(2)` (the sign of zero in `-log_ratio` does not change the sum). |
 | `student_t.rs:219`, `student_t_cdf` | `<` to `<=` | This line runs only for infinite `t`, which is never equal to 0. |
 | `student_t.rs:222`, `student_t_cdf` | `>` to `>=` | For `t = 0` (or `-0`) `log_tail` gives `-ln(2)` and `exp(-ln(2))` is exactly 0.5, so `tail` and `1 - tail` are equal; `student_t_cdf_at_zero` checks the 0.5 bits for f64 and f32. |
@@ -58,5 +58,5 @@ is given.
 | `student_t.rs:273`, `student_t_quantile` | `*=` to `/=` | No limit. `hi` falls to 0, `log_tail(0) = -ln(2)` is above the target `ln(q)` for `q < 0.5`, and `hi > T::MAX` is never true. |
 
 The loops in `tolerance` (`monte_carlo.rs:313` and `:316`) and the bracket loop in
-`student_t_quantile` (`student_t.rs:272`) have no iteration count of their own; they stop only
-because of the order of the powers. The code is not changed in this row.
+`student_t_quantile` (`student_t.rs:271`) have no iteration count of their own; they stop only
+because the powers grow (the bracket loop also stops at `T::MAX`). The code is not changed in this row.
