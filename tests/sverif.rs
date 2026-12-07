@@ -1304,10 +1304,316 @@ fn missing_identities<T: Float>() {
     }
 }
 
+struct Constant;
+impl<T: Float> Model<T> for Constant {
+    fn eval<S: Scalar<T>>(&self, _x: &[S]) -> S {
+        S::constant(T::from_f64(3.0))
+    }
+}
+
+/// D4.8: one assertion for each named coverage identity.
+fn coverage_identities<T: Float>() {
+    let t = T::from_f64;
+    for p in [0.5, 0.9, 0.99] {
+        let p = t(p);
+        let mut last = T::INFINITY;
+        for nu in [t(1.5), t(3.0), t(10.0), t(100.0), T::INFINITY] {
+            let k = coverage_factor(p, nu).unwrap();
+            // D4.8 nu: the coverage factor decreases as nu increases.
+            assert!(k < last, "D4.8 nu monotonicity");
+            last = k;
+            // D4.8 inverse: the probability of the factor gives p back.
+            let back = coverage_probability(k, nu).unwrap().to_f64();
+            let tol = 1e4 * T::EPSILON.to_f64();
+            assert!((back - p.to_f64()).abs() <= tol, "D4.8 inverse");
+            // D4.8 U scaling: U = k u_c and U(2 u_c) = 2 U(u_c).
+            let u = expanded_uncertainty(t(0.75), p, nu).unwrap();
+            same(u, k * t(0.75));
+            same(expanded_uncertainty(t(1.5), p, nu).unwrap(), T::TWO * u);
+        }
+        // D4.8 normal limit: nu = inf gives the normal factor and the normal probability.
+        let k = coverage_factor(p, T::INFINITY).unwrap();
+        same(k, -normal_quantile((T::ONE - p) * T::HALF).unwrap());
+        let normal = (T::TWO * normal_cdf(k).unwrap() - T::ONE).to_f64();
+        let limit = coverage_probability(k, T::INFINITY).unwrap().to_f64();
+        let tol = 16.0 * T::EPSILON.to_f64();
+        assert!((limit - normal).abs() <= tol, "D4.8 normal limit");
+    }
+}
+
+/// D4.9: one assertion for each named budget identity.
+fn budget_identities<T: Float>() {
+    let t = T::from_f64;
+    let dual = Dual {
+        value: T::ZERO,
+        derivative: T::ZERO,
+    };
+    let mut c = [T::ZERO; 2];
+    let b: Budget<T> = ricemath_gum::uncertainty_budget(
+        &Affine,
+        &[t(1.25), t(0.5)],
+        &[t(0.25), t(0.5)],
+        &[T::INFINITY, T::INFINITY],
+        None,
+        t(0.95),
+        &mut [dual, dual],
+        &mut c,
+    )
+    .unwrap();
+    // D4.9 U = k u_c.
+    same(
+        b.expanded_uncertainty,
+        b.coverage_factor * b.combined_standard_uncertainty,
+    );
+    // D4.9 linear model: c equals the model coefficients (2, -1).
+    same(c[0], T::TWO);
+    same(c[1], -T::ONE);
+    // D4.9 linear model: u_c = sqrt((2 * 0.25)^2 + (-1 * 0.5)^2), computed independently.
+    let uc = 0.5_f64.sqrt();
+    let tol = 8.0 * T::EPSILON.to_f64();
+    assert!((b.combined_standard_uncertainty.to_f64() - uc).abs() <= tol);
+    // D4.9 infinite nu selects the normal coverage factor.
+    assert_eq!(b.effective_degrees_of_freedom.to_f64(), f64::INFINITY);
+    same(
+        b.coverage_factor,
+        coverage_factor(t(0.95), T::INFINITY).unwrap(),
+    );
+}
+
+/// One D4.10 law: the law, its bounded support, mean, variance, the largest distance from the
+/// mean (bounded laws) and the seed.
+type Law<T> = (
+    Distribution<T>,
+    Option<(f64, f64)>,
+    f64,
+    f64,
+    Option<f64>,
+    u64,
+);
+
+/// The five D4.10 laws with moments derived before sampling.
+fn sampling_laws<T: Float>() -> [Law<T>; 5] {
+    let t = T::from_f64;
+    [
+        (
+            Distribution::Normal {
+                mean: T::ONE,
+                standard_deviation: T::TWO,
+            },
+            None,
+            1.0,
+            4.0,
+            None,
+            4101,
+        ),
+        (
+            Distribution::Rectangular {
+                lower: t(-1.5),
+                upper: t(2.5),
+            },
+            Some((-1.5, 2.5)),
+            0.5,
+            16.0 / 12.0,
+            Some(2.0),
+            4102,
+        ),
+        (
+            Distribution::Triangular {
+                lower: T::ZERO,
+                mode: T::ONE,
+                upper: t(3.0),
+            },
+            Some((0.0, 3.0)),
+            4.0 / 3.0,
+            (9.0 + 1.0 - 3.0) / 18.0,
+            Some(5.0 / 3.0),
+            4103,
+        ),
+        (
+            Distribution::Arcsine {
+                lower: -T::ONE,
+                upper: t(3.0),
+            },
+            Some((-1.0, 3.0)),
+            1.0,
+            2.0,
+            Some(2.0),
+            4104,
+        ),
+        (
+            Distribution::StudentT {
+                mean: T::HALF,
+                scale: T::ONE,
+                degrees_of_freedom: t(5.0),
+            },
+            None,
+            0.5,
+            5.0 / 3.0,
+            None,
+            4105,
+        ),
+    ]
+}
+
+/// D4.10: support, seed reproduction and moment bounds for each law.
+fn sampling_identities<T: Float>() {
+    use ricemath_gum::sample;
+    let n = 10_000.0_f64;
+    for (law, support, mean, var, radius, seed) in sampling_laws::<T>() {
+        let draw = |seed: u64| -> Vec<T> {
+            let mut rng = rng::SplitMix64::new(seed);
+            (0..10_000)
+                .map(|_| sample(&law, &mut rng).unwrap())
+                .collect()
+        };
+        let a = draw(seed);
+        // D4.10 seed reproduction: the same seed gives the same bits.
+        for (x, y) in a.iter().zip(draw(seed)) {
+            same(*x, y);
+        }
+        // D4.10 support: each sample is inside the bounded support.
+        if let Some((low, high)) = support {
+            let inside = a.iter().all(|x| x.to_f64() >= low && x.to_f64() <= high);
+            assert!(inside, "D4.10 support");
+        }
+        let m = a.iter().map(|x| x.to_f64()).sum::<f64>() / n;
+        let s2 = a.iter().map(|x| (x.to_f64() - m).powi(2)).sum::<f64>() / (n - 1.0);
+        // D4.10 mean: seven standard errors, derived before sampling.
+        assert!((m - mean).abs() <= 7.0 * (var / n).sqrt(), "D4.10 mean {m}");
+        // D4.10 variance: bounded laws Var((X-mu)^2) <= R^4, normal 2 sigma^4. The t law
+        // (nu = 5) has no finite fourth moment, so the variance bound is inapplicable there.
+        let spread = match (radius, &law) {
+            (Some(r), _) => Some(r.powi(4)),
+            (None, Distribution::Normal { .. }) => Some(2.0 * var * var),
+            _ => None,
+        };
+        if let Some(q) = spread {
+            let bound = 7.0 * (q / n).sqrt() + 49.0 * var / n;
+            assert!((s2 - var).abs() <= bound, "D4.10 variance {s2}");
+        }
+    }
+}
+
+/// D4.11: `mc_summary` sorts, keeps the mean between the extrema, shortest <= symmetric.
+fn summary_identities<T: Float>() {
+    let sets: [&[f64]; 3] = [
+        &[3.0, -1.0, 7.0, 0.5, 2.0, 2.0, 9.5, -4.0, 1.0, 6.0],
+        &[2.0, 2.0, 2.0, 1.0, 1.0, 5.0, 5.0, 5.0, 5.0, 0.0],
+        &[0.1, 0.2, 0.15, 0.3, 0.25, 9.0, 0.05, 0.12, 20.0, 0.18],
+    ];
+    for set in sets {
+        let mut values: Vec<T> = set.iter().map(|&x| T::from_f64(x)).collect();
+        let s = ricemath_gum::mc_summary(&mut values, T::from_f64(0.8)).unwrap();
+        // D4.11 sort: the caller slice is in ascending order after the call.
+        assert!(values.windows(2).all(|w| w[0] <= w[1]), "D4.11 sort");
+        // D4.11 mean between the extrema.
+        let (low, high) = (values[0], values[values.len() - 1]);
+        assert!(s.mean >= low && s.mean <= high, "D4.11 mean");
+        // D4.11 shortest interval no wider than the symmetric interval.
+        let shortest = s.shortest_high - s.shortest_low;
+        assert!(
+            shortest <= s.symmetric_high - s.symmetric_low,
+            "D4.11 width"
+        );
+    }
+}
+
+/// D4.12: determinism, batch multiples and the constant model.
+fn monte_carlo_identities<T: Float>() {
+    use ricemath_gum::{monte_carlo_adaptive, monte_carlo_fixed};
+    let t = T::from_f64;
+    let inputs = [Distribution::Rectangular {
+        lower: -T::ONE,
+        upper: T::ONE,
+    }];
+    let run = || {
+        let mut values = vec![T::ZERO; 2000];
+        let mut rng = rng::SplitMix64::new(777);
+        monte_carlo_fixed(
+            &Affine,
+            &inputs,
+            &mut rng,
+            t(0.9),
+            &mut [T::ZERO],
+            &mut values,
+        )
+        .unwrap()
+    };
+    // D4.12 determinism: the same seed gives the same bits in every field.
+    for (a, b) in summary_fields(run()).into_iter().zip(summary_fields(run())) {
+        same(a, b);
+    }
+    let mut values = vec![T::ZERO; 60_000];
+    let mut rng = rng::SplitMix64::new(778);
+    let r = monte_carlo_adaptive(
+        &Affine,
+        &inputs,
+        &mut rng,
+        t(0.75),
+        1,
+        &mut [T::ZERO],
+        &mut values,
+    )
+    .unwrap();
+    // D4.12 batches: trials = batches * m, with m = 10000 for p = 0.75.
+    assert_eq!(r.trials, r.batches * 10_000, "D4.12 batch multiple");
+    let mut rng = rng::SplitMix64::new(779);
+    let c = monte_carlo_adaptive(
+        &Constant,
+        &inputs,
+        &mut rng,
+        t(0.75),
+        3,
+        &mut [T::ZERO],
+        &mut values,
+    )
+    .unwrap();
+    // D4.12 constant model: zero uncertainty, the exact value, a stop after two batches.
+    assert_eq!(c.summary.standard_uncertainty.to_f64(), 0.0, "D4.12 zero u");
+    same(c.summary.mean, t(3.0));
+    assert_eq!((c.batches, c.trials), (2, 20_000), "D4.12 two batches");
+}
+
+/// D7.4: each Type B negative or out-of-range input returns `InvalidInput` with its declared field.
+fn type_b_declared_errors<T: Float>() {
+    let neg = T::from_f64(-0.5);
+    assert!(invalid(
+        type_b_degrees_of_freedom(neg),
+        "relative_uncertainty"
+    ));
+    assert!(invalid(welch::type_b_rectangular(neg), "half_width"));
+    assert!(invalid(welch::type_b_triangular(neg), "half_width"));
+    assert!(invalid(welch::type_b_arcsine(neg), "half_width"));
+    assert!(invalid(
+        welch::type_b_trapezoidal(neg, T::HALF),
+        "half_width"
+    ));
+    assert!(invalid(welch::type_b_trapezoidal(T::ONE, neg), "beta"));
+    let curvilinear = welch::type_b_curvilinear_trapezoidal;
+    assert!(invalid(curvilinear(neg, T::ZERO), "half_width"));
+    assert!(invalid(curvilinear(T::ONE, neg), "d"));
+}
+
 #[test]
 fn identities_both_types() {
     missing_identities::<f64>();
     missing_identities::<f32>();
+    coverage_identities::<f64>();
+    coverage_identities::<f32>();
+    budget_identities::<f64>();
+    budget_identities::<f32>();
+    sampling_identities::<f64>();
+    sampling_identities::<f32>();
+    summary_identities::<f64>();
+    summary_identities::<f32>();
+    monte_carlo_identities::<f64>();
+    monte_carlo_identities::<f32>();
+}
+
+#[test]
+fn type_b_negative_input_declared_errors() {
+    type_b_declared_errors::<f64>();
+    type_b_declared_errors::<f32>();
 }
 
 struct Cubic;

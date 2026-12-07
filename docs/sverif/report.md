@@ -250,11 +250,11 @@ F4: see "Gate recheck 2" at the end of this file. The earlier text below is hist
 | D4.5 | yes | tests/welch.rs properties_f64/f32: scale, one term, infinite nu and bounds |
 | D4.6 | yes | tests/normal.rs properties_f64/f32 and monotonic_both_types: centers, reflection and round trips |
 | D4.7 | yes | tests/student_t.rs properties_f64/f32: reflection, Cauchy, nu=2, round trips and normal limit |
-| D4.8 | no | F1: coverage properties prove nu monotonicity, inverse and U scaling; recheck 2: identities_both_types asserts strict p monotonicity; the normal-limit identity still has no mapped assertion |
-| D4.9 | no | F1: relevant module tests pass, but not every identity named in this statement has a mapped assertion |
-| D4.10 | no | F1: relevant module tests pass, but not every identity named in this statement has a mapped assertion |
-| D4.11 | no | F1: relevant module tests pass, but not every identity named in this statement has a mapped assertion |
-| D4.12 | no | F1: relevant module tests pass, but not every identity named in this statement has a mapped assertion |
+| D4.8 | yes | R3-2: tests/sverif.rs identities_both_types, coverage_identities (f64, f32): assertions `D4.8 nu monotonicity`, `D4.8 inverse`, U scaling (`same(u, k * t(0.75))` and `U(1.5) = 2 U(0.75)`), `D4.8 normal limit` (factor bitwise equal to the normal quantile, probability within 16 eps of 2 Phi(k) - 1); missing_identities keeps strict p monotonicity |
+| D4.9 | yes | R3-2: tests/sverif.rs identities_both_types, budget_identities (f64, f32): `same(U, k u_c)`; linear-model c equals (2, -1) bitwise; u_c against an independent sqrt(0.5); infinite nu gives nu_eff = inf and the nu = inf coverage factor |
+| D4.10 | yes | R3-2: tests/sverif.rs identities_both_types, sampling_identities (f64, f32), 10000 samples per law: seed reproduction (`same`, bitwise), `D4.10 support` for the bounded laws, `D4.10 mean` (7 standard errors) for all five laws, `D4.10 variance` for the normal and bounded laws; the t variance bound is inapplicable (nu = 5, no finite fourth moment) |
+| D4.11 | yes | R3-2: tests/sverif.rs identities_both_types, summary_identities (f64, f32), permuted, repeated and skew sets: `D4.11 sort`, `D4.11 mean`, `D4.11 width` (shortest no wider than symmetric) |
+| D4.12 | yes | R3-2: tests/sverif.rs identities_both_types, monte_carlo_identities (f64, f32): determinism (every summary field bitwise for one seed), `D4.12 batch multiple` (trials = batches * 10000), constant model `D4.12 zero u`, exact mean and `D4.12 two batches` |
 | D4.13 | yes | tests/contributions.rs generated_f64/f32: shares sum, contribution norm and product/quotient sensitivities |
 | D4.14 | yes | tests/type_a.rs generated_f64/f32: input bits, constant data, self/negated correlations and range |
 | D4.15 | yes | tests/type_b.rs generated: endpoint identities and beta/d monotonicity for both types |
@@ -284,7 +284,7 @@ F4: see "Gate recheck 2" at the end of this file. The earlier text below is hist
 | D7.1 | no | F1: MANIFEST integrity passes; fresh oracle imports independent formulas and never calls Rust; complete O/S/X audit including additional data generators remains unproven |
 | D7.2 | yes | Recheck 2 (F3 closed): nonfinite_reference_is_rejected passes for NaN/inf oracle, actual, negative and nonfinite scale in both types; infinite_degrees_of_freedom_is_exact passes; no tolerance changed |
 | D7.3 | no | F1: fresh replay covers all 43 exports (fresh_replay_covers_every_numerical_export passes); D7.3 section: f32 coverage-region P not mapped and several functions have no independent X |
-| D7.4 | no | F1: no test is ignored now; the SVERIF Type B negative-input check still uses is_err rather than matching the declared class/field |
+| D7.4 | yes | R3-2: no test is ignored without a reason; tests/sverif.rs type_b_negative_input_declared_errors, type_b_declared_errors (f64, f32): each Type B negative or out-of-range input matches `Error::InvalidInput` with its declared field (`relative_uncertainty`, `half_width`, `beta`, `d`) through `invalid`, not only is_err |
 | D7.5 | no | F1: existing mutants_1 through mutants_4 suites pass; complete mutation-to-criterion map for every named failure mode remains absent |
 | D7.6 | yes | SVERIF tests execute in 0.12 s (no_std 0.07 s); new regressions use one header or one retained row; diff contains no Petri or production change |
 | D7.7 | no | F4: prescribed gate exits 1 at Octave test_pkg.m (2/3 passed): local TMPDIR puts the package output inside the checkout, which build_pkg rejects; GATE GREEN not reached |
