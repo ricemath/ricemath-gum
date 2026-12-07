@@ -652,4 +652,33 @@ row R3-5 repeats that run.
 |---|---|---|
 | D7.7 | yes | F4 closed: tools/gate.sh exits 0 with last line GATE GREEN; Octave test_pkg.m passes |
 
+## Recheck 3 (row R3-5): upstream inventory and task-local gate run
+
+Date: 2026-12-07. Base: `e36e2fc2`. Ignored tests this row turns on: none. Code, tests and
+gate stages are unchanged; only this report changes.
+
+D1.27 stays SKIPPED. No owner-supplied upstream inventory is in the checkout: a search of the
+tracked files for upstream, inventory, JCGM, mpmath and sympy names finds no inventory or
+standard text. The exact missing material is the list in "D1.27 upstream recheck" above
+(pinned mpmath 1.3.0, sympy 1.14.0, numpy 2.3.5 and scipy 1.16.3 documentation/API
+inventories; JCGM 100:2008 and JCGM 101:2008 text; Welch (1947), Satterthwaite (1946), Box and
+Muller (1958), Marsaglia and Tsang (2000)). No network retrieval was done, no GPL/LGPL code was
+read, and no locator was written. The covered and excluded lists above stay a repository-only
+reconciliation; the candidate list stays empty until the inventories are supplied.
+
+F4 task-local gate run: `TMPDIR=$PWD/target/r3-5/tmp XDG_CACHE_HOME=$PWD/target/r3-5/cache
+bash tools/gate.sh` exits 0 and its last line is `GATE GREEN`. In the Octave stage
+`run_tests()` returns success, so all three `%!test` cases of `matlab/tests/test_pkg.m` pass;
+with TMPDIR inside the checkout, the package-install case takes its `tempname('/tmp')` branch,
+and `build_pkg` keeps its destination rule. Stage output: MATLAB replay 3 lines and
+3,833 lines, 0 differences; Python 106 passed; XLL replay 1,925 lines, 0 differences,
+43 registrations, 0 failures. The Excel add-in tests wrote their temporary folders under
+`target/r3-5/tmp`, which confirms that the gate used the task-local TMPDIR. F4 is closed for
+both temporary-folder settings.
+
+| Statement | Recheck 3 | Evidence |
+|---|---|---|
+| D1.27 | SKIPPED | Upstream inventories and JCGM text not supplied; exact missing material listed above |
+| D7.7 | yes | Gate with TMPDIR and XDG_CACHE_HOME under target/ exits 0, last line GATE GREEN; test_pkg.m 3 of 3 |
+
 SVERIF: B 2026-12-07 b3327af08c849b73d85072f26948333c7736f723
