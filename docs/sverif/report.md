@@ -54,6 +54,9 @@ in its first test, which chooses its package staging folder with `tempname()`.
 The mandated local TMPDIR therefore conflicts with the existing packaging destination guard.
 No protected packaging or gate file was changed. Excel and XLL stages were not reached
 in this gate attempt; previous evidence is not presented as a new successful gate.
+A separate Wine startup retry (`wine cmd /c exit`, using task-local prefix/cache/temp)
+exits 1 before any harness assertion: its runtime server directory is read-only.
+SKIPPED: XLL runtime assertions; this restriction persists independently of the Octave failure.
 Final focused std/no_std replay passes (6 tests, 2 finding-linked ignores), as does final
 workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 
@@ -207,7 +210,7 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 | D7.3 | no | F1: fixture O/X/P module tests pass, but fresh replay covers eight functions; scipy is unavailable for fresh X, not replaced by core results |
 | D7.4 | no | F1/F3: ignored regression reasons name open findings; SVERIF Type B negative-input check uses is_err rather than matching the declared class/field |
 | D7.5 | no | F1: existing mutants_1 through mutants_4 suites pass; complete mutation-to-criterion map for every named failure mode remains absent |
-| D7.6 | yes | SVERIF tests execute in 0.12 s; new regressions use one header or one retained row; diff contains no Petri or production change |
+| D7.6 | yes | SVERIF tests execute in 0.12 s (no_std 0.07 s); new regressions use one header or one retained row; diff contains no Petri or production change |
 | D7.7 | no | F4: prescribed gate exits 1 at Octave test_pkg.m (2/3 passed): local TMPDIR puts the package output inside the checkout, which build_pkg rejects; GATE GREEN not reached |
 
 SVERIF: B 2026-12-06 392a32dd900a24a0b667eb611149f16cf854ae99
