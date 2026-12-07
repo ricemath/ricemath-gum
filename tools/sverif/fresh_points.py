@@ -551,26 +551,32 @@ def _fresh_summary(values: list[mp.mpf], p: mp.mpf) -> list[mp.mpf]:
 
 def fresh_replay_rows() -> list[str]:
     """Exact uniforms, high precision transforms/moments, and inverse-matrix ranks."""
-    out = ["# fresh stochastic/multivariate: mpmath 60 digits; no crate oracle"]
+    out = [
+        f"# fresh stochastic/multivariate: mpmath {mp.__version__} 60 digits; no crate oracle"
+    ]
 
     def emit(name: str, groups: list[list], values: list, exact: bool = False) -> None:
         args = "|".join(
             ",".join(mp.nstr(v, 65) if isinstance(v, mp.mpf) else str(v) for v in g)
             for g in groups
         )
-        for field, value in enumerate(values):
-            scale = mp.mpf(0) if exact else 1 + abs(value)
-            out.append(
-                "\t".join(
-                    [
-                        f"{name}:{field}",
-                        args,
-                        mp.nstr(value, 25),
-                        mp.nstr(scale, 25),
-                        "-",
-                    ]
-                )
+        scales = [
+            0
+            if exact or i >= 6 and name.startswith("monte_carlo_adaptive")
+            else 1 + abs(v)
+            for i, v in enumerate(values)
+        ]
+        out.append(
+            "\t".join(
+                [
+                    f"{name}:0",
+                    args,
+                    ",".join(mp.nstr(v, 25) for v in values),
+                    ",".join(mp.nstr(v, 25) for v in scales),
+                    "-",
+                ]
             )
+        )
 
     seeds = [7319, 19087, 51031]
     for precision in (32, 64):
