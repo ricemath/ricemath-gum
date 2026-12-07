@@ -83,7 +83,11 @@ def test_pyo3_package_is_outside_the_workspace() -> None:
     members = json.loads(out)["packages"]
     paths = [pathlib.Path(p["manifest_path"]).parent for p in members]
     assert PACKAGE not in paths
-    assert {p["name"] for p in members} == {"ricemath-gum", "ricemath-gum-capi", "ricemath-gum-wasm"}
+    assert {p["name"] for p in members} == {
+        "ricemath-gum",
+        "ricemath-gum-capi",
+        "ricemath-gum-wasm",
+    }
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
     assert root["workspace"]["exclude"] == ["python/pyo3"]
 
