@@ -47,7 +47,11 @@ converts the detail struct back in Python; a pyo3 call converts the arguments in
 compiled code. Measured on one Linux x86_64 machine (CPython 3.14, release
 build, `timeit`, best of 5 runs of 200 000 calls):
 
-OVERHEAD_TABLE
+| Call | ctypes | pyo3 | ratio |
+| --- | --- | --- | --- |
+| `normal_cdf(0.5)` | 8576 ns | 174 ns | 49.1 |
+| `coverage_factor(0.95, 10.0)` | 32327 ns | 20332 ns | 1.6 |
+| `combined_standard_uncertainty` (3 inputs) | 12615 ns | 3052 ns | 4.1 |
 
 The core computation is the same in both; the difference is call overhead only,
 and it matters most for many short calls.

@@ -18,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The platforms of the earlier cibuildwheel workflow: on Linux a manylinux and a
+        # The platforms of the earlier wheel workflow: on Linux a manylinux and a
         # musllinux wheel for each architecture.
         include:
           - { os: ubuntu-24.04, arch: x86_64, manylinux: auto }
