@@ -1382,7 +1382,14 @@ fn budget_identities<T: Float>() {
 
 /// One D4.10 law: the law, its bounded support, mean, variance, the largest distance from the
 /// mean (bounded laws) and the seed.
-type Law<T> = (Distribution<T>, Option<(f64, f64)>, f64, f64, Option<f64>, u64);
+type Law<T> = (
+    Distribution<T>,
+    Option<(f64, f64)>,
+    f64,
+    f64,
+    Option<f64>,
+    u64,
+);
 
 /// D4.10: support, seed reproduction and moment bounds for each law.
 fn sampling_identities<T: Float>() {
@@ -1500,7 +1507,10 @@ fn summary_identities<T: Float>() {
         assert!(s.mean >= low && s.mean <= high, "D4.11 mean");
         // D4.11 shortest interval no wider than the symmetric interval.
         let shortest = s.shortest_high - s.shortest_low;
-        assert!(shortest <= s.symmetric_high - s.symmetric_low, "D4.11 width");
+        assert!(
+            shortest <= s.symmetric_high - s.symmetric_low,
+            "D4.11 width"
+        );
     }
 }
 
@@ -1515,8 +1525,15 @@ fn monte_carlo_identities<T: Float>() {
     let run = || {
         let mut values = vec![T::ZERO; 2000];
         let mut rng = rng::SplitMix64::new(777);
-        monte_carlo_fixed(&Affine, &inputs, &mut rng, t(0.9), &mut [T::ZERO], &mut values)
-            .unwrap()
+        monte_carlo_fixed(
+            &Affine,
+            &inputs,
+            &mut rng,
+            t(0.9),
+            &mut [T::ZERO],
+            &mut values,
+        )
+        .unwrap()
     };
     // D4.12 determinism: the same seed gives the same bits in every field.
     for (a, b) in summary_fields(run()).into_iter().zip(summary_fields(run())) {
@@ -1524,13 +1541,29 @@ fn monte_carlo_identities<T: Float>() {
     }
     let mut values = vec![T::ZERO; 60_000];
     let mut rng = rng::SplitMix64::new(778);
-    let r = monte_carlo_adaptive(&Affine, &inputs, &mut rng, t(0.75), 1, &mut [T::ZERO], &mut values)
-        .unwrap();
+    let r = monte_carlo_adaptive(
+        &Affine,
+        &inputs,
+        &mut rng,
+        t(0.75),
+        1,
+        &mut [T::ZERO],
+        &mut values,
+    )
+    .unwrap();
     // D4.12 batches: trials = batches * m, with m = 10000 for p = 0.75.
     assert_eq!(r.trials, r.batches * 10_000, "D4.12 batch multiple");
     let mut rng = rng::SplitMix64::new(779);
-    let c = monte_carlo_adaptive(&Constant, &inputs, &mut rng, t(0.75), 3, &mut [T::ZERO], &mut values)
-        .unwrap();
+    let c = monte_carlo_adaptive(
+        &Constant,
+        &inputs,
+        &mut rng,
+        t(0.75),
+        3,
+        &mut [T::ZERO],
+        &mut values,
+    )
+    .unwrap();
     // D4.12 constant model: zero uncertainty, the exact value, a stop after two batches.
     assert_eq!(c.summary.standard_uncertainty.to_f64(), 0.0, "D4.12 zero u");
     same(c.summary.mean, t(3.0));
@@ -1540,11 +1573,17 @@ fn monte_carlo_identities<T: Float>() {
 /// D7.4: each Type B negative or out-of-range input returns InvalidInput with its declared field.
 fn type_b_declared_errors<T: Float>() {
     let neg = T::from_f64(-0.5);
-    assert!(invalid(type_b_degrees_of_freedom(neg), "relative_uncertainty"));
+    assert!(invalid(
+        type_b_degrees_of_freedom(neg),
+        "relative_uncertainty"
+    ));
     assert!(invalid(welch::type_b_rectangular(neg), "half_width"));
     assert!(invalid(welch::type_b_triangular(neg), "half_width"));
     assert!(invalid(welch::type_b_arcsine(neg), "half_width"));
-    assert!(invalid(welch::type_b_trapezoidal(neg, T::HALF), "half_width"));
+    assert!(invalid(
+        welch::type_b_trapezoidal(neg, T::HALF),
+        "half_width"
+    ));
     assert!(invalid(welch::type_b_trapezoidal(T::ONE, neg), "beta"));
     let curvilinear = welch::type_b_curvilinear_trapezoidal;
     assert!(invalid(curvilinear(neg, T::ZERO), "half_width"));
