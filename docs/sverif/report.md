@@ -101,10 +101,10 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 ## Findings
 
 - F1 **open, grade B**: fresh-point coverage, remaining boundary/identity assertions,
-  shared API contracts, documentation and validation audits are incomplete. The merged
-  generator expands to 34 functions, while the retained Rust dispatcher/table cover eight.
-  `fresh_replay_covers_every_numerical_export` is the ignored failing regression: it
-  inventories 43 numerical C names and reports the 35 without a fresh dispatcher.
+  shared API contracts, documentation and validation audits are incomplete. The deterministic
+  update now replays 36 functions and every generated result field.
+  `fresh_replay_covers_every_numerical_export` remains ignored: its 43-name inventory
+  reports the seven remaining Monte Carlo-group functions named above.
   Every earlier SKIPPED statement was reconsidered below. Available signatures, normal/t
   fresh checks and existing identities now have evidence; incomplete audits are `no`.
 - F2 **closed**: the binding fix retains header-derived C replay of all 43 numerical
@@ -112,12 +112,11 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
   `capi/tests/replay.rs` replays original and additional model/data cases. Workspace replay
   and error-contract tests pass. The D5 table retains the explicit wasm/Python budget-model
   limitation and the 17-function cgo surface; those limits are not hidden omissions.
-- F3 **open, grade B**: the verification comparator can silently accept nonfinite reference
-  values or scales because it only rejects `err > bound`. The ignored regression
-  `nonfinite_reference_is_rejected` injects NaN into an existing row and fails with
-  `F3: nonfinite reference column 2 was accepted`. A generator retry also emits a nan scale
-  for a mathematically infinite result. This is a verification weakness, not evidence of
-  a wrong core numerical value. Neither generator mathematics nor replay acceptance was fixed.
+- F3 **closed by deterministic replay prerequisites**: the comparator now rejects
+  nonfinite oracle/actual values, nonfinite or negative scales, and nonfinite computed
+  bounds. Mathematical infinite expectations require an exact bit match and finite
+  scale. The generator gives infinite effective degrees of freedom a zero scale.
+  `nonfinite_reference_is_rejected` is active and passes; no tolerance was widened.
 
 - F4 **open, grade B**: the required gate environment conflicts with the MATLAB package
   test's existing destination guard. `matlab/tests/test_pkg.m` is its failing native
