@@ -16,8 +16,8 @@ import re
 import struct
 from pathlib import Path
 
-import pytest
 import pyrmgum as g
+import pytest
 
 EXIT_NOT_FOUND = 7
 ROOT = Path(__file__).resolve().parents[2]

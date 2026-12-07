@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import struct
 
-import pytest
 import pyrmgum as g
+import pytest
 
 
 def identity(x: list[float]) -> float:

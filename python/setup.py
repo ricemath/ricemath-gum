@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Build the C library with cargo and put it in the platform wheel of `pyrmgum`."""
 
@@ -34,8 +35,11 @@ class BuildWithLibrary(build_py):
         if cargo is None:
             msg = "cargo is not on PATH; it is needed to build the C library"
             raise RuntimeError(msg)
-        command = [cargo, "build", "--release", "--locked", "-p", "ricemath-gum-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)  # noqa: S603 - fixed argument list
+        subprocess.run(
+            [cargo, "build", "--release", "--locked", "-p", "ricemath-gum-capi"],
+            cwd=ROOT,
+            check=True,
+        )
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         source = release / LIBRARY
