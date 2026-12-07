@@ -317,20 +317,23 @@ fn summary_fields<T: Float>(s: ricemath_gum::McSummary<T>) -> Vec<T> {
     ]
 }
 
-fn fresh_check<T: Float>(line: &str, got: T) {
+fn fresh_check<T: Float>(line: &str, got: &[T]) {
     let fields: Vec<_> = line.split('\t').collect();
-    let want: f64 = fields[2].parse().unwrap();
-    let scale: f64 = fields[3].parse().unwrap();
-    assert!(want.is_finite() && scale.is_finite() && scale >= 0.0);
-    assert!(got.is_finite());
-    if scale.to_bits() == 0.0_f64.to_bits() {
-        assert_eq!(got.to_f64().to_bits(), want.to_bits(), "{line}");
-    } else {
-        assert!(
-            (got.to_f64() - want).abs() <= 256.0 * T::EPSILON.to_f64() * scale,
-            "{line}: got {:?}",
-            got
-        );
+    let want: Vec<f64> = fields[2].split(',').map(|v| v.parse().unwrap()).collect();
+    let scales: Vec<f64> = fields[3].split(',').map(|v| v.parse().unwrap()).collect();
+    assert_eq!(got.len(), want.len());
+    assert_eq!(got.len(), scales.len());
+    for ((got, want), scale) in got.iter().zip(want).zip(scales) {
+        assert!(want.is_finite() && scale.is_finite() && scale >= 0.0);
+        assert!(got.is_finite());
+        if scale.to_bits() == 0.0_f64.to_bits() {
+            assert_eq!(got.to_f64().to_bits(), want.to_bits(), "{line}");
+        } else {
+            assert!(
+                (got.to_f64() - want).abs() <= 256.0 * T::EPSILON.to_f64() * scale,
+                "{line}: got {got:?}"
+            );
+        }
     }
 }
 
@@ -467,8 +470,7 @@ fn fresh_stochastic<T: Float>() {
         assert!(!lines.is_empty(), "missing {function}");
         for line in lines {
             let f: Vec<_> = line.split('\t').collect();
-            let index: usize = f[0].rsplit(':').next().unwrap().parse().unwrap();
-            fresh_check(line, stochastic_case::<T>(function, f[1])[index]);
+            fresh_check(line, &stochastic_case::<T>(function, f[1]));
         }
     }
     student_rank_bounds::<T>();
@@ -523,8 +525,7 @@ fn fresh_multivariate<T: Float>() {
         let mut count = 0;
         for line in TABLE.lines().filter(|line| line.starts_with(&prefix)) {
             let f: Vec<_> = line.split('\t').collect();
-            let index: usize = f[0].rsplit(':').next().unwrap().parse().unwrap();
-            fresh_check(line, multivariate_case::<T>(function, f[1])[index]);
+            fresh_check(line, &multivariate_case::<T>(function, f[1]));
             count += 1;
         }
         assert!(count >= 3, "missing {function}");
