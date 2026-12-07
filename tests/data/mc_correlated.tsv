@@ -1,4 +1,4 @@
-# generator: tools/oracle/gen_mc_correlated.py 1.0; mpmath 1.4.1 (not used: exact fractions); numpy 2.5.5; date 2026-12-01; eps 2^-52
+# generator: tools/oracle/gen_mc_correlated.py 1.0; mpmath absent (not used: exact fractions); numpy 2.3.5; date 2026-12-01; eps 2^-52
 # file: Monte Carlo, correlated normal inputs, model y = a . x; O analytic, X numpy
 # bound: |y - o| <= k scale (unit abs); scale = standard error of the field for M = 200000 trials (u/sqrt(M); u sqrt(1/2)/sqrt(M); sqrt(t(1-t))/f(x_t) u/sqrt(M)); k = 6
 # args: mean (n), v (n*n, row by row), a (n), p; x: s<seed>/<field>; fields mean u low high (symmetric interval)
