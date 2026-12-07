@@ -1,0 +1,3 @@
+GUM-OWNER-FIX-CRATES-IO-PACKAGE-AND-RELEASE-WORKFLOW: crates.io package include list, gate step, release workflow
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
