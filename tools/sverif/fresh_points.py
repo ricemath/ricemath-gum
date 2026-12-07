@@ -504,7 +504,7 @@ def fresh_replay_rows() -> list[str]:
     out = ['# fresh stochastic/multivariate: mpmath 60 digits; no crate oracle']
 
     def emit(name: str, groups: list[list], values: list, exact: bool = False) -> None:
-        args = '|'.join(','.join(str(v) for v in g) for g in groups)
+        args = '|'.join(','.join(mp.nstr(v, 65) if isinstance(v, mp.mpf) else str(v) for v in g) for g in groups)
         for field, value in enumerate(values):
             scale = mp.mpf(0) if exact else 1 + abs(value)
             out.append('\t'.join([f'{name}:{field}', args, mp.nstr(value, 25),
@@ -545,7 +545,7 @@ def fresh_replay_rows() -> list[str]:
                 z = [mp.sqrt(-2 * mp.log(us[i])) * mp.cos(2 * mp.pi * us[i+1])
                      for i in range(0, len(us), 2)]
                 values = [2 * (mp.mpf('1.25') + b * z[2*i]) -
-                          (-mp.mpf('.5') + a * z[2*i] + b * z[2*i+1])
+                          (-mp.mpf('.5') + (a * z[2*i+1] if b == 0 else a * z[2*i] + b * z[2*i+1]))
                           for i in range(257)]
                 emit(f'monte_carlo_fixed_correlated:{precision}', [[seed, case]],
                      _fresh_summary(values, mp.mpf('.75')))
@@ -556,6 +556,11 @@ def fresh_replay_rows() -> list[str]:
         summary = _fresh_summary(values, mp.mpf('.75'))
         delta = mp.mpf('.5') * 10 ** int(mp.floor(mp.log10(summary[1])))
         emit(f'monte_carlo_adaptive:{precision}', [[27183]], summary + [20000, 2, delta])
+
+    for nu in (mp.mpf(".75"), mp.mpf("1.5"), mp.mpf("7.5")):
+        for t in (mp.mpf(-2), mp.mpf("-.25"), mp.mpf(".75"), mp.mpf(3)):
+            tail = mp.betainc(nu/2, mp.mpf(".5"), 0, nu/(nu+t*t), regularized=True)/2
+            emit("sample:student_rank", [[nu, t]], [tail if t < 0 else 1-tail])
 
     for m in (1, 2, 3):
         c = mp.matrix([[mp.mpf((i+1)*(j+2) % 7 - 3) / 4 for j in range(3)]
