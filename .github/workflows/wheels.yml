@@ -38,7 +38,7 @@ jobs:
         shell: bash
         env:
           MACOSX_DEPLOYMENT_TARGET: "11.0"
-        run: python tools/python/stage_lib.py --build
+        run: cargo build --release --locked -p ricemath-gum-capi && python tools/python/stage_lib.py
       - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         env:
           MACOSX_DEPLOYMENT_TARGET: "11.0"
@@ -49,7 +49,7 @@ jobs:
           target: ${{ matrix.arch }}
           manylinux: ${{ matrix.manylinux }}
           # On Linux the C library is built in the same container as the wheel.
-          before-script-linux: if [ -f ../tools/python/stage_lib.py ]; then cd ..; fi; python3 tools/python/stage_lib.py --build
+          before-script-linux: if [ -f ../tools/python/stage_lib.py ]; then cd ..; fi; cargo build --release --locked -p ricemath-gum-capi && python3 tools/python/stage_lib.py
       - name: Install the wheel and replay the fixtures
         shell: bash
         run: |

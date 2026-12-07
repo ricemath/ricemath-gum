@@ -30,9 +30,9 @@ module has from `pyrmgum._native_pyo3`; the other functions (those with a Python
 callback) come from the ctypes layer. The build backend is maturin
 (`bindings = "pyo3"`, `module-name = "pyrmgum._native_pyo3"`), and the wheel is
 `cp311-abi3-<platform>`: one wheel for each platform serves every Python version
-from 3.11. Before the build, `tools/python/stage_lib.py --build` builds the C
-library with `cargo build --release --locked -p ricemath-gum-capi` (it honours
-`CARGO_BUILD_TARGET`) and copies it into `python/pyrmgum/_lib/`. `tools/gate.sh`
+from 3.11. Before the build, `cargo build --release --locked -p ricemath-gum-capi` builds
+the C library and `tools/python/stage_lib.py` (it honours `CARGO_BUILD_TARGET`)
+copies it into `python/pyrmgum/_lib/`. `tools/gate.sh`
 builds the wheel with `maturin build --offline`, checks its file list, installs
 it in `target/wheel-venv`, checks that `import pyrmgum` uses
 `pyrmgum._native_pyo3` and runs `python/tests/test_replay.py` outside `python/`.

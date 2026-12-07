@@ -1,17 +1,16 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Copy the C library of ricemath-gum-capi into python/pyrmgum/_lib/ for the maturin wheel.
 
-Usage: python3 tools/python/stage_lib.py [--build] [cargo arguments ...]
+Usage: python3 tools/python/stage_lib.py
 
-With --build, run `cargo build --release --locked -p ricemath-gum-capi` first (extra arguments go
-to cargo). The library is read from target/<CARGO_BUILD_TARGET>/release or target/release.
+Run `cargo build --release --locked -p ricemath-gum-capi` first. The library is read from
+target/<CARGO_BUILD_TARGET>/release or target/release.
 """
 
 from __future__ import annotations
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -22,12 +21,8 @@ LIBRARY = {"darwin": "libricemath_gum_capi.dylib", "win32": "ricemath_gum_capi.d
 )
 
 
-def main(arguments: list[str]) -> None:
-    """Build (optional) and copy the C library."""
-    if arguments[:1] == ["--build"]:
-        command = ["cargo", "build", "--release", "--locked", "-p", "ricemath-gum-capi"]
-        manifest = ["--manifest-path", str(ROOT / "Cargo.toml")]
-        subprocess.run([*command, *manifest, *arguments[1:]], check=True)
+def main() -> None:
+    """Copy the C library."""
     triple = os.environ.get("CARGO_BUILD_TARGET")
     release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
     source = release / LIBRARY
@@ -40,4 +35,4 @@ def main(arguments: list[str]) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()
