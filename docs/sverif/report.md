@@ -19,8 +19,9 @@ was demonstrated. The overall grade remains B because verification findings rema
 - Isolated system Python: mpmath 1.3.0, sympy 1.14.0, numpy 2.3.5 import successfully.
   `python3 -I -c 'import scipy'` raises `ModuleNotFoundError`. The alternate isolated
   oracle interpreter lacks sympy. No source was downloaded or new locator claimed.
-- `python3 -I tools/sverif/fresh_points.py` succeeds at 60 digits: 450 rows across 34
-  base functions. The retry was evaluated under isolated Python via runpy. The tracked
+- Isolated `python3 -I`, invoking
+  `runpy.run_path("tools/sverif/fresh_points.py")["main"]()`, succeeds at 60 digits:
+  450 rows across 34 base functions. The tracked
   table is preserved from the base because generated output is outside the packet's allowed
   paths. The generated output was inspected as temporary build output only, never hand edited.
 - Generator audit: its keys omit nine of the 43 public numerical functions. It emits
