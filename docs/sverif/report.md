@@ -2,6 +2,22 @@
 
 Date 2026-12-06. No file under src/, capi/, wasm/, go/, python/, spec/ was changed.
 
+## Retained-review lint correction (2026-12-07)
+
+- Fixed all five reported generator lint categories without adding suppressions or changing
+  tolerances: D401, E501, PLC0207, PLR0911 and RUF021. Keyed summary evaluation now has its own
+  helper; argument splitting and Boolean precedence are explicit.
+- `ruff check --config tools/lint/ruff-baseline.toml tools/sverif/fresh_points.py` passes.
+  The gate also passes lint-standard v1 and the repository-wide Python lint stage.
+- `cargo test --offline --locked -j 2 --test sverif`: 6 passed, 0 failed, 0 ignored;
+  test execution finished in 0.00 seconds for the retained f64 and f32 checks.
+- SKIPPED: fresh-point regeneration. The system Python lacks mpmath; the supplied oracle
+  environment has mpmath but lacks sympy, required by `tools/oracle/formulas.py`.
+  Generation stops before writing the output table. No generated value was changed by hand.
+- The retained table and Rust replay still cover eight functions. Broader fresh-point replay,
+  edge and identity coverage, and the D1 to D4 report closure remain incomplete; the lint fix
+  alone does not establish those acceptance criteria.
+
 ## What was run
 
 - Retained-review gate recheck: using `target/sverif-tmp` for `TMPDIR` fails the existing MATLAB
