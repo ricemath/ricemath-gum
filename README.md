@@ -1,5 +1,28 @@
 # ricemath-gum
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-07 04:03:28 UTC
+Development branch: `dev-001`
+Commits main..dev-001: 96
+Commits to the 500 close: 404
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 98 | 0 | 1 | 3 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `GUM-SVERIF-FIX-R2-2-MONTE-CARLO-REPLAY`
+- `GUM-SVERIF-FIX-R2-3-CONTRACT-EDGE-IDENTITIES`
+- `GUM-SVERIF-FIX-R2-4-DOCUMENT-ROUTE-AUDIT`
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 Compute measurement uncertainty, combined standard uncertainty and coverage intervals in Rust for engineers and scientists using the GUM (JCGM 100), Welch-Satterthwaite formula and Monte Carlo supplement (JCGM 101).
 
 ## What you can compute
