@@ -28,6 +28,13 @@ was demonstrated. The overall grade remains B because verification findings rema
   `effective_degrees_of_freedom` with oracle `+inf` and scale `nan` for all infinite nu.
   Its duplicate check reads only values.tsv and values_f32.tsv, not additional spec data.
   Contributions currently generate only the returned norm, not every output-buffer entry.
+- Optional tool retry: cargo-public-api remains unavailable; the direct normalized
+  signature comparison substitutes only for the Rust function-signature check, not a full
+  public-type inventory. cargo-llvm-cov is available.
+  `nice -n 10 cargo llvm-cov --offline --locked -j 2 --test sverif --summary-only`
+  passes (6 tests, 2 ignored); focused line coverage is 16.86%, with entire propagation,
+  derivative, sampling and summary modules unexecuted by this focused target. This does
+  not describe coverage of the full workspace suite and does not close F1 or D7.5.
 - Signature audit: all 43 spec signatures match their anchored Rust declarations after
   whitespace and trailing-comma normalization. Module tests compile both precisions.
 - `check_specs`: 21 specs, 43 functions, 43 implemented, all consistent.
