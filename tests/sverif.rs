@@ -330,15 +330,29 @@ fn foreign_float_implementation_is_rejected_by_seal() {
     use std::io::Write;
     use std::process::{Command, Stdio};
     let executable = std::env::current_exe().unwrap();
-    let deps = executable.ancestors().map(|p| p.join("deps")).find(|p| p.is_dir()).expect("cargo dependency directory");
-    let library = std::fs::read_dir(&deps).unwrap().map(|e| e.unwrap().path()).find(|p| {
-        p.file_name().unwrap().to_str().unwrap().starts_with("libricemath_gum-")
-            && p.extension().is_some_and(|e| e == "rlib")
-    }).expect("compiled core library");
-    let mut compiler = Command::new("rustc").args(["--edition=2024", "--crate-type=lib", "--emit=metadata", "-o"])
+    let profile = executable.ancestors().find(|p| p.join("deps").is_dir() || p.join("build").is_dir()).unwrap();
+    let mut directories = vec![profile.join("deps")];
+    // Cargo may place each unit in build/<crate>/<hash>/out.
+    if let Ok(crates) = std::fs::read_dir(profile.join("build")) {
+        for entry in crates {
+            let path = entry.unwrap().path();
+            directories.push(path.join("out"));
+            if let Ok(units) = std::fs::read_dir(path) {
+                directories.extend(units.map(|u| u.unwrap().path().join("out")));
+            }
+        }
+    }
+    let library = directories.iter().filter_map(|p| std::fs::read_dir(p).ok())
+        .flatten().map(|e| e.unwrap().path()).find(|p| {
+            p.file_name().unwrap().to_str().unwrap().starts_with("libricemath_gum-")
+                && p.extension().is_some_and(|e| e == "rlib")
+        }).unwrap();
+    let mut command = Command::new("rustc");
+    for directory in &directories { command.arg("-L").arg(format!("dependency={}", directory.display())); }
+    let mut compiler = command.args(["--edition=2024", "--crate-type=lib", "--emit=metadata", "-o"])
         .arg(std::env::temp_dir().join(format!("sverif-seal-{}.rmeta", std::process::id())))
         .arg("--extern").arg(format!("ricemath_gum={}", library.display()))
-        .arg("-L").arg(format!("dependency={}", deps.display())).arg("-")
+        .arg("-")
         .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn().unwrap();
     compiler.stdin.take().unwrap().write_all(b"struct Foreign; impl ricemath_gum::Float for Foreign {}\n").unwrap();
     let output = compiler.wait_with_output().unwrap();
@@ -509,4 +523,60 @@ fn target_rounding_changes_contract_boundary() {
     let tiny = f64::from(f32::from_bits(1));
     same(ricemath_gum::combined_standard_uncertainty(&[1.0_f32], &[f32::from_bits(1)]).unwrap(), f32::from_bits(1));
     same(ricemath_gum::combined_standard_uncertainty(&[1.0_f64], &[tiny]).unwrap(), tiny);
+}
+
+#[test]
+fn derivative_and_mc_boundaries() {
+    use ricemath_gum::{mixed_derivatives, monte_carlo_adaptive, monte_carlo_fixed, sensitivity_coefficients};
+    let mut jets = [Jet { coefficients: [0.0_f64; 10] }];
+    for (x, i, j, name) in [(&[][..], 0, 0, "x"), (&[f64::NAN][..], 0, 0, "x"), (&[1.0][..], 1, 1, "i"), (&[1.0][..], 0, 1, "j")] {
+        assert!(matches!(mixed_derivatives(&Cubic, x, i, j, &mut jets), Err(Error::InvalidInput { name: got, .. }) if got == name));
+    }
+    assert!(matches!(mixed_derivatives(&Cubic, &[1.0], 0, 0, &mut []), Err(Error::InvalidInput { name: "work", .. })));
+    for x in [f64::MAX, f64::INFINITY, f64::NEG_INFINITY] {
+        let result = sensitivity_coefficients(&Cubic, &[x], &mut [Dual { value: 0.0, derivative: 0.0 }], &mut [0.0]);
+        if x.is_finite() { assert!(matches!(result, Err(Error::NoValue { .. }))); }
+        else { assert!(invalid(result, "x")); }
+    }
+    struct Negative;
+    impl Model<f64> for Negative {
+        fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S { x[0] - x[0].powi(3) }
+    }
+    assert!(matches!(ricemath_gum::second_order_standard_uncertainty(&Negative, &[0.0], &[1.0], &mut jets), Err(Error::NoValue { reason: "the second-order variance is negative" })));
+    let inputs = [Distribution::Normal { mean: 1.0_f64, standard_deviation: 0.0 }];
+    assert!(matches!(monte_carlo_fixed(&Cubic, &inputs, &mut Word(1 << 62), 0.5, &mut [], &mut [0.0; 4]), Err(Error::InvalidInput { name: "x", .. })));
+    for digits in [0, 16] {
+        assert!(matches!(monte_carlo_adaptive(&Cubic, &inputs, &mut Word(1 << 62), 0.5, digits, &mut [0.0], &mut []), Err(Error::InvalidInput { name: "significant_digits", .. })));
+    }
+    for digits in [1, 15] {
+        let r = monte_carlo_adaptive(&Cubic, &inputs, &mut Word(1 << 62), 0.5, digits, &mut [0.0], &mut vec![0.0; 20_000]).unwrap();
+        assert_eq!((r.trials, r.batches), (20_000, 2));
+        same(r.summary.standard_uncertainty, 0.0);
+    }
+    assert!(matches!(monte_carlo_fixed(&Cubic, &[Distribution::Normal { mean: f64::MAX, standard_deviation: 0.0 }], &mut Word(1 << 62), 0.5, &mut [0.0], &mut [0.0; 4]), Err(Error::NoValue { .. })));
+}
+
+#[test]
+fn adaptive_adjacent_probability_batches() {
+    // PLAN's integer multiple is stricter than the spec's max(10000,100/(1-p)) shorthand.
+    for center in [0.99_f64, 0.995] {
+        for bits in center.to_bits()-1..=center.to_bits()+1 {
+            let p = f64::from_bits(bits);
+            let c = (1..=4).find(|c| f64::from(10_000*c)*(1.0-p) >= 100.0).unwrap();
+            let batch = usize::try_from(c).unwrap()*10_000;
+            let r = ricemath_gum::monte_carlo_adaptive(&Cubic, &[Distribution::Normal { mean: 1.0_f64, standard_deviation: 0.0 }], &mut Word(1 << 62), p, 1, &mut [0.0], &mut vec![0.0; batch*2]).unwrap();
+            assert_eq!((r.trials, r.batches), (batch*2, 2));
+        }
+    }
+}
+
+#[test]
+fn summary_adjacent_ranks_and_ties() {
+    for (center, below, at) in [(0.3125_f64, [2.0, 5.0], [1.0, 5.0]), (0.4375, [1.0, 5.0], [1.0, 6.0])] {
+        for (p, expected) in [(f64::from_bits(center.to_bits()-1), below), (center, at), (f64::from_bits(center.to_bits()+1), at)] {
+            let s = ricemath_gum::mc_summary(&mut [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0], p).unwrap();
+            same(s.symmetric_low, expected[0]); same(s.symmetric_high, expected[1]);
+            same(s.shortest_low, 0.0); // Equal widths choose the smallest s.
+        }
+    }
 }
