@@ -1,63 +1,59 @@
-KEY_TAIL: SVERIF-FIX-R3-1-BOUNDARY-CASE-MAP
-TITLE: Gum SVERIF revision 3: map every boundary conjunct to a test
+KEY_TAIL: SVERIF-FIX-R4-1-D3-GAP-WITNESSES
+TITLE: Gum SVERIF revision 4: tests for the four D3 gap conjuncts
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1 keeps D3.1 to D3.26 at no (except D3.7 and D3.9). The R2-3 tests pass (edges_f32/f64, boundaries_both_types, distribution_parameter_order_both_types, target_rounding_changes_contract_boundary, derivative_and_mc_boundaries, mc_digit_and_model_boundaries, adaptive_adjacent_probability_batches, summary_adjacent_ranks_and_ties) but the report has no conjunct-by-conjunct map. Map each conjunct of each D3 statement to a named test; add only the missing assertions, including exact error class and field. Ignored tests it turns on: none. Files it may change: tests/sverif.rs, docs/sverif/report.md.
+TEXT: F1 keeps D3.1, D3.2, D3.4 and D3.22 at no. The D3 conjunct map of docs/sverif/report.md marks four gaps: no per-signature, per-argument matrix (D3.1); no executable witness for the u32 length guards (D3.2, D3.22); no +0 against -0 case off the diagonal (D3.4). Add only the missing assertions, with the exact error class and field, for f32 and f64, and map each to its conjunct in the report. A length-guard witness must not allocate a huge buffer. Ignored tests it turns on: none.
+Files it may change: tests/sverif.rs, docs/sverif/report.md.
 Limits: tests only.
 Do not change a failing implementation or relax a bound. Each new test runs in under 5 seconds.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given each D3 statement, when docs/sverif/report.md is read, then each conjunct names the test in tests/sverif.rs or a module test that proves it.
-2. Given a conjunct with no test, when tests/sverif.rs runs for f32 and f64, then a new assertion proves the result or the exact error class and field.
-3. Given the PLAN batch-multiple rule and the spec shorthand of D3.17, when adaptive_adjacent_probability_batches runs, then each case states which rule it proves.
-4. Given the head, when `cargo test --offline --test sverif` runs, then all tests pass with no ignore and each in under 5 seconds.
+1. Given each public signature of D3.1, when tests/sverif.rs runs for f32 and f64, then each argument has a case for its invalid class and the error names that argument.
+2. Given the u32 length guards of D3.2 and D3.22, when the witness test runs, then each guard returns its declared error without a buffer longer than 2^20 elements.
+3. Given a correlation matrix with +0 and -0 at mirrored off-diagonal places, when combine runs for f32 and f64, then the result of D3.4 holds.
+4. Given docs/sverif/report.md, when the D3 conjunct map is read, then no conjunct is marked gap.
+5. Given the head, when `cargo test --offline --test sverif` runs, then all tests pass with no ignore and each in under 5 seconds.
 
-KEY_TAIL: SVERIF-FIX-R3-2-IDENTITY-AND-ERROR-FIELDS
-TITLE: Gum SVERIF revision 3: complete identities and declared error fields
+KEY_TAIL: SVERIF-FIX-R4-2-PUBLIC-ITEM-DOCS
+TITLE: Gum SVERIF revision 4: close the open public item documentation codes
 SIZE: m
 DEPENDS_ON: none
-TEXT: F1 keeps D4.8 (normal-limit identity), D4.9 to D4.12 (not every named identity mapped) and D7.4 (Type B negative input checked with is_err only) at no. Add one assertion per missing identity and match the declared error class and field. Ignored tests it turns on: none. Files it may change: tests/sverif.rs, docs/sverif/report.md.
+TEXT: F1 keeps D6.1 to D6.5 at no. The D6 item audit of docs/sverif/report.md lists U1 (units), D1 (domain and infinities), E1 (errors in validation order) and A1 (a compiling example per type, trait and constant) as open for the Rust items, and B1 and B2 for the binding declarations. Change rustdoc and binding comments only; change no behavior. Ignored tests it turns on: none.
+Files it may change: src/ (doc comments only), capi/ (header comments only), wasm/ and python/ (doc comments only), docs/sverif/report.md.
+Do not write a citation locator that was not read. Keep check_fn_docs and the doctests green.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given each public type, trait and constant, when `cargo test --offline --doc` runs, then it has a compiling example that passes.
+2. Given each item marked U1, D1 or E1 in the D6 audit, when its rustdoc is read, then it states units, domain and infinities, and errors in validation order with argument names.
+3. Given each binding declaration marked B1 or B2, when its comment is read, then it states the same contract as the Rust item.
+4. Given docs/sverif/report.md, when the D6 audit is read, then no code is open and D6.1 to D6.5 are yes with evidence.
+5. Given the head, when `git diff` of src/ is read, then only comment lines change.
+
+KEY_TAIL: SVERIF-FIX-R4-3-DATA-DIGEST
+TITLE: Gum SVERIF revision 4: generator-written digest for tests/data
+SIZE: m
+DEPENDS_ON: none
+TEXT: F1 keeps D7.1 at no (F1-ROUTES): no generator-written digest covers the 18 files of tests/data/; tools/check_fixtures.py checks only the MANIFEST of tests/fixtures/. The nine generators of tools/oracle/ (or one runner of them) must write the digest; a digest typed by hand is not evidence. Ignored tests it turns on: none.
+Files it may change: tools/oracle/, tools/check_fixtures.py, tests/data/, tests/sverif.rs, docs/sverif/report.md.
+Do not change an expected value or a tolerance; a regenerated file must be equal except for its header.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given the nine generators, when they run, then they write a digest file that lists each file of tests/data/ with its SHA-256.
+2. Given one byte changed in a file of tests/data/, when the gate integrity check runs, then it fails and names that file.
+3. Given the head, when data_files_name_existing_generators and the integrity check run, then both pass.
+4. Given docs/sverif/report.md, when D7.1 is read, then it is yes with the digest evidence.
+
+KEY_TAIL: SVERIF-FIX-R4-4-FRESH-STOCHASTIC-REPLAY
+TITLE: Gum SVERIF revision 4: fresh replay of the stochastic group
+SIZE: m
+DEPENDS_ON: none
+TEXT: F1 keeps D7.3 at no: the retained fresh replay of the stochastic and multivariate group is still eight dispatches, and X stays unavailable for uniform_open, mc_summary, monte_carlo_fixed, monte_carlo_adaptive, mixed_derivatives, uncertainty_budget and monte_carlo_fixed_correlated. Add fresh points with oracle digits from tools/sverif/fresh_points.py for each function of the group, and an independent X where one can be computed. Ignored tests it turns on: none.
+Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tests/sverif.rs, docs/sverif/report.md.
 Limits: tests only.
-Do not change production code or widen a bound. If an identity fails, add it as an ignored test that names a new finding.
+Do not type a fixture value by hand; do not relax a bound. Each new test runs in under 5 seconds.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given D4.8 to D4.12, when tests/sverif.rs identities_both_types runs, then each named identity has its own assertion for f32 and f64.
-2. Given a negative Type B input, when tests/sverif.rs runs, then the error matches the declared class and field, not only is_err.
-3. Given docs/sverif/report.md, when D4.8 to D4.12 and D7.4 are read, then each row names the test and assertion that prove it.
-
-KEY_TAIL: SVERIF-FIX-R3-3-PUBLIC-ITEM-DOCS
-TITLE: Gum SVERIF revision 3: fix public item documentation defects
-SIZE: m
-DEPENDS_ON: none
-TEXT: F1 keeps D6.1 to D6.5 at no. The D6 item audit of docs/sverif/report.md lists concrete defects: no source/locator/read triple (C1), no precision calculation policy (F1-D45), incomplete Errors prose of mc_coverage_region_factor, and the lib.rs statements on return values and root availability. Fix the rustdoc only. Ignored tests it turns on: none. Files it may change: src/ (rustdoc comments only), docs/sverif/report.md.
-Citations keep `read: none` and locator `missing` unless the source was read; never invent a locator. No change to code behavior.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given each defect of the D6 item audit, when the rustdoc of the named item is read, then the defect is fixed or the report keeps it open with its reason.
-2. Given the head, when `cargo test --offline --doc` and check_fn_docs run, then all doctests and section checks pass.
-3. Given src/, when it is compared with the base, then only documentation comments changed.
-
-KEY_TAIL: SVERIF-FIX-R3-4-ROUTES-AND-MUTATION-MAP
-TITLE: Gum SVERIF revision 3: complete route integrity and mutation map
-SIZE: m
-DEPENDS_ON: none
-TEXT: F1 keeps D7.1, D7.3 and D7.5 at no. tools/check_fixtures.py does not check tests/data/ and its nine generators (F1-ROUTES); the f32 coverage-region P route is not mapped; several functions have no independent X; no map links each named failure mode to a mutant suite. Ignored tests it turns on: none. Files it may change: tests/sverif.rs, docs/sverif/report.md.
-Limits: tests only.
-Do not type a fixture value or edit tools/oracle/; record a missing X route as unavailable, not as present.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given tests/data/ and its generators, when tests/sverif.rs runs, then each data file is checked against its generator header and a recorded digest, or the report keeps D7.1 open with the reason.
-2. Given each function and precision, when independent_routes_account_for_every_function_and_precision runs, then O, P and X are each present or marked unavailable, including f32 coverage-region P.
-3. Given each failure mode of D7.5, when docs/sverif/report.md is read, then it names the mutant suite and test that kills it.
-
-KEY_TAIL: SVERIF-FIX-R3-5-UPSTREAM-AND-LOCAL-TMP-GATE
-TITLE: Gum SVERIF revision 3: upstream inventory and task-local gate run
-SIZE: m
-DEPENDS_ON: none
-TEXT: D1.27 stays SKIPPED: the upstream documentation inventories and JCGM text are not in the checkout. F4 is closed by a gate run with a temporary folder outside the checkout; the run with TMPDIR and XDG_CACHE_HOME under target/ was not done in recheck 2. Ignored tests it turns on: none. Files it may change: docs/sverif/report.md.
-Limits: tests only.
-Use only owner-supplied permitted material; no network retrieval, no GPL/LGPL code, no invented locator. Do not weaken a gate stage.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given owner-supplied upstream inventories, when D1.27 is rechecked, then the report lists covered, excluded and candidate methods; without them D1.27 stays SKIPPED with the exact missing material.
-2. Given TMPDIR and XDG_CACHE_HOME under target/, when tools/gate.sh runs, then it exits 0, its last line is GATE GREEN, and test_pkg.m passes all three cases.
+1. Given tools/sverif/fresh_points.py, when it runs with --check-duplicates, then it exits 0 and no fresh argument is a fixture argument.
+2. Given the generated table, when tests/sverif.rs replays it for f32 and f64, then each function of the stochastic group has at least one fresh point that passes.
+3. Given each of the seven functions with no X, when the D7.3 matrix is read, then it names an independent X or the exact reason that none can be computed.
+4. Given docs/sverif/report.md, when D7.3 is read, then it is yes with the replay evidence or no with only a stated, unremovable reason.
