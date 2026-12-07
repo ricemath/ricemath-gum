@@ -63,6 +63,12 @@ use crate::sampling::{Distribution, RandomSource, sample};
 use crate::summary::{McSummary, mc_summary};
 use crate::{Error, Float, Model};
 /// An adaptive run's summary, trial counts, and achieved numerical tolerance.
+///
+/// # Citation
+/// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
+/// spec are in `spec/monte_carlo.yaml`.
+/// # Precision
+/// The fields and operations use the number type `T` of the item; no f64 coefficient is used.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct McResult<T> {
     /// Summary of all completed trials.
@@ -131,6 +137,11 @@ fn trials<T: Float, M: Model<T>, R: RandomSource>(
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
+/// spec are in `spec/monte_carlo.yaml`.
+/// # Precision
+/// Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
 /// # See also
 ///
 /// - [`monte_carlo_adaptive`]: chooses the number of trials.
@@ -198,6 +209,11 @@ fn cholesky<T: Float>(v: &[T], n: usize, l: &mut [T]) -> Result<(), Error> {
 /// # Usage
 /// Use to propagate correlated normal inputs with a trial count you choose (`values.len()`).
 /// You supply the random source; `values` is left sorted.
+/// # Citation
+/// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
+/// spec are in `spec/mc_correlated.yaml`.
+/// # Precision
+/// Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
 /// # See also
 /// - [`monte_carlo_fixed`]: independent inputs, each with its own distribution.
 /// - [`monte_carlo_adaptive`]: chooses the number of trials for independent inputs.
@@ -354,6 +370,12 @@ fn tolerance<T: Float>(values: &[T], digits: u32) -> Result<T, Error> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
+/// spec are in `spec/monte_carlo.yaml`.
+/// # Precision
+/// Computes in `T`; the summary rank and the numerical tolerance are computed in f64 and the
+/// tolerance is rounded to `T` once.
 /// # See also
 ///
 /// - [`monte_carlo_fixed`]: fixed number of trials.

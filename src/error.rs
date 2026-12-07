@@ -9,6 +9,12 @@ use core::fmt;
 use crate::float::Float;
 
 /// Why a function gave no value.
+///
+/// # Citation
+/// Source: none; this item is a design of the crate, with no published source; locator: missing;
+/// read: none.
+/// # Precision
+/// N/A: the error values hold no numbers of type `T`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum Error {

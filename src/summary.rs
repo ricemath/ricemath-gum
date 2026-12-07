@@ -25,6 +25,12 @@ use crate::error::{Error, check_all_finite, invalid, value};
 use crate::float::Float;
 
 /// Type A evaluation of repeated observations, in their original measurement unit.
+///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/type_a.yaml`.
+/// # Precision
+/// The fields and operations use the number type `T` of the item; no f64 coefficient is used.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TypeA<T> {
     /// Arithmetic mean of the observations.
@@ -48,6 +54,12 @@ pub struct TypeA<T> {
 /// let a = ricemath_gum::summary::type_a_evaluation(&[1.0_f64, 3.0]).unwrap();
 /// assert_eq!(a.mean.to_bits(), 2.0_f64.to_bits());
 /// ```
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/type_a.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 /// [`type_a_covariance_of_means`], [`type_a_correlation`], [`mc_summary`].
 pub fn type_a_evaluation<T: Float>(values: &[T]) -> Result<TypeA<T>, Error> {
@@ -66,6 +78,12 @@ pub fn type_a_evaluation<T: Float>(values: &[T]) -> Result<TypeA<T>, Error> {
 /// let c = ricemath_gum::summary::type_a_covariance_of_means(&[1.0_f64, 3.0], &[2.0, 6.0]).unwrap();
 /// assert!((c - 2.0).abs() <= f64::EPSILON);
 /// ```
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/type_a.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 /// [`type_a_evaluation`], [`type_a_correlation`].
 pub fn type_a_covariance_of_means<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
@@ -86,6 +104,12 @@ pub fn type_a_covariance_of_means<T: Float>(x: &[T], y: &[T]) -> Result<T, Error
 /// let r = ricemath_gum::summary::type_a_correlation(&[1.0_f64, 3.0], &[2.0, 6.0]).unwrap();
 /// assert!((r - 1.0).abs() <= 8.0 * f64::EPSILON);
 /// ```
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/type_a.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 /// [`type_a_evaluation`], [`type_a_covariance_of_means`].
 pub fn type_a_correlation<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
@@ -138,6 +162,12 @@ fn covariance_of_means<T: Float>(x: &[T], y: &[T], mx: T, my: T, n: u32) -> Resu
 }
 
 /// The estimate, the standard uncertainty and the two coverage intervals of Monte Carlo values.
+///
+/// # Citation
+/// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
+/// spec are in `spec/summary.yaml`.
+/// # Precision
+/// The fields and operations use the number type `T` of the item; no f64 coefficient is used.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct McSummary<T> {
     /// The arithmetic mean of the model values (the estimate).
@@ -188,6 +218,11 @@ pub struct McSummary<T> {
 /// assert_eq!(s.shortest_high.to_bits(), 10.0_f64.to_bits());
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
+/// spec are in `spec/summary.yaml`.
+/// # Precision
+/// Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
 /// # See also
 ///
 /// - [`monte_carlo_fixed`](crate::monte_carlo_fixed) generates a fixed number of model values.
@@ -225,6 +260,12 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
 }
 
 /// The comparison of a GUM coverage interval `y -+ U` with a Monte Carlo coverage interval.
+///
+/// # Citation
+/// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
+/// spec are in `spec/gum_validation.yaml`.
+/// # Precision
+/// The fields and operations use the number type `T` of the item; no f64 coefficient is used.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GumValidation<T> {
     /// `|y - U - low|`, the difference of the low ends.
@@ -243,6 +284,12 @@ pub struct GumValidation<T> {
 /// # Usage
 /// Use after a first-order evaluation (estimate `y`, expanded uncertainty `u_expanded`) and a
 /// Monte Carlo run (interval `[low, high]`, standard uncertainty `u_mc`) of the same quantity.
+/// # Citation
+/// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
+/// spec are in `spec/gum_validation.yaml`.
+/// # Precision
+/// Computes `d_low`, `d_high` and the comparison in `T`; the numerical tolerance `delta` is
+/// computed in f64 and rounded to `T` once.
 /// # See also
 /// - [`mc_summary`] gives the Monte Carlo interval and standard uncertainty.
 /// - [`expanded_uncertainty`](crate::expanded_uncertainty) gives `u_expanded`.
@@ -450,6 +497,12 @@ fn compensated_sum<T: Float>(values: impl Iterator<Item = T>) -> T {
 /// ricemath_gum::summary::mc_multivariate_summary(&[0.0, 2.0], 1, &mut e, &mut c)?;
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+/// # Citation
+/// Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the
+/// spec are in `spec/mc_multivariate.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 /// [`mc_summary`], [`mc_coverage_region_factor`].
 pub fn mc_multivariate_summary<T: Float>(
@@ -497,6 +550,11 @@ pub fn mc_multivariate_summary<T: Float>(
 /// assert!(k > 0.0);
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+/// # Citation
+/// Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the
+/// spec are in `spec/mc_multivariate.yaml`.
+/// # Precision
+/// Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
 /// # See also
 /// [`mc_multivariate_summary`], [`mc_summary`].
 pub fn mc_coverage_region_factor<T: Float>(
