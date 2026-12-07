@@ -91,6 +91,7 @@ const FUNCTIONS: [&str; 8] = [
 
 #[test]
 fn fresh_points_f64() {
+    assert!(TABLE.contains("combined_standard_uncertainty\t"));
     for f in FUNCTIONS {
         assert!(replay_fresh::<f64>(f) >= 3, "{f}: fewer than 3 rows");
     }
