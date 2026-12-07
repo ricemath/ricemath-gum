@@ -861,21 +861,6 @@ def fresh_replay_rows() -> list[str]:
 def _fresh_matrix_rows(emit: Callable[..., None]) -> None:
     """Generate covariance and inverse-quadratic expectations in dimensions 1 to 3."""
     for m in (1, 2, 3):
-        c = mp.matrix(
-            [
-                [mp.mpf((i + 1) * (j + 2) % 7 - 3) / 4 for j in range(3)]
-                for i in range(m)
-            ]
-        )
-        v = mp.matrix(
-            [
-                [2, mp.mpf(".25"), -mp.mpf(".5")],
-                [mp.mpf(".25"), 1, mp.mpf(".125")],
-                [-mp.mpf(".5"), mp.mpf(".125"), 3],
-            ]
-        )
-        cov = c * v * c.T
-
         def flat(a: mp.matrix) -> list:
             return [a[i, j] for i in range(a.rows) for j in range(a.cols)]
 
