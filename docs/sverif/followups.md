@@ -62,3 +62,16 @@ CRITERIA:
 1. Given a retained valid row, when tests/sverif.rs nonfinite_reference_is_rejected supplies NaN in the oracle or scale, then replay rejects each corrupt column; include nonfinite actual values and negative or infinite bounds as separate edge cases.
 2. Given all infinite degrees of freedom, when the generator and tests/sverif.rs replay the row, then positive infinity is checked explicitly and no NaN conditioning scale is used.
 3. Given valid finite rows, when tests/sverif.rs runs both precisions, then all prior finite bounds remain unchanged and the F3 regression runs without ignore in under 5 seconds.
+
+KEY_TAIL: SVERIF-FIX-R2-6-PACKAGE-TEMP-POLICY
+TITLE: Gum SVERIF revision 2: reconcile gate and package temporary paths
+SIZE: m
+DEPENDS_ON: none
+TEXT: F4 blocks the prescribed gate: local TMPDIR makes test_pkg.m stage its package inside the checkout and build_pkg rejects it. Keep the existing destination safety rule; make the test/gate temporary policy compatible with package validation. Files it may change: tools/gate.sh, matlab/tests/test_pkg.m, docs/sverif/report.md.
+Limits: tests only.
+The native regression matlab/tests/test_pkg.m is already enabled; no Rust ignore is turned on by this row. Preserve F1 and F3 ignores until their own regressions pass. Do not change numerical implementations or disable any gate stage.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given task-local TMPDIR and cache directories, when matlab/tests/test_pkg.m runs, then all three BIST cases pass, including package installation and source-path rejection.
+2. Given the revised temporary-path policy, when tools/gate.sh runs, then the package check completes and the gate reaches every following stage without ignoring or weakening a test.
+3. Given protected source destinations, when matlab/tests/test_pkg.m exercises the rejection cases, then package staging creates no source directory and empty destinations still fail before staging.
