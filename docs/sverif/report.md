@@ -2,6 +2,29 @@
 
 Date 2026-12-06. The binding-replay follow-up changes capi/tests/ only; production code and generated fixtures are unchanged.
 
+## Retained-review lint correction (2026-12-07)
+
+- Fixed all five reported generator lint categories without adding suppressions or changing
+  tolerances: D401, E501, PLC0207, PLR0911 and RUF021. Keyed summary evaluation now has its own
+  helper; argument splitting and Boolean precedence are explicit.
+- `ruff check --config tools/lint/ruff-baseline.toml tools/sverif/fresh_points.py` passes.
+  The gate also passes lint-standard v1 and the repository-wide Python lint stage.
+- `cargo test --offline --locked -j 2 --test sverif`: 6 passed, 0 failed, 0 ignored;
+  test execution finished in 0.00 seconds for the retained f64 and f32 checks.
+- SKIPPED: fresh-point regeneration. The system Python lacks mpmath; the supplied oracle
+  environment has mpmath but lacks sympy, required by `tools/oracle/formulas.py`.
+  Generation stops before writing the output table. No generated value was changed by hand.
+- Full gate recheck: the first run stops at Go staticcheck because its default cache is
+  read-only. With `XDG_CACHE_HOME` set to `target/sverif-cache`, all stages pass through
+  XLL compilation and static analysis: workspace and no_std tests, documentation, microcontroller
+  builds, C smoke tests, Go tests and cross builds, 277 Perl tests, 3,833 WebAssembly replay rows,
+  106 Python tests, MATLAB checks and replay, and 22 Excel Node tests.
+  The final Wine harness exits before assertions because its runtime server directory is
+  read-only. The gate exits 1; `GATE GREEN` was not reached. Repository checks remain enabled.
+- The retained table and Rust replay still cover eight functions. Broader fresh-point replay,
+  edge and identity coverage, and the D1 to D4 report closure remain incomplete; the lint fix
+  alone does not establish those acceptance criteria.
+
 ## What was run
 
 - Binding-replay follow-up gate: `nice -n 10 tools/gate.sh` was run with task-owned temporary
