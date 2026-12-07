@@ -12,7 +12,7 @@
 use pyo3::buffer::{Element, PyBuffer};
 use pyo3::prelude::*;
 use pyo3::types::PySlice;
-use pyo3::{IntoPyObjectExt, wrap_pyfunction};
+use pyo3::IntoPyObjectExt;
 use ricemath_gum::{Error, Float};
 
 use crate::convert;
@@ -67,11 +67,10 @@ fn read<T: Real>(value: &Bound<'_, PyAny>) -> PyResult<Vec<T>> {
 /// type and length, else by slice assignment (`value[:] = data`, as the ctypes layer does).
 fn write<T: Real>(value: &Bound<'_, PyAny>, data: &[T]) -> PyResult<()> {
     let py = value.py();
-    if let Ok(buffer) = PyBuffer::<T>::get(value)
-        && !buffer.readonly()
-        && buffer.item_count() == data.len()
-    {
-        return buffer.copy_from_slice(py, data);
+    if let Ok(buffer) = PyBuffer::<T>::get(value) {
+        if !buffer.readonly() && buffer.item_count() == data.len() {
+            return buffer.copy_from_slice(py, data);
+        }
     }
     let mut list = Vec::with_capacity(data.len());
     for x in data {
