@@ -73,12 +73,24 @@ use crate::error::{check_all_finite, check_all_non_negative, invalid, value};
 use crate::{Error, Float};
 
 /// A caller's source of uniformly distributed 64-bit words.
+///
+/// # Citation
+/// Source: none; this item is a design of the crate, with no published source; locator: missing;
+/// read: none. The citations of the spec are in `spec/sampling.yaml`.
+/// # Precision
+/// N/A: the source returns `u64` words, not values of `T`.
 pub trait RandomSource {
     /// Returns the next word of random bits.
     fn next_u64(&mut self) -> u64;
 }
 
 /// An input distribution, with parameters in the units of the input quantity.
+///
+/// # Citation
+/// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
+/// spec are in `spec/sampling.yaml`.
+/// # Precision
+/// The fields and operations use the number type `T` of the item; no f64 coefficient is used.
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]
 pub enum Distribution<T> {
@@ -140,6 +152,12 @@ pub enum Distribution<T> {
 /// assert_eq!(u, f64::EPSILON / 2.0);
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
+/// spec are in `spec/sampling.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`sample`]: draws from a distribution.
@@ -230,6 +248,12 @@ fn bounds<T: Float>(lower: T, upper: T) -> Result<(), Error> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
+/// spec are in `spec/sampling.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 ///
 /// - [`uniform_open`]: the uniform value from raw bits.

@@ -45,6 +45,12 @@ use crate::{Error, Float, Model};
 /// The estimate and uncertainty summary of a measurement model.
 ///
 /// Sensitivity coefficients remain in the caller's `c` buffer.
+///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/budget.yaml`.
+/// # Precision
+/// The fields and operations use the number type `T` of the item; no f64 coefficient is used.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Budget<T> {
     /// The model estimate at the input estimates.
@@ -102,6 +108,13 @@ pub struct Budget<T> {
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/budget.yaml`.
+/// # Precision
+/// Computes in `T`, except the coverage factor from
+/// [`student_t_quantile`](crate::student_t::student_t_quantile), which computes in f64 and rounds
+/// once to `T`.
 /// # See also
 ///
 /// - [`sensitivity_coefficients`]: only the value and the coefficients.
@@ -169,6 +182,12 @@ pub fn uncertainty_budget<T: Float, M: Model<T>>(
 /// ricemath_gum::budget::uncertainty_contributions(&[-1.0, 2.0], &[3.0, 2.0], &mut out)?;
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/contributions.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 /// [`contribution_shares`], [`combined_standard_uncertainty`].
 pub fn uncertainty_contributions<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> Result<T, Error> {
@@ -191,6 +210,12 @@ pub fn uncertainty_contributions<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> R
 /// ricemath_gum::budget::contribution_shares(&[1.0, 1.0], &[1.0, 1.0], &mut out)?;
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/contributions.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 /// [`uncertainty_contributions`].
 pub fn contribution_shares<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> Result<T, Error> {
@@ -237,6 +262,12 @@ fn check_contributions<T: Float>(c: &[T], u: &[T], out: &[T]) -> Result<(), Erro
 /// ricemath_gum::budget::relative_uncertainty_power_model(&[2.0], &[4.0], &[0.1])?;
 /// # Ok::<(), ricemath_gum::Error>(())
 /// ```
+/// # Citation
+/// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
+/// `spec/contributions.yaml`.
+/// # Precision
+/// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
+/// No published f64-coefficient formula is used.
 /// # See also
 /// [`combined_standard_uncertainty`], [`uncertainty_contributions`].
 pub fn relative_uncertainty_power_model<T: Float>(p: &[T], x: &[T], u: &[T]) -> Result<T, Error> {
