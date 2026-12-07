@@ -14,8 +14,8 @@ func UncertaintyBudget[T Float](model Model[Dual[T]], x, u, nu, r []T, p T, work
 	if err != nil {
 		return b, err
 	}
-	if err = firstInputError(checkLen("u", u, len(x)), checkAllNonNegative("u", u), checkNu(nu, len(x))); err != nil {
-		return b, err
+	if inputErr := firstInputError(checkLen("u", u, len(x)), checkAllNonNegative("u", u), checkNu(nu, len(x))); inputErr != nil {
+		return b, inputErr
 	}
 	if !isFinite(p) || p <= 0 || p >= 1 {
 		return b, invalid("p", "must be finite and strictly between 0 and 1")
