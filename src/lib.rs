@@ -87,6 +87,12 @@ pub use summary::{McSummary, mc_summary};
 pub use welch::{effective_degrees_of_freedom, type_b_degrees_of_freedom};
 
 /// The crate version, from `Cargo.toml`.
+///
+/// # Citation
+/// Source: none; this item is a design of the crate, with no published source; locator: missing;
+/// read: none.
+/// # Precision
+/// N/A: the version is text, not a number of type `T`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[cfg(test)]
