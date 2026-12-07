@@ -424,9 +424,8 @@ def _ctx(name: str, g: list[list[mp.mpf]]) -> mp.mpf:
         return _summary_ctx(parts, g)
     if fn == "sensitivity_coefficients":
         x = g[0]
-        if parts[2] == "y":
-            return fm.model_value(parts[1], x)
-        return fm.sym_derivative(parts[1], x, fm.unit_orders(len(x), int(parts[2][1:])))
+        return (fm.model_value(parts[1], x) if parts[2] == "y" else
+                fm.sym_derivative(parts[1], x, fm.unit_orders(len(x), int(parts[2][1:]))))
     if fn == "second_order_standard_uncertainty":
         return mp.sqrt(fm.second_order_variance(parts[1], g[0], g[1], fm.sym_derivative))
     if fn == "uncertainty_budget":
