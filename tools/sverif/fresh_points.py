@@ -471,12 +471,136 @@ def upstream(src: str | None, name: str, a: list[float]) -> str:
     return repr(float(funcs[name](a[0])))
 
 
+# Fresh stochastic/matrix cases are independent definitions, never crate calls.
+# Decimal arguments are exact dyadics; raw words are decimal integers, not floats.
+def _words(seed: int, count: int) -> list[int]:
+    mask = (1 << 64) - 1
+    out = []
+    for _ in range(count):
+        seed = (seed + 0x9E3779B97F4A7C15) & mask
+        z = ((seed ^ (seed >> 30)) * 0xBF58476D1CE4E5B9) & mask
+        z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & mask
+        out.append(z ^ (z >> 31))
+    return out
+
+
+def _uniform(word: int, precision: int) -> mp.mpf:
+    used = 52 if precision == 64 else 23
+    return mp.mpf(2 * (word >> (64 - used)) + 1) / (1 << (used + 1))
+
+
+def _fresh_summary(values: list[mp.mpf], p: mp.mpf) -> list[mp.mpf]:
+    v = sorted(values)
+    n = len(v)
+    q = int(mp.floor(p * n + mp.mpf('0.5')))
+    r = (n - q + 1) // 2
+    start = min(range(n - q), key=lambda i: v[i + q] - v[i])
+    mean, sd = _mean_sd(v)
+    return [mean, sd, v[r - 1], v[r + q - 1], v[start], v[start + q]]
+
+
+def fresh_replay_rows() -> list[str]:
+    """Exact uniforms, high precision transforms/moments, and inverse-matrix ranks."""
+    out = ['# fresh stochastic/multivariate: mpmath 60 digits; no crate oracle']
+
+    def emit(name: str, groups: list[list], values: list, exact: bool = False) -> None:
+        args = '|'.join(','.join(str(v) for v in g) for g in groups)
+        for field, value in enumerate(values):
+            scale = mp.mpf(0) if exact else 1 + abs(value)
+            out.append('\t'.join([f'{name}:{field}', args, mp.nstr(value, 25),
+                                  mp.nstr(scale, 25), '-']))
+
+    seeds = [7319, 19087, 51031]
+    for precision in (32, 64):
+        words = [0, (1 << 64) - 1, 1 << 63, (1 << 41) - 1, 1 << 41]
+        words += _words(seeds[0], 19)
+        for word in words:
+            emit(f'uniform_open:{precision}', [[word]], [_uniform(word, precision)], True)
+        for seed in seeds:
+            words = _words(seed, 520)
+            u = [_uniform(w, precision) for w in words]
+            normal = [mp.sqrt(-2 * mp.log(u[i])) * mp.cos(2 * mp.pi * u[i + 1])
+                      for i in range(0, 514, 2)]
+            for kind in range(4):
+                t = u[0]
+                # N(1.25, 0.75^2), U(-1.5,2.5), triangular(-1.5,-0.5,2.5), arcsine.
+                value = [mp.mpf('1.25') + mp.mpf('.75') * normal[0],
+                         -mp.mpf('1.5') + 4 * t,
+                         -mp.mpf('1.5') + mp.sqrt(4 * t) if t < mp.mpf('.25')
+                         else mp.mpf('2.5') - mp.sqrt(12 * (1 - t)),
+                         mp.mpf('.5') + 2 * mp.sin(mp.pi * (t - mp.mpf('.5'))) ][kind]
+                emit(f'sample:{precision}', [[seed, kind]], [value])
+            # Identity and nontrivial affine model: y = 2*x0 - x1, independent uniforms.
+            values = [2 * (-mp.mpf('1.5') + 4 * u[2*i]) -
+                      (mp.mpf('.25') + 2 * u[2*i+1]) for i in range(257)]
+            emit(f'monte_carlo_fixed:{precision}', [[seed]],
+                 _fresh_summary(values, mp.mpf('.75')))
+            # Cholesky factors known by construction, including rank-one and zero variance.
+            for case, (a, b) in enumerate([(mp.mpf('.5'), mp.mpf('.75')),
+                                           (-mp.mpf('.5'), mp.mpf('.75')),
+                                           (mp.mpf('.5'), mp.mpf(0)),
+                                           (mp.mpf(0), mp.mpf(0))]):
+                z = [mp.sqrt(-2 * mp.log(u[i])) * mp.cos(2 * mp.pi * u[i+1])
+                     for i in range(0, 4 * 257, 2)] if len(u) >= 4 * 257 else []
+                # Each trial consumes two independent Box-Muller pairs.
+                us = [_uniform(w, precision) for w in _words(seed, 4 * 257)]
+                z = [mp.sqrt(-2 * mp.log(us[i])) * mp.cos(2 * mp.pi * us[i+1])
+                     for i in range(0, len(us), 2)]
+                values = [2 * (mp.mpf('1.25') + b * z[2*i]) -
+                          (-mp.mpf('.5') + a * z[2*i] + b * z[2*i+1])
+                          for i in range(257)]
+                emit(f'monte_carlo_fixed_correlated:{precision}', [[seed, case]],
+                     _fresh_summary(values, mp.mpf('.75')))
+        # A 10,000-word cycle gives identical batches, so the first possible stop is exact.
+        # Dyadic uniforms and nonuniform widths keep shortest ranks stable in both types.
+        cycle = [_uniform(w, precision) for w in _words(27183, 10000)]
+        values = [4 * u - mp.mpf('1.5') for u in cycle] * 2
+        summary = _fresh_summary(values, mp.mpf('.75'))
+        delta = mp.mpf('.5') * 10 ** int(mp.floor(mp.log10(summary[1])))
+        emit(f'monte_carlo_adaptive:{precision}', [[27183]], summary + [20000, 2, delta])
+
+    for m in (1, 2, 3):
+        c = mp.matrix([[mp.mpf((i+1)*(j+2) % 7 - 3) / 4 for j in range(3)]
+                       for i in range(m)])
+        v = mp.matrix([[2, mp.mpf('.25'), -mp.mpf('.5')],
+                       [mp.mpf('.25'), 1, mp.mpf('.125')],
+                       [-mp.mpf('.5'), mp.mpf('.125'), 3]])
+        cov = c * v * c.T
+        flat = lambda a: [a[i, j] for i in range(a.rows) for j in range(a.cols)]
+        emit('output_covariance:fresh', [flat(c), flat(v), [m]], flat(cov))
+        corr = [cov[i, j] / mp.sqrt(cov[i, i] * cov[j, j])
+                for i in range(m) for j in range(m)]
+        emit('output_correlation:fresh', [flat(cov), [m]], corr)
+        rows = [[mp.mpf(((i+3)*(j+5)*17 + i*i*3) % 101 - 50) / 8
+                 for j in range(m)] for i in range(37)]
+        means = [mp.fsum(row[j] for row in rows) / len(rows) for j in range(m)]
+        empirical = mp.matrix([[mp.fsum((r[i]-means[i])*(r[j]-means[j]) for r in rows)
+                                / (len(rows)-1) for j in range(m)] for i in range(m)])
+        trials = list(chain.from_iterable(rows))
+        emit('mc_multivariate_summary:fresh', [trials, [m]], means + flat(empirical))
+        # Use an inverse quadratic form, independent of the implementation's Cholesky solve.
+        inverse = empirical ** -1
+        distances = sorted([(mp.matrix(r)-mp.matrix(means)).T * inverse *
+                            (mp.matrix(r)-mp.matrix(means)) for r in rows], key=lambda a: a[0])
+        for p in (mp.mpf('.015625'), mp.mpf('.5'), mp.mpf('.75'), mp.mpf('.984375')):
+            q = int(mp.floor(p * len(rows) + mp.mpf('.5')))
+            emit('mc_coverage_region_factor:fresh',
+                 [trials, means, flat(empirical), [m, p, q]], [mp.sqrt(distances[q-1][0])])
+    return out
+
+
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
+    ap.add_argument("--replay-only", action="store_true")
     ns = ap.parse_args()
     mp.mp.dps = 60
+    if ns.replay_only:
+        target = ROOT / "tests/sverif/generated/fresh_points.tsv"
+        original = target.read_text().split("# fresh stochastic/multivariate:")[0]
+        target.write_text(original + "\n".join(fresh_replay_rows()) + "\n")
+        return
     keys = fixture_keys()
     out = []
     version = "none"
@@ -511,6 +635,7 @@ def main() -> None:
             row = [name, args, mp.nstr(o, 17), mp.nstr(sc, 17)]
             row.append(upstream(ns.upstream_src, name, list(a)))
             out.append("\t".join(row))
+    out.extend(fresh_replay_rows())
     target = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text("\n".join(out) + "\n")
