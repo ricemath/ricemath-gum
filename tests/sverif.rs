@@ -6,16 +6,13 @@
 #![cfg(test)]
 
 mod common;
-<<<<<<< HEAD
 #[path = "common/rng.rs"]
 mod rng;
-=======
 #[path = "common/models.rs"]
 mod models;
 
 use models::TestModel;
 use ricemath_gum::{budget, combine, dual, jet, second_order, summary, welch};
->>>>>>> origin/dev-001
 
 use ricemath_gum::coverage::{coverage_factor, coverage_probability, expanded_uncertainty};
 use ricemath_gum::{
@@ -601,15 +598,11 @@ fn nonfinite_reference_is_rejected() {
 }
 
 #[test]
-<<<<<<< HEAD
-#[ignore = "F1 open: remaining combined_standard_uncertainty, combined_standard_uncertainty_correlated, combined_standard_uncertainty_covariance, effective_degrees_of_freedom, mc_summary, sensitivity_coefficients, mixed_derivatives, coverage_factor_trapezoidal, coverage_probability_trapezoidal, coverage_factor_arcsine, type_b_rectangular, type_b_triangular, type_b_arcsine, type_b_trapezoidal, type_b_curvilinear_trapezoidal, relative_uncertainty_power_model, type_a_covariance_of_means, type_a_correlation, coverage_region_probability, coverage_region_factor, uncertainty_contributions, contribution_shares, type_a_evaluation, gum_validation, second_order_standard_uncertainty, uncertainty_budget"]
-=======
-#[ignore = "F1 open: fresh replay dispatch covers 36 of 43 numerical functions; Monte Carlo group remains"]
->>>>>>> origin/dev-001
 fn fresh_replay_covers_every_numerical_export() {
     let header = include_str!("../capi/include/ricemath_gum.h");
     let covered: Vec<_> = FUNCTIONS
         .iter()
+        .chain(DETERMINISTIC.iter())
         .chain(STOCHASTIC.iter())
         .chain(MULTIVARIATE.iter())
         .copied()
@@ -620,23 +613,14 @@ fn fresh_replay_covers_every_numerical_export() {
             continue;
         };
         let name = rest.split('(').next().unwrap();
-<<<<<<< HEAD
         if name != "error_kind" && !name.ends_with("_f32") && !covered.contains(&name) {
             missing.push(name);
         }
     }
-    assert_eq!(missing.len() + covered.len(), 43);
-=======
-        if name != "error_kind"
-            && !name.ends_with("_f32")
-            && !FUNCTIONS.contains(&name)
-            && !DETERMINISTIC.contains(&name)
-        {
-            missing.push(name);
-        }
-    }
-    assert_eq!(missing.len() + FUNCTIONS.len() + DETERMINISTIC.len(), 43);
->>>>>>> origin/dev-001
+    let mut unique = covered.clone();
+    unique.sort_unstable();
+    unique.dedup();
+    assert_eq!(missing.len() + unique.len(), 43);
     assert!(missing.is_empty(), "F1: no fresh replay for {missing:?}");
 }
 

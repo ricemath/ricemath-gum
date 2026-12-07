@@ -27,9 +27,6 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[2]
 
-<<<<<<< HEAD
-fm = None if "--replay-only" in sys.argv else importlib.import_module("formulas")
-=======
 def model_value(name: str, x: list[mp.mpf]) -> mp.mpf:
     """Evaluate the ten specified analytic test models with mpmath only."""
     a = x[0]
@@ -137,7 +134,6 @@ def coverage_p(k: mp.mpf, nu: mp.mpf) -> mp.mpf:
     """Evaluate the central coverage probability."""
     return 1-2*(mp.ncdf(-k) if mp.isinf(nu) else tcdf(-k, nu))
 
->>>>>>> origin/dev-001
 
 INF = float("inf")
 
@@ -323,41 +319,12 @@ POINTS.update(
             ((3.0, 0.5), (0.31, 91.5), (0.0041, 2.5)),
         ],
         "coverage_factor_trapezoidal": [
-<<<<<<< HEAD
-            (0.9545, 0.31),
-            (0.6827, 0.9),
-            (0.99, 0.0),
-            (0.3, 0.5),
-        ],
-        "coverage_probability_trapezoidal": [
-            (1.1, 0.31),
-            (0.6, 0.9),
-            (1.5, 0.0),
-            (0.05, 0.5),
-        ],
-        "coverage_factor_arcsine": [(0.9545,), (0.6827,), (0.99,), (0.01,)],
-        "coverage_region_probability": [
-            (1.37, 2),
-            (2.31, 5),
-            (3.1, 12),
-            (0.5, 1),
-            (4.7, 30),
-        ],
-        "coverage_region_factor": [
-            (0.9545, 2),
-            (0.6827, 5),
-            (0.99, 12),
-            (0.5, 1),
-            (0.9, 30),
-        ],
-=======
             (0.95317, 0.31), (0.68137, 0.9), (0.99137, 0.0), (0.30137, 0.5)],
         "coverage_probability_trapezoidal": [(1.1, 0.31), (0.6, 0.9), (1.5, 0.0), (0.05, 0.5)],
         "coverage_factor_arcsine": [(0.95317,), (0.68137,), (0.99137,), (0.01317,)],
         "coverage_region_probability": [(1.37, 2), (2.31, 5), (3.1, 12), (0.5, 1), (4.7, 30)],
         "coverage_region_factor": [
             (0.95317, 2), (0.68137, 5), (0.99137, 12), (0.51317, 1), (0.91317, 30)],
->>>>>>> origin/dev-001
         "gum_validation:d_low": [],
         "gum_validation:d_high": [],
         "gum_validation:delta": [],
@@ -435,15 +402,8 @@ ORACLES = {
     "combined_standard_uncertainty_correlated": lambda g: mp.sqrt(
         combined_cov(g[0], corr_to_cov(g[1], g[2]))
     ),
-<<<<<<< HEAD
-    "combined_standard_uncertainty_covariance": lambda g: mp.sqrt(
-        fm.combined_cov(g[0], g[1])
-    ),
-    "effective_degrees_of_freedom": lambda g: fm.effective_dof(g[0], g[1], g[2]),
-=======
     "combined_standard_uncertainty_covariance": lambda g: mp.sqrt(combined_cov(g[0], g[1])),
     "effective_degrees_of_freedom": lambda g: effective_dof(g[0], g[1], g[2]),
->>>>>>> origin/dev-001
     "type_b_rectangular": lambda a: a[0] / mp.sqrt(3),
     "type_b_triangular": lambda a: a[0] / mp.sqrt(6),
     "type_b_arcsine": lambda a: a[0] / mp.sqrt(2),
@@ -605,13 +565,7 @@ def _ctx(name: str, g: list[list[mp.mpf]]) -> mp.mpf:
         return (model_value(parts[1], x) if parts[2] == "y" else
                 derivative(parts[1], x, unit_orders(len(x), int(parts[2][1:]))))
     if fn == "second_order_standard_uncertainty":
-<<<<<<< HEAD
-        return mp.sqrt(
-            fm.second_order_variance(parts[1], g[0], g[1], fm.sym_derivative)
-        )
-=======
         return mp.sqrt(second_variance(parts[1], g[0], g[1]))
->>>>>>> origin/dev-001
     if fn == "uncertainty_budget":
         return _budget(parts[1], parts[2], g)
     if fn == "mixed_derivatives":
@@ -976,11 +930,8 @@ def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--upstream-src", default=None)
-<<<<<<< HEAD
     ap.add_argument("--replay-only", action="store_true")
-=======
     ap.add_argument("--check-duplicates", action="store_true")
->>>>>>> origin/dev-001
     ns = ap.parse_args()
     mp.mp.dps = 60
     if ns.replay_only:
