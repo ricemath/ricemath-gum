@@ -214,3 +214,129 @@ workspace all-target Clippy with warnings denied. `GATE GREEN` was not reached.
 | D7.7 | no | F4: prescribed gate exits 1 at Octave test_pkg.m (2/3 passed): local TMPDIR puts the package output inside the checkout, which build_pkg rejects; GATE GREEN not reached |
 
 SVERIF: B 2026-12-06 392a32dd900a24a0b667eb611149f16cf854ae99
+
+## D6 item audit (documentation-only recheck)
+
+This audit records defects for a later authorized documentation row. None of the five D6
+statements is promoted to yes. A source cell identifies the exact declaration's rustdoc,
+not a claim that a heading proves its content. U=units, D=domain/infinities,
+M=mutation, E=errors/validation order, C=citation, F=precision policy, A=example.
+Codes apply separately to each named item, including each member named in a grouped row.
+N/A means the requirement has no operation to constrain, not missing evidence.
+
+Concrete open documentation findings (all part of F1):
+
+- C1: public rustdoc lacks the source/locator/read triple. Spec citations are evidence
+  of honest `read: none`, locator `missing`, not a replacement for missing API citation metadata.
+- F1-D45: saying f32/f64 are supported does not state whether operations run in T or
+  use f64 coefficients and round once. The item lacks that calculation-policy statement.
+  No published coefficient source was read; no D45 conformance is inferred from a type parameter.
+- U1: declaration docs lack an explicit unit or dimensionless/unit-neutral statement.
+  Crate-level G3 prose does not settle the item-local requirement of D6.1.
+- E1: docs describe errors but do not explicitly establish all validation precedence.
+  G4 in private error-module docs is not visible as an item-local public contract.
+- D1: trait/record docs do not specify all nonfinite/domain constraints of operations or fields;
+  users can construct these public records directly. No new constructor restriction is asserted.
+- A1: no compiling example attached to this item. An example of a consuming function is
+  useful indirect evidence, but does not meet D6.5's per-item example condition.
+- B1: binding declaration lacks item-local source/locator/read metadata (C), calculation
+  precision policy (F), and a dedicated compiling example (A). These omissions alone keep
+  D6 open even where a guide supplies units, domains, mutation and errors. U/D/M/E binding
+  evidence is identified below; missing per-item statements are recorded as B2.
+- B2: guide-level contracts are not repeated or linked for each declared member's units,
+  valid domain/infinities, mutation-on-error, and validation precedence. This is a concrete
+  documentation coverage gap, not a claim that each implementation mishandles those cases.
+
+The active test `documentation_inventory_has_item_findings` compares source declarations
+against this ledger; it detects an omitted item, not semantic correctness of prose.
+Existing doctests execute function examples; they do not prove citation or precision claims.
+
+| Public item | Source and requirement disposition |
+|---|---|
+| `src/budget.rs::Budget` | rustdoc `src/budget.rs:49`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/budget.rs::uncertainty_budget` | rustdoc `src/budget.rs:111`; U:rustdoc; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/budget.rs::uncertainty_contributions` | rustdoc `src/budget.rs:174`; U:open U1; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/budget.rs::contribution_shares` | rustdoc `src/budget.rs:196`; U:open U1; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/budget.rs::relative_uncertainty_power_model` | rustdoc `src/budget.rs:242`; U:open U1; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/combine.rs::combined_standard_uncertainty` | rustdoc `src/combine.rs:126`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/combine.rs::combined_standard_uncertainty_correlated` | rustdoc `src/combine.rs:181`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/combine.rs::combined_standard_uncertainty_covariance` | rustdoc `src/combine.rs:253`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/combine.rs::output_covariance` | rustdoc `src/combine.rs:314`; U:open U1; D:rustdoc Usage/Errors; M:open B2 (buffer effects); E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/combine.rs::output_correlation` | rustdoc `src/combine.rs:381`; U:open U1; D:rustdoc Usage/Errors; M:open B2 (buffer effects); E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::coverage_factor_trapezoidal` | rustdoc `src/coverage.rs:73`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::coverage_probability_trapezoidal` | rustdoc `src/coverage.rs:114`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::coverage_factor_arcsine` | rustdoc `src/coverage.rs:152`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::coverage_factor` | rustdoc `src/coverage.rs:202`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::expanded_uncertainty` | rustdoc `src/coverage.rs:247`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::coverage_probability` | rustdoc `src/coverage.rs:286`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::coverage_region_probability` | rustdoc `src/coverage.rs:361`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/coverage.rs::coverage_region_factor` | rustdoc `src/coverage.rs:405`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/dual.rs::Dual` | rustdoc `src/dual.rs:45`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/dual.rs::sensitivity_coefficients` | rustdoc `src/dual.rs:209`; U:rustdoc; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/error.rs::Error` | rustdoc `src/error.rs:14`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/float.rs::Float` | rustdoc `src/float.rs:21`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/jet.rs::Jet` | rustdoc `src/jet.rs:29`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/jet.rs::Derivatives` | rustdoc `src/jet.rs:183`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/jet.rs::mixed_derivatives` | rustdoc `src/jet.rs:237`; U:rustdoc; D:rustdoc Usage/Errors; M:open B2 (buffer effects); E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/lib.rs::VERSION` | rustdoc `src/lib.rs:83`; U:N/A version text; D:Cargo package version; M:N/A constant; E:N/A constant; C:open C1; F:open F1-D45; A:open A1 |
+| `src/monte_carlo.rs::McResult` | rustdoc `src/monte_carlo.rs:67`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/monte_carlo.rs::monte_carlo_fixed` | rustdoc `src/monte_carlo.rs:139`; U:rustdoc; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/monte_carlo.rs::monte_carlo_fixed_correlated` | rustdoc `src/monte_carlo.rs:226`; U:open U1; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/monte_carlo.rs::monte_carlo_adaptive` | rustdoc `src/monte_carlo.rs:361`; U:open U1; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/normal.rs::normal_cdf` | rustdoc `src/normal.rs:67`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/normal.rs::normal_quantile` | rustdoc `src/normal.rs:106`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/sampling.rs::RandomSource` | rustdoc `src/sampling.rs:76`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/sampling.rs::Distribution` | rustdoc `src/sampling.rs:84`; U:rustdoc; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/sampling.rs::uniform_open` | rustdoc `src/sampling.rs:148`; U:open U1; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:N/A infallible; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/sampling.rs::sample` | rustdoc `src/sampling.rs:237`; U:rustdoc; D:rustdoc Usage/Errors; M:open B2 (buffer effects); E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/scalar.rs::Scalar` | rustdoc `src/scalar.rs:40`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/scalar.rs::Model` | rustdoc `src/scalar.rs:116`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/second_order.rs::second_order_standard_uncertainty` | rustdoc `src/second_order.rs:81`; U:rustdoc; D:rustdoc Usage/Errors; M:open B2 (buffer effects); E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/student_t.rs::student_t_cdf` | rustdoc `src/student_t.rs:213`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/student_t.rs::student_t_quantile` | rustdoc `src/student_t.rs:255`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/summary.rs::TypeA` | rustdoc `src/summary.rs:29`; U:rustdoc; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/summary.rs::type_a_evaluation` | rustdoc `src/summary.rs:53`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/summary.rs::type_a_covariance_of_means` | rustdoc `src/summary.rs:71`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/summary.rs::type_a_correlation` | rustdoc `src/summary.rs:91`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/summary.rs::McSummary` | rustdoc `src/summary.rs:142`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/summary.rs::mc_summary` | rustdoc `src/summary.rs:195`; U:rustdoc; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/summary.rs::GumValidation` | rustdoc `src/summary.rs:229`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:open C1; F:open F1-D45; A:open A1 |
+| `src/summary.rs::gum_validation` | rustdoc `src/summary.rs:259`; U:open U1; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/summary.rs::mc_multivariate_summary` | rustdoc `src/summary.rs:450`; U:open U1; D:rustdoc Usage/Errors; M:open B2 (buffer effects); E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/summary.rs::mc_coverage_region_factor` | rustdoc `src/summary.rs:487`; U:rustdoc; D:rustdoc Usage/Errors; M:open B2 (buffer effects); E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/welch.rs::effective_degrees_of_freedom` | rustdoc `src/welch.rs:84`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/welch.rs::type_b_degrees_of_freedom` | rustdoc `src/welch.rs:154`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/welch.rs::type_b_rectangular` | rustdoc `src/welch.rs:175`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/welch.rs::type_b_triangular` | rustdoc `src/welch.rs:193`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/welch.rs::type_b_arcsine` | rustdoc `src/welch.rs:211`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/welch.rs::type_b_trapezoidal` | rustdoc `src/welch.rs:231`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+| `src/welch.rs::type_b_curvilinear_trapezoidal` | rustdoc `src/welch.rs:256`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:open C1; F:open F1-D45; A:rustdoc fenced example; cargo doctests |
+
+Module aliases in `src/lib.rs` resolve to the same declaration above; re-exports do not
+create a second implementation. Private `float::private::Sealed` is excluded. The twelve
+public modules have module rustdoc (U:crate G3; D/M/E:their function rows; C:C1; F:F1-D45;
+A:module examples where present). Trait arithmetic implementations use the trait contracts;
+no claim of independent examples for each Add/Sub/Mul/Div/Neg/Display implementation is made.
+
+Public members are explicitly included below; the source is the enclosing type's declaration.
+For each member U:open U1 unless its field doc says dimensionless or inherits the type's
+stated measurement unit; D:open D1; M:public field or trait receiver; E:N/A field/constant,
+open D1 for methods; C:open C1; F:open F1-D45; A:open A1. This conservative finding applies
+also when a consuming function has stronger documentation.
+
+| Enclosing item | Every declared member (including variant payloads) |
+|---|---|
+| `src/budget.rs::Budget` members | `y`, `combined_standard_uncertainty`, `effective_degrees_of_freedom`, `coverage_factor`, `expanded_uncertainty` |
+| `src/dual.rs::Dual` members | `value`, `derivative` |
+| `src/error.rs::Error` members | `InvalidInput`, `name`, `reason`, `NoValue`, `NoConvergence` |
+| `src/float.rs::Float` members | `ZERO`, `ONE`, `TWO`, `HALF`, `PI`, `NAN`, `INFINITY`, `EPSILON`, `MAX`, `MIN_POSITIVE`, `MANTISSA_DIGITS`, `from_f64`, `to_f64`, `from_u32`, `abs`, `min`, `max`, `floor`, `sqrt`, `exp`, `exp_m1`, `ln`, `ln_1p`, `sin`, `cos`, `powi`, `powf`, `erf`, `erfc`, `ln_gamma`, `is_nan`, `is_finite` |
+| `src/jet.rs::Jet` members | `coefficients` |
+| `src/jet.rs::Derivatives` members | `value`, `d_i`, `d_j`, `d_ii`, `d_ij`, `d_jj`, `d_iii`, `d_iij`, `d_ijj`, `d_jjj` |
+| `src/monte_carlo.rs::McResult` members | `summary`, `trials`, `batches`, `numerical_tolerance` |
+| `src/sampling.rs::RandomSource` members | `next_u64` |
+| `src/sampling.rs::Distribution` members | `Normal`, `mean`, `standard_deviation`, `Rectangular`, `lower`, `upper`, `Triangular`, `mode`, `Arcsine`, `StudentT`, `scale`, `degrees_of_freedom` |
+| `src/scalar.rs::Scalar` members | `constant`, `value`, `sqrt`, `exp`, `ln`, `sin`, `cos`, `powi` |
+| `src/scalar.rs::Model` members | `eval` |
+| `src/summary.rs::TypeA` members | `mean`, `standard_deviation`, `standard_uncertainty`, `degrees_of_freedom` |
+| `src/summary.rs::McSummary` members | `mean`, `standard_uncertainty`, `symmetric_low`, `symmetric_high`, `shortest_low`, `shortest_high` |
+| `src/summary.rs::GumValidation` members | `d_low`, `d_high`, `delta`, `passed` |
