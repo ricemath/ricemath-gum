@@ -12,16 +12,14 @@ from __future__ import annotations
 
 import argparse
 import importlib
+import operator
 import struct
 import sys
 from datetime import UTC, datetime
+from itertools import chain
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import mpmath as mp
-
-if TYPE_CHECKING:
-    from collections.abc import Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -97,7 +95,7 @@ U3 = (0.0371, 0.1213, 0.0057)
 NU3 = (4.5, 11.3, 29.5)
 R3 = (1.0, 0.31, -0.2, 0.31, 1.0, 0.45, -0.2, 0.45, 1.0)
 V3 = (0.0014, 0.0003, -0.0001, 0.0003, 0.0147, 0.0002, -0.0001, 0.0002, 0.00004)
-X3 = (3.3171, 1.4131, 2.7183)
+X3 = (3.3171, 1.4131, 2.7186)
 MODEL_POINTS = {
     "linear": [(1.7131, -0.3171, 2.2183), (-12.5, 0.071, 41.5)],
     "product": [(1.7131, 0.3171, 2.2183), (12.5, 0.071, 41.5)],
@@ -136,7 +134,6 @@ GV = [
     (1.0, 0.0731, 0.9, 1.1, 0.00417, 3),
     (250.0, 3.3, 246.5, 253.9, 1.7, 1),
 ]
-MV_VALUES = _vals(24, 0.9)
 
 POINTS.update({
     "combined_standard_uncertainty": [
@@ -300,7 +297,7 @@ def _ctx(name: str, g: list[list[mp.mpf]]) -> mp.mpf:
         return {"mean": mean, "standard_deviation": sd, "standard_uncertainty": sd / mp.sqrt(n),
                 "degrees_of_freedom": mp.mpf(n - 1)}[parts[1]]
     if fn == "mc_summary":
-        r = fm.summary([float(v) for v in g[0]], float(g[1][0]), lambda h, lo: h - lo)
+        r = fm.summary([float(v) for v in g[0]], float(g[1][0]), operator.sub)
         return mp.mpf(r[MC_FIELDS[parts[1]]])
     if fn == "gum_validation":
         return _gv(parts[1], g)
@@ -430,7 +427,7 @@ def main() -> None:
     for name, rows in POINTS.items():
         for raw in rows:
             g = groups_of(raw)
-            flat = tuple(v for grp in g for v in grp)
+            flat = tuple(chain.from_iterable(g))
             if (name.split(":")[0], flat) in keys:
                 msg = f"input of {name} is in the fixtures: {flat}"
                 raise SystemExit(msg)
