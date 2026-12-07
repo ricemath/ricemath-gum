@@ -8,3 +8,4 @@ Run gate at end; commit often.
 - turn 20: ruff clean; running tools/gate.sh in background
 - turn 22: gate failed on noqa ban (check_lints); removed noqa, rerunning gate
 - turn 24: S603 not allowed; stage_lib now copy-only, cargo build runs before it; rerun gate
+- 2026-12-07T22:39:44Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/python.md, docs/worker-notes/demand-f19c5ebfe15a480eaef3daeb4e218add.md, python/.gitignore, python/pyproject.toml, python/setup.py, python/tests/test_pyo3_wheel.py, python/tests/test_replay.py, tools/gate.sh, tools/python/stage_lib.py.
