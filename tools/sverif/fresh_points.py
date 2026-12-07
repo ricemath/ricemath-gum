@@ -15,6 +15,7 @@ import importlib
 import operator
 import struct
 import sys
+from collections.abc import Callable
 from datetime import UTC, datetime
 from itertools import chain
 from pathlib import Path
@@ -674,8 +675,8 @@ def fresh_replay_rows() -> list[str]:
     return out
 
 
-def _fresh_matrix_rows(emit) -> None:
-    """Generate covariance and inverse-quadratic expectations in dimensions 1–3."""
+def _fresh_matrix_rows(emit: Callable[..., None]) -> None:
+    """Generate covariance and inverse-quadratic expectations in dimensions 1 to 3."""
     for m in (1, 2, 3):
         c = mp.matrix(
             [
