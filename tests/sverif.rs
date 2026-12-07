@@ -334,3 +334,89 @@ fn independent_routes_account_for_every_function_and_precision() {
         );
     }
 }
+
+#[test]
+fn documentation_accounts_for_members_and_binding_exports() {
+    let report = include_str!("../docs/sverif/report.md");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for entry in std::fs::read_dir(root.join("src")).unwrap() {
+        let path = entry.unwrap().path();
+        let source = std::fs::read_to_string(&path).unwrap();
+        let relative = path.strip_prefix(root).unwrap().display().to_string();
+        let mut owner = None;
+        let mut depth = 0;
+        for raw in source.lines() {
+            let line = raw.trim();
+            if line.starts_with("//") {
+                continue;
+            }
+            if let Some(declaration) = ["pub struct ", "pub enum ", "pub trait "]
+                .into_iter()
+                .find_map(|prefix| line.strip_prefix(prefix))
+            {
+                let name = declaration
+                    .split(|c: char| !c.is_alphanumeric() && c != '_')
+                    .next()
+                    .unwrap();
+                if name != "Sealed" {
+                    owner = Some(format!("`{relative}::{name}` members"));
+                }
+            } else if let Some(key) = &owner {
+                let declaration = line.strip_prefix("pub ").or_else(|| {
+                    line.strip_prefix("fn ")
+                        .or_else(|| line.strip_prefix("const "))
+                });
+                let member = declaration
+                    .or_else(|| (line.contains(':') || line.ends_with('{')).then_some(line));
+                if let Some(member) = member {
+                    let name = member
+                        .split(|c: char| !c.is_alphanumeric() && c != '_')
+                        .next()
+                        .unwrap();
+                    if !name.is_empty() {
+                        let row = report.lines().find(|row| row.contains(key)).unwrap();
+                        assert!(row.contains(&format!("`{name}`")), "{key}: missing {name}");
+                    }
+                }
+            }
+            if owner.is_some() {
+                depth += line.chars().filter(|c| *c == '{').count();
+                depth -= line.chars().filter(|c| *c == '}').count();
+                if depth == 0 {
+                    owner = None;
+                }
+            }
+        }
+    }
+    let header = include_str!("../capi/include/ricemath_gum.h");
+    let row = report
+        .lines()
+        .find(|line| line.starts_with("| `capi/include/ricemath_gum.h` |"))
+        .unwrap();
+    for word in header.split(|c: char| !c.is_alphanumeric() && c != '_') {
+        if word.starts_with("rm_gum_") || word.starts_with("RM_GUM_") {
+            assert!(
+                row.contains(&format!("`{word}`")),
+                "D6 C binding missing {word}"
+            );
+        }
+    }
+    let declarations = include_str!("../wasm/js/gum.d.ts");
+    let row = report
+        .lines()
+        .find(|line| line.starts_with("| `wasm/js/gum.d.ts` |"))
+        .unwrap();
+    for line in declarations.lines().filter(|line| line.starts_with("  ")) {
+        let name = line
+            .trim()
+            .strip_prefix("readonly ")
+            .unwrap_or(line.trim())
+            .split(|c: char| !c.is_alphanumeric() && c != '_')
+            .next()
+            .unwrap();
+        assert!(
+            row.contains(&format!("`{name}`")),
+            "D6 JS binding missing {name}"
+        );
+    }
+}
