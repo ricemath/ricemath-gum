@@ -95,6 +95,8 @@ def second_variance(name: str, x: list[mp.mpf], u: list[mp.mpf]) -> mp.mpf:
 
 def tcdf(t: mp.mpf, nu: mp.mpf) -> mp.mpf:
     """Evaluate the lower tail through the regularized beta integral."""
+    if not t:
+        return mp.mpf("0.5")
     tail = mp.betainc(nu/2, mp.mpf("0.5"), 0, nu/(nu+t*t), regularized=True)/2
     return tail if t < 0 else 1-tail
 
@@ -691,6 +693,7 @@ def main() -> None:
         "scale (unit eps); upstream or '-'"
     )
     for name, rows in POINTS.items():
+        print(f"generating {name}", flush=True)
         for raw in rows:
             g = groups_of(raw)
             flat = tuple(chain.from_iterable(g))
