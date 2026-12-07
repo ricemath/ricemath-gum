@@ -330,14 +330,17 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GUM_LIB="$PWD/target/releas
 
 step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' 2>/dev/null; then
-  rm -rf target/wheels target/wheel-venv target/wheel-run python/build python/pyrmgum.egg-info
+  rm -rf target/wheels target/wheel-venv target/wheel-run
   mkdir -p target/wheels target/wheel-run
-  PYTHONDONTWRITEBYTECODE=1 python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  rm -rf python/build python/pyrmgum.egg-info
-  set -- target/wheels/pyrmgum-0.1.0-py3-none-*.whl
-  if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then fail "expected exactly one pyrmgum-0.1.0-py3-none-<platform> wheel"; fi
-  case "$1" in *-any.whl) fail "the wheel $1 has no platform tag" ;; esac
-  WHEEL="$PWD/$1"
+  CARGO_NET_OFFLINE=true PYTHONDONTWRITEBYTECODE=1 python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  WHEELS=(target/wheels/*.whl)
+  if [ "${#WHEELS[@]}" -ne 1 ] || [ ! -f "${WHEELS[0]}" ]; then fail "expected exactly one wheel in target/wheels"; fi
+  case "${WHEELS[0]}" in
+    *-any.whl) fail "the wheel ${WHEELS[0]} has no platform tag" ;;
+    target/wheels/pyrmgum-0.1.0-py3-none-*.whl) ;;
+    *) fail "unexpected wheel name ${WHEELS[0]}" ;;
+  esac
+  WHEEL="$PWD/${WHEELS[0]}"
   python3 -I - "$WHEEL" <<'PYTHON'
 import sys
 import zipfile
