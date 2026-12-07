@@ -495,7 +495,7 @@ def main() -> None:
     )
     out.append(
         "# columns: function; args (float32-exact decimals); oracle (17 digits); "
-        "scale (unit eps); upstream or '-'"
+        "scale (unit eps, or exact for +inf); upstream or '-'"
     )
     for name, rows in POINTS.items():
         for raw in rows:
@@ -505,10 +505,17 @@ def main() -> None:
                 msg = f"input of {name} is in the fixtures: {flat}"
                 raise SystemExit(msg)
             o = oracle(name, g)
-            sc = scale(name, g, o)
+            if mp.isinf(o) and o > 0:
+                sc = "exact"
+            else:
+                sc = scale(name, g, o)
+                if not mp.isfinite(o) or not mp.isfinite(sc) or sc < 0:
+                    msg = f"invalid reference for {name}: oracle {o}, scale {sc}"
+                    raise SystemExit(msg)
+                sc = mp.nstr(sc, 17)
             a = flat
             args = "|".join(",".join(repr(v) for v in grp) for grp in g)
-            row = [name, args, mp.nstr(o, 17), mp.nstr(sc, 17)]
+            row = [name, args, mp.nstr(o, 17), sc]
             row.append(upstream(ns.upstream_src, name, list(a)))
             out.append("\t".join(row))
     target = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
