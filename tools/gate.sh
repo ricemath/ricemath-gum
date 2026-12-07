@@ -325,10 +325,19 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
 
+step "Python: pyo3 module python/pyo3 (fmt, clippy, build)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --quiet --all-targets --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 -- -D warnings
+cargo build --offline --locked $J --quiet --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+rm -rf target/pyo3/module
+mkdir -p target/pyo3/module
+cargo metadata --offline --locked --no-deps --format-version 1 > target/pyo3/metadata.json
+cp target/pyo3/release/lib_native_pyo3.so target/pyo3/module/_native_pyo3.abi3.so
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-gum-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GUM_LIB="$PWD/target/release/libricemath_gum_capi.so" RICEMATH_GUM_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GUM_PYO3_DIR="$PWD/target/pyo3/module" RICEMATH_GUM_LIB="$PWD/target/release/libricemath_gum_capi.so" RICEMATH_GUM_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: wheel build, install and replay"
 rm -rf target/wheels target/wheel-venv target/wheel-run
