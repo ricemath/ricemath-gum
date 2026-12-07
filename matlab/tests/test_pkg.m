@@ -18,7 +18,13 @@ end
 
 %!test
 %! % Given a built MEX, When installed in a temporary prefix, Then package calls work.
+%! % A task-local TMPDIR may lie inside the checkout, which build_pkg rejects by design.
+%! % Use a temporary root outside the checkout; the destination rule stays unchanged.
 %! folder = tempname();
+%! checkout = canonicalize_file_name(pwd());
+%! if strncmp(canonicalize_file_name(fileparts(folder)), checkout, numel(checkout))
+%!     folder = tempname('/tmp');
+%! end
 %! mkdir(folder);
 %! cleanup = onCleanup(@() rmdir(folder, 's'));
 %! old_path = path();
