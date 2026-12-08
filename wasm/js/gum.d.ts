@@ -72,4 +72,5 @@ export interface GumModule {
   f64: Functions;
   f32: Functions;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<GumModule>;
+/** With no argument, loads the gum.wasm file packaged next to gum.js. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<GumModule>;

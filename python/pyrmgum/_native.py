@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in neither of the two searched places."""
+    """The C library is in none of the three searched places."""
 
 
 class Detail(ctypes.Structure):
@@ -108,13 +108,23 @@ def argtypes(kinds: str, result: str, real: type) -> list[type]:
     return [*flat, out, ctypes.POINTER(Detail)]
 
 
+def candidates() -> tuple[str | None, Path, Path]:
+    """Return `RICEMATH_GUM_LIB`, the `_lib` file of an installed wheel and the checkout file."""
+    here = Path(__file__).resolve().parent
+    return os.environ.get(ENV), here / "_lib" / FILE, here.parents[1] / "target" / "release" / FILE
+
+
 def load() -> ctypes.CDLL:
-    """Load the library from `RICEMATH_GUM_LIB` or from `target/release` of the repository."""
-    given = os.environ.get(ENV)
-    default = Path(__file__).resolve().parents[2] / "target" / "release" / FILE
-    path = Path(given) if given else default
+    """Load the library from `RICEMATH_GUM_LIB`, the wheel `_lib` folder or `target/release`."""
+    given, bundled, checkout = candidates()
+    if given:
+        path = Path(given)
+    elif bundled.is_file():
+        path = bundled
+    else:
+        path = checkout
     if not path.is_file():
-        msg = f"C library not found: {ENV}={given!r}; default {default}"
+        msg = f"C library not found: {ENV}={given!r}; wheel {bundled}; checkout {checkout}"
         raise LibraryNotFoundError(msg)
     lib = ctypes.CDLL(str(path))
     for name, args, result in FIXED:

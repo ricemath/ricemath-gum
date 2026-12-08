@@ -2,16 +2,59 @@
 
 ## Status
 
-`python/ricemath_gum/` is a local Python package over the C library. It is not
-published, and no wheel is provided. Runtime code uses the Python standard
-library only. Tests use pytest; the offline gate runs them when pytest is installed.
+`python/pyrmgum/` is a Python package over the C library. Its PyPI name is
+`pyrmgum`; each platform wheel holds the C library in `pyrmgum/_lib/`. Runtime
+code uses the Python standard library only. Tests use pytest; the offline gate runs them when pytest is installed.
 
 ## Why ctypes
 
 `ctypes` calls the existing C library rather than implementing the formulas again.
 The Rust core remains responsible for validation and numerical results. No Python
 extension build or additional runtime package is needed. Type signatures are in
-[the stub](../python/ricemath_gum/__init__.pyi).
+[the stub](../python/pyrmgum/__init__.pyi).
+
+## Install
+
+```sh
+pip install pyrmgum
+```
+
+```python
+import pyrmgum
+```
+
+The wheel uses the compiled module: it holds the pyo3 module
+`pyrmgum._native_pyo3` and the ctypes layer (the Python files and the C library
+in `pyrmgum/_lib/`). `import pyrmgum` takes each function that the compiled
+module has from `pyrmgum._native_pyo3`; the other functions (those with a Python
+callback) come from the ctypes layer. The build backend is maturin
+(`bindings = "pyo3"`, `module-name = "pyrmgum._native_pyo3"`), and the wheel is
+`cp311-abi3-<platform>`: one wheel for each platform serves every Python version
+from 3.11. Before the build, `cargo build --release --locked -p ricemath-gum-capi` builds
+the C library and `tools/python/stage_lib.py` (it honours `CARGO_BUILD_TARGET`)
+copies it into `python/pyrmgum/_lib/`. `tools/gate.sh`
+builds the wheel with `maturin build --offline`, checks its file list, installs
+it in `target/wheel-venv`, checks that `import pyrmgum` uses
+`pyrmgum._native_pyo3` and runs `python/tests/test_replay.py` outside `python/`.
+`.github/workflows/wheels.yml` builds the wheels for Linux (manylinux and
+musllinux), macOS and Windows with maturin-action and keeps them as a workflow
+artifact; it does not publish and uses no secret.
+
+### Call overhead: ctypes compared with pyo3
+
+A ctypes call converts each argument through `argtypes`, crosses the C ABI and
+converts the detail struct back in Python; a pyo3 call converts the arguments in
+compiled code. Measured on one Linux x86_64 machine (CPython 3.14, release
+build, `timeit`, best of 5 runs of 200 000 calls):
+
+| Call | ctypes | pyo3 | ratio |
+| --- | --- | --- | --- |
+| `normal_cdf(0.5)` | 8576 ns | 174 ns | 49.1 |
+| `coverage_factor(0.95, 10.0)` | 32327 ns | 20332 ns | 1.6 |
+| `combined_standard_uncertainty` (3 inputs) | 12615 ns | 3052 ns | 4.1 |
+
+The core computation is the same in both; the difference is call overhead only,
+and it matters most for many short calls.
 
 ## Setup
 
@@ -22,16 +65,18 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-gum-capi
 PYTHONPATH=python python3 python/examples/example.py
 ```
 
-The package looks in `target/release/` for `libricemath_gum_capi.so` on Linux,
-`libricemath_gum_capi.dylib` on macOS, or `ricemath_gum_capi.dll` on Windows.
+The package looks for `libricemath_gum_capi.so` on Linux,
+`libricemath_gum_capi.dylib` on macOS, or `ricemath_gum_capi.dll` on Windows in
+this order: the full path in `RICEMATH_GUM_LIB`, then `_lib/` next to
+`_native.py` (an installed wheel), then `target/release/` of the checkout.
 To use another build, set `RICEMATH_GUM_LIB` to the shared library's full path
 before importing the package. `PYTHONPATH=python` is still needed to locate the
 package in this checkout. A missing library raises `LibraryNotFoundError` at import.
-`ricemath_gum.__version__` reports the loaded C library version.
+`pyrmgum.__version__` reports the loaded C library version.
 
 ## API
 
-Import as `import ricemath_gum as g`. Unsuffixed functions use f64; `_f32` twins
+Import as `import pyrmgum as g`. Unsuffixed functions use f64; `_f32` twins
 convert numeric inputs to f32 and return those results as Python floats. Each table
 row names both public functions and their corresponding C functions. Arguments
 follow the Python stub: sequence lengths and native output pointers are supplied

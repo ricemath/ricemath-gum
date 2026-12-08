@@ -34,6 +34,8 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 done
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
+python3 -c 'import setuptools' 2>/dev/null || fail "required Python module setuptools is missing"
+python3 -c 'import wheel' 2>/dev/null || fail "required Python module wheel is missing"
 for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required JavaScript package $package is not installed"
 done
@@ -105,6 +107,68 @@ try:
     check()
 except (OSError, ValueError, KeyError, TypeError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
+PYTHON
+
+step "crates.io package: file list and size"
+python3 -I - <<'PYTHON'
+import os
+import pathlib
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+# Files and folders (ending in /) outside src/ and tests/ that a test reads: the extra
+# paths of the include list of Cargo.toml.
+EXTRA = (
+    "capi/include/ricemath_gum.h",
+    "docs/guide/",
+    "docs/metadata.toml",
+    "docs/sverif/report.md",
+    "docs/validation-report.json",
+    "tools/lint/check_fn_docs.py",
+    "wasm/js/gum.d.ts",
+)
+ALLOWED = {
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+    "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+    *EXTRA,
+}
+PREFIXES = ("src/", "tests/", "examples/", *(e for e in EXTRA if e.endswith("/")))
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: crates.io package: {message}")
+
+
+result = subprocess.run(
+    ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if result.returncode != 0:
+    fail(f"cargo package --list failed (exit {result.returncode}): {result.stderr.strip()}")
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    if path not in ALLOWED and not path.startswith(PREFIXES):
+        fail(f"path {path} is not allowed in the package (Cargo.toml include)")
+for path in REQUIRED:
+    if path not in paths:
+        fail(f"required file {path} is not in the package")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.unlink(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PYTHON
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
@@ -261,10 +325,75 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
 
+step "Python: pyo3 module python/pyo3 (fmt, clippy, build)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --quiet --all-targets --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 -- -D warnings
+cargo build --offline --locked $J --quiet --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+rm -rf target/pyo3/module
+mkdir -p target/pyo3/module
+cargo metadata --offline --locked --no-deps --format-version 1 > target/pyo3/metadata.json
+cp target/pyo3/release/lib_native_pyo3.so target/pyo3/module/_native_pyo3.abi3.so
+
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-gum-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GUM_LIB="$PWD/target/release/libricemath_gum_capi.so" RICEMATH_GUM_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_GUM_PYO3_DIR="$PWD/target/pyo3/module" RICEMATH_GUM_LIB="$PWD/target/release/libricemath_gum_capi.so" RICEMATH_GUM_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: maturin wheel build (pyo3 module and ctypes layer), install and replay"
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is not installed (Python wheel step)"
+rm -rf target/wheels target/wheel-venv target/wheel-run
+mkdir -p target/wheels target/wheel-run
+python3 -I tools/python/stage_lib.py
+(
+  cd python
+  PYTHONDONTWRITEBYTECODE=1 maturin build --quiet --release --locked --offline --compatibility linux \
+    --target-dir "$OLDPWD/target/pyo3" --out "$OLDPWD/target/wheels"
+)
+WHEELS=(target/wheels/*.whl)
+if [ "${#WHEELS[@]}" -ne 1 ] || [ ! -f "${WHEELS[0]}" ]; then fail "expected exactly one wheel in target/wheels"; fi
+case "${WHEELS[0]}" in
+  target/wheels/pyrmgum-0.1.0-cp311-abi3-*.whl) ;;
+  *) fail "unexpected wheel name ${WHEELS[0]} (expected an abi3 platform wheel)" ;;
+esac
+WHEEL="$PWD/${WHEELS[0]}"
+python3 -I - "$WHEEL" <<'PYTHON'
+import sys
+import zipfile
+
+names = zipfile.ZipFile(sys.argv[1]).namelist()
+need = {
+    "the pyo3 module": lambda n: n.startswith("pyrmgum/_native_pyo3.") and n.endswith((".so", ".pyd")),
+    "the C library": lambda n: n.startswith("pyrmgum/_lib/") and "ricemath_gum_capi" in n,
+    "the ctypes layer": lambda n: n == "pyrmgum/_native.py",
+    "the functions": lambda n: n == "pyrmgum/_functions.py",
+    "the package": lambda n: n == "pyrmgum/__init__.py",
+}
+missing = [what for what, test in need.items() if not any(test(n) for n in names)]
+if missing:
+    sys.exit(f"{sys.argv[1]} misses {', '.join(missing)}: {sorted(names)}")
+PYTHON
+python3 -m venv --system-site-packages target/wheel-venv
+VENV_PY="$PWD/target/wheel-venv/bin/python"
+"$VENV_PY" -m pip install -q --no-deps --no-index "$WHEEL"
+(
+  cd target/wheel-run
+  unset RICEMATH_GUM_LIB RICEMATH_GUM_PYO3_DIR PYTHONPATH
+  "$VENV_PY" -I - <<'PYTHON'
+import sys
+
+import pyrmgum
+
+native = pyrmgum._native_pyo3
+if "/wheel-venv/" not in pyrmgum.__file__:
+    sys.exit(f"pyrmgum loaded from {pyrmgum.__file__}")
+if native is None or "/wheel-venv/" not in native.__file__:
+    sys.exit(f"pyrmgum._native_pyo3 is not the compiled module of the wheel: {native}")
+if pyrmgum.normal_cdf is not native.normal_cdf or pyrmgum.GumError is not native.GumError:
+    sys.exit("import pyrmgum does not use pyrmgum._native_pyo3")
+PYTHON
+  PYTHONDONTWRITEBYTECODE=1 RICEMATH_GUM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    "$VENV_PY" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir="$OLDPWD/python" "$OLDPWD/python/tests/test_replay.py"
+)
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
