@@ -111,6 +111,23 @@ if problems:
     sys.exit("gate: ERROR: wheels.yml: " + "; ".join(problems))
 PYTHON
 
+step "workflows name no retired macOS runner (macos-13, macos-14)"
+python3 -I - <<'PYTHON'
+import pathlib
+import re
+import sys
+
+RETIRED = re.compile(r"\bmacos-1[34]\b")
+problems = []
+for path in sorted(pathlib.Path(".github/workflows").glob("*.yml")):
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        match = RETIRED.search(line)
+        if match:
+            problems.append(f"{path}:{number}: retired runner {match.group(0)}")
+if problems:
+    sys.exit("gate: ERROR: " + "; ".join(problems))
+PYTHON
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYTHON'
 import json
