@@ -1,51 +1,35 @@
 # ricemath-gum
 
-<!-- factory-progress:start -->
-## Factory progress
+`ricemath-gum` calculates measurement uncertainty in Rust.
+It gives combined standard uncertainty, effective degrees of freedom, coverage factors, expanded uncertainty and coverage intervals.
+It is for engineers and scientists who make uncertainty budgets.
+It uses the GUM (JCGM 100), the Welch-Satterthwaite formula and the Monte Carlo method of GUM Supplement 1 (JCGM 101).
 
-Updated: 2026-12-07 17:48:46 UTC
-Development branch: `dev-001`
-Commits main..dev-001: 113
-Commits to the 500 close: 387
+- `no_std`: disable the default `std` feature to use the crate without the standard library.
+- No allocation: the library allocates nothing. You supply the work slices and a `RandomSource` for sampling.
+- No unsafe code.
+- `f32` and `f64` through the sealed `Float` trait.
+- Same bits on every platform: all transcendental math uses `libm`.
 
-| Done | Ready | Blocked | In work |
-| ---: | ---: | ---: | ---: |
-| 115 | 0 | 0 | 0 |
+## Install
 
-Last 10 merged tasks:
-- None recorded.
-
-In work now:
-- None.
-
-Last cycle close: none recorded.
-<!-- factory-progress:end -->
-
-Compute measurement uncertainty, combined standard uncertainty and coverage intervals in Rust for engineers and scientists using the GUM (JCGM 100), Welch-Satterthwaite formula and Monte Carlo supplement (JCGM 101).
-
-## What you can compute
-
-Use the [guide index](docs/guide/index.md) to choose a function by question or synonym.
-
-- [Combine standard uncertainties with correlation or covariance](docs/guide/combine-standard-uncertainties.md): first-order propagation.
-- [Compute sensitivity coefficients and second-order uncertainty](docs/guide/sensitivity-coefficients-and-second-order-uncertainty.md): dual numbers and jets for independent normal inputs.
-- [Compute effective degrees of freedom](docs/guide/welch-satterthwaite-degrees-of-freedom.md): Welch-Satterthwaite and Type B evaluations.
-- [Compute normal and Student t probabilities and quantiles](docs/guide/normal-and-student-t-quantiles.md): standard distributions with real degrees of freedom.
-- [Compute coverage factors and expanded uncertainty](docs/guide/coverage-factors-and-expanded-uncertainty.md): symmetric coverage from the t or normal distribution.
-- [Compute a complete uncertainty budget](docs/guide/measurement-uncertainty-budget.md): model estimate, sensitivities, combined and expanded uncertainty.
-- [Propagate input distributions with Monte Carlo](docs/guide/monte-carlo-uncertainty-propagation.md): sampling, fixed or adaptive trials, symmetric and shortest intervals.
-
-## Install and combine standard uncertainties
-
-Release 0.1.0 is implemented but not published to crates.io. Use a local checkout in your Cargo dependencies, replacing the path below:
-
-```toml
-[dependencies]
-ricemath-gum = { path = "path/to/ricemath-gum" }
+```sh
+cargo add ricemath-gum
 ```
 
-For a product model, supply its sensitivity coefficients and input standard uncertainties.
-This example returns `Result<(), ricemath_gum::Error>`; place it in a function with that return type.
+Or add this line to the `[dependencies]` section of your Cargo.toml:
+
+```toml
+ricemath-gum = "0.1"
+```
+
+For `no_std`, use `ricemath-gum = { version = "0.1", default-features = false }`.
+
+## Example
+
+This example combines the standard uncertainties of a product model.
+You supply the sensitivity coefficients and the standard uncertainties of the inputs.
+The example returns `Result<(), ricemath_gum::Error>`. Put it in a function with that return type.
 
 ```rust
 use ricemath_gum::{combined_standard_uncertainty, expanded_uncertainty};
@@ -60,13 +44,25 @@ assert!(expanded > uc);
 Ok(())
 ```
 
-## Find a function by quantity
+## What you can calculate
 
-This index follows the public function re-exports in [src/lib.rs](src/lib.rs).
-The crate is unit-neutral. Here `Y` is the output unit and `X_i` is input `i`'s unit.
-`c_i` has units `Y/X_i`; `u_i` has units `X_i`; `x_i` has units `X_i`.
-Probabilities, correlation coefficients, coverage factors and degrees of freedom are dimensionless (unit 1).
-Buffers use the corresponding value or derivative units.
+Use the [guide index](docs/guide/index.md) to choose a function by question or synonym.
+
+- [Combine standard uncertainties with correlation or covariance](docs/guide/combine-standard-uncertainties.md): first-order propagation.
+- [Compute sensitivity coefficients and second-order uncertainty](docs/guide/sensitivity-coefficients-and-second-order-uncertainty.md): dual numbers and jets for independent normal inputs.
+- [Compute effective degrees of freedom](docs/guide/welch-satterthwaite-degrees-of-freedom.md): Welch-Satterthwaite and Type B evaluations.
+- [Compute normal and Student t probabilities and quantiles](docs/guide/normal-and-student-t-quantiles.md): standard distributions with real degrees of freedom.
+- [Compute coverage factors and expanded uncertainty](docs/guide/coverage-factors-and-expanded-uncertainty.md): symmetric coverage from the t or normal distribution.
+- [Compute a complete uncertainty budget](docs/guide/measurement-uncertainty-budget.md): model estimate, sensitivities, combined and expanded uncertainty.
+- [Propagate input distributions with Monte Carlo](docs/guide/monte-carlo-uncertainty-propagation.md): sampling, fixed or adaptive trials, symmetric and shortest intervals.
+
+## Functions and units
+
+This table follows the public function re-exports in [src/lib.rs](src/lib.rs).
+The crate has no units of its own. Here `Y` is the output unit and `X_i` is the unit of input `i`.
+`c_i` has units `Y/X_i`. `u_i` and `x_i` have units `X_i`.
+Probabilities, correlation coefficients, coverage factors and degrees of freedom have no unit (unit 1).
+Buffers use the units of their values or derivatives.
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
@@ -92,7 +88,7 @@ Buffers use the corresponding value or derivative units.
 | `monte_carlo_fixed` | Monte Carlo summary (all fields `Y`) | Model, independent input distributions (`X_i`), random source, `p` (1), buffers | Trial count equals the values buffer length. |
 | `monte_carlo_adaptive` | Summary and numerical tolerance (`Y`), trial and batch counts (1) | As fixed trials, plus significant digits (1) | Caller buffer limits the adaptive run. |
 
-## Handle errors and choose input types
+## Errors and input rules
 
 Except for `uniform_open`, functions return `Result<_, Error>`.
 The root type `Error` is a non-exhaustive enum implementing `Display` and `core::error::Error`.
@@ -115,17 +111,12 @@ Monte Carlo uses independent inputs and requires enough values for the requested
 The adaptive procedure accepts significant digits from 1 to 15.
 See [spec/](spec/) and each function's rustdoc for complete argument and error rules.
 
-The sealed `Float` trait supports `f32` and `f64`. Select a type with an input suffix such as `3.0_f64` or `3.0_f32`.
-Write a model once with the root traits `Model<T>` and `Scalar<T>` for value, dual-number and jet evaluation.
-All transcendental math uses `libm`. The library allocates nothing; callers supply work slices and a `RandomSource` for sampling.
-Disable default features for `no_std`:
+## Number types and models
 
-```toml
-[dependencies]
-ricemath-gum = { path = "path/to/ricemath-gum", default-features = false }
-```
+The sealed `Float` trait supports `f32` and `f64`. Select the type with a suffix such as `3.0_f64` or `3.0_f32`.
+Write a model one time with the root traits `Model<T>` and `Scalar<T>`. The crate evaluates it with values, dual numbers and jets.
 
-## Check accuracy and validation
+## Accuracy and validation
 
 [The validation report](docs/validation-report.json) records 1,718 fixture rows for `f64` and 1,701 for `f32`, including 96 expected-error rows for each type.
 Route O uses mpmath at 60 digits and exact symbolic model derivatives; route S independently checks oracle calculations where stated in the specs.
@@ -133,30 +124,40 @@ Route X has 1,081 comparisons for `f64` and 1,069 for `f32`, using numpy/scipy v
 The report's `worst` is the largest route O error in units of each row's `eps * scale`, not a universal relative error or the allowed multiplier `k`; each fixture sets its own bound.
 Monte Carlo propagation uses statistical absolute bounds; its reported zero `worst` does not mean zero error. See [PLAN.md](PLAN.md) for validation limits, including no comparison with JCGM worked examples and no speed measurement.
 
-## C library
+## Other languages
 
-The C library `capi/` gives C callers 17 functions with the bits of the Rust result, excluding the four functions that differentiate a model.
-It uses `unsafe` only at the C boundary; the Rust crate has no unsafe code.
-It is not published; see [docs/c-api.md](docs/c-api.md) for building, linking and an example.
+### Python
 
-## JavaScript and WebAssembly
+The repository of this crate also contains a binding over the C library for Python. Status: complete, not yet published. See [docs/python.md](docs/python.md). The package `pyrmgum` uses ctypes.
 
-The `wasm/` workspace member builds a WebAssembly module with all 43 numbered calls, and `wasm/js/gum.js` wraps it for Node 22 and browsers.
-It is not published; see [docs/wasm.md](docs/wasm.md) for building, the rules and an example.
+### C
 
-A pure Go port of every function is in `go/` (package `gum`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+The repository of this crate also contains a binding over the C library for C. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md). The C library uses `unsafe` only at the C boundary.
 
-A pure-Perl port with no runtime dependency outside the Perl core is in `perl/`; see [docs/perl.md](docs/perl.md).
+### WebAssembly and JavaScript
 
-- [Excel XLL](docs/excel-xll.md)
-- [Excel add-in](docs/excel.md)
+The repository of this crate also contains a complete port for WebAssembly and JavaScript. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
-## Python
+### Go
 
-The Python package `python/pyrmgum/` uses ctypes to call the C library. Its PyPI package is `pyrmgum` (`pip install pyrmgum`).
-It is not published and has no wheel; see [docs/python.md](docs/python.md) for setup, the API and a checked example.
+The repository of this crate also contains a complete port for Go. Status: complete, not yet published. See [docs/go.md](docs/go.md).
 
-- MATLAB/Octave functions over the C library: [docs/matlab.md](docs/matlab.md).
+### Perl
+
+The repository of this crate also contains a complete port for Perl. Status: partial. See [docs/perl.md](docs/perl.md).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (Office add-in). Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel (XLL add-in). Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave. Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+
 ## Citations and licence
 
 [PROVENANCE.md](PROVENANCE.md) and [spec/](spec/) record the sources and read states:
