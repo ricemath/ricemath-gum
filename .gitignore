@@ -8,3 +8,8 @@ __pycache__/
 *.swp
 .codegraph/
 .ruff_cache/
+# Staged by wasm/build-npm.sh for the npm package; never committed.
+/wasm/js/gum.wasm
+/wasm/js/LICENSE-MIT
+/wasm/js/LICENSE-APACHE
+/wasm/js/NOTICE

@@ -170,11 +170,18 @@ one row of `m` outputs per trial. Work and output buffers are allocated internal
 
 ## JavaScript wrapper
 
-`wasm/js/gum.js` is an ES module for Node 22 and browsers with no imports or I/O.
+`wasm/js/gum.js` is an ES module for Node 22 and browsers with no static imports.
 Its exports are frozen `STATUS` (C status kinds and `BAD_CALL: 100`), `GumError`,
 and async `load(source)`. Pass an `ArrayBuffer`, a typed array (including a slice),
-a `DataView`, or a compiled `WebAssembly.Module`. Loading returns exactly `version`,
+a `DataView`, or a compiled `WebAssembly.Module`; that form does no I/O. Loading returns exactly `version`,
 `exports` (the raw module exports), `functionNames`, `f64`, and `f32`.
+
+`load()` with no argument loads `gum.wasm` next to `gum.js` (`new URL('gum.wasm', import.meta.url)`):
+Node reads it with `node:fs/promises`, a browser fetches it. The npm package `@ricemath/gum`
+(`npm install @ricemath/gum`) ships that file. `wasm/build-npm.sh` builds the module and stages it with
+the licence files in `wasm/js/` (git-ignored); `node --test wasm/tests/package.mjs` packs, installs and
+loads the package offline. `.github/workflows/npm.yml` publishes on a tag `npm-v*` with npm trusted
+publishing (OIDC, no token secret).
 
 ```js
 import { load, GumError } from './wasm/js/gum.js';

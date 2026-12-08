@@ -91,11 +91,31 @@ function result(name, v, args) {
   }
 }
 
-/** Load caller-supplied bytes or a compiled module, without I/O.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+/** File name of the module packaged next to this file. */
+const packagedModule = 'gum.wasm';
+
+/** Read the packaged module: node:fs for a file: URL (Node), fetch otherwise (browser).
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(packagedModule, import.meta.url);
+  if (url.protocol === 'file:') {
+    // Specifiers in variables keep browser bundlers from resolving the Node modules.
+    const fsName = 'node:fs/promises', urlName = 'node:url';
+    const [{ readFile }, { fileURLToPath }] = await Promise.all([import(fsName), import(urlName)]);
+    return /** @type {Promise<ArrayBufferView>} */ (readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** Load caller-supplied bytes or a compiled module; with no argument, the packaged gum.wasm.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<import('./gum.js').GumModule>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packagedBytes();
   const bytes = ArrayBuffer.isView(source) ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
   const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);
   const instance = await WebAssembly.instantiate(module, {});
