@@ -34,7 +34,7 @@ session, so this row ran cargo-mutants on the 20 listed lines only and applied t
 |---|---|---|
 | `normal.rs:137:21`, `normal_quantile` | `<` to `<=` | No input found: 3 000 000 random `p` (one third scaled down to `2^-1023`) in `f64` and `f32` gave the same result bits. At `residual == 0` the step is 0 and the function returns before `lo` or `hi` is used, unless `cdf / density` is not finite. |
 | `student_t.rs:103:36`, `Wide::div` | `+` to `-` | No input found: 20 000 000 random exact quotients `(b0 * Q) / b0` gave the same two words. In `f64`, `r.0 ± r.1` rounds to `r.0` because the residual is normalized; only a power-of-two `r.0` with a half-ulp `r.1` can differ, and none was produced. |
-| `normal.rs:148:67`, `normal_quantile` | `<` to `<=` | Can be told apart, but only where the real code is less accurate: at `f32` `p = 8.392791e-42` and `8.308665e-42` (subnormal) the real result is 4 ulps from the `f64` quantile rounded to `f32` and the mutant result is 0 ulps from it. A test that kills the mutant would require the less accurate bits, so none is written. `tests/mutants_8_coverage_student_t.rs` checks that these two results stay within 4 ulps. |
+| `normal.rs:148:67`, `normal_quantile` | `<` to `<=` | Can be told apart, but only where the real code is less accurate: at `f32` `p = 8.392791e-42` and `8.308665e-42` (subnormal) the real result is 4 ulps from the `f64` quantile rounded to `f32` and the mutant result is 0 ulps from it. A test that kills the mutant would require the less accurate bits, so none is written. `tests/mutants_8_coverage_student_t.rs` checks that these two results stay within 4.5 `f32` ulps of the `f64` reference. |
 
 ## Mutants with a test run over 120 seconds (13)
 
