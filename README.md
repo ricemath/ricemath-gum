@@ -128,31 +128,31 @@ Monte Carlo propagation uses statistical absolute bounds; its reported zero `wor
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python. Status: complete, not yet published. See [docs/python.md](docs/python.md). The package `pyrmgum` uses ctypes.
+The repository of this crate also contains a binding over the C library for Python. Status: complete, not yet published. See [docs/python.md](docs/python.md). The package `pyrmgum` (`pip install pyrmgum`) uses ctypes.
 
 ### C
 
-The repository of this crate also contains a binding over the C library for C. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md). The C library uses `unsafe` only at the C boundary.
+The repository of this crate also contains a C library over the Rust crate. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md). Each C result has the same bits as the Rust result. The C library uses `unsafe` only at the C boundary.
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a complete port for WebAssembly and JavaScript. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+The repository of this crate also contains a WebAssembly module over the Rust crate. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md). The module has 43 numbered calls, and `wasm/js/gum.js` wraps it for Node 22 and browsers.
 
 ### Go
 
-The repository of this crate also contains a complete port for Go. Status: complete, not yet published. See [docs/go.md](docs/go.md).
+The repository of this crate also contains a complete port for Go. Status: complete, not yet published. See [docs/go.md](docs/go.md). The package `gum` uses only the Go standard library and supports `float32` and `float64`.
 
 ### Perl
 
-The repository of this crate also contains a complete port for Perl. Status: partial. See [docs/perl.md](docs/perl.md).
+The repository of this crate also contains a pure-Perl port. Status: partial. See [docs/perl.md](docs/perl.md). The port has no runtime dependency outside the Perl core. The fixed and adaptive Monte Carlo driver functions are missing.
 
 ### Excel (Office add-in)
 
-The repository of this crate also contains a binding over the C library for Excel (Office add-in). Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+The repository of this crate also contains an Office.js add-in for Excel over the WebAssembly module. Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
 
 ### Excel (XLL add-in)
 
-The repository of this crate also contains a binding over the C library for Excel (XLL add-in). Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+The repository of this crate also contains an XLL add-in for 64-bit Excel for Windows over the C library. Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
 
 ### MATLAB and Octave
 
