@@ -23,6 +23,21 @@ pip install pyrmathgum
 import pyrmathgum
 ```
 
+- Python versions: 3.11 and later (`requires-python = ">=3.11"`).
+- Wheel platforms: Linux x86_64 and aarch64 (manylinux and musllinux), macOS x86_64
+  and arm64, and Windows x64.
+- The wheel has no runtime dependency.
+
+To build the wheel from source, build the C library, copy it into the package and
+run maturin from `python/`:
+
+```sh
+cargo build --release --locked -p ricemath-gum-capi
+python3 tools/python/stage_lib.py
+cd python
+maturin build --release --locked
+```
+
 The wheel uses the compiled module: it holds the pyo3 module
 `pyrmathgum._native_pyo3` and the ctypes layer (the Python files and the C library
 in `pyrmathgum/_lib/`). `import pyrmathgum` takes each function that the compiled
