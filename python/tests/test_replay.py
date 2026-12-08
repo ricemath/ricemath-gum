@@ -7,20 +7,23 @@ slots, even when their words encode NaNs. Helpers are reusable by thread tests.
 
 from __future__ import annotations
 
+import importlib
 import os
 import re
 import struct
 from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pyrmgum as g
 import pytest
+from pyrmgum import _errors, _functions
 
 from .test_part1 import product
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
+    from types import ModuleType
 
 # Reference order: name, integer slot positions, C parameters (lengths/contexts count).
 # The callable is resolved once for each precision, without using binding internals.
@@ -286,15 +289,57 @@ def call_arguments(row: Row) -> tuple[list, list, bool]:
     return [model, inputs, rng, p, *digits, [0.0] * n, values], [], False
 
 
-def compare_call(row: Row) -> str | None:
+BACKENDS = ("ctypes", "pyo3")
+
+
+def native_pyo3() -> ModuleType:
+    """Return the pyo3 module: the installed one, else the gate build in RICEMATH_GUM_PYO3_DIR."""
+    installed = vars(g).get("_native_pyo3")  # the import switch of the package
+    if installed is not None:
+        return installed
+    folder = os.environ.get("RICEMATH_GUM_PYO3_DIR")
+    if not folder:
+        pytest.fail("pyrmgum._native_pyo3 is not installed and RICEMATH_GUM_PYO3_DIR is not set")
+    if folder not in g.__path__:
+        g.__path__.append(folder)
+    return importlib.import_module("pyrmgum._native_pyo3")
+
+
+def backend_table(backend: str) -> tuple[dict[str, Callable], tuple[type[g.GumError], ...], int]:
+    """Return the callables of one backend, its error classes and its count of pyo3 callables.
+
+    The pyo3 backend takes each function that the pyo3 module has, and the ctypes function for
+    the others, as `import pyrmgum` does when the module is present.
+    """
+    ctypes_layer = dict(_functions.FUNCTIONS)
+    classes: set[type[g.GumError]] = {g.GumError, cast("type[g.GumError]", _errors.GumError)}
+    if backend == "ctypes":
+        return ctypes_layer, tuple(classes), 0
+    native = native_pyo3()
+    names = [name for name in ctypes_layer if callable(getattr(native, name, None))]
+    classes.add(native.GumError)
+    return (
+        ctypes_layer | {name: getattr(native, name) for name in names},
+        tuple(classes),
+        len(names),
+    )
+
+
+def compare_call(
+    row: Row,
+    backend: tuple[dict[str, Callable], tuple[type[g.GumError], ...], int] | None = None,
+) -> str | None:
     """Replay one call; return a diagnostic on differing bits, status, kind or field."""
     args, output, only_output = call_arguments(row)
     code, field, kind, words = 0, "-", 0, ()
-    try:
+    if backend is None:
         double, single, _, _ = TABLE[row.name]
-        function = single if row.precision == "f32" else double
-        result = function(*args)
-    except g.GumError as error:
+        functions, errors = {row.name: double, row.name + "_f32": single}, (g.GumError,)
+    else:
+        functions, errors, _ = backend
+    try:
+        result = functions[row.name + ("_f32" if row.precision == "f32" else "")](*args)
+    except errors as error:
         code, field, kind = error.status, error.name or "-", error.kind
     else:
         values = list(result) if isinstance(result, tuple) else [result]
@@ -332,13 +377,20 @@ def compare_call(row: Row) -> str | None:
     )
 
 
-def test_fixture_rows_replay() -> None:
-    """Given native rows, when Python replays every row, then bits and errors agree."""
+@pytest.mark.parametrize("name", BACKENDS)
+def test_fixture_rows_replay(name: str) -> None:
+    """Given native rows, when a backend replays every row, then bits and errors agree.
+
+    Each row is an f64 or an f32 call; both precisions run through each backend.
+    """
     rows, _ = load_rows()
+    backend = backend_table(name)
+    if name == "pyo3" and not backend[2]:
+        pytest.fail("the pyo3 module serves no function")
     differences = []
     count = 0
     for row in rows:
-        difference = compare_call(row)
+        difference = compare_call(row, backend)
         if difference:
             count += 1
             if len(differences) < MAX_DIFFERENCES:
@@ -357,7 +409,7 @@ def test_fixture_rows_replay() -> None:
         replace(error, field="wrong_field"),
     )
     for row in altered:
-        if compare_call(row) is None:
+        if compare_call(row, backend) is None:
             pytest.fail(f"comparison missed altered reference: {row}")
 
 
