@@ -159,3 +159,21 @@ pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
         reason: "normal quantile did not converge in 100 steps",
     })
 }
+#[cfg(test)]
+mod scratch_sweep {
+    #[test]
+    fn sweep() {
+        let mut h: u64 = 0;
+        let mut s: u64 = 99;
+        for i in 0..3_000_000u64 {
+            s ^= s << 13; s ^= s >> 7; s ^= s << 17;
+            let p = (s >> 11) as f64 * libm::ldexp(1.0, -53);
+            let p = if i % 3 == 0 { libm::ldexp(p, -((s & 1023) as i32)) } else { p };
+            if p > 0.0 && p < 1.0 {
+                if let Ok(x) = super::normal_quantile(p) { h = h.wrapping_mul(31).wrapping_add(x.to_bits()); }
+                if let Ok(x) = super::normal_quantile(p as f32) { h = h.wrapping_mul(31).wrapping_add(u64::from(x.to_bits())); }
+            }
+        }
+        println!("HASH {h}");
+    }
+}
