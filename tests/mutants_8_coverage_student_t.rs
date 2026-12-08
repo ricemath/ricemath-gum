@@ -25,7 +25,10 @@ fn normal_quantile_f32_subnormal_tail_is_near_f64_rounded() {
         assert!(reference < 0.0 && reference.is_finite());
         let rounded = reference as f32;
         let ulps = (i64::from(got.to_bits()) - i64::from(rounded.to_bits())).abs();
-        assert!(ulps <= 4, "p = {p:e}: got {got:e}, f64 reference {reference:e}, ulps {ulps}");
+        assert!(
+            ulps <= 4,
+            "p = {p:e}: got {got:e}, f64 reference {reference:e}, ulps {ulps}"
+        );
         assert!(got < 0.0);
     }
 }
