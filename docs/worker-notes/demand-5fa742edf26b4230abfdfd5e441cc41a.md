@@ -1,0 +1,2 @@
+- Plan: fix foreign_float_implementation_is_rejected_by_seal in tests/sverif.rs which spawns rustc for host but links target-built rlib under cross; make it use the target triple.
+- Edited tests/sverif.rs: pass --target from Cargo layout; added regression test. Next: run host + s390x.

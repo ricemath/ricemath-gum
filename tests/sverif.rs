@@ -1206,6 +1206,11 @@ fn foreign_float_implementation_is_rejected_by_seal() {
         })
         .unwrap();
     let mut command = Command::new("rustc");
+    // A cross build (`--target T`) puts the rlib under <target-dir>/T/<profile>; rustc must then
+    // read it for T, not for the host, or it fails with E0461 before the seal check.
+    if let Some(triple) = cross_target_triple(profile, &rustc_target_list()) {
+        command.arg("--target").arg(triple);
+    }
     for directory in &directories {
         command
             .arg("-L")
@@ -1238,6 +1243,43 @@ fn foreign_float_implementation_is_rejected_by_seal() {
     assert!(!output.status.success());
     assert!(diagnostic.contains("Sealed"), "{diagnostic}");
     assert!(diagnostic.contains("sealed trait"), "{diagnostic}");
+}
+
+/// The target triples the `rustc` on the path knows.
+fn rustc_target_list() -> Vec<String> {
+    let output = std::process::Command::new("rustc")
+        .args(["--print", "target-list"])
+        .output()
+        .unwrap();
+    assert!(output.status.success());
+    String::from_utf8(output.stdout)
+        .unwrap()
+        .lines()
+        .map(str::to_owned)
+        .collect()
+}
+
+/// The triple of a cross build, read from the Cargo layout <target-dir>/<triple>/<profile>;
+/// `None` for a host build (<target-dir>/<profile>).
+fn cross_target_triple(profile: &std::path::Path, known: &[String]) -> Option<String> {
+    let name = profile.parent()?.file_name()?.to_str()?;
+    known.iter().any(|t| t == name).then(|| name.to_owned())
+}
+
+#[test]
+fn seal_check_uses_the_cross_target_triple() {
+    use std::path::Path;
+    let known = rustc_target_list();
+    for triple in [
+        "aarch64-unknown-linux-gnu",
+        "riscv64gc-unknown-linux-gnu",
+        "s390x-unknown-linux-gnu",
+    ] {
+        let profile = Path::new("/work/target").join(triple).join("debug");
+        assert_eq!(cross_target_triple(&profile, &known).as_deref(), Some(triple));
+    }
+    assert_eq!(cross_target_triple(Path::new("/work/target/debug"), &known), None);
+    assert_eq!(cross_target_triple(Path::new("/debug"), &known), None);
 }
 
 struct Word(u64);
