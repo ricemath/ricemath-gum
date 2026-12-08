@@ -1,5 +1,5 @@
-# Build the pyrmgum platform wheels with maturin: cp311-abi3-<platform>, with the pyo3 module
-# pyrmgum._native_pyo3 and the ctypes layer (C library in pyrmgum/_lib/).
+# Build the pyrmathgum platform wheels with maturin: cp311-abi3-<platform>, with the pyo3 module
+# pyrmathgum._native_pyo3 and the ctypes layer (C library in pyrmathgum/_lib/).
 # The wheels are kept as workflow artifacts. This workflow does not publish and uses no secret.
 name: wheels
 
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: C library into pyrmgum/_lib (macOS and Windows)
+      - name: C library into pyrmathgum/_lib (macOS and Windows)
         if: runner.os != 'Linux'
         shell: bash
         env:
@@ -58,7 +58,7 @@ jobs:
           python -m venv .wheel-venv
           if [ -f .wheel-venv/Scripts/python.exe ]; then VENV_PY=.wheel-venv/Scripts/python.exe; else VENV_PY=.wheel-venv/bin/python; fi
           "$VENV_PY" -m pip install -q pytest
-          "$VENV_PY" -m pip install -q --no-deps --no-index --find-links wheelhouse pyrmgum
+          "$VENV_PY" -m pip install -q --no-deps --no-index --find-links wheelhouse pyrmathgum
           RICEMATH_GUM_RESULTS="$PWD/target/fixture_results.tsv" "$VENV_PY" -m pytest -q -p no:cacheprovider \
             --import-mode=importlib --rootdir=python python/tests/test_replay.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

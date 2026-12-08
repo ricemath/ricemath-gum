@@ -9,8 +9,8 @@ import inspect
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
 
-from pyrmgum import _native
-from pyrmgum._errors import check
+from pyrmathgum import _native
+from pyrmathgum._errors import check
 
 if TYPE_CHECKING:
     from collections.abc import Callable, MutableSequence, Sequence

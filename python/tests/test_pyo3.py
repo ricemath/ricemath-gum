@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""The pyo3 package python/pyo3 and its error classes (row GUM-PYTHON-PYO3-PYRMGUM-1).
+"""The pyo3 package python/pyo3 and its error classes (row GUM-PYTHON-PYO3-PYRMATHGUM-1).
 
 The gate builds the module into the folder RICEMATH_GUM_PYO3_DIR and writes the output of
 `cargo metadata --no-deps` at the root to `metadata.json` in the parent of that folder.
@@ -15,9 +15,9 @@ import re
 import tomllib
 from typing import TYPE_CHECKING
 
-import pyrmgum
+import pyrmathgum
 import pytest
-from pyrmgum import _errors, _native
+from pyrmathgum import _errors, _native
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -57,11 +57,11 @@ def _folder() -> pathlib.Path:
 
 
 def _module() -> ModuleType:
-    """Import pyrmgum._native_pyo3 from the folder of the gate build."""
+    """Import pyrmathgum._native_pyo3 from the folder of the gate build."""
     folder = str(_folder())
-    if folder not in pyrmgum.__path__:
-        pyrmgum.__path__.append(folder)
-    return importlib.import_module("pyrmgum._native_pyo3")
+    if folder not in pyrmathgum.__path__:
+        pyrmathgum.__path__.append(folder)
+    return importlib.import_module("pyrmathgum._native_pyo3")
 
 
 def _manifest(path: pathlib.Path) -> dict:
@@ -130,9 +130,9 @@ def test_pyo3_no_unsafe_and_no_numpy() -> None:
 
 
 def test_pyo3_module_imports() -> None:
-    """Given the built module, when import pyrmgum._native_pyo3 runs, then it succeeds."""
+    """Given the built module, when import pyrmathgum._native_pyo3 runs, then it succeeds."""
     native = _module()
-    _check(native.__name__ == "pyrmgum._native_pyo3", f"module name {native.__name__}")
+    _check(native.__name__ == "pyrmathgum._native_pyo3", f"module name {native.__name__}")
     _check(native.POSITION_BASE == _errors.POSITION_BASE, "POSITION_BASE differs")
 
 
@@ -145,7 +145,7 @@ def test_pyo3_error_classes_match() -> None:
         bases = ([b.__name__ for b in ours.__bases__], [b.__name__ for b in theirs.__bases__])
         _check(bases[0] == bases[1], f"bases of {name}: {bases}")
         _check(ours.__doc__ == theirs.__doc__, f"document of {name}")
-        _check(ours.__module__ == "pyrmgum._native_pyo3", f"module of {name}")
+        _check(ours.__module__ == "pyrmathgum._native_pyo3", f"module of {name}")
         for base in ours.__bases__:
             same = (
                 base in theirs.__bases__

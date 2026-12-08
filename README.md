@@ -128,7 +128,7 @@ Monte Carlo propagation uses statistical absolute bounds; its reported zero `wor
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python. Status: complete, not yet published. See [docs/python.md](docs/python.md). The package `pyrmgum` (`pip install pyrmgum`) uses ctypes.
+The repository of this crate also contains a binding over the C library for Python. Status: complete, not yet published. See [docs/python.md](docs/python.md). The package `pyrmathgum` (`pip install pyrmathgum`) uses ctypes.
 
 ### C
 

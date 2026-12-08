@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The pyo3 module `pyrmgum._native_pyo3`: the ricemath-gum core for Python callers.
+//! The pyo3 module `pyrmathgum._native_pyo3`: the ricemath-gum core for Python callers.
 //!
 //! The exception classes have the names, bases, fields and status numbers of
-//! `python/pyrmgum/_errors.py` (the ctypes layer). A core [`Error`] becomes the status number
+//! `python/pyrmathgum/_errors.py` (the ctypes layer). A core [`Error`] becomes the status number
 //! that the C library returns for it, and the status selects the class that the ctypes layer
 //! raises for that status.
 
@@ -89,7 +89,7 @@ enum Base {
 }
 
 /// The detail record of an error: the fields of the C `rm_gum_error_detail`.
-#[pyclass(module = "pyrmgum._native_pyo3", get_all, set_all)]
+#[pyclass(module = "pyrmathgum._native_pyo3", get_all, set_all)]
 #[derive(Clone, Debug, Default)]
 struct Detail {
     /// The status code.
@@ -201,7 +201,7 @@ fn text(value: &Bound<'_, PyAny>) -> PyResult<String> {
 }
 
 /// `GumError.__init__`: copy the fields of `detail`; a number field is None when `set` does not
-/// mark it (as `python/pyrmgum/_errors.py`).
+/// mark it (as `python/pyrmathgum/_errors.py`).
 #[pyfunction]
 fn gum_error_init(this: &Bound<'_, PyAny>, status: i32, detail: &Bound<'_, PyAny>) -> PyResult<()> {
     let py = this.py();
@@ -240,7 +240,7 @@ fn make_class<'py>(
 ) -> PyResult<Bound<'py, PyAny>> {
     let py = module.py();
     let namespace = PyDict::new(py);
-    namespace.set_item("__module__", "pyrmgum._native_pyo3")?;
+    namespace.set_item("__module__", "pyrmathgum._native_pyo3")?;
     namespace.set_item("__qualname__", name)?;
     namespace.set_item("__doc__", doc)?;
     if let Some(init) = init {
@@ -294,7 +294,7 @@ fn raise_error(module: &Bound<'_, PyModule>, kind: i32, position: Option<usize>)
     Err(convert(module, &e, &INPUTS))
 }
 
-/// The module `pyrmgum._native_pyo3`.
+/// The module `pyrmathgum._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {

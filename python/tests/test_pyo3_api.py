@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""The public functions of the pyo3 module against the ctypes layer (row GUM-PYTHON-PYO3-PYRMGUM-2).
+"""The public functions of the pyo3 module against the ctypes layer (row GUM-PYTHON-PYO3-PYRMATHGUM-2).
 
 The gate builds the module into the folder RICEMATH_GUM_PYO3_DIR. The functions with a Python
 callback are in CALLBACKS: a continuation row adds them to the pyo3 module.
@@ -18,9 +18,9 @@ import subprocess
 import sys
 from typing import TYPE_CHECKING
 
-import pyrmgum
+import pyrmathgum
 import pytest
-from pyrmgum import _functions
+from pyrmathgum import _functions
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -70,11 +70,11 @@ def _folder() -> pathlib.Path:
 
 
 def _module() -> ModuleType:
-    """Import pyrmgum._native_pyo3 from the folder of the gate build."""
+    """Import pyrmathgum._native_pyo3 from the folder of the gate build."""
     folder = str(_folder())
-    if folder not in pyrmgum.__path__:
-        pyrmgum.__path__.append(folder)
-    return importlib.import_module("pyrmgum._native_pyo3")
+    if folder not in pyrmathgum.__path__:
+        pyrmathgum.__path__.append(folder)
+    return importlib.import_module("pyrmathgum._native_pyo3")
 
 
 def _error(function: Callable[..., object], args: tuple) -> BaseException:
@@ -178,8 +178,8 @@ def test_output_slices_are_written() -> None:
 @pytest.mark.parametrize(
     ("mode", "expected"),
     [
-        ("present", "_native_pyo3 _functions pyrmgum._native_pyo3\ncaught"),
-        ("blocked", "_functions _functions pyrmgum._errors\ncaught"),
+        ("present", "_native_pyo3 _functions pyrmathgum._native_pyo3\ncaught"),
+        ("blocked", "_functions _functions pyrmathgum._errors\ncaught"),
     ],
 )
 def test_import_switch(mode: str, expected: str) -> None:
@@ -198,19 +198,19 @@ def test_import_switch(mode: str, expected: str) -> None:
             "-c",
             """
 import importlib.util, os, sys
-spec = importlib.util.spec_from_file_location("pyrmgum._native_pyo3", os.environ["PYO3_LIBRARY"])
+spec = importlib.util.spec_from_file_location("pyrmathgum._native_pyo3", os.environ["PYO3_LIBRARY"])
 if os.environ["PYO3_MODE"] == "present":
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    sys.modules["pyrmgum._native_pyo3"] = module
+    sys.modules["pyrmathgum._native_pyo3"] = module
 else:
-    sys.modules["pyrmgum._native_pyo3"] = None
-import pyrmgum
-tail = [f.__module__.rsplit(".", 1)[-1] for f in (pyrmgum.normal_cdf, pyrmgum.sample)]
-print(*tail, pyrmgum.InvalidInputError.__module__)
+    sys.modules["pyrmathgum._native_pyo3"] = None
+import pyrmathgum
+tail = [f.__module__.rsplit(".", 1)[-1] for f in (pyrmathgum.normal_cdf, pyrmathgum.sample)]
+print(*tail, pyrmathgum.InvalidInputError.__module__)
 try:
-    pyrmgum.mc_summary([1.0, 2.0], 2.0)
-except pyrmgum.InvalidInputError:
+    pyrmathgum.mc_summary([1.0, 2.0], 2.0)
+except pyrmathgum.InvalidInputError:
     print("caught")
 """,
         ],
@@ -227,7 +227,7 @@ def test_stubs_match() -> None:
     """Each public function of the pyo3 module has a stub with the same parameters."""
     native = _module()
     tree = ast.parse(
-        (ROOT / "python" / "pyrmgum" / "__init__.pyi").read_text(encoding="utf-8"),
+        (ROOT / "python" / "pyrmathgum" / "__init__.pyi").read_text(encoding="utf-8"),
     )
     stubs = {
         f.name: [a.arg for a in f.args.args] for f in tree.body if isinstance(f, ast.FunctionDef)
