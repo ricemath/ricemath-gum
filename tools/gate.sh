@@ -104,7 +104,7 @@ else:
         problems.append("job publish must check the file names of dist")
 for name in re.findall(r"^  (\w[\w-]*):\n", text, re.M):
     if name != "publish" and "id-token" in block(name):
-        problems.append(f"job {name} must not have id-token")
+        problems.append(f"job {name} must not set id-token")
 if "id-token" in text.split("\njobs:", 1)[0]:
     problems.append("id-token must not be set at the top level")
 if problems:
