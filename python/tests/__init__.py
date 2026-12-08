@@ -1,2 +1,2 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Tests of the pyrmgum package."""
+"""Tests of the pyrmathgum package."""

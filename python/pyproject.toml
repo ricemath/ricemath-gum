@@ -3,7 +3,7 @@ requires = ["maturin>=1.7,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmgum"
+name = "pyrmathgum"
 version = "0.1.0"
 description = "Measurement uncertainty (GUM and Monte Carlo) in Python over the ricemath-gum core."
 readme = "README.md"
@@ -28,15 +28,15 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-gum-rust"
 
-# The wheel holds the pyo3 module pyrmgum._native_pyo3 (abi3, Python 3.11 and later) and the
-# ctypes layer: the Python files of pyrmgum/ and the C library in pyrmgum/_lib/. The build
-# copies the C library into pyrmgum/_lib/ first (tools/python/stage_lib.py).
+# The wheel holds the pyo3 module pyrmathgum._native_pyo3 (abi3, Python 3.11 and later) and the
+# ctypes layer: the Python files of pyrmathgum/ and the C library in pyrmathgum/_lib/. The build
+# copies the C library into pyrmathgum/_lib/ first (tools/python/stage_lib.py).
 [tool.maturin]
 bindings = "pyo3"
-module-name = "pyrmgum._native_pyo3"
+module-name = "pyrmathgum._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 features = ["pyo3/abi3-py311"]
 locked = true
-include = [{ path = "pyrmgum/_lib/*", format = "wheel" }]
+include = [{ path = "pyrmathgum/_lib/*", format = "wheel" }]
 exclude = ["tests/**", "examples/**"]

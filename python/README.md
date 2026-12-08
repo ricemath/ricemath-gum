@@ -1,15 +1,15 @@
-# pyrmgum
+# pyrmathgum
 
 Measurement uncertainty (GUM and Monte Carlo) for Python. The package calls the
 C library of the Rust crate `ricemath-gum` through ctypes; each platform wheel
-holds that library in `pyrmgum/_lib/`. No runtime dependency.
+holds that library in `pyrmathgum/_lib/`. No runtime dependency.
 
 ```sh
-pip install pyrmgum
+pip install pyrmathgum
 ```
 
 ```python
-import pyrmgum as g
+import pyrmathgum as g
 
 print(g.coverage_factor(0.95, 10.0))
 ```
