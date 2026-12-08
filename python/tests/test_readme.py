@@ -20,24 +20,24 @@ def readme() -> str:
     return README.read_text(encoding="utf-8")
 
 
-def test_readme_example_output_matches() -> None:
-    """Given the readme, when its first python block runs, then the output equals its text block."""
-    match = re.search(r"```python\n(.+?)```\s*(?:Output:\s*)?```text\n(.*?)```", readme(), re.DOTALL)
+def test_readme_example_output_matches(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Given the readme, when its first python block runs, then its output equals the text block."""
+    block = r"```python\n(.+?)```\s*(?:Output:\s*)?```text\n(.*?)```"
+    match = re.search(block, readme(), re.DOTALL)
     if match is None:
         pytest.fail("no python block followed by a text output block")
     code, expected = match[1], match[2]
-    process = subprocess.run(
-        [sys.executable, "-c", code],
-        cwd=PYTHON.parent,
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=20,
-    )
-    if process.returncode != 0 or process.stderr:
-        pytest.fail(f"example failed: {process.stderr!r}")
-    if process.stdout != expected:
-        pytest.fail(f"example output differs: {process.stdout!r} != {expected!r}")
+    script = tmp_path / "readme_example.py"
+    script.write_text(code, encoding="utf-8")
+    capsys.readouterr()
+    runpy.run_path(str(script), run_name="__main__")
+    captured = capsys.readouterr()
+    if captured.err:
+        pytest.fail(f"example wrote to stderr: {captured.err!r}")
+    if captured.out != expected:
+        pytest.fail(f"example output differs: {captured.out!r} != {expected!r}")
 
 
 def test_readme_sections_and_install() -> None:
