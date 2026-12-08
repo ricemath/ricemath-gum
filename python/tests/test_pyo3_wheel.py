@@ -49,7 +49,9 @@ def test_wheel_workflow_has_no_publish() -> None:
     _check("cibuildwheel" not in text, "cibuildwheel is still used")
     for platform in PLATFORMS:
         _check(platform in text, f"platform missing: {platform}")
-    _check(not re.search(r"publish|upload\s|twine|secrets\.", text.split("\n", 3)[3]), "publish")
+    build_jobs = text.split("\n  publish:\n", 1)[0].split("\njobs:", 1)[1]
+    _check(not re.search(r"publish|upload\s|twine|secrets\.", build_jobs), "publish in the build job")
+    _check("secrets." not in text, "secret in wheels.yml")
     _check("command: build" in text, "maturin-action does not only build")
     uses = re.findall(r"uses: (\S+)", text)
     _check(all(re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", use) for use in uses), f"unpinned {uses}")

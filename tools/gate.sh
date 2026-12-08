@@ -61,6 +61,56 @@ for (const file of existsSync(directory) ? readdirSync(directory).filter((f) => 
 }
 JS
 
+step "wheels.yml: py-v* tag trigger, publish job to PyPI pyrmathgum, id-token only in publish"
+python3 -I - <<'PYTHON'
+import pathlib
+import re
+import sys
+
+text = pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+problems = []
+
+
+def block(name):
+    # The text of a top-level job, from its name line to the next job name line.
+    match = re.search(r"^  " + re.escape(name) + r":\n(.*?)(?=^  \w[\w-]*:\n|\Z)", text, re.M | re.S)
+    return match[1] if match else ""
+
+
+tags = re.findall(r'^\s*tags:\s*\[(.*?)\]', text, re.M)
+if tags != ['"py-v*"']:
+    problems.append("the push trigger must be tags [\"py-v*\"] only")
+if not re.search(r"^  workflow_dispatch:", text, re.M):
+    problems.append("workflow_dispatch trigger is missing")
+publish = block("publish")
+if not publish:
+    problems.append("job publish is missing")
+else:
+    if not re.search(r"^    needs:\s*\[?\s*wheels\s*\]?\s*$", publish, re.M):
+        problems.append("job publish must need the build job wheels")
+    if not re.search(r"startsWith\(github\.ref, 'refs/tags/py-v'\)", publish):
+        problems.append("job publish must run only on refs/tags/py-v")
+    if not re.search(r"^      name: pypi$", publish, re.M):
+        problems.append("job publish must use environment pypi")
+    if not re.search(r"^      url: https://pypi\.org/p/pyrmathgum$", publish, re.M):
+        problems.append("job publish environment url must be https://pypi.org/p/pyrmathgum")
+    if not re.search(r"^      id-token: write$", publish, re.M):
+        problems.append("job publish needs id-token: write")
+    if "pyproject.toml" not in publish or "GITHUB_REF" not in publish:
+        problems.append("job publish must check the version against the tag")
+    if "pypa/gh-action-pypi-publish@" not in publish or "packages-dir: dist" not in publish:
+        problems.append("job publish must publish with pypa/gh-action-pypi-publish")
+    if "pyrmathgum-" not in publish:
+        problems.append("job publish must check the file names of dist")
+for name in re.findall(r"^  (\w[\w-]*):\n", text, re.M):
+    if name != "publish" and "id-token" in block(name):
+        problems.append(f"job {name} must not set id-token")
+if "id-token" in text.split("\njobs:", 1)[0]:
+    problems.append("id-token must not be set at the top level")
+if problems:
+    sys.exit("gate: ERROR: wheels.yml: " + "; ".join(problems))
+PYTHON
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYTHON'
 import json
