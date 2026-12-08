@@ -4,7 +4,7 @@
 
 import sys
 
-import pyrmgum as g
+import pyrmathgum as g
 
 
 class SplitMix:

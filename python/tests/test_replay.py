@@ -15,9 +15,9 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-import pyrmgum as g
+import pyrmathgum as g
 import pytest
-from pyrmgum import _errors, _functions
+from pyrmathgum import _errors, _functions
 
 from .test_part1 import product
 
@@ -299,17 +299,17 @@ def native_pyo3() -> ModuleType:
         return installed
     folder = os.environ.get("RICEMATH_GUM_PYO3_DIR")
     if not folder:
-        pytest.fail("pyrmgum._native_pyo3 is not installed and RICEMATH_GUM_PYO3_DIR is not set")
+        pytest.fail("pyrmathgum._native_pyo3 is not installed and RICEMATH_GUM_PYO3_DIR is not set")
     if folder not in g.__path__:
         g.__path__.append(folder)
-    return importlib.import_module("pyrmgum._native_pyo3")
+    return importlib.import_module("pyrmathgum._native_pyo3")
 
 
 def backend_table(backend: str) -> tuple[dict[str, Callable], tuple[type[g.GumError], ...], int]:
     """Return the callables of one backend, its error classes and its count of pyo3 callables.
 
     The pyo3 backend takes each function that the pyo3 module has, and the ctypes function for
-    the others, as `import pyrmgum` does when the module is present.
+    the others, as `import pyrmathgum` does when the module is present.
     """
     ctypes_layer = dict(_functions.FUNCTIONS)
     classes: set[type[g.GumError]] = {g.GumError, cast("type[g.GumError]", _errors.GumError)}

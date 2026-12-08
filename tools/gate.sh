@@ -208,6 +208,10 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -352,7 +356,7 @@ python3 -I tools/python/stage_lib.py
 WHEELS=(target/wheels/*.whl)
 if [ "${#WHEELS[@]}" -ne 1 ] || [ ! -f "${WHEELS[0]}" ]; then fail "expected exactly one wheel in target/wheels"; fi
 case "${WHEELS[0]}" in
-  target/wheels/pyrmgum-0.1.0-cp311-abi3-*.whl) ;;
+  target/wheels/pyrmathgum-0.1.0-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name ${WHEELS[0]} (expected an abi3 platform wheel)" ;;
 esac
 WHEEL="$PWD/${WHEELS[0]}"
@@ -362,11 +366,11 @@ import zipfile
 
 names = zipfile.ZipFile(sys.argv[1]).namelist()
 need = {
-    "the pyo3 module": lambda n: n.startswith("pyrmgum/_native_pyo3.") and n.endswith((".so", ".pyd")),
-    "the C library": lambda n: n.startswith("pyrmgum/_lib/") and "ricemath_gum_capi" in n,
-    "the ctypes layer": lambda n: n == "pyrmgum/_native.py",
-    "the functions": lambda n: n == "pyrmgum/_functions.py",
-    "the package": lambda n: n == "pyrmgum/__init__.py",
+    "the pyo3 module": lambda n: n.startswith("pyrmathgum/_native_pyo3.") and n.endswith((".so", ".pyd")),
+    "the C library": lambda n: n.startswith("pyrmathgum/_lib/") and "ricemath_gum_capi" in n,
+    "the ctypes layer": lambda n: n == "pyrmathgum/_native.py",
+    "the functions": lambda n: n == "pyrmathgum/_functions.py",
+    "the package": lambda n: n == "pyrmathgum/__init__.py",
 }
 missing = [what for what, test in need.items() if not any(test(n) for n in names)]
 if missing:
@@ -381,15 +385,15 @@ VENV_PY="$PWD/target/wheel-venv/bin/python"
   "$VENV_PY" -I - <<'PYTHON'
 import sys
 
-import pyrmgum
+import pyrmathgum
 
-native = pyrmgum._native_pyo3
-if "/wheel-venv/" not in pyrmgum.__file__:
-    sys.exit(f"pyrmgum loaded from {pyrmgum.__file__}")
+native = pyrmathgum._native_pyo3
+if "/wheel-venv/" not in pyrmathgum.__file__:
+    sys.exit(f"pyrmathgum loaded from {pyrmathgum.__file__}")
 if native is None or "/wheel-venv/" not in native.__file__:
-    sys.exit(f"pyrmgum._native_pyo3 is not the compiled module of the wheel: {native}")
-if pyrmgum.normal_cdf is not native.normal_cdf or pyrmgum.GumError is not native.GumError:
-    sys.exit("import pyrmgum does not use pyrmgum._native_pyo3")
+    sys.exit(f"pyrmathgum._native_pyo3 is not the compiled module of the wheel: {native}")
+if pyrmathgum.normal_cdf is not native.normal_cdf or pyrmathgum.GumError is not native.GumError:
+    sys.exit("import pyrmathgum does not use pyrmathgum._native_pyo3")
 PYTHON
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_GUM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
     "$VENV_PY" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir="$OLDPWD/python" "$OLDPWD/python/tests/test_replay.py"

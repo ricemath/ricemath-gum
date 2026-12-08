@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import struct
 
-import pyrmgum as g
+import pyrmathgum as g
 import pytest
 
 

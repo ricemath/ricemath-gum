@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The public functions of the ctypes layer (`python/pyrmgum/_functions.py`), grouped by the
+//! The public functions of the ctypes layer (`python/pyrmathgum/_functions.py`), grouped by the
 //! source module of the core. Each function has the name and parameter names of the ctypes
 //! function, in an f64 form and an `_f32` form. Slice inputs go through the buffer protocol (or a
 //! sequence of numbers); an output slice is written back as the ctypes layer writes it. The GIL
@@ -7,7 +7,7 @@
 //!
 //! Functions with a Python callback (`sample`, `sensitivity_coefficients`, `mixed_derivatives`,
 //! `second_order_standard_uncertainty`, `monte_carlo_*` and `uncertainty_budget`) are not here
-//! yet; `pyrmgum` takes them from the ctypes layer.
+//! yet; `pyrmathgum` takes them from the ctypes layer.
 
 use pyo3::IntoPyObjectExt;
 use pyo3::buffer::{Element, PyBuffer};

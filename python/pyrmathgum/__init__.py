@@ -3,7 +3,7 @@
 
 The budget accepts a compatibility `work` buffer; the C library manages that workspace.
 
-When the pyo3 module `pyrmgum._native_pyo3` is present, each public function that it has comes
+When the pyo3 module `pyrmathgum._native_pyo3` is present, each public function that it has comes
 from it; the other functions come from the ctypes layer. The error classes then come from the
 pyo3 module, and the ctypes layer raises the same classes.
 """
@@ -12,9 +12,9 @@ from __future__ import annotations
 
 import importlib
 
-from pyrmgum import _errors, _functions
-from pyrmgum._functions import Distribution, DistributionKind
-from pyrmgum._native import LibraryNotFoundError
+from pyrmathgum import _errors, _functions
+from pyrmathgum._functions import Distribution, DistributionKind
+from pyrmathgum._native import LibraryNotFoundError
 
 ERRORS = (
     "GumError",
@@ -30,7 +30,7 @@ ERRORS = (
 def _pyo3() -> object | None:
     """Return the pyo3 module, or None when it is not present (or is blocked)."""
     try:
-        return importlib.import_module("pyrmgum._native_pyo3")
+        return importlib.import_module("pyrmathgum._native_pyo3")
     except ImportError:
         return None
 

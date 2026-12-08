@@ -2,8 +2,8 @@
 
 ## Status
 
-`python/pyrmgum/` is a Python package over the C library. Its PyPI name is
-`pyrmgum`; each platform wheel holds the C library in `pyrmgum/_lib/`. Runtime
+`python/pyrmathgum/` is a Python package over the C library. Its PyPI name is
+`pyrmathgum`; each platform wheel holds the C library in `pyrmathgum/_lib/`. Runtime
 code uses the Python standard library only. Tests use pytest; the offline gate runs them when pytest is installed.
 
 ## Why ctypes
@@ -11,31 +11,46 @@ code uses the Python standard library only. Tests use pytest; the offline gate r
 `ctypes` calls the existing C library rather than implementing the formulas again.
 The Rust core remains responsible for validation and numerical results. No Python
 extension build or additional runtime package is needed. Type signatures are in
-[the stub](../python/pyrmgum/__init__.pyi).
+[the stub](../python/pyrmathgum/__init__.pyi).
 
 ## Install
 
 ```sh
-pip install pyrmgum
+pip install pyrmathgum
 ```
 
 ```python
-import pyrmgum
+import pyrmathgum
+```
+
+- Python versions: 3.11 and later (`requires-python = ">=3.11"`).
+- Wheel platforms: Linux x86_64 and aarch64 (manylinux and musllinux), macOS x86_64
+  and arm64, and Windows x64.
+- The wheel has no runtime dependency.
+
+To build the wheel from source, build the C library, copy it into the package and
+run maturin from `python/`:
+
+```sh
+cargo build --release --locked -p ricemath-gum-capi
+python3 tools/python/stage_lib.py
+cd python
+maturin build --release --locked
 ```
 
 The wheel uses the compiled module: it holds the pyo3 module
-`pyrmgum._native_pyo3` and the ctypes layer (the Python files and the C library
-in `pyrmgum/_lib/`). `import pyrmgum` takes each function that the compiled
-module has from `pyrmgum._native_pyo3`; the other functions (those with a Python
+`pyrmathgum._native_pyo3` and the ctypes layer (the Python files and the C library
+in `pyrmathgum/_lib/`). `import pyrmathgum` takes each function that the compiled
+module has from `pyrmathgum._native_pyo3`; the other functions (those with a Python
 callback) come from the ctypes layer. The build backend is maturin
-(`bindings = "pyo3"`, `module-name = "pyrmgum._native_pyo3"`), and the wheel is
+(`bindings = "pyo3"`, `module-name = "pyrmathgum._native_pyo3"`), and the wheel is
 `cp311-abi3-<platform>`: one wheel for each platform serves every Python version
 from 3.11. Before the build, `cargo build --release --locked -p ricemath-gum-capi` builds
 the C library and `tools/python/stage_lib.py` (it honours `CARGO_BUILD_TARGET`)
-copies it into `python/pyrmgum/_lib/`. `tools/gate.sh`
+copies it into `python/pyrmathgum/_lib/`. `tools/gate.sh`
 builds the wheel with `maturin build --offline`, checks its file list, installs
-it in `target/wheel-venv`, checks that `import pyrmgum` uses
-`pyrmgum._native_pyo3` and runs `python/tests/test_replay.py` outside `python/`.
+it in `target/wheel-venv`, checks that `import pyrmathgum` uses
+`pyrmathgum._native_pyo3` and runs `python/tests/test_replay.py` outside `python/`.
 `.github/workflows/wheels.yml` builds the wheels for Linux (manylinux and
 musllinux), macOS and Windows with maturin-action and keeps them as a workflow
 artifact; it does not publish and uses no secret.
@@ -72,11 +87,11 @@ this order: the full path in `RICEMATH_GUM_LIB`, then `_lib/` next to
 To use another build, set `RICEMATH_GUM_LIB` to the shared library's full path
 before importing the package. `PYTHONPATH=python` is still needed to locate the
 package in this checkout. A missing library raises `LibraryNotFoundError` at import.
-`pyrmgum.__version__` reports the loaded C library version.
+`pyrmathgum.__version__` reports the loaded C library version.
 
 ## API
 
-Import as `import pyrmgum as g`. Unsuffixed functions use f64; `_f32` twins
+Import as `import pyrmathgum as g`. Unsuffixed functions use f64; `_f32` twins
 convert numeric inputs to f32 and return those results as Python floats. Each table
 row names both public functions and their corresponding C functions. Arguments
 follow the Python stub: sequence lengths and native output pointers are supplied

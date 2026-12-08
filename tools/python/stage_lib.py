@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Copy the C library of ricemath-gum-capi into python/pyrmgum/_lib/ for the maturin wheel.
+"""Copy the C library of ricemath-gum-capi into python/pyrmathgum/_lib/ for the maturin wheel.
 
 Usage: python3 tools/python/stage_lib.py
 
@@ -28,7 +28,7 @@ def main() -> None:
     source = release / LIBRARY
     if not source.is_file():
         sys.exit(f"C library not found: {source}")
-    folder = ROOT / "python" / "pyrmgum" / "_lib"
+    folder = ROOT / "python" / "pyrmathgum" / "_lib"
     shutil.rmtree(folder, ignore_errors=True)
     folder.mkdir(parents=True)
     shutil.copy2(source, folder / LIBRARY)
