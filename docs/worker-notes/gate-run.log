@@ -469,3 +469,4 @@ All checks passed!
    Compiling libm v0.2.16
    Compiling ricemath-gum v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-111828-1277af8f0155447f9ef82db688af4af6/demand-ae186f36dedb42e68ad7cc9aa12a3850-20261208-164343/work)
    Compiling ricemath-gum-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-111828-1277af8f0155447f9ef82db688af4af6/demand-ae186f36dedb42e68ad7cc9aa12a3850-20261208-164343/work/capi)
+   Compiling ricemath-gum-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-111828-1277af8f0155447f9ef82db688af4af6/demand-ae186f36dedb42e68ad7cc9aa12a3850-20261208-164343/work/wasm)
