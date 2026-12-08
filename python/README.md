@@ -15,6 +15,8 @@ pip install pyrmathgum
 - Wheel platforms: Linux x86_64 and aarch64 (manylinux and musllinux), macOS x86_64 and arm64, and Windows x64.
 - The wheel has no runtime dependency. It holds the compiled module and the C library of the Rust core.
 
+Read the [install guide](https://github.com/ricemath/ricemath-gum/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-gum/blob/main/docs/python-wheels.md) and the [notes for Python users](https://github.com/ricemath/ricemath-gum/blob/main/docs/python-notes.md).
+
 ## Example
 
 ```python

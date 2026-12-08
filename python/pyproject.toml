@@ -30,6 +30,10 @@ Homepage = "https://github.com/ricemath/ricemath-gum"
 Documentation = "https://github.com/ricemath/ricemath-gum/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-gum"
 Issues = "https://github.com/ricemath/ricemath-gum/issues"
+Install = "https://github.com/ricemath/ricemath-gum/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-gum/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-gum/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.md"
 
 # The wheel holds the pyo3 module pyrmathgum._native_pyo3 (abi3, Python 3.11 and later) and the
 # ctypes layer: the Python files of pyrmathgum/ and the C library in pyrmathgum/_lib/. The build
