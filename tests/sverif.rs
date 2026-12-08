@@ -1276,9 +1276,15 @@ fn seal_check_uses_the_cross_target_triple() {
         "s390x-unknown-linux-gnu",
     ] {
         let profile = Path::new("/work/target").join(triple).join("debug");
-        assert_eq!(cross_target_triple(&profile, &known).as_deref(), Some(triple));
+        assert_eq!(
+            cross_target_triple(&profile, &known).as_deref(),
+            Some(triple)
+        );
     }
-    assert_eq!(cross_target_triple(Path::new("/work/target/debug"), &known), None);
+    assert_eq!(
+        cross_target_triple(Path::new("/work/target/debug"), &known),
+        None
+    );
     assert_eq!(cross_target_triple(Path::new("/debug"), &known), None);
 }
 
