@@ -4,8 +4,7 @@
 from __future__ import annotations
 
 import re
-import subprocess
-import sys
+import runpy
 from pathlib import Path
 
 import pytest
@@ -20,10 +19,8 @@ def readme() -> str:
     return README.read_text(encoding="utf-8")
 
 
-def test_readme_example_output_matches(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
-) -> None:
-    """Given the readme, when its first python block runs, then its output equals the text block."""
+def test_readme_example_output_matches(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Given the readme, when its python block runs, then the output equals its text block."""
     block = r"```python\n(.+?)```\s*(?:Output:\s*)?```text\n(.*?)```"
     match = re.search(block, readme(), re.DOTALL)
     if match is None:
