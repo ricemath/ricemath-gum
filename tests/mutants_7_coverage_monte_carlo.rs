@@ -4,7 +4,16 @@
 #![cfg(test)]
 mod common;
 
-use ricemath_gum::coverage::{coverage_region_factor, coverage_region_probability};
+use ricemath_gum::coverage::{
+    coverage_factor, coverage_region_factor, coverage_region_probability,
+};
+
+#[test]
+fn coverage_factor_fixture_rows_still_replay() {
+    // The one-output factor shares the module of the region solver; replay its oracle rows.
+    let report = common::replay::<f64, _>("coverage_factor", |_, _, a| coverage_factor(a[0], a[1]));
+    assert!(report.rows > 0);
+}
 
 #[test]
 fn region_probability_at_radius_64_rounds_to_one() {
@@ -25,8 +34,14 @@ fn region_factor_at_largest_probability_below_one_is_finite_and_bracketed() {
     let p32 = f32::from_bits(1.0_f32.to_bits() - 1);
     for m in [1_u32, 2, 3, 50, 99, 100] {
         let k64 = coverage_region_factor(p64, m).unwrap();
-        assert!(k64.is_finite() && k64 > 0.0 && k64 <= 64.0, "f64 m = {m}: {k64}");
+        assert!(
+            k64.is_finite() && k64 > 0.0 && k64 <= 64.0,
+            "f64 m = {m}: {k64}"
+        );
         let k32 = coverage_region_factor(p32, m).unwrap();
-        assert!(k32.is_finite() && k32 > 0.0 && k32 <= 64.0, "f32 m = {m}: {k32}");
+        assert!(
+            k32.is_finite() && k32 > 0.0 && k32 <= 64.0,
+            "f32 m = {m}: {k32}"
+        );
     }
 }
