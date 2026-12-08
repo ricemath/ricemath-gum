@@ -4,14 +4,7 @@ const README: &str = include_str!("../README.md");
 
 fn position(heading: &str) -> usize {
     README
-        .lines()
-        .scan(0usize, |offset, line| {
-            let start = *offset;
-            *offset += line.len() + 1;
-            Some((start, line))
-        })
-        .find(|(_, line)| *line == heading)
-        .map(|(start, _)| start)
+        .find(&format!("\n{heading}\n"))
         .unwrap_or_else(|| panic!("missing heading: {heading}"))
 }
 
