@@ -13,3 +13,4 @@
 - 2026-12-09T04:53:01Z launcher: no commit for 60 s; 635 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-fbdeacf949e44117b42190dfbff22f91.md, wasm/js/package.json, wasm/tests/package.mjs.
 - Added package.mjs checks (fields + tarball old-name scan). node --test: tests 3-4 need wasm/build-npm.sh staging, which was not approved here.
 - gate.sh running in background; ruff E501 errors in python/tests are pre-existing and out of scope.
+- Last line: gate still running at pyo3 step when budget ended; ruff E501 in python/tests is pre-existing (no python file touched). build-npm.sh was not approved, so package.mjs tests 3-4 were not run green.
