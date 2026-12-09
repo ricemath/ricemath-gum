@@ -1636,3 +1636,37 @@ ok  	github.com/ricemath/ricemath-gum-rust/go/cgo	0.124s
 ?   	github.com/ricemath/ricemath-gum-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Gum/Budget.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Combine.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Coverage.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Dual.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Error.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Jet.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Normal.pm syntax OK
+perl/lib/Math/RiceMath/Gum.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Sampling.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Scalar.pm syntax OK
+perl/lib/Math/RiceMath/Gum/SecondOrder.pm syntax OK
+perl/lib/Math/RiceMath/Gum/StudentT.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Summary.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Welch.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/12-scalar.t syntax OK
+perl/t/13-dual.t syntax OK
+perl/t/14-normal.t syntax OK
+perl/t/15-student_t.t syntax OK
+perl/t/16-summary.t syntax OK
+perl/t/17-monte_carlo.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/lib/Fixture.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Gum/Budget.pm source OK
+perl/lib/Math/RiceMath/Gum/Combine.pm source OK
+perl/lib/Math/RiceMath/Gum/Coverage.pm source OK
