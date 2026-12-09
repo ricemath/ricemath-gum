@@ -1629,3 +1629,8 @@ all doctests ran in 0.80s; merged doctests compilation took 0.78s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-gum-rust/go	25.393s
+ok  	github.com/ricemath/ricemath-gum-rust/go/cgo	32.446s
+?   	github.com/ricemath/ricemath-gum-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-gum-rust/go	0.005s
