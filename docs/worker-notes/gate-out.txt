@@ -1618,3 +1618,21 @@ all doctests ran in 1.04s; merged doctests compilation took 1.01s
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-gum-rust/go	33.236s
+ok  	github.com/ricemath/ricemath-gum-rust/go/cgo	49.412s
+?   	github.com/ricemath/ricemath-gum-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-gum-rust/go	0.007s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-gum-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkMonteCarloFixedGo-88                 	       1	  15210261 ns/op
+BenchmarkMonteCarloFixedCgo-88                	       1	  35028426 ns/op
+BenchmarkCombinedStandardUncertaintyGo-88     	       1	      3364 ns/op
+BenchmarkCombinedStandardUncertaintyCgo-88    	       1	     20512 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-gum-rust/go/cgo	0.124s
+?   	github.com/ricemath/ricemath-gum-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
