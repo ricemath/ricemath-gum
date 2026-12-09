@@ -1722,3 +1722,34 @@ Result: PASS
    Compiling ricemath-gum-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work/wasm)
     Finished `release` profile [optimized] target(s) in 14.90s
 types check: 3 value exports, 44 precision members
+wasm replay: 3833 fixture rows with equal bits
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+warning: `incorrect-blank-line-before-class` (D203) and `blank-line-before-class` (D211) are incompatible. Ignoring `incorrect-blank-line-before-class`.
+warning: `multi-line-summary-first-line` (D212) and `multi-line-summary-second-line` (D213) are incompatible. Ignoring `multi-line-summary-second-line`.
+E501 Line too long (103 > 100)
+ --> python/tests/test_pyo3_api.py:2:101
+  |
+1 | # Copyright (c) 2026 Kevin J. Rice
+2 | """The public functions of the pyo3 module against the ctypes layer (row GUM-PYTHON-PYO3-PYRMATHGUM-2).
+  |                                                                                                     ^^^
+3 |
+4 | The gate builds the module into the folder RICEMATH_GUM_PYO3_DIR. The functions with a Python
+  |
+
+E501 Line too long (102 > 100)
+  --> python/tests/test_pyo3_wheel.py:53:101
+   |
+51 |         _check(platform in text, f"platform missing: {platform}")
+52 |     build_jobs = text.split("\n  publish:\n", 1)[0].split("\njobs:", 1)[1]
+53 |     _check(not re.search(r"publish|upload\s|twine|secrets\.", build_jobs), "publish in the build job")
+   |                                                                                                     ^^
+54 |     _check("secrets." not in text, "secret in wheels.yml")
+55 |     _check("command: build" in text, "maturin-action does not only build")
+   |
+
+Found 2 errors.
+
+== Python: pyo3 module python/pyo3 (fmt, clippy, build)
