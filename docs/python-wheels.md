@@ -13,8 +13,8 @@ The Python tag is `cp311` and the ABI tag is `abi3`.
 | Linux (musl) | x86_64 | `ubuntu-24.04` | `musllinux_1_2_x86_64` |
 | Linux (glibc) | aarch64 | `ubuntu-24.04-arm` | `manylinux_*_aarch64` |
 | Linux (musl) | aarch64 | `ubuntu-24.04-arm` | `musllinux_1_2_aarch64` |
-| macOS | x86_64 | `macos-13` | `macosx_11_0_x86_64` |
-| macOS | arm64 | `macos-14` | `macosx_11_0_arm64` |
+| macOS | x86_64 | `macos-15-intel` | `macosx_11_0_x86_64` |
+| macOS | arm64 | `macos-15` | `macosx_11_0_arm64` |
 | Windows | AMD64 | `windows-2022` | `win_amd64` |
 
 The workflow sets `manylinux: auto` for the glibc wheels, so `maturin` chooses the glibc version.

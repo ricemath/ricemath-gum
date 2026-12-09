@@ -3,7 +3,7 @@ package Math::RiceMath::Gum::Combine;
 use strict;
 use warnings;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 use Math::RiceMath::Gum::Error;
 use POSIX qw(DBL_EPSILON ldexp frexp);

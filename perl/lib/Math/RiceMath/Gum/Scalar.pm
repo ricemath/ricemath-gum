@@ -7,7 +7,7 @@ use POSIX qw(copysign pow);
 my $INF = 9**9**9;
 my $NAN = $INF - $INF;
 
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 
 use overload
     '+' => sub {

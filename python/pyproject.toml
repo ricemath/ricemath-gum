@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathgum"
-version = "0.1.0"
+version = "0.1.1"
 description = "Measurement uncertainty in Python: GUM, Welch-Satterthwaite and Monte Carlo (JCGM 101)."
 readme = "README.md"
 license = "MIT OR Apache-2.0"

@@ -3,7 +3,7 @@ use strict;
 use warnings;
 use Math::RiceMath::Gum::Combine;
 use Math::RiceMath::Gum::Scalar;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 my ( $R, $BAD, $VAL, $CU, $LEN, $FINITE )
     = map { Math::RiceMath::Gum::Combine->can($_) }
     qw(_round _bad _value _check_c_u _check_len _finite);
