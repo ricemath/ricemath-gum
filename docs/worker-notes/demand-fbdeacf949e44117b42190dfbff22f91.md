@@ -1,0 +1,3 @@
+- Plan: fix repository/homepage fields in Cargo.toml files, update wasm/js/package.json, add checks to wasm/tests/package.mjs, run node test and gate.
+- Started; reading package.json, Cargo.toml, package.mjs.
+- Edited root Cargo.toml and wasm/js/package.json (root has no authors, so no author field).

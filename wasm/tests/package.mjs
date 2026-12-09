@@ -43,6 +43,19 @@ test('package.json is publishable and matches the root Cargo.toml version', () =
   assert.deepEqual(pkg.publishConfig, { access: 'public' });
 });
 
+test('package.json repository, homepage, bugs, keywords and version match the root Cargo.toml', () => {
+  const cargo = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const repository = cargo.match(/^repository\s*=\s*"([^"]+)"/m)?.[1];
+  assert.ok(repository, 'root Cargo.toml has a repository field');
+  assert.equal(pkg.repository?.url, `git+${repository}.git`, 'repository.url must be "git+" + Cargo.toml repository + ".git"');
+  assert.equal(pkg.repository?.directory, 'wasm/js', 'repository.directory must be "wasm/js"');
+  assert.ok(String(pkg.homepage ?? '').startsWith(repository), 'homepage must start with the Cargo.toml repository');
+  assert.ok(String(pkg.bugs?.url ?? '').startsWith(repository), 'bugs.url must start with the Cargo.toml repository');
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, 'keywords must be a non-empty list');
+  const version = cargo.match(/^version\s*=\s*"([^"]+)"/m)?.[1];
+  assert.equal(pkg.version, version, 'version must equal the root Cargo.toml version');
+});
+
 test('build-npm.sh staged the module and the licence files, and git ignores them', () => {
   for (const file of staged) assert.ok(existsSync(join(js, file)), `wasm/js/${file} missing: run wasm/build-npm.sh`);
   const wasm = readFileSync(join(js, 'gum.wasm'));
@@ -60,6 +73,14 @@ test('npm pack tarball installs offline and load() reproduces a fixture result',
     assert.ok(paths.includes('gum.wasm'), 'tarball lists gum.wasm');
     for (const path of paths) assert.ok(path === 'package.json' || pkg.files.includes(path), `unexpected file ${path}`);
     assert.deepEqual(paths, [...pkg.files, 'package.json'].sort(), 'tarball holds exactly the files list');
+
+    const unpacked = join(work, 'unpacked');
+    mkdirSync(unpacked);
+    run('tar', ['-xzf', join(work, packed.filename), '-C', unpacked], work);
+    for (const path of paths) {
+      const text = readFileSync(join(unpacked, 'package', path), 'latin1');
+      assert.ok(!text.includes('ricemath-gum-rust'), `tarball file ${path} names the old repository ricemath-gum-rust`);
+    }
 
     const app = join(work, 'app');
     mkdirSync(app);
