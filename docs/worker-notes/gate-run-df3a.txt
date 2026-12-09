@@ -1804,3 +1804,4 @@ MATLAB replay: 3833 lines, 0 differences
 == Excel: tsc --strict --noEmit
 
 == Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
