@@ -1,3 +1,891 @@
 
 == gate prerequisite regression tests
 TAP version 13
+# Subtest: Given missing c++, when gate runs, then prerequisites fail before cargo
+ok 1 - Given missing c++, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 106.735316
+  type: 'test'
+  ...
+# Subtest: Given missing cargo, when gate runs, then prerequisites fail before cargo
+ok 2 - Given missing cargo, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 36.920241
+  type: 'test'
+  ...
+# Subtest: Given missing cc, when gate runs, then prerequisites fail before cargo
+ok 3 - Given missing cc, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 55.142052
+  type: 'test'
+  ...
+# Subtest: Given missing clang-tidy, when gate runs, then prerequisites fail before cargo
+ok 4 - Given missing clang-tidy, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 32.779678
+  type: 'test'
+  ...
+# Subtest: Given missing cppcheck, when gate runs, then prerequisites fail before cargo
+ok 5 - Given missing cppcheck, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 34.521802
+  type: 'test'
+  ...
+# Subtest: Given missing g++, when gate runs, then prerequisites fail before cargo
+ok 6 - Given missing g++, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 35.642991
+  type: 'test'
+  ...
+# Subtest: Given missing gcc, when gate runs, then prerequisites fail before cargo
+ok 7 - Given missing gcc, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 30.87462
+  type: 'test'
+  ...
+# Subtest: Given missing go, when gate runs, then prerequisites fail before cargo
+ok 8 - Given missing go, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 20.916069
+  type: 'test'
+  ...
+# Subtest: Given missing gofumpt, when gate runs, then prerequisites fail before cargo
+ok 9 - Given missing gofumpt, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 22.683071
+  type: 'test'
+  ...
+# Subtest: Given missing goimports, when gate runs, then prerequisites fail before cargo
+ok 10 - Given missing goimports, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 29.76378
+  type: 'test'
+  ...
+# Subtest: Given missing golangci-lint, when gate runs, then prerequisites fail before cargo
+ok 11 - Given missing golangci-lint, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 22.741884
+  type: 'test'
+  ...
+# Subtest: Given missing mh_lint, when gate runs, then prerequisites fail before cargo
+ok 12 - Given missing mh_lint, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 23.883709
+  type: 'test'
+  ...
+# Subtest: Given missing mh_metric, when gate runs, then prerequisites fail before cargo
+ok 13 - Given missing mh_metric, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 20.273636
+  type: 'test'
+  ...
+# Subtest: Given missing mh_style, when gate runs, then prerequisites fail before cargo
+ok 14 - Given missing mh_style, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 21.910386
+  type: 'test'
+  ...
+# Subtest: Given missing mkoctfile, when gate runs, then prerequisites fail before cargo
+ok 15 - Given missing mkoctfile, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 41.750944
+  type: 'test'
+  ...
+# Subtest: Given missing node, when gate runs, then prerequisites fail before cargo
+ok 16 - Given missing node, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 18.837255
+  type: 'test'
+  ...
+# Subtest: Given missing octave, when gate runs, then prerequisites fail before cargo
+ok 17 - Given missing octave, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 21.63795
+  type: 'test'
+  ...
+# Subtest: Given missing perl, when gate runs, then prerequisites fail before cargo
+ok 18 - Given missing perl, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 18.892392
+  type: 'test'
+  ...
+# Subtest: Given missing perlcritic, when gate runs, then prerequisites fail before cargo
+ok 19 - Given missing perlcritic, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 26.222565
+  type: 'test'
+  ...
+# Subtest: Given missing perltidy, when gate runs, then prerequisites fail before cargo
+ok 20 - Given missing perltidy, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 31.943158
+  type: 'test'
+  ...
+# Subtest: Given missing podchecker, when gate runs, then prerequisites fail before cargo
+ok 21 - Given missing podchecker, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 31.477899
+  type: 'test'
+  ...
+# Subtest: Given missing prove, when gate runs, then prerequisites fail before cargo
+ok 22 - Given missing prove, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 70.142435
+  type: 'test'
+  ...
+# Subtest: Given missing python3, when gate runs, then prerequisites fail before cargo
+ok 23 - Given missing python3, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 44.873399
+  type: 'test'
+  ...
+# Subtest: Given missing ruff, when gate runs, then prerequisites fail before cargo
+ok 24 - Given missing ruff, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 30.884472
+  type: 'test'
+  ...
+# Subtest: Given missing rustup, when gate runs, then prerequisites fail before cargo
+ok 25 - Given missing rustup, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 35.256527
+  type: 'test'
+  ...
+# Subtest: Given missing staticcheck, when gate runs, then prerequisites fail before cargo
+ok 26 - Given missing staticcheck, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 71.736263
+  type: 'test'
+  ...
+# Subtest: Given missing tsc, when gate runs, then prerequisites fail before cargo
+ok 27 - Given missing tsc, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 26.591506
+  type: 'test'
+  ...
+# Subtest: Given missing wine, when gate runs, then prerequisites fail before cargo
+ok 28 - Given missing wine, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 22.456308
+  type: 'test'
+  ...
+# Subtest: Given missing x86_64-w64-mingw32-gcc, when gate runs, then prerequisites fail before cargo
+ok 29 - Given missing x86_64-w64-mingw32-gcc, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 39.414936
+  type: 'test'
+  ...
+# Subtest: Given missing eslint, when gate runs, then prerequisites fail before cargo
+ok 30 - Given missing eslint, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 40.975685
+  type: 'test'
+  ...
+# Subtest: Given missing prettier, when gate runs, then prerequisites fail before cargo
+ok 31 - Given missing prettier, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 42.136419
+  type: 'test'
+  ...
+# Subtest: Given missing thumbv7em-none-eabihf, when gate runs, then target prerequisite fails
+ok 32 - Given missing thumbv7em-none-eabihf, when gate runs, then target prerequisite fails
+  ---
+  duration_ms: 53.627707
+  type: 'test'
+  ...
+# Subtest: Given missing wasm32-unknown-unknown, when gate runs, then target prerequisite fails
+ok 33 - Given missing wasm32-unknown-unknown, when gate runs, then target prerequisite fails
+  ---
+  duration_ms: 61.620037
+  type: 'test'
+  ...
+# Subtest: Given missing x86_64-pc-windows-gnu, when gate runs, then target prerequisite fails
+ok 34 - Given missing x86_64-pc-windows-gnu, when gate runs, then target prerequisite fails
+  ---
+  duration_ms: 50.727393
+  type: 'test'
+  ...
+# Subtest: Given failing rustup, when gate runs, then listing error is reported
+ok 35 - Given failing rustup, when gate runs, then listing error is reported
+  ---
+  duration_ms: 45.797942
+  type: 'test'
+  ...
+# Subtest: Given missing perl module, when gate runs, then module prerequisite fails
+ok 36 - Given missing perl module, when gate runs, then module prerequisite fails
+  ---
+  duration_ms: 66.665633
+  type: 'test'
+  ...
+# Subtest: Given missing python module, when gate runs, then module prerequisite fails
+ok 37 - Given missing python module, when gate runs, then module prerequisite fails
+  ---
+  duration_ms: 88.574379
+  type: 'test'
+  ...
+# Subtest: Given missing @types/node, when gate runs, then package prerequisite fails
+ok 38 - Given missing @types/node, when gate runs, then package prerequisite fails
+  ---
+  duration_ms: 78.065924
+  type: 'test'
+  ...
+# Subtest: Given missing typescript-eslint, when gate runs, then package prerequisite fails
+ok 39 - Given missing typescript-eslint, when gate runs, then package prerequisite fails
+  ---
+  duration_ms: 89.64858
+  type: 'test'
+  ...
+# Subtest: Given missing rustfmt, when gate runs, then component prerequisite fails
+ok 40 - Given missing rustfmt, when gate runs, then component prerequisite fails
+  ---
+  duration_ms: 111.380588
+  type: 'test'
+  ...
+# Subtest: Given missing clippy, when gate runs, then component prerequisite fails
+ok 41 - Given missing clippy, when gate runs, then component prerequisite fails
+  ---
+  duration_ms: 130.37667
+  type: 'test'
+  ...
+# Subtest: Given no workflows, when workflow pin check runs, then status is 0
+ok 42 - Given no workflows, when workflow pin check runs, then status is 0
+  ---
+  duration_ms: 329.130896
+  type: 'test'
+  ...
+# Subtest: Given unpinned action, when workflow pin check runs, then status is 1
+ok 43 - Given unpinned action, when workflow pin check runs, then status is 1
+  ---
+  duration_ms: 176.474722
+  type: 'test'
+  ...
+# Subtest: Given pinned action, when workflow pin check runs, then status is 0
+ok 44 - Given pinned action, when workflow pin check runs, then status is 0
+  ---
+  duration_ms: 245.298198
+  type: 'test'
+  ...
+# Subtest: Given missing tag, when workflow pin check runs, then status is 1
+ok 45 - Given missing tag, when workflow pin check runs, then status is 1
+  ---
+  duration_ms: 261.759498
+  type: 'test'
+  ...
+# Subtest: Given nested action, when workflow pin check runs, then status is 0
+ok 46 - Given nested action, when workflow pin check runs, then status is 0
+  ---
+  duration_ms: 125.800937
+  type: 'test'
+  ...
+# Subtest: Given all prerequisites, when gate runs, then it reaches cargo checks
+ok 47 - Given all prerequisites, when gate runs, then it reaches cargo checks
+  ---
+  duration_ms: 213.595756
+  type: 'test'
+  ...
+# Subtest: Given gate steps, when optional paths are inspected, then only repository files permit skips
+ok 48 - Given gate steps, when optional paths are inspected, then only repository files permit skips
+  ---
+  duration_ms: 1.039543
+  type: 'test'
+  ...
+# Subtest: Given real release files, when release file check runs, then status is 0
+ok 49 - Given real release files, when release file check runs, then status is 0
+  ---
+  duration_ms: 161.712747
+  type: 'test'
+  ...
+# Subtest: Given explicit blank CFF owner fields, when release file check runs, then status is 0
+ok 50 - Given explicit blank CFF owner fields, when release file check runs, then status is 0
+  ---
+  duration_ms: 165.773402
+  type: 'test'
+  ...
+# Subtest: Given mismatched titles, when release file check runs, then status is 1
+ok 51 - Given mismatched titles, when release file check runs, then status is 1
+  ---
+  duration_ms: 68.470156
+  type: 'test'
+  ...
+# Subtest: Given wrong CFF version, when release file check runs, then status is 1
+ok 52 - Given wrong CFF version, when release file check runs, then status is 1
+  ---
+  duration_ms: 75.760389
+  type: 'test'
+  ...
+# Subtest: Given wrong CFF license, when release file check runs, then status is 1
+ok 53 - Given wrong CFF license, when release file check runs, then status is 1
+  ---
+  duration_ms: 71.995202
+  type: 'test'
+  ...
+# Subtest: Given wrong Zenodo license, when release file check runs, then status is 1
+ok 54 - Given wrong Zenodo license, when release file check runs, then status is 1
+  ---
+  duration_ms: 71.989135
+  type: 'test'
+  ...
+# Subtest: Given filled publication date, when release file check runs, then status is 1
+ok 55 - Given filled publication date, when release file check runs, then status is 1
+  ---
+  duration_ms: 79.454746
+  type: 'test'
+  ...
+# Subtest: Given filled creator ORCID, when release file check runs, then status is 1
+ok 56 - Given filled creator ORCID, when release file check runs, then status is 1
+  ---
+  duration_ms: 74.333037
+  type: 'test'
+  ...
+# Subtest: Given filled CFF author ORCID, when release file check runs, then status is 1
+ok 57 - Given filled CFF author ORCID, when release file check runs, then status is 1
+  ---
+  duration_ms: 129.050602
+  type: 'test'
+  ...
+# Subtest: Given filled CFF release date, when release file check runs, then status is 1
+ok 58 - Given filled CFF release date, when release file check runs, then status is 1
+  ---
+  duration_ms: 84.162347
+  type: 'test'
+  ...
+# Subtest: Given invalid JSON, when release file check runs, then status is 1
+ok 59 - Given invalid JSON, when release file check runs, then status is 1
+  ---
+  duration_ms: 78.806071
+  type: 'test'
+  ...
+# Subtest: Given CITATION.cff with a DOI, when release file check runs, then status is 1
+ok 60 - Given CITATION.cff with a DOI, when release file check runs, then status is 1
+  ---
+  duration_ms: 73.909603
+  type: 'test'
+  ...
+# Subtest: Given .zenodo.json with a DOI, when release file check runs, then status is 1
+ok 61 - Given .zenodo.json with a DOI, when release file check runs, then status is 1
+  ---
+  duration_ms: 117.125069
+  type: 'test'
+  ...
+# Subtest: Given the list of this repository, when the crates.io package check runs, then it passes
+ok 62 - Given the list of this repository, when the crates.io package check runs, then it passes
+  ---
+  duration_ms: 383.585076
+  type: 'test'
+  ...
+# Subtest: Given an extra path tools/gate.sh, when the crates.io package check runs, then it fails
+ok 63 - Given an extra path tools/gate.sh, when the crates.io package check runs, then it fails
+  ---
+  duration_ms: 113.199572
+  type: 'test'
+  ...
+# Subtest: Given a list without LICENSE-MIT, when the crates.io package check runs, then it fails
+ok 64 - Given a list without LICENSE-MIT, when the crates.io package check runs, then it fails
+  ---
+  duration_ms: 123.636927
+  type: 'test'
+  ...
+# Subtest: Given a cargo that exits 1, when the crates.io package check runs, then it fails
+ok 65 - Given a cargo that exits 1, when the crates.io package check runs, then it fails
+  ---
+  duration_ms: 110.685861
+  type: 'test'
+  ...
+# Subtest: Given the release workflow, when inspected, then a v tag publishes through trusted publishing only
+ok 66 - Given the release workflow, when inspected, then a v tag publishes through trusted publishing only
+  ---
+  duration_ms: 8.251394
+  type: 'test'
+  ...
+# Subtest: Given the CI workflow, when inspected, then push and pull requests run setup, prerequisites and the gate
+ok 67 - Given the CI workflow, when inspected, then push and pull requests run setup, prerequisites and the gate
+  ---
+  duration_ms: 93.693022
+  type: 'test'
+  ...
+1..67
+# tests 67
+# suites 0
+# pass 67
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6010.398487
+
+== workflow files name no retired macOS runner (macos-13, macos-14)
+
+== workflow actions are pinned by full commit hash
+
+== wheels.yml: py-v* tag trigger, publish job to PyPI pyrmathgum, id-token only in publish
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 101 files, archive 570424 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 7 files match tests/fixtures/MANIFEST
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 21 specs, 43 functions, 43 implemented, all consistent
+
+== each public function has its rustdoc sections (standard-library check)
+check_fn_docs: 43 public functions have their sections
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s
+
+== lint standard v1
+lint standard v1: ok, 3 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.18s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116752-7f64d6b1124a417689e39d830f672be8/demand-df3a8a05d46a47d19de57e16cad4bf59-20261208-201949/work/capi/examples/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116752-7f64d6b1124a417689e39d830f672be8/demand-df3a8a05d46a47d19de57e16cad4bf59-20261208-201949/work/capi/tests/smoke.c.
+5551 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Finished `test` profile [optimized + debuginfo] target(s) in 0.08s
+     Running unittests src/lib.rs (target/debug/build/ricemath-gum/2646522db9f992c6/out/ricemath_gum-2646522db9f992c6)
+
+running 21 tests
+test combine::tests::errors ... ok
+test monte_carlo::mutant_tests::compensated_sum_preserves_small_exact_residuals ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test combine::tests::small_cases_are_exact ... ok
+test error::tests::checks ... ok
+test float::tests::libm_functions_are_used ... ok
+test combine::tests::negative_variance_rounding_allowance_accumulates_magnitudes ... ok
+test error::tests::errors_display ... ok
+test monte_carlo::mutant_tests::tolerance_at_exact_decimal_orders ... ok
+test scalar::tests::plain_values_use_the_float_operations ... ok
+test sampling::mutant_tests::gamma_rejects_equal_log_acceptance_threshold ... ok
+test student_t::mutant_tests::integer_beta_fraction_at_half ... ok
+test summary::mutant_tests::coverage_rank_and_parity_boundaries ... ok
+test student_t::mutant_tests::division_preserves_low_residual ... ok
+test monte_carlo::mutant_tests::exact_cholesky_factor_and_zero_pivot_boundary ... ok
+test student_t::mutant_tests::maximum_bracket_tail_is_representable ... ok
+test sampling::mutant_tests::unit_gamma_uses_direct_rejection_without_shape_boost ... ok
+test tests::version_is_set ... ok
+test summary::mutant_tests::floor_domain_and_integer_edges ... ok
+test student_t::mutant_tests::beta_at_asymptotic_boundary ... ok
+test monte_carlo::mutant_tests::batch_tail_equality_is_unreachable ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/budget.rs (target/debug/build/ricemath-gum/dd369cc42c164e62/out/budget-dd369cc42c164e62)
+
+running 4 tests
+test properties_f32 ... ok
+test properties_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/check_fn_docs.rs (target/debug/build/ricemath-gum/d2606d39d5539ed1/out/check_fn_docs-d2606d39d5539ed1)
+
+running 5 tests
+test fails_with_file_line_and_missing_sections ... ok
+test fails_when_it_finds_no_function ... ok
+test ignores_a_heading_in_a_code_fence ... ok
+test passes_on_the_crate ... ok
+test requires_errors_only_for_a_result ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running tests/combine.rs (target/debug/build/ricemath-gum/5efb55104ba3e303/out/combine-5efb55104ba3e303)
+
+running 6 tests
+test full_correlation ... ok
+test no_overflow_and_f32_agrees ... ok
+test order_and_scale ... ok
+test three_forms_agree ... ok
+test replay_f64 ... ok
+test replay_f32 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/contributions.rs (target/debug/build/ricemath-gum/32c3f42e522e81d6/out/contributions-32c3f42e522e81d6)
+
+running 2 tests
+test generated_f32 ... ok
+test generated_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/coverage.rs (target/debug/build/ricemath-gum/aa40b0756c744d5a/out/coverage-aa40b0756c744d5a)
+
+running 9 tests
+test properties_f64 ... ok
+test validation_both_types ... ok
+test properties_f32 ... ok
+test replay_probability_f64 ... ok
+test replay_expanded_f32 ... ok
+test replay_factor_f32 ... ok
+test replay_expanded_f64 ... ok
+test replay_factor_f64 ... ok
+test replay_probability_f32 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/coverage_region.rs (target/debug/build/ricemath-gum/aefb40bba634d33d/out/coverage_region-aefb40bba634d33d)
+
+running 7 tests
+test factor_rises_with_m_and_p ... ok
+test boundaries ... ok
+test factor_and_probability_are_inverse ... ok
+test m2_closed_form ... ok
+test generated_rows_f32 ... ok
+test generated_rows_f64 ... ok
+test m1_equals_normal_factor ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+     Running tests/coverage_shapes.rs (target/debug/build/ricemath-gum/4303037fb3100c3b/out/coverage_shapes-4303037fb3100c3b)
+
+running 1 test
+test generated_rows_and_route_p_both_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-gum/e288ad3b701b74b7/out/doc_examples-e288ad3b701b74b7)
+
+running 16 tests
+test combine_standard_uncertainties_block_1 ... ok
+test measurement_uncertainty_budget_block_1 ... ok
+test guide_index_covers_readme_tasks_and_questions ... ok
+test coverage_factors_and_expanded_uncertainty_block_1 ... ok
+test readme_quick_start_block_1 ... ok
+test package_and_repository_metadata_meet_search_limits ... ok
+test readme_rust_blocks_have_exact_test_copies ... ok
+test guide_errors_identify_correlation_and_buffer_limits ... ok
+test monte_carlo_uncertainty_propagation_block_1 ... ok
+test welch_satterthwaite_degrees_of_freedom_block_1 ... ok
+test sensitivity_coefficients_and_second_order_uncertainty_block_1 ... ok
+test guide_pages_have_required_sections_and_exact_test_copies ... ok
+test readme_and_guide_links_resolve_inside_repository ... ok
+test readme_indexes_every_root_function ... ok
+test normal_and_student_t_quantiles_block_1 ... ok
+test readme_quick_start_replays_reference_values ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/dual.rs (target/debug/build/ricemath-gum/c756346bc5385cee/out/dual-c756346bc5385cee)
+
+running 4 tests
+test algebra_and_coefficients ... ok
+test errors_and_validation_order ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/gum_validation.rs (target/debug/build/ricemath-gum/ebff21021225f7f9/out/gum_validation-ebff21021225f7f9)
+
+running 1 test
+test replay_and_properties ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/jet.rs (target/debug/build/ricemath-gum/ffabfb736de4b447/out/jet-ffabfb736de4b447)
+
+running 3 tests
+test mixed_partials_are_symmetric ... ok
+test algebra_and_model_properties ... ok
+test replay_both_types ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/mc_correlated.rs (target/debug/build/ricemath-gum/6fa5c3c9b36f57b9/out/mc_correlated-6fa5c3c9b36f57b9)
+
+running 4 tests
+test diagonal_matches_independent_f32 ... ok
+test diagonal_matches_independent_f64 ... ok
+test rows_f32 ... ok
+test rows_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.29s
+
+     Running tests/mc_multivariate.rs (target/debug/build/ricemath-gum/f73838e9ee3880b5/out/mc_multivariate-f73838e9ee3880b5)
+
+running 2 tests
+test generated_f64 ... ok
+test generated_f32 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/models.rs (target/debug/build/ricemath-gum/8fcaaf0b6df934c6/out/models-8fcaaf0b6df934c6)
+
+running 3 tests
+test splitmix64_is_deterministic ... ok
+test models_match_the_oracle ... ok
+test splitmix64_matches_the_oracle ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/monte_carlo.rs (target/debug/build/ricemath-gum/5303225df0ce59e4/out/monte_carlo-5303225df0ce59e4)
+
+running 2 tests
+test route_p_both_types ... ok
+test replay_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+
+     Running tests/multivariate.rs (target/debug/build/ricemath-gum/74d710be3600122e/out/multivariate-74d710be3600122e)
+
+running 2 tests
+test boundaries_and_validation_order ... ok
+test generated_bounds_and_errors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_10_coverage_student_t.rs (target/debug/build/ricemath-gum/3b06aa701baf95e5/out/mutants_10_coverage_student_t-3b06aa701baf95e5)
+
+running 5 tests
+test student_t_cdf_at_signed_zero_is_exactly_one_half ... ok
+test quantiles_at_and_around_one_half ... ok
+test student_t_quantile_bracket_stops_at_type_max ... ok
+test student_t_cdf_at_infinity_is_exactly_zero_or_one ... ok
+test coverage_region_factor_at_the_limits_of_m ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_1_monte_carlo.rs (target/debug/build/ricemath-gum/e0730c4028972691/out/mutants_1_monte_carlo-e0730c4028972691)
+
+running 7 tests
+test diagonal_correlated_inputs_match_independent_samples ... ok
+test correlated_zero_variance_and_work_boundary ... ok
+test adaptive_accepts_exactly_reached_tolerance ... ok
+test adaptive_batch_size_and_capacity_boundaries ... ok
+test invalid_probabilities_fail_before_evaluating_model ... ok
+test adaptive_rejects_unstable_batch_means ... ok
+test fixed_uniform_samples_replay_exact_fixtures ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/mutants_2_coverage.rs (target/debug/build/ricemath-gum/b27fad6bf74defd1/out/mutants_2_coverage-b27fad6bf74defd1)
+
+running 8 tests
+test correctly_rounded_twenty_output_reference ... ok
+test single_output_extreme_probabilities ... ok
+test correctly_rounded_single_precision_references ... ok
+test one_output_normal_identity_preserves_bits ... ok
+test single_precision_oracle_neighborhoods ... ok
+test exponential_probability_bounds_the_radius ... ok
+test two_output_extreme_probabilities ... ok
+test strict_oracle_neighborhoods ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/mutants_3_student_t_summary.rs (target/debug/build/ricemath-gum/c10d96efc4360412/out/mutants_3_student_t_summary-c10d96efc4360412)
+
+running 10 tests
+test cauchy_power_bracket_accuracy ... ok
+test decimal_exponents_with_multiple_digits ... ok
+test correctly_rounded_large_degree_quantiles ... ok
+test exactly_one_constant_observation_series ... ok
+test empirical_rank_zero_is_rejected ... ok
+test beta_switch_neighbor_accuracy ... ok
+test smallest_valid_interval_and_equal_upper_rank ... ok
+test quantile_overflow_reports_no_value ... ok
+test correctly_rounded_quantile_oracles ... ok
+test cauchy_quantile_bracket_boundaries ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/mutants_4_combine_coverage.rs (target/debug/build/ricemath-gum/0855163db730cb59/out/mutants_4_combine_coverage-0855163db730cb59)
+
+running 9 tests
+test triangular_join_uses_the_upper_branch_at_equal_probability ... ok
+test correlation_checks_every_diagonal_and_uses_its_own_scale ... ok
+test normal_subnormal_inverse_meets_an_independent_tail_bound ... ok
+test normal_quantile_orders_neighboring_central_probabilities ... ok
+test budget_reports_probability_before_correlation_degrees_error ... ok
+test normal_tail_inverse_preserves_probability ... ok
+test triangular_upper_mode_is_valid_and_consumes_one_word ... ok
+test zero_output_rows_and_zero_input_variance_remain_exact ... ok
+test normal_oracle_replay_covers_both_precisions ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_5_coverage_student_t.rs (target/debug/build/ricemath-gum/a2bcd22e8c9852d6/out/mutants_5_coverage_student_t-a2bcd22e8c9852d6)
+
+running 2 tests
+test second_order_total_boundaries ... ok
+test student_t_cdf_at_zero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_6_jet_summary.rs (target/debug/build/ricemath-gum/0547a5beebf799de/out/mutants_6_jet_summary-0547a5beebf799de)
+
+running 3 tests
+test jet_sqrt_third_order_coefficient_is_exact_at_one_quarter ... ok
+test jet_sqrt_third_order_coefficient_f32 ... ok
+test jet_sqrt_third_order_coefficient_is_exact_at_four ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_7_coverage_monte_carlo.rs (target/debug/build/ricemath-gum/545d93831ebd5c5c/out/mutants_7_coverage_monte_carlo-545d93831ebd5c5c)
+
+running 3 tests
+test region_probability_at_radius_64_rounds_to_one ... ok
+test region_factor_at_largest_probability_below_one_is_finite_and_bracketed ... ok
+test coverage_factor_fixture_rows_still_replay ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_8_coverage_student_t.rs (target/debug/build/ricemath-gum/7b4bf69229830462/out/mutants_8_coverage_student_t-7b4bf69229830462)
+
+running 2 tests
+test normal_quantile_f32_subnormal_tail_is_near_f64_reference ... ok
+test normal_quantile_fixture_rows_still_replay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/normal.rs (target/debug/build/ricemath-gum/4c7032262b52a331/out/normal-4c7032262b52a331)
+
+running 5 tests
+test properties_f32 ... ok
+test monotonic_both_types ... ok
+test properties_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/readme_for_users.rs (target/debug/build/ricemath-gum/08bb690bb74083a4/out/readme_for_users-08bb690bb74083a4)
+
+running 3 tests
+test readme_has_no_repository_work_text ... ok
+test readme_starts_with_crate_name_and_install_comes_before_example ... ok
+test readme_other_languages_follow_example_with_status_and_link ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-gum/52572108a7a55101/out/replay_guard-52572108a7a55101)
+
+running 5 tests
+test the_correct_function_passes ... ok
+test a_function_without_rows_fails ... ok
+test a_small_error_fails ... ok
+test the_textbook_form_fails_the_hard_rows ... ok
+test a_missing_or_wrong_error_fails ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/sampling.rs (target/debug/build/ricemath-gum/b6cf5fe8f97b627e/out/sampling-b6cf5fe8f97b627e)
+
+running 7 tests
+test gamma_rejection_limit ... ok
+test invalid_bounds ... ok
+test normal_moments ... ok
+test uniform_endpoints_exact ... ok
+test support_and_determinism ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/second_order.rs (target/debug/build/ricemath-gum/73cb91ee859f5c1b/out/second_order-73cb91ee859f5c1b)
+
+running 2 tests
+test route_p_both_types ... ok
+test replay_both_types ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/student_t.rs (target/debug/build/ricemath-gum/e6a965b1c8b33bfd/out/student_t-e6a965b1c8b33bfd)
+
+running 4 tests
+test properties_f64 ... ok
+test properties_f32 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+
+     Running tests/summary.rs (target/debug/build/ricemath-gum/b3e8bf4088bca8f3/out/summary-b3e8bf4088bca8f3)
+
+running 4 tests
+test route_p_f64 ... ok
+test route_p_f32 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-gum/88853c2197e19d52/out/sverif-88853c2197e19d52)
+
+running 34 tests
+test boundaries_both_types ... ok
+test coverage_region_route_p_f32 ... ok
+test data_files_name_existing_generators ... ok
+test derivative_and_mc_boundaries ... ok
+test edges_f32 ... ok
+test edges_f64 ... ok
+test fresh_multivariate_f32 ... ok
+test distribution_parameter_order_both_types ... ok
+test fresh_multivariate_f64 ... ok
+test fresh_replay_covers_every_numerical_export ... ok
+test failure_modes_map_to_killing_tests ... ok
+test documentation_accounts_for_members_and_binding_exports ... ok
+test documentation_inventory_has_item_findings ... ok
+test identities_both_types ... ok
+test independent_routes_account_for_every_function_and_precision ... ok
+test infinite_degrees_of_freedom_is_exact ... ok
+test missing_conjuncts_both_types ... ok
+test nonfinite_reference_is_rejected ... ok
+test nonnegative_third_derivative_increases_variance ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+test mc_digit_and_model_boundaries ... ok
+test shared_surface_both_types ... ok
+test summary_adjacent_ranks_and_ties ... ok
+test target_rounding_changes_contract_boundary ... ok
+test type_b_negative_input_declared_errors ... ok
+test unscaled_sum_counterexample_both_types ... ok
+test foreign_float_implementation_is_rejected_by_seal ... ok
+test adaptive_adjacent_probability_batches ... ok
+test seal_check_uses_the_cross_target_triple ... ok
+test fresh_points_f64 ... ok
+test fresh_stochastic_f64 ... ok
+test fresh_stochastic_f32 ... ok
+test fresh_points_f32 ... ok
+
+test result: ok. 34 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.63s
+
+     Running tests/type_a.rs (target/debug/build/ricemath-gum/2491f7fa16a9d5fa/out/type_a-2491f7fa16a9d5fa)
+
+running 2 tests
+test generated_f32 ... ok
+test generated_f64 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/type_b.rs (target/debug/build/ricemath-gum/a3ff099bde2fb192/out/type_b-a3ff099bde2fb192)
+
+running 1 test
+test generated ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/validation_report.rs (target/debug/build/ricemath-gum/a2be8675f7eda3fc/out/validation_report-a2be8675f7eda3fc)
+
+running 3 tests
+test monte_carlo_cache_separates_inputs_and_preserves_errors ... ok
+test monte_carlo_fields_reuse_one_simulation ... ok
