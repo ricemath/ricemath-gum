@@ -38,16 +38,6 @@ def problems_in(text: str) -> list[tuple[int, str]]:
     return found
 
 
-def check_directory(directory: str) -> list[str]:
-    """Return one problem string per refused pin, each naming the file and the line."""
-    problems: list[str] = []
-    for path in sorted(pathlib.Path(directory).glob("*.yml")):
-        text = path.read_text(encoding="utf-8")
-        for number, message in problems_in(text):
-            problems.append(f"{path}:{number}: {message}")
-    return problems
-
-
 def self_test() -> str | None:
     """Check the three self-test cases: the old pypa pin, a short sha, and a correct file."""
     bad_pin = (
@@ -77,7 +67,10 @@ def main(argv: list[str]) -> None:
         print("check_action_pins: self-test passed")
         return
     directory = argv[0] if argv else WORKFLOW_DIR
-    problems = check_directory(directory)
+    problems: list[str] = []
+    for path in sorted(pathlib.Path(directory).glob("*.yml")):
+        for number, message in problems_in(path.read_text(encoding="utf-8")):
+            problems.append(f"{path}:{number}: {message}")
     if problems:
         sys.exit("gate: ERROR: " + "\ngate: ERROR: ".join(problems))
 
