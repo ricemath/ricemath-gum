@@ -1970,3 +1970,6 @@ ok 22 - integer and u64 inputs reject invalid Excel values
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-118526-41f607343a9a430d912d54157af2618d/demand-c6b31f11cbb24cbf9ba34594eae36ef2-20261209-050055/work/excel-xll/src/xll.c.
 78394 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-118526-41f607343a9a430d912d54157af2618d/demand-c6b31f11cbb24cbf9ba34594eae36ef2-20261209-050055/work/excel-xll/tests/harness.c.
+159788 warnings generated.
+
+== XLL: UDF harness under wine
