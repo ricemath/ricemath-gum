@@ -1702,3 +1702,28 @@ perl/t/16-summary.t source OK
 perl/t/17-monte_carlo.t source OK
 perl/t/20-docs.t source OK
 perl/t/21-dist.t source OK
+perl/t/lib/Fixture.pm source OK
+
+== Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+perl/t/00-dist.t ......... ok
+# rows replayed: 226
+perl/t/12-scalar.t ....... ok
+# rows replayed: 906
+perl/t/13-dual.t ......... ok
+# rows replayed: 551
+perl/t/14-normal.t ....... ok
+# rows replayed: 1828
+perl/t/15-student_t.t .... ok
+# rows replayed: 514
+perl/t/16-summary.t ...... ok
+# rows replayed: 470
+perl/t/17-monte_carlo.t .. ok
+perl/t/20-docs.t ......... ok
+perl/t/21-dist.t ......... ok
+All tests successful.
+Files=9, Tests=277, 15 wallclock secs ( 0.07 usr  0.03 sys + 14.76 cusr  0.42 csys = 15.28 CPU)
+Result: PASS
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
