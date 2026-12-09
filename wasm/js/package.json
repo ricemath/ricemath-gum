@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/gum",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Measurement uncertainty (GUM and Monte Carlo) in WebAssembly: a thin wrapper of the ricemath-gum module",
   "type": "module",
   "main": "./gum.js",

@@ -179,6 +179,21 @@ except (OSError, ValueError, KeyError, TypeError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 PYTHON
 
+step "Python version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I - <<'PYTHON'
+import pathlib
+import sys
+import tomllib
+
+try:
+    crate = tomllib.loads(pathlib.Path("Cargo.toml").read_text(encoding="utf-8"))["package"]["version"]
+    python = tomllib.loads(pathlib.Path("python/pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
+except (OSError, ValueError, KeyError, TypeError) as error:
+    sys.exit(f"gate: ERROR: Python version: {error!r}")
+if python != crate:
+    sys.exit(f"gate: ERROR: Python version: python/pyproject.toml has {python}, Cargo.toml has {crate}")
+PYTHON
+
 step "crates.io package: file list and size"
 python3 -I - <<'PYTHON'
 import os
@@ -426,7 +441,7 @@ python3 -I tools/python/stage_lib.py
 WHEELS=(target/wheels/*.whl)
 if [ "${#WHEELS[@]}" -ne 1 ] || [ ! -f "${WHEELS[0]}" ]; then fail "expected exactly one wheel in target/wheels"; fi
 case "${WHEELS[0]}" in
-  target/wheels/pyrmathgum-0.1.0-cp311-abi3-*.whl) ;;
+  target/wheels/pyrmathgum-0.1.1-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name ${WHEELS[0]} (expected an abi3 platform wheel)" ;;
 esac
 WHEEL="$PWD/${WHEELS[0]}"

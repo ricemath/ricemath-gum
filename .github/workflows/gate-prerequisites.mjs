@@ -178,6 +178,40 @@ for (const [name, change, status] of [
   });
 }
 
+function versionCase(change) {
+  return sandbox((root) => {
+    mkdirSync(join(root, 'python'));
+    for (const path of ['Cargo.toml', 'python/pyproject.toml']) {
+      const text = readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
+      writeFileSync(join(root, path), change(path, text));
+    }
+    const start = gate.indexOf('step "Python version: python/pyproject.toml equals the root Cargo.toml"');
+    assert.ok(start >= 0, 'Python version check exists');
+    const end = gate.indexOf('\nstep ', start + 1);
+    return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c',
+      `step() { :; }\n${gate.slice(start, end < 0 ? undefined : end)}`], {
+      cwd: root, encoding: 'utf8', timeout: 5000,
+    });
+  });
+}
+
+const versionLine = /^version = ".*"$/m;
+const editVersion = (target, line) => (path, text) =>
+  path === target ? text.replace(versionLine, line) : text;
+for (const [name, change, status] of [
+  ['equal versions', (path, text) => text, 0],
+  ['another pyproject.toml version', editVersion('python/pyproject.toml', 'version = "9.9.9"'), 1],
+  ['another Cargo.toml version', editVersion('Cargo.toml', 'version = "9.9.9"'), 1],
+  ['a pyproject.toml without a version', editVersion('python/pyproject.toml', ''), 1],
+]) {
+  test(`Given ${name}, when the Python version check runs, then status is ${status}`, () => {
+    const result = versionCase(change);
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, status, result.stdout + result.stderr);
+    if (status === 1) assert.match(result.stderr, /gate: ERROR: Python version:/);
+  });
+}
+
 const repositoryRoot = new URL('../../', import.meta.url).pathname;
 let repositoryList;
 function packageList() {

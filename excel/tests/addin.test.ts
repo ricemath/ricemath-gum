@@ -71,7 +71,7 @@ await test("manifest accepts the add-in and rejects namespace, missing resource 
     ['DefaultValue="GUM"', 'DefaultValue="OTHER"', /namespace/i],
     ["functions.json", "missing.json", /missing.json/],
     ["</OfficeApp>", "</Broken>", /XML/i],
-    ["0.1.0.0", "0.2.0.0", /version/i],
+    ["0.1.1.0", "0.2.0.0", /version/i],
   ] as const) {
     writeFileSync(path, original.replace(from, to));
     rejects(dir, ["check-manifest"], error);
