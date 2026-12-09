@@ -1944,3 +1944,11 @@ ok 22 - integer and u64 inputs reject invalid Excel values
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-116752-7f64d6b1124a417689e39d830f672be8/demand-df3a8a05d46a47d19de57e16cad4bf59-20261208-201949/work/target/xll/wine'
+GUM.NORMAL_CDF(1) = 0.841344746069
+GUM.TYPE_B_RECTANGULAR(2) = 1.15470053838
+GUM.EXPANDED_UNCERTAINTY(0.2,0.95,10) = 0.445627770397
+GUM.NORMAL_QUANTILE(0) = #NUM!
+XLL replay: 1925 lines, 0 unregistered, 0 differences
+XLL: 43 registrations, all UDFs, 0 failures
+
+GATE GREEN
