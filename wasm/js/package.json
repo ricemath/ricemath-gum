@@ -8,7 +8,10 @@
   "exports": { ".": { "types": "./gum.d.ts", "import": "./gum.js" } },
   "files": ["gum.js", "gum.d.ts", "gum.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "publishConfig": { "access": "public" },
-  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-gum-rust.git", "directory": "wasm/js" },
+  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-gum.git", "directory": "wasm/js" },
+  "homepage": "https://github.com/ricemath/ricemath-gum/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-gum/issues" },
+  "keywords": ["uncertainty", "gum", "metrology", "monte-carlo", "no-std", "webassembly", "wasm"],
   "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }
