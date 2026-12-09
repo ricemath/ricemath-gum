@@ -1755,3 +1755,5 @@ E501 Line too long (102 > 100)
 Found 2 errors.
 
 == Python: pyo3 module python/pyo3 (fmt, clippy, build)
+
+== Python: package tests under pytest (ctypes over the C library)
