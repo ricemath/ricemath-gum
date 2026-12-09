@@ -12,10 +12,11 @@ import re
 import sys
 
 WORKFLOW_DIR = ".github/workflows"
+GOOD_PYPI_SHA = "7245906fb61fa33a13554f9d5fb856fe61758086"
 OLD_PYPI_PIN = "pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b"
 OLD_PYPI_REASON = (
     "this commit does not exist in pypa/gh-action-pypi-publish; "
-    "use 7245906fb61fa33a13554f9d5fb856fe61758086 (v1.14.3)"
+    "use " + GOOD_PYPI_SHA + " (v1.14.3)"
 )
 USES = re.compile(r"^\s*(?:-\s*)?uses:\s*([A-Za-z0-9_.-]+/[A-Za-z0-9_./-]+)@(\S+)")
 FULL_SHA = re.compile(r"^[0-9a-f]{40}$")
@@ -32,7 +33,8 @@ def problems_in(text: str) -> list[tuple[int, str]]:
         if f"{action}@{ref}" == OLD_PYPI_PIN:
             found.append((number, f"{action}@{ref}: {OLD_PYPI_REASON}"))
         elif not FULL_SHA.match(ref):
-            found.append((number, f"{action}@{ref}: the ref must be a full 40-character lowercase commit hash"))
+            reason = "the ref must be a full 40-character lowercase commit hash"
+            found.append((number, f"{action}@{ref}: {reason}"))
     return found
 
 
@@ -55,7 +57,7 @@ def self_test() -> str | None:
     short_sha = "    steps:\n      - uses: actions/checkout@3d3c42e5 # v7\n"
     good = (
         "    steps:\n"
-        "      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3\n"
+        "      - uses: pypa/gh-action-pypi-publish@" + GOOD_PYPI_SHA + " # v1.14.3\n"
     )
     if [number for number, _ in problems_in(bad_pin)] != [2]:
         return "self-test: the old pypa pin was not refused on line 2"
