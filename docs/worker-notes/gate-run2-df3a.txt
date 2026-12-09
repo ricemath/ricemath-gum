@@ -1935,3 +1935,8 @@ ok 22 - integer and u64 inputs reject invalid Excel values
     Finished `release` profile [optimized] target(s) in 10.13s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116752-7f64d6b1124a417689e39d830f672be8/demand-df3a8a05d46a47d19de57e16cad4bf59-20261208-201949/work/excel-xll/src/xll.c.
+78394 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116752-7f64d6b1124a417689e39d830f672be8/demand-df3a8a05d46a47d19de57e16cad4bf59-20261208-201949/work/excel-xll/tests/harness.c.
