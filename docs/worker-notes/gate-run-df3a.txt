@@ -1703,3 +1703,20 @@ perl/t/00-dist.t ......... ok
 perl/t/12-scalar.t ....... ok
 # rows replayed: 906
 perl/t/13-dual.t ......... ok
+# rows replayed: 551
+perl/t/14-normal.t ....... ok
+# rows replayed: 1828
+perl/t/15-student_t.t .... ok
+# rows replayed: 514
+perl/t/16-summary.t ...... ok
+# rows replayed: 470
+perl/t/17-monte_carlo.t .. ok
+perl/t/20-docs.t ......... ok
+perl/t/21-dist.t ......... ok
+All tests successful.
+Files=9, Tests=277, 30 wallclock secs ( 0.10 usr  0.02 sys + 26.89 cusr  0.64 csys = 27.65 CPU)
+Result: PASS
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-gum v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116752-7f64d6b1124a417689e39d830f672be8/demand-df3a8a05d46a47d19de57e16cad4bf59-20261208-201949/work)
