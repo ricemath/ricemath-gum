@@ -136,7 +136,7 @@ The repository of this crate also contains a C library over the Rust crate. Stat
 
 ### WebAssembly and JavaScript
 
-The repository of this crate also contains a WebAssembly module over the Rust crate. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md). The module has 43 numbered calls, and `wasm/js/gum.js` wraps it for Node 22 and browsers.
+The repository of this crate also contains a WebAssembly module over the Rust crate. Status: complete, not yet published. Install the JavaScript package from npm with `npm install @ricemath/gum`. See [docs/wasm.md](docs/wasm.md). The module has 43 numbered calls, and `wasm/js/gum.js` wraps it for Node 22 and browsers.
 
 ### Go
 

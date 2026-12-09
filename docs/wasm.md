@@ -13,6 +13,17 @@ a plain C ABI. It uses no wasm-bindgen and requires no WebAssembly imports.
 | 4 | Gate integration, types check, fixture replay | done |
 | 5 | Wrapper documentation and example | done |
 
+## Install from npm
+
+```sh
+npm install @ricemath/gum
+```
+
+Use Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/gum.
+The package ships the `.wasm` file; `load()` with no argument loads it.
+
+## Build from source
+
 Build from the repository root with the target installed:
 
 ```sh
@@ -46,7 +57,7 @@ member table and [Example](#example) for a complete program.
 - `f32` members round each float argument to f32 and widen the result to f64.
 - A list has at most 16,777,216 values; larger lists give status 100.
 - A panic in the module is a `WebAssembly.RuntimeError`, not a `GumError`.
-- The package is private and is not published.
+- The npm package `@ricemath/gum` is published on npmjs.com.
 
 ## Module ABI
 
