@@ -1,0 +1,2 @@
+- Plan: replace macos-13->macos-15-intel, macos-14->macos-15 in wheels.yml and other named files; add gate check failing on macos-13/14 in workflows.
+- Started: reading AGENTS.md, wheels.yml, gate.sh.
