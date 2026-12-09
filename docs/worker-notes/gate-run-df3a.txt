@@ -1797,3 +1797,10 @@ warning: called from
     pkg at line 692 column 9
     test_pkg at line 7 column 5
 
+MATLAB replay: 3833 lines, 0 differences
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
