@@ -1784,3 +1784,4 @@ MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 44 file(s) 
 
 == MATLAB: mkoctfile --mex build and Octave tests
     Finished `release` profile [optimized] target(s) in 0.03s
+MATLAB replay: 3 lines, 0 differences
