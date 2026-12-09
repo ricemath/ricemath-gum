@@ -13,9 +13,11 @@ fn student_t_cdf_at_signed_zero_is_exactly_one_half() {
     for nu in [0.5_f64, 1.0, 3.0, 1.0e6] {
         for t in [0.0_f64, -0.0] {
             assert_eq!(student_t_cdf(t, nu).unwrap().to_bits(), 0.5_f64.to_bits());
-            let t32 = t as f32;
-            let nu32 = nu as f32;
-            assert_eq!(student_t_cdf(t32, nu32).unwrap().to_bits(), 0.5_f32.to_bits());
+        }
+    }
+    for nu in [0.5_f32, 1.0, 3.0, 1.0e6] {
+        for t in [0.0_f32, -0.0] {
+            assert_eq!(student_t_cdf(t, nu).unwrap().to_bits(), 0.5_f32.to_bits());
         }
     }
 }
@@ -24,8 +26,10 @@ fn student_t_cdf_at_signed_zero_is_exactly_one_half() {
 #[test]
 fn student_t_cdf_at_infinity_is_exactly_zero_or_one() {
     for nu in [0.5_f64, 4.0] {
-        assert_eq!(student_t_cdf(f64::NEG_INFINITY, nu).unwrap().to_bits(), 0.0_f64.to_bits());
-        assert_eq!(student_t_cdf(f64::INFINITY, nu).unwrap().to_bits(), 1.0_f64.to_bits());
+        let low = student_t_cdf(f64::NEG_INFINITY, nu).unwrap();
+        let high = student_t_cdf(f64::INFINITY, nu).unwrap();
+        assert_eq!(low.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(high.to_bits(), 1.0_f64.to_bits());
     }
 }
 
@@ -33,9 +37,12 @@ fn student_t_cdf_at_infinity_is_exactly_zero_or_one() {
 /// is odd about `p = 1/2` (`p = 1/4` and `3/4` are exact in both types).
 #[test]
 fn quantiles_at_and_around_one_half() {
-    assert_eq!(normal_quantile(0.5_f64).unwrap().to_bits(), 0.0_f64.to_bits());
-    assert_eq!(normal_quantile(0.5_f32).unwrap().to_bits(), 0.0_f32.to_bits());
-    assert_eq!(student_t_quantile(0.5_f64, 3.0).unwrap().to_bits(), 0.0_f64.to_bits());
+    let zero = normal_quantile(0.5_f64).unwrap();
+    assert_eq!(zero.to_bits(), 0.0_f64.to_bits());
+    let zero = normal_quantile(0.5_f32).unwrap();
+    assert_eq!(zero.to_bits(), 0.0_f32.to_bits());
+    let zero = student_t_quantile(0.5_f64, 3.0).unwrap();
+    assert_eq!(zero.to_bits(), 0.0_f64.to_bits());
     let low = normal_quantile(0.25_f64).unwrap();
     let high = normal_quantile(0.75_f64).unwrap();
     assert!(low < 0.0);
@@ -67,12 +74,14 @@ fn coverage_region_factor_at_the_limits_of_m() {
     for m in [1_u32, 2, 3, 99, 100] {
         for p in [0.5_f64, 0.95, 1.0 - 1.0e-12] {
             let k = coverage_region_factor(p, m).unwrap();
-            assert!(k.is_finite() && k > 0.0 && k < 64.0, "m = {m}, p = {p}: {k}");
+            let ok = k.is_finite() && k > 0.0 && k < 64.0;
+            assert!(ok, "m = {m}, p = {p}: {k}");
         }
     }
     // For m = 1 the region is the interval |z| <= k, so k is the normal quantile of 3/4
     // at p = 1/2 (exact mathematics); allow a few ulps for the two different methods.
     let k = coverage_region_factor(0.5_f64, 1).unwrap();
     let z = normal_quantile(0.75_f64).unwrap();
-    assert!((k - z).abs() <= 8.0 * f64::EPSILON * z, "k = {k}, z = {z}");
+    let bound = 8.0 * f64::EPSILON * z;
+    assert!((k - z).abs() <= bound, "k = {k}, z = {z}");
 }
