@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::Gum` version 0.1.0 is a pure-Perl port in `perl/`.
+`Math::RiceMath::Gum` version 0.1.1 is a pure-Perl port in `perl/`.
 It is not on CPAN. The distribution is licensed MIT OR Apache-2.0.
 The table below describes the implemented Perl exports; fixed and adaptive
 Monte Carlo driver functions are not available in this checkout. Sampling and
