@@ -1765,3 +1765,5 @@ Found 2 errors.
 🐍 Found CPython 3.14 at /usr/bin/python3
 🔗 Found pyo3 bindings with abi3-py3.11 support
 📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathgum/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work/target/wheels/pyrmathgum-0.1.0-cp311-abi3-linux_x86_64.whl
