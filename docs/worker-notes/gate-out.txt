@@ -1709,3 +1709,16 @@ perl/t/15-student_t.t .... ok
 perl/t/16-summary.t ...... ok
 # rows replayed: 470
 perl/t/17-monte_carlo.t .. ok
+perl/t/20-docs.t ......... ok
+perl/t/21-dist.t ......... ok
+All tests successful.
+Files=9, Tests=277, 30 wallclock secs ( 0.10 usr  0.02 sys + 27.30 cusr  0.54 csys = 27.96 CPU)
+Result: PASS
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
+   Compiling ricemath-gum v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work)
+   Compiling ricemath-gum-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work/capi)
+   Compiling ricemath-gum-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work/wasm)
+    Finished `release` profile [optimized] target(s) in 14.90s
+types check: 3 value exports, 44 precision members
