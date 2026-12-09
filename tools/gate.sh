@@ -77,6 +77,10 @@ for (const file of existsSync(directory) ? readdirSync(directory).filter((f) => 
 }
 JS
 
+step "workflow action pins: no known-bad commit, full 40-hex commit hashes (standard-library check)"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py .github/workflows
+
 step "wheels.yml: py-v* tag trigger, publish job to PyPI pyrmathgum, id-token only in publish"
 python3 -I - <<'PYTHON'
 import pathlib
