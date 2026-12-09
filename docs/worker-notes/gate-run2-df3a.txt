@@ -1783,3 +1783,155 @@ All matched files use Prettier code style!
 
 == Excel: custom functions under Node over the wasm module
 TAP version 13
+# Subtest: metadata is current and the registration map covers exactly 43 ids
+ok 1 - metadata is current and the registration map covers exactly 43 ids
+  ---
+  duration_ms: 146.251935
+  type: 'test'
+  ...
+# Subtest: changed parameter text reports the function and the first differing line
+ok 2 - changed parameter text reports the function and the first differing line
+  ---
+  duration_ms: 92.663497
+  type: 'test'
+  ...
+# Subtest: missing description and parameter text name the function
+ok 3 - missing description and parameter text name the function
+  ---
+  duration_ms: 228.03715
+  type: 'test'
+  ...
+# Subtest: manifest accepts the add-in and rejects namespace, missing resource and malformed XML
+ok 4 - manifest accepts the add-in and rejects namespace, missing resource and malformed XML
+  ---
+  duration_ms: 424.611648
+  type: 'test'
+  ...
+# Subtest: build preserves wrapper imports and writes every manifest resource
+ok 5 - build preserves wrapper imports and writes every manifest resource
+  ---
+  duration_ms: 5121.814445
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 6 - engine requires initialization
+  ---
+  duration_ms: 2.297236
+  type: 'test'
+  ...
+# Subtest: four functions dispatch row-major ranges with identical f64 bits
+ok 7 - four functions dispatch row-major ranges with identical f64 bits
+  ---
+  duration_ms: 6.270513
+  type: 'test'
+  ...
+# Subtest: invalid inputs name the input and map to NUM
+ok 8 - invalid inputs name the input and map to NUM
+  ---
+  duration_ms: 2.249546
+  type: 'test'
+  ...
+# Subtest: GumError mapping and factory preserve other exceptions
+ok 9 - GumError mapping and factory preserve other exceptions
+  ---
+  duration_ms: 1.132912
+  type: 'test'
+  ...
+# Subtest: Excel example matches the documented output and source
+ok 10 - Excel example matches the documented output and source
+  ---
+  duration_ms: 510.44417
+  type: 'test'
+  ...
+# Subtest: changed example output fails with the differing line
+ok 11 - changed example output fails with the differing line
+  ---
+  duration_ms: 29.732679
+  type: 'test'
+  ...
+# Subtest: document covers all IDs, sections and owner checks
+ok 12 - document covers all IDs, sections and owner checks
+  ---
+  duration_ms: 6.256418
+  type: 'test'
+  ...
+# Subtest: part 3 matches every wrapper member bit for bit, input 1
+ok 13 - part 3 matches every wrapper member bit for bit, input 1
+  ---
+  duration_ms: 53.720269
+  type: 'test'
+  ...
+# Subtest: part 3 matches every wrapper member bit for bit, input 2
+ok 14 - part 3 matches every wrapper member bit for bit, input 2
+  ---
+  duration_ms: 22.504572
+  type: 'test'
+  ...
+# Subtest: each part 3 module maps invalid input to Excel NUM
+ok 15 - each part 3 module maps invalid input to Excel NUM
+  ---
+  duration_ms: 2.484085
+  type: 'test'
+  ...
+# Subtest: new integer arguments reject fractional, nonfinite and out-of-range inputs
+ok 16 - new integer arguments reject fractional, nonfinite and out-of-range inputs
+  ---
+  duration_ms: 1.71556
+  type: 'test'
+  ...
+# Subtest: part 2 exposes every required custom function
+ok 17 - part 2 exposes every required custom function
+  ---
+  duration_ms: 2.178688
+  type: 'test'
+  ...
+# Subtest: every f64 wrapper member has exactly one custom function
+ok 18 - every f64 wrapper member has exactly one custom function
+  ---
+  duration_ms: 5.250241
+  type: 'test'
+  ...
+# Subtest: missing custom function fails and names its wrapper member
+ok 19 - missing custom function fails and names its wrapper member
+  ---
+  duration_ms: 3.000658
+  type: 'test'
+  ...
+# Subtest: every f64 native fixture replays through Excel with equal bits or errors
+ok 20 - every f64 native fixture replays through Excel with equal bits or errors
+  ---
+  duration_ms: 2501.85005
+  type: 'test'
+  ...
+# Replayed 1925 f64 R lines
+# Subtest: empty native fields never parse as hexadecimal
+ok 21 - empty native fields never parse as hexadecimal
+  ---
+  duration_ms: 1.136616
+  type: 'test'
+  ...
+# Subtest: integer and u64 inputs reject invalid Excel values
+ok 22 - integer and u64 inputs reject invalid Excel values
+  ---
+  duration_ms: 2.529292
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 6446.524122
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-gum v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116752-7f64d6b1124a417689e39d830f672be8/demand-df3a8a05d46a47d19de57e16cad4bf59-20261208-201949/work)
+   Compiling ricemath-gum-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116752-7f64d6b1124a417689e39d830f672be8/demand-df3a8a05d46a47d19de57e16cad4bf59-20261208-201949/work/capi)
+    Finished `release` profile [optimized] target(s) in 10.13s
+
+== XLL: cross build with -Werror
