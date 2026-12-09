@@ -81,6 +81,10 @@ step "workflow action pins: no known-bad commit, full 40-hex commit hashes (stan
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "npm.yml: publish only on tag npm-v*, from environment npm; manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml: py-v* tag trigger, publish job to PyPI pyrmathgum, id-token only in publish"
 python3 -I - <<'PYTHON'
 import pathlib
