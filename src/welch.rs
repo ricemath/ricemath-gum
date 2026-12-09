@@ -115,7 +115,7 @@ pub fn effective_degrees_of_freedom<T: Float>(c: &[T], u: &[T], nu: &[T]) -> Res
     for ((ci, ui), ni) in c.iter().zip(u).zip(nu) {
         let w = (ci.abs() * *ui) / m;
         let q = w * w;
-        s = s - q;
+        s = s + q;
         if ni.is_finite() {
             d = d + (q * q) / *ni;
         }
