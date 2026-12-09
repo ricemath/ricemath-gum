@@ -26,8 +26,8 @@ jobs:
           - { os: ubuntu-24.04, arch: x86_64, manylinux: musllinux_1_2 }
           - { os: ubuntu-24.04-arm, arch: aarch64, manylinux: auto }
           - { os: ubuntu-24.04-arm, arch: aarch64, manylinux: musllinux_1_2 }
-          - { os: macos-13, arch: x86_64, manylinux: "off" }
-          - { os: macos-14, arch: aarch64, manylinux: "off" }
+          - { os: macos-15-intel, arch: x86_64, manylinux: "off" }
+          - { os: macos-15, arch: aarch64, manylinux: "off" }
           - { os: windows-2022, arch: x64, manylinux: "off" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
