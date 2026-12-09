@@ -1767,4 +1767,18 @@ Found 2 errors.
 📡 Using build options features, bindings from pyproject.toml
 📦 Including files matching "pyrmathgum/_lib/*"
 📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work/target/wheels/pyrmathgum-0.1.0-cp311-abi3-linux_x86_64.whl
-.
+...                                                                      [100%]
+3 passed in 107.78s (0:01:47)
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 44 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 44 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 44 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+1590 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.55s
