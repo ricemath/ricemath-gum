@@ -1510,3 +1510,108 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 3 tests
 test monte_carlo_fields_reuse_one_simulation ... ok
 test monte_carlo_cache_separates_inputs_and_preserves_errors ... ok
+test report_matches_the_committed_file ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.97s
+
+     Running tests/welch.rs (target/debug/build/ricemath-gum/75147a044fd5c50b/out/welch-75147a044fd5c50b)
+
+running 6 tests
+test input_checks_precede_arithmetic ... ok
+test properties_f64 ... ok
+test properties_f32 ... ok
+test scaled_form_avoids_fourth_power_overflow ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests ricemath_gum
+
+running 46 tests
+test src/budget.rs - budget::uncertainty_budget (line 96) ... ok
+test src/budget.rs - budget::contribution_shares (line 208) ... ok
+test src/combine.rs - combine::combined_standard_uncertainty (line 113) ... ok
+test src/budget.rs - budget::relative_uncertainty_power_model (line 261) ... ok
+test src/combine.rs - combine::combined_standard_uncertainty_correlated (line 174) ... ok
+test src/budget.rs - budget::uncertainty_contributions (line 180) ... ok
+test src/combine.rs - combine::output_correlation (line 408) ... ok
+test src/combine.rs - combine::combined_standard_uncertainty_covariance (line 252) ... ok
+test src/combine.rs - combine::output_covariance (line 335) ... ok
+test src/coverage.rs - coverage::coverage_factor (line 208) ... ok
+test src/coverage.rs - coverage::coverage_factor_trapezoidal (line 62) ... ok
+test src/coverage.rs - coverage::coverage_factor_arcsine (line 155) ... ok
+test src/coverage.rs - coverage::coverage_probability_trapezoidal (line 111) ... ok
+test src/coverage.rs - coverage::coverage_probability (line 306) ... ok
+test src/coverage.rs - coverage::coverage_region_probability (line 389) ... ok
+test src/coverage.rs - coverage::coverage_region_factor (line 439) ... ok
+test src/jet.rs - jet::mixed_derivatives (line 233) ... ok
+test src/dual.rs - dual::sensitivity_coefficients (line 197) ... ok
+test src/lib.rs - (line 41) ... ok
+test src/coverage.rs - coverage::expanded_uncertainty (line 261) ... ok
+test src/lib.rs - (line 26) ... ok
+test src/normal.rs - normal::normal_cdf (line 55) ... ok
+test src/normal.rs - normal::normal_quantile (line 100) ... ok
+test src/monte_carlo.rs - monte_carlo::monte_carlo_fixed (line 125) ... ok
+test src/scalar.rs - scalar (line 10) ... ok
+test src/sampling.rs - sampling::sample (line 236) ... ok
+test src/sampling.rs - sampling::uniform_open (line 149) ... ok
+test src/student_t.rs - student_t::student_t_cdf (line 201) ... ok
+test src/monte_carlo.rs - monte_carlo::monte_carlo_fixed_correlated (line 228) ... ok
+test src/second_order.rs - second_order::second_order_standard_uncertainty (line 63) ... ok
+test src/summary.rs - summary::mc_multivariate_summary (line 495) ... ok
+test src/summary.rs - summary::mc_coverage_region_factor (line 547) ... ok
+test src/summary.rs - summary::mc_summary (line 210) ... ok
+test src/summary.rs - summary::type_a_correlation (line 103) ... ok
+test src/summary.rs - summary::gum_validation (line 301) ... ok
+test src/student_t.rs - student_t::student_t_quantile (line 248) ... ok
+test src/summary.rs - summary::type_a_covariance_of_means (line 77) ... ok
+test src/summary.rs - summary::type_a_evaluation (line 53) ... ok
+test src/welch.rs - welch::type_b_arcsine (line 229) ... ok
+test src/welch.rs - welch::effective_degrees_of_freedom (line 72) ... ok
+test src/welch.rs - welch::type_b_curvilinear_trapezoidal (line 286) ... ok
+test src/welch.rs - welch::type_b_degrees_of_freedom (line 149) ... ok
+test src/welch.rs - welch::type_b_trapezoidal (line 255) ... ok
+test src/welch.rs - welch::type_b_triangular (line 205) ... ok
+test src/welch.rs - welch::type_b_rectangular (line 181) ... ok
+test src/monte_carlo.rs - monte_carlo::monte_carlo_adaptive (line 355) ... ok
+
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 1.04s; merged doctests compilation took 1.01s
+
+== cargo doc, warnings are errors
+    Checking ricemath-gum v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work)
+ Documenting ricemath-gum v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work)
+    Checking ricemath-gum-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work/capi)
+ Documenting ricemath-gum-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work/capi)
+ Documenting ricemath-gum-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.39s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work/target/doc/ricemath_gum/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+   Compiling libm v0.2.16
+   Compiling ricemath-gum v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.00s
+
+== C library: header is generated
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+544 checks
+
+== C library: no_std static library for thumbv7em-none-eabihf
+   Compiling libm v0.2.16
+   Compiling ricemath-gum v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work)
+   Compiling ricemath-gum-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-116555-ffae5971f63b4bcf954666090456737d/demand-9aa01692de5b4a2599905a35fe63bcfa-20261208-194450/work/capi)
+    Finished `release` profile [optimized] target(s) in 8.04s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
