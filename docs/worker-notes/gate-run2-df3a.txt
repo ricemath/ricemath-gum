@@ -1741,3 +1741,4 @@ Found 2 errors.
 📡 Using build options features, bindings from pyproject.toml
 📦 Including files matching "pyrmathgum/_lib/*"
 📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-116752-7f64d6b1124a417689e39d830f672be8/demand-df3a8a05d46a47d19de57e16cad4bf59-20261208-201949/work/target/wheels/pyrmathgum-0.1.0-cp311-abi3-linux_x86_64.whl
+.
