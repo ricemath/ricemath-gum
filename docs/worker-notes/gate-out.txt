@@ -1694,3 +1694,18 @@ perl/t/21-dist.t source OK
 perl/t/lib/Fixture.pm source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+perl/t/00-dist.t ......... ok
+# rows replayed: 226
+perl/t/12-scalar.t ....... ok
+# rows replayed: 906
+perl/t/13-dual.t ......... ok
+# rows replayed: 551
+perl/t/14-normal.t ....... ok
+# rows replayed: 1828
+perl/t/15-student_t.t .... ok
+# rows replayed: 514
+perl/t/16-summary.t ...... ok
+# rows replayed: 470
+perl/t/17-monte_carlo.t .. ok
