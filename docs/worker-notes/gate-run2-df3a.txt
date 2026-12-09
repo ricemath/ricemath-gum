@@ -1770,3 +1770,16 @@ warning: called from
     test_pkg at line 7 column 5
 
 MATLAB replay: 3833 lines, 0 differences
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
