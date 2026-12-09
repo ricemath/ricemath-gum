@@ -1683,3 +1683,16 @@ perl/t/13-dual.t ......... ok
 perl/t/14-normal.t ....... ok
 # rows replayed: 1828
 perl/t/15-student_t.t .... ok
+# rows replayed: 514
+perl/t/16-summary.t ...... ok
+# rows replayed: 470
+perl/t/17-monte_carlo.t .. ok
+perl/t/20-docs.t ......... ok
+perl/t/21-dist.t ......... ok
+All tests successful.
+Files=9, Tests=277, 29 wallclock secs ( 0.10 usr  0.04 sys + 26.87 cusr  0.59 csys = 27.60 CPU)
+Result: PASS
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+    Finished `release` profile [optimized] target(s) in 0.06s
+types check: 3 value exports, 44 precision members
