@@ -1686,3 +1686,11 @@ perl/t/00-dist.t source OK
 perl/t/12-scalar.t source OK
 perl/t/13-dual.t source OK
 perl/t/14-normal.t source OK
+perl/t/15-student_t.t source OK
+perl/t/16-summary.t source OK
+perl/t/17-monte_carlo.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/lib/Fixture.pm source OK
+
+== Perl: perltidy -st shows no change
