@@ -29,7 +29,7 @@ console.log(U);
 
 ## Documentation
 
-See [docs/wasm.md](https://github.com/ricemath/ricemath-gum-rust/blob/main/docs/wasm.md) for the
+See [docs/wasm.md](https://github.com/ricemath/ricemath-gum/blob/main/docs/wasm.md) for the
 functions, the errors and the browser use.
 
 ## Licence
