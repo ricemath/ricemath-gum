@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package gumcgo
 
@@ -12,7 +12,7 @@ import (
 	"runtime/cgo"
 	"unsafe"
 
-	gum "github.com/ricemath/ricemath-gum-rust/go"
+	gum "ricemath.com/gum"
 )
 
 type callbackState struct {

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	gum "github.com/ricemath/ricemath-gum-rust/go"
+	gum "ricemath.com/gum"
 )
 
 func ExampleCombinedStandardUncertainty() {

@@ -1,8 +1,6 @@
 package gum
 
 import (
-	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -67,10 +65,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"budget", "combine", "coverage", "dual", "jet", "monte_carlo", "normal", "sampling", "second_order", "student_t", "summary", "welch"} {
-		data, err := os.ReadFile(filepath.Clean("../src/" + module + ".rs"))
-		if err != nil {
-			t.Fatal(err)
-		}
+		data := repoFile(t, "src/"+module+".rs")
 		for _, m := range pattern.FindAllStringSubmatch(strings.SplitN(string(data), "#[cfg(test)]", 2)[0], -1) {
 			name := m[1]
 			check(t, !found[name])

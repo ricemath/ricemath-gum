@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package gumcgo
 
@@ -41,7 +41,7 @@ import (
 	"fmt"
 	"unsafe"
 
-	gum "github.com/ricemath/ricemath-gum-rust/go"
+	gum "ricemath.com/gum"
 )
 
 func status(code C.int32_t, d *C.rm_gum_error_detail) error {
