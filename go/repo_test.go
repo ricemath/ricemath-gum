@@ -41,6 +41,13 @@ func repoFile(t *testing.T, rel string) []byte {
 	return data
 }
 
+func TestRepoDirHelper(t *testing.T) {
+	src := repoDir(t, "src")
+	if _, err := fs.Stat(src, "budget.rs"); err != nil {
+		t.Fatalf("src/budget.rs: %v", err)
+	}
+}
+
 // repoDir opens a folder by its path from the repository root.
 func repoDir(t *testing.T, rel string) fs.FS {
 	t.Helper()
