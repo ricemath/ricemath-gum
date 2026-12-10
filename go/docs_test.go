@@ -28,7 +28,7 @@ func fenced(text, lang string) []string {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readText(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	var code, output []string
 	for _, ex := range strings.Split(readText(t, "example_test.go"), "\nfunc ")[1:] {
 		if !strings.Contains(ex, "// docs:start") {
@@ -78,11 +78,11 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readText(t, "../docs/go.md")
+	doc := string(repoFile(t, "docs/go.md"))
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	count := 0
 	for _, module := range []string{"budget", "combine", "coverage", "dual", "jet", "monte_carlo", "normal", "sampling", "second_order", "student_t", "summary", "welch"} {
-		src := strings.SplitN(readText(t, "../src/"+module+".rs"), "#[cfg(test)]", 2)[0]
+		src := strings.SplitN(string(repoFile(t, "src/"+module+".rs")), "#[cfg(test)]", 2)[0]
 		for _, m := range pattern.FindAllStringSubmatch(src, -1) {
 			count++
 			var name string

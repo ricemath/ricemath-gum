@@ -109,7 +109,7 @@ func coverageData[T Float](t *testing.T, name string, count int) {
 	if is32[T]() {
 		suffix = "_f32"
 	}
-	data, err := os.ReadFile(filepath.Clean("../tests/data/" + name + suffix + ".tsv"))
+	data, err := repoFile(t, "tests/data/"+name+suffix+".tsv"), error(nil)
 	check(t, err == nil)
 	var r replayReport
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {

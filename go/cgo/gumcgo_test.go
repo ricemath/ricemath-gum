@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package gumcgo
 
@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	gum "github.com/ricemath/ricemath-gum-rust/go"
-	"github.com/ricemath/ricemath-gum-rust/go/internal/fixture"
+	gum "ricemath.com/gum"
+	"ricemath.com/gum/internal/fixture"
 )
 
 type api[T gum.Float] struct {
@@ -180,7 +180,7 @@ func kind(err error) string {
 
 func rows(t testing.TB, file string) []map[string]string {
 	t.Helper()
-	table, e := fixture.Read("../../tests/fixtures/" + file)
+	table, e := fixture.Read("../testdata/fixtures/" + file)
 	if e != nil {
 		t.Fatal(e)
 	}

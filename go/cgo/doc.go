@@ -2,4 +2,6 @@
 // Only gum provides SensitivityCoefficients, MixedDerivatives, SecondOrderStandardUncertainty, UncertaintyBudget, OutputCovariance, OutputCorrelation, UncertaintyContributions, ContributionShares,
 // RelativeUncertaintyPowerModel, TypeBRectangular, TypeBTriangular, TypeBArcsine, TypeBTrapezoidal, TypeBCurvilinearTrapezoidal, CoverageFactorTrapezoidal, CoverageProbabilityTrapezoidal, CoverageFactorArcsine,
 // CoverageRegionProbability, CoverageRegionFactor, TypeAEvaluation, TypeACovarianceOfMeans, TypeACorrelation, NewGumValidation, McMultivariateSummary, McCoverageRegionFactor, and MonteCarloFixedCorrelated.
+//
+// This package is for tests in a clone of this repository. It does not work from the module cache. Build the C library first (cargo build --release of the capi crate, as tools/gate.sh does). Then run go test -tags ricemath_capi ./cgo/... in go/.
 package gumcgo

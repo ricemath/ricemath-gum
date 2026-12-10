@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-gum-rust/go/internal/fixture"
+	"ricemath.com/gum/internal/fixture"
 )
 
 type (
@@ -131,7 +131,7 @@ func replay[T Float](t replayTesting, function string, f func(string, int, []T) 
 	if is32[T]() {
 		name = "values_f32.tsv"
 	}
-	table, err := fixture.Read("../tests/fixtures/" + name)
+	table, err := fixture.Read("testdata/fixtures/" + name)
 	if err != nil {
 		t.Fatalf("fixture: %v", err)
 	}
@@ -186,7 +186,7 @@ func replayMultivariate[T Float](t *testing.T) {
 	if is32[T]() {
 		name = "multivariate_f32.tsv"
 	}
-	data, err := os.ReadFile("../tests/data/" + name)
+	data, err := repoFile(t, "tests/data/"+name), error(nil)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -20,13 +20,13 @@ library is not published.
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-gum-rust/go` and the package
+The module path is `ricemath.com/gum` and the package
 is `gum`. It needs Go 1.24 or newer and the standard library only. The module
 is not published: use it from a clone, with a `replace` line in your `go.mod`:
 
 ```text
-require github.com/ricemath/ricemath-gum-rust/go v0.0.0
-replace github.com/ricemath/ricemath-gum-rust/go => ../ricemath-gum-rust/go
+require ricemath.com/gum v0.0.0
+replace ricemath.com/gum => ../ricemath-gum-rust/go
 ```
 
 ## API
@@ -170,7 +170,7 @@ name = c, text = invalid input c: must hold at least one value
 ## cgo package
 
 The optional package `gumcgo` has import path
-`github.com/ricemath/ricemath-gum-rust/go/cgo`. Build the Rust static library
+`ricemath.com/gum/cgo`. Build the Rust static library
 from the repository root before building a Go program that imports it:
 
 ```sh
