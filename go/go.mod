@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-gum-rust/go
+module ricemath.com/gum
 
 go 1.24

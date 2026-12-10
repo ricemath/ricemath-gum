@@ -3,8 +3,6 @@ package gum
 import (
 	"errors"
 	"math"
-	"os"
-	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -49,10 +47,7 @@ func summaryData[T Float](t *testing.T, name string, header bool) [][]string {
 	if is32[T]() {
 		name += "_f32"
 	}
-	data, err := os.ReadFile(filepath.Clean(filepath.Join("..", "tests", "data", name+".tsv")))
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "tests/data/"+name+".tsv")
 	var rows [][]string
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if strings.HasPrefix(line, "#") {

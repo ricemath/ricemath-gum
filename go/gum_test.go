@@ -10,16 +10,16 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-gum-rust/go/internal/fixture"
+	"ricemath.com/gum/internal/fixture"
 )
 
 func TestModule(t *testing.T) {
-	data, err := os.ReadFile("../Cargo.toml")
+	data, err := repoFile(t, "Cargo.toml"), error(nil)
 	check(t, err == nil)
 	check(t, strings.Contains(string(data), "version = \""+Version+"\""))
 	data, err = os.ReadFile("go.mod")
 	check(t, err == nil)
-	check(t, string(data) == "module github.com/ricemath/ricemath-gum-rust/go\n\ngo 1.24\n")
+	check(t, string(data) == "module ricemath.com/gum\n\ngo 1.24\n")
 	_, err = os.Stat("go.sum")
 	check(t, errors.Is(err, os.ErrNotExist))
 }
@@ -58,7 +58,7 @@ func TestFixtureTables(t *testing.T) {
 	columns := strings.Split("function\tvariant\tn\targs\terror\tunit\to\to_dec\tscale\tk\tx", "\t")
 	for name, count := range map[string]int{"values.tsv": 1795, "values_f32.tsv": 1778} {
 		t.Run(name, func(t *testing.T) {
-			table, err := fixture.Read("../tests/fixtures/" + name)
+			table, err := fixture.Read("testdata/fixtures/" + name)
 			check(t, err == nil)
 			check(t, len(table.Rows) == count && reflect.DeepEqual(table.Columns, columns))
 			for i, column := range columns {
