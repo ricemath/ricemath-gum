@@ -2,8 +2,6 @@ package gum
 
 import (
 	"math"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
