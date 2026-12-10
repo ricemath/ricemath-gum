@@ -140,7 +140,7 @@ The repository of this crate also contains a WebAssembly module over the Rust cr
 
 ### Go
 
-The repository of this crate also contains a complete port for Go. Status: complete. Install: `go get ricemath.com/gum@latest`. Documentation: https://pkg.go.dev/ricemath.com/gum. See [docs/go.md](docs/go.md). The package `gum` uses only the Go standard library and supports `float32` and `float64`.
+The repository of this crate also contains a complete port for Go. Status: complete, not yet published. Install: `go get ricemath.com/gum@latest`. Documentation: https://pkg.go.dev/ricemath.com/gum. See [docs/go.md](docs/go.md). The package `gum` uses only the Go standard library and supports `float32` and `float64`.
 
 ### Perl
 
