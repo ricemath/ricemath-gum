@@ -85,6 +85,10 @@ step "npm.yml: publish only on tag npm-v*, from environment npm; manual run is a
 python3 -I tools/check_npm_workflow.py --self-test
 python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
 
+step "workflows: before-script-linux changes the directory only in a subshell (standard-library check)"
+python3 -I tools/check_wheels_before_script.py --self-test
+python3 -I tools/check_wheels_before_script.py .github/workflows
+
 step "wheels.yml: py-v* tag trigger, publish job to PyPI pyrmathgum, id-token only in publish"
 python3 -I - <<'PYTHON'
 import pathlib
