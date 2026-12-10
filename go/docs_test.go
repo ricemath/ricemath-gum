@@ -155,9 +155,10 @@ func TestReadmeHoldsTheExample(t *testing.T) {
 	if len(blocks) != 1 {
 		t.Fatalf("README.md: want 1 go block, got %d", len(blocks))
 	}
-	var body []string
+	source := strings.Split(strings.TrimSuffix(blocks[0], "\n"), "\n")
+	body := make([]string, 0, len(source))
 	skipping := false
-	for _, line := range strings.Split(strings.TrimSuffix(blocks[0], "\n"), "\n") {
+	for _, line := range source {
 		switch {
 		case strings.HasPrefix(line, "package "), strings.HasPrefix(line, "func main()"):
 			continue
