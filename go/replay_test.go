@@ -185,10 +185,7 @@ func replayMultivariate[T Float](t *testing.T) {
 	if is32[T]() {
 		name = "multivariate_f32.tsv"
 	}
-	data, err := repoFile(t, "tests/data/"+name), error(nil)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, "tests/data/"+name)
 	var r replayReport
 	var failures []string
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
@@ -202,6 +199,7 @@ func replayMultivariate[T Float](t *testing.T) {
 		entry, m := integer(t, parts[0]), integer(t, parts[1])
 		a := arguments[T](t, parts[2])
 		out := make([]T, m*m)
+		var err error
 		if fields[0] == "output_covariance" {
 			err = OutputCovariance(a[:n], m, a[n:], out)
 		} else {
