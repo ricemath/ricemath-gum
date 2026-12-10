@@ -81,6 +81,10 @@ step "workflow action pins: no known-bad commit, full 40-hex commit hashes (stan
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py .github/workflows
 
+step "npm.yml: publish only on tag npm-v*, from environment npm; manual run is a dry run (standard-library check)"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "wheels.yml: py-v* tag trigger, publish job to PyPI pyrmathgum, id-token only in publish"
 python3 -I - <<'PYTHON'
 import pathlib
@@ -296,7 +300,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -399,6 +403,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_gum_wasm.wasm target/wasm/
 node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-gum-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
+node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '
