@@ -1,5 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""The public functions of the pyo3 module against the ctypes layer (row GUM-PYTHON-PYO3-PYRMATHGUM-2).
+"""The public functions of the pyo3 module against the ctypes layer.
+
+Row GUM-PYTHON-PYO3-PYRMATHGUM-2.
 
 The gate builds the module into the folder RICEMATH_GUM_PYO3_DIR. The functions with a Python
 callback are in CALLBACKS: a continuation row adds them to the pyo3 module.
