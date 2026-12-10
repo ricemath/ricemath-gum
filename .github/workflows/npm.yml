@@ -7,6 +7,8 @@ on:
   push:
     tags: ['npm-v*']
   workflow_dispatch:
+env:
+  RUSTUP_TOOLCHAIN: 1.100.1
 permissions:
   contents: read
 jobs:
@@ -22,7 +24,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install -g npm@11.5.1
-      - run: wasm/build-npm.sh --locked
+      - run: bash wasm/build-npm.sh --locked
       - name: replay the recorded fixture results through the wrapper
         run: |
           mkdir -p target/wasm
@@ -61,7 +63,7 @@ jobs:
           registry-url: https://registry.npmjs.org
       # Trusted publishing needs npm 11.5.1 or later.
       - run: npm install -g npm@11.5.1
-      - run: wasm/build-npm.sh --locked
+      - run: bash wasm/build-npm.sh --locked
       - name: check the tag against the package version
         run: |
           version=$(node -p "require('./wasm/js/package.json').version")
