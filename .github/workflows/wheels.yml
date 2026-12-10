@@ -50,7 +50,9 @@ jobs:
           target: ${{ matrix.arch }}
           manylinux: ${{ matrix.manylinux }}
           # On Linux the C library is built in the same container as the wheel.
-          before-script-linux: if [ -f ../tools/python/stage_lib.py ]; then cd ..; fi; cargo build --release --locked -p ricemath-gum-capi && python3 tools/python/stage_lib.py
+          # The commands run in a subshell, so the shell is in python/ again for maturin. For a musl target
+          # rustc links the C runtime statically and builds no cdylib: -crt-static, for this build only.
+          before-script-linux: ( if [ -f ../tools/python/stage_lib.py ]; then cd ..; fi; case "${CARGO_BUILD_TARGET:-}" in *musl*) export RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=-crt-static";; esac; cargo build --release --locked -p ricemath-gum-capi && python3 tools/python/stage_lib.py )
       - name: Install the wheel and replay the fixtures
         shell: bash
         run: |
