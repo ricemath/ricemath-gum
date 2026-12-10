@@ -21,6 +21,10 @@ The workflow sets `manylinux: auto` for the glibc wheels, so `maturin` chooses t
 The workflow sets no minimum glibc version.
 It sets `MACOSX_DEPLOYMENT_TARGET` to `11.0`, so the macOS wheels need macOS 11.0 or later.
 A wheel with `py3-none` tags is not built.
+On Linux the C library is built in the maturin container by `before-script-linux`.
+The script runs in a subshell, so maturin still starts in the folder `python/`.
+For a musl target (`CARGO_BUILD_TARGET` contains `musl`) the script sets `RUSTFLAGS` with `-C target-feature=-crt-static` for this build only, because rustc builds no `cdylib` for musl with a static C runtime.
+`tools/check_wheels_before_script.py` fails the gate when a `before-script-linux` value uses `cd` outside a subshell.
 
 ## What is inside a wheel
 
