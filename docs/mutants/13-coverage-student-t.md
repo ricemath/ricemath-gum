@@ -70,7 +70,7 @@ The code is not changed in this row.
 | `monte_carlo.rs:332:35`, `tolerance` | `<=` to `>` | No limit. `while 10^(e+1) > u { e += 1 }` never ends while `10^(e+1)` stays above `u`. |
 | `monte_carlo.rs:333:11`, `tolerance` | `+=` to `*=` | No limit. `e *= 1` keeps `e`, so the loop never ends when `10^(e+1) <= u`. |
 | `monte_carlo.rs:333:11`, `tolerance` | `+=` to `-=` | No limit. `e` falls, so `10^(e+1) <= u` stays true. |
-| `student_t.rs:283:12`, `student_t_quantile` | `*=` to `+=` | The only stop is `hi > T::MAX`; with steps of 4 that needs about `10^308 / 4` iterations, so there is no practical limit. |
+| `student_t.rs:283:12`, `student_t_quantile` | `*=` to `+=` | No iteration limit; adding 4 eventually rounds to the unchanged endpoint long before MAX, so the loop can stall. |
 | `student_t.rs:283:12`, `student_t_quantile` | `*=` to `/=` | No limit. `hi` falls to 0, `log_tail(0) = -ln(2)` is above the target `ln(q)` for `q < 0.5`, and `hi > T::MAX` is never true. |
 | `summary.rs:388:14`, `u32_floor` | `<` to `<=` | No limit. At `lo == hi`, `mid = hi` and `f64(mid) <= v`, so `lo = mid` changes nothing. |
 | `summary.rs:389:22`, `u32_floor` | `-` to `/` | No limit. For `v >= 2` the state stops changing at `lo = 2`; for `v < 2` it divides by zero. |
