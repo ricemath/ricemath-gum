@@ -1,1 +1,2 @@
 Plan: the one mutant (welch.rs line 118 `s + q` to `s - q`) is equivalent: s is only squared. Write docs/mutants/14-welch.md and a guard test.
+- 2026-12-13T19:56:46Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/mutants/14-welch.md, docs/worker-notes/demand-dade65df9df4477cbccbc2ee53ad8cbc.md, tests/mutants_14_welch.rs.
