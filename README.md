@@ -409,7 +409,10 @@ impl Model<f64> for Product {
 let x = [2.0_f64, 3.0];
 let u = [0.1, 0.2];
 let mut work = [Jet::constant(0.0); 2];
-println!("{}", second_order_standard_uncertainty(&Product, &x, &u, &mut work)?);
+println!(
+    "{}",
+    second_order_standard_uncertainty(&Product, &x, &u, &mut work)?
+);
 Ok(())
 ```
 
@@ -816,7 +819,11 @@ pub fn uniform_open<T: Float>(bits: u64) -> T
 
 ```rust
 use ricemath_gum::uniform_open;
-println!("{} {}", uniform_open::<f64>(0), uniform_open::<f64>(u64::MAX));
+println!(
+    "{} {}",
+    uniform_open::<f64>(0),
+    uniform_open::<f64>(u64::MAX)
+);
 Ok(())
 ```
 
@@ -1050,7 +1057,7 @@ let inputs = [Distribution::Rectangular {
 }];
 let mut rng = Counter(0); // Use a tested random generator for real work.
 let mut x = [0.0];
-let mut values = [0.0; 50_000]; // At most 50 000 trials.
+let mut values = vec![0.0; 50_000]; // At most 50 000 trials.
 let r = monte_carlo_adaptive(&First, &inputs, &mut rng, 0.95, 1, &mut x, &mut values)?;
 println!("{r:?}");
 Ok(())
