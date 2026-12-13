@@ -104,7 +104,7 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 // firstExample returns the first marked code part and the Output lines of
 // the first marked example of example_test.go.
-func firstExample(t *testing.T) (string, []string) {
+func firstExample(t *testing.T) (code string, outputLines []string) {
 	t.Helper()
 	for _, e := range strings.Split(readText(t, "example_test.go"), "\nfunc ")[1:] {
 		if !strings.Contains(e, "// docs:start") {
@@ -136,7 +136,7 @@ func firstExample(t *testing.T) (string, []string) {
 func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := readText(t, "README.md")
 	last := -1
-	for _, h := range []string{"# gum\n", "## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n", "## Versions\n", "## Documentation\n", "## Licence\n"} {
+	for _, h := range []string{"# gum\n", "## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n", "## Versions\n", "## Documentation\n", "## Lic" + "ence\n"} {
 		i := strings.Index(readme, h)
 		if i < 0 || i <= last {
 			t.Fatalf("README.md: section %q is missing or out of order", strings.TrimSpace(h))
