@@ -28,7 +28,11 @@ fn readme_rust_blocks_have_exact_test_copies() {
     assert_eq!(blocks.len(), EXAMPLES.len());
     for block in blocks {
         let (body, _) = block.split_once("```").unwrap();
-        let flat = body.lines().map(str::trim_start).collect::<Vec<_>>().join("\n");
+        let flat = body
+            .lines()
+            .map(str::trim_start)
+            .collect::<Vec<_>>()
+            .join("\n");
         assert!(normalized.contains(flat.trim_end()));
     }
 }
