@@ -33,7 +33,7 @@ fn readme_rust_blocks_have_exact_test_copies() {
             .map(str::trim_start)
             .collect::<Vec<_>>()
             .join("\n");
-        assert!(normalized.contains(flat.trim_end()));
+        assert!(normalized.contains(flat.trim_end()), "{flat}");
     }
 }
 
@@ -157,7 +157,7 @@ fn guide_pages_have_required_sections_and_exact_test_copies() {
         for block in blocks {
             let (body, _) = block.split_once("```").unwrap();
             assert!(
-                normalized.contains(body.trim_end()),
+                normalized.contains(flatten(body).trim_end()),
                 "{name}: example differs from test"
             );
         }
@@ -535,8 +535,7 @@ fn readme_example_2() -> Result<(), ricemath_gum::Error> {
                 x[0] * x[1]
             }
         }
-        let _ = size_of::<Product>();
-        println!("A model has one method, eval. It reads the inputs and gives the output.");
+        println!("eval = {}", Product.eval(&[2.0_f64, 3.0]));
         Ok(())
     };
     run()
@@ -814,3 +813,10 @@ const EXAMPLES: [fn() -> Result<(), ricemath_gum::Error>; 24] = [
     readme_example_22,
     readme_example_23,
 ];
+
+fn flatten(body: &str) -> String {
+    body.lines()
+        .map(str::trim_start)
+        .collect::<Vec<_>>()
+        .join("\n")
+}

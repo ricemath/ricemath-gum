@@ -139,14 +139,14 @@ impl Model<f64> for Product {
         x[0] * x[1]
     }
 }
-println!("A model has one method, eval. It reads the inputs and gives the output.");
+println!("eval = {}", Product.eval(&[2.0_f64, 3.0]));
 Ok(())
 ```
 
 Printed result:
 
 ```text
-A model has one method, eval. It reads the inputs and gives the output.
+eval = 6
 ```
 
 ### `combined_standard_uncertainty`
