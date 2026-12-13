@@ -31,7 +31,7 @@ First release of `pyrmathgum` on PyPI.
 
 ## Rust 0.1.1 (2026-12-08)
 
-- Release of the crate `ricemath-gum` with the packaging and documentation fixes that follow 0.1.0.
+- Second release of the crate `ricemath-gum` on crates.io.
 - The functions and results are the same as in 0.1.0.
 
 ## Rust 0.1.0 (2026-12-08)
