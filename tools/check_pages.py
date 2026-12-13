@@ -45,7 +45,7 @@ def public_functions(lib_text):
     """Function names of the `pub use` lists of src/lib.rs (lower-case snake names)."""
     names = []
     for block in re.findall(r"pub use [^;]*;", lib_text, re.S):
-        names += [n for n in re.findall(r"\b[a-z][a-z0-9_]*\b", block.split("{", 1)[-1])
+        names += [n for n in re.findall(r"\b[a-z][a-z0-9_]*\b(?!::)", block.split("{", 1)[-1])
                   if n not in ("pub", "use", "crate")]
     return sorted(set(n for n in names if "_" in n or n in ("sample",)))
 
@@ -103,7 +103,7 @@ def check_user_page(name, text, functions, reference):
     for f in functions:
         key = norm(f)
         if key not in headers:
-            if key not in left_out and not name.endswith("functions.md"):
+            if key not in left_out and not name.endswith(("functions.md", "under-construction.md")):
                 faults.append("function missing (no header, no Not in this language line): " + f)
         elif reference.get(key) and reference[key] not in text.split("\n"):
             faults.append("In plain words paragraph differs from functions.md: " + f)
