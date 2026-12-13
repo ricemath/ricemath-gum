@@ -98,4 +98,9 @@ target on the checkout disk. The full mutation command was attempted repeatedly;
 after the TMPDIR retry its unmutated baseline passed in 444 s build + 184 s test.
 The complete 1254-mutant run exceeds the session budget and is requested in
 NEEDS_INPUT.json. No completed full-run survivor list is claimed here.
-Targeted mutation verification and the gate retry remain pending.
+The targeted mutation baseline passed (878 s build + 1 s test), but its mutation
+verdicts did not finish before the session limit. The killed division case was
+verified separately by applying the operator change to the repository arithmetic
+in a disposable harness; the real regression passed. The gate retry and full
+Rust suite also did not complete before the session limit; no GATE GREEN result
+is claimed. All long-running checks were interrupted before handing back.
