@@ -65,17 +65,63 @@ await test("document covers all IDs, sections and owner checks", async (): Promi
     assert.ok(document.includes(`\`GUM.${id}\``), `Missing Excel id: ${id}`);
   }
   for (const section of [
-    "Status",
-    "Functions",
-    "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "## Install",
+    "## Quick start",
+    "## Functions",
+    "## Errors",
+    "## Number types",
+    "## Accuracy",
+    "## Release notes",
+    "## Help",
+    "## Technical notes",
+    "### Status",
+    "### How it works",
+    "### Build and sideload",
+    "### Lint and tests",
+    "### Example",
   ]) {
-    assert.ok(document.includes(`## ${section}\n`), `Missing section: ${section}`);
+    assert.ok(document.includes(`${section}\n`), `Missing section: ${section}`);
   }
   assert.match(document, /Owner steps/);
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /TODO/);
+});
+await test("each function example of the page gives the printed result", async (): Promise<void> => {
+  const document = await readFile(documentUrl, "utf8");
+  const wasm = process.env.RICEMATH_GUM_WASM ?? process.argv[2];
+  assert.ok(wasm, "RICEMATH_GUM_WASM must name the wasm module");
+  const { load } = await import("../../wasm/js/gum.js");
+  const { setEngine } = await import("../src/engine.ts");
+  const functions = (await import("../src/functions.ts")) as unknown as Record<
+    string,
+    (...args: unknown[]) => number | number[][]
+  >;
+  setEngine(await load(await readFile(wasm)));
+  const pattern =
+    /- \*\*Example:\*\*\n\n {2}```text\n {2}(=GUM\.\w+\(.*\))\n {2}```\n\n {2}```text\n([\s\S]*?)```/g;
+  const pairs = [...document.matchAll(pattern)];
+  assert.ok(pairs.length >= 43, "Every function needs an example");
+  for (const [, formula, shown] of pairs) {
+    const call = /^=GUM\.(\w+)\((.*)\)$/.exec(formula ?? "");
+    assert.ok(call?.[1] && call[2] !== undefined, `Bad formula: ${String(formula)}`);
+    const text = call[2].replace(
+      /\{([^}]*)\}/g,
+      (_m: string, body: string): string => `[[${body.replaceAll(";", "],[")}]]`,
+    );
+    const args = new Function(`return [${text}]`)() as unknown[];
+    const fn = functions[call[1].toLowerCase()];
+    assert.ok(fn, `No function for ${call[1]}`);
+    const value = fn(...args);
+    const cell = (x: number): string => x.toPrecision(12);
+    const actual =
+      typeof value === "number"
+        ? cell(value)
+        : value.map((row): string => row.map(cell).join(" ")).join("\n");
+    const expected = (shown ?? "")
+      .split("\n")
+      .map((line): string => line.replace(/^ {2}/, ""))
+      .join("\n")
+      .trimEnd();
+    assert.equal(actual, expected, `Example differs: ${String(formula)}`);
+  }
 });
