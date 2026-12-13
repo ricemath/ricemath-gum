@@ -324,15 +324,14 @@ mod mutant_tests {
 
     #[test]
     fn division_rounds_a_power_of_two_residual_upward() {
-        // Given (1 + 2^-106)/(1 - 2^-53), the exact quotient is just
-        // above 1 + 2^-53: its low word rounds to 2^-53.
-        // Subtracting the residual low word instead rounds below that boundary.
-        let half_ulp = Float::powi(2.0_f64, -53);
-        let numerator = Wide(1.0, Float::powi(2.0_f64, -106));
-        let denominator = Wide(1.0, -half_ulp);
+        // Given (7 + 2^-51)/(5 - 2^-104), exact rational arithmetic
+        // rounds the high word to 0x1.6666666666667p0 and its residual
+        // to -0x1.9999999999998p-55 (both inputs are normalized).
+        let numerator = Wide(7.0, Float::powi(2.0_f64, -51));
+        let denominator = Wide(5.0, -Float::powi(2.0_f64, -104));
         let quotient = numerator.div(denominator);
-        assert_eq!(quotient.0.to_bits(), 1.0_f64.to_bits());
-        assert_eq!(quotient.1.to_bits(), half_ulp.to_bits());
+        assert_eq!(quotient.0.to_bits(), 0x3ff6_6666_6666_6667);
+        assert_eq!(quotient.1.to_bits(), 0xbc89_9999_9999_9998);
     }
 
     #[test]
