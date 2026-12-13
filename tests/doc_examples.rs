@@ -34,6 +34,7 @@ fn readme_rust_blocks_have_exact_test_copies() {
 fn readme_examples_run_and_give_the_printed_result() {
     // Given each README example, when it runs, then its output equals the text block after it.
     let readme = include_str!("../README.md");
+    use core::fmt::Write as _;
     let mut wrong = String::new();
     for (index, block) in readme.split("```rust\n").skip(1).enumerate() {
         let (_, after) = block.split_once("```\n").unwrap();
@@ -43,7 +44,7 @@ fn readme_examples_run_and_give_the_printed_result() {
         EXAMPLES[index]().unwrap();
         let actual = PRINTED.with(|out| out.borrow().clone());
         if actual != printed {
-            wrong.push_str(&format!("example {index}: actual {actual:?}\n"));
+            writeln!(wrong, "example {index}: actual {actual:?}").unwrap();
         }
     }
     assert!(wrong.is_empty(), "{wrong}");
@@ -473,7 +474,7 @@ fn guide_errors_identify_correlation_and_buffer_limits() {
 }
 
 // Generated copies of the README examples: each one prints into a buffer that the test compares.
-use std::cell::RefCell;
+use core::cell::RefCell;
 
 thread_local! {
     static PRINTED: RefCell<String> = const { RefCell::new(String::new()) };
@@ -504,7 +505,7 @@ fn readme_example_0() -> Result<(), ricemath_gum::Error> {
     Ok(())
 }
 
-fn readme_example_1() -> Result<(), ricemath_gum::Error> {
+fn readme_example_1() {
     use ricemath_gum::{Error, combined_standard_uncertainty};
     let c = [3.0_f64, 2.0];
     let u = [0.1, -0.2]; // A negative standard uncertainty is not valid.
@@ -513,19 +514,18 @@ fn readme_example_1() -> Result<(), ricemath_gum::Error> {
         Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
         Err(error) => println!("error: {error}"),
     }
-    Ok(())
 }
 
-fn readme_example_2() -> Result<(), ricemath_gum::Error> {
+fn readme_example_2() {
     use ricemath_gum::{Model, Scalar};
     struct Product;
+    let _model = Product;
     impl Model<f64> for Product {
         fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
             x[0] * x[1]
         }
     }
     println!("A model has one method, eval. It reads the inputs and gives the output.");
-    Ok(())
 }
 
 fn readme_example_3() -> Result<(), ricemath_gum::Error> {
@@ -556,6 +556,7 @@ fn readme_example_5() -> Result<(), ricemath_gum::Error> {
 fn readme_example_6() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{Dual, Model, Scalar, sensitivity_coefficients};
     struct Product;
+    let _model = Product;
     impl Model<f64> for Product {
         fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
             x[0] * x[1]
@@ -572,6 +573,7 @@ fn readme_example_6() -> Result<(), ricemath_gum::Error> {
 fn readme_example_7() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{Jet, Model, Scalar, mixed_derivatives};
     struct Product;
+    let _model = Product;
     impl Model<f64> for Product {
         fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
             x[0] * x[1]
@@ -587,6 +589,7 @@ fn readme_example_7() -> Result<(), ricemath_gum::Error> {
 fn readme_example_8() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{Jet, Model, Scalar, second_order_standard_uncertainty};
     struct Product;
+    let _model = Product;
     impl Model<f64> for Product {
         fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
             x[0] * x[1]
@@ -662,6 +665,7 @@ fn readme_example_17() -> Result<(), ricemath_gum::Error> {
 fn readme_example_18() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{Dual, Model, Scalar, uncertainty_budget};
     struct Product;
+    let _model = Product;
     impl Model<f64> for Product {
         fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
             x[0] * x[1]
@@ -677,14 +681,13 @@ fn readme_example_18() -> Result<(), ricemath_gum::Error> {
     Ok(())
 }
 
-fn readme_example_19() -> Result<(), ricemath_gum::Error> {
+fn readme_example_19() {
     use ricemath_gum::uniform_open;
     println!(
         "{} {}",
         uniform_open::<f64>(0),
         uniform_open::<f64>(u64::MAX)
     );
-    Ok(())
 }
 
 fn readme_example_20() -> Result<(), ricemath_gum::Error> {
@@ -765,7 +768,7 @@ fn readme_example_23() -> Result<(), ricemath_gum::Error> {
     }];
     let mut rng = Counter(0); // Use a tested random generator for real work.
     let mut x = [0.0];
-    let mut values = [0.0; 50_000]; // At most 50 000 trials.
+    let mut values = vec![0.0; 50_000]; // At most 50 000 trials.
     let r = monte_carlo_adaptive(&First, &inputs, &mut rng, 0.95, 1, &mut x, &mut values)?;
     println!("{r:?}");
     Ok(())
@@ -773,8 +776,8 @@ fn readme_example_23() -> Result<(), ricemath_gum::Error> {
 
 const EXAMPLES: [fn() -> Result<(), ricemath_gum::Error>; 24] = [
     readme_example_0,
-    readme_example_1,
-    readme_example_2,
+    || Ok(readme_example_1()),
+    || Ok(readme_example_2()),
     readme_example_3,
     readme_example_4,
     readme_example_5,
@@ -791,7 +794,7 @@ const EXAMPLES: [fn() -> Result<(), ricemath_gum::Error>; 24] = [
     readme_example_16,
     readme_example_17,
     readme_example_18,
-    readme_example_19,
+    || Ok(readme_example_19()),
     readme_example_20,
     readme_example_21,
     readme_example_22,
