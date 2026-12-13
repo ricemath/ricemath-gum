@@ -525,7 +525,7 @@ fn readme_example_2() {
             x[0] * x[1]
         }
     }
-    let _ = core::mem::size_of::<Product>();
+    let _ = size_of::<Product>();
     println!("A model has one method, eval. It reads the inputs and gives the output.");
 }
 
