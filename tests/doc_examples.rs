@@ -3,6 +3,8 @@
 
 mod common;
 
+use core::fmt::Write as _;
+
 #[test]
 fn readme_quick_start_replays_reference_values() {
     let report = common::replay::<f64, _>("combined_standard_uncertainty", |_, _, args| {
@@ -34,7 +36,6 @@ fn readme_rust_blocks_have_exact_test_copies() {
 fn readme_examples_run_and_give_the_printed_result() {
     // Given each README example, when it runs, then its output equals the text block after it.
     let readme = include_str!("../README.md");
-    use core::fmt::Write as _;
     let mut wrong = String::new();
     for (index, block) in readme.split("```rust\n").skip(1).enumerate() {
         let (_, after) = block.split_once("```\n").unwrap();
@@ -519,12 +520,12 @@ fn readme_example_1() {
 fn readme_example_2() {
     use ricemath_gum::{Model, Scalar};
     struct Product;
-    let _model = Product;
     impl Model<f64> for Product {
         fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
             x[0] * x[1]
         }
     }
+    let _ = core::mem::size_of::<Product>();
     println!("A model has one method, eval. It reads the inputs and gives the output.");
 }
 
@@ -556,7 +557,6 @@ fn readme_example_5() -> Result<(), ricemath_gum::Error> {
 fn readme_example_6() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{Dual, Model, Scalar, sensitivity_coefficients};
     struct Product;
-    let _model = Product;
     impl Model<f64> for Product {
         fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
             x[0] * x[1]
@@ -573,7 +573,6 @@ fn readme_example_6() -> Result<(), ricemath_gum::Error> {
 fn readme_example_7() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{Jet, Model, Scalar, mixed_derivatives};
     struct Product;
-    let _model = Product;
     impl Model<f64> for Product {
         fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
             x[0] * x[1]
@@ -589,7 +588,6 @@ fn readme_example_7() -> Result<(), ricemath_gum::Error> {
 fn readme_example_8() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{Jet, Model, Scalar, second_order_standard_uncertainty};
     struct Product;
-    let _model = Product;
     impl Model<f64> for Product {
         fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
             x[0] * x[1]
@@ -665,7 +663,6 @@ fn readme_example_17() -> Result<(), ricemath_gum::Error> {
 fn readme_example_18() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{Dual, Model, Scalar, uncertainty_budget};
     struct Product;
-    let _model = Product;
     impl Model<f64> for Product {
         fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
             x[0] * x[1]
@@ -776,8 +773,14 @@ fn readme_example_23() -> Result<(), ricemath_gum::Error> {
 
 const EXAMPLES: [fn() -> Result<(), ricemath_gum::Error>; 24] = [
     readme_example_0,
-    || Ok(readme_example_1()),
-    || Ok(readme_example_2()),
+    || {
+        readme_example_1();
+        Ok(())
+    },
+    || {
+        readme_example_2();
+        Ok(())
+    },
     readme_example_3,
     readme_example_4,
     readme_example_5,
@@ -794,7 +797,10 @@ const EXAMPLES: [fn() -> Result<(), ricemath_gum::Error>; 24] = [
     readme_example_16,
     readme_example_17,
     readme_example_18,
-    || Ok(readme_example_19()),
+    || {
+        readme_example_19();
+        Ok(())
+    },
     readme_example_20,
     readme_example_21,
     readme_example_22,
