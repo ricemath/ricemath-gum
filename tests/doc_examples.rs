@@ -21,14 +21,15 @@ fn readme_rust_blocks_have_exact_test_copies() {
     let test_source = include_str!("doc_examples.rs");
     let normalized = test_source
         .lines()
-        .map(|line| line.strip_prefix("    ").unwrap_or(line))
+        .map(str::trim_start)
         .collect::<Vec<_>>()
         .join("\n");
     let blocks: Vec<_> = readme.split("```rust\n").skip(1).collect();
     assert_eq!(blocks.len(), EXAMPLES.len());
     for block in blocks {
         let (body, _) = block.split_once("```").unwrap();
-        assert!(normalized.contains(body.trim_end()));
+        let flat = body.lines().map(str::trim_start).collect::<Vec<_>>().join("\n");
+        assert!(normalized.contains(flat.trim_end()));
     }
 }
 
@@ -131,7 +132,7 @@ fn guide_pages_have_required_sections_and_exact_test_copies() {
     let source = include_str!("doc_examples.rs");
     let normalized = source
         .lines()
-        .map(|line| line.strip_prefix("    ").unwrap_or(line))
+        .map(str::trim_start)
         .collect::<Vec<_>>()
         .join("\n");
     for link in readme
@@ -506,27 +507,35 @@ fn readme_example_0() -> Result<(), ricemath_gum::Error> {
     Ok(())
 }
 
-fn readme_example_1() {
-    use ricemath_gum::{Error, combined_standard_uncertainty};
-    let c = [3.0_f64, 2.0];
-    let u = [0.1, -0.2]; // A negative standard uncertainty is not valid.
-    match combined_standard_uncertainty(&c, &u) {
-        Ok(uc) => println!("combined = {uc}"),
-        Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
-        Err(error) => println!("error: {error}"),
-    }
+fn readme_example_1() -> Result<(), ricemath_gum::Error> {
+    let run = || -> Result<(), ricemath_gum::Error> {
+        use ricemath_gum::{Error, combined_standard_uncertainty};
+        let c = [3.0_f64, 2.0];
+        let u = [0.1, -0.2]; // A negative standard uncertainty is not valid.
+        match combined_standard_uncertainty(&c, &u) {
+            Ok(uc) => println!("combined = {uc}"),
+            Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+            Err(error) => println!("error: {error}"),
+        }
+        Ok(())
+    };
+    run()
 }
 
-fn readme_example_2() {
-    use ricemath_gum::{Model, Scalar};
-    struct Product;
-    impl Model<f64> for Product {
-        fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
-            x[0] * x[1]
+fn readme_example_2() -> Result<(), ricemath_gum::Error> {
+    let run = || -> Result<(), ricemath_gum::Error> {
+        use ricemath_gum::{Model, Scalar};
+        struct Product;
+        impl Model<f64> for Product {
+            fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
+                x[0] * x[1]
+            }
         }
-    }
-    let _ = size_of::<Product>();
-    println!("A model has one method, eval. It reads the inputs and gives the output.");
+        let _ = size_of::<Product>();
+        println!("A model has one method, eval. It reads the inputs and gives the output.");
+        Ok(())
+    };
+    run()
 }
 
 fn readme_example_3() -> Result<(), ricemath_gum::Error> {
@@ -678,13 +687,17 @@ fn readme_example_18() -> Result<(), ricemath_gum::Error> {
     Ok(())
 }
 
-fn readme_example_19() {
-    use ricemath_gum::uniform_open;
-    println!(
-        "{} {}",
-        uniform_open::<f64>(0),
-        uniform_open::<f64>(u64::MAX)
-    );
+fn readme_example_19() -> Result<(), ricemath_gum::Error> {
+    let run = || -> Result<(), ricemath_gum::Error> {
+        use ricemath_gum::uniform_open;
+        println!(
+            "{} {}",
+            uniform_open::<f64>(0),
+            uniform_open::<f64>(u64::MAX)
+        );
+        Ok(())
+    };
+    run()
 }
 
 fn readme_example_20() -> Result<(), ricemath_gum::Error> {
@@ -773,14 +786,8 @@ fn readme_example_23() -> Result<(), ricemath_gum::Error> {
 
 const EXAMPLES: [fn() -> Result<(), ricemath_gum::Error>; 24] = [
     readme_example_0,
-    || {
-        readme_example_1();
-        Ok(())
-    },
-    || {
-        readme_example_2();
-        Ok(())
-    },
+    readme_example_1,
+    readme_example_2,
     readme_example_3,
     readme_example_4,
     readme_example_5,
@@ -797,10 +804,7 @@ const EXAMPLES: [fn() -> Result<(), ricemath_gum::Error>; 24] = [
     readme_example_16,
     readme_example_17,
     readme_example_18,
-    || {
-        readme_example_19();
-        Ok(())
-    },
+    readme_example_19,
     readme_example_20,
     readme_example_21,
     readme_example_22,
