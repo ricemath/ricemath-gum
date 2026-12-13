@@ -37,7 +37,10 @@ fn coverage_rank_equal_to_sample_count_reports_the_same_error() {
     let mut samples = [0.0_f64, 1.0, 2.0, 3.0];
     assert!(matches!(
         ricemath_gum::mc_summary(&mut samples, 0.9375),
-        Err(Error::InvalidInput { name: "values", reason: "too few values for p" })
+        Err(Error::InvalidInput {
+            name: "values",
+            reason: "too few values for p"
+        })
     ));
 }
 
@@ -45,5 +48,8 @@ fn coverage_rank_equal_to_sample_count_reports_the_same_error() {
 fn student_quantile_clamp_distinguishes_representable_and_overflowing_tails() {
     // Given nu = 1/2, these two tails lie on opposite sides of the f32 range.
     assert!(student_t_quantile(1e-10_f32, 0.5).unwrap().is_finite());
-    assert!(matches!(student_t_quantile(1e-30_f32, 0.5), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        student_t_quantile(1e-30_f32, 0.5),
+        Err(Error::NoValue { .. })
+    ));
 }
