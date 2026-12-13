@@ -16,5 +16,6 @@ function test_examples()
 end
 
 %!test
-%! % Given the function sections of the page, When each example runs, Then its output is the page text.
+%! % Given the function sections of the page, When each example runs,
+%! % Then its output is the page text.
 %! test_examples();
