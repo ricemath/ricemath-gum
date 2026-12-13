@@ -112,7 +112,11 @@ await test("each function example of the page gives the printed result", async (
     const fn = functions[call[1].toLowerCase()];
     assert.ok(fn, `No function for ${call[1]}`);
     const value = fn(...args);
-    const cell = (x: number): string => x.toPrecision(12);
+    const cell = (x: number | boolean): string => {
+      if (typeof x === "boolean") return x ? "TRUE" : "FALSE";
+      assert.equal(typeof x, "number", `Bad cell in ${String(formula)}: ${JSON.stringify(value)}`);
+      return x.toPrecision(12);
+    };
     const actual =
       typeof value === "number"
         ? cell(value)

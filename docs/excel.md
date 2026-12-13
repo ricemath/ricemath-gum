@@ -782,7 +782,7 @@ The namespace is `GUM`. Each section has the formula, the inputs, the result, th
   ```
 
   ```text
-  0.00000000000 0.00000000000 0.00500000000000 1.00000000000
+  0.00000000000 0.00000000000 0.00500000000000 TRUE
   ```
 - **Method:** It calls the same tested core routine as the Rust function of the same name.
 
