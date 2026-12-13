@@ -5,7 +5,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathgum"
 version = "0.1.1"
-description = "Measurement uncertainty in Python: GUM, Welch-Satterthwaite and Monte Carlo (JCGM 101)."
+description = "Find how wrong a measured result can be: the uncertainty of a measurement, in Python."
+keywords = ["uncertainty", "measurement uncertainty", "metrology", "GUM", "JCGM", "Monte Carlo", "Welch-Satterthwaite", "coverage factor", "error propagation"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -14,14 +15,22 @@ dependencies = []
 authors = [{ name = "Kevin J. Rice" }]
 classifiers = [
     "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Education",
     "Intended Audience :: Science/Research",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]
 
