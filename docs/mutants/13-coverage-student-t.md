@@ -90,4 +90,12 @@ mutant can stall forever; its MAX check is not an iteration bound.
 
 ## Validation
 
-Focused tests passed; mutation and gate outcomes are recorded below when complete.
+Focused unit and integration tests passed (22 unit tests in 0.58 s, four integration
+tests in 0.05 s); the final normalized division test also passed in 0.00 s.
+Formatting, clippy and Rust lint checks passed on the first gate attempt, which
+then failed at C compilation because /tmp was full. A retry uses TMPDIR under
+target on the checkout disk. The full mutation command was attempted repeatedly;
+after the TMPDIR retry its unmutated baseline passed in 444 s build + 184 s test.
+The complete 1254-mutant run exceeds the session budget and is requested in
+NEEDS_INPUT.json. No completed full-run survivor list is claimed here.
+Targeted mutation verification and the gate retry remain pending.
