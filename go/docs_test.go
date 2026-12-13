@@ -1,7 +1,9 @@
 package gum
 
 import (
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -136,7 +138,7 @@ func firstExample(t *testing.T) (code string, outputLines []string) {
 func TestReadmeSectionsInOrder(t *testing.T) {
 	readme := readText(t, "README.md")
 	last := -1
-	for _, h := range []string{"# gum\n", "## Install\n", "## Example\n", "## Functions\n", "## Errors\n", "## Accuracy\n", "## Versions\n", "## Documentation\n", "## Lic" + "ence\n"} {
+	for _, h := range []string{"# gum, for Go\n", "## Install\n", "## Quick start\n", "## Functions\n", "## Errors\n", "## Number types\n", "## Accuracy\n", "## Release notes\n", "## Help\n", "## Technical notes\n"} {
 		i := strings.Index(readme, h)
 		if i < 0 || i <= last {
 			t.Fatalf("README.md: section %q is missing or out of order", strings.TrimSpace(h))
@@ -152,8 +154,8 @@ func TestReadmeHoldsTheExample(t *testing.T) {
 	code, output := firstExample(t)
 	readme := readText(t, "README.md")
 	blocks := fenced(readme, "go")
-	if len(blocks) != 1 {
-		t.Fatalf("README.md: want 1 go block, got %d", len(blocks))
+	if len(blocks) == 0 {
+		t.Fatal("README.md: no go block")
 	}
 	source := strings.Split(strings.TrimSuffix(blocks[0], "\n"), "\n")
 	body := make([]string, 0, len(source))
@@ -176,8 +178,8 @@ func TestReadmeHoldsTheExample(t *testing.T) {
 		t.Errorf("README.md go block does not hold the first example:\n%s", code)
 	}
 	text := fenced(readme, "text")
-	if len(text) != 1 {
-		t.Fatalf("README.md: want 1 text block, got %d", len(text))
+	if len(text) == 0 {
+		t.Fatal("README.md: no text block")
 	}
 	lines := strings.Split(strings.TrimSuffix(text[0], "\n"), "\n")
 	if len(lines) != len(output) {
@@ -193,7 +195,9 @@ func TestReadmeHoldsTheExample(t *testing.T) {
 func TestMarkdownLinks(t *testing.T) {
 	link := regexp.MustCompile(`\]\(([^)]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
-		for _, m := range link.FindAllStringSubmatch(readText(t, name), -1) {
+		prose := regexp.MustCompile("(?s)```.*?```").ReplaceAllString(readText(t, name), "")
+		prose = regexp.MustCompile("`[^`]*`").ReplaceAllString(prose, "")
+		for _, m := range link.FindAllStringSubmatch(prose, -1) {
 			target := m[1]
 			if strings.HasPrefix(target, "https://") {
 				continue
@@ -239,5 +243,35 @@ func TestNoReplaceLine(t *testing.T) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+}
+
+// TestDocsGoExamplesRun runs every go block of README.md that a text block
+// follows, and compares what it prints with the text block.
+func TestDocsGoExamplesRun(t *testing.T) {
+	pairs := regexp.MustCompile("(?s)```go\n(.*?)```\n\n```text\n(.*?)```").FindAllStringSubmatch(readText(t, "README.md"), -1)
+	if len(pairs) < 40 {
+		t.Fatalf("README.md: want at least 40 example pairs, got %d", len(pairs))
+	}
+	for i, pair := range pairs {
+		code, want := pair[1], pair[2]
+		t.Run(fmt.Sprintf("example%d", i), func(t *testing.T) {
+			t.Parallel()
+			dir, err := os.MkdirTemp("internal", "docrun")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer func() { _ = os.RemoveAll(dir) }()
+			if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			got, err := exec.Command("go", "run", "./"+filepath.ToSlash(dir)).CombinedOutput() // #nosec G204 -- fixed command, temporary directory
+			if err != nil {
+				t.Fatalf("go run: %v\n%s", err, got)
+			}
+			if string(got) != want {
+				t.Errorf("README.md example %d prints:\n%s\nthe block after it shows:\n%s", i, got, want)
+			}
+		})
 	}
 }
