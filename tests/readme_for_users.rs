@@ -15,7 +15,10 @@ fn readme_starts_with_crate_name_and_sections_are_in_order() {
     let languages = README.find("**Languages:**").expect("no Languages line");
     let install = position("## Install");
     assert!(languages < install, "Languages line after Install");
-    assert!(README[languages..install].contains("calculates"), "no description");
+    assert!(
+        README[languages..install].contains("calculates"),
+        "no description"
+    );
     let order = [
         "## Install",
         "## Quick start",

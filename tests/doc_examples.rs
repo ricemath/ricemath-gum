@@ -59,7 +59,10 @@ fn readme_indexes_every_root_function() {
         let (_, names) = declaration.split_once("::").unwrap();
         for name in names.split(['{', '}', ',']).map(str::trim) {
             if name.starts_with(char::is_lowercase) {
-                assert!(readme.contains(&format!("| [`{name}`](#{name}) |")), "missing {name}");
+                assert!(
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    "missing {name}"
+                );
                 count += 1;
             }
         }
@@ -592,7 +595,10 @@ fn readme_example_8() -> Result<(), ricemath_gum::Error> {
     let x = [2.0_f64, 3.0];
     let u = [0.1, 0.2];
     let mut work = [Jet::constant(0.0); 2];
-    println!("{}", second_order_standard_uncertainty(&Product, &x, &u, &mut work)?);
+    println!(
+        "{}",
+        second_order_standard_uncertainty(&Product, &x, &u, &mut work)?
+    );
     Ok(())
 }
 
@@ -673,7 +679,11 @@ fn readme_example_18() -> Result<(), ricemath_gum::Error> {
 
 fn readme_example_19() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::uniform_open;
-    println!("{} {}", uniform_open::<f64>(0), uniform_open::<f64>(u64::MAX));
+    println!(
+        "{} {}",
+        uniform_open::<f64>(0),
+        uniform_open::<f64>(u64::MAX)
+    );
     Ok(())
 }
 
@@ -699,8 +709,8 @@ fn readme_example_20() -> Result<(), ricemath_gum::Error> {
 fn readme_example_21() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::mc_summary;
     let mut values = [
-        9.8_f64, 10.1, 10.0, 9.9, 10.3, 10.2, 9.7, 10.0, 10.1, 9.9, 10.4, 9.6, 10.0, 10.2, 9.8, 10.1,
-        9.9, 10.0, 10.3, 9.7,
+        9.8_f64, 10.1, 10.0, 9.9, 10.3, 10.2, 9.7, 10.0, 10.1, 9.9, 10.4, 9.6, 10.0, 10.2, 9.8,
+        10.1, 9.9, 10.0, 10.3, 9.7,
     ];
     let s = mc_summary(&mut values, 0.9)?;
     println!("{s:?}");

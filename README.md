@@ -910,8 +910,8 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
 ```rust
 use ricemath_gum::mc_summary;
 let mut values = [
-    9.8_f64, 10.1, 10.0, 9.9, 10.3, 10.2, 9.7, 10.0, 10.1, 9.9, 10.4, 9.6, 10.0, 10.2, 9.8, 10.1,
-    9.9, 10.0, 10.3, 9.7,
+    9.8_f64, 10.1, 10.0, 9.9, 10.3, 10.2, 9.7, 10.0, 10.1, 9.9, 10.4, 9.6, 10.0, 10.2, 9.8,
+    10.1, 9.9, 10.0, 10.3, 9.7,
 ];
 let s = mc_summary(&mut values, 0.9)?;
 println!("{s:?}");
