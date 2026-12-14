@@ -1,6 +1,5 @@
 //! Tests of the batch API: each lane has the bits or the error of the scalar function.
 #![cfg(test)]
-mod common;
 
 use ricemath_gum::batch::{
     BatchError, batch_kernel, type_b_arcsine_batch, type_b_degrees_of_freedom_batch,
