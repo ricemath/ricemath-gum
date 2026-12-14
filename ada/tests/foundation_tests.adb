@@ -1,5 +1,6 @@
 with AUnit.Assertions;
 with Ada.Command_Line;
+with Ricemath_Gum.Generic_Real;
 with Ricemath_Gum.Singles;
 with Ricemath_Gum.Doubles;
 
@@ -31,18 +32,25 @@ package body Foundation_Tests is
    procedure Check_Constants is
       use Numbers;
    begin
-      Assert (Zero = 0.0 and One = 1.0 and Two = 2.0 and Half = 0.5,
-              "exact constants");
+      Assert
+        (Zero = 0.0 and One = 1.0 and Two = 2.0 and Half = 0.5,
+         "exact constants");
       Assert (Pi = Real (Long_Float'(3.141592653589793)), "Rust pi");
-      Assert (Epsilon = 2.0 ** (1 - Real'Machine_Mantissa), "epsilon");
+      Assert (Epsilon = 2.0**(1 - Real'Machine_Mantissa), "epsilon");
       Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
       Assert (Max = Real'Last, "maximum");
-      Assert (Min_Positive = 2.0 ** (Real'Machine_Emin - 1), "minimum");
+      Assert (Min_Positive = 2.0**(Real'Machine_Emin - 1), "minimum");
       Assert (Infinity > Max, "positive infinity");
       Assert (NaN /= NaN, "quiet NaN");
-      Assert (Result'(Kind => Success, Name_Length => 0,
-                      Reason_Length => 0, Value => Half).Value = Half,
-              "success result");
+      Assert
+        (Result'
+             (Kind          => Success,
+              Name_Length   => 0,
+              Reason_Length => 0,
+              Value         => Half)
+           .Value
+         = Half,
+         "success result");
    end Check_Constants;
 
    procedure Constants (Test : in out Fixture) is

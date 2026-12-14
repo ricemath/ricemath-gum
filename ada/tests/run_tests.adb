@@ -7,16 +7,20 @@ with Foundation_Tests;
 
 procedure Run_Tests with SPARK_Mode => Off is
    --  AUnit allocates its test suite.
+   use type AUnit.Status;
    package Caller is new AUnit.Test_Caller (Foundation_Tests.Fixture);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      Result.Add_Test (Caller.Create ("Rust error texts and version",
-                                     Foundation_Tests.Errors'Access));
-      Result.Add_Test (Caller.Create ("Float and Long_Float constants",
-                                     Foundation_Tests.Constants'Access));
+      Result.Add_Test
+        (Caller.Create
+           ("Rust error texts and version", Foundation_Tests.Errors'Access));
+      Result.Add_Test
+        (Caller.Create
+           ("Float and Long_Float constants",
+            Foundation_Tests.Constants'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
