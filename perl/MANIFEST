@@ -29,6 +29,7 @@ t/16-summary.t
 t/17-monte_carlo.t
 t/20-docs.t
 t/21-dist.t
+t/22-pod.t
 t/fixtures/contributions.tsv
 t/fixtures/contributions_f32.tsv
 t/fixtures/coverage_region.tsv
