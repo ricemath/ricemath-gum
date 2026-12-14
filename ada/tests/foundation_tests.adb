@@ -31,15 +31,20 @@ package body Foundation_Tests is
 
    procedure Check_Constants is
       use Numbers;
+      procedure Equal (Actual, Expected : Real; Label_Text : String) is
+      begin
+         Assert (Actual = Expected, Label_Text);
+      end Equal;
    begin
-      Assert
-        (Zero = 0.0 and One = 1.0 and Two = 2.0 and Half = 0.5,
-         "exact constants");
-      Assert (Pi = Real (Long_Float'(3.141592653589793)), "Rust pi");
-      Assert (Epsilon = 2.0**(1 - Real'Machine_Mantissa), "epsilon");
+      Equal (Zero, 0.0, "zero");
+      Equal (One, 1.0, "one");
+      Equal (Two, 2.0, "two");
+      Equal (Half, 0.5, "half");
+      Equal (Pi, Real (Long_Float'(3.141592653589793)), "Rust pi");
+      Equal (Epsilon, 2.0**(1 - Real'Machine_Mantissa), "epsilon");
       Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
-      Assert (Max = Real'Last, "maximum");
-      Assert (Min_Positive = 2.0**(Real'Machine_Emin - 1), "minimum");
+      Equal (Max, Real'Last, "maximum");
+      Equal (Min_Positive, 2.0**(Real'Machine_Emin - 1), "minimum");
       Assert (Infinity > Max, "positive infinity");
       Assert (NaN /= NaN, "quiet NaN");
       Assert
