@@ -31,6 +31,7 @@ package body Foundation_Tests is
 
    procedure Check_Constants is
       use Numbers;
+      procedure Equal (Actual, Expected : Real; Label_Text : String);
       procedure Equal (Actual, Expected : Real; Label_Text : String) is
       begin
          Assert (Actual = Expected, Label_Text);
