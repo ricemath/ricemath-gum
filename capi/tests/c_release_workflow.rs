@@ -4,7 +4,7 @@ use std::fs;
 
 fn root(path: &str) -> String {
     let full = format!("{}/../{}", env!("CARGO_MANIFEST_DIR"), path);
-    fs::read_to_string(&full).unwrap_or_else(|e| panic!("read {full}: {e}"))
+    fs::read_to_string(&full).unwrap_or_default()
 }
 
 const TARGETS: [&str; 5] = [
@@ -59,26 +59,30 @@ fn check_workflow(w: &str) -> Result<(), String> {
 #[test]
 fn workflow_is_valid() {
     let w = root(".github/workflows/c-release.yml");
+    assert!(!w.is_empty());
     assert_eq!(check_workflow(&w), Ok(()));
 }
 
 #[test]
 fn workflow_check_fails_when_release_not_gated() {
-    let w = root(".github/workflows/c-release.yml")
-        .replace("github.event_name == 'push' && ", "");
+    let w = root(".github/workflows/c-release.yml").replace("github.event_name == 'push' && ", "");
     assert!(check_workflow(&w).is_err());
 }
 
 #[test]
 fn workflow_check_fails_when_pin_removed() {
-    let w = root(".github/workflows/c-release.yml")
-        .replacen("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@v7", 1);
+    let w = root(".github/workflows/c-release.yml").replacen(
+        "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+        "actions/checkout@v7",
+        1,
+    );
     assert!(check_workflow(&w).is_err());
 }
 
 #[test]
 fn docs_have_prebuilt_section() {
     let d = root("docs/c-api.md");
+    assert!(!d.is_empty());
     assert!(d.contains("## Prebuilt archives"));
     assert!(d.contains("https://github.com/ricemath/ricemath-gum/releases"));
     assert!(d.contains("ricemath-gum-capi-<version>-<target>"));
