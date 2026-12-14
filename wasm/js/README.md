@@ -128,7 +128,7 @@ The examples in the Functions section use the `gum` object from `load()`.
 
 ### `combinedStandardUncertainty`
 
-- **In plain words:** Tells you how uncertain a result is when you know how uncertain each input is and how much each input changes the result. Use it when the inputs are not linked to each other.
+**In plain words:** Tells you how uncertain a result is when you know how uncertain each input is and how much each input changes the result. Use it when the inputs are not linked to each other.
 - **Call:** `gum.f64.combinedStandardUncertainty(c, u)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -153,7 +153,7 @@ console.log(JSON.stringify(gum.f64.combinedStandardUncertainty([3, 4], [1, 1])))
 
 ### `combinedStandardUncertaintyCorrelated`
 
-- **In plain words:** Tells you how uncertain a result is when some inputs are linked to each other. You give the strength of each link as a correlation number.
+**In plain words:** Tells you how uncertain a result is when some inputs are linked to each other. You give the strength of each link as a correlation number.
 - **Call:** `gum.f64.combinedStandardUncertaintyCorrelated(c, u, r)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -179,7 +179,7 @@ console.log(JSON.stringify(gum.f64.combinedStandardUncertaintyCorrelated([3, 4],
 
 ### `combinedStandardUncertaintyCovariance`
 
-- **In plain words:** Tells you how uncertain a result is when you know the covariance table of the inputs. Use it when you have covariances and not correlations.
+**In plain words:** Tells you how uncertain a result is when you know the covariance table of the inputs. Use it when you have covariances and not correlations.
 - **Call:** `gum.f64.combinedStandardUncertaintyCovariance(c, v)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -204,7 +204,7 @@ console.log(JSON.stringify(gum.f64.combinedStandardUncertaintyCovariance([3, 4],
 
 ### `sensitivityCoefficients`
 
-- **In plain words:** Tells you how much the result changes when you change one input a little. It does this for every input, and it also gives you the result itself. You write the model one time and the library does the rest.
+**In plain words:** Tells you how much the result changes when you change one input a little. It does this for every input, and it also gives you the result itself. You write the model one time and the library does the rest.
 - **Call:** `gum.f64.sensitivityCoefficients(model, x)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -229,7 +229,7 @@ console.log(JSON.stringify(gum.f64.sensitivityCoefficients(1, [2, 3])));
 
 ### `mixedDerivatives`
 
-- **In plain words:** Tells you how the result changes when you change two inputs together. You need it when the first-order sensitivities are not enough.
+**In plain words:** Tells you how the result changes when you change two inputs together. You need it when the first-order sensitivities are not enough.
 - **Call:** `gum.f64.mixedDerivatives(model, i, j, x)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -256,7 +256,7 @@ console.log(JSON.stringify(gum.f64.mixedDerivatives(1, 0, 1, [2, 3])));
 
 ### `secondOrderStandardUncertainty`
 
-- **In plain words:** Tells you how uncertain a result is when the model bends a lot. The simple method can be too small then. Use this one when the inputs are independent and follow the normal distribution.
+**In plain words:** Tells you how uncertain a result is when the model bends a lot. The simple method can be too small then. Use this one when the inputs are independent and follow the normal distribution.
 - **Call:** `gum.f64.secondOrderStandardUncertainty(model, x, u)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -282,7 +282,7 @@ console.log(JSON.stringify(gum.f64.secondOrderStandardUncertainty(1, [1, 2], [0.
 
 ### `effectiveDegreesOfFreedom`
 
-- **In plain words:** Tells you how much data supports the final uncertainty. You need it to choose the right coverage factor when some inputs come from few measurements.
+**In plain words:** Tells you how much data supports the final uncertainty. You need it to choose the right coverage factor when some inputs come from few measurements.
 - **Call:** `gum.f64.effectiveDegreesOfFreedom(c, u, nu)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -308,7 +308,7 @@ console.log(JSON.stringify(gum.f64.effectiveDegreesOfFreedom([3, 4], [1, 1], [10
 
 ### `typeBDegreesOfFreedom`
 
-- **In plain words:** Tells you how many degrees of freedom to use for an uncertainty that does not come from repeated measurements. You say how sure you are of that uncertainty.
+**In plain words:** Tells you how many degrees of freedom to use for an uncertainty that does not come from repeated measurements. You say how sure you are of that uncertainty.
 - **Call:** `gum.f64.typeBDegreesOfFreedom(relative_uncertainty)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -332,7 +332,7 @@ console.log(JSON.stringify(gum.f64.typeBDegreesOfFreedom(0.1)));
 
 ### `normalCdf`
 
-- **In plain words:** Tells you how likely it is that a normal value is at or below a given number. The number is counted in standard deviations from the mean.
+**In plain words:** Tells you how likely it is that a normal value is at or below a given number. The number is counted in standard deviations from the mean.
 - **Call:** `gum.f64.normalCdf(z)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -356,7 +356,7 @@ console.log(JSON.stringify(gum.f64.normalCdf(1.96)));
 
 ### `normalQuantile`
 
-- **In plain words:** Tells you which value has a given share of the normal values below it. It is the opposite of `normal_cdf`.
+**In plain words:** Tells you which value has a given share of the normal values below it. It is the opposite of `normal_cdf`.
 - **Call:** `gum.f64.normalQuantile(p)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -380,7 +380,7 @@ console.log(JSON.stringify(gum.f64.normalQuantile(0.975)));
 
 ### `studentTCdf`
 
-- **In plain words:** Tells you how likely it is that a Student t value is at or below a given number. Use it when you have little data.
+**In plain words:** Tells you how likely it is that a Student t value is at or below a given number. Use it when you have little data.
 - **Call:** `gum.f64.studentTCdf(t, nu)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -405,7 +405,7 @@ console.log(JSON.stringify(gum.f64.studentTCdf(2, 10)));
 
 ### `studentTQuantile`
 
-- **In plain words:** Tells you which Student t value has a given share of the values below it. It is the opposite of `student_t_cdf`.
+**In plain words:** Tells you which Student t value has a given share of the values below it. It is the opposite of `student_t_cdf`.
 - **Call:** `gum.f64.studentTQuantile(p, nu)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -430,7 +430,7 @@ console.log(JSON.stringify(gum.f64.studentTQuantile(0.975, 10)));
 
 ### `coverageFactor`
 
-- **In plain words:** Tells you by which number to multiply the combined uncertainty to get a range that holds the true value with the chance you want. Use 0.95 for the usual range of 95 in 100.
+**In plain words:** Tells you by which number to multiply the combined uncertainty to get a range that holds the true value with the chance you want. Use 0.95 for the usual range of 95 in 100.
 - **Call:** `gum.f64.coverageFactor(p, nu)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -455,7 +455,7 @@ console.log(JSON.stringify(gum.f64.coverageFactor(0.95, 10)));
 
 ### `expandedUncertainty`
 
-- **In plain words:** Tells you the wide range around your result that holds the true value with the chance you want. It is the number that you report with a result.
+**In plain words:** Tells you the wide range around your result that holds the true value with the chance you want. It is the number that you report with a result.
 - **Call:** `gum.f64.expandedUncertainty(u_c, p, nu)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -481,7 +481,7 @@ console.log(JSON.stringify(gum.f64.expandedUncertainty(0.5, 0.95, 10)));
 
 ### `coverageProbability`
 
-- **In plain words:** Tells you how likely it is that the true value is inside a range of a given width. It is the opposite of `coverage_factor`.
+**In plain words:** Tells you how likely it is that the true value is inside a range of a given width. It is the opposite of `coverage_factor`.
 - **Call:** `gum.f64.coverageProbability(k, nu)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -506,7 +506,7 @@ console.log(JSON.stringify(gum.f64.coverageProbability(2, 10)));
 
 ### `uncertaintyBudget`
 
-- **In plain words:** Does the whole job in one call. It finds the result, its uncertainty and the range to report. Use it when you want one answer and not each step.
+**In plain words:** Does the whole job in one call. It finds the result, its uncertainty and the range to report. Use it when you want one answer and not each step.
 - **Call:** `gum.f64.uncertaintyBudget(model, p, x, u, nu, r)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -535,7 +535,7 @@ console.log(JSON.stringify(gum.f64.uncertaintyBudget(1, 0.95, [2, 3], [0.1, 0.1]
 
 ### `uniformOpen`
 
-- **In plain words:** Turns random bits into a random number between 0 and 1. The number is never exactly 0 and never exactly 1.
+**In plain words:** Turns random bits into a random number between 0 and 1. The number is never exactly 0 and never exactly 1.
 - **Call:** `gum.f64.uniformOpen(bits)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -559,7 +559,7 @@ console.log(JSON.stringify(gum.f64.uniformOpen(1n)));
 
 ### `sample`
 
-- **In plain words:** Draws one random value from a distribution that you describe. Use it to try one possible value of an input.
+**In plain words:** Draws one random value from a distribution that you describe. Use it to try one possible value of an input.
 - **Call:** `gum.f64.sample(kind, a, b, c, seed)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -587,7 +587,7 @@ console.log(JSON.stringify(gum.f64.sample(0, 10, 2, 0, 1n)));
 
 ### `mcSummary`
 
-- **In plain words:** Turns a long list of Monte Carlo results into a mean, an uncertainty and a range. Use it when you ran the trials yourself.
+**In plain words:** Turns a long list of Monte Carlo results into a mean, an uncertainty and a range. Use it when you ran the trials yourself.
 - **Call:** `gum.f64.mcSummary(p, values)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -612,7 +612,7 @@ console.log(JSON.stringify(gum.f64.mcSummary(0.95, Array.from({ length: 100 }, (
 
 ### `monteCarloFixed`
 
-- **In plain words:** Finds the uncertainty of a result by trying a fixed number of random inputs. Use it when the simple method does not fit your model.
+**In plain words:** Finds the uncertainty of a result by trying a fixed number of random inputs. Use it when the simple method does not fit your model.
 - **Call:** `gum.f64.monteCarloFixed(model, p, seed, trials, distributions)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -640,7 +640,7 @@ console.log(JSON.stringify(gum.f64.monteCarloFixed(1, 0.95, 1n, 1000, [0, 2, 0.1
 
 ### `monteCarloAdaptive`
 
-- **In plain words:** Finds the uncertainty by trying batches of random inputs until the answer is stable. Use it when you do not know how many trials you need.
+**In plain words:** Finds the uncertainty by trying batches of random inputs until the answer is stable. Use it when you do not know how many trials you need.
 - **Call:** `gum.f64.monteCarloAdaptive(model, p, seed, capacity, significant_digits, distributions)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -669,7 +669,7 @@ console.log(JSON.stringify(gum.f64.monteCarloAdaptive(1, 0.95, 1n, 200000, 2, [0
 
 ### `typeAEvaluation`
 
-- **In plain words:** Finds the mean of repeated readings and the uncertainty of that mean. Use it when you measured the same thing many times.
+**In plain words:** Finds the mean of repeated readings and the uncertainty of that mean. Use it when you measured the same thing many times.
 - **Call:** `gum.f64.typeAEvaluation(values)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -693,7 +693,7 @@ console.log(JSON.stringify(gum.f64.typeAEvaluation([9.8, 10.1, 10.0, 9.9, 10.2])
 
 ### `typeACovarianceOfMeans`
 
-- **In plain words:** Tells you how two sets of repeated readings vary together. Use it when you read two quantities at the same times.
+**In plain words:** Tells you how two sets of repeated readings vary together. Use it when you read two quantities at the same times.
 - **Call:** `gum.f64.typeACovarianceOfMeans(x, y)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -718,7 +718,7 @@ console.log(JSON.stringify(gum.f64.typeACovarianceOfMeans([1, 2, 3, 4], [2, 4, 5
 
 ### `typeACorrelation`
 
-- **In plain words:** Tells you how strongly two sets of repeated readings are linked, as one number from -1 to 1.
+**In plain words:** Tells you how strongly two sets of repeated readings are linked, as one number from -1 to 1.
 - **Call:** `gum.f64.typeACorrelation(x, y)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -743,7 +743,7 @@ console.log(JSON.stringify(gum.f64.typeACorrelation([1, 2, 3, 4], [2, 4, 5, 9]))
 
 ### `typeBRectangular`
 
-- **In plain words:** Turns the limits of a device, such as "plus or minus 1", into a standard uncertainty. Use it when every value inside the limits is equally likely.
+**In plain words:** Turns the limits of a device, such as "plus or minus 1", into a standard uncertainty. Use it when every value inside the limits is equally likely.
 - **Call:** `gum.f64.typeBRectangular(half_width)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -767,7 +767,7 @@ console.log(JSON.stringify(gum.f64.typeBRectangular(1)));
 
 ### `typeBTriangular`
 
-- **In plain words:** Turns limits into a standard uncertainty when values near the middle are most likely.
+**In plain words:** Turns limits into a standard uncertainty when values near the middle are most likely.
 - **Call:** `gum.f64.typeBTriangular(half_width)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -791,7 +791,7 @@ console.log(JSON.stringify(gum.f64.typeBTriangular(1)));
 
 ### `typeBArcsine`
 
-- **In plain words:** Turns limits into a standard uncertainty when values near the two ends are most likely. A value that swings up and down, like a room temperature, can do this.
+**In plain words:** Turns limits into a standard uncertainty when values near the two ends are most likely. A value that swings up and down, like a room temperature, can do this.
 - **Call:** `gum.f64.typeBArcsine(half_width)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -815,7 +815,7 @@ console.log(JSON.stringify(gum.f64.typeBArcsine(1)));
 
 ### `typeBTrapezoidal`
 
-- **In plain words:** Turns limits into a standard uncertainty for a trapezoid-shaped spread. It lies between the rectangular and the triangular case.
+**In plain words:** Turns limits into a standard uncertainty for a trapezoid-shaped spread. It lies between the rectangular and the triangular case.
 - **Call:** `gum.f64.typeBTrapezoidal(half_width, beta)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -840,7 +840,7 @@ console.log(JSON.stringify(gum.f64.typeBTrapezoidal(1, 0.5)));
 
 ### `typeBCurvilinearTrapezoidal`
 
-- **In plain words:** Turns limits into a standard uncertainty when the limits themselves are not exactly known (a curved trapezoid).
+**In plain words:** Turns limits into a standard uncertainty when the limits themselves are not exactly known (a curved trapezoid).
 - **Call:** `gum.f64.typeBCurvilinearTrapezoidal(half_width, d)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -865,7 +865,7 @@ console.log(JSON.stringify(gum.f64.typeBCurvilinearTrapezoidal(1, 0.1)));
 
 ### `uncertaintyContributions`
 
-- **In plain words:** Shows how much each input adds to the uncertainty of the result.
+**In plain words:** Shows how much each input adds to the uncertainty of the result.
 - **Call:** `gum.f64.uncertaintyContributions(c, u)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -890,7 +890,7 @@ console.log(JSON.stringify(gum.f64.uncertaintyContributions([3, 4], [1, 1])));
 
 ### `contributionShares`
 
-- **In plain words:** Shows what share of the total variance each input causes. The shares add up to 1.
+**In plain words:** Shows what share of the total variance each input causes. The shares add up to 1.
 - **Call:** `gum.f64.contributionShares(c, u)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -915,7 +915,7 @@ console.log(JSON.stringify(gum.f64.contributionShares([3, 4], [1, 1])));
 
 ### `relativeUncertaintyPowerModel`
 
-- **In plain words:** Finds the relative uncertainty of a result that is a product of inputs, each raised to a power. A relative uncertainty is the uncertainty divided by the value.
+**In plain words:** Finds the relative uncertainty of a result that is a product of inputs, each raised to a power. A relative uncertainty is the uncertainty divided by the value.
 - **Call:** `gum.f64.relativeUncertaintyPowerModel(p, x, u)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -941,7 +941,7 @@ console.log(JSON.stringify(gum.f64.relativeUncertaintyPowerModel([1, 2], [2, 3],
 
 ### `outputCovariance`
 
-- **In plain words:** Finds how several results vary together when they share the same inputs.
+**In plain words:** Finds how several results vary together when they share the same inputs.
 - **Call:** `gum.f64.outputCovariance(m, c, v)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -967,7 +967,7 @@ console.log(JSON.stringify(gum.f64.outputCovariance(2, [1, 2, 3, 4], [1, 0, 0, 1
 
 ### `outputCorrelation`
 
-- **In plain words:** Turns the covariance matrix of several results into a correlation matrix.
+**In plain words:** Turns the covariance matrix of several results into a correlation matrix.
 - **Call:** `gum.f64.outputCorrelation(m, u_y)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -992,7 +992,7 @@ console.log(JSON.stringify(gum.f64.outputCorrelation(2, [1, 0.5, 0.5, 4])));
 
 ### `coverageFactorTrapezoidal`
 
-- **In plain words:** Finds the coverage factor for a result with a trapezoid-shaped spread.
+**In plain words:** Finds the coverage factor for a result with a trapezoid-shaped spread.
 - **Call:** `gum.f64.coverageFactorTrapezoidal(p, beta)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -1017,7 +1017,7 @@ console.log(JSON.stringify(gum.f64.coverageFactorTrapezoidal(0.95, 0.5)));
 
 ### `coverageProbabilityTrapezoidal`
 
-- **In plain words:** Finds the coverage probability for a given coverage factor when the spread is a trapezoid.
+**In plain words:** Finds the coverage probability for a given coverage factor when the spread is a trapezoid.
 - **Call:** `gum.f64.coverageProbabilityTrapezoidal(k, beta)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -1042,7 +1042,7 @@ console.log(JSON.stringify(gum.f64.coverageProbabilityTrapezoidal(2, 0.5)));
 
 ### `coverageFactorArcsine`
 
-- **In plain words:** Finds the coverage factor for a result with an arcsine spread.
+**In plain words:** Finds the coverage factor for a result with an arcsine spread.
 - **Call:** `gum.f64.coverageFactorArcsine(p)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -1066,7 +1066,7 @@ console.log(JSON.stringify(gum.f64.coverageFactorArcsine(0.95)));
 
 ### `coverageRegionProbability`
 
-- **In plain words:** Finds the coverage probability of a region around several results at once.
+**In plain words:** Finds the coverage probability of a region around several results at once.
 - **Call:** `gum.f64.coverageRegionProbability(k, m)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -1091,7 +1091,7 @@ console.log(JSON.stringify(gum.f64.coverageRegionProbability(2, 2)));
 
 ### `coverageRegionFactor`
 
-- **In plain words:** Finds the coverage factor of a region around several results at once.
+**In plain words:** Finds the coverage factor of a region around several results at once.
 - **Call:** `gum.f64.coverageRegionFactor(p, m)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -1116,7 +1116,7 @@ console.log(JSON.stringify(gum.f64.coverageRegionFactor(0.95, 2)));
 
 ### `mcMultivariateSummary`
 
-- **In plain words:** Turns the Monte Carlo values of several results into an estimate and a covariance matrix.
+**In plain words:** Turns the Monte Carlo values of several results into an estimate and a covariance matrix.
 - **Call:** `gum.f64.mcMultivariateSummary(m, values)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -1141,7 +1141,7 @@ console.log(JSON.stringify(gum.f64.mcMultivariateSummary(2, [1, 2, 2, 3, 3, 4, 4
 
 ### `mcCoverageRegionFactor`
 
-- **In plain words:** Finds the coverage factor of a region around several results from Monte Carlo values.
+**In plain words:** Finds the coverage factor of a region around several results from Monte Carlo values.
 - **Call:** `gum.f64.mcCoverageRegionFactor(m, p, estimate, covariance, values)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -1169,7 +1169,7 @@ console.log(JSON.stringify(gum.f64.mcCoverageRegionFactor(2, 0.95, [2.5, 3.75], 
 
 ### `monteCarloFixedCorrelated`
 
-- **In plain words:** Finds the uncertainty by trying a fixed number of random inputs that are linked to each other. The inputs follow a normal spread with a covariance matrix.
+**In plain words:** Finds the uncertainty by trying a fixed number of random inputs that are linked to each other. The inputs follow a normal spread with a covariance matrix.
 - **Call:** `gum.f64.monteCarloFixedCorrelated(model, p, seed, trials, mean, v)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 
@@ -1198,7 +1198,7 @@ console.log(JSON.stringify(gum.f64.monteCarloFixedCorrelated(0, 0.95, 1n, 1000, 
 
 ### `gumValidation`
 
-- **In plain words:** Checks if the simple GUM range agrees with the Monte Carlo range for the same result.
+**In plain words:** Checks if the simple GUM range agrees with the Monte Carlo range for the same result.
 - **Call:** `gum.f64.gumValidation(y, u_expanded, low, high, u_mc, significant_digits)`. The same call on `gum.f32` rounds each argument to single precision (32 bits) and gives a `number`.
 - **Inputs:**
 

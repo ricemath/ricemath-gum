@@ -136,9 +136,9 @@ Each call returns an `int32_t` status and writes its result to `out`.
 
 Three helpers have no `detail` argument: `const char *rm_gum_version(void)`, `int32_t rm_gum_error_kind(int32_t code)` and `const char *rm_gum_error_kind_name(int32_t code)`.
 
-### `rm_gum_combined_standard_uncertainty`
+### `combined_standard_uncertainty`
 
-- **In plain words:** Tells you how uncertain a result is when you know how uncertain each input is and how much each input changes the result. Use it when the inputs are not linked to each other.
+**In plain words:** Tells you how uncertain a result is when you know how uncertain each input is and how much each input changes the result. Use it when the inputs are not linked to each other.
 - **Call:**
 
 ```c
@@ -175,9 +175,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** It adds the squares of each coefficient times its uncertainty and takes the square root.
 
-### `rm_gum_combined_standard_uncertainty_correlated`
+### `combined_standard_uncertainty_correlated`
 
-- **In plain words:** Tells you how uncertain a result is when some inputs are linked to each other. You give the strength of each link as a correlation number.
+**In plain words:** Tells you how uncertain a result is when some inputs are linked to each other. You give the strength of each link as a correlation number.
 - **Call:**
 
 ```c
@@ -216,9 +216,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** It adds the products of two coefficients, two uncertainties and their correlation for every pair of inputs, then takes the square root.
 
-### `rm_gum_combined_standard_uncertainty_covariance`
+### `combined_standard_uncertainty_covariance`
 
-- **In plain words:** Tells you how uncertain a result is when you know the covariance table of the inputs. Use it when you have covariances and not correlations.
+**In plain words:** Tells you how uncertain a result is when you know the covariance table of the inputs. Use it when you have covariances and not correlations.
 - **Call:**
 
 ```c
@@ -255,9 +255,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** It adds the products of two coefficients and their covariance for every pair of inputs, then takes the square root.
 
-### `rm_gum_sensitivity_coefficients`
+### `sensitivity_coefficients`
 
-- **In plain words:** Tells you how much the result changes when you change one input a little. It does this for every input, and it also gives you the result itself. You write the model one time and the library does the rest.
+**In plain words:** Tells you how much the result changes when you change one input a little. It does this for every input, and it also gives you the result itself. You write the model one time and the library does the rest.
 - **Call:**
 
 ```c
@@ -284,9 +284,9 @@ int32_t rm_gum_sensitivity_coefficients_f32(rm_gum_taylor_fn_f32 model, void *mo
 
 - **Method:** It runs the model once for each input with dual numbers, which gives exact derivatives and needs no step size.
 
-### `rm_gum_mixed_derivatives`
+### `mixed_derivatives`
 
-- **In plain words:** Tells you how the result changes when you change two inputs together. You need it when the first-order sensitivities are not enough.
+**In plain words:** Tells you how the result changes when you change two inputs together. You need it when the first-order sensitivities are not enough.
 - **Call:**
 
 ```c
@@ -314,9 +314,9 @@ int32_t rm_gum_mixed_derivatives_f32(rm_gum_taylor_fn_f32 model, void *model_ctx
 
 - **Method:** It runs the model with jets, which carry the derivatives through each step of the calculation.
 
-### `rm_gum_second_order_standard_uncertainty`
+### `second_order_standard_uncertainty`
 
-- **In plain words:** Tells you how uncertain a result is when the model bends a lot. The simple method can be too small then. Use this one when the inputs are independent and follow the normal distribution.
+**In plain words:** Tells you how uncertain a result is when the model bends a lot. The simple method can be too small then. Use this one when the inputs are independent and follow the normal distribution.
 - **Call:**
 
 ```c
@@ -343,9 +343,9 @@ int32_t rm_gum_second_order_standard_uncertainty_f32(rm_gum_taylor_fn_f32 model,
 
 - **Method:** It adds the second derivatives of the model to the first-order sum, using jets.
 
-### `rm_gum_effective_degrees_of_freedom`
+### `effective_degrees_of_freedom`
 
-- **In plain words:** Tells you how much data supports the final uncertainty. You need it to choose the right coverage factor when some inputs come from few measurements.
+**In plain words:** Tells you how much data supports the final uncertainty. You need it to choose the right coverage factor when some inputs come from few measurements.
 - **Call:**
 
 ```c
@@ -384,9 +384,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** It uses the Welch-Satterthwaite formula, which divides the fourth power of the combined uncertainty by the sum of each contribution to the fourth power over its degrees of freedom.
 
-### `rm_gum_type_b_degrees_of_freedom`
+### `type_b_degrees_of_freedom`
 
-- **In plain words:** Tells you how many degrees of freedom to use for an uncertainty that does not come from repeated measurements. You say how sure you are of that uncertainty.
+**In plain words:** Tells you how many degrees of freedom to use for an uncertainty that does not come from repeated measurements. You say how sure you are of that uncertainty.
 - **Call:**
 
 ```c
@@ -420,9 +420,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** It divides 1 by two times the square of the relative uncertainty.
 
-### `rm_gum_normal_cdf`
+### `normal_cdf`
 
-- **In plain words:** Tells you how likely it is that a normal value is at or below a given number. The number is counted in standard deviations from the mean.
+**In plain words:** Tells you how likely it is that a normal value is at or below a given number. The number is counted in standard deviations from the mean.
 - **Call:**
 
 ```c
@@ -456,9 +456,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** It evaluates the normal distribution function with the error function.
 
-### `rm_gum_normal_quantile`
+### `normal_quantile`
 
-- **In plain words:** Tells you which value has a given share of the normal values below it. It is the opposite of `normal_cdf`.
+**In plain words:** Tells you which value has a given share of the normal values below it. It is the opposite of `normal_cdf`.
 - **Call:**
 
 ```c
@@ -492,9 +492,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** It inverts the normal distribution function with a rational approximation and a refinement step.
 
-### `rm_gum_student_t_cdf`
+### `student_t_cdf`
 
-- **In plain words:** Tells you how likely it is that a Student t value is at or below a given number. Use it when you have little data.
+**In plain words:** Tells you how likely it is that a Student t value is at or below a given number. Use it when you have little data.
 - **Call:**
 
 ```c
@@ -529,9 +529,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** It uses the regularized incomplete beta function.
 
-### `rm_gum_student_t_quantile`
+### `student_t_quantile`
 
-- **In plain words:** Tells you which Student t value has a given share of the values below it. It is the opposite of `student_t_cdf`.
+**In plain words:** Tells you which Student t value has a given share of the values below it. It is the opposite of `student_t_cdf`.
 - **Call:**
 
 ```c
@@ -566,9 +566,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** It searches for the value whose cumulative probability equals `p`.
 
-### `rm_gum_coverage_factor`
+### `coverage_factor`
 
-- **In plain words:** Tells you by which number to multiply the combined uncertainty to get a range that holds the true value with the chance you want. Use 0.95 for the usual range of 95 in 100.
+**In plain words:** Tells you by which number to multiply the combined uncertainty to get a range that holds the true value with the chance you want. Use 0.95 for the usual range of 95 in 100.
 - **Call:**
 
 ```c
@@ -603,9 +603,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** It takes the quantile of the Student t distribution, or of the normal distribution for infinite `nu`, for a symmetric range.
 
-### `rm_gum_expanded_uncertainty`
+### `expanded_uncertainty`
 
-- **In plain words:** Tells you the wide range around your result that holds the true value with the chance you want. It is the number that you report with a result.
+**In plain words:** Tells you the wide range around your result that holds the true value with the chance you want. It is the number that you report with a result.
 - **Call:**
 
 ```c
@@ -641,9 +641,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** It multiplies `u_c` by the coverage factor.
 
-### `rm_gum_coverage_probability`
+### `coverage_probability`
 
-- **In plain words:** Tells you how likely it is that the true value is inside a range of a given width. It is the opposite of `coverage_factor`.
+**In plain words:** Tells you how likely it is that the true value is inside a range of a given width. It is the opposite of `coverage_factor`.
 - **Call:**
 
 ```c
@@ -678,9 +678,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** It takes the probability that a Student t value, or a normal value, lies between minus `k` and `k`.
 
-### `rm_gum_uncertainty_budget`
+### `uncertainty_budget`
 
-- **In plain words:** Does the whole job in one call. It finds the result, its uncertainty and the range to report. Use it when you want one answer and not each step.
+**In plain words:** Does the whole job in one call. It finds the result, its uncertainty and the range to report. Use it when you want one answer and not each step.
 - **Call:**
 
 ```c
@@ -711,9 +711,9 @@ int32_t rm_gum_uncertainty_budget_f32(rm_gum_taylor_fn_f32 model, void *model_ct
 
 - **Method:** It runs the sensitivity, combination, degrees-of-freedom and coverage steps in this order.
 
-### `rm_gum_uniform_open`
+### `uniform_open`
 
-- **In plain words:** Turns random bits into a random number between 0 and 1. The number is never exactly 0 and never exactly 1.
+**In plain words:** Turns random bits into a random number between 0 and 1. The number is never exactly 0 and never exactly 1.
 - **Call:**
 
 ```c
@@ -747,9 +747,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** It uses the top bits of the integer and adds one half, so that the value is exact.
 
-### `rm_gum_sample`
+### `sample`
 
-- **In plain words:** Draws one random value from a distribution that you describe. Use it to try one possible value of an input.
+**In plain words:** Draws one random value from a distribution that you describe. Use it to try one possible value of an input.
 - **Call:**
 
 ```c
@@ -775,9 +775,9 @@ int32_t rm_gum_sample_f32(const rm_gum_distribution_f32 *distribution, rm_gum_ra
 
 - **Method:** It uses the Box-Muller method for the normal distribution and the Marsaglia-Tsang method for the gamma draw of the Student t distribution.
 
-### `rm_gum_mc_summary`
+### `mc_summary`
 
-- **In plain words:** Turns a long list of Monte Carlo results into a mean, an uncertainty and a range. Use it when you ran the trials yourself.
+**In plain words:** Turns a long list of Monte Carlo results into a mean, an uncertainty and a range. Use it when you ran the trials yourself.
 - **Call:**
 
 ```c
@@ -814,9 +814,9 @@ printf("%d %.15g %.15g %.15g %.15g\n", status, out.mean, out.standard_uncertaint
 
 - **Method:** It sorts the values, finds the mean and standard deviation, and reads the range ends from the sorted list.
 
-### `rm_gum_monte_carlo_fixed`
+### `monte_carlo_fixed`
 
-- **In plain words:** Finds the uncertainty of a result by trying a fixed number of random inputs. Use it when the simple method does not fit your model.
+**In plain words:** Finds the uncertainty of a result by trying a fixed number of random inputs. Use it when the simple method does not fit your model.
 - **Call:**
 
 ```c
@@ -847,9 +847,9 @@ int32_t rm_gum_monte_carlo_fixed_f32(rm_gum_model_fn_f32 model, void *model_ctx,
 
 - **Method:** It draws each input, runs the model, and summarises all values with `mc_summary`.
 
-### `rm_gum_monte_carlo_adaptive`
+### `monte_carlo_adaptive`
 
-- **In plain words:** Finds the uncertainty by trying batches of random inputs until the answer is stable. Use it when you do not know how many trials you need.
+**In plain words:** Finds the uncertainty by trying batches of random inputs until the answer is stable. Use it when you do not know how many trials you need.
 - **Call:**
 
 ```c
@@ -881,9 +881,9 @@ int32_t rm_gum_monte_carlo_adaptive_f32(rm_gum_model_fn_f32 model, void *model_c
 
 - **Method:** It adds batches of 10,000 trials and stops when the results agree to the digits you asked for.
 
-### `rm_gum_type_a_evaluation`
+### `type_a_evaluation`
 
-- **In plain words:** Finds the mean of repeated readings and the uncertainty of that mean. Use it when you measured the same thing many times.
+**In plain words:** Finds the mean of repeated readings and the uncertainty of that mean. Use it when you measured the same thing many times.
 - **Call:**
 
 ```c
@@ -918,9 +918,9 @@ printf("%d %.15g %.15g %.15g %.15g\n", status, out[0], out[1], out[2], out[3]);
 
 - **Method:** Evaluate repeated observations with compensated mean and squared-deviation sums.
 
-### `rm_gum_type_a_covariance_of_means`
+### `type_a_covariance_of_means`
 
-- **In plain words:** Tells you how two sets of repeated readings vary together. Use it when you read two quantities at the same times.
+**In plain words:** Tells you how two sets of repeated readings vary together. Use it when you read two quantities at the same times.
 - **Call:**
 
 ```c
@@ -957,9 +957,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** Covariance of the means of paired observations, in the product of their units.
 
-### `rm_gum_type_a_correlation`
+### `type_a_correlation`
 
-- **In plain words:** Tells you how strongly two sets of repeated readings are linked, as one number from -1 to 1.
+**In plain words:** Tells you how strongly two sets of repeated readings are linked, as one number from -1 to 1.
 - **Call:**
 
 ```c
@@ -996,9 +996,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** Dimensionless correlation of the means of paired observations.
 
-### `rm_gum_type_b_rectangular`
+### `type_b_rectangular`
 
-- **In plain words:** Turns the limits of a device, such as "plus or minus 1", into a standard uncertainty. Use it when every value inside the limits is equally likely.
+**In plain words:** Turns the limits of a device, such as "plus or minus 1", into a standard uncertainty. Use it when every value inside the limits is equally likely.
 - **Call:**
 
 ```c
@@ -1032,9 +1032,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** Standard uncertainty of rectangular bounds: `a / sqrt(3)`.
 
-### `rm_gum_type_b_triangular`
+### `type_b_triangular`
 
-- **In plain words:** Turns limits into a standard uncertainty when values near the middle are most likely.
+**In plain words:** Turns limits into a standard uncertainty when values near the middle are most likely.
 - **Call:**
 
 ```c
@@ -1068,9 +1068,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** Standard uncertainty of symmetric triangular bounds: `a / sqrt(6)`.
 
-### `rm_gum_type_b_arcsine`
+### `type_b_arcsine`
 
-- **In plain words:** Turns limits into a standard uncertainty when values near the two ends are most likely. A value that swings up and down, like a room temperature, can do this.
+**In plain words:** Turns limits into a standard uncertainty when values near the two ends are most likely. A value that swings up and down, like a room temperature, can do this.
 - **Call:**
 
 ```c
@@ -1104,9 +1104,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** Standard uncertainty of symmetric arcsine bounds: `a / sqrt(2)`.
 
-### `rm_gum_type_b_trapezoidal`
+### `type_b_trapezoidal`
 
-- **In plain words:** Turns limits into a standard uncertainty for a trapezoid-shaped spread. It lies between the rectangular and the triangular case.
+**In plain words:** Turns limits into a standard uncertainty for a trapezoid-shaped spread. It lies between the rectangular and the triangular case.
 - **Call:**
 
 ```c
@@ -1141,9 +1141,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** Standard uncertainty of symmetric trapezoidal bounds: `a sqrt((1 + beta^2)/6)`.
 
-### `rm_gum_type_b_curvilinear_trapezoidal`
+### `type_b_curvilinear_trapezoidal`
 
-- **In plain words:** Turns limits into a standard uncertainty when the limits themselves are not exactly known (a curved trapezoid).
+**In plain words:** Turns limits into a standard uncertainty when the limits themselves are not exactly known (a curved trapezoid).
 - **Call:**
 
 ```c
@@ -1178,9 +1178,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** Standard uncertainty for a rectangular density whose half-width is uniform in `[a - d, a + d]`: `sqrt(a^2/3 + d^2/9)`.
 
-### `rm_gum_uncertainty_contributions`
+### `uncertainty_contributions`
 
-- **In plain words:** Shows how much each input adds to the uncertainty of the result.
+**In plain words:** Shows how much each input adds to the uncertainty of the result.
 - **Call:**
 
 ```c
@@ -1219,9 +1219,9 @@ printf("%d %.15g %.15g %.15g\n", status, out, contributions[0], contributions[1]
 
 - **Method:** Writes `out[i] = |c[i]| u[i]` and returns the combined standard uncertainty.
 
-### `rm_gum_contribution_shares`
+### `contribution_shares`
 
-- **In plain words:** Shows what share of the total variance each input causes. The shares add up to 1.
+**In plain words:** Shows what share of the total variance each input causes. The shares add up to 1.
 - **Call:**
 
 ```c
@@ -1260,9 +1260,9 @@ printf("%d %.15g %.15g %.15g\n", status, out, shares[0], shares[1]);
 
 - **Method:** Writes the independent variance shares `(a[i]/m)^2 / sum (a[j]/m)^2`.
 
-### `rm_gum_relative_uncertainty_power_model`
+### `relative_uncertainty_power_model`
 
-- **In plain words:** Finds the relative uncertainty of a result that is a product of inputs, each raised to a power. A relative uncertainty is the uncertainty divided by the value.
+**In plain words:** Finds the relative uncertainty of a result that is a product of inputs, each raised to a power. A relative uncertainty is the uncertainty divided by the value.
 - **Call:**
 
 ```c
@@ -1301,9 +1301,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** Relative combined uncertainty `sqrt(sum (p[i] u[i] / x[i])^2)` of a power model.
 
-### `rm_gum_output_covariance`
+### `output_covariance`
 
-- **In plain words:** Finds how several results vary together when they share the same inputs.
+**In plain words:** Finds how several results vary together when they share the same inputs.
 - **Call:**
 
 ```c
@@ -1330,9 +1330,9 @@ int32_t rm_gum_output_covariance_f32(const float *c, size_t c_len, size_t m, con
 
 - **Method:** Compute `out = c v c^T` in row-major order (`c` is `m x n`). Uses scaled nested sums, G6 diagonals, and bitwise symmetric output.
 
-### `rm_gum_output_correlation`
+### `output_correlation`
 
-- **In plain words:** Turns the covariance matrix of several results into a correlation matrix.
+**In plain words:** Turns the covariance matrix of several results into a correlation matrix.
 - **Call:**
 
 ```c
@@ -1358,9 +1358,9 @@ int32_t rm_gum_output_correlation_f32(const float *u_y, size_t u_y_len, size_t m
 
 - **Method:** Convert row-major `m x m` covariance to bitwise symmetric correlation. Divide by the larger standard uncertainty first; the diagonal is exactly one.
 
-### `rm_gum_coverage_factor_trapezoidal`
+### `coverage_factor_trapezoidal`
 
-- **In plain words:** Finds the coverage factor for a result with a trapezoid-shaped spread.
+**In plain words:** Finds the coverage factor for a result with a trapezoid-shaped spread.
 - **Call:**
 
 ```c
@@ -1395,9 +1395,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** Coverage factor of a symmetric trapezoid with unit base half-width.
 
-### `rm_gum_coverage_probability_trapezoidal`
+### `coverage_probability_trapezoidal`
 
-- **In plain words:** Finds the coverage probability for a given coverage factor when the spread is a trapezoid.
+**In plain words:** Finds the coverage probability for a given coverage factor when the spread is a trapezoid.
 - **Call:**
 
 ```c
@@ -1432,9 +1432,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** Central coverage probability of a symmetric trapezoidal output.
 
-### `rm_gum_coverage_factor_arcsine`
+### `coverage_factor_arcsine`
 
-- **In plain words:** Finds the coverage factor for a result with an arcsine spread.
+**In plain words:** Finds the coverage factor for a result with an arcsine spread.
 - **Call:**
 
 ```c
@@ -1468,9 +1468,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** Coverage factor `sqrt(2) sin(pi p / 2)` of a symmetric arcsine output.
 
-### `rm_gum_coverage_region_probability`
+### `coverage_region_probability`
 
-- **In plain words:** Finds the coverage probability of a region around several results at once.
+**In plain words:** Finds the coverage probability of a region around several results at once.
 - **Call:**
 
 ```c
@@ -1505,9 +1505,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** The probability `P(chi2_m <= k^2)` that a normal `m`-output vector lies in the hyperellipsoid of coverage factor `k`.
 
-### `rm_gum_coverage_region_factor`
+### `coverage_region_factor`
 
-- **In plain words:** Finds the coverage factor of a region around several results at once.
+**In plain words:** Finds the coverage factor of a region around several results at once.
 - **Call:**
 
 ```c
@@ -1542,9 +1542,9 @@ printf("%d %.15g\n", status, out);
 
 - **Method:** The coverage factor `k >= 0` of a hyperellipsoidal region with probability `p` for `m` outputs, so that `P(chi2_m <= k^2) = p`.
 
-### `rm_gum_mc_multivariate_summary`
+### `mc_multivariate_summary`
 
-- **In plain words:** Turns the Monte Carlo values of several results into an estimate and a covariance matrix.
+**In plain words:** Turns the Monte Carlo values of several results into an estimate and a covariance matrix.
 - **Call:**
 
 ```c
@@ -1571,9 +1571,9 @@ int32_t rm_gum_mc_multivariate_summary_f32(const float *values, size_t values_le
 
 - **Method:** Estimates and unbiased covariance of row-major Monte Carlo output trials.
 
-### `rm_gum_mc_coverage_region_factor`
+### `mc_coverage_region_factor`
 
-- **In plain words:** Finds the coverage factor of a region around several results from Monte Carlo values.
+**In plain words:** Finds the coverage factor of a region around several results from Monte Carlo values.
 - **Call:**
 
 ```c
@@ -1602,9 +1602,9 @@ int32_t rm_gum_mc_coverage_region_factor_f32(const float *values, size_t values_
 
 - **Method:** Empirical hyperellipsoidal coverage factor, dimensionless.
 
-### `rm_gum_monte_carlo_fixed_correlated`
+### `monte_carlo_fixed_correlated`
 
-- **In plain words:** Finds the uncertainty by trying a fixed number of random inputs that are linked to each other. The inputs follow a normal spread with a covariance matrix.
+**In plain words:** Finds the uncertainty by trying a fixed number of random inputs that are linked to each other. The inputs follow a normal spread with a covariance matrix.
 - **Call:**
 
 ```c
@@ -1636,9 +1636,9 @@ int32_t rm_gum_monte_carlo_fixed_correlated_f32(rm_gum_model_fn_f32 model, void 
 
 - **Method:** Propagates normal inputs with covariance matrix `v` (multivariate normal by a Cholesky factor) through `model` for `values.len()` trials.
 
-### `rm_gum_gum_validation`
+### `gum_validation`
 
-- **In plain words:** Checks if the simple GUM range agrees with the Monte Carlo range for the same result.
+**In plain words:** Checks if the simple GUM range agrees with the Monte Carlo range for the same result.
 - **Call:**
 
 ```c
