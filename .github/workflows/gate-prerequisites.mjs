@@ -311,3 +311,29 @@ test('Given the CI workflow, when inspected, then push and pull requests run set
   assert.equal(result.error, undefined);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
+
+const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+
+function checkSetup(text) {
+  const required = [
+    ['perltidy', /Perl::Tidy@20260826/],
+    ['maturin', /maturin==1\.16\.0/],
+    ['setuptools', /setuptools==78\.1\.1/],
+    ['wheel', /wheel==0\.46\.3/],
+    ['venv', /python3-venv/],
+    ['python/pyo3/Cargo.lock', /cargo fetch --locked --manifest-path python\/pyo3\/Cargo\.toml/],
+  ];
+  for (const [name, pattern] of required) {
+    assert.match(text, pattern, `setup must provide ${name}`);
+  }
+}
+
+test('Given gate dependencies, when setup is checked, then fixed formatter and wheel prerequisites exist', () => {
+  checkSetup(setup);
+});
+
+for (const name of ['Perl::Tidy', 'maturin', 'setuptools', 'wheel', 'python3-venv', 'python/pyo3/Cargo.toml']) {
+  test(`Given setup without ${name}, when checked, then the missing prerequisite is named`, () => {
+    assert.throws(() => checkSetup(setup.replaceAll(name, 'removed')), /setup must provide/);
+  });
+}
