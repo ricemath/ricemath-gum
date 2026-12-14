@@ -23,26 +23,16 @@ SECTIONS = [
     "Release notes",
     "Help",
 ]
+STUB = (PYTHON / "pyrmathgum" / "__init__.pyi").read_text(encoding="utf-8")
+NAMES = [n for n in re.findall(r"^def ([a-z0-9_]+)\(", STUB, re.MULTILINE) if not n.endswith("_f32")]
 FIELDS = ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]
 EXAMPLE = re.compile(r"```python\n((?:(?!```).)+)```\s*Output:\s*```text\n(.*?)```", re.DOTALL)
 
 
-def readme() -> str:
-    """Read python/README.md."""
-    return README.read_text(encoding="utf-8")
-
-
-def public_functions() -> list[str]:
-    """Return the public function names of the type stub, without the _f32 forms."""
-    stub = (PYTHON / "pyrmathgum" / "__init__.pyi").read_text(encoding="utf-8")
-    names = re.findall(r"^def ([a-z0-9_]+)\(", stub, re.MULTILINE)
-    return [name for name in names if not name.endswith("_f32")]
-
-
 def test_readme_examples_print_the_text_after_them() -> None:
     """Given each python block with an Output block, when it runs, then it prints that output."""
-    examples = EXAMPLE.findall(readme())
-    if len(examples) < 2 + len(public_functions()):
+    examples = EXAMPLE.findall(README.read_text(encoding="utf-8"))
+    if len(examples) < 2 + len(NAMES):
         pytest.fail(f"too few examples: {len(examples)}")
     for code, expected in examples:
         run = subprocess.run(
@@ -61,7 +51,7 @@ def test_readme_examples_print_the_text_after_them() -> None:
 
 def test_readme_sections_and_install() -> None:
     """Given the readme, when read, then the title, section order and pip command are present."""
-    text = readme()
+    text = README.read_text(encoding="utf-8")
     if not text.startswith("# pyrmathgum\n"):
         pytest.fail("first line must be # pyrmathgum")
     sections = re.findall(r"^## (.+)$", text, re.MULTILINE)
@@ -80,9 +70,9 @@ def test_readme_sections_and_install() -> None:
 
 def test_every_function_has_a_section_with_all_fields() -> None:
     """Given the type stub, when the readme is read, then each function has all its fields."""
-    text = readme().split("\n## Functions\n", 1)[1].split("\n## Errors\n", 1)[0]
+    text = README.read_text(encoding="utf-8").split("\n## Functions\n", 1)[1].split("\n## Errors\n", 1)[0]
     parts = {m[1]: m[2] for m in re.finditer(r"^### `(\w+)`\n(.*?)(?=^### |\Z)", text, re.MULTILINE | re.DOTALL)}
-    names = public_functions()
+    names = NAMES
     missing = sorted(set(names) - set(parts))
     if missing:
         pytest.fail(f"functions without a section: {missing}")
@@ -99,7 +89,7 @@ def test_every_function_has_a_section_with_all_fields() -> None:
 
 def test_readme_links_are_absolute_or_in_page() -> None:
     """Given the readme, when its links are read, then each is https:// or a # link."""
-    text = readme()
+    text = README.read_text(encoding="utf-8")
     links = re.findall(r"\]\(([^)]*)\)", text)
     links += re.findall(r"<([a-z]+:[^>]*)>", text)
     links += re.findall(r"\b(?:href|src)=\"([^\"]*)\"", text)
@@ -118,8 +108,11 @@ def test_readme_links_are_absolute_or_in_page() -> None:
         pytest.fail(f"plain http links: {plain}")
 
 
-def test_pyproject_uses_readme_file() -> None:
-    """Given pyproject.toml, when read, then the readme, description and urls are right."""
+    check_pyproject()
+
+
+def check_pyproject() -> None:
+    """Check the readme, description, keywords and licence classifier of pyproject.toml."""
     import tomllib
 
     project = tomllib.loads((PYTHON / "pyproject.toml").read_text(encoding="utf-8"))["project"]
