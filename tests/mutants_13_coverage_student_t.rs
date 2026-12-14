@@ -26,7 +26,10 @@ fn covariance_symmetry_is_checked_on_every_pair() {
 #[test]
 fn student_t_cdf_symmetry_bits() {
     for nu in [1.0_f64, 2.5, 30.0] {
-        assert_eq!(student_t_cdf(0.0_f64, nu).unwrap().to_bits(), 0.5_f64.to_bits());
+        assert_eq!(
+            student_t_cdf(0.0_f64, nu).unwrap().to_bits(),
+            0.5_f64.to_bits()
+        );
         let a = student_t_cdf(-1.5_f64, nu).unwrap();
         let b = student_t_cdf(1.5_f64, nu).unwrap();
         assert!((a + b - 1.0).abs() <= 4.0 * f64::EPSILON);
