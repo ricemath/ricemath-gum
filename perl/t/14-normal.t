@@ -73,7 +73,7 @@ for my $case ( [ 'values.tsv', 64, 278 ], [ 'values_f32.tsv', 32, 273 ] ) {
     local $Math::RiceMath::Gum::Combine::PRECISION = $case->[1];
     my @fail;
     my $rows = 0;
-    for my $row ( @{ read_rows("$Bin/../../tests/fixtures/$case->[0]") } ) {
+    for my $row ( @{ read_rows("$Bin/fixtures/$case->[0]") } ) {
         next
             if !$wanted{ $row->{function} };
         $rows++;

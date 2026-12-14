@@ -61,7 +61,7 @@ for my $case ( [ 64, q{}, 2**-52, 712, 90, 118 ], [ 32, '_f32', 2**-23, 700, 90,
     local $Math::RiceMath::Gum::Combine::PRECISION = $bits;
     my ( @fail, @rows );
     for my $row (
-        @{ read_rows( "$Bin/../../tests/fixtures/values" . ( $sfx ? '_f32' : q{} ) . '.tsv' ) } )
+        @{ read_rows( "$Bin/fixtures/values" . ( $sfx ? '_f32' : q{} ) . '.tsv' ) } )
     {
         next if !$wanted{ $row->{function} };
         push @rows, $row;
@@ -72,7 +72,7 @@ for my $case ( [ 64, q{}, 2**-52, 712, 90, 118 ], [ 32, '_f32', 2**-23, 700, 90,
     is( scalar @rows, $count[0], "values$sfx.tsv: rows replayed" );
     $total += @rows;
     for my $file ( [ 'coverage_shapes', $count[1] ], [ 'coverage_region', $count[2] ] ) {
-        my $rows = read_rows( "$Bin/../../tests/data/$file->[0]$sfx.tsv", $cols );
+        my $rows = read_rows( "$Bin/fixtures/$file->[0]$sfx.tsv", $cols );
         @fail = ();
         for my $row ( @{$rows} ) {
             my $why = data_row( $row, $eps );
