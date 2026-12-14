@@ -73,12 +73,15 @@ def test_readme_sections_and_install() -> None:
         pytest.fail("missing the import line")
     if "<!-- user-page -->" not in text.rsplit("\n## Help", 1)[1]:
         pytest.fail("the user-page line must be in the footer")
+    found = [word for word in FORBIDDEN if word in text]
+    if found:
+        pytest.fail(f"forbidden words: {found}")
 
 
 def test_every_function_has_a_section_with_all_fields() -> None:
     """Given the type stub, when the readme is read, then each function has all its fields."""
     text = readme().split("\n## Functions\n", 1)[1].split("\n## Errors\n", 1)[0]
-    parts = {m[1]: m[2] for m in re.finditer(r"^### `(\w+)`\n(.*?)(?=^### |\Z)", text, re.M | re.S)}
+    parts = {m[1]: m[2] for m in re.finditer(r"^### `(\w+)`\n(.*?)(?=^### |\Z)", text, re.MULTILINE | re.DOTALL)}
     names = public_functions()
     missing = sorted(set(names) - set(parts))
     if missing:
@@ -113,14 +116,6 @@ def test_readme_links_are_absolute_or_in_page() -> None:
     plain = re.findall(r"\bhttp://\S+", text)
     if plain:
         pytest.fail(f"plain http links: {plain}")
-
-
-def test_readme_has_no_repository_work_text() -> None:
-    """Given the readme, when read, then no repository work words occur."""
-    text = readme()
-    found = [word for word in FORBIDDEN if word in text]
-    if found:
-        pytest.fail(f"forbidden words: {found}")
 
 
 def test_pyproject_uses_readme_file() -> None:
