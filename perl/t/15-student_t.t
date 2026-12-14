@@ -60,9 +60,7 @@ for my $case ( [ 64, q{}, 2**-52, 712, 90, 118 ], [ 32, '_f32', 2**-23, 700, 90,
     my ( $bits, $sfx, $eps, @count ) = @{$case};
     local $Math::RiceMath::Gum::Combine::PRECISION = $bits;
     my ( @fail, @rows );
-    for my $row (
-        @{ read_rows( "$Bin/fixtures/values" . ( $sfx ? '_f32' : q{} ) . '.tsv' ) } )
-    {
+    for my $row ( @{ read_rows( "$Bin/fixtures/values" . ( $sfx ? '_f32' : q{} ) . '.tsv' ) } ) {
         next if !$wanted{ $row->{function} };
         push @rows, $row;
         my $why = values_row( $row, 2**( 1 - $bits + ( $bits == 64 ? 11 : 8 ) ) );
