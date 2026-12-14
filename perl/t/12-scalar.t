@@ -14,11 +14,11 @@ use Math::RiceMath::Gum::Combine qw(
 );
 use Math::RiceMath::Gum::Scalar;
 
-my $root  = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
+my $root  = $Bin;
 my $EPS   = 2.220446049250313e-16;
 my $EPS32 = 1.1920928955078125e-07;
 
-sub fixture { my @parts = @_; return File::Spec->catfile( $root, 'tests', @parts ) }
+sub fixture { my @parts = @_; return File::Spec->catfile( $root, 'fixtures', @parts ) }
 
 sub split_args {
     my ($text) = @_;
@@ -55,7 +55,7 @@ sub replay_values {
     my ( $file, $eps, $is32 ) = @_;
     local $Math::RiceMath::Gum::Combine::PRECISION = $is32 ? 32 : 64;
     my ( $rows, @fail ) = (0);
-    for my $row ( @{ read_rows( fixture( 'fixtures', $file ) ) } ) {
+    for my $row ( @{ read_rows( fixture($file) ) } ) {
         next if $row->{function} !~ /^combined_standard_uncertainty/x;
         $rows++;
         my $y   = eval { call_values( $row, split_args( $row->{args} ) ) };
@@ -75,7 +75,7 @@ sub replay_mv {
     local $Math::RiceMath::Gum::Combine::PRECISION = $is32 ? 32 : 64;
     my ( $rows, @fail ) = (0);
     my @cols = qw(function n args error o scale k x);
-    for my $row ( @{ read_rows( fixture( 'data', $file ), \@cols ) } ) {
+    for my $row ( @{ read_rows( fixture($file), \@cols ) } ) {
         my ( $entry, $m, @a ) = @{ split_args( $row->{args} ) };
         my $n       = $row->{n};
         my @out     = (0) x ( $m * $m );

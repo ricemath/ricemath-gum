@@ -8,9 +8,19 @@ use File::Find;
 use File::Spec;
 use FindBin qw($Bin);
 use lib "$FindBin::Bin/../lib";
+use version ();
 
 my $perl_dir = File::Spec->catdir( $Bin,      File::Spec->updir );
 my $root     = File::Spec->catdir( $perl_dir, File::Spec->updir );
+
+sub slurp {
+    my ($path) = @_;
+    open my $fh, '<:raw', $path or croak "$path: $!";
+    local $/ = undef;
+    my $text = <$fh>;
+    close $fh or croak "$path: $!";
+    return $text;
+}
 
 my %in_manifest;
 open my $mh, '<', File::Spec->catfile( $perl_dir, 'MANIFEST' ) or croak "MANIFEST: $!";
@@ -33,23 +43,42 @@ find(
 );
 
 for my $f ( sort keys %on_disk ) {
-    next if $f =~ m{^(?:blib/|pm_to_blib|Makefile$|MYMETA|Makefile\.old)}x;
+    next if $f =~ m{^blib/}x || $f =~ /^(?:pm_to_blib|Makefile|Makefile[.]old|MANIFEST[.]bak)$/x;
+    next if $f =~ /^(?:MYMETA|META)[.]/x;
     ok( $in_manifest{$f}, "$f is in MANIFEST" );
 }
 for my $f ( sort keys %in_manifest ) {
     ok( -e File::Spec->catfile( $perl_dir, $f ), "MANIFEST line $f exists" );
 }
 
-open my $ch, '<', File::Spec->catfile( $root, 'Cargo.toml' ) or croak "Cargo.toml: $!";
-my $cargo;
-while ( my $line = <$ch> ) {
-    if ( $line =~ /^version\s*=\s*"([^"]+)"/x ) { $cargo = $1; last }
-}
-close $ch;
-
 require Math::RiceMath::Gum;
-is( $Math::RiceMath::Gum::VERSION, $cargo, 'VERSION equals Cargo.toml' );
-ok( Math::RiceMath::Gum->can('import'), 'the module loads' );
+ok( version::is_strict($Math::RiceMath::Gum::VERSION), 'VERSION is a strict CPAN version' );
+ok( Math::RiceMath::Gum->can('import'),                'the module loads' );
+
+my $cargo_file = File::Spec->catfile( $root, 'Cargo.toml' );
+if ( -f $cargo_file ) {
+    open my $ch, '<', $cargo_file or croak "Cargo.toml: $!";
+    my $cargo;
+    while ( my $line = <$ch> ) {
+        if ( $line =~ /^version\s*=\s*"([^"]+)"/x ) { $cargo = $1; last }
+    }
+    close $ch;
+    ( my $have = $Math::RiceMath::Gum::VERSION ) =~ s/^v//x;
+    is( $have, $cargo, 'VERSION equals Cargo.toml' );
+}
+
+my $bundled = File::Spec->catdir( $Bin, 'fixtures' );
+my @sources = grep { -d $_ } map { File::Spec->catdir( $root, 'tests', $_ ) } qw(fixtures data);
+if (@sources) {
+    opendir my $dh, $bundled or croak "fixtures: $!";
+    for my $name ( sort grep { !/^[.]/x } readdir $dh ) {
+        my ($from) = grep { -f $_ } map { File::Spec->catfile( $_, $name ) } @sources;
+        ok( defined $from, "fixture $name has a source in the repository" ) or next;
+        is( slurp( File::Spec->catfile( $bundled, $name ) ),
+            slurp($from), "fixture $name is byte-equal to its source" );
+    }
+    closedir $dh;
+}
 
 done_testing;
 

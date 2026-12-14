@@ -1731,6 +1731,25 @@ The tests call every function through the C header and compare every bit of ever
 The largest difference is 0 bits.
 The validation report in the repository gives the accuracy of each function against high-precision values.
 
+## Prebuilt archives
+
+Prebuilt archives of the C library are on the [releases page](https://github.com/ricemath/ricemath-gum/releases).
+Each archive holds the header, the shared library, the static library and the licence files.
+The name of an archive is `ricemath-gum-capi-<version>-<target>.tar.gz`.
+On Windows, the name is `ricemath-gum-capi-<version>-<target>.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each release has a file `SHA256SUMS.txt`.
+Put the archives and this file in one folder.
+Then run `sha256sum -c SHA256SUMS.txt` to check the archives.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.md).

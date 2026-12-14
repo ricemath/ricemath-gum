@@ -418,6 +418,17 @@ for f in $(perl_files); do perltidy --profile=perl/.perltidyrc -st "$f" | diff -
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball builds and passes its tests outside the repository"
+cpan_src="$(mktemp -d)"
+cpan_out="$(mktemp -d)"
+cp -R perl/. "$cpan_src/"
+(cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist)
+test -f "$cpan_src/Math-RiceMath-Gum-v0.1.1.tar.gz" || fail "tarball Math-RiceMath-Gum-v0.1.1.tar.gz missing"
+tar -xzf "$cpan_src/Math-RiceMath-Gum-v0.1.1.tar.gz" -C "$cpan_out"
+(cd "$cpan_out/Math-RiceMath-Gum-v0.1.1" && perl Makefile.PL && make test)
+(cd "$cpan_out/Math-RiceMath-Gum-v0.1.1" && make distmeta >/dev/null && grep -q ricemath-gum META.json)
+rm -rf "$cpan_src" "$cpan_out"
+
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-gum-wasm --target wasm32-unknown-unknown
 mkdir -p target/wasm
