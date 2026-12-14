@@ -579,8 +579,8 @@ Each section below has the call, the inputs, the result, the errors and a checke
 - **Example:**
 
   ```matlab
-  r = ricemath.gum.mixed_derivatives(@(x) prod(x, 2), [2, 3], 0, 1);
-  disp(mat2str(r.', 12))
+  r = ricemath.gum.mixed_derivatives(@(x) sum(x, 2), [2, 3], 0, 1);
+  disp(mat2str(r(1:6).', 12))
   ```
 
   ```text
@@ -847,7 +847,7 @@ Each section below has the call, the inputs, the result, the errors and a checke
 - **Example:**
 
   ```matlab
-  fprintf('%.12g\n', ricemath.gum.second_order_standard_uncertainty(@(x) prod(x, 2), [2, 3], [0.1, 0.2]));
+  fprintf('%.12g\n', ricemath.gum.second_order_standard_uncertainty(@(x) sum(x, 2), [2, 3], [0.1, 0.2]));
   ```
 
   ```text
@@ -872,7 +872,7 @@ Each section below has the call, the inputs, the result, the errors and a checke
 - **Example:**
 
   ```matlab
-  r = ricemath.gum.sensitivity_coefficients(@(x) prod(x, 2), [2, 3]);
+  r = ricemath.gum.sensitivity_coefficients(@(x) [x(1, 1) * x(1, 2); x(1, 1) * x(2, 2) + x(2, 1) * x(1, 2)], [2, 3]);
   disp(mat2str([r.out(1), r.c(:).'], 12))
   ```
 
