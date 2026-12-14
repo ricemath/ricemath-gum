@@ -59,7 +59,6 @@ fn check_workflow(w: &str) -> Result<(), String> {
 #[test]
 fn workflow_is_valid() {
     let w = root(".github/workflows/c-release.yml");
-    assert!(!w.is_empty());
     assert_eq!(check_workflow(&w), Ok(()));
 }
 
@@ -82,7 +81,6 @@ fn workflow_check_fails_when_pin_removed() {
 #[test]
 fn docs_have_prebuilt_section() {
     let d = root("docs/c-api.md");
-    assert!(!d.is_empty());
     assert!(d.contains("## Prebuilt archives"));
     assert!(d.contains("https://github.com/ricemath/ricemath-gum/releases"));
     assert!(d.contains("ricemath-gum-capi-<version>-<target>"));
