@@ -145,37 +145,19 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< c >>. Type: array reference of numbers. Meaning: the sensitivity coefficients, in the unit of the result per unit of each input. Limits: Each must be finite.
-
-=item *
 
 C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties, in the unit of each input. Limits: Each must be finite and not negative.
 
-=item *
-
 C<< nu >>. Type: array reference of numbers. Meaning: the degrees of freedom of each input, with no unit. Limits: Each must be greater than 0. Infinity is allowed.
-
-=back
 
 Result: The effective degrees of freedom, with no unit. It can be infinity.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is not finite (except infinity in C<< nu >>), a standard uncertainty is negative, a degrees-of-freedom value is zero or negative, a list is empty or has the wrong length, or all contributions are zero. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -197,29 +179,15 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< relative_uncertainty >>. Type: number. Meaning: how uncertain the uncertainty itself is, as a fraction with no unit. Limits: It must be finite and not negative. A value of 0.25 means 25 percent.
-
-=back
 
 Result: The degrees of freedom, with no unit. A value of 0 gives infinity.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: the input is not finite or is negative, or the result is too large to store. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -241,29 +209,15 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< half_width >>. Type: number. Meaning: the distance from the centre to a limit, in the unit of the quantity. Limits: It must be finite and not negative.
-
-=back
 
 Result: The standard uncertainty, in the unit of the half-width.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: the half-width is not finite or is negative. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -285,29 +239,15 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< half_width >>. Type: number. Meaning: the distance from the centre to a limit, in the unit of the quantity. Limits: It must be finite and not negative.
-
-=back
 
 Result: The standard uncertainty, in the unit of the half-width.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: the half-width is not finite or is negative. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -329,29 +269,15 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< half_width >>. Type: number. Meaning: the distance from the centre to a limit, in the unit of the quantity. Limits: It must be finite and not negative.
-
-=back
 
 Result: The standard uncertainty, in the unit of the half-width.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: the half-width is not finite or is negative. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -373,33 +299,17 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< half_width >>. Type: number. Meaning: the distance from the centre to a limit, in the unit of the quantity. Limits: It must be finite and not negative.
 
-=item *
-
 C<< beta >>. Type: number. Meaning: the ratio of the flat half-width to the full half-width, with no unit. Limits: It must be from 0 to 1.
-
-=back
 
 Result: The standard uncertainty, in the unit of the half-width.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: the half-width or C<< beta >> is not finite, the half-width is negative, or C<< beta >> is outside 0 to 1. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -421,33 +331,17 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< half_width >>. Type: number. Meaning: the half-width of the outer limits, in the unit of the quantity. Limits: It must be finite and not negative.
 
-=item *
-
 C<< d >>. Type: number. Meaning: how much the limits can move, in the same unit. Limits: It must be from 0 to the half-width.
-
-=back
 
 Result: The standard uncertainty, in the unit of the half-width.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, the half-width is negative, or C<< d >> is outside 0 to the half-width. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -469,61 +363,31 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< model >>. Type: C<< Model >> object. Meaning: your model, written with the C<< Model >> trait. Limits: none
-
-=item *
 
 C<< x >>. Type: array reference of numbers. Meaning: the input values, in their own units. Limits: Each must be finite. The list must have at least one value.
 
-=item *
-
 C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties, in the unit of each input. Limits: Each must be finite and not negative.
-
-=item *
 
 C<< nu >>. Type: array reference of numbers. Meaning: the degrees of freedom of each input, with no unit. Limits: Each must be greater than 0. Infinity is allowed.
 
-=item *
-
 C<< r >>. Type: array reference of numbers. Meaning: the correlation matrix, or none. Limits: If you give it, every C<< nu >> must be infinity.
-
-=item *
 
 C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits: It must be finite and strictly between 0 and 1.
 
-=item *
-
 C<< work >>. Type: array reference of numbers. Meaning: a work list of dual numbers, as long as C<< x >>. Limits: none
 
-=item *
-
 C<< c >>. Type: array reference of numbers. Meaning: an output list, as long as C<< x >>, for the sensitivity coefficients. Limits: none
-
-=back
 
 Result: A budget with the result C<< y >>, the combined standard uncertainty, the effective degrees of freedom, the coverage factor and the expanded uncertainty.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: any step below it fails, or when you give a correlation matrix and a finite degrees-of-freedom value. Correct the input that C<< name >> gives, and call again.
-
-=item *
 
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
-
-=back
 
 Example:
 
@@ -548,37 +412,19 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< c >>. Type: array reference of numbers. Meaning: the sensitivity coefficients, in the unit of the result per unit of each input. Limits: Each must be finite.
-
-=item *
 
 C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties of the inputs, in the unit of each input. Limits: Each must be finite and not negative.
 
-=item *
-
 C<< out >>. Type: array reference of numbers. Meaning: the buffer for the answer. Limits: It must be as long as C<< c >>.
-
-=back
 
 Result: The combined standard uncertainty, in the unit of the result. It also writes the absolute contribution of each input into C<< out >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, an uncertainty is negative, a list is empty, or the lists have different lengths. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -602,37 +448,19 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< c >>. Type: array reference of numbers. Meaning: the sensitivity coefficients, in the unit of the result per unit of each input. Limits: Each must be finite.
-
-=item *
 
 C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties of the inputs, in the unit of each input. Limits: Each must be finite and not negative.
 
-=item *
-
 C<< out >>. Type: array reference of numbers. Meaning: the buffer for the answer. Limits: It must be as long as C<< c >>.
-
-=back
 
 Result: The combined standard uncertainty, in the unit of the result. It also writes the share of each input into C<< out >>, with no unit. The shares add up to 1.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, an uncertainty is negative, a list is empty, the lists have different lengths, or the combined uncertainty is zero. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -656,37 +484,19 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< p >>. Type: array reference of numbers. Meaning: the exponent of each input, with no unit. Limits: Each must be finite.
-
-=item *
 
 C<< x >>. Type: array reference of numbers. Meaning: the values of the inputs, in their own units. Limits: Each must be finite and not zero.
 
-=item *
-
 C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties of the inputs, in the unit of each input. Limits: Each must be finite and not negative.
-
-=back
 
 Result: The relative uncertainty of the result, with no unit.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, an input value is zero, an uncertainty is negative, or the lists have different lengths. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -708,33 +518,17 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< c >>. Type: array reference of numbers. Meaning: the sensitivity coefficients, in the unit of the result per unit of each input. Limits: Each must be finite. The list must have at least one value.
 
-=item *
-
 C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties of the inputs, in the unit of each input. Limits: Each must be finite and not negative. The list must be as long as C<< c >>.
-
-=back
 
 Result: The combined standard uncertainty, in the unit of the result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is not finite (NaN or infinity), a standard uncertainty is negative, a list is empty, or the lists have different lengths. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -756,37 +550,19 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< c >>. Type: array reference of numbers. Meaning: the sensitivity coefficients, in the unit of the result per unit of each input. Limits: Each must be finite.
-
-=item *
 
 C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties, in the unit of each input. Limits: Each must be finite and not negative.
 
-=item *
-
 C<< r >>. Type: array reference of numbers. Meaning: the correlation matrix, with no unit, as a flat list row by row. Limits: It must hold n times n values. Each value is from -1 to 1, the matrix is symmetric, and the diagonal is 1.
-
-=back
 
 Result: The combined standard uncertainty, in the unit of the result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is not finite, a list is empty or has the wrong length, the matrix is not symmetric, a diagonal value is not 1, a value is outside -1 to 1, or the matrix gives a negative variance. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -808,33 +584,17 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< c >>. Type: array reference of numbers. Meaning: the sensitivity coefficients, in the unit of the result per unit of each input. Limits: Each must be finite.
 
-=item *
-
 C<< v >>. Type: array reference of numbers. Meaning: the covariance matrix as a flat list row by row, in the product of the units of the two inputs. Limits: It must hold n times n values. It is symmetric, and the diagonal values are not negative.
-
-=back
 
 Result: The combined standard uncertainty, in the unit of the result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is not finite, a list is empty or has the wrong length, the matrix is not symmetric, a diagonal value is negative, or the matrix gives a negative variance. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -856,41 +616,21 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< c >>. Type: array reference of numbers. Meaning: the sensitivity matrix: C<< m >> rows, one row for each result, in the unit of the result per unit of each input. Limits: Each value must be finite.
-
-=item *
 
 C<< m >>. Type: integer. Meaning: the number of results, with no unit. Limits: It must be 1 or more.
 
-=item *
-
 C<< v >>. Type: array reference of numbers. Meaning: the covariance matrix of the inputs, in the product of the input units. Limits: It must be square and symmetric.
 
-=item *
-
 C<< out >>. Type: array reference of numbers. Meaning: the buffer for the answer. Limits: It must hold C<< m*m >> values.
-
-=back
 
 Result: No value. It writes the output covariance matrix into C<< out >>, row by row, in the product of the result units.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, C<< m >> is 0, or a buffer has the wrong length. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -914,37 +654,19 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< u_y >>. Type: array reference of numbers. Meaning: the covariance matrix of the results, in the product of the result units. Limits: It must be square, with C<< m*m >> values and no negative diagonal value.
-
-=item *
 
 C<< m >>. Type: integer. Meaning: the number of results, with no unit. Limits: It must be 1 or more.
 
-=item *
-
 C<< out >>. Type: array reference of numbers. Meaning: the buffer for the answer. Limits: It must hold C<< m*m >> values.
-
-=back
 
 Result: No value. It writes the correlation matrix into C<< out >>, with no unit. Each value is between -1 and 1.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, C<< m >> is 0, a diagonal value is negative or zero, or a buffer has the wrong length. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -968,29 +690,15 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< z >>. Type: number. Meaning: the value, in standard deviations, with no unit. Limits: It can be any number, and it can be infinity. It cannot be NaN.
-
-=back
 
 Result: The cumulative probability, from 0 to 1.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< z >> is NaN. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -1012,33 +720,17 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< p >>. Type: number. Meaning: the cumulative probability, with no unit. Limits: It must be finite and strictly between 0 and 1.
-
-=back
 
 Result: The value, in standard deviations, with no unit.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< p >> is not finite, or is 0 or 1 or outside that range. Correct the input that C<< name >> gives, and call again.
-
-=item *
 
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
-
-=back
 
 Example:
 
@@ -1060,25 +752,13 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< bits >>. Type: integer or integer string. Meaning: 64 random bits as an unsigned integer. Limits: Any value is allowed.
-
-=back
 
 Result: A number strictly between 0 and 1, with no unit.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 This function throws no error.
-
-=back
 
 Example:
 
@@ -1100,37 +780,19 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< distribution >>. Type: C<< Distribution >> object. Meaning: one of normal (mean and standard deviation), rectangular (lower and upper), triangular (lower, mode and upper), arcsine (lower and upper) or Student t (mean, scale and degrees of freedom). Limits: The numbers are in the unit of the quantity.
 
-=item *
-
 C<< rng >>. Type: C<< RandomSource >> object. Meaning: your random source. Limits: none
-
-=back
 
 Result: One random value, in the unit of the quantity.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a number is not finite, a standard deviation or scale is negative, C<< upper >> is not greater than C<< lower >>, the mode is outside the bounds, the degrees of freedom are not positive, or a gamma draw does not converge. Correct the input that C<< name >> gives, and call again.
-
-=item *
 
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
-
-=back
 
 Example:
 
@@ -1154,41 +816,21 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< model >>. Type: C<< Model >> object. Meaning: your model, written with the C<< Model >> trait. Limits: none
-
-=item *
 
 C<< x >>. Type: array reference of numbers. Meaning: the input values, in their own units. Limits: Each must be finite. The list must have at least one value.
 
-=item *
-
 C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties, in the unit of each input. Limits: Each must be finite and not negative. The list must be as long as C<< x >>.
 
-=item *
-
 C<< work >>. Type: array reference of numbers. Meaning: a work list of jets, as long as C<< x >>. Limits: none
-
-=back
 
 Result: The combined standard uncertainty with second-order terms, in the unit of the result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is not finite, a list is empty or has the wrong length, a standard uncertainty is negative, or the result is not a real number. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -1211,41 +853,21 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< model >>. Type: C<< Model >> object. Meaning: your model, written with the C<< Model >> trait. Limits: none
-
-=item *
 
 C<< x >>. Type: array reference of numbers. Meaning: the input values, in their own units. Limits: Each must be finite. The list must have at least one value.
 
-=item *
-
 C<< work >>. Type: array reference of numbers. Meaning: a work list of dual numbers, as long as C<< x >>. Limits: none
 
-=item *
-
 C<< c >>. Type: array reference of numbers. Meaning: an output list, as long as C<< x >>. Limits: The function writes the coefficients here.
-
-=back
 
 Result: The value of the model at C<< x >>, in the unit of the result. The function also fills C<< c >>.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is not finite, C<< x >> is empty, a buffer has the wrong length, or the model gives a value that is not finite. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -1270,45 +892,23 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< model >>. Type: C<< Model >> object. Meaning: your model, written with the C<< Model >> trait. Limits: none
-
-=item *
 
 C<< x >>. Type: array reference of numbers. Meaning: the input values, in their own units. Limits: Each must be finite. The list must have at least one value.
 
-=item *
-
 C<< i >>. Type: integer. Meaning: the index of the first input, from 0 to the length of C<< x >> minus 1. Limits: none
-
-=item *
 
 C<< j >>. Type: integer. Meaning: the index of the second input, from 0 to the length of C<< x >> minus 1. Limits: none
 
-=item *
-
 C<< work >>. Type: array reference of numbers. Meaning: a work list of jets, as long as C<< x >>. Limits: none
-
-=back
 
 Result: The value of the model and its derivatives up to order three along the two chosen inputs.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is not finite, C<< x >> is empty, C<< i >> or C<< j >> is not less than the length of C<< x >>, the work list has the wrong length, or the model gives a value that is not finite. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -1332,33 +932,17 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< t >>. Type: number. Meaning: the value, with no unit. Limits: It must not be NaN.
 
-=item *
-
 C<< nu >>. Type: number. Meaning: the degrees of freedom, with no unit. Limits: It must be finite and greater than 0. It can be a fraction.
-
-=back
 
 Result: The cumulative probability, from 0 to 1.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< t >> is NaN, C<< nu >> is not finite, C<< nu >> is zero or negative, or the calculation does not converge. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -1380,37 +964,19 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< p >>. Type: number. Meaning: the cumulative probability, with no unit. Limits: It must be finite and strictly between 0 and 1.
 
-=item *
-
 C<< nu >>. Type: number. Meaning: the degrees of freedom, with no unit. Limits: It must be finite and greater than 0.
-
-=back
 
 Result: The t value, with no unit.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< p >> is outside 0 to 1, C<< nu >> is not finite or is not positive, or the calculation does not converge. Correct the input that C<< name >> gives, and call again.
-
-=item *
 
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
-
-=back
 
 Example:
 
@@ -1432,37 +998,19 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits: It must be greater than 0 and less than 1.
 
-=item *
-
 C<< beta >>. Type: number. Meaning: the ratio of the flat top to the full base, with no unit. Limits: It must be from 0 to 1.
-
-=back
 
 Result: The coverage factor, with no unit.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< p >> or C<< beta >> is not finite or is outside its limits. Correct the input that C<< name >> gives, and call again.
-
-=item *
 
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
-
-=back
 
 Example:
 
@@ -1484,33 +1032,17 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< k >>. Type: number. Meaning: the coverage factor, with no unit. Limits: It must be finite and not negative.
 
-=item *
-
 C<< beta >>. Type: number. Meaning: the ratio of the flat top to the full base, with no unit. Limits: It must be from 0 to 1.
-
-=back
 
 Result: The coverage probability, with no unit, from 0 to 1.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< k >> or C<< beta >> is not finite or is outside its limits. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -1532,33 +1064,17 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits: It must be greater than 0 and less than 1.
-
-=back
 
 Result: The coverage factor, with no unit.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< p >> is not finite or is outside its limits. Correct the input that C<< name >> gives, and call again.
-
-=item *
 
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
-
-=back
 
 Example:
 
@@ -1580,37 +1096,19 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits: It must be finite and strictly between 0 and 1.
 
-=item *
-
 C<< nu >>. Type: number. Meaning: the degrees of freedom, with no unit. Limits: It must be greater than 0. Infinity selects the normal distribution.
-
-=back
 
 Result: The coverage factor k, with no unit.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< p >> is outside 0 to 1 or is not finite, C<< nu >> is NaN or is not positive, or the calculation does not converge. Correct the input that C<< name >> gives, and call again.
-
-=item *
 
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
-
-=back
 
 Example:
 
@@ -1632,41 +1130,21 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< u_c >>. Type: number. Meaning: the combined standard uncertainty, in the unit of the result. Limits: It must be finite and not negative.
-
-=item *
 
 C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits: It must be finite and strictly between 0 and 1.
 
-=item *
-
 C<< nu >>. Type: number. Meaning: the degrees of freedom, with no unit. Limits: It must be greater than 0. Infinity is allowed.
-
-=back
 
 Result: The expanded uncertainty, in the unit of the result.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< u_c >> is negative or not finite, C<< p >> is outside 0 to 1, or C<< nu >> is NaN or not positive. Correct the input that C<< name >> gives, and call again.
-
-=item *
 
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
-
-=back
 
 Example:
 
@@ -1688,33 +1166,17 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< k >>. Type: number. Meaning: the coverage factor, with no unit. Limits: It must not be negative. Infinity is allowed.
 
-=item *
-
 C<< nu >>. Type: number. Meaning: the degrees of freedom, with no unit. Limits: It must be greater than 0. Infinity is allowed.
-
-=back
 
 Result: The coverage probability, from 0 to 1. A C<< k >> of infinity gives 1.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< k >> is negative or NaN, or C<< nu >> is NaN or not positive. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -1736,33 +1198,17 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< k >>. Type: number. Meaning: the radius of the region, in standard deviations, with no unit. Limits: It must be finite and not negative.
 
-=item *
-
 C<< m >>. Type: integer. Meaning: the number of outputs, with no unit. Limits: It must be 1 or more.
-
-=back
 
 Result: The probability, with no unit, from 0 to 1.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< k >> is not finite or is negative, or C<< m >> is 0. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -1784,37 +1230,19 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits: It must be greater than 0 and less than 1.
 
-=item *
-
 C<< m >>. Type: integer. Meaning: the number of outputs, with no unit. Limits: It must be 1 or more.
-
-=back
 
 Result: The radius C<< k >>, in standard deviations, with no unit.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< p >> is not finite or is outside its limits, C<< m >> is 0, or the search does not converge. Correct the input that C<< name >> gives, and call again.
-
-=item *
 
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
-
-=back
 
 Example:
 
@@ -1836,29 +1264,15 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< values >>. Type: array reference of numbers. Meaning: the repeated observations, in their own unit. Limits: Each must be finite. You need at least 2.
-
-=back
 
 Result: A record with the mean, the sample standard deviation, the standard uncertainty of the mean (the deviation divided by the square root of n) and the degrees of freedom (n - 1, with no unit).
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: you give fewer than 2 values, a value is not finite, or an intermediate result is not finite. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -1881,33 +1295,17 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< x >>. Type: array reference of numbers. Meaning: the first series of observations, in their own unit. Limits: Each must be finite. You need at least 2.
 
-=item *
-
 C<< y >>. Type: array reference of numbers. Meaning: the second series, in its own unit. Limits: It must have as many values as C<< x >>.
-
-=back
 
 Result: The covariance of the two means, in the product of the two units.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: you give fewer than 2 pairs, the lists have different lengths, or a value is not finite. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -1929,33 +1327,17 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< x >>. Type: array reference of numbers. Meaning: the first series of observations, in their own unit. Limits: Each must be finite. You need at least 2.
 
-=item *
-
 C<< y >>. Type: array reference of numbers. Meaning: the second series, in its own unit. Limits: It must have as many values as C<< x >>.
-
-=back
 
 Result: The correlation, with no unit, from -1 to 1.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: you give fewer than 2 pairs, the lists have different lengths, a value is not finite, or one series has no spread. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -1977,33 +1359,17 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< values >>. Type: array reference of numbers. Meaning: the model values of all trials, in the unit of the result. Limits: Each must be finite. The function sorts the list in place. You need enough values for the chosen C<< p >>.
 
-=item *
-
 C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits: It must be finite and strictly between 0 and 1.
-
-=back
 
 Result: The mean, the standard uncertainty, and the ends of the symmetric range and of the shortest range.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, C<< p >> is outside 0 to 1, or the list is too short for C<< p >>. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -2027,49 +1393,25 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< y >>. Type: number. Meaning: the estimate of the GUM method, in the unit of the result. Limits: It must be finite.
-
-=item *
 
 C<< u_expanded >>. Type: number. Meaning: the expanded uncertainty of the GUM method, in the unit of the result. Limits: It must be finite and not negative.
 
-=item *
-
 C<< low >>. Type: number. Meaning: the low end of the Monte Carlo interval, in the unit of the result. Limits: It must be finite.
-
-=item *
 
 C<< high >>. Type: number. Meaning: the high end of the Monte Carlo interval, in the unit of the result. Limits: It must be finite.
 
-=item *
-
 C<< u_mc >>. Type: number. Meaning: the standard uncertainty of the Monte Carlo run, in the unit of the result. Limits: It must be finite and greater than 0.
 
-=item *
-
 C<< significant_digits >>. Type: integer. Meaning: how many digits of the uncertainty you report, with no unit. Limits: It must be from 1 to 6.
-
-=back
 
 Result: A record with C<< d_low >> and C<< d_high >> (the differences of the interval ends), C<< delta >> (the allowed difference) and C<< passed >> (true when both differences are not greater than C<< delta >>).
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, an uncertainty is not positive, the digits are outside 1 to 6, or an intermediate result is not finite. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -2092,41 +1434,21 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< values >>. Type: array reference of numbers. Meaning: the trials, row by row: each row holds the C<< m >> outputs of one trial. Limits: Each must be finite.
-
-=item *
 
 C<< m >>. Type: integer. Meaning: the number of outputs, with no unit. Limits: It must be 1 or more.
 
-=item *
-
 C<< estimate >>. Type: array reference of numbers. Meaning: the buffer for the means. Limits: It must hold C<< m >> values.
 
-=item *
-
 C<< covariance >>. Type: array reference of numbers. Meaning: the buffer for the covariance matrix. Limits: It must hold C<< m*m >> values.
-
-=back
 
 Result: No value. It writes the means into C<< estimate >> and the sample covariance matrix into C<< covariance >>, in the units of the outputs.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, C<< m >> is 0, there are fewer than 2 trials, the length of C<< values >> is not a multiple of C<< m >>, or a buffer has the wrong length. Correct the input that C<< name >> gives, and call again.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
-
-=back
 
 Example:
 
@@ -2151,53 +1473,27 @@ Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >
 
 Inputs:
 
-=over 4
-
-=item *
-
 C<< values >>. Type: array reference of numbers. Meaning: the trials, row by row: each row holds the C<< m >> outputs of one trial. Limits: Each must be finite.
-
-=item *
 
 C<< m >>. Type: integer. Meaning: the number of outputs, with no unit. Limits: It must be 1 or more.
 
-=item *
-
 C<< estimate >>. Type: array reference of numbers. Meaning: the means of the outputs. Limits: It must hold C<< m >> values.
-
-=item *
 
 C<< covariance >>. Type: array reference of numbers. Meaning: the covariance matrix of the outputs. Limits: It must hold C<< m*m >> values.
 
-=item *
-
 C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits: It must be greater than 0 and less than 1.
 
-=item *
-
 C<< work >>. Type: array reference of numbers. Meaning: the buffer for the work. Limits: Its length must be C<< m*m >> plus the number of trials.
-
-=back
 
 Result: The radius of the region, with no unit.
 
 Errors thrown:
 
-=over 4
-
-=item *
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, C<< m >> is 0, C<< p >> is outside its limits, a buffer has the wrong length, or the covariance matrix is not positive definite. Correct the input that C<< name >> gives, and call again.
-
-=item *
 
 C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
-=item *
-
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
-
-=back
 
 Example:
 
