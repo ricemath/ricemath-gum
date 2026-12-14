@@ -87,16 +87,15 @@ sub check_cpan_workflow {
         if !-e File::Spec->catfile( $root_dir, '.git' );
 
     ok( -f $workflow, 'the CPAN workflow .github/workflows/cpan.yml exists' );
-    my $text = -f $workflow ? slurp($workflow) : q{};
-    my $tag_triggers = qr{tags:\s*\[\s*'v[*]',\s*'perl-v[*]'\s*\]}x;
-    my $manual_trigger = qr{^\s*workflow_dispatch:}mx;
+    my $text              = -f $workflow ? slurp($workflow) : q{};
+    my $tag_triggers      = qr{tags:\s*\[\s*'v[*]',\s*'perl-v[*]'\s*\]}x;
+    my $manual_trigger    = qr{^\s*workflow_dispatch:}mx;
     my $cpan_environment = qr{^\s+environment:\s*cpan\s*$}mx;
-    my $push_tag_gate = qr{
-        if:\s*github[.]event_name\s*==\s*'push'\s*&&\s*\(
-        startsWith\(github[.]ref,\s*'refs/tags/v'\)\s*[|][|]\s*
-        startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)
-        \)
-    }x;
+    my $event_is_push   = qr{github[.]event_name\s*==\s*'push'}x;
+    my $tag_starts_v    = qr{startsWith\(github[.]ref,\s*'refs/tags/v'\)}x;
+    my $tag_starts_perl = qr{startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)}x;
+    my $tag_condition   = qr{\($tag_starts_v\s*[|][|]\s*$tag_starts_perl\)}x;
+    my $push_tag_gate   = qr{if:\s*$event_is_push\s*&&\s*$tag_condition}x;
     like( $text, $tag_triggers, 'the CPAN workflow triggers on v* and perl-v* tags' );
     like( $text, $manual_trigger, 'the CPAN workflow has a manual workflow_dispatch trigger' );
     like( $text, $cpan_environment, 'the CPAN publish job uses environment cpan' );
