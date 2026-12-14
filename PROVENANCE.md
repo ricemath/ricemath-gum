@@ -31,3 +31,19 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library or of
 Numerical Recipes, and did not read the source of scipy or of the Python package `uncertainties`, while
 writing this repository. Nothing was downloaded.
+
+## Citations
+
+Each citation has a source, a locator and a `read` value (`direct`, `via` or `none`). `none` means that no
+source text was read, so no page or equation is named.
+
+| Source | What it gives | Locator | Read |
+|---|---|---|---|
+| JCGM 100:2008, *Evaluation of measurement data: Guide to the expression of uncertainty in measurement (GUM)* | propagation, budgets and coverage | missing | none |
+| JCGM 101:2008, *Supplement 1 to the GUM: Propagation of distributions using a Monte Carlo method* | distributions, intervals and the stated adaptive procedure | missing | none |
+| Welch (1947) and Satterthwaite (1946) | effective degrees of freedom | missing | none |
+| Box and Muller (1958), Marsaglia and Tsang (2000) | normal and gamma sampling methods | missing | none |
+| Normal and t distribution formulas, including the regularized incomplete beta function | probabilities and quantiles | missing in the specs | none |
+| mpmath 1.3.0, sympy 1.14.0, numpy 2.3.5, scipy 1.16.3 | test values and symbolic derivatives; no package source code was read | missing in the specs | none |
+
+See `NOTICE` for third-party notices.
