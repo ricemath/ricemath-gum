@@ -108,7 +108,8 @@ await test("each function example of the page gives the printed result", async (
       /\{([^}]*)\}/g,
       (_m: string, body: string): string => `[[${body.replaceAll(";", "],[")}]]`,
     );
-    const args = new Function(`return [${text}]`)() as unknown[];
+    const json = text.replaceAll(/\bTRUE\b/g, "true").replaceAll(/\bFALSE\b/g, "false");
+    const args = JSON.parse(`[${json}]`) as unknown[];
     const fn = functions[call[1].toLowerCase()];
     assert.ok(fn, `No function for ${call[1]}`);
     const value = fn(...args);
