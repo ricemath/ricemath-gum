@@ -37,8 +37,10 @@ for my $file (@modules) {
 # Required sections in order.
 my $text     = slurp($main);
 my @required = (
-    'NAME',     'VERSION',                   'SYNOPSIS', 'DESCRIPTION', 'INSTALLATION', 'EXPORTS', 'FUNCTIONS',
-    'ERRORS',   'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',     'AUTHOR',       'COPYRIGHT AND LICENSE',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE',
 );
 my @found = $text =~ m{^=head1[ ](.+?)\s*$}xmg;
 is( \@found, \@required, 'Gum.pm has the 13 =head1 sections in order' );
@@ -58,10 +60,14 @@ for my $name (@exports) {
 
 # SYNOPSIS runs.
 my ($syn) = $text =~ m{^=head1[ ]SYNOPSIS\n(.*?)^=head1[ ]}xms;
-my $code = join "\n", grep { m{^(?:[ ]{4}|\t)}x } split m{\n}x, $syn;
+my $code  = join "\n", grep {m{^(?:[ ]{4}|\t)}x} split m{\n}x, $syn;
 $code =~ s{^(?:[ ]{4}|\t)}{}xmg;
 ok( length $code, 'SYNOPSIS has a code block' );
-unlike( $code, qr{^\s*print\s+\$(?:Math::RiceMath::Gum::)?VERSION\s*;?\s*$}xm, 'SYNOPSIS is not only $VERSION' );
+unlike(
+    $code,
+    qr{^\s*print\s+\$(?:Math::RiceMath::Gum::)?VERSION\s*;?\s*$}xm,
+    'SYNOPSIS is not only $VERSION'
+);
 my $script = File::Spec->catfile( File::Spec->tmpdir, "gum-synopsis-$$.pl" );
 open my $out, '>', $script or croak "cannot write $script: $!";
 print {$out} $code, "\n" or croak "cannot print: $!";
