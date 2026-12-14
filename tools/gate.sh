@@ -411,7 +411,8 @@ bad="$(grep -rnE '##[[:space:]]*no critic' perl --include='*.pm' --include='*.t'
 if [ -n "$bad" ]; then printf '%s\n' "$bad"; exit 1; fi
 for f in $(perl_files); do perlcritic --profile perl/.perlcriticrc "$f"; done
 
-step "Perl: perltidy -st shows no change"
+step "Perl: perltidy 20260826 -st shows no change"
+perl -MPerl::Tidy -e 'exit($Perl::Tidy::VERSION eq "20260826" ? 0 : 1)' || fail "required perltidy version is 20260826"
 for f in $(perl_files); do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
 
 step "Perl: tests under prove"
