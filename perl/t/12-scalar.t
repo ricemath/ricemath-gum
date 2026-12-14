@@ -14,7 +14,7 @@ use Math::RiceMath::Gum::Combine qw(
 );
 use Math::RiceMath::Gum::Scalar;
 
-my $root = $Bin;
+my $root  = $Bin;
 my $EPS   = 2.220446049250313e-16;
 my $EPS32 = 1.1920928955078125e-07;
 
