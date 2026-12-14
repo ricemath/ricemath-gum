@@ -4,3 +4,4 @@ Turn 6: C lib not built; building with cargo offline so examples can run. Next: 
 - 2026-12-14T00:24:13Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-b6aa5f6f65f24c4a9feb2e7cd848f9fe.md.
 - 2026-12-14T00:25:14Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-b6aa5f6f65f24c4a9feb2e7cd848f9fe.md.
 Turn 16: README generated from /tmp/gen (not committed); next: check_pages, test_readme.py rewrite, pyproject.
+Turn 22: tests pass; running tools/gate.sh
