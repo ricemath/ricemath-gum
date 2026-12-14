@@ -1,6 +1,7 @@
 generic
    type Real is digits <>;
 package Ricemath_Gum.Generic_Real with SPARK_Mode => Off is
+   pragma Elaborate_Body;
    --  IEEE floating arithmetic and special values are outside SPARK.
    Zero            : constant Real := 0.0;
    One             : constant Real := 1.0;
@@ -90,8 +91,4 @@ package Ricemath_Gum.Generic_Real with SPARK_Mode => Off is
             Failure : Error (Kind, Name_Length, Reason_Length);
       end case;
    end record;
-private
-   function Special (Quiet_NaN : Boolean) return Real;
-   NaN      : constant Real := Special (True);
-   Infinity : constant Real := Special (False);
 end Ricemath_Gum.Generic_Real;

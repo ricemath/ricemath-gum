@@ -26,4 +26,6 @@ package body Ricemath_Gum.Generic_Real is
          else (if Quiet_NaN then 16#F8# else 16#F0#));
       return Convert (Bits);
    end Special;
+   NaN      : constant Real := Special (True);
+   Infinity : constant Real := Special (False);
 end Ricemath_Gum.Generic_Real;

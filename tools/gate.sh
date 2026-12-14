@@ -395,6 +395,56 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+# ADA GATE BEGIN
+step "Ada: build with warnings as errors"
+ada_before=$(find ada -type f -exec cksum {} + | sort)
+export ADA_BUILD_ROOT="$PWD/target/ada"
+if command -v gprbuild >/dev/null 2>&1; then
+  nice -n 10 gprbuild -P ada/ricemath_gum.gpr -j2 -u
+else
+  printf 'SKIPPED: gprbuild\n'
+fi
+
+step "Ada: gnatformat --check"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
+  nice -n 10 gnatformat --check ada/src/*.ad? ada/tests/*.ad?
+else
+  printf 'SKIPPED: gnatformat\n'
+fi
+
+step "Ada: gnatcheck"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  nice -n 10 gnatcheck -P ada/ricemath_gum.gpr -U \
+    -rules -from=ada/gnatcheck.rules
+else
+  printf 'SKIPPED: gnatcheck\n'
+fi
+
+step "Ada: gnatprove level 2, silver"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+  nice -n 10 gnatprove -P ada/ricemath_gum.gpr -j2 --level=2 --mode=silver \
+    --checks-as-errors=on --warnings=error -u ricemath_gum.adb
+else
+  printf 'SKIPPED: gnatprove\n'
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && \
+    gprbuild -P ada/tests/tests.gpr --display-paths >/dev/null 2>&1; then
+  nice -n 10 gprbuild -P ada/tests/tests.gpr -j2
+  ada_version=$(python3 -I -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
+  test "$ada_version" = "$(python3 -I -c 'import tomllib; print(tomllib.load(open("ada/alire.toml", "rb"))["version"])')"
+  timeout 60 target/ada/bin/run_tests "$ada_version"
+else
+  printf 'SKIPPED: AUnit\n'
+fi
+ada_after=$(find ada -type f -exec cksum {} + | sort)
+[ "$ada_before" = "$ada_after" ] || fail "Ada tools changed files under ada/"
+# ADA GATE END
+
+step "Ada: gate regression tests"
+node --test ada/tests/gate.test.mjs
+
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
 
 step "Perl: perl -c and podchecker (perl/)"
