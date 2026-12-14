@@ -15,7 +15,15 @@ It follows the GUM, the Guide to the Expression of Uncertainty in Measurement, a
 
 ## Install
 
-The module is not on CPAN. It is in this repository, in no package registry. Build it from a checkout:
+Install the module from CPAN with `cpanm`:
+
+```sh
+cpanm Math::RiceMath::Gum
+```
+
+The CPAN page is at <https://metacpan.org/pod/Math::RiceMath::Gum>.
+
+To build it from source, use a checkout of this repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-gum.git
