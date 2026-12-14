@@ -94,7 +94,8 @@ if ( -e File::Spec->catfile( $root, '.git' ) ) {
     );
     like( $wf, qr{fastapi[.]metacpan[.]org/v1/release/}x, 'the CPAN publish job checks MetaCPAN for a duplicate release' );
     my ($upload_line) = grep {/cpan-upload/x} split /\n/x, $wf;
-    ok( defined $upload_line && $upload_line =~ /PAUSE_USER/x, 'cpan-upload uses the PAUSE secrets' );
+    ok( defined $upload_line && $upload_line =~ /PAUSE_USER/x,
+        'cpan-upload uses the PAUSE secrets' );
 }
 else {
     pass('not a clone: the CPAN workflow check is skipped');
