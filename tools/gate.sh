@@ -396,26 +396,24 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 rm -rf "$tmp"
 
 # ADA GATE BEGIN
-# Ada tools are optional; required tools use require_tool above.
-ada_tool() { command -v "$1" >/dev/null 2>&1; }
 step "Ada: build with warnings as errors"
 ada_before=$(find ada -type f -exec cksum {} + | sort)
 export ADA_BUILD_ROOT="$PWD/target/ada"
-if ada_tool gprbuild; then
+if command -v gprbuild >/dev/null 2>&1; then
   nice -n 10 gprbuild -P ada/ricemath_gum.gpr -j2 -u
 else
   printf 'SKIPPED: gprbuild\n'
 fi
 
 step "Ada: gnatformat --check"
-if ada_tool gprbuild && ada_tool gnatformat; then
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
   nice -n 10 gnatformat --check ada/src/*.ad? ada/tests/*.ad?
 else
   printf 'SKIPPED: gnatformat\n'
 fi
 
 step "Ada: gnatcheck"
-if ada_tool gprbuild && ada_tool gnatcheck; then
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
   (cd target/ada && nice -n 10 gnatcheck -P "$OLDPWD/ada/ricemath_gum.gpr" -U \
     -rules -from="$OLDPWD/ada/gnatcheck.rules")
 else
@@ -423,7 +421,7 @@ else
 fi
 
 step "Ada: gnatprove level 2, silver"
-if ada_tool gprbuild && ada_tool gnatprove; then
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
   nice -n 10 gnatprove -P ada/ricemath_gum.gpr -j2 --level=2 --mode=silver \
     --checks-as-errors=on --warnings=error -U --no-subprojects
 else
@@ -431,7 +429,7 @@ else
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
-if ada_tool gprbuild && \
+if command -v gprbuild >/dev/null 2>&1 && \
     GPR_PROJECT_PATH="$(gprbuild --display-paths | sed -n '1p')${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" \
     gprls -P aunit -v >/dev/null 2>&1; then
   nice -n 10 gprbuild -P ada/tests/tests.gpr -j2
