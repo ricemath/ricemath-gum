@@ -3,12 +3,12 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
-use File::Find ();
-use File::Spec ();
-use FindBin qw($Bin);
+use File::Find   ();
+use File::Spec   ();
+use FindBin      qw($Bin);
 use Pod::Checker ();
 
-my $root = File::Spec->catdir( $Bin, File::Spec->updir );
+my $root = File::Spec->catdir( $Bin,  File::Spec->updir );
 my $lib  = File::Spec->catdir( $root, 'lib' );
 my $main = File::Spec->catfile( $lib, qw(Math RiceMath Gum.pm) );
 
@@ -23,7 +23,8 @@ sub slurp {
 
 # Pod::Checker on every module.
 my @modules;
-File::Find::find( { wanted => sub { push @modules, $File::Find::name if m{[.]pm\z}x }, no_chdir => 1 }, $lib );
+File::Find::find(
+    { wanted => sub { push @modules, $File::Find::name if m{[.]pm\z}x }, no_chdir => 1 }, $lib );
 @modules = sort @modules;
 ok( scalar @modules, 'found modules under lib/' );
 for my $file (@modules) {
