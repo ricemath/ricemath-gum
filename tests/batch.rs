@@ -15,7 +15,7 @@ type Scalar<T> = fn(T) -> Result<T, Error>;
 
 fn inputs<T: Float>(n: usize) -> Vec<T> {
     (0..n)
-        .map(|i| T::from_f64(0.001 * (i as f64 + 1.0) * 1.37))
+        .map(|i| T::from_f64(0.001 * f64::from(u32::try_from(i).unwrap() + 1) * 1.37))
         .collect()
 }
 
@@ -77,7 +77,7 @@ fn bad_lane_gives_scalar_error_and_index() {
             out[69].to_bits(),
             type_b_rectangular(x[69]).unwrap().to_bits()
         );
-        assert_eq!(out[71], 9.0);
+        assert_eq!(out[71].to_bits(), 9.0_f64.to_bits());
     }
 }
 
@@ -94,7 +94,7 @@ fn wrong_length_writes_nothing() {
                 output: m
             }
         );
-        assert!(out.iter().all(|v| *v == 7.0));
+        assert!(out.iter().all(|v| v.to_bits() == 7.0_f64.to_bits()));
     }
 }
 
