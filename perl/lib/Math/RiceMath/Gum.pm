@@ -135,16 +135,17 @@ Matrices are flat array references, row by row. Lists are array references.
 See L<Math::RiceMath::Gum::Combine> and the other submodules for the code
 behind each function.
 
+Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before a call. The port then rounds each step to 32 bits.
+
+Every function can also throw C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>) when the inputs are valid but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+
 =head2 effective_degrees_of_freedom
 
 Tells you how much data supports the final uncertainty. You need it to choose the right coverage factor when some inputs come from few measurements.
 
 Call: C<< my $result = effective_degrees_of_freedom(\@c, \@u, \@nu); >> Import it with C<< use Math::RiceMath::Gum qw(effective_degrees_of_freedom); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< c >>. Type: array reference of numbers. Meaning: the sensitivity coefficients, in the unit of the result per unit of each input. Limits: Each must be finite.
 
 C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties, in the unit of each input. Limits: Each must be finite and not negative.
@@ -154,17 +155,11 @@ C<< nu >>. Type: array reference of numbers. Meaning: the degrees of freedom of 
 Result: The effective degrees of freedom, with no unit. It can be infinity.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is not finite (except infinity in C<< nu >>), a standard uncertainty is negative, a degrees-of-freedom value is zero or negative, a list is empty or has the wrong length, or all contributions are zero. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(effective_degrees_of_freedom);
-
     printf "%.6g\n", effective_degrees_of_freedom( [1, 1, 1], [0.5, 0.3, 0.2], [5, 10, 20] );
 
 Method: It uses the Welch-Satterthwaite formula, which divides the fourth power of the combined uncertainty by the sum of each contribution to the fourth power over its degrees of freedom.
@@ -175,26 +170,17 @@ Tells you how many degrees of freedom to use for an uncertainty that does not co
 
 Call: C<< my $result = type_b_degrees_of_freedom($relative_uncertainty); >> Import it with C<< use Math::RiceMath::Gum qw(type_b_degrees_of_freedom); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< relative_uncertainty >>. Type: number. Meaning: how uncertain the uncertainty itself is, as a fraction with no unit. Limits: It must be finite and not negative. A value of 0.25 means 25 percent.
 
 Result: The degrees of freedom, with no unit. A value of 0 gives infinity.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: the input is not finite or is negative, or the result is too large to store. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(type_b_degrees_of_freedom);
-
     printf "%.6g\n", type_b_degrees_of_freedom( 0.25 );
 
 Method: It divides 1 by two times the square of the relative uncertainty.
@@ -205,26 +191,17 @@ Turns the limits of a value into a standard uncertainty when every value between
 
 Call: C<< my $result = type_b_rectangular($half_width); >> Import it with C<< use Math::RiceMath::Gum qw(type_b_rectangular); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< half_width >>. Type: number. Meaning: the distance from the centre to a limit, in the unit of the quantity. Limits: It must be finite and not negative.
 
 Result: The standard uncertainty, in the unit of the half-width.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: the half-width is not finite or is negative. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(type_b_rectangular);
-
     printf "%.6g\n", type_b_rectangular( 0.3 );
 
 Method: It divides the half-width by the square root of 3.
@@ -235,26 +212,17 @@ Turns the limits of a value into a standard uncertainty when values near the cen
 
 Call: C<< my $result = type_b_triangular($half_width); >> Import it with C<< use Math::RiceMath::Gum qw(type_b_triangular); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< half_width >>. Type: number. Meaning: the distance from the centre to a limit, in the unit of the quantity. Limits: It must be finite and not negative.
 
 Result: The standard uncertainty, in the unit of the half-width.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: the half-width is not finite or is negative. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(type_b_triangular);
-
     printf "%.6g\n", type_b_triangular( 0.3 );
 
 Method: It divides the half-width by the square root of 6.
@@ -265,26 +233,17 @@ Turns the limits of a value into a standard uncertainty when the value swings be
 
 Call: C<< my $result = type_b_arcsine($half_width); >> Import it with C<< use Math::RiceMath::Gum qw(type_b_arcsine); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< half_width >>. Type: number. Meaning: the distance from the centre to a limit, in the unit of the quantity. Limits: It must be finite and not negative.
 
 Result: The standard uncertainty, in the unit of the half-width.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: the half-width is not finite or is negative. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(type_b_arcsine);
-
     printf "%.6g\n", type_b_arcsine( 0.3 );
 
 Method: It divides the half-width by the square root of 2.
@@ -295,10 +254,7 @@ Turns the limits of a value into a standard uncertainty when the distribution is
 
 Call: C<< my $result = type_b_trapezoidal($half_width, $beta); >> Import it with C<< use Math::RiceMath::Gum qw(type_b_trapezoidal); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< half_width >>. Type: number. Meaning: the distance from the centre to a limit, in the unit of the quantity. Limits: It must be finite and not negative.
 
 C<< beta >>. Type: number. Meaning: the ratio of the flat half-width to the full half-width, with no unit. Limits: It must be from 0 to 1.
@@ -306,17 +262,11 @@ C<< beta >>. Type: number. Meaning: the ratio of the flat half-width to the full
 Result: The standard uncertainty, in the unit of the half-width.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: the half-width or C<< beta >> is not finite, the half-width is negative, or C<< beta >> is outside 0 to 1. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(type_b_trapezoidal);
-
     printf "%.6g\n", type_b_trapezoidal( 0.3, 0.5 );
 
 Method: It multiplies the half-width by the square root of (1 + beta squared) over 6.
@@ -327,10 +277,7 @@ Turns the limits of a value into a standard uncertainty when the limits themselv
 
 Call: C<< my $result = type_b_curvilinear_trapezoidal($half_width, $d); >> Import it with C<< use Math::RiceMath::Gum qw(type_b_curvilinear_trapezoidal); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< half_width >>. Type: number. Meaning: the half-width of the outer limits, in the unit of the quantity. Limits: It must be finite and not negative.
 
 C<< d >>. Type: number. Meaning: how much the limits can move, in the same unit. Limits: It must be from 0 to the half-width.
@@ -338,17 +285,11 @@ C<< d >>. Type: number. Meaning: how much the limits can move, in the same unit.
 Result: The standard uncertainty, in the unit of the half-width.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, the half-width is negative, or C<< d >> is outside 0 to the half-width. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(type_b_curvilinear_trapezoidal);
-
     printf "%.6g\n", type_b_curvilinear_trapezoidal( 0.3, 0.1 );
 
 Method: It takes the square root of a squared over 3 plus d squared over 9, where a is the half-width.
@@ -359,10 +300,7 @@ Does the whole job in one call. It finds the result, its uncertainty and the ran
 
 Call: C<< my $result = uncertainty_budget($model, \@x, \@u, \@nu, \@r, $p, \@work, \@c); >> Import it with C<< use Math::RiceMath::Gum qw(uncertainty_budget); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< model >>. Type: C<< Model >> object. Meaning: your model, written with the C<< Model >> trait. Limits: none
 
 C<< x >>. Type: array reference of numbers. Meaning: the input values, in their own units. Limits: Each must be finite. The list must have at least one value.
@@ -382,19 +320,13 @@ C<< c >>. Type: array reference of numbers. Meaning: an output list, as long as 
 Result: A budget with the result C<< y >>, the combined standard uncertainty, the effective degrees of freedom, the coverage factor and the expanded uncertainty.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: any step below it fails, or when you give a correlation matrix and a finite degrees-of-freedom value. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(uncertainty_budget);
-
     my $model = Math::RiceMath::Gum::Model->new( eval => sub { $_[0][0] * $_[0][1] } );
     my @c = (0, 0);
     my $b = uncertainty_budget( $model, [2, 3], [0.1, 0.2], [10, 10], undef, 0.95, [ 0, 0 ], \@c );
@@ -408,10 +340,7 @@ Tells you how much each input adds to the combined uncertainty, in the unit of t
 
 Call: C<< my $result = uncertainty_contributions(\@c, \@u, \@out); >> Import it with C<< use Math::RiceMath::Gum qw(uncertainty_contributions); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< c >>. Type: array reference of numbers. Meaning: the sensitivity coefficients, in the unit of the result per unit of each input. Limits: Each must be finite.
 
 C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties of the inputs, in the unit of each input. Limits: Each must be finite and not negative.
@@ -421,17 +350,11 @@ C<< out >>. Type: array reference of numbers. Meaning: the buffer for the answer
 Result: The combined standard uncertainty, in the unit of the result. It also writes the absolute contribution of each input into C<< out >>.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, an uncertainty is negative, a list is empty, or the lists have different lengths. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(uncertainty_contributions);
-
     my @out = (0, 0);
     my $uc = uncertainty_contributions( [3, 2], [0.1, 0.2], \@out );
     printf "uc = %.6g, out = %s\n", $uc, join q{ }, map { sprintf q{%.6g}, $_ } @out;
@@ -444,10 +367,7 @@ Tells you what share of the total variance each input causes, so you can see whi
 
 Call: C<< my $result = contribution_shares(\@c, \@u, \@out); >> Import it with C<< use Math::RiceMath::Gum qw(contribution_shares); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< c >>. Type: array reference of numbers. Meaning: the sensitivity coefficients, in the unit of the result per unit of each input. Limits: Each must be finite.
 
 C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties of the inputs, in the unit of each input. Limits: Each must be finite and not negative.
@@ -457,17 +377,11 @@ C<< out >>. Type: array reference of numbers. Meaning: the buffer for the answer
 Result: The combined standard uncertainty, in the unit of the result. It also writes the share of each input into C<< out >>, with no unit. The shares add up to 1.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, an uncertainty is negative, a list is empty, the lists have different lengths, or the combined uncertainty is zero. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(contribution_shares);
-
     my @out = (0, 0);
     my $uc = contribution_shares( [3, 2], [0.1, 0.2], \@out );
     printf "uc = %.6g, out = %s\n", $uc, join q{ }, map { sprintf q{%.6g}, $_ } @out;
@@ -480,10 +394,7 @@ Gives the relative uncertainty of a result that is a product of inputs, each rai
 
 Call: C<< my $result = relative_uncertainty_power_model(\@p, \@x, \@u); >> Import it with C<< use Math::RiceMath::Gum qw(relative_uncertainty_power_model); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< p >>. Type: array reference of numbers. Meaning: the exponent of each input, with no unit. Limits: Each must be finite.
 
 C<< x >>. Type: array reference of numbers. Meaning: the values of the inputs, in their own units. Limits: Each must be finite and not zero.
@@ -493,17 +404,11 @@ C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties 
 Result: The relative uncertainty of the result, with no unit.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, an input value is zero, an uncertainty is negative, or the lists have different lengths. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(relative_uncertainty_power_model);
-
     printf "%.6g\n", relative_uncertainty_power_model( [1, 1], [2, 3], [0.1, 0.2] );
 
 Method: It takes the root of the sum of the squares of each exponent times the relative uncertainty of its input.
@@ -514,10 +419,7 @@ Tells you how uncertain a result is when you know how uncertain each input is an
 
 Call: C<< my $result = combined_standard_uncertainty(\@c, \@u); >> Import it with C<< use Math::RiceMath::Gum qw(combined_standard_uncertainty); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< c >>. Type: array reference of numbers. Meaning: the sensitivity coefficients, in the unit of the result per unit of each input. Limits: Each must be finite. The list must have at least one value.
 
 C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties of the inputs, in the unit of each input. Limits: Each must be finite and not negative. The list must be as long as C<< c >>.
@@ -525,17 +427,11 @@ C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties 
 Result: The combined standard uncertainty, in the unit of the result.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is not finite (NaN or infinity), a standard uncertainty is negative, a list is empty, or the lists have different lengths. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(combined_standard_uncertainty);
-
     printf "%.6g\n", combined_standard_uncertainty( [3, 2], [0.1, 0.2] );
 
 Method: It adds the squares of each coefficient times its uncertainty and takes the square root.
@@ -546,10 +442,7 @@ Tells you how uncertain a result is when some inputs are linked to each other. Y
 
 Call: C<< my $result = combined_standard_uncertainty_correlated(\@c, \@u, \@r); >> Import it with C<< use Math::RiceMath::Gum qw(combined_standard_uncertainty_correlated); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< c >>. Type: array reference of numbers. Meaning: the sensitivity coefficients, in the unit of the result per unit of each input. Limits: Each must be finite.
 
 C<< u >>. Type: array reference of numbers. Meaning: the standard uncertainties, in the unit of each input. Limits: Each must be finite and not negative.
@@ -559,17 +452,11 @@ C<< r >>. Type: array reference of numbers. Meaning: the correlation matrix, wit
 Result: The combined standard uncertainty, in the unit of the result.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is not finite, a list is empty or has the wrong length, the matrix is not symmetric, a diagonal value is not 1, a value is outside -1 to 1, or the matrix gives a negative variance. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(combined_standard_uncertainty_correlated);
-
     printf "%.6g\n", combined_standard_uncertainty_correlated( [1, 1], [0.1, 0.1], [1, 0.5, 0.5, 1] );
 
 Method: It adds the products of two coefficients, two uncertainties and their correlation for every pair of inputs, then takes the square root.
@@ -580,10 +467,7 @@ Tells you how uncertain a result is when you know the covariance table of the in
 
 Call: C<< my $result = combined_standard_uncertainty_covariance(\@c, \@v); >> Import it with C<< use Math::RiceMath::Gum qw(combined_standard_uncertainty_covariance); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< c >>. Type: array reference of numbers. Meaning: the sensitivity coefficients, in the unit of the result per unit of each input. Limits: Each must be finite.
 
 C<< v >>. Type: array reference of numbers. Meaning: the covariance matrix as a flat list row by row, in the product of the units of the two inputs. Limits: It must hold n times n values. It is symmetric, and the diagonal values are not negative.
@@ -591,17 +475,11 @@ C<< v >>. Type: array reference of numbers. Meaning: the covariance matrix as a 
 Result: The combined standard uncertainty, in the unit of the result.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is not finite, a list is empty or has the wrong length, the matrix is not symmetric, a diagonal value is negative, or the matrix gives a negative variance. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(combined_standard_uncertainty_covariance);
-
     printf "%.6g\n", combined_standard_uncertainty_covariance( [1, 1], [0.01, 0.005, 0.005, 0.01] );
 
 Method: It adds the products of two coefficients and their covariance for every pair of inputs, then takes the square root.
@@ -612,10 +490,7 @@ Tells you how several results vary together, when you know how each result chang
 
 Call: C<< output_covariance(\@c, $m, \@v, \@out); >> Import it with C<< use Math::RiceMath::Gum qw(output_covariance); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< c >>. Type: array reference of numbers. Meaning: the sensitivity matrix: C<< m >> rows, one row for each result, in the unit of the result per unit of each input. Limits: Each value must be finite.
 
 C<< m >>. Type: integer. Meaning: the number of results, with no unit. Limits: It must be 1 or more.
@@ -627,17 +502,11 @@ C<< out >>. Type: array reference of numbers. Meaning: the buffer for the answer
 Result: No value. It writes the output covariance matrix into C<< out >>, row by row, in the product of the result units.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, C<< m >> is 0, or a buffer has the wrong length. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(output_covariance);
-
     my @out = (0) x 4;
     output_covariance( [1, 2, 3, 4], 2, [0.01, 0, 0, 0.04], \@out );
     print join( ' ', map { sprintf '%.6g', $_ } @out ), "\n";
@@ -650,10 +519,7 @@ Turns a covariance matrix of results into a correlation matrix, so you can see h
 
 Call: C<< output_correlation(\@u_y, $m, \@out); >> Import it with C<< use Math::RiceMath::Gum qw(output_correlation); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< u_y >>. Type: array reference of numbers. Meaning: the covariance matrix of the results, in the product of the result units. Limits: It must be square, with C<< m*m >> values and no negative diagonal value.
 
 C<< m >>. Type: integer. Meaning: the number of results, with no unit. Limits: It must be 1 or more.
@@ -663,17 +529,11 @@ C<< out >>. Type: array reference of numbers. Meaning: the buffer for the answer
 Result: No value. It writes the correlation matrix into C<< out >>, with no unit. Each value is between -1 and 1.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, C<< m >> is 0, a diagonal value is negative or zero, or a buffer has the wrong length. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(output_correlation);
-
     my @out = (0) x 4;
     output_correlation( [0.04, 0.02, 0.02, 0.09], 2, \@out );
     print join( ' ', map { sprintf '%.6g', $_ } @out ), "\n";
@@ -686,26 +546,17 @@ Tells you how likely it is that a normal value is at or below a given number. Th
 
 Call: C<< my $result = normal_cdf($z); >> Import it with C<< use Math::RiceMath::Gum qw(normal_cdf); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< z >>. Type: number. Meaning: the value, in standard deviations, with no unit. Limits: It can be any number, and it can be infinity. It cannot be NaN.
 
 Result: The cumulative probability, from 0 to 1.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< z >> is NaN. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(normal_cdf);
-
     printf "%.6g\n", normal_cdf( 1.96 );
 
 Method: It evaluates the normal distribution function with the error function.
@@ -716,28 +567,19 @@ Tells you which value has a given share of the normal values below it. It is the
 
 Call: C<< my $result = normal_quantile($p); >> Import it with C<< use Math::RiceMath::Gum qw(normal_quantile); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< p >>. Type: number. Meaning: the cumulative probability, with no unit. Limits: It must be finite and strictly between 0 and 1.
 
 Result: The value, in standard deviations, with no unit.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< p >> is not finite, or is 0 or 1 or outside that range. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(normal_quantile);
-
     printf "%.6g\n", normal_quantile( 0.975 );
 
 Method: It inverts the normal distribution function with a rational approximation and a refinement step.
@@ -748,24 +590,17 @@ Turns random bits into a random number between 0 and 1. The number is never exac
 
 Call: C<< my $result = uniform_open($bits); >> Import it with C<< use Math::RiceMath::Gum qw(uniform_open); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< bits >>. Type: integer or integer string. Meaning: 64 random bits as an unsigned integer. Limits: Any value is allowed.
 
 Result: A number strictly between 0 and 1, with no unit.
 
 Errors thrown:
-
 This function throws no error.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(uniform_open);
-
     printf "%.6g\n", uniform_open('9223372036854775808');
 
 Method: It uses the top bits of the integer and adds one half, so that the value is exact.
@@ -776,10 +611,7 @@ Draws one random value from a distribution that you describe. Use it to try one 
 
 Call: C<< my $result = sample($distribution, $rng); >> Import it with C<< use Math::RiceMath::Gum qw(sample); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< distribution >>. Type: C<< Distribution >> object. Meaning: one of normal (mean and standard deviation), rectangular (lower and upper), triangular (lower, mode and upper), arcsine (lower and upper) or Student t (mean, scale and degrees of freedom). Limits: The numbers are in the unit of the quantity.
 
 C<< rng >>. Type: C<< RandomSource >> object. Meaning: your random source. Limits: none
@@ -787,19 +619,13 @@ C<< rng >>. Type: C<< RandomSource >> object. Meaning: your random source. Limit
 Result: One random value, in the unit of the quantity.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a number is not finite, a standard deviation or scale is negative, C<< upper >> is not greater than C<< lower >>, the mode is outside the bounds, the degrees of freedom are not positive, or a gamma draw does not converge. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(sample);
-
     my $rng = Math::RiceMath::Gum::RandomSource->new( next_u64 => sub { '9223372036854775808' } );
     my $d = Math::RiceMath::Gum::Distribution->new( kind => 'rectangular', lower => 1, upper => 3 );
     printf "%.6g\n", sample( $d, $rng );
@@ -812,10 +638,7 @@ Tells you how uncertain a result is when the model bends a lot. The simple metho
 
 Call: C<< my $result = second_order_standard_uncertainty($model, \@x, \@u, \@work); >> Import it with C<< use Math::RiceMath::Gum qw(second_order_standard_uncertainty); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< model >>. Type: C<< Model >> object. Meaning: your model, written with the C<< Model >> trait. Limits: none
 
 C<< x >>. Type: array reference of numbers. Meaning: the input values, in their own units. Limits: Each must be finite. The list must have at least one value.
@@ -827,17 +650,11 @@ C<< work >>. Type: array reference of numbers. Meaning: a work list of jets, as 
 Result: The combined standard uncertainty with second-order terms, in the unit of the result.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is not finite, a list is empty or has the wrong length, a standard uncertainty is negative, or the result is not a real number. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(second_order_standard_uncertainty);
-
     my $model = Math::RiceMath::Gum::Model->new( eval => sub { $_[0][0] * $_[0][1] } );
     printf "%.6g\n", second_order_standard_uncertainty( $model, [2, 3], [0.1, 0.2], [ 0, 0 ] );
 
@@ -849,10 +666,7 @@ Tells you how much the result changes when you change one input a little. It doe
 
 Call: C<< my $result = sensitivity_coefficients($model, \@x, \@work, \@c); >> Import it with C<< use Math::RiceMath::Gum qw(sensitivity_coefficients); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< model >>. Type: C<< Model >> object. Meaning: your model, written with the C<< Model >> trait. Limits: none
 
 C<< x >>. Type: array reference of numbers. Meaning: the input values, in their own units. Limits: Each must be finite. The list must have at least one value.
@@ -864,17 +678,11 @@ C<< c >>. Type: array reference of numbers. Meaning: an output list, as long as 
 Result: The value of the model at C<< x >>, in the unit of the result. The function also fills C<< c >>.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is not finite, C<< x >> is empty, a buffer has the wrong length, or the model gives a value that is not finite. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(sensitivity_coefficients);
-
     my $model = Math::RiceMath::Gum::Model->new( eval => sub { $_[0][0] * $_[0][1] } );
     my @c = (0, 0);
     my $y = sensitivity_coefficients( $model, [ 2, 3 ], [ 0, 0 ], \@c );
@@ -888,10 +696,7 @@ Tells you how the result changes when you change two inputs together. You need i
 
 Call: C<< my $result = mixed_derivatives($model, \@x, $i, $j, \@work); >> Import it with C<< use Math::RiceMath::Gum qw(mixed_derivatives); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< model >>. Type: C<< Model >> object. Meaning: your model, written with the C<< Model >> trait. Limits: none
 
 C<< x >>. Type: array reference of numbers. Meaning: the input values, in their own units. Limits: Each must be finite. The list must have at least one value.
@@ -905,17 +710,11 @@ C<< work >>. Type: array reference of numbers. Meaning: a work list of jets, as 
 Result: The value of the model and its derivatives up to order three along the two chosen inputs.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is not finite, C<< x >> is empty, C<< i >> or C<< j >> is not less than the length of C<< x >>, the work list has the wrong length, or the model gives a value that is not finite. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(mixed_derivatives);
-
     my $model = Math::RiceMath::Gum::Model->new( eval => sub { $_[0][0] * $_[0][1] } );
     my $d = mixed_derivatives( $model, [ 2, 3 ], 0, 1, [ 0, 0 ] );
     printf "value = %.6g, d_i = %.6g, d_j = %.6g, d_ij = %.6g\n", @{$d}{qw(value d_i d_j d_ij)};
@@ -928,10 +727,7 @@ Tells you how likely it is that a Student t value is at or below a given number.
 
 Call: C<< my $result = student_t_cdf($t, $nu); >> Import it with C<< use Math::RiceMath::Gum qw(student_t_cdf); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< t >>. Type: number. Meaning: the value, with no unit. Limits: It must not be NaN.
 
 C<< nu >>. Type: number. Meaning: the degrees of freedom, with no unit. Limits: It must be finite and greater than 0. It can be a fraction.
@@ -939,17 +735,11 @@ C<< nu >>. Type: number. Meaning: the degrees of freedom, with no unit. Limits: 
 Result: The cumulative probability, from 0 to 1.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< t >> is NaN, C<< nu >> is not finite, C<< nu >> is zero or negative, or the calculation does not converge. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(student_t_cdf);
-
     printf "%.6g\n", student_t_cdf( 2.0, 10 );
 
 Method: It uses the regularized incomplete beta function.
@@ -960,10 +750,7 @@ Tells you which Student t value has a given share of the values below it. It is 
 
 Call: C<< my $result = student_t_quantile($p, $nu); >> Import it with C<< use Math::RiceMath::Gum qw(student_t_quantile); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< p >>. Type: number. Meaning: the cumulative probability, with no unit. Limits: It must be finite and strictly between 0 and 1.
 
 C<< nu >>. Type: number. Meaning: the degrees of freedom, with no unit. Limits: It must be finite and greater than 0.
@@ -971,19 +758,13 @@ C<< nu >>. Type: number. Meaning: the degrees of freedom, with no unit. Limits: 
 Result: The t value, with no unit.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< p >> is outside 0 to 1, C<< nu >> is not finite or is not positive, or the calculation does not converge. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(student_t_quantile);
-
     printf "%.6g\n", student_t_quantile( 0.975, 10 );
 
 Method: It searches for the value whose cumulative probability equals C<< p >>.
@@ -994,10 +775,7 @@ Gives the coverage factor for an input that follows a symmetric trapezoid distri
 
 Call: C<< my $result = coverage_factor_trapezoidal($p, $beta); >> Import it with C<< use Math::RiceMath::Gum qw(coverage_factor_trapezoidal); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits: It must be greater than 0 and less than 1.
 
 C<< beta >>. Type: number. Meaning: the ratio of the flat top to the full base, with no unit. Limits: It must be from 0 to 1.
@@ -1005,19 +783,13 @@ C<< beta >>. Type: number. Meaning: the ratio of the flat top to the full base, 
 Result: The coverage factor, with no unit.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< p >> or C<< beta >> is not finite or is outside its limits. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(coverage_factor_trapezoidal);
-
     printf "%.6g\n", coverage_factor_trapezoidal( 0.95, 0.5 );
 
 Method: It finds the half-width that holds the probability C<< p >> and divides it by the standard deviation of the trapezoid.
@@ -1028,10 +800,7 @@ Tells you how likely a value of a symmetric trapezoid distribution is to fall wi
 
 Call: C<< my $result = coverage_probability_trapezoidal($k, $beta); >> Import it with C<< use Math::RiceMath::Gum qw(coverage_probability_trapezoidal); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< k >>. Type: number. Meaning: the coverage factor, with no unit. Limits: It must be finite and not negative.
 
 C<< beta >>. Type: number. Meaning: the ratio of the flat top to the full base, with no unit. Limits: It must be from 0 to 1.
@@ -1039,17 +808,11 @@ C<< beta >>. Type: number. Meaning: the ratio of the flat top to the full base, 
 Result: The coverage probability, with no unit, from 0 to 1.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< k >> or C<< beta >> is not finite or is outside its limits. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(coverage_probability_trapezoidal);
-
     printf "%.6g\n", coverage_probability_trapezoidal( 2.0, 0.5 );
 
 Method: It integrates the trapezoid density from -k to k standard deviations.
@@ -1060,28 +823,19 @@ Gives the coverage factor for an input that follows an arcsine (U-shaped) distri
 
 Call: C<< my $result = coverage_factor_arcsine($p); >> Import it with C<< use Math::RiceMath::Gum qw(coverage_factor_arcsine); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits: It must be greater than 0 and less than 1.
 
 Result: The coverage factor, with no unit.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< p >> is not finite or is outside its limits. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(coverage_factor_arcsine);
-
     printf "%.6g\n", coverage_factor_arcsine( 0.95 );
 
 Method: It computes the square root of 2 times the sine of pi times p over 2.
@@ -1092,10 +846,7 @@ Tells you by which number to multiply the combined uncertainty to get a range th
 
 Call: C<< my $result = coverage_factor($p, $nu); >> Import it with C<< use Math::RiceMath::Gum qw(coverage_factor); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits: It must be finite and strictly between 0 and 1.
 
 C<< nu >>. Type: number. Meaning: the degrees of freedom, with no unit. Limits: It must be greater than 0. Infinity selects the normal distribution.
@@ -1103,19 +854,13 @@ C<< nu >>. Type: number. Meaning: the degrees of freedom, with no unit. Limits: 
 Result: The coverage factor k, with no unit.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< p >> is outside 0 to 1 or is not finite, C<< nu >> is NaN or is not positive, or the calculation does not converge. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(coverage_factor);
-
     printf "%.6g\n", coverage_factor( 0.95, 10 );
 
 Method: It takes the quantile of the Student t distribution, or of the normal distribution for infinite C<< nu >>, for a symmetric range.
@@ -1126,10 +871,7 @@ Tells you the wide range around your result that holds the true value with the c
 
 Call: C<< my $result = expanded_uncertainty($u_c, $p, $nu); >> Import it with C<< use Math::RiceMath::Gum qw(expanded_uncertainty); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< u_c >>. Type: number. Meaning: the combined standard uncertainty, in the unit of the result. Limits: It must be finite and not negative.
 
 C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits: It must be finite and strictly between 0 and 1.
@@ -1139,19 +881,13 @@ C<< nu >>. Type: number. Meaning: the degrees of freedom, with no unit. Limits: 
 Result: The expanded uncertainty, in the unit of the result.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< u_c >> is negative or not finite, C<< p >> is outside 0 to 1, or C<< nu >> is NaN or not positive. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(expanded_uncertainty);
-
     printf "%.6g\n", expanded_uncertainty( 0.5, 0.95, 10 );
 
 Method: It multiplies C<< u_c >> by the coverage factor.
@@ -1162,10 +898,7 @@ Tells you how likely it is that the true value is inside a range of a given widt
 
 Call: C<< my $result = coverage_probability($k, $nu); >> Import it with C<< use Math::RiceMath::Gum qw(coverage_probability); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< k >>. Type: number. Meaning: the coverage factor, with no unit. Limits: It must not be negative. Infinity is allowed.
 
 C<< nu >>. Type: number. Meaning: the degrees of freedom, with no unit. Limits: It must be greater than 0. Infinity is allowed.
@@ -1173,17 +906,11 @@ C<< nu >>. Type: number. Meaning: the degrees of freedom, with no unit. Limits: 
 Result: The coverage probability, from 0 to 1. A C<< k >> of infinity gives 1.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< k >> is negative or NaN, or C<< nu >> is NaN or not positive. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(coverage_probability);
-
     printf "%.6g\n", coverage_probability( 2.0, 10 );
 
 Method: It takes the probability that a Student t value, or a normal value, lies between minus C<< k >> and C<< k >>.
@@ -1194,10 +921,7 @@ Tells you how likely the true values of several outputs are to be inside a round
 
 Call: C<< my $result = coverage_region_probability($k, $m); >> Import it with C<< use Math::RiceMath::Gum qw(coverage_region_probability); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< k >>. Type: number. Meaning: the radius of the region, in standard deviations, with no unit. Limits: It must be finite and not negative.
 
 C<< m >>. Type: integer. Meaning: the number of outputs, with no unit. Limits: It must be 1 or more.
@@ -1205,17 +929,11 @@ C<< m >>. Type: integer. Meaning: the number of outputs, with no unit. Limits: I
 Result: The probability, with no unit, from 0 to 1.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< k >> is not finite or is negative, or C<< m >> is 0. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(coverage_region_probability);
-
     printf "%.6g\n", coverage_region_probability( 2.0, 3 );
 
 Method: It evaluates the chi-squared distribution function with C<< m >> degrees of freedom at k squared.
@@ -1226,10 +944,7 @@ Gives the radius of the round region that holds a chosen share of the likely val
 
 Call: C<< my $result = coverage_region_factor($p, $m); >> Import it with C<< use Math::RiceMath::Gum qw(coverage_region_factor); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits: It must be greater than 0 and less than 1.
 
 C<< m >>. Type: integer. Meaning: the number of outputs, with no unit. Limits: It must be 1 or more.
@@ -1237,19 +952,13 @@ C<< m >>. Type: integer. Meaning: the number of outputs, with no unit. Limits: I
 Result: The radius C<< k >>, in standard deviations, with no unit.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: C<< p >> is not finite or is outside its limits, C<< m >> is 0, or the search does not converge. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(coverage_region_factor);
-
     printf "%.6g\n", coverage_region_factor( 0.95, 3 );
 
 Method: It solves the chi-squared distribution function with C<< m >> degrees of freedom for k squared.
@@ -1260,26 +969,17 @@ Finds the best value and its uncertainty from repeated measurements of the same 
 
 Call: C<< my $result = type_a_evaluation(\@values); >> Import it with C<< use Math::RiceMath::Gum qw(type_a_evaluation); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< values >>. Type: array reference of numbers. Meaning: the repeated observations, in their own unit. Limits: Each must be finite. You need at least 2.
 
 Result: A record with the mean, the sample standard deviation, the standard uncertainty of the mean (the deviation divided by the square root of n) and the degrees of freedom (n - 1, with no unit).
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: you give fewer than 2 values, a value is not finite, or an intermediate result is not finite. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(type_a_evaluation);
-
     my $t = type_a_evaluation( [9, 10, 11] );
     printf "mean = %.6g, sd = %.6g, u = %.6g, nu = %.6g\n", @{$t}{qw(mean standard_deviation standard_uncertainty degrees_of_freedom)};
 
@@ -1291,10 +991,7 @@ Tells you how the means of two series of paired observations vary together.
 
 Call: C<< my $result = type_a_covariance_of_means(\@x, \@y); >> Import it with C<< use Math::RiceMath::Gum qw(type_a_covariance_of_means); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< x >>. Type: array reference of numbers. Meaning: the first series of observations, in their own unit. Limits: Each must be finite. You need at least 2.
 
 C<< y >>. Type: array reference of numbers. Meaning: the second series, in its own unit. Limits: It must have as many values as C<< x >>.
@@ -1302,17 +999,11 @@ C<< y >>. Type: array reference of numbers. Meaning: the second series, in its o
 Result: The covariance of the two means, in the product of the two units.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: you give fewer than 2 pairs, the lists have different lengths, or a value is not finite. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(type_a_covariance_of_means);
-
     printf "%.6g\n", type_a_covariance_of_means( [1, 2, 3, 4], [2, 4, 5, 9] );
 
 Method: It sums the products of the deviations from each mean and divides by n times n - 1.
@@ -1323,10 +1014,7 @@ Tells you how strongly two series of paired observations are linked, as a number
 
 Call: C<< my $result = type_a_correlation(\@x, \@y); >> Import it with C<< use Math::RiceMath::Gum qw(type_a_correlation); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< x >>. Type: array reference of numbers. Meaning: the first series of observations, in their own unit. Limits: Each must be finite. You need at least 2.
 
 C<< y >>. Type: array reference of numbers. Meaning: the second series, in its own unit. Limits: It must have as many values as C<< x >>.
@@ -1334,17 +1022,11 @@ C<< y >>. Type: array reference of numbers. Meaning: the second series, in its o
 Result: The correlation, with no unit, from -1 to 1.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: you give fewer than 2 pairs, the lists have different lengths, a value is not finite, or one series has no spread. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(type_a_correlation);
-
     printf "%.6g\n", type_a_correlation( [1, 2, 3, 4], [2, 4, 5, 9] );
 
 Method: It divides the covariance of the means by the product of the two standard uncertainties of the means.
@@ -1355,10 +1037,7 @@ Turns a long list of Monte Carlo results into a mean, an uncertainty and a range
 
 Call: C<< my $result = mc_summary(\@values, $p); >> Import it with C<< use Math::RiceMath::Gum qw(mc_summary); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< values >>. Type: array reference of numbers. Meaning: the model values of all trials, in the unit of the result. Limits: Each must be finite. The function sorts the list in place. You need enough values for the chosen C<< p >>.
 
 C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits: It must be finite and strictly between 0 and 1.
@@ -1366,17 +1045,11 @@ C<< p >>. Type: number. Meaning: the coverage probability, with no unit. Limits:
 Result: The mean, the standard uncertainty, and the ends of the symmetric range and of the shortest range.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, C<< p >> is outside 0 to 1, or the list is too short for C<< p >>. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(mc_summary);
-
     my @values = ( 9.8, 10.1, 10.0, 9.9, 10.2, 10.05, 9.95, 10.15, 9.85, 10.0, 9.9, 10.1, 10.05, 9.95, 10.2, 9.8, 10.0, 10.1, 9.9, 10.05 );
     my $s = mc_summary( \@values, 0.95 );
     printf "mean = %.6g, u = %.6g, low = %.6g, high = %.6g\n", @{$s}{qw(mean standard_uncertainty symmetric_low symmetric_high)};
@@ -1389,10 +1062,7 @@ Checks the answer of the GUM method against the answer of a Monte Carlo run. It 
 
 Call: C<< my $result = gum_validation($y, $u_expanded, $low, $high, $u_mc, $significant_digits); >> Import it with C<< use Math::RiceMath::Gum qw(gum_validation); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< y >>. Type: number. Meaning: the estimate of the GUM method, in the unit of the result. Limits: It must be finite.
 
 C<< u_expanded >>. Type: number. Meaning: the expanded uncertainty of the GUM method, in the unit of the result. Limits: It must be finite and not negative.
@@ -1408,17 +1078,11 @@ C<< significant_digits >>. Type: integer. Meaning: how many digits of the uncert
 Result: A record with C<< d_low >> and C<< d_high >> (the differences of the interval ends), C<< delta >> (the allowed difference) and C<< passed >> (true when both differences are not greater than C<< delta >>).
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, an uncertainty is not positive, the digits are outside 1 to 6, or an intermediate result is not finite. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(gum_validation);
-
     my $v = gum_validation( 10, 0.5, 9.5, 10.5, 0.25, 2 );
     printf "d_low = %.6g, d_high = %.6g, delta = %.6g, passed = %d\n", @{$v}{qw(d_low d_high delta passed)};
 
@@ -1430,10 +1094,7 @@ Finds the mean and the covariance of several outputs from the trials of a Monte 
 
 Call: C<< mc_multivariate_summary(\@values, $m, \@estimate, \@covariance); >> Import it with C<< use Math::RiceMath::Gum qw(mc_multivariate_summary); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< values >>. Type: array reference of numbers. Meaning: the trials, row by row: each row holds the C<< m >> outputs of one trial. Limits: Each must be finite.
 
 C<< m >>. Type: integer. Meaning: the number of outputs, with no unit. Limits: It must be 1 or more.
@@ -1445,17 +1106,11 @@ C<< covariance >>. Type: array reference of numbers. Meaning: the buffer for the
 Result: No value. It writes the means into C<< estimate >> and the sample covariance matrix into C<< covariance >>, in the units of the outputs.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, C<< m >> is 0, there are fewer than 2 trials, the length of C<< values >> is not a multiple of C<< m >>, or a buffer has the wrong length. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(mc_multivariate_summary);
-
     my @estimate   = (0, 0);
     my @covariance = (0) x 4;
     mc_multivariate_summary( [ 1, 2, 2, 4, 3, 5 ], 2, \@estimate, \@covariance );
@@ -1469,10 +1124,7 @@ Finds the radius of the region that holds a chosen share of the Monte Carlo tria
 
 Call: C<< my $result = mc_coverage_region_factor(\@values, $m, \@estimate, \@covariance, $p, \@work); >> Import it with C<< use Math::RiceMath::Gum qw(mc_coverage_region_factor); >>.
 
-Single precision: put C<< local $Math::RiceMath::Gum::Combine::PRECISION = 32; >> before the call. The port then rounds each step to 32 bits.
-
 Inputs:
-
 C<< values >>. Type: array reference of numbers. Meaning: the trials, row by row: each row holds the C<< m >> outputs of one trial. Limits: Each must be finite.
 
 C<< m >>. Type: integer. Meaning: the number of outputs, with no unit. Limits: It must be 1 or more.
@@ -1488,19 +1140,13 @@ C<< work >>. Type: array reference of numbers. Meaning: the buffer for the work.
 Result: The radius of the region, with no unit.
 
 Errors thrown:
-
 C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: a value is not finite, C<< m >> is 0, C<< p >> is outside its limits, a buffer has the wrong length, or the covariance matrix is not positive definite. Correct the input that C<< name >> gives, and call again.
-
-C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
 
 C<< Math::RiceMath::Gum::Error::NoConvergence >> (field C<< reason >>): an iterative search did not end within its limit. Check that the inputs are in the usual range, then call again.
 
 Example:
 
-    use strict;
-    use warnings;
     use Math::RiceMath::Gum qw(mc_coverage_region_factor mc_multivariate_summary);
-
     my @estimate   = (0, 0);
     my @covariance = (0) x 4;
     my @values     = ( 1, 2, 2, 4, 3, 5 );
