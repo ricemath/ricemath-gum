@@ -90,49 +90,49 @@ Each call returns an `int32_t` status and writes its result to `out`.
 
 | Function | What it does |
 |---|---|
-| [`rm_gum_combined_standard_uncertainty`](#rm_gum_combined_standard_uncertainty) | Tells you how uncertain a result is when you know how uncertain each input is and how much each input changes the result. |
-| [`rm_gum_combined_standard_uncertainty_correlated`](#rm_gum_combined_standard_uncertainty_correlated) | Tells you how uncertain a result is when some inputs are linked to each other. |
-| [`rm_gum_combined_standard_uncertainty_covariance`](#rm_gum_combined_standard_uncertainty_covariance) | Tells you how uncertain a result is when you know the covariance table of the inputs. |
-| [`rm_gum_sensitivity_coefficients`](#rm_gum_sensitivity_coefficients) | Tells you how much the result changes when you change one input a little. |
-| [`rm_gum_mixed_derivatives`](#rm_gum_mixed_derivatives) | Tells you how the result changes when you change two inputs together. |
-| [`rm_gum_second_order_standard_uncertainty`](#rm_gum_second_order_standard_uncertainty) | Tells you how uncertain a result is when the model bends a lot. |
-| [`rm_gum_effective_degrees_of_freedom`](#rm_gum_effective_degrees_of_freedom) | Tells you how much data supports the final uncertainty. |
-| [`rm_gum_type_b_degrees_of_freedom`](#rm_gum_type_b_degrees_of_freedom) | Tells you how many degrees of freedom to use for an uncertainty that does not come from repeated measurements. |
-| [`rm_gum_normal_cdf`](#rm_gum_normal_cdf) | Tells you how likely it is that a normal value is at or below a given number. |
-| [`rm_gum_normal_quantile`](#rm_gum_normal_quantile) | Tells you which value has a given share of the normal values below it. |
-| [`rm_gum_student_t_cdf`](#rm_gum_student_t_cdf) | Tells you how likely it is that a Student t value is at or below a given number. |
-| [`rm_gum_student_t_quantile`](#rm_gum_student_t_quantile) | Tells you which Student t value has a given share of the values below it. |
-| [`rm_gum_coverage_factor`](#rm_gum_coverage_factor) | Tells you by which number to multiply the combined uncertainty to get a range that holds the true value with the chance you want. |
-| [`rm_gum_expanded_uncertainty`](#rm_gum_expanded_uncertainty) | Tells you the wide range around your result that holds the true value with the chance you want. |
-| [`rm_gum_coverage_probability`](#rm_gum_coverage_probability) | Tells you how likely it is that the true value is inside a range of a given width. |
-| [`rm_gum_uncertainty_budget`](#rm_gum_uncertainty_budget) | Does the whole job in one call. |
-| [`rm_gum_uniform_open`](#rm_gum_uniform_open) | Turns random bits into a random number between 0 and 1. |
-| [`rm_gum_sample`](#rm_gum_sample) | Draws one random value from a distribution that you describe. |
-| [`rm_gum_mc_summary`](#rm_gum_mc_summary) | Turns a long list of Monte Carlo results into a mean, an uncertainty and a range. |
-| [`rm_gum_monte_carlo_fixed`](#rm_gum_monte_carlo_fixed) | Finds the uncertainty of a result by trying a fixed number of random inputs. |
-| [`rm_gum_monte_carlo_adaptive`](#rm_gum_monte_carlo_adaptive) | Finds the uncertainty by trying batches of random inputs until the answer is stable. |
-| [`rm_gum_type_a_evaluation`](#rm_gum_type_a_evaluation) | Finds the mean of repeated readings and the uncertainty of that mean. |
-| [`rm_gum_type_a_covariance_of_means`](#rm_gum_type_a_covariance_of_means) | Tells you how two sets of repeated readings vary together. |
-| [`rm_gum_type_a_correlation`](#rm_gum_type_a_correlation) | Tells you how strongly two sets of repeated readings are linked, as one number from -1 to 1. |
-| [`rm_gum_type_b_rectangular`](#rm_gum_type_b_rectangular) | Turns the limits of a device, such as "plus or minus 1", into a standard uncertainty. |
-| [`rm_gum_type_b_triangular`](#rm_gum_type_b_triangular) | Turns limits into a standard uncertainty when values near the middle are most likely. |
-| [`rm_gum_type_b_arcsine`](#rm_gum_type_b_arcsine) | Turns limits into a standard uncertainty when values near the two ends are most likely. |
-| [`rm_gum_type_b_trapezoidal`](#rm_gum_type_b_trapezoidal) | Turns limits into a standard uncertainty for a trapezoid-shaped spread. |
-| [`rm_gum_type_b_curvilinear_trapezoidal`](#rm_gum_type_b_curvilinear_trapezoidal) | Turns limits into a standard uncertainty when the limits themselves are not exactly known (a curved trapezoid). |
-| [`rm_gum_uncertainty_contributions`](#rm_gum_uncertainty_contributions) | Shows how much each input adds to the uncertainty of the result. |
-| [`rm_gum_contribution_shares`](#rm_gum_contribution_shares) | Shows what share of the total variance each input causes. |
-| [`rm_gum_relative_uncertainty_power_model`](#rm_gum_relative_uncertainty_power_model) | Finds the relative uncertainty of a result that is a product of inputs, each raised to a power. |
-| [`rm_gum_output_covariance`](#rm_gum_output_covariance) | Finds how several results vary together when they share the same inputs. |
-| [`rm_gum_output_correlation`](#rm_gum_output_correlation) | Turns the covariance matrix of several results into a correlation matrix. |
-| [`rm_gum_coverage_factor_trapezoidal`](#rm_gum_coverage_factor_trapezoidal) | Finds the coverage factor for a result with a trapezoid-shaped spread. |
-| [`rm_gum_coverage_probability_trapezoidal`](#rm_gum_coverage_probability_trapezoidal) | Finds the coverage probability for a given coverage factor when the spread is a trapezoid. |
-| [`rm_gum_coverage_factor_arcsine`](#rm_gum_coverage_factor_arcsine) | Finds the coverage factor for a result with an arcsine spread. |
-| [`rm_gum_coverage_region_probability`](#rm_gum_coverage_region_probability) | Finds the coverage probability of a region around several results at once. |
-| [`rm_gum_coverage_region_factor`](#rm_gum_coverage_region_factor) | Finds the coverage factor of a region around several results at once. |
-| [`rm_gum_mc_multivariate_summary`](#rm_gum_mc_multivariate_summary) | Turns the Monte Carlo values of several results into an estimate and a covariance matrix. |
-| [`rm_gum_mc_coverage_region_factor`](#rm_gum_mc_coverage_region_factor) | Finds the coverage factor of a region around several results from Monte Carlo values. |
-| [`rm_gum_monte_carlo_fixed_correlated`](#rm_gum_monte_carlo_fixed_correlated) | Finds the uncertainty by trying a fixed number of random inputs that are linked to each other. |
-| [`rm_gum_gum_validation`](#rm_gum_gum_validation) | Checks if the simple GUM range agrees with the Monte Carlo range for the same result. |
+| [`rm_gum_combined_standard_uncertainty`](#combined_standard_uncertainty) | Tells you how uncertain a result is when you know how uncertain each input is and how much each input changes the result. |
+| [`rm_gum_combined_standard_uncertainty_correlated`](#combined_standard_uncertainty_correlated) | Tells you how uncertain a result is when some inputs are linked to each other. |
+| [`rm_gum_combined_standard_uncertainty_covariance`](#combined_standard_uncertainty_covariance) | Tells you how uncertain a result is when you know the covariance table of the inputs. |
+| [`rm_gum_sensitivity_coefficients`](#sensitivity_coefficients) | Tells you how much the result changes when you change one input a little. |
+| [`rm_gum_mixed_derivatives`](#mixed_derivatives) | Tells you how the result changes when you change two inputs together. |
+| [`rm_gum_second_order_standard_uncertainty`](#second_order_standard_uncertainty) | Tells you how uncertain a result is when the model bends a lot. |
+| [`rm_gum_effective_degrees_of_freedom`](#effective_degrees_of_freedom) | Tells you how much data supports the final uncertainty. |
+| [`rm_gum_type_b_degrees_of_freedom`](#type_b_degrees_of_freedom) | Tells you how many degrees of freedom to use for an uncertainty that does not come from repeated measurements. |
+| [`rm_gum_normal_cdf`](#normal_cdf) | Tells you how likely it is that a normal value is at or below a given number. |
+| [`rm_gum_normal_quantile`](#normal_quantile) | Tells you which value has a given share of the normal values below it. |
+| [`rm_gum_student_t_cdf`](#student_t_cdf) | Tells you how likely it is that a Student t value is at or below a given number. |
+| [`rm_gum_student_t_quantile`](#student_t_quantile) | Tells you which Student t value has a given share of the values below it. |
+| [`rm_gum_coverage_factor`](#coverage_factor) | Tells you by which number to multiply the combined uncertainty to get a range that holds the true value with the chance you want. |
+| [`rm_gum_expanded_uncertainty`](#expanded_uncertainty) | Tells you the wide range around your result that holds the true value with the chance you want. |
+| [`rm_gum_coverage_probability`](#coverage_probability) | Tells you how likely it is that the true value is inside a range of a given width. |
+| [`rm_gum_uncertainty_budget`](#uncertainty_budget) | Does the whole job in one call. |
+| [`rm_gum_uniform_open`](#uniform_open) | Turns random bits into a random number between 0 and 1. |
+| [`rm_gum_sample`](#sample) | Draws one random value from a distribution that you describe. |
+| [`rm_gum_mc_summary`](#mc_summary) | Turns a long list of Monte Carlo results into a mean, an uncertainty and a range. |
+| [`rm_gum_monte_carlo_fixed`](#monte_carlo_fixed) | Finds the uncertainty of a result by trying a fixed number of random inputs. |
+| [`rm_gum_monte_carlo_adaptive`](#monte_carlo_adaptive) | Finds the uncertainty by trying batches of random inputs until the answer is stable. |
+| [`rm_gum_type_a_evaluation`](#type_a_evaluation) | Finds the mean of repeated readings and the uncertainty of that mean. |
+| [`rm_gum_type_a_covariance_of_means`](#type_a_covariance_of_means) | Tells you how two sets of repeated readings vary together. |
+| [`rm_gum_type_a_correlation`](#type_a_correlation) | Tells you how strongly two sets of repeated readings are linked, as one number from -1 to 1. |
+| [`rm_gum_type_b_rectangular`](#type_b_rectangular) | Turns the limits of a device, such as "plus or minus 1", into a standard uncertainty. |
+| [`rm_gum_type_b_triangular`](#type_b_triangular) | Turns limits into a standard uncertainty when values near the middle are most likely. |
+| [`rm_gum_type_b_arcsine`](#type_b_arcsine) | Turns limits into a standard uncertainty when values near the two ends are most likely. |
+| [`rm_gum_type_b_trapezoidal`](#type_b_trapezoidal) | Turns limits into a standard uncertainty for a trapezoid-shaped spread. |
+| [`rm_gum_type_b_curvilinear_trapezoidal`](#type_b_curvilinear_trapezoidal) | Turns limits into a standard uncertainty when the limits themselves are not exactly known (a curved trapezoid). |
+| [`rm_gum_uncertainty_contributions`](#uncertainty_contributions) | Shows how much each input adds to the uncertainty of the result. |
+| [`rm_gum_contribution_shares`](#contribution_shares) | Shows what share of the total variance each input causes. |
+| [`rm_gum_relative_uncertainty_power_model`](#relative_uncertainty_power_model) | Finds the relative uncertainty of a result that is a product of inputs, each raised to a power. |
+| [`rm_gum_output_covariance`](#output_covariance) | Finds how several results vary together when they share the same inputs. |
+| [`rm_gum_output_correlation`](#output_correlation) | Turns the covariance matrix of several results into a correlation matrix. |
+| [`rm_gum_coverage_factor_trapezoidal`](#coverage_factor_trapezoidal) | Finds the coverage factor for a result with a trapezoid-shaped spread. |
+| [`rm_gum_coverage_probability_trapezoidal`](#coverage_probability_trapezoidal) | Finds the coverage probability for a given coverage factor when the spread is a trapezoid. |
+| [`rm_gum_coverage_factor_arcsine`](#coverage_factor_arcsine) | Finds the coverage factor for a result with an arcsine spread. |
+| [`rm_gum_coverage_region_probability`](#coverage_region_probability) | Finds the coverage probability of a region around several results at once. |
+| [`rm_gum_coverage_region_factor`](#coverage_region_factor) | Finds the coverage factor of a region around several results at once. |
+| [`rm_gum_mc_multivariate_summary`](#mc_multivariate_summary) | Turns the Monte Carlo values of several results into an estimate and a covariance matrix. |
+| [`rm_gum_mc_coverage_region_factor`](#mc_coverage_region_factor) | Finds the coverage factor of a region around several results from Monte Carlo values. |
+| [`rm_gum_monte_carlo_fixed_correlated`](#monte_carlo_fixed_correlated) | Finds the uncertainty by trying a fixed number of random inputs that are linked to each other. |
+| [`rm_gum_gum_validation`](#gum_validation) | Checks if the simple GUM range agrees with the Monte Carlo range for the same result. |
 
 Three helpers have no `detail` argument: `const char *rm_gum_version(void)`, `int32_t rm_gum_error_kind(int32_t code)` and `const char *rm_gum_error_kind_name(int32_t code)`.
 
