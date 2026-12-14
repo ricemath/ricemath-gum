@@ -9,3 +9,4 @@ Plan: run gate, find failure (perl test export API table row), fix.
 - 2026-12-14T01:33:28Z launcher: no commit for 60 s; 518 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-fb4005fc3dfc4eefb1413dd52d758f86.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-14T01:34:29Z launcher: no commit for 60 s; 579 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-fb4005fc3dfc4eefb1413dd52d758f86.md, tests/doc_examples.rs, tests/readme_for_users.rs.
 - 2026-12-14T01:35:29Z launcher: no commit for 60 s; 640 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-fb4005fc3dfc4eefb1413dd52d758f86.md, tests/doc_examples.rs, tests/readme_for_users.rs.
+- 2026-12-14T01:36:30Z launcher: no commit for 60 s; 700 s elapsed. Files changed so far: PROVENANCE.md, README.md, docs/worker-notes/demand-fb4005fc3dfc4eefb1413dd52d758f86.md, tests/doc_examples.rs, tests/readme_for_users.rs.
