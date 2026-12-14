@@ -10,8 +10,12 @@ package body Foundation_Tests is
 
    procedure Errors (Test : in out Fixture) is
       pragma Unreferenced (Test);
+      Expected_Version : constant String :=
+        (if Ada.Command_Line.Argument_Count = 1
+         then Ada.Command_Line.Argument (1)
+         else "0.1.1");
    begin
-      Assert (Version = Ada.Command_Line.Argument (1), "Cargo version");
+      Assert (Version = Expected_Version, "Cargo version");
       Assert
         (Display ((Invalid_Input, 1, 1, "x", "c")) = "invalid input c: x",
          "invalid input text");
@@ -31,6 +35,11 @@ package body Foundation_Tests is
 
    procedure Check_Constants is
       use Numbers;
+      Failure_Result : constant Result :=
+        (Kind          => Invalid_Input,
+         Name_Length   => 1,
+         Reason_Length => 1,
+         Failure       => (Invalid_Input, 1, 1, "x", "c"));
       procedure Equal (Actual, Expected : Real; Label_Text : String);
       procedure Equal (Actual, Expected : Real; Label_Text : String) is
       begin
@@ -42,12 +51,22 @@ package body Foundation_Tests is
       Equal (Two, 2.0, "two");
       Equal (Half, 0.5, "half");
       Equal (Pi, Real (Long_Float'(3.141592653589793)), "Rust pi");
-      Equal (Epsilon, 2.0**(1 - Real'Machine_Mantissa), "epsilon");
-      Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
-      Equal (Max, Real'Last, "maximum");
-      Equal (Min_Positive, 2.0**(Real'Machine_Emin - 1), "minimum");
+      if Real'Size = 32 then
+         Equal (Epsilon, 2.0**(-23), "Rust f32 epsilon");
+         Assert (Mantissa_Digits = 24, "Rust f32 mantissa");
+         Equal (Max, (2.0 - 2.0**(-23)) * 2.0**127, "Rust f32 max");
+         Equal (Min_Positive, 2.0**(-126), "Rust f32 minimum");
+      else
+         Equal (Epsilon, 2.0**(-52), "Rust f64 epsilon");
+         Assert (Mantissa_Digits = 53, "Rust f64 mantissa");
+         Equal (Max, (2.0 - 2.0**(-52)) * 2.0**1023, "Rust f64 max");
+         Equal (Min_Positive, 2.0**(-1022), "Rust f64 minimum");
+      end if;
       Assert (Infinity > Max, "positive infinity");
       Assert (NaN /= NaN, "quiet NaN");
+      Assert
+        (Display (Failure_Result.Failure) = "invalid input c: x",
+         "error result retains payload");
       Assert
         (Result'
              (Kind          => Success,
