@@ -22,7 +22,11 @@ is
       end case;
    end record;
 
-   function Display (Item : Error) return String;
+   function Display (Item : Error) return String
+   with
+     Pre =>
+       Item.Reason_Length <= Natural'Last - 16
+       and then Item.Name_Length <= Natural'Last - 16 - Item.Reason_Length;
 
    type Batch_Error_Kind is (Length_Mismatch, Lane);
    type Batch_Error

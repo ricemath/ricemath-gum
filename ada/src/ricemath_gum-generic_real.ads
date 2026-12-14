@@ -1,7 +1,10 @@
+with Ada.Unchecked_Conversion;
+with Interfaces;
+with System;
+
 generic
    type Real is digits <>;
 package Ricemath_Gum.Generic_Real with SPARK_Mode => Off is
-   pragma Elaborate_Body;
    --  IEEE floating arithmetic and special values are outside SPARK.
    Zero            : constant Real := 0.0;
    One             : constant Real := 1.0;
@@ -91,4 +94,22 @@ package Ricemath_Gum.Generic_Real with SPARK_Mode => Off is
             Failure : Error (Kind, Name_Length, Reason_Length);
       end case;
    end record;
+private
+   use type System.Bit_Order;
+   type Bytes is array (1 .. Real'Size / 8) of Interfaces.Unsigned_8
+     with Component_Size => 8;
+   function Convert is new Ada.Unchecked_Conversion (Bytes, Real);
+   High : constant Positive :=
+     (if System.Default_Bit_Order = System.Low_Order_First
+      then Bytes'Last else Bytes'First);
+   Next : constant Positive :=
+     (if System.Default_Bit_Order = System.Low_Order_First
+      then High - 1 else High + 1);
+   Empty : constant Bytes := [others => 0];
+   NaN : constant Real := Convert
+     (Empty with delta High => 16#7F#,
+        Next => (if Real'Size = 32 then 16#C0# else 16#F8#));
+   Infinity : constant Real := Convert
+     (Empty with delta High => 16#7F#,
+        Next => (if Real'Size = 32 then 16#80# else 16#F0#));
 end Ricemath_Gum.Generic_Real;
