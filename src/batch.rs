@@ -75,6 +75,7 @@ impl core::error::Error for BatchError {}
 /// N/A: returns a name.
 /// # See also
 /// [`type_b_rectangular_batch`] runs on this kernel.
+#[must_use]
 pub const fn batch_kernel() -> &'static str {
     kernel::name()
 }
