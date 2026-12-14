@@ -62,6 +62,8 @@ impl core::error::Error for BatchError {}
 
 /// The name of the kernel that runs the batch functions: `"scalar"`.
 ///
+/// # Usage
+/// Call it to see which kernel runs. Part 1 has the scalar kernel only.
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_gum::batch::batch_kernel(), "scalar");
@@ -71,6 +73,8 @@ impl core::error::Error for BatchError {}
 /// read: none.
 /// # Precision
 /// N/A: returns a name.
+/// # See also
+/// [`type_b_rectangular_batch`] runs on this kernel.
 pub const fn batch_kernel() -> &'static str {
     kernel::name()
 }
