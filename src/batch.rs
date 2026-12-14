@@ -85,7 +85,10 @@ fn apply<T: Float>(
     f: fn(T) -> Result<T, Error>,
 ) -> Result<(), BatchError> {
     if input.len() != out.len() {
-        return Err(BatchError::LengthMismatch { input: input.len(), output: out.len() });
+        return Err(BatchError::LengthMismatch {
+            input: input.len(),
+            output: out.len(),
+        });
     }
     kernel::run(input, out, f)
 }

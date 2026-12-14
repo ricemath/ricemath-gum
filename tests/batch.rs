@@ -14,7 +14,9 @@ type Batch<T> = fn(&[T], &mut [T]) -> Result<(), BatchError>;
 type Scalar<T> = fn(T) -> Result<T, Error>;
 
 fn inputs<T: Float>(n: usize) -> Vec<T> {
-    (0..n).map(|i| T::from_f64(0.001 * (i as f64 + 1.0) * 1.37)).collect()
+    (0..n)
+        .map(|i| T::from_f64(0.001 * (i as f64 + 1.0) * 1.37))
+        .collect()
 }
 
 fn check<T: Float>(batch: Batch<T>, scalar: Scalar<T>, n: usize) {
@@ -22,7 +24,10 @@ fn check<T: Float>(batch: Batch<T>, scalar: Scalar<T>, n: usize) {
     let mut out = vec![T::ZERO; n];
     batch(&x, &mut out).unwrap();
     for (xi, oi) in x.iter().zip(&out) {
-        assert_eq!(scalar(*xi).unwrap().to_f64().to_bits(), oi.to_f64().to_bits());
+        assert_eq!(
+            scalar(*xi).unwrap().to_f64().to_bits(),
+            oi.to_f64().to_bits()
+        );
     }
 }
 
@@ -31,7 +36,11 @@ fn check_all<T: Float>() {
         check::<T>(type_b_rectangular_batch, type_b_rectangular, n);
         check::<T>(type_b_triangular_batch, type_b_triangular, n);
         check::<T>(type_b_arcsine_batch, type_b_arcsine, n);
-        check::<T>(type_b_degrees_of_freedom_batch, type_b_degrees_of_freedom, n);
+        check::<T>(
+            type_b_degrees_of_freedom_batch,
+            type_b_degrees_of_freedom,
+            n,
+        );
     }
 }
 
@@ -53,9 +62,21 @@ fn bad_lane_gives_scalar_error_and_index() {
         let mut out = vec![9.0; 130];
         let err = type_b_rectangular_batch(&x, &mut out).unwrap_err();
         let want = type_b_rectangular(bad).unwrap_err();
-        assert_eq!(err, BatchError::Lane { index: 70, error: want });
-        assert_eq!(out[0].to_bits(), type_b_rectangular(x[0]).unwrap().to_bits());
-        assert_eq!(out[69].to_bits(), type_b_rectangular(x[69]).unwrap().to_bits());
+        assert_eq!(
+            err,
+            BatchError::Lane {
+                index: 70,
+                error: want
+            }
+        );
+        assert_eq!(
+            out[0].to_bits(),
+            type_b_rectangular(x[0]).unwrap().to_bits()
+        );
+        assert_eq!(
+            out[69].to_bits(),
+            type_b_rectangular(x[69]).unwrap().to_bits()
+        );
         assert_eq!(out[71], 9.0);
     }
 }
@@ -66,7 +87,13 @@ fn wrong_length_writes_nothing() {
     for m in [0, 4, 6] {
         let mut out = vec![7.0; m];
         let err = type_b_arcsine_batch(&x, &mut out).unwrap_err();
-        assert_eq!(err, BatchError::LengthMismatch { input: 5, output: m });
+        assert_eq!(
+            err,
+            BatchError::LengthMismatch {
+                input: 5,
+                output: m
+            }
+        );
         assert!(out.iter().all(|v| *v == 7.0));
     }
 }

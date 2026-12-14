@@ -31,7 +31,10 @@ pub(super) fn run<T: Float>(
                     for (d, b) in dst.iter_mut().zip(buf.iter()).take(i) {
                         *d = *b;
                     }
-                    return Err(BatchError::Lane { index: base + i, error });
+                    return Err(BatchError::Lane {
+                        index: base + i,
+                        error,
+                    });
                 }
             }
         }
