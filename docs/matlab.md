@@ -499,7 +499,8 @@ Each section below has the call, the inputs, the result, the errors and a checke
 - **Example:**
 
   ```matlab
-  fprintf('%.12g\n', ricemath.gum.mc_coverage_region_factor([1, 2, 2, 3, 3, 5, 4, 4], 2, [2.5, 3.5], [1.67, 1.33, 1.33, 1.67], 0.95));
+  r = ricemath.gum.mc_coverage_region_factor([1, 2, 2, 3, 3, 5, 4, 4], 2, [2.5, 3.5], [1.67, 1.33, 1.33, 1.67], 0.95);
+  fprintf('%.12g\n', r.out);
   ```
 
   ```text
@@ -578,7 +579,7 @@ Each section below has the call, the inputs, the result, the errors and a checke
 - **Example:**
 
   ```matlab
-  r = ricemath.gum.mixed_derivatives(uint64(1), [2, 3], 0, 1);
+  r = ricemath.gum.mixed_derivatives(@(x) prod(x, 2), [2, 3], 0, 1);
   disp(mat2str(r.', 12))
   ```
 
@@ -601,14 +602,14 @@ Each section below has the call, the inputs, the result, the errors and a checke
 | `rng` | `uint64` seed, or a function handle | none | Unitless u64 seed digit text in 0..18446744073709551615 |
 | `p` | `double` or `single` scalar (arrays broadcast) | none | Finite unitless probability strictly between 0 and 1 |
 | `significant_digits` | integer scalar | none | Unitless integer in 1..15 |
-| `values` | integer scalar | none | Unitless integer capacity in 2..16777216; at least two complete batches of >= 10000. |
+| `values` | `double` vector, used as an output buffer | none | Its length is the capacity, 2..16777216; at least two complete batches of >= 10000. The values in it are replaced. |
 
 - **Result:** One row: mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high in output units. Then unitless trials, batches, and numerical_tolerance in output units. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
 - **Errors:** It fails when: `inputs` is empty, a list has the wrong length, `p` is outside 0 to 1, `significant_digits` is outside 1 to 15, a distribution is not valid, the model gives a value that is not finite, or `values` is too short to reach the stable answer. `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` or `ricemath:gum:no_convergence` when the core finds no valid result. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
 - **Example:**
 
   ```matlab
-  r = ricemath.gum.monte_carlo_adaptive(uint64(0), [0; 1; 0; 0], uint64(1), 0.95, 2, 20000);
+  r = ricemath.gum.monte_carlo_adaptive(uint64(0), [0; 1; 0; 0], uint64(1), 0.95, 2, zeros(20000, 1));
   disp(mat2str(r.out.', 12))
   ```
 
@@ -630,14 +631,14 @@ Each section below has the call, the inputs, the result, the errors and a checke
 | `inputs` | 4-by-n `double` columns `[a; b; c; kind]` | none | Nonempty rows [distribution, a, b, c]: 0 normal (mean, sd >= 0), 1 rectangular (low, high > low), 2 triangular (low, mode, high), 3 arcsine (low, high), 4 t (mean, scale > 0, nu > 0); finite quantity units except unitless nu |
 | `rng` | `uint64` seed, or a function handle | none | Unitless u64 seed digit text in 0..18446744073709551615 |
 | `p` | `double` or `single` scalar (arrays broadcast) | none | Finite unitless probability strictly between 0 and 1 |
-| `values` | integer scalar | none | Unitless integer trial count in 2..16777216; enough for p. |
+| `values` | `double` vector, used as an output buffer | none | Its length is the trial count, 2..16777216; enough for p. The values in it are replaced. |
 
 - **Result:** One row: mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high in output units. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
 - **Errors:** It fails when: `inputs` is empty, a list has the wrong length, `p` is outside 0 to 1, a distribution is not valid, the model gives a value that is not finite, or `values` is too short for `p`. `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` or `ricemath:gum:no_convergence` when the core finds no valid result. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
 - **Example:**
 
   ```matlab
-  r = ricemath.gum.monte_carlo_fixed(uint64(0), [0, 0; 1, 1; 0, 0; 0, 0], uint64(1), 0.95, 1000);
+  r = ricemath.gum.monte_carlo_fixed(uint64(0), [0, 0; 1, 1; 0, 0; 0, 0], uint64(1), 0.95, zeros(1000, 1));
   disp(mat2str(r.out.', 12))
   ```
 
@@ -660,14 +661,14 @@ Each section below has the call, the inputs, the result, the errors and a checke
 | `v` | `double` or `single` vector (a matrix is flattened row by row) | input unit squared | Finite symmetric positive semidefinite covariance in input-unit products, row by row |
 | `rng` | `uint64` seed, or a function handle | none | Unitless u64 seed digit text in 0..18446744073709551615 |
 | `p` | `double` or `single` scalar (arrays broadcast) | none | Finite unitless probability strictly between 0 and 1 |
-| `values` | integer scalar | none | Unitless integer trial count in 2..16777216; enough for p. |
+| `values` | `double` vector, used as an output buffer | none | Its length is the trial count, 2..16777216; enough for p. The values in it are replaced. |
 
 - **Result:** One row: mean, standard_uncertainty, symmetric_low, symmetric_high, shortest_low, shortest_high in output units. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
 - **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` or `ricemath:gum:no_convergence` when the core finds no valid result. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
 - **Example:**
 
   ```matlab
-  r = ricemath.gum.monte_carlo_fixed_correlated(uint64(0), [0, 0], [1, 0.5, 0.5, 1], uint64(1), 0.95, 1000);
+  r = ricemath.gum.monte_carlo_fixed_correlated(uint64(0), [0, 0], [1, 0.5, 0.5, 1], uint64(1), 0.95, zeros(1000, 1));
   disp(mat2str(r.out.', 12))
   ```
 
@@ -846,7 +847,7 @@ Each section below has the call, the inputs, the result, the errors and a checke
 - **Example:**
 
   ```matlab
-  fprintf('%.12g\n', ricemath.gum.second_order_standard_uncertainty(uint64(1), [2, 3], [0.1, 0.2]));
+  fprintf('%.12g\n', ricemath.gum.second_order_standard_uncertainty(@(x) prod(x, 2), [2, 3], [0.1, 0.2]));
   ```
 
   ```text
@@ -871,7 +872,7 @@ Each section below has the call, the inputs, the result, the errors and a checke
 - **Example:**
 
   ```matlab
-  r = ricemath.gum.sensitivity_coefficients(uint64(1), [2, 3]);
+  r = ricemath.gum.sensitivity_coefficients(@(x) prod(x, 2), [2, 3]);
   disp(mat2str([r.out(1), r.c(:).'], 12))
   ```
 
@@ -1172,7 +1173,7 @@ Each section below has the call, the inputs, the result, the errors and a checke
 - **Example:**
 
   ```matlab
-  r = ricemath.gum.uncertainty_budget(uint64(0), [1, 2], [0.1, 0.2], [5, 10], [], 0.95);
+  r = ricemath.gum.uncertainty_budget(@(x) sum(x, 2), [1, 2], [0.1, 0.2], [5, 10], [], 0.95);
   disp(mat2str(r.out.', 12))
   ```
 
