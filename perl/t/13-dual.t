@@ -13,7 +13,6 @@ use Math::RiceMath::Gum::Dual;
 use Math::RiceMath::Gum::Jet;
 use Math::RiceMath::Gum::Scalar;
 
-my $root  = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
 my $EPS   = 2.220446049250313e-16;
 my $EPS32 = 1.1920928955078125e-07;
 
@@ -63,7 +62,7 @@ sub replay {
     my ( $file, $eps, $is32 ) = @_;
     local $Math::RiceMath::Gum::Combine::PRECISION = $is32 ? 32 : 64;
     my ( $rows, @fail ) = (0);
-    for my $row ( @{ read_rows( File::Spec->catfile( $root, 'tests', 'fixtures', $file ) ) } ) {
+    for my $row ( @{ read_rows( File::Spec->catfile( $Bin, 'fixtures', $file ) ) } ) {
         next if $row->{function} !~ /^(?:sensitivity_coefficients|mixed_derivatives)$/x;
         $rows++;
         my $y   = eval { run_row($row) };

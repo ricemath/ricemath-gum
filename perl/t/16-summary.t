@@ -143,20 +143,18 @@ for my $case ( [ 64, q{}, 2**-52, 64, 8, 39 ], [ 32, '_f32', 2**-23, 64, 8, 39 ]
     my ( $bits, $sfx, $eps, @count ) = @{$case};
     local $Math::RiceMath::Gum::Combine::PRECISION = $bits;
     local $EPS                                     = $eps;
-    my $vals = read_rows("$Bin/../../tests/fixtures/values$sfx.tsv");
+    my $vals = read_rows("$Bin/fixtures/values$sfx.tsv");
     $total += replay(
         "values$sfx.tsv mc_summary",
         [ grep { $_->{function} eq 'mc_summary' } @{$vals} ],
         \&summary_row
     );
-    my $ta = read_rows("$Bin/../../tests/data/type_a$sfx.tsv");
+    my $ta = read_rows("$Bin/fixtures/type_a$sfx.tsv");
     $total += replay( "type_a$sfx.tsv", $ta, \&type_a_row );
-    my $gv = read_rows(
-        "$Bin/../../tests/data/gum_validation$sfx.tsv",
-        [qw(function field args error o scale k x)]
-    );
+    my $gv = read_rows( "$Bin/fixtures/gum_validation$sfx.tsv",
+        [qw(function field args error o scale k x)] );
     $total += replay( "gum_validation$sfx.tsv", $gv, \&validation_row );
-    my $mv    = read_rows("$Bin/../../tests/data/mc_multivariate$sfx.tsv");
+    my $mv    = read_rows("$Bin/fixtures/mc_multivariate$sfx.tsv");
     my @cases = map { cases_of($_) } @{$mv};
     $total += replay( "mc_multivariate$sfx.tsv", \@cases, sub { multivariate_case( @{ $_[0] } ) } );
 }

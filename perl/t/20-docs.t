@@ -27,6 +27,8 @@ sub same_lines {
     return;
 }
 
+plan( skip_all => 'repository checkout required' )
+    if !-f "$Bin/../../docs/perl.md" || !-f "$Bin/../Makefile.PL";
 my $doc    = read_text("$Bin/../../docs/perl.md");
 my $script = "$Bin/../examples/example.pl";
 my ($code) = $doc =~ /```perl\n(.*?)```/xs;
