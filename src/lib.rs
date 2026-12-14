@@ -51,6 +51,7 @@ mod error;
 mod float;
 mod scalar;
 
+pub mod batch;
 pub mod budget;
 pub mod combine;
 pub mod coverage;
