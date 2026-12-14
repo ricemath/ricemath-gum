@@ -43,8 +43,8 @@ find(
 );
 
 for my $f ( sort keys %on_disk ) {
-    next
-        if $f =~ m{^(?:blib/|pm_to_blib|Makefile$|MYMETA|META[.](?:yml|json)$|MANIFEST[.]bak|Makefile[.]old)}x;
+    next if $f =~ m{^blib/}x || $f =~ /^(?:pm_to_blib|Makefile|Makefile[.]old|MANIFEST[.]bak)$/x;
+    next if $f =~ /^(?:MYMETA|META)[.]/x;
     ok( $in_manifest{$f}, "$f is in MANIFEST" );
 }
 for my $f ( sort keys %in_manifest ) {
