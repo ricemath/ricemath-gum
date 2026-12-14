@@ -151,10 +151,8 @@ for my $case ( [ 64, q{}, 2**-52, 64, 8, 39 ], [ 32, '_f32', 2**-23, 64, 8, 39 ]
     );
     my $ta = read_rows("$Bin/fixtures/type_a$sfx.tsv");
     $total += replay( "type_a$sfx.tsv", $ta, \&type_a_row );
-    my $gv = read_rows(
-        "$Bin/fixtures/gum_validation$sfx.tsv",
-        [qw(function field args error o scale k x)]
-    );
+    my $gv = read_rows( "$Bin/fixtures/gum_validation$sfx.tsv",
+        [qw(function field args error o scale k x)] );
     $total += replay( "gum_validation$sfx.tsv", $gv, \&validation_row );
     my $mv    = read_rows("$Bin/fixtures/mc_multivariate$sfx.tsv");
     my @cases = map { cases_of($_) } @{$mv};
