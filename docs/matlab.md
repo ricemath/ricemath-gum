@@ -584,7 +584,7 @@ Each section below has the call, the inputs, the result, the errors and a checke
   ```
 
   ```text
-  [6 3 2 0 1 0]
+  [5 1 1 0 0 0]
   ```
 - **Method:** It runs the model with jets, which carry the derivatives through each step of the calculation.
 
@@ -851,7 +851,7 @@ Each section below has the call, the inputs, the result, the errors and a checke
   ```
 
   ```text
-  0.500399840128
+  0.22360679775
   ```
 - **Method:** It adds the second derivatives of the model to the first-order sum, using jets.
 
