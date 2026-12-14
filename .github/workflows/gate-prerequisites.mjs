@@ -298,7 +298,7 @@ test('Given the CI workflow, when inspected, then push and pull requests run set
     'actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0',
     'actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2',
   ]);
-  assert.match(workflow, /node-version: 22/);
+  assert.match(workflow, /node-version: 22\.22\.1/);
   assert.match(workflow, /go-version: '1\.26\.11'\n          cache: false/);
   assert.deepEqual([...workflow.matchAll(/^\s+- run: (.+)$/gm)].map((match) => match[1]), [
     'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
@@ -337,3 +337,84 @@ for (const name of ['Perl::Tidy', 'maturin', 'setuptools', 'wheel', 'python3-ven
     assert.throws(() => checkSetup(setup.replaceAll(name, 'removed')), /setup must provide/);
   });
 }
+
+// These commands come with ubuntu-24.04 or its Rust bootstrap.
+const runnerTools = new Set(`awk basename bash cat cmp cp cut diff dirname find git
+  grep head mkdir mktemp nice printf rm sed sh sort tar test tr wc xargs`.split(/\s+/));
+const providers = new Map([
+  ...['c++', 'cc', 'g++', 'gcc'].map((tool) => [tool, 'build-essential']),
+  ...['cargo', 'rustup'].map((tool) => [tool, 'rustup toolchain install 1.100.1']),
+  ['clang-tidy', 'clang-tidy'], ['cppcheck', 'cppcheck'],
+  ['x86_64-w64-mingw32-gcc', 'gcc-mingw-w64-x86-64'],
+  ['mkoctfile', 'octave-dev'], ['octave', 'octave'], ['wine', 'wine'],
+  ['go', "go-version: '1.26.11'"], ['node', 'node-version: 22.22.1'],
+  ['gofumpt', 'mvdan.cc/gofumpt@v0.8.0'],
+  ['goimports', 'golang.org/x/tools/cmd/goimports@v0.31.0'],
+  ['staticcheck', 'honnef.co/go/tools/cmd/staticcheck@v0.8.2'],
+  ['golangci-lint', 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0'],
+  ...['mh_lint', 'mh_metric', 'mh_style'].map((tool) => [tool, 'miss_hit==0.9.44']),
+  ['perlcritic', 'Perl::Critic@1.156'], ['perltidy', 'Perl::Tidy@20260826'],
+  ['ruff', 'ruff==0.17.6'], ['maturin', 'maturin==1.16.0'],
+  ['tsc', 'typescript@5.9.3'], ['eslint', 'eslint@9.39.5'], ['prettier', 'prettier@3.10.2'],
+]);
+for (const tool of ['perl', 'podchecker', 'prove', 'python3']) runnerTools.add(tool);
+
+function checkCoverage(text, workflow, script = gate) {
+  // Read required commands from the gate so new requirements cannot escape this test.
+  const commandLoop = script.match(/for tool in ([\s\S]*?); do\s+require_tool "\$tool"/);
+  assert.ok(commandLoop, 'gate command prerequisites exist');
+  const commands = commandLoop[1].replaceAll('\\', '').trim().split(/\s+/);
+  commands.push(...[...script.matchAll(/command -v ([\w+-]+)/g)].map((match) => match[1]));
+  const missing = [];
+  for (const tool of commands) {
+    if (runnerTools.has(tool)) continue;
+    const provider = providers.get(tool);
+    assert.ok(provider, `setup has no provider for ${tool}`);
+    if (!`${text}\n${workflow}`.includes(provider)) missing.push(`${tool} through ${provider}`);
+  }
+  assert.equal(missing.length, 0, `setup must provide ${missing.join(', ')}`);
+  for (const match of script.matchAll(/python3 -c 'import (\w+)'/g)) {
+    assert.match(text, new RegExp(`${match[1]}==\\d+\\.\\d+\\.\\d+`), `setup must provide Python module ${match[1]}`);
+  }
+  assert.ok(text.includes('Test2::Suite@0.000162'), 'setup must provide Test2::V0');
+  for (const name of ['@types/node', 'typescript-eslint']) {
+    assert.match(text, new RegExp(`${name}@\\d+\\.\\d+\\.\\d+`), `setup must provide ${name}`);
+  }
+  const targetLoop = script.match(/for target in ([^;]+); do/);
+  assert.ok(targetLoop, 'gate target prerequisites exist');
+  for (const target of targetLoop[1].split(/\s+/)) {
+    assert.ok(text.includes(target), `setup must provide Rust target ${target}`);
+  }
+  for (const component of ['rustfmt', 'clippy']) {
+    assert.ok(workflow.includes(component), `workflow must provide Rust component ${component}`);
+  }
+  // capi and wasm share the root lockfile. PyO3 has a separate workspace.
+  assert.match(text, /^nice -n 10 cargo fetch --locked$/m, 'setup must fetch Cargo.lock');
+  for (const match of script.matchAll(/--manifest-path ([\w/]+Cargo\.toml)/g)) {
+    assert.ok(text.includes(`cargo fetch --locked --manifest-path ${match[1]}`),
+      `setup must fetch the lockfile for ${match[1]}`);
+  }
+  assert.ok(text.includes('python3-venv'), 'setup must provide Python venv and pip');
+}
+
+for (const file of ['ci.yml', 'release.yml']) {
+  const workflow = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8');
+  test(`Given ${file}, when gate requirements are inspected, then setup covers every prerequisite`, () => {
+    checkCoverage(setup, workflow);
+  });
+  for (const [tool, provider] of providers) {
+    test(`Given ${file} without ${tool}, when setup is checked, then it fails and names ${tool}`, () => {
+      assert.throws(() => checkCoverage(setup.replaceAll(provider, 'removed'), workflow.replaceAll(provider, 'removed')),
+        (error) => error.message.includes(tool));
+    });
+  }
+  test(`Given a new required tool in ${file}, when setup is checked, then the tool is named`, () => {
+    assert.throws(() => checkCoverage(setup, workflow, gate.replace('for tool in c++', 'for tool in new-tool c++')),
+      /setup has no provider for new-tool/);
+  });
+}
+
+test('Given the formatter step, when inspected, then its version equals the setup pin', () => {
+  assert.match(gate, /step "Perl: perltidy 20260826 -st shows no change"/);
+  assert.match(gate, /\$Perl::Tidy::VERSION eq "20260826"/);
+});
