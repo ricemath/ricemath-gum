@@ -414,8 +414,8 @@ fi
 
 step "Ada: gnatcheck"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
-  nice -n 10 gnatcheck -P ada/ricemath_gum.gpr -U \
-    -rules -from=ada/gnatcheck.rules
+  (cd target/ada && nice -n 10 gnatcheck -P "$OLDPWD/ada/ricemath_gum.gpr" -U \
+    -rules -from="$OLDPWD/ada/gnatcheck.rules")
 else
   printf 'SKIPPED: gnatcheck\n'
 fi
@@ -423,14 +423,15 @@ fi
 step "Ada: gnatprove level 2, silver"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
   nice -n 10 gnatprove -P ada/ricemath_gum.gpr -j2 --level=2 --mode=silver \
-    --checks-as-errors=on --warnings=error -u ricemath_gum.adb
+    --checks-as-errors=on --warnings=error -U --no-subprojects
 else
   printf 'SKIPPED: gnatprove\n'
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1 && \
-    gprbuild -P ada/tests/tests.gpr --display-paths >/dev/null 2>&1; then
+    GPR_PROJECT_PATH="$(gprbuild --display-paths | head -n 1)${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}" \
+    gprls -P aunit -v >/dev/null 2>&1; then
   nice -n 10 gprbuild -P ada/tests/tests.gpr -j2
   ada_version=$(python3 -I -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')
   test "$ada_version" = "$(python3 -I -c 'import tomllib; print(tomllib.load(open("ada/alire.toml", "rb"))["version"])')"
