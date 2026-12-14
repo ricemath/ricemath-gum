@@ -24,7 +24,7 @@ SECTIONS = [
     "Help",
 ]
 FIELDS = ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]
-EXAMPLE = re.compile(r"```python\n(.+?)```\s*Output:\s*```text\n(.*?)```", re.DOTALL)
+EXAMPLE = re.compile(r"```python\n((?:(?!```).)+)```\s*Output:\s*```text\n(.*?)```", re.DOTALL)
 
 
 def readme() -> str:
