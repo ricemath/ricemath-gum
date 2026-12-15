@@ -282,6 +282,7 @@ cargo fmt --all --check
 
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
+cargo clippy --offline --locked $J -p ricemath-gum --all-targets --features simd -- -D warnings
 
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
@@ -316,6 +317,7 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+cargo test --offline --locked $J -p ricemath-gum --features simd
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features

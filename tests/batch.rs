@@ -10,6 +10,16 @@ use ricemath_gum::welch::{
 };
 use ricemath_gum::{Error, Float};
 
+#[cfg(target_arch = "x86_64")]
+fn avx2() -> bool {
+    std::arch::is_x86_feature_detected!("avx2")
+}
+
+#[cfg(not(target_arch = "x86_64"))]
+fn avx2() -> bool {
+    false
+}
+
 type Batch<T> = fn(&[T], &mut [T]) -> Result<(), BatchError>;
 type Scalar<T> = fn(T) -> Result<T, Error>;
 
@@ -99,6 +109,7 @@ fn wrong_length_writes_nothing() {
 }
 
 #[test]
-fn kernel_is_scalar() {
-    assert_eq!(batch_kernel(), "scalar");
+fn kernel_name() {
+    let simd = cfg!(all(feature = "simd", target_arch = "x86_64")) && avx2();
+    assert_eq!(batch_kernel(), if simd { "avx2" } else { "scalar" });
 }

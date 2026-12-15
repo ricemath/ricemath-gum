@@ -6,6 +6,7 @@ This file lists what is new for a user of each release.
 
 These changes are in the repository after the last release:
 
+- SIMD: the cargo feature `simd` (off by default) adds AVX2 kernels for the batch functions on x86-64, chosen at run time. Each lane has the bits of the scalar function. Without the feature the crate has no `unsafe` code.
 - C library: a static and a shared library with a header file, 17 functions in `f64` and `f32`, C callbacks for models, and optional error details that the caller owns. Build it from a checkout. See [docs/c-api.md](docs/c-api.md).
 - Go module: all 43 functions of the Rust crate. Build it from a checkout. See [docs/go.md](docs/go.md).
 - Perl port: pure Perl with no outside dependency. The fixed and adaptive Monte Carlo drivers are missing. See [docs/perl.md](docs/perl.md).
