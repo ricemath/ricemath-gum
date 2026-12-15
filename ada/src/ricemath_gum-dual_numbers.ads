@@ -1,23 +1,30 @@
 --  Float arithmetic and special values are outside SPARK proof.
+
 generic
    with package N is new Ricemath_Gum.Numerics (<>);
 package Ricemath_Gum.Dual_Numbers with SPARK_Mode => Off is
    use N;
    type Dual_Array is array (Natural range <>) of Dual;
    --  (v,0), value v: chosen units; no errors.
-   function Constant (V : Real) return Dual is ((V, 0.0));
-   function Value (A : Dual) return Real is (A.Value);
+   function From_Value (V : Real) return Dual
+   is ((V, 0.0));
+   --  Read the value or derivative; same units as its field; no errors.
+   function Value (A : Dual) return Real
+   is (A.Value);
+   function Slope (A : Dual) return Real
+   is (A.Derivative);
    --  (a+b,a'+b') and (a-b,a'-b'): shared units; IEEE errors.
    function "+" (A, B : Dual) return Dual
-     is ((A.Value + B.Value, A.Derivative + B.Derivative));
+   is ((A.Value + B.Value, A.Derivative + B.Derivative));
    function "-" (A, B : Dual) return Dual
-     is ((A.Value - B.Value, A.Derivative - B.Derivative));
+   is ((A.Value - B.Value, A.Derivative - B.Derivative));
    --  (-a,-a'): same units; IEEE errors.
-   function "-" (A : Dual) return Dual is ((-A.Value, -A.Derivative));
+   function "-" (A : Dual) return Dual
+   is ((-A.Value, -A.Derivative));
    --  (ab,a'b+ab'): product units; IEEE errors.
    function "*" (A, B : Dual) return Dual
-     is ((A.Value * B.Value, A.Derivative * B.Value
-                            + A.Value * B.Derivative));
+   is ((A.Value * B.Value,
+        A.Derivative * B.Value + A.Value * B.Derivative));
    --  (a/b,(a'-(a/b)b')/b): quotient units; IEEE errors.
    function "/" (A, B : Dual) return Dual;
    --  (sqrt(a),a'/(2 sqrt(a))): square root units; NaN if a < 0.
@@ -36,6 +43,7 @@ package Ricemath_Gum.Dual_Numbers with SPARK_Mode => Off is
    --  (wrong lengths); No_Value for a nonfinite value or coefficient.
    function Sensitivity_Coefficients
      (Model : not null access function (X : Dual_Array) return Dual;
-      X : Real_Array; Work : in out Dual_Array; C : in out Real_Array)
-      return Real_Result;
+      X     : Real_Array;
+      Work  : in out Dual_Array;
+      C     : in out Real_Array) return Real_Result;
 end Ricemath_Gum.Dual_Numbers;

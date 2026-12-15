@@ -135,7 +135,8 @@ package body Run_Tests is
         (Combine_Caller.Create
            ("combine properties", Combine_Tests.Check_Properties'Access));
       Result.Add_Test
-        (Dual_Caller.Create ("dual replay and properties", Dual_Tests.Check'Access));
+        (Dual_Caller.Create
+           ("dual replay and properties", Dual_Tests.Check'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

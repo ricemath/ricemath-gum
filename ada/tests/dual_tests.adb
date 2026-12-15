@@ -1,6 +1,7 @@
 with AUnit.Assertions;
 with Fixtures;
 with Ricemath_Gum.Dual_Numbers;
+
 package body Dual_Tests is
    use AUnit.Assertions;
    use Ricemath_Gum;
@@ -12,19 +13,20 @@ package body Dual_Tests is
       package D is new Ricemath_Gum.Dual_Numbers (R.N);
       use R.N;
       use D;
-      Model : Fixtures.Strings.Vector;
+      Model  : Fixtures.Strings.Vector;
       function Eval (X : Dual_Array) return Dual;
       function Eval (X : Dual_Array) return Dual is
          A : constant Natural := X'First;
-         function K (V : Real) return Dual is (Constant (V));
+         function K (V : Real) return Dual
+         is (From_Value (V));
       begin
          if Model (1) = "linear" then
             return X (A) + K (2.0) * X (A + 1) - K (3.0) * X (A + 2);
          elsif Model (1) = "product" then
             return X (A) * X (A + 1) / X (A + 2);
          elsif Model (1) = "power" then
-            return Powi (X (A), 2) * Sqrt (X (A + 1))
-              / Powi (X (A + 2), 3);
+            return
+              Powi (X (A), 2) * Sqrt (X (A + 1)) / Powi (X (A + 2), 3);
          elsif Model (1) = "decay" then
             return X (A) * Exp (-(X (A + 1) * X (A + 2)));
          elsif Model (1) = "trig" then
@@ -32,8 +34,9 @@ package body Dual_Tests is
          elsif Model (1) = "log_ratio" then
             return X (A + 2) * Ln (X (A) / X (A + 1));
          elsif Model (1) = "gauge" then
-            return (X (A) * (K (1.0) + X (A + 1) * X (A + 2))
-                    + X (A + 3)) / (K (1.0) + X (A + 4) * X (A + 2));
+            return
+              (X (A) * (K (1.0) + X (A + 1) * X (A + 2)) + X (A + 3))
+              / (K (1.0) + X (A + 4) * X (A + 2));
          elsif Model (1) = "product2" then
             return X (A) * X (A + 1);
          elsif Model (1) = "square" then
@@ -51,55 +54,68 @@ package body Dual_Tests is
          return Real_Result
       is
          Work : Dual_Array (1 .. Size);
-         C : Real_Array (1 .. Size);
-         Y : Real_Result;
+         C    : Real_Array (1 .. Size);
+         Y    : Real_Result;
       begin
          Model := Fixtures.Split (Variant, '/');
          Y := Sensitivity_Coefficients (Eval'Access, Args, Work, C);
          if Y.Kind /= Success or else Model (3) = "y" then
             return Y;
          end if;
-         return (Success, 0, 0, C (1 + Natural'Value
-           (Model (3) (2 .. Model (3)'Last))));
+         return
+           (Success,
+            0,
+            0,
+            C (1 + Natural'Value (Model (3) (2 .. Model (3)'Last))));
       end Evaluate;
       Report : R.Report;
-      A : constant Dual := (2.0, 1.0);
-      B : constant Dual := Constant (3.0);
-      Work : Dual_Array (4 .. 4);
-      C : Real_Array (8 .. 8);
-      Y : Real_Result;
+      A      : constant Dual := (2.0, 1.0);
+      B      : constant Dual := From_Value (3.0);
+      Work   : Dual_Array (4 .. 4);
+      C      : Real_Array (8 .. 8);
+      Y      : Real_Result;
       procedure Bad (X : Real_Array; W, L : Natural; Name : String);
       procedure Bad (X : Real_Array; W, L : Natural; Name : String) is
          Buffer : Dual_Array (1 .. W);
-         Coeff : Real_Array (1 .. L);
-         Got : constant Real_Result :=
+         Coeff  : Real_Array (1 .. L);
+         Got    : constant Real_Result :=
            Sensitivity_Coefficients (Eval'Access, X, Buffer, Coeff);
       begin
-         Assert (Got.Kind = Invalid_Input and then Got.Failure.Name = Name,
-                 "validation order " & Name);
+         Assert
+           (Got.Kind = Invalid_Input and then Got.Failure.Name = Name,
+            "validation order " & Name);
       end Bad;
    begin
       --  Given dual fixtures, when replayed, then O/X and errors agree.
       Report := R.Run (Path, "sensitivity_coefficients", Evaluate'Access);
-      Assert (Report.Rows = 109 and Report.Error_Rows = 3
-              and Report.X_Rows = 77 and Report.Failures = 0, "dual replay");
+      Assert
+        (Report.Rows = 109
+         and Report.Error_Rows = 3
+         and Report.X_Rows = 77
+         and Report.Failures = 0,
+         "dual replay");
       --  Given exact operands, when differentiated, then algebra agrees.
-      Assert ((A * B).Value = 6.0 and (A * B).Derivative = 3.0, "product");
-      Assert ((Constant (1.0) / A).Derivative = -0.25, "reciprocal");
-      Assert ((A + B).Derivative = 1.0 and (A - B).Derivative = 1.0
-              and (-A).Derivative = -1.0, "sum and signs");
-      Assert (Powi (A, 0).Value = 1.0
-              and Powi (A, 0).Derivative = 0.0, "zero power");
+      Assert (Value (A * B) = 6.0 and Slope (A * B) = 3.0, "product");
+      Assert (Slope (From_Value (1.0) / A) = -0.25, "reciprocal");
+      Assert
+        (Slope (A + B) = 1.0 and Slope (A - B) = 1.0 and Slope (-A) = -1.0,
+         "sum and signs");
+      Assert
+        (Powi (A, 0).Value = 1.0 and Powi (A, 0).Derivative = 0.0,
+         "zero power");
       Assert (Powi (A, -2).Derivative = -0.25, "negative power");
-      Assert (Powi ((1.0, 1.0), Integer'First).Derivative
-              = Real (Long_Float (Integer'First)), "minimum exponent");
+      Assert
+        (Powi ((1.0, 1.0), Integer'First).Derivative
+         = Real (Long_Float (Integer'First)),
+         "minimum exponent");
       for I in 0 .. 31 loop
          declare
             X : constant Real := Real (I) / 8.0;
             Z : constant Real := Real (31 - I) / 4.0;
          begin
-            Assert (((Dual'(X, 2.0)) * (Dual'(Z, -3.0))).Derivative
-                    = 2.0 * Z - 3.0 * X, "active seeds");
+            Assert
+              (Slope (Dual'(X, 2.0) * Dual'(Z, -3.0)) = 2.0 * Z - 3.0 * X,
+               "active seeds");
          end;
       end loop;
       --  Given invalid inputs, when called, then argument order is kept.
