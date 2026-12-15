@@ -378,7 +378,8 @@ function checkCoverage(text, workflow, script = gate) {
   const commandLoop = script.match(/for tool in ([\s\S]*?); do\s+require_tool "\$tool"/);
   assert.ok(commandLoop, 'gate command prerequisites exist');
   const commands = commandLoop[1].replaceAll('\\', '').trim().split(/\s+/);
-  commands.push(...[...script.matchAll(/command -v ([\w+-]+)/g)].map((match) => match[1]));
+  commands.push(...[...script.matchAll(/command -v ([\w+-]+)/g)]
+    .map((match) => match[1]).filter((tool) => !optionalAdaTools.includes(tool)));
   const missing = [];
   for (const tool of commands) {
     if (runnerTools.has(tool)) continue;
@@ -438,9 +439,10 @@ function adaCase(missing, failure) {
     const commands = ['gprbuild', 'gprls', 'gnatformat', 'gnatcheck', 'gnatprove', 'nice', 'timeout'];
     for (const command of commands) {
       if (command === missing) continue;
-      const body = command === 'nice' ? 'shift 2; exec "$@"'
+      const body = command === failure ? 'exit 9'
+        : command === 'nice' ? 'shift 2; exec "$@"'
         : command === 'timeout' ? 'shift; exec "$@"'
-        : command === failure ? 'exit 9' : 'exit 0';
+        : 'exit 0';
       writeFileSync(join(root, 'bin', command), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
     mkdirSync(join(root, 'target/ada/bin'), { recursive: true });
