@@ -19,6 +19,16 @@ package body Combine_Tests is
       package C is new Ricemath_Gum.Combine (R.N);
       use R.N;
 
+      function Part (A : Real_Array; From, To : Integer) return Real_Array;
+      function Part (A : Real_Array; From, To : Integer) return Real_Array
+      is
+      begin
+         if From > To then
+            return [1 .. 0 => 0.0];
+         end if;
+         return A (A'First + From .. A'First + To);
+      end Part;
+
       function Plain
         (Variant : String; Size : Natural; Args : Real_Array)
          return Real_Result;
@@ -30,7 +40,7 @@ package body Combine_Tests is
       begin
          return
            C.Combined_Standard_Uncertainty
-             (Args (0 .. Size - 1), Args (Size .. Args'Last));
+             (Part (Args, 0, Size - 1), Part (Args, Size, Args'Length - 1));
       end Plain;
 
       function Correlated
@@ -42,13 +52,13 @@ package body Combine_Tests is
       is
          pragma Unreferenced (Variant);
          U_End : constant Natural :=
-           Natural'Min (2 * Size, Args'Last + 1);
+           Natural'Min (2 * Size, Args'Length);
       begin
          return
            C.Combined_Standard_Uncertainty_Correlated
-             (Args (0 .. Size - 1),
-              Args (Size .. U_End - 1),
-              Args (U_End .. Args'Last));
+             (Part (Args, 0, Size - 1),
+              Part (Args, Size, U_End - 1),
+              Part (Args, U_End, Args'Length - 1));
       end Correlated;
 
       function Covariance
@@ -62,7 +72,7 @@ package body Combine_Tests is
       begin
          return
            C.Combined_Standard_Uncertainty_Covariance
-             (Args (0 .. Size - 1), Args (Size .. Args'Last));
+             (Part (Args, 0, Size - 1), Part (Args, Size, Args'Length - 1));
       end Covariance;
 
       procedure Run
