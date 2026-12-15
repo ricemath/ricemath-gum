@@ -18,3 +18,4 @@ The gate hit a read-only Staticcheck cache; retrying with XDG_CACHE_HOME under t
 Rust, C, and Go static checks pass with the writable cache; the gate continues through the language checks.
 - 2026-12-15T07:49:04Z launcher: no commit for 61 s; 852 s elapsed. Files changed so far: CHANGELOG.md, ada/src/ricemath_gum-combine.adb, ada/src/ricemath_gum-combine.ads, ada/src/ricemath_gum-float_helpers.adb, ada/src/ricemath_gum-float_helpers.ads, ada/tests/combine_tests.adb, ada/tests/combine_tests.ads, ada/tests/fixture_tests.adb, ada/tests/fixture_tests.ads, ada/tests/fixtures.adb, ada/tests/fixtures.ads, ada/tests/run_tests.adb.
 Go checks pass. The full gate has reached Perl; Ada fixture and property tests remain green.
+Final Ada rebuild and all six consolidated scenarios pass; the complete change is 1,186 added lines before this note.
