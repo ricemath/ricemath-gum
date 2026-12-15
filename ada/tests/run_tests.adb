@@ -127,11 +127,11 @@ package body Run_Tests is
 
    package body Distributions is
       use AUnit.Assertions;
-      use Ricemath_Gum;
+      use all type Ricemath_Gum.Status_Kind;
       use type Interfaces.Unsigned_64;
       function Tail (T : String) return String
       is (T (T'First + 1 .. T'Last));
-      State: Interfaces.Unsigned_64 := 0;
+      State : Interfaces.Unsigned_64 := 0;
 
       --  SplitMix64, the generator of the Rust tests.
       function Next return Interfaces.Unsigned_64;
@@ -175,14 +175,6 @@ package body Run_Tests is
             function K (V : Real) return Jet
             is (Constant_Jet (V));
          begin
-            return Eval_Model (X, A, M, K'Access);
-         end Eval;
-         function Eval_Old (X : Jet_Array) return Jet is
-            A : constant Natural := X'First;
-            M : constant String := Model (1);
-            function K (V : Real) return Jet
-            is (Constant_Jet (V));
-         begin
             if M = "linear" then
                return X (A) + K (2.0) * X (A + 1) - K (3.0) * X (A + 2);
             elsif M = "product" then
@@ -217,8 +209,7 @@ package body Run_Tests is
          function Uniform
            (V : String; Size : Natural; A : Real_Array) return Real_Result
          is ((Success, 0, 0,
-              S.Uniform_Open
-                (Interfaces.Unsigned_64'Value (V (V'First + 1 .. V'Last)))));
+              S.Uniform_Open (Interfaces.Unsigned_64'Value (Tail (V)))));
 
          function Draws
            (V : String; Size : Natural; A : Real_Array) return Real_Result
@@ -237,9 +228,8 @@ package body Run_Tests is
                else (Student_T, A (B), A (B + 1), A (B + 2)));
             Got : Real_Result;
          begin
-            State :=
-              Interfaces.Unsigned_64'Value (P (3) (P (3)'First + 1 .. P (3)'Last));
-            for Count in 0 .. Natural'Value (P (4) (P (4)'First + 1 .. P (4)'Last)) loop
+            State := Interfaces.Unsigned_64'Value (Tail (P (3)));
+            for Count in 0 .. Natural'Value (Tail (P (4))) loop
                Got := S.Sample (D, Next'Access);
                exit when Got.Kind /= Success;
             end loop;
@@ -300,16 +290,21 @@ package body Run_Tests is
               So.Second_Order_Standard_Uncertainty
                 (Eval'Access, [0.0, 0.0], [0.5, 2.0], Work);
             Assert
-              (Got.Kind = Success and then abs (Got.Value - 1.0) <= 4.0 * Epsilon,
+              (Got.Kind = Success
+               and then abs (Got.Value - 1.0) <= 4.0 * Epsilon,
                "second order product");
             Got :=
               So.Second_Order_Standard_Uncertainty
                 (Eval'Access, [1.0], [1.0], Work);
-            Assert (Got.Kind = Invalid_Input and then Got.Failure.Name = "work", "work");
+            Assert
+              (Got.Kind = Invalid_Input and then Got.Failure.Name = "work",
+               "work");
             Got :=
               So.Second_Order_Standard_Uncertainty
                 (Eval'Access, [1.0], [-1.0], One_Work);
-            Assert (Got.Kind = Invalid_Input and then Got.Failure.Name = "u", "u");
+            Assert
+              (Got.Kind = Invalid_Input and then Got.Failure.Name = "u",
+               "u");
          end Properties;
       begin
          Report := F.Run (Path, "normal_cdf", Cdf'Access);
