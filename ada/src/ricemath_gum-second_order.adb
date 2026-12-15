@@ -6,7 +6,12 @@ package body Ricemath_Gum.Second_Order is
    package R is new Ricemath_Gum.Results (N);
    package H is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   function Check (X, U : Real_Array; Work : J.Jet_Array) return Real_Result is
+   function Check
+     (X, U : Real_Array; Work : J.Jet_Array) return Real_Result;
+   function Failure_Of (Got : J.Derivatives_Result) return Real_Result;
+
+   function Check
+     (X, U : Real_Array; Work : J.Jet_Array) return Real_Result is
    begin
       if X'Length = 0 then
          return R.Fail ("x", "must hold at least one value");
