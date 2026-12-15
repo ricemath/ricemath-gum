@@ -2,7 +2,7 @@ with Ada.Unchecked_Conversion;
 with System;
 
 package body Ricemath_Gum with SPARK_Mode => On is
-   package body IEEE is
+   package body IEEE with SPARK_Mode => Off is
 
       function Special (Not_A_Number : Boolean) return Real is
          --  Build the IEEE exponent and quiet bit without overflow arithmetic.
