@@ -8,7 +8,7 @@ package body Fixtures is
    function Split (Text : String; Sep : Character) return Strings.Vector;
    function Split (Text : String; Sep : Character) return Strings.Vector is
       Result : Strings.Vector;
-      Start : Positive := Text'First;
+      Start  : Positive := Text'First;
    begin
       for I in Text'Range loop
          if Text (I) = Sep then
@@ -20,8 +20,8 @@ package body Fixtures is
       return Result;
    end Split;
    function Parse (Text : String) return Table is
-      Result : Table;
-      Lines : constant Strings.Vector := Split (Text, ASCII.LF);
+      Result      : Table;
+      Lines       : constant Strings.Vector := Split (Text, ASCII.LF);
       Line_Number : Natural := 0;
       use type Row_Count;
    begin
@@ -29,10 +29,12 @@ package body Fixtures is
          Line_Number := Line_Number + 1;
          exit when Line_Number = Natural (Lines.Length) and Raw = "";
          declare
-            Last : constant Integer := Raw'Last
+            Last   : constant Integer :=
+              Raw'Last
               - (if Raw'Length > 0 and then Raw (Raw'Last) = ASCII.CR
-                 then 1 else 0);
-            Line : constant String := Raw (Raw'First .. Last);
+                 then 1
+                 else 0);
+            Line   : constant String := Raw (Raw'First .. Last);
             Fields : constant Strings.Vector := Split (Line, ASCII.HT);
          begin
             if Line'Length > 0 and then Line (Line'First) = '#' then
@@ -55,8 +57,7 @@ package body Fixtures is
       return Result;
    exception
       when Format_Error =>
-         raise Format_Error with "bad fixture at line"
-           & Line_Number'Image;
+         raise Format_Error with "bad fixture at line" & Line_Number'Image;
    end Parse;
    function Read (Path : String) return Table is
       use Ada.Text_IO;
@@ -77,8 +78,8 @@ package body Fixtures is
          end if;
          raise;
    end Read;
-   function Field (Data : Table; Row : Positive; Column : String)
-                   return String is
+   function Field
+     (Data : Table; Row : Positive; Column : String) return String is
    begin
       for I in Data.Columns.First_Index .. Data.Columns.Last_Index loop
          if Data.Columns (I) = Column then
@@ -104,12 +105,12 @@ package body Fixtures is
          raise Format_Error with "bad number " & Text;
    end Number;
    package body Replay is
-      function Bits is new Ada.Unchecked_Conversion
-        (Long_Float, Interfaces.Unsigned_64);
+      function Bits is new
+        Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
       use type Interfaces.Unsigned_64;
       function Arguments (Text : String) return N.Real_Array;
       function Arguments (Text : String) return N.Real_Array is
-         Parts : constant Strings.Vector := Split (Text, ',');
+         Parts  : constant Strings.Vector := Split (Text, ',');
          Result : N.Real_Array (0 .. Natural (Parts.Length) - 1);
       begin
          if Text = "-" then
@@ -120,26 +121,35 @@ package body Fixtures is
          end loop;
          return Result;
       end Arguments;
-      function Matches (Want : String; Got : N.Real_Result)
-                        return Boolean;
-      function Matches (Want : String; Got : N.Real_Result)
-                        return Boolean is
+      function Matches (Want : String; Got : N.Real_Result) return Boolean;
+      function Matches (Want : String; Got : N.Real_Result) return Boolean
+      is
          use Ricemath_Gum;
          Prefix : constant String := "InvalidInput:";
       begin
          case Got.Kind is
-            when Success => return Want = "-";
-            when No_Value => return Want = "NoValue";
-            when No_Convergence => return Want = "NoConvergence";
-            when Invalid_Input =>
+            when Success        =>
+               return Want = "-";
+
+            when No_Value       =>
+               return Want = "NoValue";
+
+            when No_Convergence =>
+               return Want = "NoConvergence";
+
+            when Invalid_Input  =>
                return Want = Prefix & Got.Failure.Name;
          end case;
       end Matches;
       procedure Check
-        (Data : Table; I : Positive; Got : N.Real_Result;
+        (Data   : Table;
+         I      : Positive;
+         Got    : N.Real_Result;
          Result : in out Report);
       procedure Check
-        (Data : Table; I : Positive; Got : N.Real_Result;
+        (Data   : Table;
+         I      : Positive;
+         Got    : N.Real_Result;
          Result : in out Report)
       is
          function F (Column : String) return String
@@ -172,8 +182,8 @@ package body Fixtures is
          end if;
          Bound := Number (F ("k")) * Unit;
          if F ("unit") = "eps" and then Unit > 0.0 then
-            Result.Worst := Long_Float'Max
-              (Result.Worst, abs (Y - O) / Unit);
+            Result.Worst :=
+              Long_Float'Max (Result.Worst, abs (Y - O) / Unit);
          end if;
          if not (Bound <= 0.0 and then Bits (Y) = Bits (O))
            and then not (abs (Y - O) <= Bound)
@@ -190,21 +200,23 @@ package body Fixtures is
       end Check;
       function Run
         (Path, Name : String;
-         Evaluate : not null access function
-           (Variant : String; Size : Natural; Args : N.Real_Array)
-            return N.Real_Result) return Report
+         Evaluate   :
+           not null access function
+             (Variant : String; Size : Natural; Args : N.Real_Array)
+              return N.Real_Result) return Report
       is
-         Data : constant Table := Read (Path);
+         Data   : constant Table := Read (Path);
          Result : Report;
       begin
          for I in Data.Rows.First_Index .. Data.Rows.Last_Index loop
             if Field (Data, I, "function") = Name then
                declare
                   Size : constant String := Field (Data, I, "n");
-                  Got : constant N.Real_Result := Evaluate
-                    (Field (Data, I, "variant"),
-                     (if Size = "-" then 0 else Natural'Value (Size)),
-                     Arguments (Field (Data, I, "args")));
+                  Got  : constant N.Real_Result :=
+                    Evaluate
+                      (Field (Data, I, "variant"),
+                       (if Size = "-" then 0 else Natural'Value (Size)),
+                       Arguments (Field (Data, I, "args")));
                begin
                   Result.Rows := Result.Rows + 1;
                   Check (Data, I, Got, Result);

@@ -7,7 +7,8 @@ package body Ricemath_Gum.Float_Helpers is
    begin
       return Math.Exp (X);
    exception
-      when Constraint_Error => return N.Infinity;
+      when Constraint_Error =>
+         return N.Infinity;
    end Exp;
    function Ln (X : Real) return Real is
    begin
@@ -69,8 +70,8 @@ package body Ricemath_Gum.Float_Helpers is
    end Powf;
    function Powi (X : Real; Power : Integer) return Real is
       --  Widen the exponent before negation, including Integer'First.
-      P : Long_Long_Integer := Long_Long_Integer (Power);
-      Base : Real := X;
+      P      : Long_Long_Integer := Long_Long_Integer (Power);
+      Base   : Real := X;
       Result : Real := 1.0;
    begin
       if P < 0 then
@@ -89,13 +90,14 @@ package body Ricemath_Gum.Float_Helpers is
       return Result;
    end Powi;
    function Ln_Gamma (X : Real) return Real is
-      Y : Real := abs X;
-      Correction : Real := 0.0;
+      Y                         : Real := abs X;
+      Correction                : Real := 0.0;
       Inv, Square, Tail, Result : Real;
    begin
       if Is_NaN (X) then
          return X;
-      elsif not Is_Finite (X) or else X = 0.0
+      elsif not Is_Finite (X)
+        or else X = 0.0
         or else (X < 0.0 and then Floor (X) = X)
       then
          return N.Infinity;
@@ -109,27 +111,38 @@ package body Ricemath_Gum.Float_Helpers is
       end loop;
       Inv := 1.0 / Y;
       Square := Inv * Inv;
-      Tail := Inv * (1.0 / 12.0 + Square * (-1.0 / 360.0
-        + Square * (1.0 / 1260.0 + Square * (-1.0 / 1680.0
-        + Square * (1.0 / 1188.0 - Square * 691.0 / 360360.0)))));
-      Result := (Y - 0.5) * Ln (Y) - Y
-        + 0.5 * Ln (2.0 * N.Pi) + Tail + Correction;
+      Tail :=
+        Inv
+        * (1.0
+           / 12.0
+           + Square
+             * (-1.0 / 360.0
+                + Square
+                  * (1.0
+                     / 1260.0
+                     + Square
+                       * (-1.0 / 1680.0
+                          + Square
+                            * (1.0
+                               / 1188.0
+                               - Square * 691.0 / 360360.0)))));
+      Result :=
+        (Y - 0.5) * Ln (Y) - Y + 0.5 * Ln (2.0 * N.Pi) + Tail + Correction;
       if X < 0.0 then
-         Result := Ln (N.Pi) - Ln (abs Sin (N.Pi * X))
-           - Ln (-X) - Result;
+         Result := Ln (N.Pi) - Ln (abs Sin (N.Pi * X)) - Ln (-X) - Result;
       end if;
       return Result;
    end Ln_Gamma;
    function Gamma_Half (X : Real; Complement : Boolean) return Real;
    function Gamma_Half (X : Real; Complement : Boolean) return Real is
-      Z : constant Real := X * X;
-      Factor : constant Real := Exp (-Z) / Sqrt (N.Pi);
-      Term : Real := 2.0;
-      Sum : Real := Term;
-      B : Real := Z + 0.5;
-      C : Real := 1.0 / N.Min_Positive;
-      D : Real := 1.0 / B;
-      H : Real := D;
+      Z              : constant Real := X * X;
+      Factor         : constant Real := Exp (-Z) / Sqrt (N.Pi);
+      Term           : Real := 2.0;
+      Sum            : Real := Term;
+      B              : Real := Z + 0.5;
+      C              : Real := 1.0 / N.Min_Positive;
+      D              : Real := 1.0 / B;
+      H              : Real := D;
       A, Delta_Value : Real;
    begin
       --  The lower gamma series and upper gamma continued fraction at 1/2.

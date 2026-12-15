@@ -7,6 +7,7 @@ with Ricemath_Gum.Float_Helpers;
 package body Fixture_Tests is
    use AUnit.Assertions;
    use Ricemath_Gum;
+   use type Fixtures.Row_Count;
 
    procedure Check_Reader (Object : in out Fixture) is
       pragma Unreferenced (Object);
@@ -14,22 +15,31 @@ package body Fixture_Tests is
       procedure Check (Name : String) is
          Ada_Table : constant Fixtures.Table :=
            Fixtures.Read ("tests/fixtures/" & Name);
-         Go_Table : constant Fixtures.Table :=
+         Go_Table  : constant Fixtures.Table :=
            Fixtures.Read ("go/testdata/fixtures/" & Name);
       begin
          --  Given each fixture, when read, then Go row counts agree.
          Assert (Ada_Table.Rows.Length = Go_Table.Rows.Length, Name);
          Assert (Ada_Table.Rows.Length > 0, "empty fixture");
       end Check;
-      use type Fixtures.Row_Count;
       Tab : constant Character := ASCII.HT;
    begin
       Check ("values.tsv");
       Check ("values_f32.tsv");
       declare
-         T : constant Fixtures.Table := Fixtures.Parse
-           ("# comment" & ASCII.LF & "a" & Tab & "b" & ASCII.CR
-            & ASCII.LF & Tab & "-" & ASCII.CR & ASCII.LF);
+         T : constant Fixtures.Table :=
+           Fixtures.Parse
+             ("# comment"
+              & ASCII.LF
+              & "a"
+              & Tab
+              & "b"
+              & ASCII.CR
+              & ASCII.LF
+              & Tab
+              & "-"
+              & ASCII.CR
+              & ASCII.LF);
       begin
          Assert (Fixtures.Field (T, 1, "a") = "", "empty field");
          Assert (Fixtures.Field (T, 1, "b") = "-", "missing field");
@@ -45,9 +55,11 @@ package body Fixture_Tests is
       exception
          when E : Fixtures.Format_Error =>
             --  Given a bad row, when read, then the error names its line.
-            Assert (Ada.Strings.Fixed.Index
-              (Ada.Exceptions.Exception_Message (E), "line 2") > 0,
-              "missing line number");
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "line 2")
+               > 0,
+               "missing line number");
       end;
    end Check_Reader;
 
@@ -58,14 +70,36 @@ package body Fixture_Tests is
       package H is new Ricemath_Gum.Float_Helpers (Real);
       use H;
       type Values is array (Positive range <>) of Real;
-      Got : constant Values :=
-        [Floor (1.5), Absolute (-2.0), Sqrt (4.0), Exp (0.0),
-         Exp_M1 (0.0), Ln (1.0), Ln_1p (0.0), Sin (0.0), Cos (0.0),
-         Powi (2.0, 3), Powf (2.0, 3.0), Erf (0.0), Erfc (0.0),
+      Got  : constant Values :=
+        [Floor (1.5),
+         Absolute (-2.0),
+         Sqrt (4.0),
+         Exp (0.0),
+         Exp_M1 (0.0),
+         Ln (1.0),
+         Ln_1p (0.0),
+         Sin (0.0),
+         Cos (0.0),
+         Powi (2.0, 3),
+         Powf (2.0, 3.0),
+         Erf (0.0),
+         Erfc (0.0),
          Ln_Gamma (1.0)];
       Want : constant Values :=
-        [1.0, 2.0, 2.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
-         8.0, 8.0, 0.0, 1.0, 0.0];
+        [1.0,
+         2.0,
+         2.0,
+         1.0,
+         0.0,
+         0.0,
+         0.0,
+         0.0,
+         1.0,
+         8.0,
+         8.0,
+         0.0,
+         1.0,
+         0.0];
    begin
       --  Given Go helper inputs, when evaluated, then values agree.
       for I in Got'Range loop
@@ -76,10 +110,12 @@ package body Fixture_Tests is
       Assert (Minimum (N.NaN, 1.0) > 0.0, "min selects second");
       Assert (not Is_Finite (N.Infinity), "infinity");
       Assert (Is_NaN (Sqrt (-1.0)), "sqrt domain");
-      Assert (abs (Exp_M1 (N.Epsilon) / N.Epsilon - 1.0)
-              <= N.Epsilon, "small expm1");
-      Assert (abs (Ln_1p (N.Epsilon) / N.Epsilon - 1.0)
-              <= N.Epsilon, "small log1p");
+      Assert
+        (abs (Exp_M1 (N.Epsilon) / N.Epsilon - 1.0) <= N.Epsilon,
+         "small expm1");
+      Assert
+        (abs (Ln_1p (N.Epsilon) / N.Epsilon - 1.0) <= N.Epsilon,
+         "small log1p");
    end Helpers;
 
    procedure Check_Helpers (Object : in out Fixture) is
@@ -94,10 +130,13 @@ package body Fixture_Tests is
    procedure Check_Replay (Object : in out Fixture) is
       pragma Unreferenced (Object);
       package R is new Fixtures.Replay (Long_Float);
-      function Oracle (Variant : String; N : Natural;
-                       Args : R.N.Real_Array) return R.N.Real_Result;
-      function Oracle (Variant : String; N : Natural;
-                       Args : R.N.Real_Array) return R.N.Real_Result is
+      function Oracle
+        (Variant : String; N : Natural; Args : R.N.Real_Array)
+         return R.N.Real_Result;
+      function Oracle
+        (Variant : String; N : Natural; Args : R.N.Real_Array)
+         return R.N.Real_Result
+      is
          pragma Unreferenced (Variant, N);
       begin
          return (Success, 0, 0, Args (0));
@@ -106,14 +145,16 @@ package body Fixture_Tests is
    begin
       --  Given a missing function, when replayed, then replay rejects it.
       begin
-         Report := R.Run ("tests/fixtures/values.tsv", "absent", Oracle'Access);
+         Report :=
+           R.Run ("tests/fixtures/values.tsv", "absent", Oracle'Access);
          Assert (False, "missing function accepted");
       exception
-         when Fixtures.Format_Error => null;
+         when Fixtures.Format_Error =>
+            null;
       end;
       --  Given wrong values, when replayed, then failures are counted.
-      Report := R.Run
-        ("tests/fixtures/values.tsv", "normal_cdf", Oracle'Access);
+      Report :=
+        R.Run ("tests/fixtures/values.tsv", "normal_cdf", Oracle'Access);
       Assert (Report.Failures > 0, "wrong results accepted");
       Assert (Report.Rows > 0 and Report.Error_Rows > 0, "replay counts");
    end Check_Replay;

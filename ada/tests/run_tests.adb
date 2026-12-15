@@ -123,12 +123,15 @@ package body Run_Tests is
         (Caller.Create ("errors", Foundation.Check_Errors'Access));
       Result.Add_Test
         (Caller.Create ("both reals", Foundation.Check_Numerics'Access));
-      Result.Add_Test (Fixture_Caller.Create
-        ("fixture reader", Fixture_Tests.Check_Reader'Access));
-      Result.Add_Test (Fixture_Caller.Create
-        ("float helpers", Fixture_Tests.Check_Helpers'Access));
-      Result.Add_Test (Fixture_Caller.Create
-        ("replay guards", Fixture_Tests.Check_Replay'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("fixture reader", Fixture_Tests.Check_Reader'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("float helpers", Fixture_Tests.Check_Helpers'Access));
+      Result.Add_Test
+        (Fixture_Caller.Create
+           ("replay guards", Fixture_Tests.Check_Replay'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
