@@ -36,11 +36,6 @@ package body Ricemath_Gum.Summary is
       end if;
    end Set;
 
-   function Fail_Of (F : Ricemath_Gum.Error) return Real_Result
-   is (case F.Kind is
-         when Invalid_Input => R.Fail (F.Name, F.Reason),
-         when others => R.No_Value_Failure (F.Reason));
-
    --  Rank is one-based, as the ranks of the Rust code. A rank outside
    --  the array gives NaN, as the Rust helper "entry".
    function At_Rank (S : Real_Array; Rank : Count) return Real
@@ -65,6 +60,31 @@ package body Ricemath_Gum.Summary is
    end Add;
    function Total (A : Accumulator) return Real
    is (A.Sum + A.Compensation);
+
+   function Observation_Count
+     (Name : String; X : Real_Array) return Real_Result;
+   function Paired_Count (X, Y : Real_Array) return Real_Result;
+   function Mean_Of (X : Real_Array) return Real_Result;
+   function Evaluate_Observations
+     (X : Real_Array; Result : out Type_A) return Real_Result;
+   function Covariance_Of_Means
+     (X, Y : Real_Array; Mx, My : Real) return Real_Result;
+   procedure Shortest_Ends
+     (Values : Real_Array; Q : Count; Low, High : out Real);
+   function Numerical_Tolerance
+     (U : Real; Significant : Positive) return Real;
+   function Multivariate_Shape
+     (Values : Real_Array; M : Natural; Trials : out Natural)
+      return Real_Result;
+   function Factor
+     (Covariance : Real_Array; M : Natural; Work : in out Real_Array)
+      return Real_Result;
+   function Squared_Distance
+     (Values   : Real_Array;
+      Row      : Natural;
+      M        : Natural;
+      Estimate : Real_Array;
+      Work     : in out Real_Array) return Real_Result;
 
    function Observation_Count
      (Name : String; X : Real_Array) return Real_Result
@@ -322,7 +342,7 @@ package body Ricemath_Gum.Summary is
    function Numerical_Tolerance
      (U : Real; Significant : Positive) return Real
    is
-      Text    : String (1 .. 40) := (others => ' ');
+      Text    : String (1 .. 40) := [others => ' '];
       Marker  : Natural := 0;
       Sign    : Integer := 1;
       Exp_Val : Integer := 0;
