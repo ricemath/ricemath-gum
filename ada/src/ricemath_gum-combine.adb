@@ -105,18 +105,13 @@ package body Ricemath_Gum.Combine is
          return Check;
       end if;
       for I in 0 .. Dim - 1 loop
-         declare
-            D       : constant Real := M (First + I * Dim + I);
-            Allowed : constant Boolean :=
-              (case Rule is
-                 when Is_One       => D = 1.0,
-                 when Non_Negative => D >= 0.0,
-                 when Any          => True);
-         begin
-            if not Allowed then
-               return Fail (Name, Reason);
-            end if;
-         end;
+         if not (case Rule is
+                   when Is_One       => M (First + I * Dim + I) = 1.0,
+                   when Non_Negative => M (First + I * Dim + I) >= 0.0,
+                   when Any          => True)
+         then
+            return Fail (Name, Reason);
+         end if;
          for J in I + 1 .. Dim - 1 loop
             if M (First + J * Dim + I) /= M (First + I * Dim + J) then
                return Fail (Name, "the matrix must be symmetric");
@@ -134,23 +129,20 @@ package body Ricemath_Gum.Combine is
       E   : not null access function (I, J : Natural) return Real;
       Dim : Natural) return Real_Result
    is
-      S, A : Real := 0.0;
-      G    : Real;
-      Nn   : Real;
+      S, A   : Real := 0.0;
+      G      : Real;
+      Nn, Wi : Real;
    begin
       for I in 0 .. Dim - 1 loop
-         declare
-            Wi : constant Real := W (I);
-         begin
-            for J in I .. Dim - 1 loop
-               G := (Wi * W (J)) * E (I, J);
-               if J > I then
-                  G := 2.0 * G;
-               end if;
-               S := S + G;
-               A := A + abs (G);
-            end loop;
-         end;
+         Wi := W (I);
+         for J in I .. Dim - 1 loop
+            G := (Wi * W (J)) * E (I, J);
+            if J > I then
+               G := 2.0 * G;
+            end if;
+            S := S + G;
+            A := A + abs (G);
+         end loop;
       end loop;
       if S >= 0.0 then
          return Success_Of (S);
@@ -177,7 +169,7 @@ package body Ricemath_Gum.Combine is
    function Combined_Standard_Uncertainty
      (C, U : Real_Array) return Real_Result
    is
-      Check : constant Real_Result := Check_C_U (C, U);
+      Check : Real_Result := Check_C_U (C, U);
       M, S  : Real := 0.0;
       T     : Real;
       Shift : constant Integer := U'First - C'First;
@@ -188,15 +180,12 @@ package body Ricemath_Gum.Combine is
       for I in C'Range loop
          M := Real'Max (M, abs (C (I)) * U (I + Shift));
       end loop;
-      declare
-         Finite : constant Real_Result := Value_Of (M);
-      begin
-         if Finite.Kind /= Success then
-            return Finite;
-         elsif M <= 0.0 then
-            return Success_Of (0.0);
-         end if;
-      end;
+      Check := Value_Of (M);
+      if Check.Kind /= Success then
+         return Check;
+      elsif M <= 0.0 then
+         return Success_Of (0.0);
+      end if;
       for I in C'Range loop
          T := (abs (C (I)) * U (I + Shift)) / M;
          S := S + T * T;
@@ -416,8 +405,9 @@ package body Ricemath_Gum.Combine is
       Output  : in out Real_Array;
       Failure : out Ricemath_Gum.Error)
    is
-      Check : Real_Result := Ok;
-      First : constant Integer := U_Y'First;
+      Check  : Real_Result := Ok;
+      First  : constant Integer := U_Y'First;
+      Si, Sj : Real;
    begin
       Failure := (Kind => Success, others => <>);
       if M = 0 then
@@ -443,30 +433,23 @@ package body Ricemath_Gum.Combine is
          return;
       end if;
       for I in 0 .. M - 1 loop
-         declare
-            Si : constant Real := H.Sqrt (U_Y (First + I * M + I));
-         begin
-            for J in I .. M - 1 loop
-               declare
-                  Sj          : constant Real :=
-                    H.Sqrt (U_Y (First + J * M + J));
-                  Entry_Value : constant Real_Result :=
-                    (if I = J
-                     then Success_Of (1.0)
-                     else
-                       Value_Of
-                         ((U_Y (First + I * M + J) / Real'Max (Si, Sj))
-                          / Real'Min (Si, Sj)));
-               begin
-                  if Entry_Value.Kind /= Success then
-                     Failure := Entry_Value.Failure;
-                     return;
-                  end if;
-                  Output (Output'First + I * M + J) := Entry_Value.Value;
-                  Output (Output'First + J * M + I) := Entry_Value.Value;
-               end;
-            end loop;
-         end;
+         Si := H.Sqrt (U_Y (First + I * M + I));
+         for J in I .. M - 1 loop
+            Sj := H.Sqrt (U_Y (First + J * M + J));
+            Check :=
+              (if I = J
+               then Success_Of (1.0)
+               else
+                 Value_Of
+                   ((U_Y (First + I * M + J) / Real'Max (Si, Sj))
+                    / Real'Min (Si, Sj)));
+            if Check.Kind /= Success then
+               Failure := Check.Failure;
+               return;
+            end if;
+            Output (Output'First + I * M + J) := Check.Value;
+            Output (Output'First + J * M + I) := Check.Value;
+         end loop;
       end loop;
    end Output_Correlation;
 end Ricemath_Gum.Combine;

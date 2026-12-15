@@ -46,13 +46,23 @@ is
                Output,
                Failure);
          end if;
-         if Failure.Kind /= Success then
-            return
-              (Kind          => Failure.Kind,
-               Name_Length   => Failure.Name_Length,
-               Reason_Length => Failure.Reason_Length,
-               Failure       => Failure);
-         end if;
+         case Failure.Kind is
+            when Invalid_Input  =>
+               return
+                 (Invalid_Input,
+                  Failure.Name_Length,
+                  Failure.Reason_Length,
+                  Failure);
+
+            when No_Value       =>
+               return (No_Value, 0, Failure.Reason_Length, Failure);
+
+            when No_Convergence =>
+               return (No_Convergence, 0, Failure.Reason_Length, Failure);
+
+            when Success        =>
+               null;
+         end case;
          for I in 0 .. M - 1 loop
             for J in 0 .. M - 1 loop
                Assert
