@@ -150,8 +150,8 @@ package body Summary_Tests is
              1.0 / Long_Float (S.Count'Last),
              1,
              S.Count'Last / 2)];
-         Bad       : constant array (1 .. 4) of Real :=
-           [Infinity, -1.0, -0.5, 4294967296.0];
+         Bad       : constant array (1 .. 4) of Long_Float :=
+           [Long_Float (Infinity), -1.0, -0.5, 4294967296.0];
          Bad_Pairs : constant array (1 .. 4) of Pair :=
            [(4, 0.0, 0, 0),
             (4, 1.0, 0, 0),
