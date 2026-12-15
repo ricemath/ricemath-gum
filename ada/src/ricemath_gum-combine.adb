@@ -6,8 +6,6 @@ package body Ricemath_Gum.Combine is
 
    type Diagonal_Rule is (Is_One, Non_Negative, Any);
 
-   function Check_All_Finite
-     (Name : String; S : Real_Array) return Real_Result;
    function Check_C_U (C, U : Real_Array) return Real_Result;
    function Check_Matrix
      (Name   : String;
@@ -45,21 +43,16 @@ package body Ricemath_Gum.Combine is
          No_Value_Failure
            ("the result is not a finite value of the type"));
 
+   function Check_All_Finite
+     (Name : String; S : Real_Array) return Real_Result
+   is (if (for all X of S => H.Is_Finite (X))
+       then Ok
+       else Fail (Name, "each value must be finite"));
+
    function Check_C (Name : String; S : Real_Array) return Real_Result
    is (if S'Length = 0
        then Fail (Name, "must hold at least one value")
        else Check_All_Finite (Name, S));
-
-   function Check_All_Finite
-     (Name : String; S : Real_Array) return Real_Result is
-   begin
-      for X of S loop
-         if not H.Is_Finite (X) then
-            return Fail (Name, "each value must be finite");
-         end if;
-      end loop;
-      return Ok;
-   end Check_All_Finite;
 
    function Check_Len
      (Name : String; S : Real_Array; Len : Natural) return Real_Result
@@ -74,12 +67,10 @@ package body Ricemath_Gum.Combine is
       if Check.Kind /= Success then
          return Check;
       end if;
-      for X of U loop
-         if not (H.Is_Finite (X) and then X >= 0.0) then
-            return Fail ("u", "each value must be finite and at least 0");
-         end if;
-      end loop;
-      return Ok;
+      return
+        (if (for all X of U => H.Is_Finite (X) and then X >= 0.0)
+         then Ok
+         else Fail ("u", "each value must be finite and at least 0"));
    end Check_C_U;
 
    --  The matrix is Dim x Dim, finite, symmetric, with a diagonal that
@@ -212,12 +203,9 @@ package body Ricemath_Gum.Combine is
       if Check.Kind /= Success then
          return Check;
       end if;
-      for X of R loop
-         if not (abs (X) <= 1.0) then
-            return
-              Fail ("r", "each entry must be at least -1 and at most 1");
-         end if;
-      end loop;
+      if not (for all X of R => abs X <= 1.0) then
+         return Fail ("r", "each entry must be at least -1 and at most 1");
+      end if;
       for I in 0 .. Dim - 1 loop
          M := Real'Max (M, abs (T (I)));
       end loop;
@@ -357,6 +345,9 @@ package body Ricemath_Gum.Combine is
       end if;
       if Check.Kind = Success and then C'Length mod M /= 0 then
          Check := Fail ("c", "must have m complete rows");
+      end if;
+      if Check.Kind = Success then
+         Check := Check_All_Finite ("c", C);
       end if;
       if Check.Kind = Success then
          Dim := C'Length / M;
