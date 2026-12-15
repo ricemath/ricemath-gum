@@ -361,7 +361,10 @@ package body Ricemath_Gum.Combine is
       if M = 0 then
          Check := Fail ("m", "must be at least 1");
       else
-         Check := Check_C ("c", C);
+         Check :=
+           (if C'Length = 0
+            then Fail ("c", "must hold at least one value")
+            else Ok);
       end if;
       if Check.Kind = Success and then C'Length mod M /= 0 then
          Check := Fail ("c", "must have m complete rows");

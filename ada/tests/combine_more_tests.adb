@@ -48,10 +48,10 @@ is
          end if;
          if Failure.Kind /= Success then
             return
-              (Failure.Kind,
-               Failure.Name_Length,
-               Failure.Reason_Length,
-               Failure);
+              (Kind          => Failure.Kind,
+               Name_Length   => Failure.Name_Length,
+               Reason_Length => Failure.Reason_Length,
+               Failure       => Failure);
          end if;
          for I in 0 .. M - 1 loop
             for J in 0 .. M - 1 loop
@@ -150,8 +150,54 @@ is
       begin
          Assert (abs (X - Y) <= K * Epsilon * abs Y, "property bound");
       end Near;
+      procedure Exact_Cases;
+      procedure Exact_Cases is
+         function Eq (X : Real_Result; Y : Real) return Boolean
+         is (X.Kind = Success and then X.Value = Y);
+         D : constant Real := 1.0 - 4.0 * Epsilon;
+      begin
+         Assert (Eq (Plain ([3.0], [2.0]), 6.0), "one input");
+         Assert (Eq (Plain ([-3.0], [2.0]), 6.0), "negative coefficient");
+         Assert (Eq (Plain ([0.0, 0.0], [1.0, 2.0]), 0.0), "zero");
+         Assert
+           (Eq (Corr ([3.0, 4.0], [1.0, 1.0], [1.0, 0.0, 0.0, 1.0]), 5.0),
+            "identity");
+         Assert
+           (Eq (Cov ([1.0, 1.0], [9.0, 0.0, 0.0, 16.0]), 5.0),
+            "covariance");
+         Assert
+           (Eq (Corr ([1.0, -1.0], [0.5, 0.5], [1.0, 1.0, 1.0, 1.0]), 0.0),
+            "cancellation");
+         Assert
+           (Eq (Cov ([1.0, 1.0], [D, -1.0, -1.0, D]), 0.0),
+            "rounding allowance");
+      end Exact_Cases;
+      procedure Outputs;
+      procedure Outputs is
+         V         : constant Real_Array := [4.0, -1.0, -1.0, 9.0];
+         Out_2, R2 : Real_Array (0 .. 3) := [others => 0.0];
+         One       : Real_Array (0 .. 0) := [0.0];
+         Failure   : Error;
+      begin
+         C.Output_Covariance (Cs, 2, V, Out_2, Failure);
+         Assert (Failure.Kind = Success, "output covariance");
+         for I in 0 .. 1 loop
+            C.Output_Covariance
+              (Cs (2 * I .. 2 * I + 1), 1, V, One, Failure);
+            Assert (Failure.Kind = Success, "single output");
+            Near
+              (One (0), Value (Cov (Cs (2 * I .. 2 * I + 1), V))**2, 8.0);
+         end loop;
+         Assert (Out_2 (1) = Out_2 (2), "symmetric");
+         C.Output_Correlation (Out_2, 2, R2, Failure);
+         Assert (Failure.Kind = Success, "output correlation");
+         Assert (R2 (0) = 1.0 and R2 (3) = 1.0, "unit diagonal");
+         Assert (abs R2 (1) <= 1.0, "bounded");
+      end Outputs;
       procedure Run is
       begin
+         Exact_Cases;
+         Outputs;
          --  Given permuted or scaled inputs, when combined, then the
          --  order and scale properties of the Rust tests hold.
          Near

@@ -141,16 +141,6 @@ package body Run_Tests is
         (Combine_Caller.Create
            ("combine replay", Combine_Tests.Check_Replay'Access));
       Result.Add_Test
-        (Combine_Caller.Create
-           ("combine small cases",
-            Combine_Tests.Check_Small_Cases'Access));
-      Result.Add_Test
-        (Combine_Caller.Create
-           ("combine errors", Combine_Tests.Check_Errors'Access));
-      Result.Add_Test
-        (Combine_Caller.Create
-           ("combine outputs", Combine_Tests.Check_Outputs'Access));
-      Result.Add_Test
         (More_Caller.Create
            ("matrix replay", Combine_More_Tests.Check_Matrices'Access));
       Result.Add_Test

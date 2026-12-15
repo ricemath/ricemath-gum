@@ -6,3 +6,4 @@ The measured change includes the prior dependency helpers; consolidate repeated 
 Consolidated scalar replay across all forms; retain dependency API and test assertions while reducing matrix parser duplication.
 Scalar and matrix replay consolidation retains all fixture rows. Simplified result constructors and shared coefficient validation without changing operation order.
 Trimmed unused float-helper carryover to combine needs; matrix fixtures now reuse the scalar O/X/error replay checks.
+Moved exact and output properties into the generic property suite so both precisions share the same checks; fixture errors replace duplicate scalar error assertions.
