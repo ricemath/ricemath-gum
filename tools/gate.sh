@@ -420,6 +420,58 @@ tar -xf "$tmp/go.tar" -C "$tmp"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+# Ada tools are optional under owner decision D69. Other tools stay required.
+export ADA_BUILD_ROOT="$PWD/target/ada"
+ada_tree() {
+  python3 - <<'PYADA'
+from hashlib import sha256
+from pathlib import Path
+for path in sorted(Path("ada").rglob("*")):
+    if path.is_file():
+        print(path, sha256(path.read_bytes()).hexdigest())
+PYADA
+}
+ada_before=$(ada_tree)
+
+step "Ada: build with warnings as errors"
+if command -v gprbuild >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -u -P ada/ricemath_gum.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: gnatformat --check"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check --width 75 $(find ada -type f \( -name '*.ads' -o -name '*.adb' \))
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  nice -n 10 gnatcheck -P ada/ricemath_gum.gpr -U -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2 silver on SPARK units"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+  nice -n 10 gnatprove -P ada/ricemath_gum.gpr -j2 --level=2 --mode=silver \
+    --checks-as-errors=on --warnings=error -u ricemath_gum.ads
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && gprls -aP "$(dirname "$(command -v gprbuild)")/../share/gpr" -P aunit >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
+  timeout 60 target/ada/bin/run_tests
+else
+  echo "SKIPPED: AUnit"
+fi
+
+[ "$(ada_tree)" = "$ada_before" ] || { echo "Ada build changed ada/" >&2; exit 1; }
+
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
 
 step "Perl: perl -c and podchecker (perl/)"

@@ -10,6 +10,8 @@ const tools = `c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports
   golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic
   perltidy podchecker prove python3 ruff rustup staticcheck tsc wine
   x86_64-w64-mingw32-gcc eslint prettier`.split(/\s+/);
+// D69: only these Ada tools are optional; all existing prerequisites stay required.
+const optionalAdaTools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function sandbox(run) {
@@ -124,11 +126,11 @@ test('Given all prerequisites, when gate runs, then it reaches cargo checks', ()
   assert.doesNotMatch(result.stderr, /gate: ERROR/);
 });
 
-test('Given gate steps, when optional paths are inspected, then only repository files permit skips', () => {
+test('Given gate steps, when optional paths are inspected, then only repository files and Ada tools permit skips', () => {
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 5);
+  assert.equal(skips.length, 5 + optionalAdaTools.length);
   for (const line of skips) {
-    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present)/);
+    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|(?:gprbuild|gnatformat|gnatcheck|gnatprove|AUnit)"$)/);
   }
   assert.doesNotMatch(gate, /\b(?:have|have_go|xll_ready)\b|rustup target list.*grep|CGO_ENABLED=0 go test/);
 });
@@ -376,7 +378,8 @@ function checkCoverage(text, workflow, script = gate) {
   const commandLoop = script.match(/for tool in ([\s\S]*?); do\s+require_tool "\$tool"/);
   assert.ok(commandLoop, 'gate command prerequisites exist');
   const commands = commandLoop[1].replaceAll('\\', '').trim().split(/\s+/);
-  commands.push(...[...script.matchAll(/command -v ([\w+-]+)/g)].map((match) => match[1]));
+  commands.push(...[...script.matchAll(/command -v ([\w+-]+)/g)]
+    .map((match) => match[1]).filter((tool) => !optionalAdaTools.includes(tool)));
   const missing = [];
   for (const tool of commands) {
     if (runnerTools.has(tool)) continue;
@@ -429,4 +432,59 @@ for (const file of ['ci.yml', 'release.yml']) {
 test('Given the formatter step, when inspected, then its version equals the setup pin', () => {
   assert.match(gate, /step "Perl: perltidy 20260826 -st shows no change"/);
   assert.match(gate, /\$Perl::Tidy::VERSION eq "20260826"/);
+});
+
+function adaCase(missing, failure, treeChanged = false) {
+  return sandbox((root) => {
+    const commands = ['gprbuild', 'gprls', 'node', 'gnatformat', 'gnatcheck', 'gnatprove', 'nice', 'timeout', 'python3'];
+    for (const command of commands) {
+      if (command === missing || (command === 'gprls' && missing === 'AUnit')) continue;
+      const body = command === failure ? 'exit 9'
+        : command === 'gprbuild' && treeChanged ? 'echo dirty > ada.o'
+        : command === 'python3' ? 'if [ -f ada.o ]; then echo dirty; fi'
+        : command === 'nice' ? 'shift 2; exec "$@"'
+        : command === 'timeout' ? 'shift; exec "$@"'
+        : 'exit 0';
+      writeFileSync(join(root, 'bin', command), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
+    }
+    mkdirSync(join(root, 'target/ada/bin'), { recursive: true });
+    writeFileSync(join(root, 'target/ada/bin/run_tests'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
+    const start = gate.indexOf('ada_tree()');
+    const end = gate.indexOf('perl_files()', start);
+    assert.ok(start >= 0 && end > start);
+    return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c',
+      `step() { :; }\n${gate.slice(start, end)}\necho "GATE GREEN"`], {
+      cwd: root, encoding: 'utf8', timeout: 5000,
+      env: { HOME: root, PATH: join(root, 'bin') },
+    });
+  });
+}
+
+test('Given no gprbuild, when Ada steps run, then every Ada skip precedes green', () => {
+  const result = adaCase('gprbuild');
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.deepEqual(result.stdout.trim().split('\n'), [
+    ...optionalAdaTools.map((tool) => `SKIPPED: ${tool}`), 'GATE GREEN',
+  ]);
+});
+for (const tool of optionalAdaTools.slice(1)) {
+  test(`Given missing ${tool}, when Ada steps run, then only that step skips`, () => {
+    const result = adaCase(tool);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.equal(result.stdout, `SKIPPED: ${tool}\nGATE GREEN\n`);
+  });
+}
+for (const tool of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'timeout']) {
+  test(`Given failing ${tool}, when Ada steps run, then the gate fails`, () => {
+    const result = adaCase(undefined, tool);
+    assert.equal(result.status, 9, result.stdout + result.stderr);
+    assert.doesNotMatch(result.stdout, /GATE GREEN/);
+  });
+}
+
+test('Given clean Ada sources, when a build leaves a file, then the gate fails', () => {
+  const result = adaCase(undefined, undefined, true);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /Ada build changed ada\//);
+  assert.doesNotMatch(result.stdout, /GATE GREEN/);
 });
