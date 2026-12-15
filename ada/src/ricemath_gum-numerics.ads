@@ -72,8 +72,18 @@ package Ricemath_Gum.Numerics with SPARK_Mode => Off is
      (Normal, Rectangular, Triangular, Arcsine, Student_T);
    type Distribution (Kind : Distribution_Kind := Normal) is record
       case Kind is
-         when Normal =>
-            Mean, Standard_Deviation : Real;
+         when Normal | Student_T =>
+            Mean : Real;
+            case Kind is
+               when Normal =>
+                  Standard_Deviation : Real;
+
+               when Student_T =>
+                  Scale, Degrees_Of_Freedom : Real;
+
+               when others =>
+                  null;
+            end case;
 
          when Rectangular | Triangular | Arcsine =>
             Lower, Upper : Real;
@@ -85,8 +95,6 @@ package Ricemath_Gum.Numerics with SPARK_Mode => Off is
                   null;
             end case;
 
-         when Student_T =>
-            Location, Scale, Degrees_Of_Freedom : Real;
       end case;
    end record;
 end Ricemath_Gum.Numerics;
