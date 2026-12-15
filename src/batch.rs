@@ -60,13 +60,15 @@ impl fmt::Display for BatchError {
 
 impl core::error::Error for BatchError {}
 
-/// The name of the kernel that runs the batch functions: `"scalar"`.
+/// The name of the kernel that runs the batch functions: `"scalar"`, or `"avx2"` with the
+/// cargo feature `simd` on an x86-64 processor with AVX2 (tested at run time, with `std`).
 ///
 /// # Usage
-/// Call it to see which kernel runs. Part 1 has the scalar kernel only.
+/// Call it to see which kernel runs.
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_gum::batch::batch_kernel(), "scalar");
+/// let k = ricemath_gum::batch::batch_kernel();
+/// assert!(k == "scalar" || k == "avx2");
 /// ```
 /// # Citation
 /// Source: none; this item is a design of the crate, with no published source; locator: missing;
@@ -80,7 +82,25 @@ pub fn batch_kernel() -> &'static str {
     kernel::name()
 }
 
+/// The function of a batch: it picks the lane operation of the SIMD kernels.
+#[derive(Clone, Copy)]
+pub(crate) enum Op {
+    Rectangular,
+    Triangular,
+    Arcsine,
+    DegreesOfFreedom,
+}
+
+/// Force the scalar kernel (`true`) or allow the SIMD kernel (`false`). A test hook; the state
+/// is global to the process.
+#[cfg(feature = "simd")]
+#[doc(hidden)]
+pub fn force_scalar_kernel(on: bool) {
+    crate::simd::set_force_scalar(on);
+}
+
 fn apply<T: Float>(
+    op: Op,
     input: &[T],
     out: &mut [T],
     f: fn(T) -> Result<T, Error>,
@@ -91,7 +111,7 @@ fn apply<T: Float>(
             output: out.len(),
         });
     }
-    kernel::run(input, out, f)
+    kernel::run(op, input, out, f)
 }
 
 /// Batch of `type_b_rectangular`: `a / sqrt(3)` for each half-width.
@@ -116,7 +136,7 @@ fn apply<T: Float>(
 /// # See also
 /// [`welch::type_b_rectangular`] is the scalar function.
 pub fn type_b_rectangular_batch<T: Float>(input: &[T], out: &mut [T]) -> Result<(), BatchError> {
-    apply(input, out, welch::type_b_rectangular::<T>)
+    apply(Op::Rectangular, input, out, welch::type_b_rectangular::<T>)
 }
 
 /// Batch of `type_b_triangular`: `a / sqrt(6)` for each half-width.
@@ -141,7 +161,7 @@ pub fn type_b_rectangular_batch<T: Float>(input: &[T], out: &mut [T]) -> Result<
 /// # See also
 /// [`welch::type_b_triangular`] is the scalar function.
 pub fn type_b_triangular_batch<T: Float>(input: &[T], out: &mut [T]) -> Result<(), BatchError> {
-    apply(input, out, welch::type_b_triangular::<T>)
+    apply(Op::Triangular, input, out, welch::type_b_triangular::<T>)
 }
 
 /// Batch of `type_b_arcsine`: `a / sqrt(2)` for each half-width.
@@ -166,7 +186,7 @@ pub fn type_b_triangular_batch<T: Float>(input: &[T], out: &mut [T]) -> Result<(
 /// # See also
 /// [`welch::type_b_arcsine`] is the scalar function.
 pub fn type_b_arcsine_batch<T: Float>(input: &[T], out: &mut [T]) -> Result<(), BatchError> {
-    apply(input, out, welch::type_b_arcsine::<T>)
+    apply(Op::Arcsine, input, out, welch::type_b_arcsine::<T>)
 }
 
 /// Batch of `type_b_degrees_of_freedom`: `1 / (2 r^2)` for each relative uncertainty.
@@ -194,5 +214,5 @@ pub fn type_b_degrees_of_freedom_batch<T: Float>(
     input: &[T],
     out: &mut [T],
 ) -> Result<(), BatchError> {
-    apply(input, out, welch::type_b_degrees_of_freedom::<T>)
+    apply(Op::DegreesOfFreedom, input, out, welch::type_b_degrees_of_freedom::<T>)
 }
