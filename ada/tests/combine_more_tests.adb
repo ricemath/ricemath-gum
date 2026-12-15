@@ -92,7 +92,9 @@ is
          for I in 0 .. M - 1 loop
             for J in 0 .. M - 1 loop
                Assert
-                 (Output (I * M + J) = Output (J * M + I),
+                 (Output (I * M + J) = Output (J * M + I)
+                  and then Real'Copy_Sign (1.0, Output (I * M + J))
+                           = Real'Copy_Sign (1.0, Output (J * M + I)),
                   "symmetric output");
             end loop;
          end loop;
@@ -319,10 +321,24 @@ is
       package Single is new Properties (Float);
       procedure Double_Edges is new Boundaries (Long_Float);
       procedure Single_Edges is new Boundaries (Float);
+      package F32 is new Ricemath_Gum.Combine (Ricemath_Gum.Single);
+      package F64 is new Ricemath_Gum.Combine (Ricemath_Gum.Double);
+      X32 : constant Ricemath_Gum.Single.Real_Result :=
+        F32.Combined_Standard_Uncertainty
+          ([1.5, -2.0, 0.25, 3.0], [0.1, 0.02, 4.0, 0.5]);
+      X64 : constant Ricemath_Gum.Double.Real_Result :=
+        F64.Combined_Standard_Uncertainty
+          ([1.5, -2.0, 0.25, 3.0], [0.1, 0.02, 4.0, 0.5]);
    begin
       Double.Run;
       Single.Run;
       Double_Edges;
       Single_Edges;
+      Assert
+        (X32.Kind = Success
+         and then X64.Kind = Success
+         and then abs (Long_Float (X32.Value) - X64.Value)
+                  <= 1.0E-6 * X64.Value,
+         "Rust f32 agreement bound");
    end Check_Properties;
 end Combine_More_Tests;
