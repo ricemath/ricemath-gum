@@ -499,18 +499,22 @@ macro_rules! println {
     };
 }
 
+#[rustfmt::skip]
 fn readme_example_0() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{combined_standard_uncertainty, expanded_uncertainty};
     // y = x1 * x2 at x1 = 2, x2 = 3; c = (3, 2).
     let c = [3.0_f64, 2.0];
-    let u = [0.1, 0.2]; // Standard uncertainties in the respective input units.
+    // Standard uncertainties in the respective input units.
+    let u = [0.1, 0.2];
     let uc = combined_standard_uncertainty(&c, &u)?;
     let expanded = expanded_uncertainty(uc, 0.95, f64::INFINITY)?;
-    // uc and expanded have the unit of y; probability and factor have no unit.
+    // uc and expanded have the unit of y;
+    // probability and factor have no unit.
     println!("combined = {uc}, expanded = {expanded}");
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_1() -> Result<(), ricemath_gum::Error> {
     let run = || -> Result<(), ricemath_gum::Error> {
         use ricemath_gum::{Error, combined_standard_uncertainty};
@@ -518,7 +522,9 @@ fn readme_example_1() -> Result<(), ricemath_gum::Error> {
         let u = [0.1, -0.2]; // A negative standard uncertainty is not valid.
         match combined_standard_uncertainty(&c, &u) {
             Ok(uc) => println!("combined = {uc}"),
-            Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+            Err(Error::InvalidInput { name, reason }) => {
+                println!("bad input {name}: {reason}")
+            }
             Err(error) => println!("error: {error}"),
         }
         Ok(())
@@ -526,6 +532,7 @@ fn readme_example_1() -> Result<(), ricemath_gum::Error> {
     run()
 }
 
+#[rustfmt::skip]
 fn readme_example_2() -> Result<(), ricemath_gum::Error> {
     let run = || -> Result<(), ricemath_gum::Error> {
         use ricemath_gum::{Model, Scalar};
@@ -541,6 +548,7 @@ fn readme_example_2() -> Result<(), ricemath_gum::Error> {
     run()
 }
 
+#[rustfmt::skip]
 fn readme_example_3() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::combined_standard_uncertainty;
     let c = [3.0_f64, 2.0];
@@ -549,6 +557,7 @@ fn readme_example_3() -> Result<(), ricemath_gum::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_4() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::combined_standard_uncertainty_correlated;
     let c = [1.0_f64, 1.0];
@@ -558,6 +567,7 @@ fn readme_example_4() -> Result<(), ricemath_gum::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_5() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::combined_standard_uncertainty_covariance;
     let c = [1.0_f64, 1.0];
@@ -566,6 +576,7 @@ fn readme_example_5() -> Result<(), ricemath_gum::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_6() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{Dual, Model, Scalar, sensitivity_coefficients};
     struct Product;
@@ -582,6 +593,7 @@ fn readme_example_6() -> Result<(), ricemath_gum::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_7() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{Jet, Model, Scalar, mixed_derivatives};
     struct Product;
@@ -597,8 +609,11 @@ fn readme_example_7() -> Result<(), ricemath_gum::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_8() -> Result<(), ricemath_gum::Error> {
-    use ricemath_gum::{Jet, Model, Scalar, second_order_standard_uncertainty};
+    use ricemath_gum::{
+        Jet, Model, Scalar, second_order_standard_uncertainty,
+    };
     struct Product;
     impl Model<f64> for Product {
         fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
@@ -615,6 +630,7 @@ fn readme_example_8() -> Result<(), ricemath_gum::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_9() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::effective_degrees_of_freedom;
     let c = [3.0_f64, 2.0];
@@ -624,54 +640,63 @@ fn readme_example_9() -> Result<(), ricemath_gum::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_10() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::type_b_degrees_of_freedom;
     println!("{}", type_b_degrees_of_freedom(0.25_f64)?);
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_11() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::normal_cdf;
     println!("{}", normal_cdf(1.96_f64)?);
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_12() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::normal_quantile;
     println!("{}", normal_quantile(0.975_f64)?);
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_13() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::student_t_cdf;
     println!("{}", student_t_cdf(2.0_f64, 5.0)?);
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_14() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::student_t_quantile;
     println!("{}", student_t_quantile(0.975_f64, 5.0)?);
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_15() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::coverage_factor;
     println!("{}", coverage_factor(0.95_f64, 10.0)?);
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_16() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::expanded_uncertainty;
     println!("{}", expanded_uncertainty(0.5_f64, 0.95, 10.0)?);
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_17() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::coverage_probability;
     println!("{}", coverage_probability(2.0_f64, 10.0)?);
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_18() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{Dual, Model, Scalar, uncertainty_budget};
     struct Product;
@@ -685,11 +710,21 @@ fn readme_example_18() -> Result<(), ricemath_gum::Error> {
     let nu = [f64::INFINITY; 2]; // The standard uncertainties are exact.
     let mut work = [Dual::constant(0.0); 2];
     let mut c = [0.0; 2];
-    let b = uncertainty_budget(&Product, &x, &u, &nu, None, 0.95, &mut work, &mut c)?;
+    let b = uncertainty_budget(
+        &Product,
+        &x,
+        &u,
+        &nu,
+        None,
+        0.95,
+        &mut work,
+        &mut c,
+    )?;
     println!("{b:?}");
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_19() -> Result<(), ricemath_gum::Error> {
     let run = || -> Result<(), ricemath_gum::Error> {
         use ricemath_gum::uniform_open;
@@ -703,6 +738,7 @@ fn readme_example_19() -> Result<(), ricemath_gum::Error> {
     run()
 }
 
+#[rustfmt::skip]
 fn readme_example_20() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::{Distribution, RandomSource, sample};
     // A simple stream of numbers for the demonstration.
@@ -717,15 +753,18 @@ fn readme_example_20() -> Result<(), ricemath_gum::Error> {
         mean: 10.0_f64,
         standard_deviation: 0.5,
     };
-    let mut rng = Counter(0); // Use a tested random generator for real work.
+    // Use a tested random generator for real work.
+    let mut rng = Counter(0);
     println!("{}", sample(&distribution, &mut rng)?);
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_21() -> Result<(), ricemath_gum::Error> {
     use ricemath_gum::mc_summary;
     let mut values = [
-        9.8_f64, 10.1, 10.0, 9.9, 10.3, 10.2, 9.7, 10.0, 10.1, 9.9, 10.4, 9.6, 10.0, 10.2, 9.8,
+        9.8_f64, 10.1, 10.0, 9.9, 10.3, 10.2, 9.7, 10.0, 10.1, 9.9, 10.4,
+        9.6, 10.0, 10.2, 9.8,
         10.1, 9.9, 10.0, 10.3, 9.7,
     ];
     let s = mc_summary(&mut values, 0.9)?;
@@ -733,8 +772,11 @@ fn readme_example_21() -> Result<(), ricemath_gum::Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_22() -> Result<(), ricemath_gum::Error> {
-    use ricemath_gum::{Distribution, Model, RandomSource, Scalar, monte_carlo_fixed};
+    use ricemath_gum::{
+        Distribution, Model, RandomSource, Scalar, monte_carlo_fixed,
+    };
     struct First;
     impl Model<f64> for First {
         fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
@@ -752,16 +794,27 @@ fn readme_example_22() -> Result<(), ricemath_gum::Error> {
         lower: 0.0,
         upper: 1.0,
     }];
-    let mut rng = Counter(0); // Use a tested random generator for real work.
+    // Use a tested random generator for real work.
+    let mut rng = Counter(0);
     let mut x = [0.0];
     let mut values = [0.0; 1000]; // 1000 trials.
-    let s = monte_carlo_fixed(&First, &inputs, &mut rng, 0.95, &mut x, &mut values)?;
+    let s = monte_carlo_fixed(
+        &First,
+        &inputs,
+        &mut rng,
+        0.95,
+        &mut x,
+        &mut values,
+    )?;
     println!("{s:?}");
     Ok(())
 }
 
+#[rustfmt::skip]
 fn readme_example_23() -> Result<(), ricemath_gum::Error> {
-    use ricemath_gum::{Distribution, Model, RandomSource, Scalar, monte_carlo_adaptive};
+    use ricemath_gum::{
+        Distribution, Model, RandomSource, Scalar, monte_carlo_adaptive,
+    };
     struct First;
     impl Model<f64> for First {
         fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
@@ -779,10 +832,19 @@ fn readme_example_23() -> Result<(), ricemath_gum::Error> {
         lower: 0.0,
         upper: 1.0,
     }];
-    let mut rng = Counter(0); // Use a tested random generator for real work.
+    // Use a tested random generator for real work.
+    let mut rng = Counter(0);
     let mut x = [0.0];
     let mut values = vec![0.0; 50_000]; // At most 50 000 trials.
-    let r = monte_carlo_adaptive(&First, &inputs, &mut rng, 0.95, 1, &mut x, &mut values)?;
+    let r = monte_carlo_adaptive(
+        &First,
+        &inputs,
+        &mut rng,
+        0.95,
+        1,
+        &mut x,
+        &mut values,
+    )?;
     println!("{r:?}");
     Ok(())
 }

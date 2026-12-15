@@ -67,10 +67,12 @@ The program returns `Result<(), ricemath_gum::Error>`. Put it in a function with
 use ricemath_gum::{combined_standard_uncertainty, expanded_uncertainty};
 // y = x1 * x2 at x1 = 2, x2 = 3; c = (3, 2).
 let c = [3.0_f64, 2.0];
-let u = [0.1, 0.2]; // Standard uncertainties in the respective input units.
+// Standard uncertainties in the respective input units.
+let u = [0.1, 0.2];
 let uc = combined_standard_uncertainty(&c, &u)?;
 let expanded = expanded_uncertainty(uc, 0.95, f64::INFINITY)?;
-// uc and expanded have the unit of y; probability and factor have no unit.
+// uc and expanded have the unit of y;
+// probability and factor have no unit.
 println!("combined = {uc}, expanded = {expanded}");
 Ok(())
 ```
@@ -90,7 +92,9 @@ let c = [3.0_f64, 2.0];
 let u = [0.1, -0.2]; // A negative standard uncertainty is not valid.
 match combined_standard_uncertainty(&c, &u) {
     Ok(uc) => println!("combined = {uc}"),
-    Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+    Err(Error::InvalidInput { name, reason }) => {
+        println!("bad input {name}: {reason}")
+    }
     Err(error) => println!("error: {error}"),
 }
 Ok(())
@@ -168,7 +172,10 @@ eval = 6
 - **Call:**
 
 ```rust,ignore
-pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Error>
+pub fn combined_standard_uncertainty<T: Float>(
+    c: &[T],
+    u: &[T],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -202,7 +209,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn combined_standard_uncertainty_correlated<T: Float>(c: &[T], u: &[T], r: &[T]) -> Result<T, Error>
+pub fn combined_standard_uncertainty_correlated<T: Float>(
+    c: &[T],
+    u: &[T],
+    r: &[T],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -238,7 +249,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn combined_standard_uncertainty_covariance<T: Float>(c: &[T], v: &[T]) -> Result<T, Error>
+pub fn combined_standard_uncertainty_covariance<T: Float>(
+    c: &[T],
+    v: &[T],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -400,7 +414,9 @@ pub fn second_order_standard_uncertainty<T: Float, M: Model<T>>(
 - **Example:**
 
 ```rust
-use ricemath_gum::{Jet, Model, Scalar, second_order_standard_uncertainty};
+use ricemath_gum::{
+    Jet, Model, Scalar, second_order_standard_uncertainty,
+};
 struct Product;
 impl Model<f64> for Product {
     fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
@@ -431,7 +447,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn effective_degrees_of_freedom<T: Float>(c: &[T], u: &[T], nu: &[T]) -> Result<T, Error>
+pub fn effective_degrees_of_freedom<T: Float>(
+    c: &[T],
+    u: &[T],
+    nu: &[T],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -467,7 +487,9 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn type_b_degrees_of_freedom<T: Float>(relative_uncertainty: T) -> Result<T, Error>
+pub fn type_b_degrees_of_freedom<T: Float>(
+    relative_uncertainty: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -656,7 +678,11 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error>
+pub fn expanded_uncertainty<T: Float>(
+    u_c: T,
+    p: T,
+    nu: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -766,7 +792,16 @@ let u = [0.1, 0.2];
 let nu = [f64::INFINITY; 2]; // The standard uncertainties are exact.
 let mut work = [Dual::constant(0.0); 2];
 let mut c = [0.0; 2];
-let b = uncertainty_budget(&Product, &x, &u, &nu, None, 0.95, &mut work, &mut c)?;
+let b = uncertainty_budget(
+    &Product,
+    &x,
+    &u,
+    &nu,
+    None,
+    0.95,
+    &mut work,
+    &mut c,
+)?;
 println!("{b:?}");
 Ok(())
 ```
@@ -820,7 +855,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn sample<T: Float, R: RandomSource>(distribution: &Distribution<T>, rng: &mut R) -> Result<T, Error>
+pub fn sample<T: Float, R: RandomSource>(
+    distribution: &Distribution<T>,
+    rng: &mut R,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -854,7 +892,8 @@ let distribution = Distribution::Normal {
     mean: 10.0_f64,
     standard_deviation: 0.5,
 };
-let mut rng = Counter(0); // Use a tested random generator for real work.
+// Use a tested random generator for real work.
+let mut rng = Counter(0);
 println!("{}", sample(&distribution, &mut rng)?);
 Ok(())
 ```
@@ -873,7 +912,10 @@ Printed result:
 - **Call:**
 
 ```rust,ignore
-pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Error>
+pub fn mc_summary<T: Float>(
+    values: &mut [T],
+    p: T,
+) -> Result<McSummary<T>, Error>
 ```
 
 - **Inputs:**
@@ -892,7 +934,8 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
 ```rust
 use ricemath_gum::mc_summary;
 let mut values = [
-    9.8_f64, 10.1, 10.0, 9.9, 10.3, 10.2, 9.7, 10.0, 10.1, 9.9, 10.4, 9.6, 10.0, 10.2, 9.8,
+    9.8_f64, 10.1, 10.0, 9.9, 10.3, 10.2, 9.7, 10.0, 10.1, 9.9, 10.4,
+    9.6, 10.0, 10.2, 9.8,
     10.1, 9.9, 10.0, 10.3, 9.7,
 ];
 let s = mc_summary(&mut values, 0.9)?;
@@ -938,7 +981,9 @@ pub fn monte_carlo_fixed<T: Float, M: Model<T>, R: RandomSource>(
 - **Example:**
 
 ```rust
-use ricemath_gum::{Distribution, Model, RandomSource, Scalar, monte_carlo_fixed};
+use ricemath_gum::{
+    Distribution, Model, RandomSource, Scalar, monte_carlo_fixed,
+};
 struct First;
 impl Model<f64> for First {
     fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
@@ -956,10 +1001,18 @@ let inputs = [Distribution::Rectangular {
     lower: 0.0,
     upper: 1.0,
 }];
-let mut rng = Counter(0); // Use a tested random generator for real work.
+// Use a tested random generator for real work.
+let mut rng = Counter(0);
 let mut x = [0.0];
 let mut values = [0.0; 1000]; // 1000 trials.
-let s = monte_carlo_fixed(&First, &inputs, &mut rng, 0.95, &mut x, &mut values)?;
+let s = monte_carlo_fixed(
+    &First,
+    &inputs,
+    &mut rng,
+    0.95,
+    &mut x,
+    &mut values,
+)?;
 println!("{s:?}");
 Ok(())
 ```
@@ -1008,7 +1061,9 @@ pub fn monte_carlo_adaptive<T: Float, M: Model<T>, R: RandomSource>(
 - **Example:**
 
 ```rust
-use ricemath_gum::{Distribution, Model, RandomSource, Scalar, monte_carlo_adaptive};
+use ricemath_gum::{
+    Distribution, Model, RandomSource, Scalar, monte_carlo_adaptive,
+};
 struct First;
 impl Model<f64> for First {
     fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
@@ -1026,10 +1081,19 @@ let inputs = [Distribution::Rectangular {
     lower: 0.0,
     upper: 1.0,
 }];
-let mut rng = Counter(0); // Use a tested random generator for real work.
+// Use a tested random generator for real work.
+let mut rng = Counter(0);
 let mut x = [0.0];
 let mut values = vec![0.0; 50_000]; // At most 50 000 trials.
-let r = monte_carlo_adaptive(&First, &inputs, &mut rng, 0.95, 1, &mut x, &mut values)?;
+let r = monte_carlo_adaptive(
+    &First,
+    &inputs,
+    &mut rng,
+    0.95,
+    1,
+    &mut x,
+    &mut values,
+)?;
 println!("{r:?}");
 Ok(())
 ```
