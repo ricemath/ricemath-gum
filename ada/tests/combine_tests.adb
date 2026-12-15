@@ -57,7 +57,7 @@ package body Combine_Tests is
          U_End : constant Natural := Natural'Min (2 * Size, Args'Length);
       begin
          return
-           C.Combined_Standard_Uncertainty_Correlated
+           Corr
              (Part (Args, 0, Size - 1),
               Part (Args, Size, U_End - 1),
               Part (Args, U_End, Args'Length - 1));
@@ -73,7 +73,7 @@ package body Combine_Tests is
          pragma Unreferenced (Variant);
       begin
          return
-           C.Combined_Standard_Uncertainty_Covariance
+           Cov
              (Part (Args, 0, Size - 1),
               Part (Args, Size, Args'Length - 1));
       end Covariance;
@@ -165,36 +165,42 @@ package body Combine_Tests is
       package N is new Ricemath_Gum.Numerics (Real);
       package C is new Ricemath_Gum.Combine (N);
       use N;
+      function Plain (A, B : Real_Array) return Real_Result
+        renames C.Combined_Standard_Uncertainty;
+      function Corr (A, B, D : Real_Array) return Real_Result
+        renames C.Combined_Standard_Uncertainty_Correlated;
+      function Cov (A, B : Real_Array) return Real_Result
+        renames C.Combined_Standard_Uncertainty_Covariance;
       function Eq (X : Real_Result; Y : Real) return Boolean
       is (X.Kind = Success and then X.Value = Y);
       Eye : constant Real_Array := [1.0, 0.0, 0.0, 1.0];
-      Cov : constant Real_Array := [9.0, 0.0, 0.0, 16.0];
+      Matrix : constant Real_Array := [9.0, 0.0, 0.0, 16.0];
    begin
       --  Given exact inputs, when combined, then results are exact.
       Assert
-        (Eq (C.Combined_Standard_Uncertainty ([3.0], [2.0]), 6.0),
+        (Eq (Plain ([3.0], [2.0]), 6.0),
          "one input");
       Assert
-        (Eq (C.Combined_Standard_Uncertainty ([-3.0], [2.0]), 6.0),
+        (Eq (Plain ([-3.0], [2.0]), 6.0),
          "negative coefficient");
       Assert
         (Eq
-           (C.Combined_Standard_Uncertainty ([0.0, 0.0], [1.0, 2.0]), 0.0),
+           (Plain ([0.0, 0.0], [1.0, 2.0]), 0.0),
          "zero");
       Assert
         (Eq
-           (C.Combined_Standard_Uncertainty_Correlated
+           (Corr
               ([3.0, 4.0], [1.0, 1.0], Eye),
             5.0),
          "correlated");
       Assert
         (Eq
-           (C.Combined_Standard_Uncertainty_Covariance ([1.0, 1.0], Cov),
+           (C.Combined_Standard_Uncertainty_Covariance ([1.0, 1.0], Matrix),
             5.0),
          "covariance");
       Assert
         (Eq
-           (C.Combined_Standard_Uncertainty_Correlated
+           (Corr
               ([1.0, -1.0], [0.5, 0.5], [1.0, 1.0, 1.0, 1.0]),
             0.0),
          "full correlation");
@@ -214,6 +220,12 @@ package body Combine_Tests is
       package N is new Ricemath_Gum.Numerics (Long_Float);
       package C is new Ricemath_Gum.Combine (N);
       use N;
+      function Plain (A, B : Real_Array) return Real_Result
+        renames C.Combined_Standard_Uncertainty;
+      function Corr (A, B, D : Real_Array) return Real_Result
+        renames C.Combined_Standard_Uncertainty_Correlated;
+      function Cov (A, B : Real_Array) return Real_Result
+        renames C.Combined_Standard_Uncertainty_Covariance;
       Empty : constant Real_Array (1 .. 0) := [];
       function Names (X : Real_Result; Name : String) return Boolean
       is (X.Kind = Invalid_Input and then X.Failure.Name = Name);
@@ -222,17 +234,17 @@ package body Combine_Tests is
    begin
       --  Given bad inputs, when combined, then the error is as in Rust.
       Assert
-        (Names (C.Combined_Standard_Uncertainty (Empty, Empty), "c"),
+        (Names (Plain (Empty, Empty), "c"),
          "empty c");
       Assert
-        (Names (C.Combined_Standard_Uncertainty ([1.0], [-1.0]), "u"),
+        (Names (Plain ([1.0], [-1.0]), "u"),
          "negative u");
       Assert
-        (Names (C.Combined_Standard_Uncertainty ([1.0], [N.NaN]), "u"),
+        (Names (Plain ([1.0], [N.NaN]), "u"),
          "NaN u");
       Assert
         (Names
-           (C.Combined_Standard_Uncertainty_Correlated
+           (Corr
               ([1.0, 1.0], [1.0, 1.0], Asym),
             "r"),
          "not symmetric");
@@ -241,7 +253,7 @@ package body Combine_Tests is
          = No_Value,
          "not PSD");
       Assert
-        (C.Combined_Standard_Uncertainty ([1.0E300], [1.0E300]).Kind
+        (Plain ([1.0E300], [1.0E300]).Kind
          = No_Value,
          "overflow");
       --  Given a scaled matrix with a rounding-size negative sum, when
@@ -249,7 +261,7 @@ package body Combine_Tests is
       declare
       begin
          Assert
-           (C.Combined_Standard_Uncertainty_Covariance
+           (Cov
               ([1.0, 1.0],
                [1.0 - 4.0 * N.Epsilon, -1.0, -1.0, 1.0 - 4.0 * N.Epsilon])
               .Value
@@ -263,6 +275,12 @@ package body Combine_Tests is
       package N is new Ricemath_Gum.Numerics (Long_Float);
       package C is new Ricemath_Gum.Combine (N);
       use N;
+      function Plain (A, B : Real_Array) return Real_Result
+        renames C.Combined_Standard_Uncertainty;
+      function Corr (A, B, D : Real_Array) return Real_Result
+        renames C.Combined_Standard_Uncertainty_Correlated;
+      function Cov (A, B : Real_Array) return Real_Result
+        renames C.Combined_Standard_Uncertainty_Covariance;
       Cc        : constant Real_Array := [1.5, -2.0, 0.25, 3.0];
       V         : constant Real_Array := [4.0, -1.0, -1.0, 9.0];
       Out_2, R2 : Real_Array (0 .. 3) := [others => 0.0];
@@ -278,7 +296,7 @@ package body Combine_Tests is
          C.Output_Covariance (Cc (2 * I .. 2 * I + 1), 1, V, One, Failure);
          declare
             Uc : constant Real_Result :=
-              C.Combined_Standard_Uncertainty_Covariance
+              Cov
                 (Cc (2 * I .. 2 * I + 1), V);
          begin
             Assert
