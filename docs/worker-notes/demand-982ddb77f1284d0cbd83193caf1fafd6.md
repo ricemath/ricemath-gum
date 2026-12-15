@@ -31,3 +31,4 @@ All 166 Python tests passed; the wheel built successfully and installed-package 
 Installed-wheel replay is still running; no new failure or source edit.
 Installed-wheel tests passed (3 tests). MATLAB lint and fixture replay passed; Octave emitted a shutdown warning while the gate continued.
 MATLAB replay passed all 3833 rows and all 23 Excel tests passed. XLL cross-build checks are in progress.
+Gate reached XLL Wine harness, then stopped because /run/user/1000 is read-only. Retrying with XDG_RUNTIME_DIR under target/ and the same writable caches.
