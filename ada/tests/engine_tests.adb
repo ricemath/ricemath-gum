@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Text_IO;
 with AUnit.Assertions;
 with Fixtures;
 with Interfaces;
@@ -487,6 +488,7 @@ package body Engine_Tests is
       end Monte_Carlo_Properties;
    begin
       Report := F.Run (Path, "monte_carlo_fixed", Fixed'Access);
+      Ada.Text_IO.Put_Line (Report.Rows'Image & Report.Error_Rows'Image & Report.Failures'Image);
       Assert
         (Report.Rows = 34
          and then Report.Error_Rows = 2
