@@ -70,11 +70,13 @@ package body Coverage_Tests is
       Report := F.Run (Path, "student_t_cdf", Cdf'Access);
       Assert (Report.Rows > 0 and Report.Failures = 0, "t cdf replay");
       Report := F.Run (Path, "student_t_quantile", Quantile'Access);
-      Assert (Report.Rows > 0 and Report.Failures = 0, "t quantile replay");
+      Assert
+        (Report.Rows > 0 and Report.Failures = 0, "t quantile replay");
       Report := F.Run (Path, "coverage_factor", Factor'Access);
       Assert (Report.Rows > 0 and Report.Failures = 0, "factor replay");
       Report := F.Run (Path, "coverage_probability", Probability'Access);
-      Assert (Report.Rows > 0 and Report.Failures = 0, "probability replay");
+      Assert
+        (Report.Rows > 0 and Report.Failures = 0, "probability replay");
       Report := F.Run (Path, "expanded_uncertainty", Expanded'Access);
       Assert (Report.Rows > 0 and Report.Failures = 0, "expanded replay");
       --  Given nu = 1 (Cauchy), when t = 1, then the cdf is 3/4.
@@ -84,23 +86,28 @@ package body Coverage_Tests is
          "cauchy");
       Got := S.Student_T_Cdf (NaN, 1.0);
       Assert
-        (Got.Kind = Invalid_Input and then Got.Failure.Name = "t", "t NaN");
+        (Got.Kind = Invalid_Input and then Got.Failure.Name = "t",
+         "t NaN");
       Got := S.Student_T_Quantile (0.5, 0.0);
       Assert
-        (Got.Kind = Invalid_Input and then Got.Failure.Name = "nu", "nu 0");
+        (Got.Kind = Invalid_Input and then Got.Failure.Name = "nu",
+         "nu 0");
       Got := C.Coverage_Factor (0.9544997361036416, Infinity);
       Assert
         (Got.Kind = Success and then abs (Got.Value - 2.0) <= 1.0E-4,
          "k for infinite nu");
       Got := C.Coverage_Probability (NaN, 5.0);
       Assert
-        (Got.Kind = Invalid_Input and then Got.Failure.Name = "k", "k NaN");
+        (Got.Kind = Invalid_Input and then Got.Failure.Name = "k",
+         "k NaN");
       Got := C.Expanded_Uncertainty (-1.0, 0.95, 5.0);
       Assert
-        (Got.Kind = Invalid_Input and then Got.Failure.Name = "u_c", "u_c");
+        (Got.Kind = Invalid_Input and then Got.Failure.Name = "u_c",
+         "u_c");
       Got := C.Coverage_Factor_Arcsine (1.0);
       Assert
-        (Got.Kind = Invalid_Input and then Got.Failure.Name = "p", "arcsine");
+        (Got.Kind = Invalid_Input and then Got.Failure.Name = "p",
+         "arcsine");
       Got := C.Coverage_Factor_Trapezoidal (0.5, 2.0);
       Assert
         (Got.Kind = Invalid_Input and then Got.Failure.Name = "beta",

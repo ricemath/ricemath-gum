@@ -31,7 +31,8 @@ package body Ricemath_Gum.Coverage is
    function Nu_Error return Real_Result
    is (R.Fail ("nu", "must be positive; positive infinity is allowed"));
 
-   function Coverage_Factor_Trapezoidal (P, Beta : Real) return Real_Result is
+   function Coverage_Factor_Trapezoidal (P, Beta : Real) return Real_Result
+   is
       B2, U, Central, X, Tail : Real;
    begin
       if Bad_P (P) then

@@ -87,7 +87,9 @@ package body Ricemath_Gum.Student_T is
                      + S
                        * (17.0
                           / 14_336.0
-                          + S * (-31.0 / 18_432.0 + S * 691.0 / 180_224.0)))));
+                          + S
+                            * (-31.0 / 18_432.0
+                               + S * 691.0 / 180_224.0)))));
       return 0.5 * Ln (3.141592653589793) - (0.5 * Ln (A) + T);
    end Log_Beta;
 
@@ -119,7 +121,8 @@ package body Ricemath_Gum.Student_T is
    function "+" (A, B : Wide) return Wide is
       S : constant Long_Float := A.Hi + B.Hi;
       V : constant Long_Float := S - A.Hi;
-      E : constant Long_Float := (A.Hi - (S - V)) + (B.Hi - V) + A.Lo + B.Lo;
+      E : constant Long_Float :=
+        (A.Hi - (S - V)) + (B.Hi - V) + A.Lo + B.Lo;
    begin
       return (S + E, E - ((S + E) - S));
    end "+";
@@ -208,7 +211,8 @@ package body Ricemath_Gum.Student_T is
       end if;
       Fr := Fraction (0.5, A, Y, X);
       return
-        (Fr.Ok, Ln_1p (-L.Exp (Front + Ln (Fr.Value) + Ln (2.0))) - Ln (2.0));
+        (Fr.Ok,
+         Ln_1p (-L.Exp (Front + Ln (Fr.Value) + Ln (2.0))) - Ln (2.0));
    end Log_Tail;
 
    function Bad_Nu (Nu : Real) return Boolean
@@ -230,7 +234,8 @@ package body Ricemath_Gum.Student_T is
       end if;
       Tail.Value := L.Exp (Tail.Value);
       return
-        R.Value_Of (Real (if T > Zero then 1.0 - Tail.Value else Tail.Value));
+        R.Value_Of
+          (Real (if T > Zero then 1.0 - Tail.Value else Tail.Value));
    end Student_T_Cdf;
 
    function Student_T_Quantile (P, Nu : Real) return Real_Result is
@@ -240,7 +245,8 @@ package body Ricemath_Gum.Student_T is
    begin
       if not R.Finite (P) or else P <= Zero or else P >= One then
          return
-           R.Fail ("p", "must be finite and strictly between zero and one");
+           R.Fail
+             ("p", "must be finite and strictly between zero and one");
       elsif Bad_Nu (Nu) then
          return R.Fail ("nu", "must be finite and positive");
       elsif Long_Float (P) = 0.5 then
@@ -285,7 +291,8 @@ package body Ricemath_Gum.Student_T is
            -Log_Beta (N64 * 0.5)
            - 0.5 * Ln (N64)
            - (N64 * 0.5 + 0.5) * Ln_1p (T * T / N64);
-         Newton := T + (Tail.Value - Target) * L.Exp (Tail.Value - Density);
+         Newton :=
+           T + (Tail.Value - Target) * L.Exp (Tail.Value - Density);
          Next :=
            (if Newton > Lo and then Newton < Hi
             then Newton

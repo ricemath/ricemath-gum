@@ -12,7 +12,8 @@ package Ricemath_Gum.Coverage with SPARK_Mode => Off is
    --  U = k u_c, in the units of u_c. Errors in order: Invalid_Input
    --  "u_c" (not finite or negative); the errors of Coverage_Factor;
    --  No_Value if the result is not finite.
-   function Expanded_Uncertainty (U_C, P, Nu : N.Real) return N.Real_Result;
+   function Expanded_Uncertainty
+     (U_C, P, Nu : N.Real) return N.Real_Result;
 
    --  p = 1 - 2 F(-k), dimensionless; nu = +inf uses the normal cdf.
    --  Errors in order: Invalid_Input "k" (NaN or negative), "nu" (NaN or
