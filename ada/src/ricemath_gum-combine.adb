@@ -380,5 +380,112 @@ package body Ricemath_Gum.Combine is
       if M = 0 then
          Check := Fail ("m", "must be at least 1");
       else
-         Check := Check_
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 3691 bytes)
+         Check := Check_Not_Empty ("c", C);
+      end if;
+      if Check.Kind = Success and then C'Length mod M /= 0 then
+         Check := Fail ("c", "must have m complete rows");
+      end if;
+      if Check.Kind = Success then
+         Check := Check_All_Finite ("c", C);
+      end if;
+      if Check.Kind = Success then
+         Dim := C'Length / M;
+         Check :=
+           Check_Matrix
+             ("v", V, Dim, Non_Negative, "diagonal must be nonnegative");
+      end if;
+      if Check.Kind = Success then
+         if M > Natural'Last / M then
+            Check := Fail ("out", "matrix too large");
+         else
+            Check := Check_Len ("out", Output, M * M);
+         end if;
+      end if;
+      if Check.Kind /= Success then
+         Failure := Check.Failure;
+         return;
+      end if;
+      Mv := Max_Abs (V);
+      for I in 0 .. M - 1 loop
+         for J in I .. M - 1 loop
+            declare
+               Mi : constant Real := Row_Max (C, I, Dim);
+               Mj : constant Real := Row_Max (C, J, Dim);
+               S  : constant Real_Result :=
+                 Row_Sum (C, V, I, J, Dim, Mi, Mj, Mv);
+            begin
+               Check :=
+                 (if S.Kind = Success
+                  then Covariance_Product ([S.Value, Mi, Mj, Mv])
+                  else S);
+               if Check.Kind /= Success then
+                  Failure := Check.Failure;
+                  return;
+               end if;
+               Output (Output'First + I * M + J) := Check.Value;
+               Output (Output'First + J * M + I) := Check.Value;
+            end;
+         end loop;
+      end loop;
+   end Output_Covariance;
+
+   procedure Output_Correlation
+     (U_Y     : Real_Array;
+      M       : Natural;
+      Output  : in out Real_Array;
+      Failure : out Ricemath_Gum.Error)
+   is
+      Check : Real_Result := Ok;
+      First : constant Integer := U_Y'First;
+   begin
+      Failure := (Kind => Success, others => <>);
+      if M = 0 then
+         Check := Fail ("m", "must be at least 1");
+      else
+         Check :=
+           Check_Matrix ("u_y", U_Y, M, Any, "finite diagonal required");
+      end if;
+      if Check.Kind = Success then
+         Check := Check_Len ("out", Output, U_Y'Length);
+      end if;
+      if Check.Kind = Success then
+         for I in 0 .. M - 1 loop
+            if U_Y (First + I * M + I) <= 0.0 then
+               Check :=
+                 No_Value_Failure
+                   ("correlation requires positive variances");
+            end if;
+         end loop;
+      end if;
+      if Check.Kind /= Success then
+         Failure := Check.Failure;
+         return;
+      end if;
+      for I in 0 .. M - 1 loop
+         declare
+            Si : constant Real := H.Sqrt (U_Y (First + I * M + I));
+         begin
+            for J in I .. M - 1 loop
+               declare
+                  Sj          : constant Real :=
+                    H.Sqrt (U_Y (First + J * M + J));
+                  Entry_Value : constant Real_Result :=
+                    (if I = J
+                     then Success_Of (1.0)
+                     else
+                       Value_Of
+                         ((U_Y (First + I * M + J) / H.Maximum (Si, Sj))
+                          / H.Minimum (Si, Sj)));
+               begin
+                  if Entry_Value.Kind /= Success then
+                     Failure := Entry_Value.Failure;
+                     return;
+                  end if;
+                  Output (Output'First + I * M + J) := Entry_Value.Value;
+                  Output (Output'First + J * M + I) := Entry_Value.Value;
+               end;
+            end loop;
+         end;
+      end loop;
+   end Output_Correlation;
+end Ricemath_Gum.Combine;

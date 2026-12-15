@@ -83,7 +83,7 @@ package body Combine_Tests is
       procedure Double is new Replay_All (Long_Float);
       procedure Single is new Replay_All (Float);
    begin
-      --  Given all scalar fixture rows, when replayed, then O/X and errors agree.
+      --  Given scalar fixtures, when replayed, then O/X and errors agree.
       Double ("tests/fixtures/values.tsv");
       Single ("tests/fixtures/values_f32.tsv");
    end Check_Replay;
