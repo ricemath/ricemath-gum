@@ -1,5 +1,6 @@
 with AUnit.Assertions;
 with Fixtures;
+with Plain_Models;
 with Ricemath_Gum.Dual_Numbers;
 
 package body Dual_Tests is
@@ -13,6 +14,7 @@ package body Dual_Tests is
    package body Check_Real is
       package R is new Fixtures.Replay (Real);
       package D is new Ricemath_Gum.Dual_Numbers (R.N);
+      package Plain is new Plain_Models (R.N);
       use R.N;
       use D;
       Model : Fixtures.Strings.Vector;
@@ -61,7 +63,13 @@ package body Dual_Tests is
       begin
          Model := Fixtures.Split (Variant, '/');
          Y := Sensitivity_Coefficients (Eval'Access, Args, Work, C);
-         if Y.Kind /= Success or else Model (3) = "y" then
+         if Y.Kind /= Success then
+            return Y;
+         elsif Model (3) = "y" then
+            --  Given a model, when evaluated in duals, then value is exact.
+            Assert
+              (Y.Value = Plain.Eval (Model (1), Args),
+               "dual plain value " & Variant);
             return Y;
          end if;
          declare

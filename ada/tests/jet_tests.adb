@@ -1,5 +1,6 @@
 with AUnit.Assertions;
 with Fixtures;
+with Plain_Models;
 with Ricemath_Gum.Jets;
 
 package body Jet_Tests is
@@ -13,6 +14,8 @@ package body Jet_Tests is
    package body Check_Real is
       package R is new Fixtures.Replay (Real);
       package D is new Ricemath_Gum.Jets (R.N);
+      package Plain is new Plain_Models (R.N);
+      package Reference is new Plain_Models (Ricemath_Gum.Double);
       use R.N;
       use D;
       Model : Fixtures.Strings.Vector;
@@ -173,6 +176,62 @@ package body Jet_Tests is
            Mixed_Derivatives (Eval'Access, [Real'Last], 0, 0, One_Work);
          Assert (Got.Kind = No_Value, "overflow");
       end Properties;
+      function Model_Value
+        (Variant : String; Size : Natural; Args : Real_Array)
+         return Real_Result;
+      function Model_Value
+        (Variant : String; Size : Natural; Args : Real_Array)
+         return Real_Result
+      is
+         Work        : Jet_Array (1 .. Size);
+         Got         : Derivatives_Result;
+         Want        : Real;
+         Plus, Minus : Ricemath_Gum.Double.Real_Array (Args'Range);
+         H, Estimate : Long_Float;
+      begin
+         Model := Fixtures.Split (Variant, '/');
+         Got := Mixed_Derivatives (Eval'Access, Args, 0, 0, Work);
+         Assert (Got.Kind = Success, "model value result");
+         Want := Plain.Eval (Model (1), Args);
+         Assert
+           (abs (Got.Data.Value - Want) <= 8.0 * Epsilon * abs Want,
+            "plain value " & Variant);
+         for I in Args'Range loop
+            Plus (I) := Long_Float (Args (I));
+         end loop;
+         Minus := Plus;
+         H := 1.0E-5 * Long_Float'Max (abs Plus (Plus'First), 1.0);
+         Plus (Plus'First) := Plus (Plus'First) + H;
+         Minus (Minus'First) := Minus (Minus'First) - H;
+         Estimate :=
+           (Reference.Eval (Model (1), Plus)
+            - Reference.Eval (Model (1), Minus))
+           / (2.0 * H);
+         Assert
+           (abs (Long_Float (Got.Data.D_I) - Estimate)
+            <= 1.0E-3 * (1.0 + abs Estimate),
+            "central difference " & Variant);
+         return (Success, 0, 0, Got.Data.Value);
+      end Model_Value;
+      procedure Symmetry;
+      procedure Symmetry is
+         Work : Jet_Array (4 .. 6);
+         A, B : Derivatives_Result;
+      begin
+         --  Given decay, when directions swap, then mixed partials agree.
+         Model := Fixtures.Split ("decay", '/');
+         A :=
+           Mixed_Derivatives (Eval'Access, [100.0, 0.5, 2.0], 1, 2, Work);
+         B :=
+           Mixed_Derivatives (Eval'Access, [100.0, 0.5, 2.0], 2, 1, Work);
+         Assert (A.Kind = Success and B.Kind = Success, "symmetry result");
+         Assert
+           (abs (A.Data.D_IIJ - B.Data.D_IJJ)
+            <= 8.0 * Epsilon * abs A.Data.D_IIJ
+            and abs (A.Data.D_IJ - B.Data.D_IJ)
+                <= 8.0 * Epsilon * abs A.Data.D_IJ,
+            "mixed partial symmetry");
+      end Symmetry;
       procedure Run (Path : String) is
          Report : R.Report;
       begin
@@ -184,7 +243,17 @@ package body Jet_Tests is
             and Report.X_Rows = 0
             and Report.Failures = 0,
             "jet replay");
+         --  Given model fixtures, when evaluated, then plain values and
+         --  independent central differences agree in both precisions.
+         Report := R.Run (Path, "model_value", Model_Value'Access);
+         Assert
+           (Report.Rows = 29
+            and Report.Error_Rows = 0
+            and Report.X_Rows = 0
+            and Report.Failures = 0,
+            "model value replay");
          Properties;
+         Symmetry;
       end Run;
    end Check_Real;
    procedure Check (Object : in out Fixture) is
