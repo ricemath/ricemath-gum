@@ -211,8 +211,9 @@ is
       procedure Invalid_Name (Name, Message : String);
       procedure Invalid_Name (Name, Message : String) is
       begin
-         Assert (Failure.Kind = Invalid_Input and then Failure.Name = Name,
-                 Message);
+         Assert
+           (Failure.Kind = Invalid_Input and then Failure.Name = Name,
+            Message);
       end Invalid_Name;
    begin
       --  Given boundary inputs, when matrices are computed, then the

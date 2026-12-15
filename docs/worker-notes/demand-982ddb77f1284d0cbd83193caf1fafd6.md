@@ -4,3 +4,4 @@ Keep the public behavior and coverage while removing repeated code.
 Run focused Ada tests and the declared gate before handing in.
 The measured change includes the prior dependency helpers; consolidate repeated test adapters and parsing first.
 Consolidated scalar replay across all forms; retain dependency API and test assertions while reducing matrix parser duplication.
+Scalar and matrix replay consolidation retains all fixture rows. Simplified result constructors and shared coefficient validation without changing operation order.

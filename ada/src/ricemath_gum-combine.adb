@@ -28,12 +28,14 @@ package body Ricemath_Gum.Combine is
       Dim        : Natural;
       Mi, Mj, Mv : Real) return Real_Result;
 
-   function Ok return Real_Result is (Success, 0, 0, 0.0);
+   function Ok return Real_Result
+   is (Success, 0, 0, 0.0);
    function Fail (Name, Reason : String) return Real_Result
    is (Invalid_Input, Name'Length, Reason'Length, Invalid (Name, Reason));
    function No_Value_Failure (Reason : String) return Real_Result
    is (No_Value, 0, Reason'Length, No_Value_Error (Reason));
-   function Success_Of (X : Real) return Real_Result is (Success, 0, 0, X);
+   function Success_Of (X : Real) return Real_Result
+   is (Success, 0, 0, X);
 
    --  The result must be a finite value of the type.
    function Value_Of (X : Real) return Real_Result
@@ -44,7 +46,8 @@ package body Ricemath_Gum.Combine is
            ("the result is not a finite value of the type"));
 
    function Check_C (Name : String; S : Real_Array) return Real_Result
-   is (if S'Length = 0 then Fail (Name, "must hold at least one value")
+   is (if S'Length = 0
+       then Fail (Name, "must hold at least one value")
        else Check_All_Finite (Name, S));
 
    function Check_All_Finite
