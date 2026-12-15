@@ -249,12 +249,80 @@ is
       end Run;
    end Properties;
 
+   generic
+      type Real is digits <>;
+   procedure Boundaries;
+
+   procedure Boundaries is
+      package N is new Numerics (Real);
+      package C is new Ricemath_Gum.Combine (N);
+      use N;
+      Output  : Real_Array (3 .. 6) := [others => 0.0];
+      One     : Real_Array (7 .. 7) := [0.0];
+      Empty   : constant Real_Array (1 .. 0) := [];
+      Failure : Error;
+      Big     : constant Real :=
+        (if Real'Digits > 6 then 1.0E200 else 1.0E20);
+      Tiny    : constant Real := 1.0 / Big;
+   begin
+      --  Given boundary inputs, when matrices are computed, then the
+      --  Rust validation order and stable scaling are preserved.
+      C.Output_Correlation ([1.0], Natural'Last, Output, Failure);
+      Assert
+        (Failure.Kind = Invalid_Input and then Failure.Name = "u_y",
+         "matrix size overflow");
+      C.Output_Correlation ([N.NaN], 1, Output, Failure);
+      Assert
+        (Failure.Kind = Invalid_Input and then Failure.Name = "u_y",
+         "finite check before output length");
+      C.Output_Covariance (Empty, 0, Empty, Output, Failure);
+      Assert
+        (Failure.Kind = Invalid_Input and then Failure.Name = "m",
+         "m before c");
+      C.Output_Covariance ([N.NaN], 2, Empty, Output, Failure);
+      Assert
+        (Failure.Kind = Invalid_Input
+         and then Failure.Name = "c"
+         and then Failure.Reason = "must have m complete rows",
+         "shape before finite check");
+      C.Output_Covariance ([N.Max], 1, [1.0], One, Failure);
+      Assert (Failure.Kind = No_Value, "overflow error value");
+      C.Output_Covariance
+        ([1.0, -1.0], 1, [1.0, 2.0, 2.0, 1.0], One, Failure);
+      Assert (Failure.Kind = No_Value, "negative output variance");
+      C.Output_Covariance
+        ([1.0, -1.0], 1, [1.0, 1.0, 1.0, 1.0], One, Failure);
+      Assert
+        (Failure.Kind = Success and then abs One (7) <= N.Min_Positive,
+         "cancelled output variance");
+      C.Output_Covariance
+        ([0.0, 0.0], 1, [1.0, 0.0, 0.0, 1.0], One, Failure);
+      Assert
+        (Failure.Kind = Success and then abs One (7) <= N.Min_Positive,
+         "zero coefficient row");
+      C.Output_Covariance ([Big], 1, [Tiny], One, Failure);
+      Assert
+        (Failure.Kind = Success
+         and then abs (One (7) - Big) <= 8.0 * N.Epsilon * Big,
+         "scaled product avoids intermediate overflow");
+      C.Output_Correlation
+        ([N.Max, N.Max, N.Max, N.Max], 2, Output, Failure);
+      Assert
+        (Failure.Kind = Success
+         and then abs (Output (4) - 1.0) <= 4.0 * N.Epsilon,
+         "divide by larger standard uncertainty first");
+   end Boundaries;
+
    procedure Check_Properties (Object : in out Fixture) is
       pragma Unreferenced (Object);
       package Double is new Properties (Long_Float);
       package Single is new Properties (Float);
+      procedure Double_Edges is new Boundaries (Long_Float);
+      procedure Single_Edges is new Boundaries (Float);
    begin
       Double.Run;
       Single.Run;
+      Double_Edges;
+      Single_Edges;
    end Check_Properties;
 end Combine_More_Tests;
