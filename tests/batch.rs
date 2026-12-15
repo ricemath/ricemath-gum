@@ -1,6 +1,8 @@
 //! Tests of the batch API: each lane has the bits or the error of the scalar function.
 #![cfg(test)]
 
+mod common;
+
 use ricemath_gum::batch::{
     BatchError, batch_kernel, type_b_arcsine_batch, type_b_degrees_of_freedom_batch,
     type_b_rectangular_batch, type_b_triangular_batch,
@@ -111,5 +113,6 @@ fn wrong_length_writes_nothing() {
 #[test]
 fn kernel_name() {
     let simd = cfg!(all(feature = "simd", target_arch = "x86_64")) && avx2();
-    assert_eq!(batch_kernel(), if simd { "avx2" } else { "scalar" });
+    let neon = cfg!(all(feature = "simd", target_arch = "aarch64"));
+    assert_eq!(batch_kernel(), if neon { "neon" } else if simd { "avx2" } else { "scalar" });
 }

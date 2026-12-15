@@ -1,6 +1,8 @@
 //! Tests of the SIMD kernel of the batch functions: equal bits with the scalar kernel.
 #![cfg(all(test, feature = "simd"))]
 
+mod common;
+
 use ricemath_gum::batch::{
     BatchError, batch_kernel, force_scalar_kernel, type_b_arcsine_batch,
     type_b_degrees_of_freedom_batch, type_b_rectangular_batch, type_b_triangular_batch,
@@ -66,12 +68,19 @@ fn check_all<T: Float>() {
     }
 }
 
+fn expected_kernel() -> &'static str {
+    #[cfg(target_arch = "x86_64")]
+    if std::arch::is_x86_feature_detected!("avx2") {
+        return "avx2";
+    }
+    if cfg!(target_arch = "aarch64") { "neon" } else { "scalar" }
+}
+
 // One test: the force flag is global to the process.
 #[test]
 fn both_kernels_have_the_bits_of_the_scalar_function() {
     force_scalar_kernel(false);
-    let simd = cfg!(target_arch = "x86_64") && std::arch::is_x86_feature_detected!("avx2");
-    assert_eq!(batch_kernel(), if simd { "avx2" } else { "scalar" });
+    assert_eq!(batch_kernel(), expected_kernel());
     check_all::<f64>();
     check_all::<f32>();
     force_scalar_kernel(true);
