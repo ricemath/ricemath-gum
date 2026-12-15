@@ -16,7 +16,6 @@ package body Summary_Tests is
       package S is new Ricemath_Gum.Summary (F.N);
       package R is new Ricemath_Gum.Results (F.N);
       use F.N;
-      use type S.Count;
 
       function Golden (M : Natural; A, B : Long_Float) return Real_Array;
       function Golden (M : Natural; A, B : Long_Float) return Real_Array is
