@@ -3,7 +3,7 @@ with "../ricemath_gum.gpr";
 
 project Tests is
    Build_Root := external ("ADA_BUILD_ROOT", "../../target/ada");
-   for Source_Dirs use (".");
+   for Source_Dirs use (".", "../examples");
    for Object_Dir use Build_Root & "/tests";
    for Exec_Dir use Build_Root & "/bin";
    for Main use ("run_tests.adb");
