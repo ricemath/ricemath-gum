@@ -11,7 +11,7 @@ const tools = `c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports
   perltidy podchecker prove python3 ruff rustup staticcheck tsc wine
   x86_64-w64-mingw32-gcc eslint prettier`.split(/\s+/);
 // D69: only these Ada tools are optional; all existing prerequisites stay required.
-const optionalAdaTools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
+const optionalAdaTools = ['gprbuild', 'gprls', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function sandbox(run) {
@@ -438,10 +438,8 @@ function adaCase(missing, failure) {
   return sandbox((root) => {
     const commands = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'nice', 'timeout'];
     for (const command of commands) {
-      if (command === missing) continue;
-      const body = command === 'gprbuild' && missing === 'AUnit'
-        ? 'if [ "$2" = -n ]; then exit 1; fi; exit 0'
-        : command === failure ? 'exit 9'
+      if (command === missing || (command === 'gprls' && missing === 'AUnit')) continue;
+      const body = command === failure ? 'exit 9'
         : command === 'nice' ? 'shift 2; exec "$@"'
         : command === 'timeout' ? 'shift; exec "$@"'
         : 'exit 0';
