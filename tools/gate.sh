@@ -280,9 +280,23 @@ python3 -I tools/lint/check_fn_docs.py
 step "cargo fmt --check"
 cargo fmt --all --check
 
+step "ARM64 SIMD prerequisites"
+for tool in qemu-aarch64 aarch64-linux-gnu-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu"
+
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 cargo clippy --offline --locked $J -p ricemath-gum --all-targets --features simd -- -D warnings
+
+step "ARM64 SIMD clippy"
+cargo clippy --offline --locked $J -p ricemath-gum --all-targets --target aarch64-unknown-linux-gnu --features simd -- -D warnings
+cargo clippy --offline --locked $J -p ricemath-gum --lib --target aarch64-unknown-linux-gnu --no-default-features --features simd -- -D warnings
 
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
@@ -318,6 +332,11 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 cargo test --offline --locked $J -p ricemath-gum --features simd
+
+step "ARM64 batch tests under QEMU"
+cargo test --offline --locked $J -p ricemath-gum --target aarch64-unknown-linux-gnu --features simd --test batch --test batch_simd
+cargo test --offline --locked $J -p ricemath-gum --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch --test batch_simd
+node --test tests/gate-arm64.mjs
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features

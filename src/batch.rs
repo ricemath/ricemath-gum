@@ -61,14 +61,15 @@ impl fmt::Display for BatchError {
 impl core::error::Error for BatchError {}
 
 /// The name of the kernel that runs the batch functions: `"scalar"`, or `"avx2"` with the
-/// cargo feature `simd` on an x86-64 processor with AVX2 (tested at run time, with `std`).
+/// cargo feature `simd` on an x86-64 processor with AVX2 (tested at run time, with `std`),
+/// or `"neon"` on ARM64 (also without `std`).
 ///
 /// # Usage
 /// Call it to see which kernel runs.
 /// # Examples
 /// ```
 /// let k = ricemath_gum::batch::batch_kernel();
-/// assert!(k == "scalar" || k == "avx2");
+/// assert!(k == "scalar" || k == "avx2" || k == "neon");
 /// ```
 /// # Citation
 /// Source: none; this item is a design of the crate, with no published source; locator: missing;

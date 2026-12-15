@@ -9,7 +9,13 @@ use crate::float::Float;
 
 /// The name of the kernel that runs the batch functions.
 pub(super) fn name() -> &'static str {
-    if active() { "avx2" } else { "scalar" }
+    if !active() {
+        "scalar"
+    } else if cfg!(target_arch = "aarch64") {
+        "neon"
+    } else {
+        "avx2"
+    }
 }
 
 #[cfg(all(feature = "simd", target_arch = "x86_64"))]
@@ -17,9 +23,23 @@ fn active() -> bool {
     crate::simd::avx2_active()
 }
 
-#[cfg(not(all(feature = "simd", target_arch = "x86_64")))]
+#[cfg(not(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64"))))]
 const fn active() -> bool {
     false
+}
+
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+fn active() -> bool {
+    crate::simd::neon_active()
+}
+
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+fn vector<T: Float>(op: Op, src: &[T], buf: &mut [T]) -> usize {
+    if active() {
+        crate::simd::aarch64::run(op, src, buf)
+    } else {
+        0
+    }
 }
 
 /// Run the whole vectors of a chunk with the SIMD kernel; return the lanes written (0 when the
@@ -33,7 +53,7 @@ fn vector<T: Float>(op: Op, src: &[T], buf: &mut [T]) -> usize {
     }
 }
 
-#[cfg(not(all(feature = "simd", target_arch = "x86_64")))]
+#[cfg(not(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64"))))]
 const fn vector<T: Float>(_op: Op, _src: &[T], _buf: &mut [T]) -> usize {
     0
 }
