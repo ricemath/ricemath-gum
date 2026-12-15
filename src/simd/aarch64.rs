@@ -3,9 +3,8 @@
 //! Each lane does the operations of the scalar code in the same order (no fused multiply-add).
 
 use core::arch::aarch64::{
-    float32x4_t, float64x2_t, vdivq_f64, vdivq_f32, vld1q_f64, vld1q_f32, vmulq_f64,
-    vmulq_f32, vdupq_n_f64, vdupq_n_f32, vsqrtq_f64, vsqrtq_f32,
-    vst1q_f64, vst1q_f32,
+    float32x4_t, float64x2_t, vdivq_f32, vdivq_f64, vdupq_n_f32, vdupq_n_f64, vld1q_f32, vld1q_f64,
+    vmulq_f32, vmulq_f64, vsqrtq_f32, vsqrtq_f64, vst1q_f32, vst1q_f64,
 };
 use core::mem::size_of;
 use core::slice::{from_raw_parts, from_raw_parts_mut};
