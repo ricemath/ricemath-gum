@@ -141,7 +141,7 @@ package body Ricemath_Gum.Student_T is
       C           : Wide := One;
       D           : Wide := One / (One - (A + B) * X / (A + One));
       H           : Wide := D;
-      M, Twice    : Wide;
+      M, Twice, Gap : Wide;
       Coefficient : Wide;
    begin
       for I in 1 .. 1000 loop
@@ -160,7 +160,8 @@ package body Ricemath_Gum.Student_T is
             C := One + Coefficient / C;
             H := H * (D * C);
          end loop;
-         if abs ((D * C - One).Hi) <= Eps then
+         Gap := D * C - One;
+         if abs Gap.Hi <= Eps then
             return (True, H.Hi);
          end if;
       end loop;

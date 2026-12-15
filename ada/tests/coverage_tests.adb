@@ -20,6 +20,16 @@ package body Coverage_Tests is
       Got    : Real_Result;
 
       function Cdf
+        (V : String; Size : Natural; A : Real_Array) return Real_Result;
+      function Quantile
+        (V : String; Size : Natural; A : Real_Array) return Real_Result;
+      function Factor
+        (V : String; Size : Natural; A : Real_Array) return Real_Result;
+      function Probability
+        (V : String; Size : Natural; A : Real_Array) return Real_Result;
+      function Expanded
+        (V : String; Size : Natural; A : Real_Array) return Real_Result;
+      function Cdf
         (V : String; Size : Natural; A : Real_Array) return Real_Result
       is
          pragma Unreferenced (V, Size);
