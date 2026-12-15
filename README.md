@@ -120,27 +120,27 @@ To choose a function by question, use the [guide index](https://github.com/ricem
 - [Compute a complete uncertainty budget](https://github.com/ricemath/ricemath-gum/blob/main/docs/guide/measurement-uncertainty-budget.md): model estimate, sensitivities, combined and expanded uncertainty.
 - [Propagate input distributions with Monte Carlo](https://github.com/ricemath/ricemath-gum/blob/main/docs/guide/monte-carlo-uncertainty-propagation.md): sampling, fixed or adaptive trials, symmetric and shortest intervals.
 
-- [`combined_standard_uncertainty`](#combined_standard_uncertainty): returns Combined standard uncertainty (`Y`); inputs `c_i` (`Y/X_i`), `u_i` (`X_i`). First-order propagation for independent inputs.
-- [`combined_standard_uncertainty_correlated`](#combined_standard_uncertainty_correlated): returns Combined standard uncertainty (`Y`); inputs `c_i` (`Y/X_i`), `u_i` (`X_i`), `r_ij` (1). Row-major correlation matrix.
-- [`combined_standard_uncertainty_covariance`](#combined_standard_uncertainty_covariance): returns Combined standard uncertainty (`Y`); inputs `c_i` (`Y/X_i`), `v_ij` (`X_i X_j`). Row-major covariance matrix.
-- [`sensitivity_coefficients`](#sensitivity_coefficients): returns Model value (`Y`); writes `c_i` (`Y/X_i`); inputs Model, `x_i` (`X_i`), dual work and coefficient buffers. First derivatives by dual numbers; no step size.
-- [`mixed_derivatives`](#mixed_derivatives): returns Value (`Y`), derivatives through order three (`Y` divided by the differentiated input units); inputs Model, `x_i` (`X_i`), indices `i`, `j` (1), jet buffer. Two differentiation directions.
-- [`second_order_standard_uncertainty`](#second_order_standard_uncertainty): returns Combined standard uncertainty (`Y`); inputs Model, `x_i`, `u_i` (`X_i`), jet buffer. Includes second-order terms for independent normal inputs.
-- [`effective_degrees_of_freedom`](#effective_degrees_of_freedom): returns Effective degrees of freedom (1); inputs `c_i` (`Y/X_i`), `u_i` (`X_i`), `nu_i` (1). Welch-Satterthwaite; independent inputs.
-- [`type_b_degrees_of_freedom`](#type_b_degrees_of_freedom): returns Type B degrees of freedom (1); inputs Relative uncertainty of the standard uncertainty (1). Zero relative uncertainty gives positive infinity.
-- [`normal_cdf`](#normal_cdf): returns Cumulative probability (1); inputs Standard normal variate `z` (1). Accepts infinite variates.
-- [`normal_quantile`](#normal_quantile): returns Standard normal quantile (1); inputs Cumulative probability `p` (1). Inverse standard normal CDF.
-- [`student_t_cdf`](#student_t_cdf): returns Cumulative probability (1); inputs t variate (1), `nu` (1). Finite, positive real degrees of freedom.
-- [`student_t_quantile`](#student_t_quantile): returns t quantile (1); inputs Cumulative probability `p`, `nu` (1). Finite, positive real degrees of freedom.
-- [`coverage_factor`](#coverage_factor): returns Coverage factor `k` (1); inputs Coverage probability `p`, `nu` (1). Symmetric t coverage; normal when `nu` is infinite.
-- [`expanded_uncertainty`](#expanded_uncertainty): returns Expanded uncertainty (`Y`); inputs Combined uncertainty (`Y`), `p`, `nu` (1). Combined standard uncertainty times coverage factor.
-- [`coverage_probability`](#coverage_probability): returns Coverage probability (1); inputs Coverage factor `k`, `nu` (1). Probability within the symmetric interval.
-- [`uncertainty_budget`](#uncertainty_budget): returns Estimate, combined and expanded uncertainty (`Y`); degrees of freedom and factor (1); writes `c_i` (`Y/X_i`); inputs Model, `x_i`, `u_i` (`X_i`), `nu_i`, optional `r_ij`, `p` (1), buffers. Correlation requires all input degrees of freedom infinite.
-- [`uniform_open`](#uniform_open): returns Uniform variate in `(0, 1)` (1); inputs Random bits (`u64`, unit 1). Converts bits; does not supply a random source.
-- [`sample`](#sample): returns Sample (distribution quantity unit); inputs Distribution location, bounds, mode, scale or standard deviation (quantity unit); degrees of freedom (1); random source. Normal, rectangular, triangular, arcsine or t; Box-Muller and Marsaglia-Tsang methods.
-- [`mc_summary`](#mc_summary): returns Mean, standard uncertainty and interval endpoints (`Y`); inputs Mutable model values (`Y`), coverage probability `p` (1). Sorts values in place; symmetric and shortest intervals.
-- [`monte_carlo_fixed`](#monte_carlo_fixed): returns Monte Carlo summary (all fields `Y`); inputs Model, independent input distributions (`X_i`), random source, `p` (1), buffers. Trial count equals the values buffer length.
-- [`monte_carlo_adaptive`](#monte_carlo_adaptive): returns Summary and numerical tolerance (`Y`), trial and batch counts (1); inputs As fixed trials, plus significant digits (1). Caller buffer limits the adaptive run.
+- [`combined_standard_uncertainty`](#combined_standard_uncertainty): returns combined standard uncertainty (`Y`); inputs `c_i` (`Y/X_i`), `u_i` (`X_i`). First-order propagation for independent inputs.
+- [`combined_standard_uncertainty_correlated`](#combined_standard_uncertainty_correlated): returns combined standard uncertainty (`Y`); inputs `c_i` (`Y/X_i`), `u_i` (`X_i`), `r_ij` (1). Row-major correlation matrix.
+- [`combined_standard_uncertainty_covariance`](#combined_standard_uncertainty_covariance): returns combined standard uncertainty (`Y`); inputs `c_i` (`Y/X_i`), `v_ij` (`X_i X_j`). Row-major covariance matrix.
+- [`sensitivity_coefficients`](#sensitivity_coefficients): returns model value (`Y`); writes `c_i` (`Y/X_i`); inputs model, `x_i` (`X_i`), dual work and coefficient buffers. First derivatives by dual numbers; no step size.
+- [`mixed_derivatives`](#mixed_derivatives): returns value (`Y`), derivatives through order three (`Y` divided by the differentiated input units); inputs model, `x_i` (`X_i`), indices `i`, `j` (1), jet buffer. Two differentiation directions.
+- [`second_order_standard_uncertainty`](#second_order_standard_uncertainty): returns combined standard uncertainty (`Y`); inputs model, `x_i`, `u_i` (`X_i`), jet buffer. Includes second-order terms for independent normal inputs.
+- [`effective_degrees_of_freedom`](#effective_degrees_of_freedom): returns effective degrees of freedom (1); inputs `c_i` (`Y/X_i`), `u_i` (`X_i`), `nu_i` (1). Welch-Satterthwaite; independent inputs.
+- [`type_b_degrees_of_freedom`](#type_b_degrees_of_freedom): returns type B degrees of freedom (1); inputs relative uncertainty of the standard uncertainty (1). Zero relative uncertainty gives positive infinity.
+- [`normal_cdf`](#normal_cdf): returns cumulative probability (1); inputs standard normal variate `z` (1). Accepts infinite variates.
+- [`normal_quantile`](#normal_quantile): returns standard normal quantile (1); inputs cumulative probability `p` (1). Inverse standard normal CDF.
+- [`student_t_cdf`](#student_t_cdf): returns cumulative probability (1); inputs t variate (1), `nu` (1). Finite, positive real degrees of freedom.
+- [`student_t_quantile`](#student_t_quantile): returns t quantile (1); inputs cumulative probability `p`, `nu` (1). Finite, positive real degrees of freedom.
+- [`coverage_factor`](#coverage_factor): returns coverage factor `k` (1); inputs coverage probability `p`, `nu` (1). Symmetric t coverage; normal when `nu` is infinite.
+- [`expanded_uncertainty`](#expanded_uncertainty): returns expanded uncertainty (`Y`); inputs combined uncertainty (`Y`), `p`, `nu` (1). Combined standard uncertainty times coverage factor.
+- [`coverage_probability`](#coverage_probability): returns coverage probability (1); inputs coverage factor `k`, `nu` (1). Probability within the symmetric interval.
+- [`uncertainty_budget`](#uncertainty_budget): returns estimate, combined and expanded uncertainty (`Y`); degrees of freedom and factor (1); writes `c_i` (`Y/X_i`); inputs model, `x_i`, `u_i` (`X_i`), `nu_i`, optional `r_ij`, `p` (1), buffers. Correlation requires all input degrees of freedom infinite.
+- [`uniform_open`](#uniform_open): returns uniform variate in `(0, 1)` (1); inputs random bits (`u64`, unit 1). Converts bits; does not supply a random source.
+- [`sample`](#sample): returns sample (distribution quantity unit); inputs distribution location, bounds, mode, scale or standard deviation (quantity unit); degrees of freedom (1); random source. Normal, rectangular, triangular, arcsine or t; Box-Muller and Marsaglia-Tsang methods.
+- [`mc_summary`](#mc_summary): returns mean, standard uncertainty and interval endpoints (`Y`); inputs mutable model values (`Y`), coverage probability `p` (1). Sorts values in place; symmetric and shortest intervals.
+- [`monte_carlo_fixed`](#monte_carlo_fixed): returns monte Carlo summary (all fields `Y`); inputs model, independent input distributions (`X_i`), random source, `p` (1), buffers. Trial count equals the values buffer length.
+- [`monte_carlo_adaptive`](#monte_carlo_adaptive): returns summary and numerical tolerance (`Y`), trial and batch counts (1); inputs as fixed trials, plus significant digits (1). Caller buffer limits the adaptive run.
 
 The examples in the sections below use a model of two inputs. Its output is the product of the inputs:
 
