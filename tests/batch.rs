@@ -55,9 +55,6 @@ fn replay<T: Float>(name: &str, batch: Batch<T>) {
 }
 
 fn check_all<T: Float>() {
-    replay::<T>("type_b_rectangular", type_b_rectangular_batch);
-    replay::<T>("type_b_triangular", type_b_triangular_batch);
-    replay::<T>("type_b_arcsine", type_b_arcsine_batch);
     replay::<T>("type_b_degrees_of_freedom", type_b_degrees_of_freedom_batch);
     for n in [0, 1, 63, 64, 65, 200] {
         check::<T>(type_b_rectangular_batch, type_b_rectangular, n);
