@@ -431,6 +431,7 @@ step "Ada: AUnit tests for Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1 && gprls -aP "$(dirname "$(command -v gprbuild)")/../share/gpr" -P aunit >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
   timeout 60 target/ada/bin/run_tests
+  node --test ada/tests/tree.mjs
 else
   echo "SKIPPED: AUnit"
 fi
