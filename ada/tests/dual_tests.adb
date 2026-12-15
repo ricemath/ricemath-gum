@@ -71,7 +71,10 @@ package body Dual_Tests is
               (Success,
                0,
                0,
-               C (1 + Natural'Value (Field (2 .. Field'Last))));
+               C
+                 (1
+                  + Natural'Value
+                      (Field (Field'First + 1 .. Field'Last))));
          end;
       end Evaluate;
       A     : constant Dual := (2.0, 1.0);
