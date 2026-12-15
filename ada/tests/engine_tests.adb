@@ -186,7 +186,8 @@ package body Engine_Tests is
          if Failure.Kind /= Success then
             return Of_Failure (Failure);
          end if;
-         Ada.Text_IO.Put_Line (V & " " & Long_Float (Field_Of (Output, P (5)))'Image);
+         Ada.Text_IO.Put_Line
+           (V & " " & Long_Float (Field_Of (Output, P (5)))'Image);
          return R.Success_Of (Field_Of (Output, P (5)));
       end Fixed;
 
