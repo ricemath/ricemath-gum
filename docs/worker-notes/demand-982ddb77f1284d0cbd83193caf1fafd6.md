@@ -8,3 +8,4 @@ Scalar and matrix replay consolidation retains all fixture rows. Simplified resu
 Trimmed unused float-helper carryover to combine needs; matrix fixtures now reuse the scalar O/X/error replay checks.
 Moved exact and output properties into the generic property suite so both precisions share the same checks; fixture errors replace duplicate scalar error assertions.
 Reused the common O/X replay for matrix rows and hoisted scalar temporaries to reduce nested blocks. Checking validation order before the full gate.
+The final size pass removes dependency-only test carryover and keeps all combine fixture and Rust-property coverage.

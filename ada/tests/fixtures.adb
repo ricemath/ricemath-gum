@@ -197,6 +197,13 @@ package body Fixtures is
             Result.Error_Rows := Result.Error_Rows + 1;
          end if;
          if not Matches (F ("error"), Got) then
+            Ada.Text_IO.Put_Line
+              ("error mismatch "
+               & F ("args")
+               & " want "
+               & F ("error")
+               & " got "
+               & Got.Kind'Image);
             Result.Failures := Result.Failures + 1;
             return;
          elsif Got.Kind /= Ricemath_Gum.Success then
@@ -224,6 +231,12 @@ package body Fixtures is
          if not (Bound <= 0.0 and then Bits (Y) = Bits (O))
            and then not (abs (Y - O) <= Bound)
          then
+            Ada.Text_IO.Put_Line
+              ("O mismatch "
+               & F ("args")
+               & Y'Image
+               & O'Image
+               & Bound'Image);
             Result.Failures := Result.Failures + 1;
          end if;
          if F ("x") /= "-" then
