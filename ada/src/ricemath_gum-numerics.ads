@@ -1,3 +1,5 @@
+with Ricemath_Gum.IEEE;
+
 --  Copyright (c) 2026 Kevin J. Rice
 --  Floating-point arithmetic and IEEE special values are outside SPARK proof.
 
@@ -14,15 +16,15 @@ package Ricemath_Gum.Numerics with SPARK_Mode => Off is
    Max             : constant Real := Real'Last;
    Min_Positive    : constant Real := 2.0**(Real'Machine_Emin - 1);
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
-   function Special (Not_A_Number : Boolean) return Real;
-   NaN             : constant Real := Special (True);
-   Infinity        : constant Real := Special (False);
+   package IEEE_Values is new Ricemath_Gum.IEEE (Real);
+   NaN             : constant Real := IEEE_Values.Special (True);
+   Infinity        : constant Real := IEEE_Values.Special (False);
 
    type Real_Array is array (Natural range <>) of Real;
    type Real_Result
      (Kind          : Status_Kind := Success;
-      Name_Length   : Natural := 0;
-      Reason_Length : Natural := 0)
+      Name_Length   : Text_Length := 0;
+      Reason_Length : Text_Length := 0)
    is record
       case Kind is
          when Success =>

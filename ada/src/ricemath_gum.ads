@@ -5,10 +5,11 @@ package Ricemath_Gum
 is
    Version : constant String := "0.1.1";
    type Status_Kind is (Success, Invalid_Input, No_Value, No_Convergence);
+   subtype Text_Length is Natural range 0 .. 1024;
    type Error
      (Kind          : Status_Kind := Success;
-      Name_Length   : Natural := 0;
-      Reason_Length : Natural := 0)
+      Name_Length   : Text_Length := 0;
+      Reason_Length : Text_Length := 0)
    is record
       Reason : String (1 .. Reason_Length);
       case Kind is
@@ -38,7 +39,7 @@ is
    type Batch_Error
      (Kind                       : Batch_Error_Kind;
       Failure_Kind               : Status_Kind;
-      Name_Length, Reason_Length : Natural)
+      Name_Length, Reason_Length : Text_Length)
    is record
       case Kind is
          when Length_Mismatch =>

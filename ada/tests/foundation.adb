@@ -52,6 +52,7 @@ package body Foundation is
    procedure Check_Real is
       package N is new Ricemath_Gum.Numerics (Real);
       use N;
+      procedure Equal (Actual, Expected : Real; Message : String);
       procedure Equal (Actual, Expected : Real; Message : String) is
       begin
          Assert (Actual = Expected, Message);

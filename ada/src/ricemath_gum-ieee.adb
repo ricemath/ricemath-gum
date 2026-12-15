@@ -1,7 +1,7 @@
 with Ada.Unchecked_Conversion;
 with System;
 
-package body Ricemath_Gum.Numerics is
+package body Ricemath_Gum.IEEE is
    function Special (Not_A_Number : Boolean) return Real is
       --  Build the IEEE exponent and quiet bit without overflow arithmetic.
       type Bits is array (1 .. Real'Size) of Boolean with Pack;
@@ -22,4 +22,4 @@ package body Ricemath_Gum.Numerics is
       end if;
       return Convert (Data);
    end Special;
-end Ricemath_Gum.Numerics;
+end Ricemath_Gum.IEEE;
