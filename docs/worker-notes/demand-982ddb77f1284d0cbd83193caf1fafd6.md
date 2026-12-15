@@ -23,3 +23,4 @@ Final Ada rebuild and all six consolidated scenarios pass; the complete change i
 The gate passed Ada build, format, proof, and six AUnit scenarios; GNATcheck is unavailable. The gate continues through package tests.
 Package tests passed. The gate is building the Python wheel and running its install-and-replay check.
 Wheel replay passed. The gate has reached MATLAB/Octave checks; no source changes remain.
+MATLAB/Octave and Excel checks passed. The gate is running XLL checks.
