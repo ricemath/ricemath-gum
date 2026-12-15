@@ -10,3 +10,4 @@ Moved exact and output properties into the generic property suite so both precis
 Reused the common O/X replay for matrix rows and hoisted scalar temporaries to reduce nested blocks. Checking validation order before the full gate.
 The final size pass removes dependency-only test carryover and keeps all combine fixture and Rust-property coverage.
 Focused tests now run after restoring the output finite check after shape validation; the full project gate is running.
+Consolidated all combine scenarios in one AUnit fixture and wrote the property matrix by rows. Focused tests and final size check are running.
