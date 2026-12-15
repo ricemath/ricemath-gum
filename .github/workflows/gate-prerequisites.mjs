@@ -434,12 +434,14 @@ test('Given the formatter step, when inspected, then its version equals the setu
   assert.match(gate, /\$Perl::Tidy::VERSION eq "20260826"/);
 });
 
-function adaCase(missing, failure) {
+function adaCase(missing, failure, treeChanged = false) {
   return sandbox((root) => {
     const commands = ['gprbuild', 'gprls', 'node', 'gnatformat', 'gnatcheck', 'gnatprove', 'nice', 'timeout', 'python3'];
     for (const command of commands) {
       if (command === missing || (command === 'gprls' && missing === 'AUnit')) continue;
       const body = command === failure ? 'exit 9'
+        : command === 'gprbuild' && treeChanged ? 'echo dirty > ada.o'
+        : command === 'python3' ? 'if [ -f ada.o ]; then echo dirty; fi'
         : command === 'nice' ? 'shift 2; exec "$@"'
         : command === 'timeout' ? 'shift; exec "$@"'
         : 'exit 0';
@@ -479,3 +481,10 @@ for (const tool of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'timeout
     assert.doesNotMatch(result.stdout, /GATE GREEN/);
   });
 }
+
+test('Given clean Ada sources, when a build leaves a file, then the gate fails', () => {
+  const result = adaCase(undefined, undefined, true);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /Ada build changed ada\//);
+  assert.doesNotMatch(result.stdout, /GATE GREEN/);
+});
