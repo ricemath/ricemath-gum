@@ -33,3 +33,4 @@ Installed-wheel tests passed (3 tests). MATLAB lint and fixture replay passed; O
 MATLAB replay passed all 3833 rows and all 23 Excel tests passed. XLL cross-build checks are in progress.
 Gate reached XLL Wine harness, then stopped because /run/user/1000 is read-only. Retrying with XDG_RUNTIME_DIR under target/ and the same writable caches.
 Final gate retry is running with writable cache and runtime directories; all overrides are process environment variables.
+- 2026-12-15T07:24:00Z launcher: no commit for 60 s; 1728 s elapsed. Files changed so far: CHANGELOG.md, ada/src/ricemath_gum-combine.adb, ada/src/ricemath_gum-combine.ads, ada/tests/combine_more_tests.adb, ada/tests/combine_more_tests.ads, ada/tests/combine_tests.adb, ada/tests/run_tests.adb, docs/worker-notes/demand-982ddb77f1284d0cbd83193caf1fafd6.md, src/batch.rs, src/batch/kernel.rs, src/simd/aarch64.rs, src/simd/mod.rs.
