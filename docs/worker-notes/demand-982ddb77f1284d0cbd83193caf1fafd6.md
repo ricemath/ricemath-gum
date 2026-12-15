@@ -4,10 +4,7 @@ Keep the public behavior and coverage while removing repeated code.
 Run focused Ada tests and the declared gate before handing in.
 The measured change includes the prior dependency helpers; consolidate repeated test adapters and parsing first. Consolidated scalar replay across all forms; retain dependency API and test assertions while reducing matrix parser duplication.
 Scalar and matrix replay consolidation retains all fixture rows. Simplified result constructors and shared coefficient validation without changing operation order.
-Trimmed unused float-helper carryover to combine needs; matrix fixtures now reuse the scalar O/X/error replay checks.
-Moved exact and output properties into the generic property suite so both precisions share the same checks; fixture errors replace duplicate scalar error assertions.
-Reused the common O/X replay for matrix rows and hoisted scalar temporaries to reduce nested blocks. Checking validation order before the full gate.
-The final size pass removes dependency-only test carryover and keeps all combine fixture and Rust-property coverage.
+Trimmed unused float-helper carryover to combine needs; matrix fixtures now reuse the scalar O/X/error replay checks. Moved exact and output properties into the generic property suite so both precisions share the same checks; fixture errors replace duplicate scalar error assertions. Reused the common O/X replay for matrix rows and hoisted scalar temporaries to reduce nested blocks. Checking validation order before the full gate. The final size pass removes dependency-only test carryover and keeps all combine fixture and Rust-property coverage.
 Focused tests now run after restoring the output finite check after shape validation; the full project gate is running.
 Consolidated all combine scenarios in one AUnit fixture and wrote the property matrix by rows. Focused tests and final size check are running.
 All six consolidated AUnit scenarios pass, including both precision fixture replays. Removing unused replay statistics gives margin for the required notes within the line budget.
