@@ -2,8 +2,7 @@ Reduce the Ada combine change to the requested line budget.
 Read the repository rules and reuse the existing Ada fixture and replay helpers.
 Keep the public behavior and coverage while removing repeated code.
 Run focused Ada tests and the declared gate before handing in.
-The measured change includes the prior dependency helpers; consolidate repeated test adapters and parsing first.
-Consolidated scalar replay across all forms; retain dependency API and test assertions while reducing matrix parser duplication.
+The measured change includes the prior dependency helpers; consolidate repeated test adapters and parsing first. Consolidated scalar replay across all forms; retain dependency API and test assertions while reducing matrix parser duplication.
 Scalar and matrix replay consolidation retains all fixture rows. Simplified result constructors and shared coefficient validation without changing operation order.
 Trimmed unused float-helper carryover to combine needs; matrix fixtures now reuse the scalar O/X/error replay checks.
 Moved exact and output properties into the generic property suite so both precisions share the same checks; fixture errors replace duplicate scalar error assertions.
@@ -33,3 +32,5 @@ Wine ignores the runtime overrides and still needs read-only /run/user/1000/wine
 The gate rerun passed Ada and package tests again; wheel replay is running. The Wine runtime restriction remains confirmed by a focused check.
 - 2026-12-15T08:02:14Z launcher: no commit for 60 s; 1641 s elapsed. Files changed so far: CHANGELOG.md, ada/src/ricemath_gum-combine.adb, ada/src/ricemath_gum-combine.ads, ada/src/ricemath_gum-float_helpers.adb, ada/src/ricemath_gum-float_helpers.ads, ada/tests/combine_tests.adb, ada/tests/combine_tests.ads, ada/tests/fixture_tests.adb, ada/tests/fixture_tests.ads, ada/tests/fixtures.adb, ada/tests/fixtures.ads, ada/tests/run_tests.adb.
 The rerun passed wheel and MATLAB replay. It is approaching the final XLL check, which the Wine runtime restriction blocks.
+The gate is finishing XLL static checks before the confirmed Wine runtime failure. No source changes remain.
+Finished: size reduction and Ada implementation/tests are complete. Six AUnit tests pass; the full gate is blocked by the read-only Wine runtime directory.
