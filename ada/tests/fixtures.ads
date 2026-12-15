@@ -38,6 +38,7 @@ is
          Evaluate   :
            not null access function
              (Variant : String; Size : Natural; Args : N.Real_Array)
-              return N.Real_Result) return Report;
+              return N.Real_Result;
+         Matrix     : Boolean := False) return Report;
    end Replay;
 end Fixtures;

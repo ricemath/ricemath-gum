@@ -87,6 +87,8 @@ package body Fixtures is
       I      : Positive := Raw'First;
       Result : Table;
    begin
+      Result.Columns :=
+        Split ("function,n,args,error,o,scale,k,x,variant,unit", ',');
       while I <= Raw'Last loop
          if I < Raw'Last and then Raw (I .. I + 1) = "\t" then
             Append (Text, ASCII.HT);
@@ -98,7 +100,16 @@ package body Fixtures is
       end loop;
       for Line of Split (To_String (Text), ASCII.LF) loop
          if Line /= "" and then Line (Line'First) /= '#' then
-            Result.Rows.Append (Split (Line, ASCII.HT));
+            declare
+               Fields : Strings.Vector := Split (Line, ASCII.HT);
+            begin
+               if Fields (4) /= "-" and Fields (4) /= "NoValue" then
+                  Fields.Replace_Element (4, "InvalidInput:" & Fields (4));
+               end if;
+               Fields.Append ("-");
+               Fields.Append ("eps");
+               Result.Rows.Append (Fields);
+            end;
          end if;
       end loop;
       return Result;
@@ -228,9 +239,11 @@ package body Fixtures is
          Evaluate   :
            not null access function
              (Variant : String; Size : Natural; Args : N.Real_Array)
-              return N.Real_Result) return Report
+              return N.Real_Result;
+         Matrix     : Boolean := False) return Report
       is
-         Data   : constant Table := Read (Path);
+         Data   : constant Table :=
+           (if Matrix then Read_Matrix (Path) else Read (Path));
          Result : Report;
       begin
          for I in Data.Rows.First_Index .. Data.Rows.Last_Index loop

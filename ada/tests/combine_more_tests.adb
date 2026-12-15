@@ -18,79 +18,72 @@ is
    end Matrix_Replay;
 
    package body Matrix_Replay is
-      package N is new Numerics (Real);
-      package C is new Ricemath_Gum.Combine (N);
-      use N;
-      procedure Row
-        (Fields : Fixtures.Strings.Vector; Errors : in out Natural);
-      procedure Row
-        (Fields : Fixtures.Strings.Vector; Errors : in out Natural)
+      package R is new Fixtures.Replay (Real);
+      package C is new Ricemath_Gum.Combine (R.N);
+      use R.N;
+      Correlation : Boolean := False;
+      function Evaluate
+        (Variant : String; Size : Natural; Args : Real_Array)
+         return Real_Result;
+      function Evaluate
+        (Variant : String; Size : Natural; Args : Real_Array)
+         return Real_Result
       is
-         Parts       : constant Fixtures.Strings.Vector :=
-           Fixtures.Split (Fields (3), ',');
-         Entry_Index : constant Natural := Natural'Value (Parts (1));
-         M           : constant Natural := Natural'Value (Parts (2));
-         Dim         : constant Natural := Natural'Value (Fields (2));
-         Args        : Real_Array (0 .. Natural (Parts.Length) - 3);
-         Output      : Real_Array (0 .. M * M - 1) := [others => 0.0];
-         Failure     : Error;
-         function Number (I : Positive) return Long_Float
-         is (Fixtures.Number (Fields (I)));
-         O, Scale, Y : Long_Float;
+         pragma Unreferenced (Variant);
+         Index   : constant Natural := Natural (Args (0));
+         M       : constant Natural := Natural (Args (1));
+         Output  : Real_Array (0 .. M * M - 1) := [others => 0.0];
+         Failure : Error;
       begin
-         for I in Args'Range loop
-            Args (I) := Real (Fixtures.Number (Parts (I + 3)));
-         end loop;
-         if Fields (1) = "output_covariance" then
+         if Correlation then
+            C.Output_Correlation
+              (Args (2 .. Args'Last), M, Output, Failure);
+         else
             C.Output_Covariance
-              (Args (0 .. Dim - 1),
+              (Args (2 .. Size + 1),
                M,
-               Args (Dim .. Args'Last),
+               Args (Size + 2 .. Args'Last),
                Output,
                Failure);
-         else
-            Assert (Fields (1) = "output_correlation", "function");
-            C.Output_Correlation (Args, M, Output, Failure);
          end if;
-         if Fields (4) /= "-" then
-            Errors := Errors + 1;
-            Assert
-              ((Failure.Kind = Invalid_Input
-                and then Failure.Name = Fields (4))
-               or else (Failure.Kind = No_Value
-                        and then Fields (4) = "NoValue"),
-               "matrix error kind or name");
-            return;
+         if Failure.Kind /= Success then
+            return
+              (Failure.Kind,
+               Failure.Name_Length,
+               Failure.Reason_Length,
+               Failure);
          end if;
-         Assert (Failure.Kind = Success, "matrix success");
-         O := Number (5);
-         Scale := Number (6);
-         Y := Long_Float (Output (Entry_Index));
-         Assert
-           (abs (Y - O) <= Number (7) * Long_Float (Epsilon) * Scale,
-            "matrix O");
-         Assert (abs (Y - Number (8)) <= 1.0E-6 * Scale, "matrix X");
          for I in 0 .. M - 1 loop
             for J in 0 .. M - 1 loop
                Assert
                  (Output (I * M + J) = Output (J * M + I)
                   and then Real'Copy_Sign (1.0, Output (I * M + J))
                            = Real'Copy_Sign (1.0, Output (J * M + I)),
-                  "symmetric output");
+                  "symmetry");
             end loop;
          end loop;
-      end Row;
-
+         return (Success, 0, 0, Output (Index));
+      end Evaluate;
       procedure Run (Path : String) is
-         Data   : constant Fixtures.Table := Fixtures.Read_Matrix (Path);
          Errors : Natural := 0;
       begin
-         for Fields of Data.Rows loop
-            Row (Fields, Errors);
+         for Corr in Boolean loop
+            Correlation := Corr;
+            declare
+               Name   : constant String :=
+                 (if Corr
+                  then "output_correlation"
+                  else "output_covariance");
+               Report : constant R.Report :=
+                 R.Run (Path, Name, Evaluate'Access, Matrix => True);
+            begin
+               Assert
+                 (Report.Failures = 0 and Report.X_Rows > 0,
+                  "matrix replay " & Name);
+               Errors := Errors + Report.Error_Rows;
+            end;
          end loop;
-         Assert
-           (Natural (Data.Rows.Length) > Errors and Errors = 8,
-            "matrix fixture counts");
+         Assert (Errors = 8, "matrix error rows");
       end Run;
    end Matrix_Replay;
 
