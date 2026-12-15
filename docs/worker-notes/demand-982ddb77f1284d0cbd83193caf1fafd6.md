@@ -9,3 +9,4 @@ All 12 AUnit cases pass, including both matrix fixture files; added formula and 
 Refactored generic test containers into packages to keep every test subprogram below 80 lines; focused AUnit suite remains green.
 The test-container refactor first failed compilation; corrected package instantiations and confirmed the rebuilt suite passes.
 Added both-precision output boundary cases for validation order, cancellation, overflow, mixed scales and shifted array bounds; the rebuilt AUnit tests pass.
+Final focused run: all 12 AUnit tests pass in 0.25 seconds, including the Rust f32 agreement bound; full gate is still compiling Rust tests.
