@@ -63,7 +63,6 @@ package body Ricemath_Gum.Combine is
          then Ok
          else Fail ("u", "each value must be finite and at least 0"));
    end Check_C_U;
-
    function Check_Matrix
      (Name   : String;
       M      : Real_Array;
@@ -100,7 +99,6 @@ package body Ricemath_Gum.Combine is
       end loop;
       return Ok;
    end Check_Matrix;
-
    function Quadratic_Form
      (W   : not null access function (I : Natural) return Real;
       E   : not null access function (I, J : Natural) return Real;
@@ -133,7 +131,6 @@ package body Ricemath_Gum.Combine is
           ("the matrix gives a negative variance "
            & "(it is not positive semidefinite)");
    end Quadratic_Form;
-
    function Max_Abs (S : Real_Array) return Real is
       M : Real := 0.0;
    begin
@@ -168,7 +165,6 @@ package body Ricemath_Gum.Combine is
       end loop;
       return Value_Of (M * H.Sqrt (S));
    end Combined_Standard_Uncertainty;
-
    function Combined_Standard_Uncertainty_Correlated
      (C, U, R : Real_Array) return Real_Result
    is
@@ -213,7 +209,6 @@ package body Ricemath_Gum.Combine is
          return Value_Of (M * H.Sqrt (S.Value));
       end;
    end Combined_Standard_Uncertainty_Correlated;
-
    function Combined_Standard_Uncertainty_Covariance
      (C, V : Real_Array) return Real_Result
    is
@@ -252,7 +247,6 @@ package body Ricemath_Gum.Combine is
          return Value_Of (MC * (H.Sqrt (MV) * H.Sqrt (S.Value)));
       end;
    end Combined_Standard_Uncertainty_Covariance;
-
    function Covariance_Product (Factors : Real_Array) return Real_Result is
       Mantissa : Long_Float := 1.0;
       Exponent : Integer := 0;
@@ -268,7 +262,6 @@ package body Ricemath_Gum.Combine is
       end if;
       return Value_Of (Real (Scaled));
    end Covariance_Product;
-
    function Row_Sum
      (C, V       : Real_Array;
       Row_I      : Natural;
@@ -300,7 +293,6 @@ package body Ricemath_Gum.Combine is
       end loop;
       return Success_Of (S);
    end Row_Sum;
-
    function Row_Max (C : Real_Array; Row, Dim : Natural) return Real
    is (Max_Abs (C (C'First + Row * Dim .. C'First + Row * Dim + Dim - 1)));
    procedure Output_Covariance
@@ -369,7 +361,6 @@ package body Ricemath_Gum.Combine is
          end loop;
       end loop;
    end Output_Covariance;
-
    procedure Output_Correlation
      (U_Y     : Real_Array;
       M       : Natural;

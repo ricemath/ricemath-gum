@@ -72,7 +72,6 @@ package body Combine_Tests is
          end;
       end loop;
    end Replay_All;
-
    procedure Check_Replay (Object : in out Fixture) is
       pragma Unreferenced (Object);
       procedure Double is new Replay_All (Long_Float);
@@ -82,13 +81,11 @@ package body Combine_Tests is
       Double ("tests/fixtures/values.tsv");
       Single ("tests/fixtures/values_f32.tsv");
    end Check_Replay;
-
    generic
       type Real is digits <>;
    package Matrix_Replay is
       procedure Run (Path : String);
    end Matrix_Replay;
-
    package body Matrix_Replay is
       package R is new Fixtures.Replay (Real);
       package C is new Ricemath_Gum.Combine (R.N);
@@ -168,7 +165,6 @@ package body Combine_Tests is
          Assert (Errors = 8, "matrix error rows");
       end Run;
    end Matrix_Replay;
-
    procedure Check_Matrices (Object : in out Fixture) is
       pragma Unreferenced (Object);
       package Double is new Matrix_Replay (Long_Float);
@@ -179,13 +175,11 @@ package body Combine_Tests is
       Double.Run ("tests/data/multivariate.tsv");
       Single.Run ("tests/data/multivariate_f32.tsv");
    end Check_Matrices;
-
    generic
       type Real is digits <>;
    package Properties is
       procedure Run;
    end Properties;
-
    package body Properties is
       package N is new Numerics (Real);
       package C is new Ricemath_Gum.Combine (N);
@@ -301,7 +295,6 @@ package body Combine_Tests is
             8.0);
       end Run;
    end Properties;
-
    generic
       type Real is digits <>;
    procedure Boundaries;
@@ -365,7 +358,6 @@ package body Combine_Tests is
          and then abs (Output (4) - 1.0) <= 4.0 * N.Epsilon,
          "divide by larger standard uncertainty first");
    end Boundaries;
-
    procedure Check_Properties (Object : in out Fixture) is
       pragma Unreferenced (Object);
       package Double is new Properties (Long_Float);

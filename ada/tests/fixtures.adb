@@ -110,27 +110,28 @@ package body Fixtures is
       return Result;
    end Read_Matrix;
    function Field
-     (Data : Table; Row : Positive; Column : String) return String is
+     (Data : Table; Row : Positive; Column : String) return String
+   is
+      Index : constant Natural :=
+        Natural (Data.Columns.Find_Index (Column));
    begin
-      for I in Data.Columns.First_Index .. Data.Columns.Last_Index loop
-         if Data.Columns (I) = Column then
-            return Data.Rows (Row) (I);
-         end if;
-      end loop;
-      raise Format_Error with "missing column " & Column;
+      if Index = 0 then
+         raise Format_Error with "missing column " & Column;
+      end if;
+      return Data.Rows (Row) (Index);
    end Field;
    function Number (Text : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
       package N renames Ricemath_Gum.Double;
    begin
-      if Lower = "nan" then
-         return N.NaN;
-      elsif Lower = "inf" or Lower = "+inf" then
-         return N.Infinity;
-      elsif Lower = "-inf" then
-         return -N.Infinity;
-      end if;
-      return Long_Float'Value (Text);
+      return
+        (if Lower = "nan"
+         then N.NaN
+         elsif Lower = "inf" or Lower = "+inf"
+         then N.Infinity
+         elsif Lower = "-inf"
+         then -N.Infinity
+         else Long_Float'Value (Text));
    exception
       when Constraint_Error =>
          raise Format_Error with "bad number " & Text;
