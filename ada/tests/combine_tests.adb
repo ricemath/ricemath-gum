@@ -12,9 +12,11 @@ package body Combine_Tests is
       Rows_1, Errors_1, X_1 : Natural;
       Rows_2, Errors_2, X_2 : Natural;
       Rows_3, Errors_3, X_3 : Natural;
-   procedure Replay_All;
+   package Replay_All is
+      procedure Run_All;
+   end Replay_All;
 
-   procedure Replay_All is
+   package body Replay_All is
       package R is new Fixtures.Replay (Real);
       package C is new Ricemath_Gum.Combine (R.N);
       use R.N;
@@ -98,30 +100,32 @@ package body Combine_Tests is
          Assert (Report.Error_Rows = Errors, Name & " error rows");
          Assert (Report.X_Rows = X, Name & " route X rows");
       end Run;
-   begin
-      Run
-        ("combined_standard_uncertainty",
-         Plain'Access,
-         Rows_1,
-         Errors_1,
-         X_1);
-      Run
-        ("combined_standard_uncertainty_correlated",
-         Correlated'Access,
-         Rows_2,
-         Errors_2,
-         X_2);
-      Run
-        ("combined_standard_uncertainty_covariance",
-         Covariance'Access,
-         Rows_3,
-         Errors_3,
-         X_3);
+      procedure Run_All is
+      begin
+         Run
+           ("combined_standard_uncertainty",
+            Plain'Access,
+            Rows_1,
+            Errors_1,
+            X_1);
+         Run
+           ("combined_standard_uncertainty_correlated",
+            Correlated'Access,
+            Rows_2,
+            Errors_2,
+            X_2);
+         Run
+           ("combined_standard_uncertainty_covariance",
+            Covariance'Access,
+            Rows_3,
+            Errors_3,
+            X_3);
+      end Run_All;
    end Replay_All;
 
    procedure Check_Replay (Object : in out Fixture) is
       pragma Unreferenced (Object);
-      procedure Double is new
+      package Double is new
         Replay_All
           (Long_Float,
            "tests/fixtures/values.tsv",
@@ -134,7 +138,7 @@ package body Combine_Tests is
            25,
            6,
            19);
-      procedure Single is new
+      package Single is new
         Replay_All
           (Float,
            "tests/fixtures/values_f32.tsv",
@@ -149,8 +153,8 @@ package body Combine_Tests is
            19);
    begin
       --  Given the fixture rows, when replayed, then each row passes.
-      Double;
-      Single;
+      Double.Run_All;
+      Single.Run_All;
    end Check_Replay;
 
    generic

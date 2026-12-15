@@ -152,9 +152,11 @@ is
 
    generic
       type Real is digits <>;
-   procedure Properties;
+   package Properties is
+      procedure Run;
+   end Properties;
 
-   procedure Properties is
+   package body Properties is
       package N is new Numerics (Real);
       package C is new Ricemath_Gum.Combine (N);
       package H is new Ricemath_Gum.Float_Helpers (Real);
@@ -195,60 +197,64 @@ is
       begin
          Assert (abs (X - Y) <= K * Epsilon * abs Y, "property bound");
       end Near;
-   begin
-      --  Given permuted or scaled inputs, when combined, then the
-      --  order and scale properties of the Rust tests hold.
-      Near
-        (Value
-           (C.Combined_Standard_Uncertainty
-              ([Cs (3), Cs (1), Cs (0), Cs (2)],
-               [U (3), U (1), U (0), U (2)])),
-         Value (Base),
-         4.0);
-      for I in Cs'Range loop
-         Scaled (I) := -8.0 * Cs (I);
-         Eye (I * 4 + I) := 1.0;
-         for J in U'Range loop
-            V (I * 4 + J) := (U (I) * U (J)) * R (I * 4 + J);
+      procedure Run is
+      begin
+         --  Given permuted or scaled inputs, when combined, then the
+         --  order and scale properties of the Rust tests hold.
+         Near
+           (Value
+              (C.Combined_Standard_Uncertainty
+                 ([Cs (3), Cs (1), Cs (0), Cs (2)],
+                  [U (3), U (1), U (0), U (2)])),
+            Value (Base),
+            4.0);
+         for I in Cs'Range loop
+            Scaled (I) := -8.0 * Cs (I);
+            Eye (I * 4 + I) := 1.0;
+            for J in U'Range loop
+               V (I * 4 + J) := (U (I) * U (J)) * R (I * 4 + J);
+            end loop;
          end loop;
-      end loop;
-      Near
-        (Value (C.Combined_Standard_Uncertainty (Scaled, U)),
-         8.0 * Value (Base),
-         4.0);
-      Near
-        (Value (C.Combined_Standard_Uncertainty_Correlated (Cs, U, Eye)),
-         Value (Base),
-         8.0);
-      Near
-        (Value (C.Combined_Standard_Uncertainty_Covariance (Cs, V)),
-         Value (C.Combined_Standard_Uncertainty_Correlated (Cs, U, R)),
-         64.0);
-      Near
-        (Value
-           (C.Combined_Standard_Uncertainty_Correlated
-              ([2.0, 3.0], [1.0, 1.0], [1.0, 1.0, 1.0, 1.0])),
-         5.0,
-         4.0);
-      Near
-        (Value (C.Combined_Standard_Uncertainty ([Big, Big], [3.0, 4.0])),
-         5.0 * Big,
-         8.0);
-      Near
-        (Value
-           (C.Combined_Standard_Uncertainty_Covariance
-              ([1.0, 1.0, 1.0],
-               [4.0, 1.0, 2.0, 1.0, 5.0, 0.5, 2.0, 0.5, 6.0])),
-         H.Sqrt (22.0),
-         8.0);
+         Near
+           (Value (C.Combined_Standard_Uncertainty (Scaled, U)),
+            8.0 * Value (Base),
+            4.0);
+         Near
+           (Value
+              (C.Combined_Standard_Uncertainty_Correlated (Cs, U, Eye)),
+            Value (Base),
+            8.0);
+         Near
+           (Value (C.Combined_Standard_Uncertainty_Covariance (Cs, V)),
+            Value (C.Combined_Standard_Uncertainty_Correlated (Cs, U, R)),
+            64.0);
+         Near
+           (Value
+              (C.Combined_Standard_Uncertainty_Correlated
+                 ([2.0, 3.0], [1.0, 1.0], [1.0, 1.0, 1.0, 1.0])),
+            5.0,
+            4.0);
+         Near
+           (Value
+              (C.Combined_Standard_Uncertainty ([Big, Big], [3.0, 4.0])),
+            5.0 * Big,
+            8.0);
+         Near
+           (Value
+              (C.Combined_Standard_Uncertainty_Covariance
+                 ([1.0, 1.0, 1.0],
+                  [4.0, 1.0, 2.0, 1.0, 5.0, 0.5, 2.0, 0.5, 6.0])),
+            H.Sqrt (22.0),
+            8.0);
+      end Run;
    end Properties;
 
    procedure Check_Properties (Object : in out Fixture) is
       pragma Unreferenced (Object);
-      procedure Double is new Properties (Long_Float);
-      procedure Single is new Properties (Float);
+      package Double is new Properties (Long_Float);
+      package Single is new Properties (Float);
    begin
-      Double;
-      Single;
+      Double.Run;
+      Single.Run;
    end Check_Properties;
 end Combine_More_Tests;
