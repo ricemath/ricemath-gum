@@ -60,6 +60,7 @@ package body Ricemath_Gum.Student_T is
       return L.Log (U) * X / (U - 1.0);
    end Ln_1p;
 
+   function Log_Beta (A : Long_Float) return Long_Float;
    function Log_Beta (A : Long_Float) return Long_Float is
       Rr, S, T : Long_Float;
    begin
@@ -87,6 +88,13 @@ package body Ricemath_Gum.Student_T is
    type Wide is record
       Hi, Lo : Long_Float;
    end record;
+
+   function Product_Error (A, B, P : Long_Float) return Long_Float;
+   function "+" (A, B : Wide) return Wide;
+   function "*" (A, B : Wide) return Wide;
+   function "/" (A, B : Wide) return Wide;
+   function Fraction (Av, Bv, Xv, Yv : Long_Float) return Part;
+   function Log_Tail (T, Nu : Long_Float) return Part;
 
    --  Exact error of a product: a * b - p, the Rust fma (a, b, -p).
    function Product_Error (A, B, P : Long_Float) return Long_Float is
