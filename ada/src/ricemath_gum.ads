@@ -1,45 +1,51 @@
 --  Copyright (c) 2026 Kevin J. Rice
-package Ricemath_Gum with SPARK_Mode => On is
+
+package Ricemath_Gum
+  with SPARK_Mode => On
+is
    Version : constant String := "0.1.1";
    type Status_Kind is (Success, Invalid_Input, No_Value, No_Convergence);
    type Error
-     (Kind : Status_Kind := Success;
-      Name_Length : Natural := 0;
+     (Kind          : Status_Kind := Success;
+      Name_Length   : Natural := 0;
       Reason_Length : Natural := 0)
    is record
       Reason : String (1 .. Reason_Length);
       case Kind is
          when Invalid_Input =>
             Name : String (1 .. Name_Length);
+
          when others =>
             null;
       end case;
    end record;
 
-   function Invalid (Name, Reason : String) return Error is
-     ((Invalid_Input, Name'Length, Reason'Length, Reason, Name));
-   function No_Value_Error (Reason : String) return Error is
-     ((No_Value, 0, Reason'Length, Reason));
-   function No_Convergence_Error (Reason : String) return Error is
-     ((No_Convergence, 0, Reason'Length, Reason));
-   function Text (Item : Error) return String is
-     (case Item.Kind is
-         when Success => "",
-         when Invalid_Input => "invalid input " & Item.Name & ": " & Item.Reason,
-         when No_Value => "no value: " & Item.Reason,
+   function Invalid (Name, Reason : String) return Error
+   is ((Invalid_Input, Name'Length, Reason'Length, Reason, Name));
+   function No_Value_Error (Reason : String) return Error
+   is ((No_Value, 0, Reason'Length, Reason));
+   function No_Convergence_Error (Reason : String) return Error
+   is ((No_Convergence, 0, Reason'Length, Reason));
+   function Text (Item : Error) return String
+   is (case Item.Kind is
+         when Success        => "",
+         when Invalid_Input  =>
+           "invalid input " & Item.Name & ": " & Item.Reason,
+         when No_Value       => "no value: " & Item.Reason,
          when No_Convergence => "no convergence: " & Item.Reason);
 
    type Batch_Error_Kind is (Length_Mismatch, Lane);
    type Batch_Error
-     (Kind : Batch_Error_Kind;
-      Failure_Kind : Status_Kind;
+     (Kind                       : Batch_Error_Kind;
+      Failure_Kind               : Status_Kind;
       Name_Length, Reason_Length : Natural)
    is record
       case Kind is
          when Length_Mismatch =>
             Input, Output : Natural;
+
          when Lane =>
-            Index : Natural;
+            Index   : Natural;
             Failure : Error (Failure_Kind, Name_Length, Reason_Length);
       end case;
    end record;

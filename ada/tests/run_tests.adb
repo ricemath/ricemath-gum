@@ -12,9 +12,12 @@ procedure Run_Tests is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      Result.Add_Test (Caller.Create ("version", Foundation.Check_Version'Access));
-      Result.Add_Test (Caller.Create ("errors", Foundation.Check_Errors'Access));
-      Result.Add_Test (Caller.Create ("both reals", Foundation.Check_Numerics'Access));
+      Result.Add_Test
+        (Caller.Create ("version", Foundation.Check_Version'Access));
+      Result.Add_Test
+        (Caller.Create ("errors", Foundation.Check_Errors'Access));
+      Result.Add_Test
+        (Caller.Create ("both reals", Foundation.Check_Numerics'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
