@@ -8,153 +8,84 @@ package body Combine_Tests is
 
    generic
       type Real is digits <>;
-      Path : String;
-      Rows_1, Errors_1, X_1 : Natural;
-      Rows_2, Errors_2, X_2 : Natural;
-      Rows_3, Errors_3, X_3 : Natural;
-   package Replay_All is
-      procedure Run_All;
-   end Replay_All;
-
-   package body Replay_All is
+   procedure Replay_All (Path : String);
+   procedure Replay_All (Path : String) is
       package R is new Fixtures.Replay (Real);
       package C is new Ricemath_Gum.Combine (R.N);
       use R.N;
-
-      function Part (A : Real_Array; From, To : Integer) return Real_Array;
-      function Part (A : Real_Array; From, To : Integer) return Real_Array
-      is
-      begin
-         if From > To then
-            return [1 .. 0 => 0.0];
-         end if;
-         return A (A'First + From .. A'First + To);
-      end Part;
-
-      function Plain
+      type Form is (Plain, Correlated, Covariance);
+      Current : Form := Plain;
+      function Evaluate
         (Variant : String; Size : Natural; Args : Real_Array)
          return Real_Result;
-      function Plain
+      function Evaluate
         (Variant : String; Size : Natural; Args : Real_Array)
          return Real_Result
       is
          pragma Unreferenced (Variant);
-      begin
-         return
-           C.Combined_Standard_Uncertainty
-             (Part (Args, 0, Size - 1),
-              Part (Args, Size, Args'Length - 1));
-      end Plain;
-
-      function Correlated
-        (Variant : String; Size : Natural; Args : Real_Array)
-         return Real_Result;
-      function Correlated
-        (Variant : String; Size : Natural; Args : Real_Array)
-         return Real_Result
-      is
-         pragma Unreferenced (Variant);
+         function Part (First, Last : Integer) return Real_Array
+         is (if First > Last
+             then [1 .. 0 => 0.0]
+             else Args (Args'First + First .. Args'First + Last));
          U_End : constant Natural := Natural'Min (2 * Size, Args'Length);
       begin
-         return
-           C.Combined_Standard_Uncertainty_Correlated
-             (Part (Args, 0, Size - 1),
-              Part (Args, Size, U_End - 1),
-              Part (Args, U_End, Args'Length - 1));
-      end Correlated;
+         case Current is
+            when Plain      =>
+               return
+                 C.Combined_Standard_Uncertainty
+                   (Part (0, Size - 1), Part (Size, Args'Length - 1));
 
-      function Covariance
-        (Variant : String; Size : Natural; Args : Real_Array)
-         return Real_Result;
-      function Covariance
-        (Variant : String; Size : Natural; Args : Real_Array)
-         return Real_Result
-      is
-         pragma Unreferenced (Variant);
-      begin
-         return
-           C.Combined_Standard_Uncertainty_Covariance
-             (Part (Args, 0, Size - 1),
-              Part (Args, Size, Args'Length - 1));
-      end Covariance;
+            when Correlated =>
+               return
+                 C.Combined_Standard_Uncertainty_Correlated
+                   (Part (0, Size - 1),
+                    Part (Size, U_End - 1),
+                    Part (U_End, Args'Length - 1));
 
-      procedure Run
-        (Name            : String;
-         F               :
-           not null access function
-             (Variant : String; Size : Natural; Args : Real_Array)
-              return Real_Result;
-         Rows, Errors, X : Natural);
-      procedure Run
-        (Name            : String;
-         F               :
-           not null access function
-             (Variant : String; Size : Natural; Args : Real_Array)
-              return Real_Result;
-         Rows, Errors, X : Natural)
-      is
-         Report : constant R.Report := R.Run (Path, Name, F);
-      begin
-         Assert (Report.Failures = 0, Name & " failures");
-         Assert (Report.Rows = Rows, Name & " rows");
-         Assert (Report.Error_Rows = Errors, Name & " error rows");
-         Assert (Report.X_Rows = X, Name & " route X rows");
-      end Run;
-      procedure Run_All is
-      begin
-         Run
-           ("combined_standard_uncertainty",
-            Plain'Access,
-            Rows_1,
-            Errors_1,
-            X_1);
-         Run
-           ("combined_standard_uncertainty_correlated",
-            Correlated'Access,
-            Rows_2,
-            Errors_2,
-            X_2);
-         Run
-           ("combined_standard_uncertainty_covariance",
-            Covariance'Access,
-            Rows_3,
-            Errors_3,
-            X_3);
-      end Run_All;
+            when Covariance =>
+               return
+                 C.Combined_Standard_Uncertainty_Covariance
+                   (Part (0, Size - 1), Part (Size, Args'Length - 1));
+         end case;
+      end Evaluate;
+      type Counts is array (Form) of Natural;
+      Rows    : constant Counts := [34, 28, 25];
+      Errors  : constant Counts := [7, 8, 6];
+      X       : constant Counts :=
+        (if Real'Digits > 6 then [25, 19, 19] else [27, 20, 19]);
+   begin
+      for F in Form loop
+         Current := F;
+         declare
+            Suffix : constant String :=
+              (case F is
+                 when Plain      => "",
+                 when Correlated => "_correlated",
+                 when Covariance => "_covariance");
+            Report : constant R.Report :=
+              R.Run
+                (Path,
+                 "combined_standard_uncertainty" & Suffix,
+                 Evaluate'Access);
+         begin
+            Assert
+              (Report.Failures = 0
+               and Report.Rows = Rows (F)
+               and Report.Error_Rows = Errors (F)
+               and Report.X_Rows = X (F),
+               "replay " & F'Image);
+         end;
+      end loop;
    end Replay_All;
 
    procedure Check_Replay (Object : in out Fixture) is
       pragma Unreferenced (Object);
-      package Double is new
-        Replay_All
-          (Long_Float,
-           "tests/fixtures/values.tsv",
-           34,
-           7,
-           25,
-           28,
-           8,
-           19,
-           25,
-           6,
-           19);
-      package Single is new
-        Replay_All
-          (Float,
-           "tests/fixtures/values_f32.tsv",
-           34,
-           7,
-           27,
-           28,
-           8,
-           20,
-           25,
-           6,
-           19);
+      procedure Double is new Replay_All (Long_Float);
+      procedure Single is new Replay_All (Float);
    begin
-      --  Given the fixture rows, when replayed, then each row passes.
-      Double.Run_All;
-      Single.Run_All;
+      --  Given all scalar fixture rows, when replayed, then O/X and errors agree.
+      Double ("tests/fixtures/values.tsv");
+      Single ("tests/fixtures/values_f32.tsv");
    end Check_Replay;
 
    generic
@@ -169,24 +100,19 @@ package body Combine_Tests is
       renames C.Combined_Standard_Uncertainty;
       function Corr (A, B, D : Real_Array) return Real_Result
       renames C.Combined_Standard_Uncertainty_Correlated;
-      function Cov (A, B : Real_Array) return Real_Result
+      function Covariance (A, B : Real_Array) return Real_Result
       renames C.Combined_Standard_Uncertainty_Covariance;
       function Eq (X : Real_Result; Y : Real) return Boolean
       is (X.Kind = Success and then X.Value = Y);
-      Eye    : constant Real_Array := [1.0, 0.0, 0.0, 1.0];
-      Matrix : constant Real_Array := [9.0, 0.0, 0.0, 16.0];
+      Eye : constant Real_Array := [1.0, 0.0, 0.0, 1.0];
+      Cov : constant Real_Array := [9.0, 0.0, 0.0, 16.0];
    begin
       --  Given exact inputs, when combined, then results are exact.
       Assert (Eq (Plain ([3.0], [2.0]), 6.0), "one input");
       Assert (Eq (Plain ([-3.0], [2.0]), 6.0), "negative coefficient");
       Assert (Eq (Plain ([0.0, 0.0], [1.0, 2.0]), 0.0), "zero");
       Assert (Eq (Corr ([3.0, 4.0], [1.0, 1.0], Eye), 5.0), "correlated");
-      Assert
-        (Eq
-           (C.Combined_Standard_Uncertainty_Covariance
-              ([1.0, 1.0], Matrix),
-            5.0),
-         "covariance");
+      Assert (Eq (Covariance ([1.0, 1.0], Cov), 5.0), "covariance");
       Assert
         (Eq (Corr ([1.0, -1.0], [0.5, 0.5], [1.0, 1.0, 1.0, 1.0]), 0.0),
          "full correlation");
@@ -210,7 +136,7 @@ package body Combine_Tests is
       renames C.Combined_Standard_Uncertainty;
       function Corr (A, B, D : Real_Array) return Real_Result
       renames C.Combined_Standard_Uncertainty_Correlated;
-      function Cov (A, B : Real_Array) return Real_Result
+      function Covariance (A, B : Real_Array) return Real_Result
       renames C.Combined_Standard_Uncertainty_Covariance;
       Empty : constant Real_Array (1 .. 0) := [];
       function Names (X : Real_Result; Name : String) return Boolean
@@ -225,17 +151,14 @@ package body Combine_Tests is
       Assert
         (Names (Corr ([1.0, 1.0], [1.0, 1.0], Asym), "r"),
          "not symmetric");
-      Assert
-        (C.Combined_Standard_Uncertainty_Covariance ([1.0, -1.0], Bad).Kind
-         = No_Value,
-         "not PSD");
+      Assert (Covariance ([1.0, -1.0], Bad).Kind = No_Value, "not PSD");
       Assert (Plain ([1.0E300], [1.0E300]).Kind = No_Value, "overflow");
       --  Given a scaled matrix with a rounding-size negative sum, when
       --  summed, then the result is 0.
       declare
       begin
          Assert
-           (Cov
+           (Covariance
               ([1.0, 1.0],
                [1.0 - 4.0 * N.Epsilon, -1.0, -1.0, 1.0 - 4.0 * N.Epsilon])
               .Value
@@ -249,11 +172,7 @@ package body Combine_Tests is
       package N is new Ricemath_Gum.Numerics (Long_Float);
       package C is new Ricemath_Gum.Combine (N);
       use N;
-      function Plain (A, B : Real_Array) return Real_Result
-      renames C.Combined_Standard_Uncertainty;
-      function Corr (A, B, D : Real_Array) return Real_Result
-      renames C.Combined_Standard_Uncertainty_Correlated;
-      function Cov (A, B : Real_Array) return Real_Result
+      function Covariance (A, B : Real_Array) return Real_Result
       renames C.Combined_Standard_Uncertainty_Covariance;
       Cc        : constant Real_Array := [1.5, -2.0, 0.25, 3.0];
       V         : constant Real_Array := [4.0, -1.0, -1.0, 9.0];
@@ -269,7 +188,8 @@ package body Combine_Tests is
       for I in 0 .. 1 loop
          C.Output_Covariance (Cc (2 * I .. 2 * I + 1), 1, V, One, Failure);
          declare
-            Uc : constant Real_Result := Cov (Cc (2 * I .. 2 * I + 1), V);
+            Uc : constant Real_Result :=
+              Covariance (Cc (2 * I .. 2 * I + 1), V);
          begin
             Assert
               (abs (One (0) - Uc.Value * Uc.Value)
