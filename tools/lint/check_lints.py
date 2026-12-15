@@ -4,7 +4,7 @@ The rules R1 to R6 of the ricemath lint standard v1 (plan file 29, section 1.9):
 
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every Cargo.toml of
    the workspace has `[lints]` `workspace = true` and no `[lints.*]` table; src/lib.rs has
-   `#![forbid(unsafe_code)]`.
+   the two `cfg_attr` lines for `unsafe_code` and one `expect(unsafe_code, ..)` on `mod simd;`.
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts
    below (blank and `#` lines ignored); the compilerOptions of tsconfig.lint.json are equal.
 R3 no `allow(` lint attribute (also in cfg_attr) in .rs files; each `expect(` attribute has
@@ -181,9 +181,38 @@ def rule_1(root: pathlib.Path, faults: list[str]) -> None:
             faults.append(f"{rel}: needs [lints] with workspace = true and nothing else")
         if re.search(r"^\s*\[lints\.", t, re.MULTILINE):
             faults.append(f"{rel}: has its own [lints.*] table")
-    lib = root / "src" / "lib.rs"
-    if "#![forbid(unsafe_code)]" not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: needs #![forbid(unsafe_code)]")
+    unsafe_policy(root, faults)
+
+
+UNSAFE_LINES = (
+    '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+    '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
+)
+SIMD_MOD_RE = re.compile(
+    r'#\[cfg\(feature = "simd"\)\]\s*#\[cfg_attr\(\s*any\(target_arch = "x86_64", '
+    r'target_arch = "aarch64"\),\s*expect\(\s*unsafe_code,\s*reason = "[^"]+",?\s*\),?\s*\)\]\s*'
+    r'mod simd;')
+
+
+def unsafe_policy(root: pathlib.Path, faults: list[str]) -> None:
+    """R1: the two unsafe_code lines and the one expect(unsafe_code) on `mod simd;`."""
+    lib_text = (root / "src" / "lib.rs").read_text(encoding="utf-8")
+    lib_lines = [line.strip() for line in lib_text.splitlines()]
+    faults.extend(f"src/lib.rs: needs {line}" for line in UNSAFE_LINES if line not in lib_lines)
+    faults.extend(f"src/lib.rs: {old} is not allowed; use the two cfg_attr lines"
+                  for old in ("#![forbid(unsafe_code)]", "#![deny(unsafe_code)]")
+                  if old in lib_lines)
+    if not SIMD_MOD_RE.search(lib_text):
+        faults.append('src/lib.rs: needs #[cfg(feature = "simd")] and the one '
+                      "expect(unsafe_code, ...) on mod simd;")
+    for path in files(root, ".rs"):
+        rel = path.relative_to(root)
+        if rel.parts[0] != "src":
+            continue
+        n = sum(1 for body in expectations(path.read_text(encoding="utf-8"))
+                if re.search(r"\bunsafe_code\b", re.split(r"\breason\s*=", body, maxsplit=1)[0]))
+        if n != (1 if str(rel) == "src/lib.rs" else 0):
+            faults.append(f"{rel}: {n} expect(unsafe_code), only src/lib.rs has exactly one")
 
 
 def rule_2(root: pathlib.Path, faults: list[str]) -> None:
@@ -321,6 +350,10 @@ def self_test() -> list[str]:
          'expect(unused, reason = "x"))]\n'),
         ("src/lint_self_test.rs", lambda _: '#[cfg_attr(test, expect(unused, reason = "x"), '
          'expect(dead_code))]\nfn f() {}\n'),
+        ("src/lib.rs", lambda t: t.replace(UNSAFE_LINES[1], "#![deny(unsafe_code)]")),
+        ("src/lib.rs", lambda t: t.replace(UNSAFE_LINES[1] + "\n", "")),
+        ("src/lib.rs", lambda t: t.replace('#[cfg(feature = "simd")]\n#[cfg_attr(', "#[cfg_attr(")),
+        ("src/lint_self_test.rs", lambda _: '#[expect(unsafe_code, reason = "x")]\nfn f() {}\n'),
         ("tools/lint/ruff-baseline.toml", lambda t: t + '\n"extra-setting" = "ignored"\n'),
     ]
     with tempfile.TemporaryDirectory() as tmp:
@@ -334,7 +367,10 @@ def self_test() -> list[str]:
             path = work / rel
             original = path.read_text(encoding="utf-8") if path.exists() else ""
             path.write_text(change(original), encoding="utf-8")
-            if rel == "src/lint_self_test.rs":
+            if rel == "src/lint_self_test.rs" and "unsafe_code" in path.read_text(encoding="utf-8"):
+                with (work / "tools/lint/baseline.txt").open("a", encoding="utf-8") as listing:
+                    listing.write("\nsrc/lint_self_test.rs 1\n")
+            elif rel == "src/lint_self_test.rs":
                 # Account for the first expect; the second must still be detected.
                 with (work / "tools/lint/baseline.txt").open("a", encoding="utf-8") as listing:
                     listing.write("\nsrc/lint_self_test.rs 1\n")
