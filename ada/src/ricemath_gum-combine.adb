@@ -140,15 +140,8 @@ package body Ricemath_Gum.Combine is
            & "(it is not positive semidefinite)");
    end Quadratic_Form;
 
-   function Max_Abs (S : Real_Array) return Real is
-      M : Real := 0.0;
-   begin
-      for X of S loop
-         M := Real'Max (M, abs (X));
-      end loop;
-      return M;
-   end Max_Abs;
-
+   function Max_Abs (S : Real_Array) return Real
+   is ([for X of S => abs X]'Reduce (Real'Max, 0.0));
    function Combined_Standard_Uncertainty
      (C, U : Real_Array) return Real_Result
    is

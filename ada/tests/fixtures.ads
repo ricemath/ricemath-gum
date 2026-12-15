@@ -31,7 +31,6 @@ is
       package N is new Ricemath_Gum.Numerics (Real);
       type Report is record
          Rows, Error_Rows, X_Rows, Failures : Natural := 0;
-         Worst                              : Long_Float := 0.0;
       end record;
       function Run
         (Path, Name : String;

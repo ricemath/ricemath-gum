@@ -29,24 +29,19 @@ package body Combine_Tests is
              else Args (Args'First + First .. Args'First + Last));
          U_End : constant Natural := Natural'Min (2 * Size, Args'Length);
       begin
-         case Current is
-            when Plain      =>
-               return
-                 C.Combined_Standard_Uncertainty
-                   (Part (0, Size - 1), Part (Size, Args'Length - 1));
-
-            when Correlated =>
-               return
-                 C.Combined_Standard_Uncertainty_Correlated
-                   (Part (0, Size - 1),
-                    Part (Size, U_End - 1),
-                    Part (U_End, Args'Length - 1));
-
-            when Covariance =>
-               return
-                 C.Combined_Standard_Uncertainty_Covariance
-                   (Part (0, Size - 1), Part (Size, Args'Length - 1));
-         end case;
+         return
+           (case Current is
+              when Plain      =>
+                C.Combined_Standard_Uncertainty
+                  (Part (0, Size - 1), Part (Size, Args'Length - 1)),
+              when Correlated =>
+                C.Combined_Standard_Uncertainty_Correlated
+                  (Part (0, Size - 1),
+                   Part (Size, U_End - 1),
+                   Part (U_End, Args'Length - 1)),
+              when Covariance =>
+                C.Combined_Standard_Uncertainty_Covariance
+                  (Part (0, Size - 1), Part (Size, Args'Length - 1)));
       end Evaluate;
       type Counts is array (Form) of Natural;
       Rows    : constant Counts := [34, 28, 25];

@@ -11,3 +11,4 @@ Reused the common O/X replay for matrix rows and hoisted scalar temporaries to r
 The final size pass removes dependency-only test carryover and keeps all combine fixture and Rust-property coverage.
 Focused tests now run after restoring the output finite check after shape validation; the full project gate is running.
 Consolidated all combine scenarios in one AUnit fixture and wrote the property matrix by rows. Focused tests and final size check are running.
+All six consolidated AUnit scenarios pass, including both precision fixture replays. Removing unused replay statistics gives margin for the required notes within the line budget.

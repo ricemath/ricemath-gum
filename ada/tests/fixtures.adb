@@ -200,10 +200,6 @@ package body Fixtures is
             raise Format_Error with "bad unit";
          end if;
          Bound := Number (F ("k")) * Unit;
-         if F ("unit") = "eps" and then Unit > 0.0 then
-            Result.Worst :=
-              Long_Float'Max (Result.Worst, abs (Y - O) / Unit);
-         end if;
          if not (Bound <= 0.0 and then Bits (Y) = Bits (O))
            and then not (abs (Y - O) <= Bound)
          then
