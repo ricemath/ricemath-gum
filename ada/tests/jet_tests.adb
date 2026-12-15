@@ -53,49 +53,65 @@ package body Jet_Tests is
         (Variant : String; Size : Natural; Args : Real_Array)
          return Real_Result
       is
-         Work : Jet_Array (1 .. Size);
+         Work  : Jet_Array (1 .. Size);
          Parts : constant Fixtures.Strings.Vector :=
            Fixtures.Split (Variant, '/');
          function Index (Text : String) return Natural
          is (Natural'Value (Text (Text'First + 1 .. Text'Last)));
-         Got  : Derivatives_Result;
+         Got   : Derivatives_Result;
       begin
          Model := Parts;
          Got :=
            Mixed_Derivatives
-             (Eval'Access, Args, Index (Parts (2)), Index (Parts (3)),
+             (Eval'Access,
+              Args,
+              Index (Parts (2)),
+              Index (Parts (3)),
               Work);
          if Got.Kind /= Success then
             if Got.Kind = Invalid_Input then
                return
-                 (Invalid_Input, Got.Name_Length, Got.Reason_Length,
+                 (Invalid_Input,
+                  Got.Name_Length,
+                  Got.Reason_Length,
                   Got.Failure);
             end if;
-            return
-              (No_Value, 0, Got.Reason_Length, Got.Failure);
+            return (No_Value, 0, Got.Reason_Length, Got.Failure);
          end if;
          declare
             F : constant String := Parts (4);
             G : constant Derivatives := Got.Data;
          begin
             return
-              (Success, 0, 0,
-               (if F = "value" then G.Value
-                elsif F = "d_i" then G.D_I
-                elsif F = "d_j" then G.D_J
-                elsif F = "d_ii" then G.D_II
-                elsif F = "d_ij" then G.D_IJ
-                elsif F = "d_jj" then G.D_JJ
-                elsif F = "d_iii" then G.D_III
-                elsif F = "d_iij" then G.D_IIJ
-                elsif F = "d_ijj" then G.D_IJJ
+              (Success,
+               0,
+               0,
+               (if F = "value"
+                then G.Value
+                elsif F = "d_i"
+                then G.D_I
+                elsif F = "d_j"
+                then G.D_J
+                elsif F = "d_ii"
+                then G.D_II
+                elsif F = "d_ij"
+                then G.D_IJ
+                elsif F = "d_jj"
+                then G.D_JJ
+                elsif F = "d_iii"
+                then G.D_III
+                elsif F = "d_iij"
+                then G.D_IIJ
+                elsif F = "d_ijj"
+                then G.D_IJJ
                 else G.D_JJJ));
          end;
       end Evaluate;
-      procedure Bad (X : Real_Array; W : Natural; I, J : Natural;
-                     Name : String);
-      procedure Bad (X : Real_Array; W : Natural; I, J : Natural;
-                     Name : String) is
+      procedure Bad
+        (X : Real_Array; W : Natural; I, J : Natural; Name : String);
+      procedure Bad
+        (X : Real_Array; W : Natural; I, J : Natural; Name : String)
+      is
          Buffer : Jet_Array (1 .. W);
          Got    : constant Derivatives_Result :=
            Mixed_Derivatives (Eval'Access, X, I, J, Buffer);
@@ -106,14 +122,14 @@ package body Jet_Tests is
       end Bad;
       procedure Properties;
       procedure Properties is
-         Work : Jet_Array (1 .. 2);
+         Work     : Jet_Array (1 .. 2);
          One_Work : Jet_Array (1 .. 1);
-         Got  : Derivatives_Result;
-         A, B : Jet := Constant_Jet (1.0);
-         P    : Jet;
-         Z    : Jet := Constant_Jet (0.0);
-         Slots : constant array (0 .. 3) of Natural := [0, 1, 3, 6];
-         Want : constant Real_Array (0 .. 9) :=
+         Got      : Derivatives_Result;
+         A, B     : Jet := Constant_Jet (1.0);
+         P        : Jet;
+         Z        : Jet := Constant_Jet (0.0);
+         Slots    : constant array (0 .. 3) of Natural := [0, 1, 3, 6];
+         Want     : constant Real_Array (0 .. 9) :=
            [1.0, 1.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0];
       begin
          --  Given product2 at (2,3), when differentiated, then exact.
@@ -143,8 +159,8 @@ package body Jet_Tests is
          for N in 0 .. 3 loop
             for Slot in 0 .. 3 loop
                Assert
-                 (Powi (Z, N).Coefficients (Slots (Slot)) =
-                  (if N = Slot then 1.0 else 0.0),
+                 (Powi (Z, N).Coefficients (Slots (Slot))
+                  = (if N = Slot then 1.0 else 0.0),
                   "zero base powers");
             end loop;
          end loop;
@@ -153,7 +169,8 @@ package body Jet_Tests is
          Bad ([1.0, 2.0], 2, 0, 2, "j");
          Bad ([1.0, 2.0], 1, 0, 1, "work");
          Model := Fixtures.Split ("square", '/');
-         Got := Mixed_Derivatives (Eval'Access, [Real'Last], 0, 0, One_Work);
+         Got :=
+           Mixed_Derivatives (Eval'Access, [Real'Last], 0, 0, One_Work);
          Assert (Got.Kind = No_Value, "overflow");
       end Properties;
       procedure Run (Path : String) is

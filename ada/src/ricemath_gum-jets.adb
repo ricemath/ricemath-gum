@@ -68,7 +68,8 @@ package body Ricemath_Gum.Jets is
       Cube := Square * D;
       for K in 1 .. 9 loop
          R.Coefficients (K) :=
-           F1 * D.Coefficients (K)
+           F1
+           * D.Coefficients (K)
            + F2 * Square.Coefficients (K)
            + F3 * Cube.Coefficients (K);
       end loop;
@@ -122,7 +123,10 @@ package body Ricemath_Gum.Jets is
    begin
       return
         Compose
-          (A, Sin_Of (V), Cos_Of (V), -Sin_Of (V) * Half,
+          (A,
+           Sin_Of (V),
+           Cos_Of (V),
+           -Sin_Of (V) * Half,
            -Cos_Of (V) / 6.0);
    end Sin;
    function Cos (A : Jet) return Jet is
@@ -130,7 +134,10 @@ package body Ricemath_Gum.Jets is
    begin
       return
         Compose
-          (A, Cos_Of (V), -Sin_Of (V), -Cos_Of (V) * Half,
+          (A,
+           Cos_Of (V),
+           -Sin_Of (V),
+           -Cos_Of (V) * Half,
            Sin_Of (V) / 6.0);
    end Cos;
    function Power (A, K : Real) return Real;
@@ -165,7 +172,8 @@ package body Ricemath_Gum.Jets is
          for L in 0 .. Order - 1 loop
             Factor := Factor * (KR - Real (L));
          end loop;
-         return Factor * Power (V, Real (Long_Float (K) - Long_Float (Order)));
+         return
+           Factor * Power (V, Real (Long_Float (K) - Long_Float (Order)));
       end Derivative;
    begin
       if K = 0 then
@@ -173,7 +181,10 @@ package body Ricemath_Gum.Jets is
       end if;
       return
         Compose
-          (A, Power (V, KR), Derivative (1), Derivative (2) * Half,
+          (A,
+           Power (V, KR),
+           Derivative (1),
+           Derivative (2) * Half,
            Derivative (3) / 6.0);
    end Powi;
    function Mixed_Derivatives
@@ -220,8 +231,18 @@ package body Ricemath_Gum.Jets is
          end if;
       end loop;
       return
-        (Success, 0, 0,
-         (F (0), F (1), F (2), F (3), F (4), F (5), F (6), F (7), F (8),
+        (Success,
+         0,
+         0,
+         (F (0),
+          F (1),
+          F (2),
+          F (3),
+          F (4),
+          F (5),
+          F (6),
+          F (7),
+          F (8),
           F (9)));
    end Mixed_Derivatives;
 end Ricemath_Gum.Jets;
