@@ -15,3 +15,4 @@ All six consolidated AUnit scenarios pass, including both precision fixture repl
 GNAT 14 crashes on a generic reduction expression; restored the explicit max loop. Final verification uses the supported loop form.
 Source formatting and whitespace checks pass; the final gate is running with the explicit max loop and unchanged fixture tolerances.
 The gate hit a read-only Staticcheck cache; retrying with XDG_CACHE_HOME under target. No project configuration changed.
+Rust, C, and Go static checks pass with the writable cache; the gate continues through the language checks.
