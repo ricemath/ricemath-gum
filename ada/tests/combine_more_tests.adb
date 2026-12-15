@@ -6,16 +6,20 @@ with Ricemath_Gum.Combine;
 with Ricemath_Gum.Float_Helpers;
 
 --  Fixture replay and float arithmetic are outside SPARK proof.
-package body Combine_More_Tests with SPARK_Mode => Off is
+
+package body Combine_More_Tests
+  with SPARK_Mode => Off
+is
    use AUnit.Assertions;
    use Ricemath_Gum;
 
-   function Split (Text : String; Sep : Character)
-      return Fixtures.Strings.Vector;
-   function Split (Text : String; Sep : Character)
-      return Fixtures.Strings.Vector is
+   function Split
+     (Text : String; Sep : Character) return Fixtures.Strings.Vector;
+   function Split
+     (Text : String; Sep : Character) return Fixtures.Strings.Vector
+   is
       Result : Fixtures.Strings.Vector;
-      Start : Positive := Text'First;
+      Start  : Positive := Text'First;
    begin
       for I in Text'Range loop
          if Text (I) = Sep then
@@ -39,14 +43,16 @@ package body Combine_More_Tests with SPARK_Mode => Off is
       use N;
       procedure Row (Line : String; Errors : in out Natural);
       procedure Row (Line : String; Errors : in out Natural) is
-         Fields : constant Fixtures.Strings.Vector := Split (Line, ASCII.HT);
-         Parts : constant Fixtures.Strings.Vector := Split (Fields (3), ',');
+         Fields      : constant Fixtures.Strings.Vector :=
+           Split (Line, ASCII.HT);
+         Parts       : constant Fixtures.Strings.Vector :=
+           Split (Fields (3), ',');
          Entry_Index : constant Natural := Natural'Value (Parts (1));
-         M : constant Natural := Natural'Value (Parts (2));
-         Dim : constant Natural := Natural'Value (Fields (2));
-         Args : Real_Array (0 .. Natural (Parts.Length) - 3);
-         Output : Real_Array (0 .. M * M - 1) := [others => 0.0];
-         Failure : Error;
+         M           : constant Natural := Natural'Value (Parts (2));
+         Dim         : constant Natural := Natural'Value (Fields (2));
+         Args        : Real_Array (0 .. Natural (Parts.Length) - 3);
+         Output      : Real_Array (0 .. M * M - 1) := [others => 0.0];
+         Failure     : Error;
          function Number (I : Positive) return Long_Float
          is (Fixtures.Number (Fields (I)));
          O, Scale, Y : Long_Float;
@@ -56,8 +62,11 @@ package body Combine_More_Tests with SPARK_Mode => Off is
          end loop;
          if Fields (1) = "output_covariance" then
             C.Output_Covariance
-              (Args (0 .. Dim - 1), M,
-               Args (Dim .. Args'Last), Output, Failure);
+              (Args (0 .. Dim - 1),
+               M,
+               Args (Dim .. Args'Last),
+               Output,
+               Failure);
          else
             Assert (Fields (1) = "output_correlation", "function");
             C.Output_Correlation (Args, M, Output, Failure);
@@ -68,20 +77,23 @@ package body Combine_More_Tests with SPARK_Mode => Off is
               ((Failure.Kind = Invalid_Input
                 and then Failure.Name = Fields (4))
                or else (Failure.Kind = No_Value
-                        and then Fields (4) = "NoValue"), Line);
+                        and then Fields (4) = "NoValue"),
+               Line);
             return;
          end if;
          Assert (Failure.Kind = Success, Line);
          O := Number (5);
          Scale := Number (6);
          Y := Long_Float (Output (Entry_Index));
-         Assert (abs (Y - O) <= Number (7) * Long_Float (Epsilon) * Scale,
-                 "O: " & Line);
+         Assert
+           (abs (Y - O) <= Number (7) * Long_Float (Epsilon) * Scale,
+            "O: " & Line);
          Assert (abs (Y - Number (8)) <= 1.0E-6 * Scale, "X: " & Line);
          for I in 0 .. M - 1 loop
             for J in 0 .. M - 1 loop
-               Assert (Output (I * M + J) = Output (J * M + I),
-                       "symmetric output");
+               Assert
+                 (Output (I * M + J) = Output (J * M + I),
+                  "symmetric output");
             end loop;
          end loop;
       end Row;
@@ -89,20 +101,21 @@ package body Combine_More_Tests with SPARK_Mode => Off is
       procedure Run (Path : String) is
          use Ada.Text_IO;
          use Ada.Strings.Unbounded;
-         File : File_Type;
+         File         : File_Type;
          Errors, Rows : Natural := 0;
       begin
          Open (File, In_File, Path);
          while not End_Of_File (File) loop
             declare
-               Line : constant String := Get_Line (File);
+               Line    : constant String := Get_Line (File);
                Decoded : Unbounded_String;
-               I : Positive := Line'First;
+               I       : Positive := Line'First;
             begin
                if Line'Length > 0 and then Line (Line'First) /= '#' then
                   --  These generated files encode tabs as two characters.
                   while I <= Line'Last loop
-                     if I < Line'Last and then Line (I .. I + 1) = "\t" then
+                     if I < Line'Last and then Line (I .. I + 1) = "\t"
+                     then
                         Append (Decoded, ASCII.HT);
                         I := I + 2;
                      else
@@ -146,15 +159,31 @@ package body Combine_More_Tests with SPARK_Mode => Off is
       package C is new Ricemath_Gum.Combine (N);
       package H is new Ricemath_Gum.Float_Helpers (Real);
       use N;
-      Cs : constant Real_Array := [1.5, -2.0, 0.25, 3.0];
-      U : constant Real_Array := [0.1, 0.02, 4.0, 0.5];
-      R : constant Real_Array :=
-        [1.0, 0.3, -0.2, 0.0, 0.3, 1.0, 0.1, 0.4,
-         -0.2, 0.1, 1.0, -0.5, 0.0, 0.4, -0.5, 1.0];
+      Cs     : constant Real_Array := [1.5, -2.0, 0.25, 3.0];
+      U      : constant Real_Array := [0.1, 0.02, 4.0, 0.5];
+      R      : constant Real_Array :=
+        [1.0,
+         0.3,
+         -0.2,
+         0.0,
+         0.3,
+         1.0,
+         0.1,
+         0.4,
+         -0.2,
+         0.1,
+         1.0,
+         -0.5,
+         0.0,
+         0.4,
+         -0.5,
+         1.0];
       V, Eye : Real_Array (0 .. 15) := [others => 0.0];
       Scaled : Real_Array (Cs'Range);
-      Base : constant Real_Result := C.Combined_Standard_Uncertainty (Cs, U);
-      Big : constant Real := (if Real'Digits > 6 then 1.0E200 else 1.0E30);
+      Base   : constant Real_Result :=
+        C.Combined_Standard_Uncertainty (Cs, U);
+      Big    : constant Real :=
+        (if Real'Digits > 6 then 1.0E200 else 1.0E30);
       function Value (X : Real_Result) return Real;
       function Value (X : Real_Result) return Real is
       begin
@@ -169,9 +198,13 @@ package body Combine_More_Tests with SPARK_Mode => Off is
    begin
       --  Given permuted or scaled inputs, when combined, then the
       --  order and scale properties of the Rust tests hold.
-      Near (Value (C.Combined_Standard_Uncertainty
+      Near
+        (Value
+           (C.Combined_Standard_Uncertainty
               ([Cs (3), Cs (1), Cs (0), Cs (2)],
-               [U (3), U (1), U (0), U (2)])), Value (Base), 4.0);
+               [U (3), U (1), U (0), U (2)])),
+         Value (Base),
+         4.0);
       for I in Cs'Range loop
          Scaled (I) := -8.0 * Cs (I);
          Eye (I * 4 + I) := 1.0;
@@ -179,21 +212,35 @@ package body Combine_More_Tests with SPARK_Mode => Off is
             V (I * 4 + J) := (U (I) * U (J)) * R (I * 4 + J);
          end loop;
       end loop;
-      Near (Value (C.Combined_Standard_Uncertainty (Scaled, U)),
-            8.0 * Value (Base), 4.0);
-      Near (Value (C.Combined_Standard_Uncertainty_Correlated (Cs, U, Eye)),
-            Value (Base), 8.0);
-      Near (Value (C.Combined_Standard_Uncertainty_Covariance (Cs, V)),
-            Value (C.Combined_Standard_Uncertainty_Correlated (Cs, U, R)),
-            64.0);
-      Near (Value (C.Combined_Standard_Uncertainty_Correlated
-              ([2.0, 3.0], [1.0, 1.0], [1.0, 1.0, 1.0, 1.0])), 5.0, 4.0);
-      Near (Value (C.Combined_Standard_Uncertainty
-              ([Big, Big], [3.0, 4.0])), 5.0 * Big, 8.0);
-      Near (Value (C.Combined_Standard_Uncertainty_Covariance
+      Near
+        (Value (C.Combined_Standard_Uncertainty (Scaled, U)),
+         8.0 * Value (Base),
+         4.0);
+      Near
+        (Value (C.Combined_Standard_Uncertainty_Correlated (Cs, U, Eye)),
+         Value (Base),
+         8.0);
+      Near
+        (Value (C.Combined_Standard_Uncertainty_Covariance (Cs, V)),
+         Value (C.Combined_Standard_Uncertainty_Correlated (Cs, U, R)),
+         64.0);
+      Near
+        (Value
+           (C.Combined_Standard_Uncertainty_Correlated
+              ([2.0, 3.0], [1.0, 1.0], [1.0, 1.0, 1.0, 1.0])),
+         5.0,
+         4.0);
+      Near
+        (Value (C.Combined_Standard_Uncertainty ([Big, Big], [3.0, 4.0])),
+         5.0 * Big,
+         8.0);
+      Near
+        (Value
+           (C.Combined_Standard_Uncertainty_Covariance
               ([1.0, 1.0, 1.0],
                [4.0, 1.0, 2.0, 1.0, 5.0, 0.5, 2.0, 0.5, 6.0])),
-            H.Sqrt (22.0), 8.0);
+         H.Sqrt (22.0),
+         8.0);
    end Properties;
 
    procedure Check_Properties (Object : in out Fixture) is

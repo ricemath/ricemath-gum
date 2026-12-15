@@ -115,7 +115,8 @@ package body Run_Tests is
    package Caller is new AUnit.Test_Caller (Foundation.Fixture);
    package Fixture_Caller is new AUnit.Test_Caller (Fixture_Tests.Fixture);
    package Combine_Caller is new AUnit.Test_Caller (Combine_Tests.Fixture);
-   package More_Caller is new AUnit.Test_Caller (Combine_More_Tests.Fixture);
+   package More_Caller is new
+     AUnit.Test_Caller (Combine_More_Tests.Fixture);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -141,7 +142,8 @@ package body Run_Tests is
            ("combine replay", Combine_Tests.Check_Replay'Access));
       Result.Add_Test
         (Combine_Caller.Create
-           ("combine small cases", Combine_Tests.Check_Small_Cases'Access));
+           ("combine small cases",
+            Combine_Tests.Check_Small_Cases'Access));
       Result.Add_Test
         (Combine_Caller.Create
            ("combine errors", Combine_Tests.Check_Errors'Access));
@@ -153,7 +155,8 @@ package body Run_Tests is
            ("matrix replay", Combine_More_Tests.Check_Matrices'Access));
       Result.Add_Test
         (More_Caller.Create
-           ("combine properties", Combine_More_Tests.Check_Properties'Access));
+           ("combine properties",
+            Combine_More_Tests.Check_Properties'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

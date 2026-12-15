@@ -40,7 +40,8 @@ package body Combine_Tests is
       begin
          return
            C.Combined_Standard_Uncertainty
-             (Part (Args, 0, Size - 1), Part (Args, Size, Args'Length - 1));
+             (Part (Args, 0, Size - 1),
+              Part (Args, Size, Args'Length - 1));
       end Plain;
 
       function Correlated
@@ -51,8 +52,7 @@ package body Combine_Tests is
          return Real_Result
       is
          pragma Unreferenced (Variant);
-         U_End : constant Natural :=
-           Natural'Min (2 * Size, Args'Length);
+         U_End : constant Natural := Natural'Min (2 * Size, Args'Length);
       begin
          return
            C.Combined_Standard_Uncertainty_Correlated
@@ -72,18 +72,23 @@ package body Combine_Tests is
       begin
          return
            C.Combined_Standard_Uncertainty_Covariance
-             (Part (Args, 0, Size - 1), Part (Args, Size, Args'Length - 1));
+             (Part (Args, 0, Size - 1),
+              Part (Args, Size, Args'Length - 1));
       end Covariance;
 
       procedure Run
-        (Name : String; F : not null access function
-           (Variant : String; Size : Natural; Args : Real_Array)
-            return Real_Result;
+        (Name            : String;
+         F               :
+           not null access function
+             (Variant : String; Size : Natural; Args : Real_Array)
+              return Real_Result;
          Rows, Errors, X : Natural);
       procedure Run
-        (Name : String; F : not null access function
-           (Variant : String; Size : Natural; Args : Real_Array)
-            return Real_Result;
+        (Name            : String;
+         F               :
+           not null access function
+             (Variant : String; Size : Natural; Args : Real_Array)
+              return Real_Result;
          Rows, Errors, X : Natural)
       is
          Report : constant R.Report := R.Run (Path, Name, F);
@@ -94,22 +99,54 @@ package body Combine_Tests is
          Assert (Report.X_Rows = X, Name & " route X rows");
       end Run;
    begin
-      Run ("combined_standard_uncertainty", Plain'Access,
-           Rows_1, Errors_1, X_1);
-      Run ("combined_standard_uncertainty_correlated",
-           Correlated'Access, Rows_2, Errors_2, X_2);
-      Run ("combined_standard_uncertainty_covariance",
-           Covariance'Access, Rows_3, Errors_3, X_3);
+      Run
+        ("combined_standard_uncertainty",
+         Plain'Access,
+         Rows_1,
+         Errors_1,
+         X_1);
+      Run
+        ("combined_standard_uncertainty_correlated",
+         Correlated'Access,
+         Rows_2,
+         Errors_2,
+         X_2);
+      Run
+        ("combined_standard_uncertainty_covariance",
+         Covariance'Access,
+         Rows_3,
+         Errors_3,
+         X_3);
    end Replay_All;
 
    procedure Check_Replay (Object : in out Fixture) is
       pragma Unreferenced (Object);
-      procedure Double is new Replay_All
-        (Long_Float, "tests/fixtures/values.tsv",
-         34, 7, 25, 28, 8, 19, 25, 6, 19);
-      procedure Single is new Replay_All
-        (Float, "tests/fixtures/values_f32.tsv",
-         34, 7, 27, 28, 8, 20, 25, 6, 19);
+      procedure Double is new
+        Replay_All
+          (Long_Float,
+           "tests/fixtures/values.tsv",
+           34,
+           7,
+           25,
+           28,
+           8,
+           19,
+           25,
+           6,
+           19);
+      procedure Single is new
+        Replay_All
+          (Float,
+           "tests/fixtures/values_f32.tsv",
+           34,
+           7,
+           27,
+           28,
+           8,
+           20,
+           25,
+           6,
+           19);
    begin
       --  Given the fixture rows, when replayed, then each row passes.
       Double;
@@ -130,19 +167,33 @@ package body Combine_Tests is
       Cov : constant Real_Array := [9.0, 0.0, 0.0, 16.0];
    begin
       --  Given exact inputs, when combined, then results are exact.
-      Assert (Eq (C.Combined_Standard_Uncertainty ([3.0], [2.0]), 6.0),
-              "one input");
-      Assert (Eq (C.Combined_Standard_Uncertainty ([-3.0], [2.0]), 6.0),
-              "negative coefficient");
-      Assert (Eq (C.Combined_Standard_Uncertainty
-                    ([0.0, 0.0], [1.0, 2.0]), 0.0), "zero");
-      Assert (Eq (C.Combined_Standard_Uncertainty_Correlated
-                    ([3.0, 4.0], [1.0, 1.0], Eye), 5.0), "correlated");
-      Assert (Eq (C.Combined_Standard_Uncertainty_Covariance
-                    ([1.0, 1.0], Cov), 5.0), "covariance");
-      Assert (Eq (C.Combined_Standard_Uncertainty_Correlated
-                    ([1.0, -1.0], [0.5, 0.5], [1.0, 1.0, 1.0, 1.0]),
-                  0.0), "full correlation");
+      Assert
+        (Eq (C.Combined_Standard_Uncertainty ([3.0], [2.0]), 6.0),
+         "one input");
+      Assert
+        (Eq (C.Combined_Standard_Uncertainty ([-3.0], [2.0]), 6.0),
+         "negative coefficient");
+      Assert
+        (Eq
+           (C.Combined_Standard_Uncertainty ([0.0, 0.0], [1.0, 2.0]), 0.0),
+         "zero");
+      Assert
+        (Eq
+           (C.Combined_Standard_Uncertainty_Correlated
+              ([3.0, 4.0], [1.0, 1.0], Eye),
+            5.0),
+         "correlated");
+      Assert
+        (Eq
+           (C.Combined_Standard_Uncertainty_Covariance ([1.0, 1.0], Cov),
+            5.0),
+         "covariance");
+      Assert
+        (Eq
+           (C.Combined_Standard_Uncertainty_Correlated
+              ([1.0, -1.0], [0.5, 0.5], [1.0, 1.0, 1.0, 1.0]),
+            0.0),
+         "full correlation");
    end Small_Cases;
 
    procedure Check_Small_Cases (Object : in out Fixture) is
@@ -162,31 +213,44 @@ package body Combine_Tests is
       Empty : constant Real_Array (1 .. 0) := [];
       function Names (X : Real_Result; Name : String) return Boolean
       is (X.Kind = Invalid_Input and then X.Failure.Name = Name);
-      Asym : constant Real_Array := [1.0, 0.5, 0.25, 1.0];
-      Bad  : constant Real_Array := [1.0, 2.0, 2.0, 1.0];
+      Asym  : constant Real_Array := [1.0, 0.5, 0.25, 1.0];
+      Bad   : constant Real_Array := [1.0, 2.0, 2.0, 1.0];
    begin
       --  Given bad inputs, when combined, then the error is as in Rust.
-      Assert (Names (C.Combined_Standard_Uncertainty (Empty, Empty), "c"),
-              "empty c");
-      Assert (Names (C.Combined_Standard_Uncertainty ([1.0], [-1.0]),
-                     "u"), "negative u");
-      Assert (Names (C.Combined_Standard_Uncertainty ([1.0], [N.NaN]),
-                     "u"), "NaN u");
-      Assert (Names (C.Combined_Standard_Uncertainty_Correlated
-                       ([1.0, 1.0], [1.0, 1.0], Asym), "r"),
-              "not symmetric");
-      Assert (C.Combined_Standard_Uncertainty_Covariance
-                ([1.0, -1.0], Bad).Kind = No_Value, "not PSD");
-      Assert (C.Combined_Standard_Uncertainty ([1.0E300], [1.0E300]).Kind
-              = No_Value, "overflow");
+      Assert
+        (Names (C.Combined_Standard_Uncertainty (Empty, Empty), "c"),
+         "empty c");
+      Assert
+        (Names (C.Combined_Standard_Uncertainty ([1.0], [-1.0]), "u"),
+         "negative u");
+      Assert
+        (Names (C.Combined_Standard_Uncertainty ([1.0], [N.NaN]), "u"),
+         "NaN u");
+      Assert
+        (Names
+           (C.Combined_Standard_Uncertainty_Correlated
+              ([1.0, 1.0], [1.0, 1.0], Asym),
+            "r"),
+         "not symmetric");
+      Assert
+        (C.Combined_Standard_Uncertainty_Covariance ([1.0, -1.0], Bad).Kind
+         = No_Value,
+         "not PSD");
+      Assert
+        (C.Combined_Standard_Uncertainty ([1.0E300], [1.0E300]).Kind
+         = No_Value,
+         "overflow");
       --  Given a scaled matrix with a rounding-size negative sum, when
       --  summed, then the result is 0.
       declare
       begin
-         Assert (C.Combined_Standard_Uncertainty_Covariance
-                   ([1.0, 1.0], [1.0 - 4.0 * N.Epsilon, -1.0, -1.0,
-                                 1.0 - 4.0 * N.Epsilon]).Value = 0.0,
-                 "rounding allowance");
+         Assert
+           (C.Combined_Standard_Uncertainty_Covariance
+              ([1.0, 1.0],
+               [1.0 - 4.0 * N.Epsilon, -1.0, -1.0, 1.0 - 4.0 * N.Epsilon])
+              .Value
+            = 0.0,
+            "rounding allowance");
       end;
    end Check_Errors;
 
@@ -195,12 +259,12 @@ package body Combine_Tests is
       package N is new Ricemath_Gum.Numerics (Long_Float);
       package C is new Ricemath_Gum.Combine (N);
       use N;
-      Cc  : constant Real_Array := [1.5, -2.0, 0.25, 3.0];
-      V   : constant Real_Array := [4.0, -1.0, -1.0, 9.0];
+      Cc        : constant Real_Array := [1.5, -2.0, 0.25, 3.0];
+      V         : constant Real_Array := [4.0, -1.0, -1.0, 9.0];
       Out_2, R2 : Real_Array (0 .. 3) := [others => 0.0];
-      One : Real_Array (0 .. 0) := [0.0];
-      Empty : constant Real_Array (1 .. 0) := [];
-      Failure : Error;
+      One       : Real_Array (0 .. 0) := [0.0];
+      Empty     : constant Real_Array (1 .. 0) := [];
+      Failure   : Error;
    begin
       --  Given c and v, when the output covariance is made, then a
       --  single row agrees with the squared combined uncertainty.
@@ -213,8 +277,10 @@ package body Combine_Tests is
               C.Combined_Standard_Uncertainty_Covariance
                 (Cc (2 * I .. 2 * I + 1), V);
          begin
-            Assert (abs (One (0) - Uc.Value * Uc.Value)
-                    <= 8.0 * N.Epsilon * One (0), "single row");
+            Assert
+              (abs (One (0) - Uc.Value * Uc.Value)
+               <= 8.0 * N.Epsilon * One (0),
+               "single row");
          end;
       end loop;
       Assert (Out_2 (1) = Out_2 (2), "symmetric");
@@ -224,14 +290,17 @@ package body Combine_Tests is
       Assert (abs R2 (1) <= 1.0, "bounded");
       --  Given bad arguments, when called, then errors follow the order.
       C.Output_Correlation (Empty, 0, R2, Failure);
-      Assert (Failure.Kind = Invalid_Input and then Failure.Name = "m",
-              "m zero");
+      Assert
+        (Failure.Kind = Invalid_Input and then Failure.Name = "m",
+         "m zero");
       C.Output_Correlation ([1.0, 0.0, 1.0, 1.0], 2, R2, Failure);
-      Assert (Failure.Kind = Invalid_Input and then Failure.Name = "u_y",
-              "u_y asymmetric");
+      Assert
+        (Failure.Kind = Invalid_Input and then Failure.Name = "u_y",
+         "u_y asymmetric");
       C.Output_Correlation ([1.0], 1, R2, Failure);
-      Assert (Failure.Kind = Invalid_Input and then Failure.Name = "out",
-              "out length");
+      Assert
+        (Failure.Kind = Invalid_Input and then Failure.Name = "out",
+         "out length");
       C.Output_Covariance ([N.Max], 1, [1.0], One, Failure);
       Assert (Failure.Kind = No_Value, "output overflow");
       C.Output_Correlation ([-1.0], 1, One, Failure);

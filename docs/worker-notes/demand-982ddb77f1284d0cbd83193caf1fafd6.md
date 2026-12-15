@@ -5,3 +5,4 @@ Run focused Ada tests and the project gate, and record any limits.
 Read merged implementation and found missing property tests and output fixture replay; building the baseline before edits.
 - 2026-12-15T06:57:43Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: CHANGELOG.md, ada/tests/combine_tests.adb, docs/worker-notes/demand-982ddb77f1284d0cbd83193caf1fafd6.md, src/batch.rs, src/batch/kernel.rs, src/simd/aarch64.rs, src/simd/mod.rs, tests/batch.rs, tests/batch_simd.rs, tests/gate-arm64.mjs, tools/gate.sh.
 Added matrix fixture replay and Rust property ports; first build exposed a SPARK aspect placement error, now corrected in the test spec.
+All 12 AUnit cases pass, including both matrix fixture files; added formula and unit comments and formatted the touched Ada files.

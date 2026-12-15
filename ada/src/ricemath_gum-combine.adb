@@ -20,8 +20,7 @@ package body Ricemath_Gum.Combine is
       E   : not null access function (I, J : Natural) return Real;
       Dim : Natural) return Real_Result;
    function Max_Abs (S : Real_Array) return Real;
-   function Covariance_Product
-     (Factors : Real_Array) return Real_Result;
+   function Covariance_Product (Factors : Real_Array) return Real_Result;
    function Row_Sum
      (C, V       : Real_Array;
       Row_I      : Natural;
@@ -48,10 +47,7 @@ package body Ricemath_Gum.Combine is
        Failure       => No_Value_Error (Reason));
 
    function Success_Of (X : Real) return Real_Result
-   is (Kind          => Success,
-       Name_Length   => 0,
-       Reason_Length => 0,
-       Value         => X);
+   is (Kind => Success, Name_Length => 0, Reason_Length => 0, Value => X);
 
    --  The result must be a finite value of the type.
    function Value_Of (X : Real) return Real_Result
@@ -96,8 +92,7 @@ package body Ricemath_Gum.Combine is
       end if;
       for X of U loop
          if not (H.Is_Finite (X) and then X >= 0.0) then
-            return
-              Fail ("u", "each value must be finite and at least 0");
+            return Fail ("u", "each value must be finite and at least 0");
          end if;
       end loop;
       return Ok;
@@ -318,9 +313,7 @@ package body Ricemath_Gum.Combine is
 
    --  The product of four finite factors, without overflow of the
    --  partial products: mantissas multiply, exponents add.
-   function Covariance_Product
-     (Factors : Real_Array) return Real_Result
-   is
+   function Covariance_Product (Factors : Real_Array) return Real_Result is
       Mantissa : Long_Float := 1.0;
       Exponent : Integer := 0;
       Scaled   : Long_Float;
@@ -329,7 +322,6 @@ package body Ricemath_Gum.Combine is
          Mantissa := Mantissa * Long_Float'Fraction (Long_Float (F));
          Exponent := Exponent + Long_Float'Exponent (Long_Float (F));
       end loop;
-      Exponent := Integer'Max (-5000, Integer'Min (5000, Exponent));
       Scaled := Long_Float'Scaling (Mantissa, Exponent);
       if abs Scaled > Long_Float (Real'Last) then
          return Value_Of (if Scaled > 0.0 then Infinity else -Infinity);
@@ -475,7 +467,8 @@ package body Ricemath_Gum.Combine is
          begin
             for J in I .. M - 1 loop
                declare
-                  Sj    : constant Real := H.Sqrt (U_Y (First + J * M + J));
+                  Sj          : constant Real :=
+                    H.Sqrt (U_Y (First + J * M + J));
                   Entry_Value : constant Real_Result :=
                     (if I = J
                      then Success_Of (1.0)
