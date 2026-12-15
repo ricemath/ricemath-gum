@@ -9,6 +9,9 @@ use core::sync::atomic::{AtomicBool, Ordering};
 #[cfg(target_arch = "x86_64")]
 pub(crate) mod x86_64;
 
+#[cfg(target_arch = "aarch64")]
+pub(crate) mod aarch64;
+
 static FORCE_SCALAR: AtomicBool = AtomicBool::new(false);
 
 /// Force the scalar kernel (`true`) or allow the SIMD kernel (`false`).
@@ -26,4 +29,10 @@ pub(crate) fn avx2_active() -> bool {
 #[cfg(all(target_arch = "x86_64", not(feature = "std")))]
 pub(crate) fn avx2_active() -> bool {
     false
+}
+
+/// NEON is always present on ARM64; only the scalar override is checked.
+#[cfg(target_arch = "aarch64")]
+pub(crate) fn neon_active() -> bool {
+    !FORCE_SCALAR.load(Ordering::SeqCst)
 }

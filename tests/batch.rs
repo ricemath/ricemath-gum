@@ -1,6 +1,8 @@
 //! Tests of the batch API: each lane has the bits or the error of the scalar function.
 #![cfg(test)]
 
+mod common;
+
 use ricemath_gum::batch::{
     BatchError, batch_kernel, type_b_arcsine_batch, type_b_degrees_of_freedom_batch,
     type_b_rectangular_batch, type_b_triangular_batch,
@@ -41,7 +43,19 @@ fn check<T: Float>(batch: Batch<T>, scalar: Scalar<T>, n: usize) {
     }
 }
 
+fn replay<T: Float>(name: &str, batch: Batch<T>) {
+    common::replay::<T, _>(name, |_, _, a| {
+        let mut out = [T::ZERO; 8];
+        match batch(&[a[0]; 8], &mut out) {
+            Ok(()) => Ok(out[0]),
+            Err(BatchError::Lane { error, .. }) => Err(error),
+            Err(e) => panic!("unexpected batch error: {e}"),
+        }
+    });
+}
+
 fn check_all<T: Float>() {
+    replay::<T>("type_b_degrees_of_freedom", type_b_degrees_of_freedom_batch);
     for n in [0, 1, 63, 64, 65, 200] {
         check::<T>(type_b_rectangular_batch, type_b_rectangular, n);
         check::<T>(type_b_triangular_batch, type_b_triangular, n);
@@ -111,5 +125,15 @@ fn wrong_length_writes_nothing() {
 #[test]
 fn kernel_name() {
     let simd = cfg!(all(feature = "simd", target_arch = "x86_64")) && avx2();
-    assert_eq!(batch_kernel(), if simd { "avx2" } else { "scalar" });
+    let neon = cfg!(all(feature = "simd", target_arch = "aarch64"));
+    assert_eq!(
+        batch_kernel(),
+        if neon {
+            "neon"
+        } else if simd {
+            "avx2"
+        } else {
+            "scalar"
+        }
+    );
 }
