@@ -21,14 +21,26 @@ package body Combine_Tests is
 
       function Plain
         (Variant : String; Size : Natural; Args : Real_Array)
-         return Real_Result is
-        (C.Combined_Standard_Uncertainty
-           (Args (0 .. Size - 1), Args (Size .. Args'Last)));
+         return Real_Result;
+      function Plain
+        (Variant : String; Size : Natural; Args : Real_Array)
+         return Real_Result
+      is
+         pragma Unreferenced (Variant);
+      begin
+         return
+           C.Combined_Standard_Uncertainty
+             (Args (0 .. Size - 1), Args (Size .. Args'Last));
+      end Plain;
 
+      function Correlated
+        (Variant : String; Size : Natural; Args : Real_Array)
+         return Real_Result;
       function Correlated
         (Variant : String; Size : Natural; Args : Real_Array)
          return Real_Result
       is
+         pragma Unreferenced (Variant);
          U_End : constant Natural :=
            Natural'Min (2 * Size, Args'Last + 1);
       begin
@@ -41,10 +53,23 @@ package body Combine_Tests is
 
       function Covariance
         (Variant : String; Size : Natural; Args : Real_Array)
-         return Real_Result is
-        (C.Combined_Standard_Uncertainty_Covariance
-           (Args (0 .. Size - 1), Args (Size .. Args'Last)));
+         return Real_Result;
+      function Covariance
+        (Variant : String; Size : Natural; Args : Real_Array)
+         return Real_Result
+      is
+         pragma Unreferenced (Variant);
+      begin
+         return
+           C.Combined_Standard_Uncertainty_Covariance
+             (Args (0 .. Size - 1), Args (Size .. Args'Last));
+      end Covariance;
 
+      procedure Run
+        (Name : String; F : not null access function
+           (Variant : String; Size : Natural; Args : Real_Array)
+            return Real_Result;
+         Rows, Errors, X : Natural);
       procedure Run
         (Name : String; F : not null access function
            (Variant : String; Size : Natural; Args : Real_Array)
@@ -147,8 +172,6 @@ package body Combine_Tests is
       --  Given a scaled matrix with a rounding-size negative sum, when
       --  summed, then the result is 0.
       declare
-         function W (I : Natural) return Real is (1.0);
-         pragma Unreferenced (W);
       begin
          Assert (C.Combined_Standard_Uncertainty_Covariance
                    ([1.0, 1.0], [1.0 - 4.0 * N.Epsilon, -1.0, -1.0,
@@ -166,6 +189,7 @@ package body Combine_Tests is
       V   : constant Real_Array := [4.0, -1.0, -1.0, 9.0];
       Out_2, R2 : Real_Array (0 .. 3) := [others => 0.0];
       One : Real_Array (0 .. 0) := [0.0];
+      Empty : constant Real_Array (1 .. 0) := [];
       Failure : Error;
    begin
       --  Given c and v, when the output covariance is made, then a
@@ -189,7 +213,7 @@ package body Combine_Tests is
       Assert (R2 (0) = 1.0 and R2 (3) = 1.0, "unit diagonal");
       Assert (abs R2 (1) <= 1.0, "bounded");
       --  Given bad arguments, when called, then errors follow the order.
-      C.Output_Correlation (Empty_Array, 0, R2, Failure);
+      C.Output_Correlation (Empty, 0, R2, Failure);
       Assert (Failure.Kind = Invalid_Input and then Failure.Name = "m",
               "m zero");
       C.Output_Correlation ([1.0, 0.0, 1.0, 1.0], 2, R2, Failure);
