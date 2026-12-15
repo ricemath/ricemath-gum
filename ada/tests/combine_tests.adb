@@ -57,7 +57,7 @@ package body Combine_Tests is
          U_End : constant Natural := Natural'Min (2 * Size, Args'Length);
       begin
          return
-           Corr
+           C.Combined_Standard_Uncertainty_Correlated
              (Part (Args, 0, Size - 1),
               Part (Args, Size, U_End - 1),
               Part (Args, U_End, Args'Length - 1));
@@ -73,7 +73,7 @@ package body Combine_Tests is
          pragma Unreferenced (Variant);
       begin
          return
-           Cov
+           C.Combined_Standard_Uncertainty_Covariance
              (Part (Args, 0, Size - 1),
               Part (Args, Size, Args'Length - 1));
       end Covariance;

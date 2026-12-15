@@ -6,28 +6,6 @@ package body Ricemath_Gum.Combine is
 
    type Diagonal_Rule is (Is_One, Non_Negative, Any);
 
-   function Check_All_Finite
-     (Name : String; S : Real_Array) return Real_Result;
-   function Check_C_U (C, U : Real_Array) return Real_Result;
-   function Check_Matrix
-     (Name   : String;
-      M      : Real_Array;
-      Dim    : Natural;
-      Rule   : Diagonal_Rule;
-      Reason : String) return Real_Result;
-   function Quadratic_Form
-     (W   : not null access function (I : Natural) return Real;
-      E   : not null access function (I, J : Natural) return Real;
-      Dim : Natural) return Real_Result;
-   function Max_Abs (S : Real_Array) return Real;
-   function Covariance_Product (Factors : Real_Array) return Real_Result;
-   function Row_Sum
-     (C, V       : Real_Array;
-      Row_I      : Natural;
-      Row_J      : Natural;
-      Dim        : Natural;
-      Mi, Mj, Mv : Real) return Real_Result;
-
    function Ok return Real_Result
    is (Kind          => Success,
        Name_Length   => 0,

@@ -188,13 +188,11 @@ is
         C.Combined_Standard_Uncertainty (Cs, U);
       Big    : constant Real :=
         (if Real'Digits > 6 then 1.0E200 else 1.0E30);
-      function Value (X : Real_Result) return Real;
       function Value (X : Real_Result) return Real is
       begin
          Assert (X.Kind = Success, "property must return a value");
          return X.Value;
       end Value;
-      procedure Near (X, Y, K : Real);
       procedure Near (X, Y, K : Real) is
       begin
          Assert (abs (X - Y) <= K * Epsilon * abs Y, "property bound");

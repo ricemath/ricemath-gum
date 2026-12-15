@@ -11,7 +11,6 @@ package body Fixture_Tests is
 
    procedure Check_Reader (Object : in out Fixture) is
       pragma Unreferenced (Object);
-      procedure Check (Name : String);
       procedure Check (Name : String) is
          Ada_Table : constant Fixtures.Table :=
            Fixtures.Read ("tests/fixtures/" & Name);
@@ -65,7 +64,6 @@ package body Fixture_Tests is
 
    generic
       type Real is digits <>;
-   procedure Helpers;
    procedure Helpers is
       package H is new Ricemath_Gum.Float_Helpers (Real);
       use H;
@@ -120,7 +118,6 @@ package body Fixture_Tests is
 
    generic
       type Real is digits <>;
-   procedure Check_Normal (Path : String);
    procedure Check_Normal (Path : String) is
       package H is new Ricemath_Gum.Float_Helpers (Real);
       package R is new Fixtures.Replay (Real);
@@ -148,7 +145,6 @@ package body Fixture_Tests is
 
    generic
       type Real is digits <>;
-   procedure Special_Values;
    procedure Special_Values is
       package H is new Ricemath_Gum.Float_Helpers (Real);
       use H;

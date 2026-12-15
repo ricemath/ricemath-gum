@@ -108,7 +108,6 @@ package body Fixtures is
       function Bits is new
         Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
       use type Interfaces.Unsigned_64;
-      function Arguments (Text : String) return N.Real_Array;
       function Arguments (Text : String) return N.Real_Array is
          Parts  : constant Strings.Vector := Split (Text, ',');
          Result : N.Real_Array (0 .. Natural (Parts.Length) - 1);
