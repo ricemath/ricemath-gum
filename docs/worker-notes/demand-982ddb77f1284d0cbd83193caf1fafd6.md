@@ -8,3 +8,4 @@ Added matrix fixture replay and Rust property ports; first build exposed a SPARK
 All 12 AUnit cases pass, including both matrix fixture files; added formula and unit comments and formatted the touched Ada files.
 Refactored generic test containers into packages to keep every test subprogram below 80 lines; focused AUnit suite remains green.
 The test-container refactor first failed compilation; corrected package instantiations and confirmed the rebuilt suite passes.
+Added both-precision output boundary cases for validation order, cancellation, overflow, mixed scales and shifted array bounds; the rebuilt AUnit tests pass.
