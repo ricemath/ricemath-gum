@@ -16,8 +16,7 @@ package body Ricemath_Gum.Normal is
       High : constant Long_Float :=
         Long_Float'Rounding (X * 1048576.0) / 1048576.0;
    begin
-      return
-        L.Exp (-(High * High)) * L.Exp (-((X - High) * (X + High)));
+      return L.Exp (-(High * High)) * L.Exp (-((X - High) * (X + High)));
    end Exp_Neg_Square;
 
    --  erfc(x) in Long_Float: series for 0 <= x < 1, continued fraction
@@ -62,7 +61,8 @@ package body Ricemath_Gum.Normal is
       end if;
       return
         R.Value_Of
-          (Half * Real (Erfc (Long_Float (-Z * Real (0.7071067811865476)))));
+          (Half
+           * Real (Erfc (Long_Float (-Z * Real (0.7071067811865476)))));
    end Normal_Cdf;
 
    function Normal_Quantile (P : Real) return Real_Result is
@@ -70,15 +70,18 @@ package body Ricemath_Gum.Normal is
       Q, Log_Q, Lo, Hi, X                   : Real;
       Cdf                                   : Real_Result;
       Residual, Density, Step, Newton, Next : Real;
-      Inverse_Sqrt_Two_Pi : constant Real := One / H.Sqrt (Two * Pi);
-      Tolerance           : constant Real := 4.0 * Epsilon;
-      Limit : constant String :=
+      Inverse_Sqrt_Two_Pi                   : constant Real :=
+        One / H.Sqrt (Two * Pi);
+      Tolerance                             : constant Real :=
+        4.0 * Epsilon;
+      Limit                                 : constant String :=
         "normal quantile did not converge in 100 steps";
       function Out_Of (V : Real) return Real
       is (if Upper then -V else V);
    begin
       if not R.Finite (P) or else P <= Zero or else P >= One then
-         return R.Fail ("p", "must be finite and strictly between 0 and 1");
+         return
+           R.Fail ("p", "must be finite and strictly between 0 and 1");
       end if;
       if Long_Float (P) = 0.5 then
          return R.Value_Of (Zero);
@@ -116,6 +119,7 @@ package body Ricemath_Gum.Normal is
          end if;
          X := Next;
       end loop;
-      return (No_Convergence, 0, Limit'Length, No_Convergence_Error (Limit));
+      return
+        (No_Convergence, 0, Limit'Length, No_Convergence_Error (Limit));
    end Normal_Quantile;
 end Ricemath_Gum.Normal;

@@ -20,7 +20,8 @@ package body Ricemath_Gum.Sampling is
       Shifted : constant Interfaces.Unsigned_64 :=
         Interfaces.Shift_Right (Bits, 65 - Mantissa_Digits);
       Low     : constant Real := Real (Shifted and 16#FFFF_FFFF#);
-      High    : constant Real := Real (Interfaces.Shift_Right (Shifted, 32));
+      High    : constant Real :=
+        Real (Interfaces.Shift_Right (Shifted, 32));
       Factor  : constant Real :=
         (if Mantissa_Digits = 53
          then Real (1.0 / 4_503_599_627_370_496.0)
@@ -59,7 +60,8 @@ package body Ricemath_Gum.Sampling is
          if Boost.Kind /= Success then
             return Boost;
          end if;
-         return R.Success_Of (Boost.Value * H."**" (Draw (Next), One / Alpha));
+         return
+           R.Success_Of (Boost.Value * H."**" (Draw (Next), One / Alpha));
       end if;
       D := Alpha - One / 3.0;
       C := One / H.Sqrt (9.0 * D);
@@ -78,7 +80,8 @@ package body Ricemath_Gum.Sampling is
       declare
          Text : constant String := "gamma sampler exceeded 1000 rounds";
       begin
-         return (No_Convergence, 0, Text'Length, No_Convergence_Error (Text));
+         return
+           (No_Convergence, 0, Text'Length, No_Convergence_Error (Text));
       end;
    end Gamma;
 
@@ -112,7 +115,7 @@ package body Ricemath_Gum.Sampling is
       G     : Real_Result;
    begin
       case D.Kind is
-         when Normal =>
+         when Normal                =>
             Check := Finite_Check ("mean", D.Mean);
             if Check.Kind = Success then
                Check :=
@@ -122,7 +125,8 @@ package body Ricemath_Gum.Sampling is
                return Check;
             end if;
             return
-              R.Value_Of (D.Mean + D.Standard_Deviation * Normal_Draw (Next));
+              R.Value_Of
+                (D.Mean + D.Standard_Deviation * Normal_Draw (Next));
 
          when Rectangular | Arcsine =>
             Check := Finite_Check ("lower", D.Lower);
@@ -138,10 +142,11 @@ package body Ricemath_Gum.Sampling is
             end if;
             return
               R.Value_Of
-                (Half * (D.Lower + D.Upper)
+                (Half
+                 * (D.Lower + D.Upper)
                  + Half * (D.Upper - D.Lower) * H.Sin (Pi * (U - Half)));
 
-         when Triangular =>
+         when Triangular            =>
             Check := Finite_Check ("lower", D.Lower);
             if Check.Kind = Success then
                Check := Finite_Check ("mode", D.Mode);
@@ -149,7 +154,8 @@ package body Ricemath_Gum.Sampling is
             if Check.Kind = Success
               and then (D.Mode < D.Lower or else D.Mode > D.Upper)
             then
-               Check := R.Fail ("mode", "must lie between lower and upper");
+               Check :=
+                 R.Fail ("mode", "must lie between lower and upper");
             end if;
             if Check.Kind = Success then
                Check := Bounds (D.Lower, D.Upper);
@@ -172,7 +178,7 @@ package body Ricemath_Gum.Sampling is
                      (((One - U) * (D.Upper - D.Lower))
                       * (D.Upper - D.Mode)));
 
-         when Student_T =>
+         when Student_T             =>
             Check := Finite_Check ("mean", D.Mean);
             if Check.Kind = Success then
                Check := Non_Negative ("scale", D.Scale);
@@ -181,7 +187,8 @@ package body Ricemath_Gum.Sampling is
                Check :=
                  Finite_Check ("degrees_of_freedom", D.Degrees_Of_Freedom);
             end if;
-            if Check.Kind = Success and then D.Degrees_Of_Freedom <= Zero then
+            if Check.Kind = Success and then D.Degrees_Of_Freedom <= Zero
+            then
                Check := R.Fail ("degrees_of_freedom", "must be positive");
             end if;
             if Check.Kind /= Success then
@@ -196,7 +203,8 @@ package body Ricemath_Gum.Sampling is
               R.Value_Of
                 (D.Mean
                  + D.Scale
-                   * (U / H.Sqrt ((Two * G.Value) / D.Degrees_Of_Freedom)));
+                   * (U
+                      / H.Sqrt ((Two * G.Value) / D.Degrees_Of_Freedom)));
       end case;
    end Sample;
 end Ricemath_Gum.Sampling;

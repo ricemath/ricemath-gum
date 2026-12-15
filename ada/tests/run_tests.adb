@@ -141,9 +141,11 @@ package body Run_Tests is
          State := State + 16#9E37_79B9_7F4A_7C15#;
          Z := State;
          Z :=
-           (Z xor Interfaces.Shift_Right (Z, 30)) * 16#BF58_476D_1CE4_E5B9#;
+           (Z xor Interfaces.Shift_Right (Z, 30))
+           * 16#BF58_476D_1CE4_E5B9#;
          Z :=
-           (Z xor Interfaces.Shift_Right (Z, 27)) * 16#94D0_49BB_1331_11EB#;
+           (Z xor Interfaces.Shift_Right (Z, 27))
+           * 16#94D0_49BB_1331_11EB#;
          return Z xor Interfaces.Shift_Right (Z, 31);
       end Next;
 
@@ -236,9 +238,10 @@ package body Run_Tests is
            (V : String; Size : Natural; A : Real_Array) return Real_Result
          is
             pragma Unreferenced (Size);
-            P  : constant Fixtures.Strings.Vector := Fixtures.Split (V, '/');
-            B  : constant Natural := A'First;
-            D  : constant Distribution :=
+            P   : constant Fixtures.Strings.Vector :=
+              Fixtures.Split (V, '/');
+            B   : constant Natural := A'First;
+            D   : constant Distribution :=
               (if P (1) = "normal"
                then (Normal, A (B), A (B + 1))
                elsif P (1) = "rectangular"
@@ -273,11 +276,11 @@ package body Run_Tests is
          end Second;
 
          procedure Properties is
-            Unit : constant Real := 2.0**(1 - Mantissa_Digits);
-            Work : J.Jet_Array (1 .. 2);
+            Unit     : constant Real := 2.0**(1 - Mantissa_Digits);
+            Work     : J.Jet_Array (1 .. 2);
             One_Work : J.Jet_Array (1 .. 1);
-            Got  : Real_Result;
-            P, Q : Real_Result;
+            Got      : Real_Result;
+            P, Q     : Real_Result;
          begin
             --  Given the end words, when mapped, then ends are exact.
             Assert (S.Uniform_Open (0) = Unit / 2.0, "lowest word");
@@ -296,7 +299,8 @@ package body Run_Tests is
             Assert (abs (P.Value - 0.8413447460685429) <= 1.0E-6, "cdf 1");
             Assert (Nm.Normal_Cdf (0.0).Value = 0.5, "cdf 0");
             P := Nm.Normal_Quantile (0.975);
-            Assert (abs (P.Value - 1.959963984540054) <= 1.0E-4, "q 0.975");
+            Assert
+              (abs (P.Value - 1.959963984540054) <= 1.0E-4, "q 0.975");
             Assert (Nm.Normal_Quantile (0.5).Value = 0.0, "median");
             Got := Nm.Normal_Quantile (1.0);
             Assert
@@ -332,9 +336,11 @@ package body Run_Tests is
          Report := F.Run (Path, "normal_cdf", Cdf'Access);
          Assert (Report.Rows > 0 and Report.Failures = 0, "cdf replay");
          Report := F.Run (Path, "normal_quantile", Quantile'Access);
-         Assert (Report.Rows > 0 and Report.Failures = 0, "quantile replay");
+         Assert
+           (Report.Rows > 0 and Report.Failures = 0, "quantile replay");
          Report := F.Run (Path, "uniform_open", Uniform'Access);
-         Assert (Report.Rows = 20 and Report.Failures = 0, "uniform replay");
+         Assert
+           (Report.Rows = 20 and Report.Failures = 0, "uniform replay");
          Report := F.Run (Path, "sample", Draws'Access);
          Assert
            (Report.Rows = 188
@@ -342,7 +348,8 @@ package body Run_Tests is
             and Report.Failures = 0,
             "sample replay");
          Report :=
-           F.Run (Path, "second_order_standard_uncertainty", Second'Access);
+           F.Run
+             (Path, "second_order_standard_uncertainty", Second'Access);
          Assert (Report.Rows > 0 and Report.Failures = 0, "second replay");
          Properties;
       end Check_Real;
