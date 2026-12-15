@@ -1187,7 +1187,6 @@ Output:
 uc =  1.904806127E-5
 U =  4.308970824E-5
 error = invalid input c: must hold at least one value
-
 ```
 
 ## Release notes
