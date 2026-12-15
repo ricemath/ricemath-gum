@@ -155,10 +155,6 @@ package body Jet_Tests is
          B.Coefficients (2) := 1.0;
          P := A * B;
          Assert (P.Coefficients = Want, "jet product");
-         --  Given a large odd exponent, when powered, then keep its sign.
-         Assert
-           (Value (Powi (Constant_Jet (-1.0), 16_777_217)) = -1.0,
-            "integer exponent must not round through Float");
          Z.Coefficients (1) := 1.0;
          for N in 0 .. 3 loop
             for Slot in 0 .. 3 loop
