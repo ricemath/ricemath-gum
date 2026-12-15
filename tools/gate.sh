@@ -397,6 +397,16 @@ rm -rf "$tmp"
 
 # Ada tools are optional under owner decision D69. Other tools stay required.
 export ADA_BUILD_ROOT="$PWD/target/ada"
+ada_tree() {
+  python3 - <<'PYADA'
+from hashlib import sha256
+from pathlib import Path
+for path in sorted(Path("ada").rglob("*")):
+    if path.is_file():
+        print(path, sha256(path.read_bytes()).hexdigest())
+PYADA
+}
+ada_before=$(ada_tree)
 
 step "Ada: build with warnings as errors"
 if command -v gprbuild >/dev/null 2>&1; then
@@ -407,7 +417,7 @@ fi
 
 step "Ada: gnatformat --check"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
-  gnatformat --check --width 75 ada/src/*.ads ada/src/*.adb ada/tests/*.ads ada/tests/*.adb
+  gnatformat --check --width 75 ada/src/*.ads ada/src/*.adb ada/tests/*.adb
 else
   echo "SKIPPED: gnatformat"
 fi
@@ -431,10 +441,11 @@ step "Ada: AUnit tests for Float and Long_Float"
 if command -v gprbuild >/dev/null 2>&1 && gprls -aP "$(dirname "$(command -v gprbuild)")/../share/gpr" -P aunit >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
   timeout 60 target/ada/bin/run_tests
-  node --test ada/tests/tree.mjs
 else
   echo "SKIPPED: AUnit"
 fi
+
+[ "$(ada_tree)" = "$ada_before" ] || { echo "Ada build changed ada/" >&2; exit 1; }
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
 

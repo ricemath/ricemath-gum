@@ -436,7 +436,7 @@ test('Given the formatter step, when inspected, then its version equals the setu
 
 function adaCase(missing, failure) {
   return sandbox((root) => {
-    const commands = ['gprbuild', 'gprls', 'node', 'gnatformat', 'gnatcheck', 'gnatprove', 'nice', 'timeout'];
+    const commands = ['gprbuild', 'gprls', 'node', 'gnatformat', 'gnatcheck', 'gnatprove', 'nice', 'timeout', 'python3'];
     for (const command of commands) {
       if (command === missing || (command === 'gprls' && missing === 'AUnit')) continue;
       const body = command === failure ? 'exit 9'
@@ -447,7 +447,7 @@ function adaCase(missing, failure) {
     }
     mkdirSync(join(root, 'target/ada/bin'), { recursive: true });
     writeFileSync(join(root, 'target/ada/bin/run_tests'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
-    const start = gate.indexOf('step "Ada: build');
+    const start = gate.indexOf('ada_tree()');
     const end = gate.indexOf('perl_files()', start);
     assert.ok(start >= 0 && end > start);
     return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c',
