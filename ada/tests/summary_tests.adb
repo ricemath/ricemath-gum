@@ -38,12 +38,13 @@ package body Summary_Tests is
       is
          Parts   : constant Fixtures.Strings.Vector :=
            Fixtures.Split (V, '/');
-         Is_Gold : constant Boolean := Parts (1) (1) = 'g';
+         Head    : constant String := Parts.Element (1);
+         Is_Gold : constant Boolean := Head (Head'First) = 'g';
          Values  : Real_Array :=
            (if Is_Gold
             then
               Golden
-                (Natural'Value (Parts (1) (2 .. Parts.Element (1)'Last)),
+                (Natural'Value (Head (Head'First + 1 .. Head'Last)),
                  Long_Float (A (A'First + 1)),
                  Long_Float (A (A'First + 2)))
             else A (A'First .. A'First + Size - 1));
