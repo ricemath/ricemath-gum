@@ -69,7 +69,8 @@ package body Ricemath_Gum.Normal is
       Residual, Density, Step, Newton, Next : Real;
       Inverse_Sqrt_Two_Pi : constant Real := One / H.Sqrt (Two * Pi);
       Tolerance           : constant Real := 4.0 * Epsilon;
-      Limit : constant String := "normal quantile did not converge in 100 steps";
+      Limit : constant String :=
+        "normal quantile did not converge in 100 steps";
       function Out_Of (V : Real) return Real
       is (if Upper then -V else V);
    begin

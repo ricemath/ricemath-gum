@@ -106,7 +106,8 @@ package body Ricemath_Gum.Sampling is
          when Normal =>
             Check := Finite_Check ("mean", D.Mean);
             if Check.Kind = Success then
-               Check := Non_Negative ("standard_deviation", D.Standard_Deviation);
+               Check :=
+                 Non_Negative ("standard_deviation", D.Standard_Deviation);
             end if;
             if Check.Kind /= Success then
                return Check;
@@ -168,7 +169,8 @@ package body Ricemath_Gum.Sampling is
                Check := Non_Negative ("scale", D.Scale);
             end if;
             if Check.Kind = Success then
-               Check := Finite_Check ("degrees_of_freedom", D.Degrees_Of_Freedom);
+               Check :=
+                 Finite_Check ("degrees_of_freedom", D.Degrees_Of_Freedom);
             end if;
             if Check.Kind = Success and then D.Degrees_Of_Freedom <= Zero then
                Check := R.Fail ("degrees_of_freedom", "must be positive");
