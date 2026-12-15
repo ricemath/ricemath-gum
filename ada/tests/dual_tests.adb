@@ -112,6 +112,14 @@ package body Dual_Tests is
            (Powi ((1.0, 1.0), Integer'First).Derivative
             = Real (Long_Float (Integer'First)),
             "minimum exponent");
+         Assert
+           (Powi ((-2.0, 1.0), 3).Value = -8.0
+            and Powi ((-2.0, 1.0), -2).Derivative = 0.25,
+            "negative base");
+         Assert
+           (Real'Copy_Sign (1.0, Powi ((-0.0, 1.0), 3).Value) = -1.0,
+            "signed zero power");
+         Assert (Exp ((10000.0, 1.0)).Value > Real'Last, "exp overflow");
          for I in 0 .. 31 loop
             declare
                X : constant Real := Real (I) / 8.0;
@@ -138,6 +146,11 @@ package body Dual_Tests is
                Bad ([1.0], 1, L, "c");
             end if;
          end loop;
+         Model := Fixtures.Split ("first", '/');
+         Y := Sensitivity_Coefficients (Eval'Access, [3.0], Work, C);
+         Assert
+           (Y.Kind = Success and then Y.Value = 3.0 and then C (8) = 1.0,
+            "nonzero buffer bounds");
          Model := Fixtures.Split ("square", '/');
          Y := Sensitivity_Coefficients (Eval'Access, [Real'Last], Work, C);
          Assert (Y.Kind = No_Value, "overflow");

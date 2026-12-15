@@ -49,13 +49,15 @@ package body Ricemath_Gum.Dual_Numbers is
    function Power (A, K : Real) return Real;
    function Power (A, K : Real) return Real is
       Negative : constant Boolean :=
-        A < 0.0 and then Real'Remainder (K, 2.0) /= 0.0;
+        Real'Copy_Sign (1.0, A) < 0.0
+        and then Real'Remainder (K, 2.0) /= 0.0;
       V        : Real;
    begin
       if K = 0.0 or else A = 1.0 then
          return 1.0;
       elsif A = 0.0 then
-         return (if K > 0.0 then 0.0 else Infinity);
+         V := (if K > 0.0 then 0.0 else Infinity);
+         return (if Negative then -V else V);
       end if;
       V := H."**" (abs A, K);
       return (if Negative then -V else V);
