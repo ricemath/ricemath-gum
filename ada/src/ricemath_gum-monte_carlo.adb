@@ -102,9 +102,9 @@ package body Ricemath_Gum.Monte_Carlo is
       is (V (V'First + I * Dim + J));
       function At_L (I, J : Natural) return Real
       is (L (L'First + I * Dim + J));
-      Top                : Real := 0.0;
+      Top                   : Real := 0.0;
       Tol, Pivot, Root, Sum : Real;
-      Zero               : Boolean;
+      Zero                  : Boolean;
    begin
       Failure := None;
       for I in 0 .. Dim - 1 loop
@@ -130,7 +130,8 @@ package body Ricemath_Gum.Monte_Carlo is
             for K in 0 .. J - 1 loop
                Sum := Sum - At_L (I, K) * At_L (J, K);
             end loop;
-            L (L'First + I * Dim + J) := (if Zero then 0.0 else Sum / Root);
+            L (L'First + I * Dim + J) :=
+              (if Zero then 0.0 else Sum / Root);
          end loop;
          for I in 0 .. J - 1 loop
             L (L'First + I * Dim + J) := 0.0;
@@ -240,7 +241,8 @@ package body Ricemath_Gum.Monte_Carlo is
          Next_Sum := Total + V;
          Correction :=
            Correction
-           + (if abs Total >= abs V then (Total - Next_Sum) + V
+           + (if abs Total >= abs V
+              then (Total - Next_Sum) + V
               else (V - Next_Sum) + Total);
          Total := Next_Sum;
       end loop;
@@ -265,31 +267,29 @@ package body Ricemath_Gum.Monte_Carlo is
          return Mean;
       end if;
       for I in Values'Range loop
-         Squares (I) := (Values (I) - Mean.Value) * (Values (I) - Mean.Value);
+         Squares (I) :=
+           (Values (I) - Mean.Value) * (Values (I) - Mean.Value);
       end loop;
       U :=
-        R_Of.Value_Of
-          (H.Sqrt (Compensated_Sum (Squares) / (Count - 1.0)));
+        R_Of.Value_Of (H.Sqrt (Compensated_Sum (Squares) / (Count - 1.0)));
       if U.Kind /= Success or else U.Value <= 0.0 then
          return (if U.Kind /= Success then U else R_Of.Success_Of (0.0));
       end if;
-      while Ten ** E > Long_Float (U.Value) loop
+      while Ten**E > Long_Float (U.Value) loop
          E := E - 1;
       end loop;
-      while Ten ** (E + 1) <= Long_Float (U.Value) loop
+      while Ten**(E + 1) <= Long_Float (U.Value) loop
          E := E + 1;
       end loop;
-      return
-        R_Of.Success_Of
-          (Real (0.5 * Ten ** (E - Digits_Count + 1)));
+      return R_Of.Success_Of (Real (0.5 * Ten**(E - Digits_Count + 1)));
    end Tolerance;
 
    procedure Monte_Carlo_Adaptive
-     (Model              : not null access function
-        (X : N.Real_Array) return N.Real;
+     (Model              :
+        not null access function (X : N.Real_Array) return N.Real;
       Inputs             : Distribution_Array;
-      Next               : not null access function
-        return Interfaces.Unsigned_64;
+      Next               :
+        not null access function return Interfaces.Unsigned_64;
       P                  : N.Real;
       Significant_Digits : Natural;
       X                  : in out N.Real_Array;
@@ -297,19 +297,23 @@ package body Ricemath_Gum.Monte_Carlo is
       Result             : out N.Mc_Result;
       Failure            : out Ricemath_Gum.Error)
    is
-      Full       : constant Ricemath_Gum.Error :=
+      Full           : constant Ricemath_Gum.Error :=
         No_Convergence_Error ("buffer cannot hold another complete batch");
-      Valid      : constant Real_Result := Check (Inputs'Length, X'Length, P);
-      M          : Long_Long_Integer := 10_000;
+      Valid          : constant Real_Result :=
+        Check (Inputs'Length, X'Length, P);
+      M              : Long_Long_Integer := 10_000;
       Means, Squares : Real_Array (0 .. 3) := [others => 0.0];
-      H_Count, Stop : Natural := 0;
-      Summary    : Mc_Summary;
-      Delta_Tol  : Real_Result;
-      Stats      : Real_Array (0 .. 3);
-      Divisor, D : Real;
+      H_Count, Stop  : Natural := 0;
+      Summary        : Mc_Summary;
+      Delta_Tol      : Real_Result;
+      Stats          : Real_Array (0 .. 3);
+      Divisor, D     : Real;
    begin
-      Result := (Summary => (others => 0.0), Trials => 0, Batches => 0,
-                 Numerical_Tolerance => 0.0);
+      Result :=
+        (Summary             => (others => 0.0),
+         Trials              => 0,
+         Batches             => 0,
+         Numerical_Tolerance => 0.0);
       if Valid.Kind /= Success then
          Failure := Valid.Failure;
          return;
@@ -319,20 +323,24 @@ package body Ricemath_Gum.Monte_Carlo is
       end if;
       while Real (M) * (1.0 - P) < 100.0 loop
          M := M + 10_000;
-         if M > 2**32 - 1 or else M > Long_Long_Integer (Values'Length) then
+         if M > 2**32 - 1 or else M > Long_Long_Integer (Values'Length)
+         then
             Failure := Full;
             return;
          end if;
       end loop;
       loop
-         if Long_Long_Integer (Stop) + M > Long_Long_Integer (Values'Length)
+         if Long_Long_Integer (Stop) + M
+           > Long_Long_Integer (Values'Length)
          then
             Failure := Full;
             return;
          end if;
          declare
-            Last  : constant Natural := Values'First + Stop + Natural (M) - 1;
-            Batch : Real_Array renames Values (Values'First + Stop .. Last);
+            Last  : constant Natural :=
+              Values'First + Stop + Natural (M) - 1;
+            Batch : Real_Array renames
+              Values (Values'First + Stop .. Last);
          begin
             Run_Trials (Model, Inputs, Next, X, Batch, Failure);
             if Failure.Kind /= Success then
@@ -346,8 +354,10 @@ package body Ricemath_Gum.Monte_Carlo is
          end;
          H_Count := H_Count + 1;
          Stats :=
-           [Summary.Mean, Summary.Standard_Uncertainty,
-            Summary.Symmetric_Low, Summary.Symmetric_High];
+           [Summary.Mean,
+            Summary.Standard_Uncertainty,
+            Summary.Symmetric_Low,
+            Summary.Symmetric_High];
          for I in 0 .. 3 loop
             D := Stats (I) - Means (I);
             Means (I) := Means (I) + D / Real (H_Count);
@@ -368,10 +378,11 @@ package body Ricemath_Gum.Monte_Carlo is
             then
                Sm.Mc_Summary
                  (Values (Values'First .. Values'First + Stop - 1),
-                  P, Summary, Failure);
+                  P,
+                  Summary,
+                  Failure);
                if Failure.Kind = Success then
-                  Result :=
-                    (Summary, Stop, H_Count, Delta_Tol.Value);
+                  Result := (Summary, Stop, H_Count, Delta_Tol.Value);
                end if;
                return;
             end if;

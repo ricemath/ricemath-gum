@@ -16,7 +16,8 @@ package Ricemath_Gum.Budget with SPARK_Mode => Off is
    --  then the errors of the combine, welch and coverage functions;
    --  No_Value for a nonfinite U.
    procedure Uncertainty_Budget
-     (Model       : not null access function (X : D.Dual_Array) return N.Dual;
+     (Model       :
+        not null access function (X : D.Dual_Array) return N.Dual;
       X, U_In, Nu : N.Real_Array;
       R           : N.Real_Array;
       Has_R       : Boolean;

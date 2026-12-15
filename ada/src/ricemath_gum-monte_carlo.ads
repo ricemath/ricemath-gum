@@ -47,11 +47,11 @@ package Ricemath_Gum.Monte_Carlo with SPARK_Mode => Off is
    --  as Monte_Carlo_Fixed, Invalid_Input "significant_digits" (outside
    --  1 .. 15); No_Convergence when Values cannot hold another batch.
    procedure Monte_Carlo_Adaptive
-     (Model              : not null access function
-        (X : N.Real_Array) return N.Real;
+     (Model              :
+        not null access function (X : N.Real_Array) return N.Real;
       Inputs             : Distribution_Array;
-      Next               : not null access function
-        return Interfaces.Unsigned_64;
+      Next               :
+        not null access function return Interfaces.Unsigned_64;
       P                  : N.Real;
       Significant_Digits : Natural;
       X                  : in out N.Real_Array;

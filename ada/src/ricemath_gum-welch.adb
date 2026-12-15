@@ -12,8 +12,9 @@ package body Ricemath_Gum.Welch is
    function Check_Width (Half_Width : Real) return Real_Result
    is (if R.Finite (Half_Width) and then Half_Width >= 0.0
        then Ok
-       else R.Fail
-              ("half_width", "each value must be finite and at least 0"));
+       else
+         R.Fail
+           ("half_width", "each value must be finite and at least 0"));
 
    function Effective_Degrees_Of_Freedom
      (C, U, Nu : N.Real_Array) return N.Real_Result
@@ -53,8 +54,10 @@ package body Ricemath_Gum.Welch is
             D := D + (Q * Q) / Nu (Nu'First + I);
          end if;
       end loop;
-      return (if D <= 0.0 then R.Success_Of (Infinity)
-              else R.Value_Of ((S * S) / D));
+      return
+        (if D <= 0.0
+         then R.Success_Of (Infinity)
+         else R.Value_Of ((S * S) / D));
    end Effective_Degrees_Of_Freedom;
 
    function Type_B_Degrees_Of_Freedom
@@ -80,25 +83,26 @@ package body Ricemath_Gum.Welch is
       Check : constant Real_Result := Check_Width (Half_Width);
    begin
       return
-        (if Check.Kind /= Success then Check
+        (if Check.Kind /= Success
+         then Check
          else R.Success_Of (Half_Width / H.Sqrt (3.0)));
    end Type_B_Rectangular;
 
-   function Type_B_Triangular (Half_Width : N.Real) return N.Real_Result
-   is
+   function Type_B_Triangular (Half_Width : N.Real) return N.Real_Result is
       Check : constant Real_Result := Check_Width (Half_Width);
    begin
       return
-        (if Check.Kind /= Success then Check
+        (if Check.Kind /= Success
+         then Check
          else R.Success_Of (Half_Width / H.Sqrt (6.0)));
    end Type_B_Triangular;
 
-   function Type_B_Arcsine (Half_Width : N.Real) return N.Real_Result
-   is
+   function Type_B_Arcsine (Half_Width : N.Real) return N.Real_Result is
       Check : constant Real_Result := Check_Width (Half_Width);
    begin
       return
-        (if Check.Kind /= Success then Check
+        (if Check.Kind /= Success
+         then Check
          else R.Success_Of (Half_Width / H.Sqrt (2.0)));
    end Type_B_Arcsine;
 
@@ -113,8 +117,7 @@ package body Ricemath_Gum.Welch is
          return R.Fail ("beta", "must be finite and in [0, 1]");
       end if;
       return
-        R.Success_Of
-          (Half_Width * H.Sqrt ((1.0 + Beta * Beta) / 6.0));
+        R.Success_Of (Half_Width * H.Sqrt ((1.0 + Beta * Beta) / 6.0));
    end Type_B_Trapezoidal;
 
    function Type_B_Curvilinear_Trapezoidal
@@ -133,7 +136,6 @@ package body Ricemath_Gum.Welch is
       Ratio := D / Half_Width;
       return
         R.Success_Of
-          (Half_Width
-           * H.Sqrt (1.0 / 3.0 + Ratio * Ratio / 9.0));
+          (Half_Width * H.Sqrt (1.0 / 3.0 + Ratio * Ratio / 9.0));
    end Type_B_Curvilinear_Trapezoidal;
 end Ricemath_Gum.Welch;

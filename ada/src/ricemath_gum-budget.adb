@@ -22,7 +22,8 @@ package body Ricemath_Gum.Budget is
       elsif U'Length /= C'Length then
          return R_Of.Fail ("u", "has the wrong length");
       elsif not (for all X of U => R_Of.Finite (X) and then X >= 0.0) then
-         return R_Of.Fail ("u", "each value must be finite and at least 0");
+         return
+           R_Of.Fail ("u", "each value must be finite and at least 0");
       elsif Output'Length /= C'Length then
          return R_Of.Fail ("out", "has the wrong length");
       end if;
@@ -32,12 +33,15 @@ package body Ricemath_Gum.Budget is
    function Check_Rest
      (U_In, Nu : Real_Array; N_In : Natural; P : Real) return Real_Result;
    function Check_Rest
-     (U_In, Nu : Real_Array; N_In : Natural; P : Real) return Real_Result is
+     (U_In, Nu : Real_Array; N_In : Natural; P : Real) return Real_Result
+   is
    begin
       if U_In'Length /= N_In then
          return R_Of.Fail ("u", "has the wrong length");
-      elsif not (for all V of U_In => R_Of.Finite (V) and then V >= 0.0) then
-         return R_Of.Fail ("u", "each value must be finite and at least 0");
+      elsif not (for all V of U_In => R_Of.Finite (V) and then V >= 0.0)
+      then
+         return
+           R_Of.Fail ("u", "each value must be finite and at least 0");
       elsif Nu'Length /= N_In then
          return R_Of.Fail ("nu", "has the wrong length");
       elsif not (for all V of Nu => V > 0.0) then
@@ -45,13 +49,15 @@ package body Ricemath_Gum.Budget is
            R_Of.Fail
              ("nu", "each value must be positive or positive infinity");
       elsif not R_Of.Finite (P) or else P <= 0.0 or else P >= 1.0 then
-         return R_Of.Fail ("p", "must be finite and strictly between 0 and 1");
+         return
+           R_Of.Fail ("p", "must be finite and strictly between 0 and 1");
       end if;
       return R_Of.Success_Of (0.0);
    end Check_Rest;
 
    procedure Uncertainty_Budget
-     (Model       : not null access function (X : D.Dual_Array) return N.Dual;
+     (Model       :
+        not null access function (X : D.Dual_Array) return N.Dual;
       X, U_In, Nu : N.Real_Array;
       R           : N.Real_Array;
       Has_R       : Boolean;
@@ -85,18 +91,21 @@ package body Ricemath_Gum.Budget is
       if Has_R and then not Infinite then
          Stop
            (R_Of.Fail
-              ("nu", "correlated inputs require infinite degrees of freedom"));
+              ("nu",
+               "correlated inputs require infinite degrees of freedom"));
          return;
       end if;
       Uc :=
-        (if Has_R then Cb.Combined_Standard_Uncertainty_Correlated (C, U_In, R)
+        (if Has_R
+         then Cb.Combined_Standard_Uncertainty_Correlated (C, U_In, R)
          else Cb.Combined_Standard_Uncertainty (C, U_In));
       if Uc.Kind /= Success then
          Stop (Uc);
          return;
       end if;
       Nu_Eff :=
-        (if Infinite then R_Of.Success_Of (Infinity)
+        (if Infinite
+         then R_Of.Success_Of (Infinity)
          else W.Effective_Degrees_Of_Freedom (C, U_In, Nu));
       if Nu_Eff.Kind /= Success then
          Stop (Nu_Eff);
@@ -135,7 +144,8 @@ package body Ricemath_Gum.Budget is
          return Uc;
       end if;
       for I in 0 .. C'Length - 1 loop
-         Output (Output'First + I) := abs C (C'First + I) * U (U'First + I);
+         Output (Output'First + I) :=
+           abs C (C'First + I) * U (U'First + I);
       end loop;
       return Uc;
    end Uncertainty_Contributions;
@@ -156,7 +166,8 @@ package body Ricemath_Gum.Budget is
          return Uc;
       elsif Uc.Value <= 0.0 then
          return
-           R_Of.No_Value_Failure ("zero uncertainty has no variance shares");
+           R_Of.No_Value_Failure
+             ("zero uncertainty has no variance shares");
       end if;
       for I in 0 .. C'Length - 1 loop
          M := Real'Max (M, abs C (C'First + I) * U (U'First + I));
@@ -193,7 +204,8 @@ package body Ricemath_Gum.Budget is
       elsif U'Length /= P'Length then
          return R_Of.Fail ("u", "has the wrong length");
       elsif not (for all V of U => R_Of.Finite (V) and then V >= 0.0) then
-         return R_Of.Fail ("u", "each value must be finite and at least 0");
+         return
+           R_Of.Fail ("u", "each value must be finite and at least 0");
       end if;
       for I in 0 .. P'Length - 1 loop
          Check := R_Of.Value_Of (Term (I));
