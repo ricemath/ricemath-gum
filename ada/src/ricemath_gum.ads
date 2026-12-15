@@ -22,11 +22,17 @@ is
    end record;
 
    function Invalid (Name, Reason : String) return Error
-   is ((Invalid_Input, Name'Length, Reason'Length, Reason, Name));
+   is ((Invalid_Input, Name'Length, Reason'Length, Reason, Name))
+   with
+     Pre =>
+       Name'Length <= Text_Length'Last
+       and then Reason'Length <= Text_Length'Last;
    function No_Value_Error (Reason : String) return Error
-   is ((No_Value, 0, Reason'Length, Reason));
+   is ((No_Value, 0, Reason'Length, Reason))
+   with Pre => Reason'Length <= Text_Length'Last;
    function No_Convergence_Error (Reason : String) return Error
-   is ((No_Convergence, 0, Reason'Length, Reason));
+   is ((No_Convergence, 0, Reason'Length, Reason))
+   with Pre => Reason'Length <= Text_Length'Last;
    function Text (Item : Error) return String
    is (case Item.Kind is
          when Success        => "",

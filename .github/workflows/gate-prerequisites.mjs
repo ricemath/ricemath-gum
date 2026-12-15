@@ -436,10 +436,12 @@ test('Given the formatter step, when inspected, then its version equals the setu
 
 function adaCase(missing, failure) {
   return sandbox((root) => {
-    const commands = ['gprbuild', 'gprls', 'gnatformat', 'gnatcheck', 'gnatprove', 'nice', 'timeout'];
+    const commands = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'nice', 'timeout'];
     for (const command of commands) {
       if (command === missing) continue;
-      const body = command === failure ? 'exit 9'
+      const body = command === 'gprbuild' && missing === 'AUnit'
+        ? 'if [ "$2" = -n ]; then exit 1; fi; exit 0'
+        : command === failure ? 'exit 9'
         : command === 'nice' ? 'shift 2; exec "$@"'
         : command === 'timeout' ? 'shift; exec "$@"'
         : 'exit 0';
@@ -467,7 +469,7 @@ test('Given no gprbuild, when Ada steps run, then every Ada skip precedes green'
 });
 for (const tool of optionalAdaTools.slice(1)) {
   test(`Given missing ${tool}, when Ada steps run, then only that step skips`, () => {
-    const result = adaCase(tool === 'AUnit' ? 'gprls' : tool);
+    const result = adaCase(tool);
     assert.equal(result.status, 0, result.stdout + result.stderr);
     assert.equal(result.stdout, `SKIPPED: ${tool}\nGATE GREEN\n`);
   });

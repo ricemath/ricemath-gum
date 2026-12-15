@@ -428,7 +428,7 @@ else
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && gprls -P aunit >/dev/null 2>&1; then
+if command -v gprbuild >/dev/null 2>&1 && gprbuild -q -n -P ada/tests/tests.gpr >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
   timeout 60 target/ada/bin/run_tests
 else
