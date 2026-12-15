@@ -1,3 +1,4 @@
+with Coverage_Tests;
 with Dual_Tests;
 with Jet_Tests;
 with Combine_Tests;
@@ -365,6 +366,8 @@ package body Run_Tests is
    end Distributions;
    package Distribution_Caller is new
      AUnit.Test_Caller (Distributions.Fixture);
+   package Coverage_Caller is new
+     AUnit.Test_Caller (Coverage_Tests.Fixture);
    package Dual_Caller is new AUnit.Test_Caller (Dual_Tests.Fixture);
    package Jet_Caller is new AUnit.Test_Caller (Jet_Tests.Fixture);
    package Caller is new AUnit.Test_Caller (Foundation.Fixture);
@@ -395,6 +398,9 @@ package body Run_Tests is
       Result.Add_Test
         (Distribution_Caller.Create
            ("normal, sampling, second order", Distributions.Check'Access));
+      Result.Add_Test
+        (Coverage_Caller.Create
+           ("student t and coverage", Coverage_Tests.Check'Access));
       Result.Add_Test
         (Jet_Caller.Create
            ("jet replay and properties", Jet_Tests.Check'Access));
