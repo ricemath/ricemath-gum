@@ -66,12 +66,17 @@ package body Jet_Tests is
              (Eval'Access, Args, Index (Parts (2)), Index (Parts (3)),
               Work);
          if Got.Kind /= Success then
+            if Got.Kind = Invalid_Input then
+               return
+                 (Invalid_Input, Got.Name_Length, Got.Reason_Length,
+                  Got.Failure);
+            end if;
             return
-              (Got.Kind, Got.Name_Length, Got.Reason_Length, Got.Failure);
+              (No_Value, 0, Got.Reason_Length, Got.Failure);
          end if;
          declare
             F : constant String := Parts (4);
-            G : Derivatives renames Got.Data;
+            G : constant Derivatives := Got.Data;
          begin
             return
               (Success, 0, 0,
@@ -99,6 +104,7 @@ package body Jet_Tests is
            (Got.Kind = Invalid_Input and then Got.Failure.Name = Name,
             "validation order " & Name);
       end Bad;
+      procedure Properties;
       procedure Properties is
          Work : Jet_Array (1 .. 2);
          One_Work : Jet_Array (1 .. 1);
@@ -106,6 +112,7 @@ package body Jet_Tests is
          A, B : Jet := Constant_Jet (1.0);
          P    : Jet;
          Z    : Jet := Constant_Jet (0.0);
+         Slots : constant array (0 .. 3) of Natural := [0, 1, 3, 6];
          Want : constant Real_Array (0 .. 9) :=
            [1.0, 1.0, 1.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0];
       begin
@@ -136,7 +143,7 @@ package body Jet_Tests is
          for N in 0 .. 3 loop
             for Slot in 0 .. 3 loop
                Assert
-                 (Powi (Z, N).Coefficients ((0, 1, 3, 6) (Slot + 1)) =
+                 (Powi (Z, N).Coefficients (Slots (Slot)) =
                   (if N = Slot then 1.0 else 0.0),
                   "zero base powers");
             end loop;
