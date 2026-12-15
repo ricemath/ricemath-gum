@@ -46,3 +46,4 @@ The final retry again passed all 166 Python tests and built the wheel; installed
 About five minutes remain in the session. Ada scope is complete and the final diff is clean; waiting for the gate to reach its confirmed Wine environment blocker.
 - 2026-12-15T07:31:38Z launcher: no commit for 60 s; 2186 s elapsed. Files changed so far: CHANGELOG.md, ada/src/ricemath_gum-combine.adb, ada/src/ricemath_gum-combine.ads, ada/tests/combine_more_tests.adb, ada/tests/combine_more_tests.ads, ada/tests/combine_tests.adb, ada/tests/run_tests.adb, docs/worker-notes/demand-982ddb77f1284d0cbd83193caf1fafd6.md, src/batch.rs, src/batch/kernel.rs, src/simd/aarch64.rs, src/simd/mod.rs.
 Installed-wheel replay passed all three tests again; MATLAB lint passed and the gate is approaching its final XLL stage.
+MATLAB package checks are still running; no Ada source edits are pending. Full-gate completion remains blocked by the confirmed Wine runtime permission issue.
