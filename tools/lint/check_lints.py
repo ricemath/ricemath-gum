@@ -199,9 +199,9 @@ def unsafe_policy(root: pathlib.Path, faults: list[str]) -> None:
     lib_text = (root / "src" / "lib.rs").read_text(encoding="utf-8")
     lib_lines = [line.strip() for line in lib_text.splitlines()]
     faults.extend(f"src/lib.rs: needs {line}" for line in UNSAFE_LINES if line not in lib_lines)
-    for old in ("#![forbid(unsafe_code)]", "#![deny(unsafe_code)]"):
-        if old in lib_lines:
-            faults.append(f"src/lib.rs: {old} is not allowed; use the two cfg_attr lines")
+    faults.extend(f"src/lib.rs: {old} is not allowed; use the two cfg_attr lines"
+                  for old in ("#![forbid(unsafe_code)]", "#![deny(unsafe_code)]")
+                  if old in lib_lines)
     if not SIMD_MOD_RE.search(lib_text):
         faults.append('src/lib.rs: needs #[cfg(feature = "simd")] and the one '
                       "expect(unsafe_code, ...) on mod simd;")
