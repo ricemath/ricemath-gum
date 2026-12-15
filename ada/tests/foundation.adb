@@ -47,9 +47,12 @@ package body Foundation is
 
    generic
       type Real is digits <>;
-   procedure Check_Real (Bits : Positive);
+   procedure Check_Real
+     (Bits : Positive; Min_Exponent, Max_Exponent : Integer);
 
-   procedure Check_Real (Bits : Positive) is
+   procedure Check_Real
+     (Bits : Positive; Min_Exponent, Max_Exponent : Integer)
+   is
       package N is new Ricemath_Gum.Numerics (Real);
       use N;
       procedure Equal (Actual, Expected : Real; Message : String);
@@ -70,15 +73,9 @@ package body Foundation is
       Equal (Two, 2.0, "two");
       Equal (Half, 0.5, "half");
       Equal (Pi, Real (Pi_64), "pi rounds from f64");
-      if Bits = 24 then
-         Equal (Epsilon, 2.0**(-23), "f32 epsilon");
-         Equal (Max, Real ((2.0 - 2.0**(-23)) * 2.0**127), "f32 max");
-         Equal (Min_Positive, 2.0**(-126), "f32 min normal");
-      else
-         Equal (Epsilon, 2.0**(-52), "f64 epsilon");
-         Equal (Max, Real ((2.0 - 2.0**(-52)) * 2.0**1023), "f64 max");
-         Equal (Min_Positive, 2.0**(-1022), "f64 min normal");
-      end if;
+      Equal (Epsilon, 2.0**(1 - Bits), "epsilon");
+      Equal (Max, (2.0 - 2.0**(1 - Bits)) * 2.0**Max_Exponent, "max");
+      Equal (Min_Positive, 2.0**Min_Exponent, "min normal");
       Assert (Mantissa_Digits = Bits, "mantissa");
       Assert (not (NaN <= Zero) and not (NaN >= Zero), "NaN");
       Assert (Infinity > Max, "infinity");
@@ -90,7 +87,7 @@ package body Foundation is
       procedure Check_Float is new Check_Real (Float);
       procedure Check_Long is new Check_Real (Long_Float);
    begin
-      Check_Float (24);
-      Check_Long (53);
+      Check_Float (24, -126, 127);
+      Check_Long (53, -1022, 1023);
    end Check_Numerics;
 end Foundation;
