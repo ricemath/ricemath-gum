@@ -523,7 +523,7 @@ fn readme_example_1() -> Result<(), ricemath_gum::Error> {
         match combined_standard_uncertainty(&c, &u) {
             Ok(uc) => println!("combined = {uc}"),
             Err(Error::InvalidInput { name, reason }) => {
-                println!("bad input {name}: {reason}")
+                println!("bad input {name}: {reason}");
             }
             Err(error) => println!("error: {error}"),
         }

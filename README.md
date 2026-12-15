@@ -93,7 +93,7 @@ let u = [0.1, -0.2]; // A negative standard uncertainty is not valid.
 match combined_standard_uncertainty(&c, &u) {
     Ok(uc) => println!("combined = {uc}"),
     Err(Error::InvalidInput { name, reason }) => {
-        println!("bad input {name}: {reason}")
+        println!("bad input {name}: {reason}");
     }
     Err(error) => println!("error: {error}"),
 }
