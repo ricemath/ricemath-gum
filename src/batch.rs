@@ -93,6 +93,22 @@ pub(crate) enum Op {
 
 /// Force the scalar kernel (`true`) or allow the SIMD kernel (`false`). A test hook; the state
 /// is global to the process.
+///
+/// # Usage
+/// Call it in a test to compare the kernels. Call it with `false` to undo it.
+/// # Examples
+/// ```
+/// ricemath_gum::batch::force_scalar_kernel(true);
+/// assert_eq!(ricemath_gum::batch::batch_kernel(), "scalar");
+/// ricemath_gum::batch::force_scalar_kernel(false);
+/// ```
+/// # Citation
+/// Source: none; this item is a design of the crate, with no published source; locator: missing;
+/// read: none.
+/// # Precision
+/// N/A: it changes the kernel, not the bits of a result.
+/// # See also
+/// [`batch_kernel`] names the kernel that runs.
 #[cfg(feature = "simd")]
 #[doc(hidden)]
 pub fn force_scalar_kernel(on: bool) {
