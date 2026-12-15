@@ -19,3 +19,4 @@ Full gate stopped at Go staticcheck because its default cache is read-only. Retr
 Gate retry is running with writable process-local caches; no repository configuration was changed.
 The retry passed the Rust and C checks and reached Go lint with writable caches; waiting for the remaining gate stages.
 Go lint reported zero issues; the configured race tests are running.
+Go race tests and benchmarks passed; gate is checking standalone and cross builds before the other language ports.
