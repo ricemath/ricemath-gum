@@ -31,7 +31,9 @@ package body Ricemath_Gum.Float_Helpers is
    function Exp_M1 (X : Real) return Real is
       Term, Sum : Real := X;
    begin
-      if abs X > 0.5 then
+      if X = 0.0 then
+         return X;
+      elsif abs X > 0.5 then
          return Exp (X) - 1.0;
       end if;
       for I in 2 .. 100 loop
@@ -58,7 +60,13 @@ package body Ricemath_Gum.Float_Helpers is
       if Power = 0.0 or else X = 1.0 then
          return 1.0;
       elsif X = 0.0 then
-         return (if Power < 0.0 then N.Infinity else X);
+         if Is_NaN (Power) then
+            return Power;
+         end if;
+         return
+           Real'Copy_Sign
+             ((if Power < 0.0 then N.Infinity else 0.0),
+              (if abs Real'Remainder (Power, 2.0) = 1.0 then X else 1.0));
       elsif X < 0.0 and then Floor (Power) /= Power then
          return N.NaN;
       end if;
@@ -77,7 +85,12 @@ package body Ricemath_Gum.Float_Helpers is
       Base   : Real := X;
       Result : Real := 1.0;
    begin
-      if P < 0 then
+      if X = 0.0 and then P < 0 then
+         return
+           (if P mod 2 = 1
+            then Real'Copy_Sign (N.Infinity, X)
+            else N.Infinity);
+      elsif P < 0 then
          Base := 1.0 / Base;
          P := -P;
       end if;

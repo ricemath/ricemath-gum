@@ -163,6 +163,10 @@ package body Fixture_Tests is
         (Real'Copy_Sign (1.0, Maximum (0.0, Negzero)) < 0.0,
          "equal maximum selects second");
       Assert (Is_NaN (Powf (-2.0, 0.5)), "power domain");
+      Assert (not Is_Finite (Powi (Negzero, -3)), "zero pole");
+      Assert
+        (Real'Copy_Sign (1.0, Exp_M1 (Negzero)) < 0.0,
+         "expm1 signed zero");
       Assert (abs (Powi (-2.0, -3) + 0.125) <= 0.0, "negative power");
       Assert (abs (To_F64 (From_U32 (7)) - 7.0) <= 0.0, "conversion");
       Assert (Is_NaN (Real (Fixtures.Number ("nan"))), "parse nan");
