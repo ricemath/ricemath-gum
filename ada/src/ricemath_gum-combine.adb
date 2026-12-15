@@ -31,7 +31,6 @@ package body Ricemath_Gum.Combine is
    is (No_Value, 0, Reason'Length, No_Value_Error (Reason));
    function Success_Of (X : Real) return Real_Result
    is (Success, 0, 0, X);
-   --  The result must be a finite value of the type.
    function Value_Of (X : Real) return Real_Result
    is (if abs X <= Real'Last
        then Success_Of (X)
@@ -65,8 +64,6 @@ package body Ricemath_Gum.Combine is
          else Fail ("u", "each value must be finite and at least 0"));
    end Check_C_U;
 
-   --  The matrix is Dim x Dim, finite, symmetric, with a diagonal that
-   --  Rule accepts.
    function Check_Matrix
      (Name   : String;
       M      : Real_Array;
@@ -104,9 +101,6 @@ package body Ricemath_Gum.Combine is
       return Ok;
    end Check_Matrix;
 
-   --  s = sum_i sum_(j >= i) g_ij, g_ij = (w_i w_j) e_ij, doubled for
-   --  j > i. A negative s with |s| <= n^2 eps sum |g_ij| is 0
-   --  (rounding); a larger negative s is No_Value.
    function Quadratic_Form
      (W   : not null access function (I : Natural) return Real;
       E   : not null access function (I, J : Natural) return Real;
@@ -140,8 +134,14 @@ package body Ricemath_Gum.Combine is
            & "(it is not positive semidefinite)");
    end Quadratic_Form;
 
-   function Max_Abs (S : Real_Array) return Real
-   is ([for X of S => abs X]'Reduce (Real'Max, 0.0));
+   function Max_Abs (S : Real_Array) return Real is
+      M : Real := 0.0;
+   begin
+      for X of S loop
+         M := Real'Max (M, abs X);
+      end loop;
+      return M;
+   end Max_Abs;
    function Combined_Standard_Uncertainty
      (C, U : Real_Array) return Real_Result
    is
@@ -253,8 +253,6 @@ package body Ricemath_Gum.Combine is
       end;
    end Combined_Standard_Uncertainty_Covariance;
 
-   --  The product of four finite factors, without overflow of the
-   --  partial products: mantissas multiply, exponents add.
    function Covariance_Product (Factors : Real_Array) return Real_Result is
       Mantissa : Long_Float := 1.0;
       Exponent : Integer := 0;
@@ -271,7 +269,6 @@ package body Ricemath_Gum.Combine is
       return Value_Of (Real (Scaled));
    end Covariance_Product;
 
-   --  The scaled quadratic form of rows I and J of C against V.
    function Row_Sum
      (C, V       : Real_Array;
       Row_I      : Natural;
