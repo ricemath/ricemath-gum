@@ -26,3 +26,4 @@ Wheel replay passed. The gate has reached MATLAB/Octave checks; no source change
 MATLAB/Octave and Excel checks passed. The gate is running XLL checks.
 The gate reached Wine but its runtime directory is read-only; retrying with XDG_RUNTIME_DIR under target, without configuration changes.
 - 2026-12-15T07:57:09Z launcher: no commit for 60 s; 1337 s elapsed. Files changed so far: CHANGELOG.md, ada/src/ricemath_gum-combine.adb, ada/src/ricemath_gum-combine.ads, ada/src/ricemath_gum-float_helpers.adb, ada/src/ricemath_gum-float_helpers.ads, ada/tests/combine_tests.adb, ada/tests/combine_tests.ads, ada/tests/fixture_tests.adb, ada/tests/fixture_tests.ads, ada/tests/fixtures.adb, ada/tests/fixtures.ads, ada/tests/run_tests.adb.
+The gate rerun passed Rust, C, and Go with writable cache and runtime directories. Source files are unchanged.
