@@ -51,7 +51,8 @@ package body Engine_Tests is
       Model  : Fixtures.Strings.Vector;
       Report : F.Report;
 
-      function Of_Failure (Failure : Ricemath_Gum.Error) return Real_Result;
+      function Of_Failure
+        (Failure : Ricemath_Gum.Error) return Real_Result;
       function Of_Failure (Failure : Ricemath_Gum.Error) return Real_Result
       is
       begin
@@ -101,7 +102,8 @@ package body Engine_Tests is
          elsif M = "product" then
             return X (A) * X (A + 1) / X (A + 2);
          elsif M = "power" then
-            return Powi (X (A), 2) * Sqrt (X (A + 1)) / Powi (X (A + 2), 3);
+            return
+              Powi (X (A), 2) * Sqrt (X (A + 1)) / Powi (X (A + 2), 3);
          elsif M = "decay" then
             return X (A) * Exp (-(X (A + 1) * X (A + 2)));
          elsif M = "trig" then
@@ -163,16 +165,14 @@ package body Engine_Tests is
       is
          P       : constant Fixtures.Strings.Vector :=
            Fixtures.Split (V, '/');
-         Trials  : constant Natural :=
-           Natural'Value (Tail (P (4)));
+         Trials  : constant Natural := Natural'Value (Tail (P (4)));
          Values  : Real_Array (0 .. Trials - 1) := [others => 0.0];
          X       : Real_Array (0 .. Size - 1) := [others => 0.0];
          Output  : Mc_Summary;
          Failure : Ricemath_Gum.Error;
       begin
          Model := P;
-         State :=
-           Interfaces.Unsigned_64'Value (Tail (P (3)));
+         State := Interfaces.Unsigned_64'Value (Tail (P (3)));
          Mc.Monte_Carlo_Fixed
            (Plain_Model'Access,
             Inputs_Of (P (2), A),
@@ -201,8 +201,7 @@ package body Engine_Tests is
          Failure : Ricemath_Gum.Error;
       begin
          Model := P;
-         State :=
-           Interfaces.Unsigned_64'Value (Tail (P (3)));
+         State := Interfaces.Unsigned_64'Value (Tail (P (3)));
          Mc.Monte_Carlo_Adaptive
            (Plain_Model'Access,
             Inputs_Of (P (2), A),
@@ -279,7 +278,9 @@ package body Engine_Tests is
       begin
          return
            W.Effective_Degrees_Of_Freedom
-             (A (B0 .. B0 + Size - 1), A (B0 + Size .. U_End - 1), A (U_End .. A'Last));
+             (A (B0 .. B0 + Size - 1),
+              A (B0 + Size .. U_End - 1),
+              A (U_End .. A'Last));
       end Effective;
 
       function Type_B
@@ -297,33 +298,50 @@ package body Engine_Tests is
 
       procedure Properties;
       procedure Properties is
-         Got : Real_Result;
+         Got        : Real_Result;
          Out_Values : Real_Array (1 .. 3) := [others => 0.0];
-         Share : Real_Result;
+         Share      : Real_Result;
       begin
          --  Given one term, when nu_eff is found, then it equals nu.
          Got := W.Effective_Degrees_Of_Freedom ([2.0], [0.5], [7.0]);
-         Assert (Got.Kind = Success and then Close (Got.Value, 7.0, 4.0), "one term");
+         Assert
+           (Got.Kind = Success and then Close (Got.Value, 7.0, 4.0),
+            "one term");
          --  Given infinite nu, then nu_eff is infinite.
-         Got := W.Effective_Degrees_Of_Freedom
-             ([1.0, -2.0, 3.0], [0.5, 1.0, 2.0], [Infinity, Infinity, Infinity]);
-         Assert (Got.Kind = Success and then Got.Value = Infinity, "infinite");
+         Got :=
+           W.Effective_Degrees_Of_Freedom
+             ([1.0, -2.0, 3.0],
+              [0.5, 1.0, 2.0],
+              [Infinity, Infinity, Infinity]);
+         Assert
+           (Got.Kind = Success and then Got.Value = Infinity, "infinite");
          --  Given large c, then the scaled form avoids overflow.
-         Got := W.Effective_Degrees_Of_Freedom
+         Got :=
+           W.Effective_Degrees_Of_Freedom
              ([1.0E15, 1.0E15], [1.0, 1.0], [3.0, 3.0]);
-         Assert (Got.Kind = Success and then Close (Got.Value, 6.0, 16.0), "scaled");
+         Assert
+           (Got.Kind = Success and then Close (Got.Value, 6.0, 16.0),
+            "scaled");
          --  Given checks, then each fails in order.
-         Got := W.Effective_Degrees_Of_Freedom ([NaN], [1 .. 0 => 0.0], [1 .. 0 => 0.0]);
-         Assert (Got.Kind = Invalid_Input and then Got.Failure.Name = "c", "c");
+         Got :=
+           W.Effective_Degrees_Of_Freedom
+             ([NaN], [1 .. 0 => 0.0], [1 .. 0 => 0.0]);
+         Assert
+           (Got.Kind = Invalid_Input and then Got.Failure.Name = "c", "c");
          Got := W.Effective_Degrees_Of_Freedom ([1.0], [-1.0], [0.0]);
-         Assert (Got.Kind = Invalid_Input and then Got.Failure.Name = "u", "u");
+         Assert
+           (Got.Kind = Invalid_Input and then Got.Failure.Name = "u", "u");
          Got := W.Effective_Degrees_Of_Freedom ([0.0], [0.0], [NaN]);
-         Assert (Got.Kind = Invalid_Input and then Got.Failure.Name = "nu", "nu");
+         Assert
+           (Got.Kind = Invalid_Input and then Got.Failure.Name = "nu",
+            "nu");
          --  Given relative uncertainty, then nu = 1 / (2 r^2).
          Got := W.Type_B_Degrees_Of_Freedom (0.5);
-         Assert (Got.Kind = Success and then Got.Value = 2.0, "type b 0.5");
+         Assert
+           (Got.Kind = Success and then Got.Value = 2.0, "type b 0.5");
          Got := W.Type_B_Degrees_Of_Freedom (0.0);
-         Assert (Got.Kind = Success and then Got.Value = Infinity, "type b 0");
+         Assert
+           (Got.Kind = Success and then Got.Value = Infinity, "type b 0");
          Got := W.Type_B_Degrees_Of_Freedom (-0.5);
          Assert
            (Got.Kind = Invalid_Input
@@ -331,42 +349,80 @@ package body Engine_Tests is
             "type b negative");
          --  Given half-width a, then the Type B distributions agree.
          Got := W.Type_B_Rectangular (3.0);
-         Assert (Got.Kind = Success and then Close (Got.Value, 3.0 / Sqrt (3.0), 4.0), "rect");
+         Assert
+           (Got.Kind = Success
+            and then Close (Got.Value, 3.0 / Sqrt (3.0), 4.0),
+            "rect");
          Got := W.Type_B_Triangular (6.0);
-         Assert (Got.Kind = Success and then Close (Got.Value, 6.0 / Sqrt (6.0), 4.0), "tri");
+         Assert
+           (Got.Kind = Success
+            and then Close (Got.Value, 6.0 / Sqrt (6.0), 4.0),
+            "tri");
          Got := W.Type_B_Arcsine (2.0);
-         Assert (Got.Kind = Success and then Close (Got.Value, 2.0 / Sqrt (2.0), 4.0), "arc");
+         Assert
+           (Got.Kind = Success
+            and then Close (Got.Value, 2.0 / Sqrt (2.0), 4.0),
+            "arc");
          Got := W.Type_B_Rectangular (-1.0);
-         Assert (Got.Kind = Invalid_Input and then Got.Failure.Name = "half_width", "a");
+         Assert
+           (Got.Kind = Invalid_Input
+            and then Got.Failure.Name = "half_width",
+            "a");
          Got := W.Type_B_Trapezoidal (1.0, 1.5);
-         Assert (Got.Kind = Invalid_Input and then Got.Failure.Name = "beta", "beta");
+         Assert
+           (Got.Kind = Invalid_Input and then Got.Failure.Name = "beta",
+            "beta");
          Got := W.Type_B_Trapezoidal (1.0, 0.0);
-         Assert (Got.Kind = Success and then Close (Got.Value, 1.0 / Sqrt (6.0), 4.0), "beta 0");
+         Assert
+           (Got.Kind = Success
+            and then Close (Got.Value, 1.0 / Sqrt (6.0), 4.0),
+            "beta 0");
          Got := W.Type_B_Curvilinear_Trapezoidal (1.0, 2.0);
-         Assert (Got.Kind = Invalid_Input and then Got.Failure.Name = "d", "d");
+         Assert
+           (Got.Kind = Invalid_Input and then Got.Failure.Name = "d", "d");
          Got := W.Type_B_Curvilinear_Trapezoidal (1.0, 0.0);
-         Assert (Got.Kind = Success and then Close (Got.Value, 1.0 / Sqrt (3.0), 4.0), "d 0");
+         Assert
+           (Got.Kind = Success
+            and then Close (Got.Value, 1.0 / Sqrt (3.0), 4.0),
+            "d 0");
          --  Given c and u, then contributions and shares agree.
-         Share := B.Uncertainty_Contributions ([3.0, -4.0, 0.0], [1.0, 1.0, 1.0], Out_Values);
+         Share :=
+           B.Uncertainty_Contributions
+             ([3.0, -4.0, 0.0], [1.0, 1.0, 1.0], Out_Values);
          Assert
            (Share.Kind = Success
-            and then Out_Values (1) = 3.0 and then Out_Values (2) = 4.0
+            and then Out_Values (1) = 3.0
+            and then Out_Values (2) = 4.0
             and then Close (Share.Value, 5.0, 4.0),
             "contributions");
-         Share := B.Contribution_Shares ([3.0, -4.0, 0.0], [1.0, 1.0, 1.0], Out_Values);
+         Share :=
+           B.Contribution_Shares
+             ([3.0, -4.0, 0.0], [1.0, 1.0, 1.0], Out_Values);
          Assert
            (Share.Kind = Success
             and then Close (Out_Values (1), 9.0 / 25.0, 4.0)
             and then Close (Out_Values (2), 16.0 / 25.0, 4.0),
             "shares");
-         Share := B.Contribution_Shares ([0.0, 0.0, 0.0], [1.0, 1.0, 1.0], Out_Values);
+         Share :=
+           B.Contribution_Shares
+             ([0.0, 0.0, 0.0], [1.0, 1.0, 1.0], Out_Values);
          Assert (Share.Kind = No_Value, "zero shares");
-         Share := B.Contribution_Shares ([1.0, 1.0], [1.0, 1.0], Out_Values);
-         Assert (Share.Kind = Invalid_Input and then Share.Failure.Name = "out", "out length");
-         Share := B.Relative_Uncertainty_Power_Model ([1.0, 2.0], [2.0, 4.0], [0.2, 0.4]);
-         Assert (Share.Kind = Success and then Close (Share.Value, Sqrt (0.01 + 0.04), 4.0), "power model");
+         Share :=
+           B.Contribution_Shares ([1.0, 1.0], [1.0, 1.0], Out_Values);
+         Assert
+           (Share.Kind = Invalid_Input and then Share.Failure.Name = "out",
+            "out length");
+         Share :=
+           B.Relative_Uncertainty_Power_Model
+             ([1.0, 2.0], [2.0, 4.0], [0.2, 0.4]);
+         Assert
+           (Share.Kind = Success
+            and then Close (Share.Value, Sqrt (0.01 + 0.04), 4.0),
+            "power model");
          Share := B.Relative_Uncertainty_Power_Model ([1.0], [0.0], [0.2]);
-         Assert (Share.Kind = Invalid_Input and then Share.Failure.Name = "x", "x zero");
+         Assert
+           (Share.Kind = Invalid_Input and then Share.Failure.Name = "x",
+            "x zero");
       end Properties;
 
       procedure Monte_Carlo_Properties;
@@ -383,37 +439,83 @@ package body Engine_Tests is
          Model := Fixtures.Split ("first", '/');
          --  Given one seed twice, when run, then the summaries agree.
          State := 31;
-         Mc.Monte_Carlo_Fixed (Plain_Model'Access, Inputs, Next'Access, 0.95, X, Values, First, Failure);
+         Mc.Monte_Carlo_Fixed
+           (Plain_Model'Access,
+            Inputs,
+            Next'Access,
+            0.95,
+            X,
+            Values,
+            First,
+            Failure);
          Assert (Failure.Kind = Success, "fixed runs");
          State := 31;
-         Mc.Monte_Carlo_Fixed (Plain_Model'Access, Inputs, Next'Access, 0.95, X, Values, Second, Failure);
+         Mc.Monte_Carlo_Fixed
+           (Plain_Model'Access,
+            Inputs,
+            Next'Access,
+            0.95,
+            X,
+            Values,
+            Second,
+            Failure);
          Assert (Failure.Kind = Success and then First = Second, "seed");
          --  Given no inputs, p outside (0, 1), then the errors follow.
-         Mc.Monte_Carlo_Fixed (Plain_Model'Access, Empty, Next'Access, 0.95, X, Values, Second, Failure);
-         Assert (Failure.Kind = Invalid_Input and then Failure.Name = "inputs", "inputs");
-         Mc.Monte_Carlo_Fixed (Plain_Model'Access, Inputs, Next'Access, 1.0, X, Values, Second, Failure);
-         Assert (Failure.Kind = Invalid_Input and then Failure.Name = "p", "p");
+         Mc.Monte_Carlo_Fixed
+           (Plain_Model'Access,
+            Empty,
+            Next'Access,
+            0.95,
+            X,
+            Values,
+            Second,
+            Failure);
+         Assert
+           (Failure.Kind = Invalid_Input and then Failure.Name = "inputs",
+            "inputs");
+         Mc.Monte_Carlo_Fixed
+           (Plain_Model'Access,
+            Inputs,
+            Next'Access,
+            1.0,
+            X,
+            Values,
+            Second,
+            Failure);
+         Assert
+           (Failure.Kind = Invalid_Input and then Failure.Name = "p", "p");
       end Monte_Carlo_Properties;
    begin
       Report := F.Run (Path, "monte_carlo_fixed", Fixed'Access);
       Assert
-        (Report.Rows = 34 and then Report.Error_Rows = 2 and then Report.Failures = 0,
+        (Report.Rows = 34
+         and then Report.Error_Rows = 2
+         and then Report.Failures = 0,
          "monte_carlo_fixed replay");
       Report := F.Run (Path, "monte_carlo_adaptive", Adaptive'Access);
       Assert
-        (Report.Rows = 15 and then Report.Error_Rows = 3 and then Report.Failures = 0,
+        (Report.Rows = 15
+         and then Report.Error_Rows = 3
+         and then Report.Failures = 0,
          "monte_carlo_adaptive replay");
       Report := F.Run (Path, "uncertainty_budget", Budget_Row'Access);
       Assert
-        (Report.Rows = 34 and then Report.Error_Rows = 4 and then Report.Failures = 0,
+        (Report.Rows = 34
+         and then Report.Error_Rows = 4
+         and then Report.Failures = 0,
          "uncertainty_budget replay");
-      Report := F.Run (Path, "effective_degrees_of_freedom", Effective'Access);
+      Report :=
+        F.Run (Path, "effective_degrees_of_freedom", Effective'Access);
       Assert
-        (Report.Rows = 27 and then Report.Error_Rows = 7 and then Report.Failures = 0,
+        (Report.Rows = 27
+         and then Report.Error_Rows = 7
+         and then Report.Failures = 0,
          "effective replay");
       Report := F.Run (Path, "type_b_degrees_of_freedom", Type_B'Access);
       Assert
-        (Report.Rows = 14 and then Report.Error_Rows = 4 and then Report.Failures = 0,
+        (Report.Rows = 14
+         and then Report.Error_Rows = 4
+         and then Report.Failures = 0,
          "type b replay");
       Properties;
       Monte_Carlo_Properties;
