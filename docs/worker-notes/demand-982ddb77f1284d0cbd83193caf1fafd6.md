@@ -18,3 +18,4 @@ Full gate stopped at Go staticcheck because its default cache is read-only. Retr
 - 2026-12-15T07:07:20Z launcher: no commit for 60 s; 728 s elapsed. Files changed so far: CHANGELOG.md, ada/src/ricemath_gum-combine.adb, ada/src/ricemath_gum-combine.ads, ada/tests/combine_more_tests.adb, ada/tests/combine_more_tests.ads, ada/tests/combine_tests.adb, ada/tests/run_tests.adb, docs/worker-notes/demand-982ddb77f1284d0cbd83193caf1fafd6.md, src/batch.rs, src/batch/kernel.rs, src/simd/aarch64.rs, src/simd/mod.rs.
 Gate retry is running with writable process-local caches; no repository configuration was changed.
 The retry passed the Rust and C checks and reached Go lint with writable caches; waiting for the remaining gate stages.
+Go lint reported zero issues; the configured race tests are running.
