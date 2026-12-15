@@ -11,7 +11,8 @@ with AUnit.Test_Suites;
 procedure Run_Tests is
 
    package Foundation is
-      type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
+      type Fixture is new AUnit.Test_Fixtures.Test_Fixture
+      with null record;
       procedure Check_Version (Object : in out Fixture);
       procedure Check_Errors (Object : in out Fixture);
       procedure Check_Numerics (Object : in out Fixture);
@@ -46,13 +47,16 @@ procedure Run_Tests is
          pragma Unreferenced (Object);
       begin
          --  Given each error, when formatted, then Rust text agrees.
-         Assert (Text (Invalid ("c", "x")) = "invalid input c: x", "invalid");
+         Assert
+           (Text (Invalid ("c", "x")) = "invalid input c: x", "invalid");
          Assert (Text (No_Value_Error ("r")) = "no value: r", "no value");
          Assert
-           (Text (No_Convergence_Error ("r")) = "no convergence: r", "limit");
+           (Text (No_Convergence_Error ("r")) = "no convergence: r",
+            "limit");
          Assert
            (Text (Invalid ("", "")) = "invalid input : ", "empty fields");
-         Assert (Text (No_Value_Error ("")) = "no value: ", "empty reason");
+         Assert
+           (Text (No_Value_Error ("")) = "no value: ", "empty reason");
          Assert
            (Text (No_Convergence_Error ("")) = "no convergence: ",
             "empty limit");

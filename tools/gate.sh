@@ -417,7 +417,7 @@ fi
 
 step "Ada: gnatformat --check"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
-  gnatformat --check --width 75 ada/src/*.ads ada/src/*.adb ada/tests/*.adb
+  gnatformat --check --width 75 $(find ada -type f \( -name '*.ads' -o -name '*.adb' \))
 else
   echo "SKIPPED: gnatformat"
 fi

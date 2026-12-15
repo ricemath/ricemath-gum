@@ -1,3 +1,6 @@
+with Ada.Unchecked_Conversion;
+with System;
+
 --  Copyright (c) 2026 Kevin J. Rice
 
 package Ricemath_Gum
@@ -57,16 +60,29 @@ is
       end case;
    end record;
 
-   --  IEEE encodings require a representation conversion outside SPARK.
-
+   --  IEEE representations are outside SPARK proof.
    generic
       type Real is digits <>;
    package IEEE with SPARK_Mode => Off is
-      function Special (Not_A_Number : Boolean) return Real;
+      type Bits is array (1 .. Real'Size) of Boolean with Pack;
+      function Convert is new Ada.Unchecked_Conversion (Bits, Real);
+      use type System.Bit_Order;
+      function Position (Bit : Positive) return Positive
+      is (if System.Default_Bit_Order = System.Low_Order_First
+          then Bit
+          else Real'Size - Bit + 1);
+      function Special (Not_A_Number : Boolean) return Real
+      is (Convert
+            ([for Bit in 1 .. Real'Size =>
+                (Position (Bit) >= Real'Machine_Mantissa
+                 and then Position (Bit) < Real'Size)
+                or else (Not_A_Number
+                         and then Position (Bit)
+                                  = Real'Machine_Mantissa - 1)]));
    end IEEE;
 
    --  Copyright (c) 2026 Kevin J. Rice
-   --  Floating-point arithmetic and IEEE special values are outside SPARK proof.
+   --  Float arithmetic and special values are outside SPARK proof.
 
    generic
       type Real is digits <>;
@@ -117,8 +133,10 @@ is
            Real;
       end record;
       type Type_A is record
-         Mean, Standard_Deviation, Standard_Uncertainty, Degrees_Of_Freedom :
-           Real;
+         Mean,
+         Standard_Deviation,
+         Standard_Uncertainty,
+         Degrees_Of_Freedom : Real;
       end record;
       type Mc_Summary is record
          Mean, Standard_Uncertainty                                 : Real;
