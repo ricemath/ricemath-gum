@@ -14,3 +14,4 @@ Final focused run: all 12 AUnit tests pass in 0.25 seconds, including the Rust f
 Full gate passed the first Rust test and doctest suite; waiting for the remaining configured checks.
 Gate passed standard Rust, SIMD and ARM64 tests; no_std test compilation is in progress. No source changes are pending.
 Gate is still compiling no_std targets; focused tests and formatting remain green, with no further source edits.
+Full gate stopped at Go staticcheck because its default cache is read-only. Retrying with XDG_CACHE_HOME and Go lint caches under target/.
