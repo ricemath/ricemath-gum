@@ -12,3 +12,5 @@ The final size pass removes dependency-only test carryover and keeps all combine
 Focused tests now run after restoring the output finite check after shape validation; the full project gate is running.
 Consolidated all combine scenarios in one AUnit fixture and wrote the property matrix by rows. Focused tests and final size check are running.
 All six consolidated AUnit scenarios pass, including both precision fixture replays. Removing unused replay statistics gives margin for the required notes within the line budget.
+GNAT 14 crashes on a generic reduction expression; restored the explicit max loop. Final verification uses the supported loop form.
+Source formatting and whitespace checks pass; the final gate is running with the explicit max loop and unchanged fixture tolerances.
