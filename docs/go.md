@@ -2,7 +2,7 @@
 
 `go/` is a pure Go port of every public function of the Rust crate. It has no
 cgo and no third-party module. It keeps the steps of the Rust code. The
-library is not published.
+library has its own README in `go/`.
 
 ## Status
 
@@ -21,13 +21,14 @@ library is not published.
 ## Use
 
 The module path is `ricemath.com/gum` and the package
-is `gum`. It needs Go 1.24 or newer and the standard library only. The module
-is not published: use it from a clone, with a `replace` line in your `go.mod`:
+is `gum`. It needs Go 1.24 or newer and the standard library only. Install it
+from the module proxy:
 
-```text
-require ricemath.com/gum v0.0.0
-replace ricemath.com/gum => ../ricemath-gum-rust/go
+```sh
+go get ricemath.com/gum@latest
 ```
+
+See [go/README.md](../go/README.md) for the example and the list of files.
 
 ## API
 

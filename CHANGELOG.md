@@ -1,29 +1,60 @@
-# Changelog
+# Release notes
+
+This file lists what is new for a user of each release.
 
 ## Unreleased
 
-- Python package `python/ricemath_gum/`: ctypes bindings, equal-bit fixture replay and thread tests, checked example in docs/python.md (not published, no wheel).
+These changes are in the repository after the last release:
 
-- C library `capi/` (static and shared library, generated header `capi/include/ricemath_gum.h`, 17 functions in f64 and f32 with C callbacks, optional caller-owned error details, no_std static library, not published).
+- C library: a static and a shared library with a header file, 17 functions in `f64` and `f32`, C callbacks for models, and optional error details that the caller owns. Build it from a checkout. See [docs/c-api.md](docs/c-api.md).
+- Go module: all 43 functions of the Rust crate. Build it from a checkout. See [docs/go.md](docs/go.md).
+- Perl port: pure Perl with no outside dependency. The fixed and adaptive Monte Carlo drivers are missing. See [docs/perl.md](docs/perl.md).
+- MATLAB and Octave binding over the C library. See [docs/matlab.md](docs/matlab.md).
+- Excel add-ins: an Office add-in and an XLL add-in for Windows. See [docs/excel.md](docs/excel.md) and [docs/excel-xll.md](docs/excel-xll.md).
 
-- WebAssembly module `wasm/` with a JavaScript wrapper `wasm/js/` (43 calls in f64 and f32, types check, fixture replay under Node, example in docs/wasm.md, not published).
+## Python 0.1.2 (2026-12-14)
 
-## 0.1.0 (not yet published)
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
 
-- Measurement models use `Float`, `Scalar` and `Model`, for `f64` and `f32`, with `libm` as the only
-  dependency, no allocation, no unsafe code and `no_std` without the default `std` feature.
-- First-order propagation: `combined_standard_uncertainty`,
-  `combined_standard_uncertainty_correlated`, `combined_standard_uncertainty_covariance`.
-- Model derivatives: `sensitivity_coefficients` by dual numbers and `mixed_derivatives` by jets;
-  `second_order_standard_uncertainty` for independent normal inputs.
+## Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch`: `type_b_rectangular_batch`, `type_b_triangular_batch`, `type_b_arcsine_batch` and `type_b_degrees_of_freedom_batch` take a slice and write a slice of results. Each lane has the same bits as the plain function. `batch_kernel` gives the name of the kernel. Errors are of the type `BatchError`. The batch functions are in the Rust library only.
+- No change to the other functions or their results.
+
+## JavaScript and TypeScript 0.1.1 (2026-12-11)
+
+First release of `@ricemath/gum` on npm.
+
+- WebAssembly module with a JavaScript wrapper and TypeScript types.
+- 43 calls, each in `f64` and `f32`.
+- A checked example in [docs/wasm.md](docs/wasm.md).
+
+## Python 0.1.1 (2026-12-11)
+
+First release of `pyrmathgum` on PyPI.
+
+- Python bindings over the C library, with `ctypes`.
+- The same results as the Rust crate, bit for bit.
+- Safe to call from many threads.
+- A checked example in [docs/python.md](docs/python.md).
+
+## Rust 0.1.1 (2026-12-08)
+
+- Second release of the crate `ricemath-gum` on crates.io.
+- The functions and results are the same as in 0.1.0.
+
+## Rust 0.1.0 (2026-12-08)
+
+First release of the crate `ricemath-gum` on crates.io.
+
+- Measurement models use `Float`, `Scalar` and `Model`, for `f64` and `f32`. The only dependency is `libm`. The crate allocates nothing, has no unsafe code and works without the standard library (`no_std`, with the default `std` feature off).
+- First-order propagation: `combined_standard_uncertainty`, `combined_standard_uncertainty_correlated`, `combined_standard_uncertainty_covariance`.
+- Model derivatives: `sensitivity_coefficients` with dual numbers, `mixed_derivatives` with jets, and `second_order_standard_uncertainty` for independent normal inputs.
 - Degrees of freedom: `effective_degrees_of_freedom`, `type_b_degrees_of_freedom`.
 - Distributions: `normal_cdf`, `normal_quantile`, `student_t_cdf`, `student_t_quantile`.
-- Coverage and budgets: `coverage_factor`, `expanded_uncertainty`, `coverage_probability`,
-  `uncertainty_budget`.
-- Sampling and Monte Carlo: `uniform_open`, `sample`, `mc_summary`, `monte_carlo_fixed`,
-  `monte_carlo_adaptive`, using caller-provided random sources and buffers.
-- All 21 functions and their public types are re-exported at the crate root.
-- [Validation report](docs/validation-report.json): deterministic fixture replay for all 21 functions,
-  in both float types, with route O errors, error cases and route X counts; property tests supplement
-  the oracle checks. The README lists the measured agreement; the gate checks the committed report.
-- Release documentation and owner checklist prepared; `publish = false` remains set.
+- Coverage and budgets: `coverage_factor`, `expanded_uncertainty`, `coverage_probability`, `uncertainty_budget`.
+- Sampling and Monte Carlo: `uniform_open`, `sample`, `mc_summary`, `monte_carlo_fixed`, `monte_carlo_adaptive`. You give the random source and the work lists.
+- All 21 functions and their public types are available at the crate root.
+- A [validation report](docs/validation-report.json) shows that each of the 21 functions gives the expected results in both float types.

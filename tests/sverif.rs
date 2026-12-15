@@ -2490,6 +2490,9 @@ fn check_source_members(report: &str) {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for entry in std::fs::read_dir(root.join("src")).unwrap() {
         let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "rs") {
+            continue;
+        }
         let source = std::fs::read_to_string(&path).unwrap();
         let relative = path.strip_prefix(root).unwrap().display().to_string();
         let mut owner = None;

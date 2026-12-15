@@ -267,6 +267,10 @@ PYTHON
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "user pages: plain words, Languages line, footer, banned text (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
@@ -407,11 +411,23 @@ bad="$(grep -rnE '##[[:space:]]*no critic' perl --include='*.pm' --include='*.t'
 if [ -n "$bad" ]; then printf '%s\n' "$bad"; exit 1; fi
 for f in $(perl_files); do perlcritic --profile perl/.perlcriticrc "$f"; done
 
-step "Perl: perltidy -st shows no change"
+step "Perl: perltidy 20260826 -st shows no change"
+perl -MPerl::Tidy -e 'exit($Perl::Tidy::VERSION eq "20260826" ? 0 : 1)' || fail "required perltidy version is 20260826"
 for f in $(perl_files); do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
 
 step "Perl: tests under prove"
 prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball builds and passes its tests outside the repository"
+cpan_src="$(mktemp -d)"
+cpan_out="$(mktemp -d)"
+cp -R perl/. "$cpan_src/"
+(cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist)
+test -f "$cpan_src/Math-RiceMath-Gum-v0.1.2.tar.gz" || fail "tarball Math-RiceMath-Gum-v0.1.2.tar.gz missing"
+tar -xzf "$cpan_src/Math-RiceMath-Gum-v0.1.2.tar.gz" -C "$cpan_out"
+(cd "$cpan_out/Math-RiceMath-Gum-v0.1.2" && perl Makefile.PL && make test)
+(cd "$cpan_out/Math-RiceMath-Gum-v0.1.2" && make distmeta >/dev/null && grep -q ricemath-gum META.json)
+rm -rf "$cpan_src" "$cpan_out"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
 cargo build --offline --locked $J --release -p ricemath-gum-wasm --target wasm32-unknown-unknown
@@ -463,7 +479,7 @@ python3 -I tools/python/stage_lib.py
 WHEELS=(target/wheels/*.whl)
 if [ "${#WHEELS[@]}" -ne 1 ] || [ ! -f "${WHEELS[0]}" ]; then fail "expected exactly one wheel in target/wheels"; fi
 case "${WHEELS[0]}" in
-  target/wheels/pyrmathgum-0.1.1-cp311-abi3-*.whl) ;;
+  target/wheels/pyrmathgum-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name ${WHEELS[0]} (expected an abi3 platform wheel)" ;;
 esac
 WHEEL="$PWD/${WHEELS[0]}"

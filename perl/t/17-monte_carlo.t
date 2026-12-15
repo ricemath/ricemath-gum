@@ -105,10 +105,10 @@ for my $bits ( 64, 32 ) {
     my $sfx    = $bits == 64 ? q{} : '_f32';
     my %wanted = map { $_ => 1 }
         qw(effective_degrees_of_freedom type_b_degrees_of_freedom uncertainty_budget);
-    my $rows = read_rows("$Bin/../../tests/fixtures/values$sfx.tsv");
+    my $rows = read_rows("$Bin/fixtures/values$sfx.tsv");
     $total += replay( [ grep { $wanted{ $_->{function} } } @{$rows} ], \&main_row, 'main' );
     for my $file (qw(contributions type_b)) {
-        $total += replay( read_rows("$Bin/../../tests/data/$file$sfx.tsv"), \&extra_row, 'extra' );
+        $total += replay( read_rows("$Bin/fixtures/$file$sfx.tsv"), \&extra_row, 'extra' );
     }
 }
 is( $total, 470, "all fixture rows replayed" );

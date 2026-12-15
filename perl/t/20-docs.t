@@ -27,6 +27,8 @@ sub same_lines {
     return;
 }
 
+plan( skip_all => 'repository checkout required' )
+    if !-f "$Bin/../../docs/perl.md" || !-f "$Bin/../Makefile.PL";
 my $doc    = read_text("$Bin/../../docs/perl.md");
 my $script = "$Bin/../examples/example.pl";
 my ($code) = $doc =~ /```perl\n(.*?)```/xs;
@@ -48,8 +50,11 @@ if ( defined $expected ) {
     same_lines( $actual, $expected, 'example output', $first );
 }
 for my $name (@Math::RiceMath::Gum::EXPORT_OK) {
-    like( $doc, qr/^\|\s*`\Q$name\E`\s*\|/mx,
-        "Given export $name, when the API table is read, then it has a row" );
+    like(
+        $doc,
+        qr/^\|\s*\[?`\Q$name\E`(?:\]\([^)]*\))?\s*\|/mx,
+        "Given export $name, when the API table is read, then it has a row"
+    );
 }
 done_testing;
 1;
