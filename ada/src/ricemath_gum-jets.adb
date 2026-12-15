@@ -56,6 +56,7 @@ package body Ricemath_Gum.Jets is
       return R;
    end "*";
    --  Arguments: g(a), g'(a), g''(a)/2, g'''(a)/6.
+   function Compose (A : Jet; V, F1, F2, F3 : Real) return Jet;
    function Compose (A : Jet; V, F1, F2, F3 : Real) return Jet is
       D      : Jet := A;
       Square : Jet;
@@ -73,6 +74,7 @@ package body Ricemath_Gum.Jets is
       end loop;
       return R;
    end Compose;
+   function Reciprocal (A : Jet) return Jet;
    function Reciprocal (A : Jet) return Jet is
       R : constant Real := 1.0 / Value (A);
    begin
@@ -82,6 +84,7 @@ package body Ricemath_Gum.Jets is
    is (A * Reciprocal (B));
    function Sqrt_Of (V : Real) return Real
    is (if V >= 0.0 then H.Sqrt (V) else NaN);
+   function Exp_Of (V : Real) return Real;
    function Exp_Of (V : Real) return Real is
    begin
       return H.Exp (V);
@@ -130,6 +133,7 @@ package body Ricemath_Gum.Jets is
           (A, Cos_Of (V), -Sin_Of (V), -Cos_Of (V) * Half,
            Sin_Of (V) / 6.0);
    end Cos;
+   function Power (A, K : Real) return Real;
    function Power (A, K : Real) return Real is
       Negative : constant Boolean :=
         Real'Copy_Sign (1.0, A) < 0.0
@@ -151,6 +155,7 @@ package body Ricemath_Gum.Jets is
    function Powi (A : Jet; K : Integer) return Jet is
       V  : constant Real := Value (A);
       KR : constant Real := Real (Long_Float (K));
+      function Derivative (Order : Natural) return Real;
       function Derivative (Order : Natural) return Real is
          Factor : Real := 1.0;
       begin

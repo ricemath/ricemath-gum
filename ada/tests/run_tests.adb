@@ -1,4 +1,5 @@
 with Dual_Tests;
+with Jet_Tests;
 with Combine_Tests;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -112,6 +113,7 @@ package body Run_Tests is
       end Check_Numerics;
    end Foundation;
    package Dual_Caller is new AUnit.Test_Caller (Dual_Tests.Fixture);
+   package Jet_Caller is new AUnit.Test_Caller (Jet_Tests.Fixture);
    package Caller is new AUnit.Test_Caller (Foundation.Fixture);
    package Combine_Caller is new AUnit.Test_Caller (Combine_Tests.Fixture);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
@@ -137,6 +139,9 @@ package body Run_Tests is
       Result.Add_Test
         (Dual_Caller.Create
            ("dual replay and properties", Dual_Tests.Check'Access));
+      Result.Add_Test
+        (Jet_Caller.Create
+           ("jet replay and properties", Jet_Tests.Check'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
