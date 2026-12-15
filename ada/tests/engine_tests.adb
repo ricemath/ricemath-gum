@@ -1,3 +1,4 @@
+with Ada.Numerics.Generic_Elementary_Functions;
 with AUnit.Assertions;
 with Fixtures;
 with Interfaces;
@@ -12,6 +13,9 @@ package body Engine_Tests is
    use AUnit.Assertions;
    use all type Ricemath_Gum.Status_Kind;
    use type Interfaces.Unsigned_64;
+
+   function Tail (T : String) return String
+   is (T (T'First + 1 .. T'Last));
 
    State : Interfaces.Unsigned_64 := 0;
 
@@ -42,7 +46,8 @@ package body Engine_Tests is
       package W is new Ricemath_Gum.Welch (F.N);
       package B is new Ricemath_Gum.Budget (F.N, D);
       use F.N;
-      use D;
+      package H is new Ada.Numerics.Generic_Elementary_Functions (Real);
+      function Sqrt (X : Real) return Real renames H.Sqrt;
       Model  : Fixtures.Strings.Vector;
       Report : F.Report;
 
@@ -59,7 +64,7 @@ package body Engine_Tests is
                  (No_Convergence,
                   0,
                   Failure.Reason'Length,
-                  No_Convergence_Error (Failure.Reason));
+                  Ricemath_Gum.No_Convergence_Error (Failure.Reason));
 
             when others         =>
                return R.No_Value_Failure (Failure.Reason);
@@ -83,8 +88,9 @@ package body Engine_Tests is
       function Plain_Model (X : Real_Array) return Real
       is (Plain.Eval (Model (1), X));
 
-      function Dual_Model (X : Dual_Array) return Dual;
-      function Dual_Model (X : Dual_Array) return Dual is
+      function Dual_Model (X : D.Dual_Array) return Dual;
+      function Dual_Model (X : D.Dual_Array) return Dual is
+         use D;
          A : constant Natural := X'First;
          function K (V : Real) return Dual
          is (From_Value (V));
@@ -158,7 +164,7 @@ package body Engine_Tests is
          P       : constant Fixtures.Strings.Vector :=
            Fixtures.Split (V, '/');
          Trials  : constant Natural :=
-           Natural'Value (P (4) (P (4)'First + 1 .. P (4)'Last));
+           Natural'Value (Tail (P (4)));
          Values  : Real_Array (0 .. Trials - 1) := [others => 0.0];
          X       : Real_Array (0 .. Size - 1) := [others => 0.0];
          Output  : Mc_Summary;
@@ -166,7 +172,7 @@ package body Engine_Tests is
       begin
          Model := P;
          State :=
-           Interfaces.Unsigned_64'Value (P (3) (P (3)'First + 1 .. P (3)'Last));
+           Interfaces.Unsigned_64'Value (Tail (P (3)));
          Mc.Monte_Carlo_Fixed
            (Plain_Model'Access,
             Inputs_Of (P (2), A),
@@ -196,13 +202,13 @@ package body Engine_Tests is
       begin
          Model := P;
          State :=
-           Interfaces.Unsigned_64'Value (P (3) (P (3)'First + 1 .. P (3)'Last));
+           Interfaces.Unsigned_64'Value (Tail (P (3)));
          Mc.Monte_Carlo_Adaptive
            (Plain_Model'Access,
             Inputs_Of (P (2), A),
             Next'Access,
             A (A'Last),
-            Natural'Value (P (4) (P (4)'First + 1 .. P (4)'Last)),
+            Natural'Value (Tail (P (4))),
             X,
             Values,
             Output,
