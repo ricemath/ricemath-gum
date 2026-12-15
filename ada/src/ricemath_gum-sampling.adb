@@ -7,6 +7,15 @@ package body Ricemath_Gum.Sampling is
    package R is new Ricemath_Gum.Results (N);
    package H is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
+   function Normal_Draw
+     (Next : not null access function return Interfaces.Unsigned_64)
+      return Real;
+   function Gamma
+     (Alpha : Real;
+      Next  : not null access function return Interfaces.Unsigned_64)
+      return Real_Result;
+   function Bounds (Lower, Upper : Real) return Real_Result;
+
    function Uniform_Open (Bits : Interfaces.Unsigned_64) return Real is
       Shifted : constant Interfaces.Unsigned_64 :=
         Interfaces.Shift_Right (Bits, 65 - Mantissa_Digits);
