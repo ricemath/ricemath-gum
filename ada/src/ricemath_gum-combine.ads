@@ -1,5 +1,3 @@
-with Ricemath_Gum.Numerics;
-
 --  Float arithmetic and special values are outside SPARK proof.
 
 generic
