@@ -151,9 +151,13 @@ package body Summary_Tests is
             (4, 0.75, 3, 1),
             (S.Count'Last, 1.0 / Long_Float (S.Count'Last), 1,
              S.Count'Last / 2)];
+      Bad     : constant array (1 .. 4) of Long_Float :=
+           [Long_Float'Last * 2.0, -1.0, -0.5, 4294967296.0];
+      Bad_Pairs : constant array (1 .. 4) of Pair :=
+           [(4, 0.0, 0, 0), (4, 1.0, 0, 0), (4, 2.0, 0, 0), (0, 0.5, 0, 0)];
       begin
          --  Given non-finite or negative values, then no count.
-         for V of [Long_Float'Last * 2.0, -1.0, -0.5, 4294967296.0] loop
+         for V of Bad loop
             S.U32_Floor (V, Floor_V, Found);
             Assert (not Found, "floor domain");
          end loop;
@@ -175,7 +179,7 @@ package body Summary_Tests is
               (Failure.Kind = Success and then Q = E.Q and then Rho = E.R,
                "counts");
          end loop;
-         for E of [(4, 0.0), (4, 1.0), (4, 2.0), (0, 0.5)] loop
+         for E of Bad_Pairs loop
             S.Coverage_Counts (E.M, E.P, Q, Rho, Failure);
             Assert (Failure.Kind = Invalid_Input, "counts error");
          end loop;
