@@ -32,8 +32,11 @@ package Ricemath_Gum.Jets with SPARK_Mode => Off is
    --  A * (1/B), 1/b derived by Taylor rules: quotient units; IEEE errors.
    function "/" (A, B : Jet) return Jet;
    --  g(a)+g'(a)D+g''(a)D^2/2+g'''(a)D^3/6 for each function below.
-   --  sqrt: NaN if a<0. exp: infinity on overflow. ln: NaN if a<0.
-   --  sin, cos: NaN at infinity. powi(k): units^k; constant 1 if k=0.
+   --  sqrt: square root units, NaN if a<0.
+   --  exp: dimensionless, infinity on overflow.
+   --  ln: dimensionless, NaN if a<0, -infinity at zero.
+   --  sin, cos: dimensionless, NaN at infinity.
+   --  powi(k): units^k; constant 1 if k=0; IEEE errors.
    function Sqrt (A : Jet) return Jet;
    function Exp (A : Jet) return Jet;
    function Ln (A : Jet) return Jet;

@@ -140,6 +140,33 @@ package body Dual_Tests is
             end;
          end loop;
       end Algebra;
+      procedure Coefficients;
+      procedure Coefficients is
+         Work : Dual_Array (3 .. 5);
+         C    : Real_Array (8 .. 10);
+         Got  : Real_Result;
+      begin
+         --  Given linear inputs, when seeded, then all coefficients agree.
+         Model := Fixtures.Split ("linear", '/');
+         Got :=
+           Sensitivity_Coefficients
+             (Eval'Access, [1.0, 2.0, 3.0], Work, C);
+         Assert
+           (Got.Kind = Success
+            and then Got.Value = -4.0
+            and then C = Real_Array'[1.0, 2.0, -3.0],
+            "linear seeds");
+         Model := Fixtures.Split ("product2", '/');
+         Got :=
+           Sensitivity_Coefficients
+             (Eval'Access, [2.0, -3.0], Work (3 .. 4), C (8 .. 9));
+         Assert
+           (Got.Kind = Success
+            and then Got.Value = -6.0
+            and then C (8) = -3.0
+            and then C (9) = 2.0,
+            "product seeds");
+      end Coefficients;
       procedure Boundaries;
       procedure Boundaries is
       begin
@@ -179,6 +206,7 @@ package body Dual_Tests is
             and Report.Failures = 0,
             "dual replay");
          Algebra;
+         Coefficients;
          Boundaries;
       end Run;
    end Check_Real;

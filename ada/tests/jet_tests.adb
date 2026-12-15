@@ -144,6 +144,10 @@ package body Jet_Tests is
             and then Got.Data.D_J = 2.0
             and then Got.Data.D_IJ = 1.0
             and then Got.Data.D_II = 0.0
+            and then Got.Data.D_JJ = 0.0
+            and then Got.Data.D_III = 0.0
+            and then Got.Data.D_IIJ = 0.0
+            and then Got.Data.D_IJJ = 0.0
             and then Got.Data.D_JJJ = 0.0,
             "product2");
          Model := Fixtures.Split ("square", '/');

@@ -12,9 +12,9 @@ package body Plain_Models is
          return X (A) * X (A + 1) / X (A + 2);
       elsif Name = "power" then
          return
-           H."**" (X (A), 2.0)
+           H."**" (abs X (A), 2.0)
            * H.Sqrt (X (A + 1))
-           / H."**" (X (A + 2), 3.0);
+           / Real'Copy_Sign (H."**" (abs X (A + 2), 3.0), X (A + 2));
       elsif Name = "decay" then
          return X (A) * H.Exp (-(X (A + 1) * X (A + 2)));
       elsif Name = "trig" then
