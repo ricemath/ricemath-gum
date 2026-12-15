@@ -214,5 +214,10 @@ pub fn type_b_degrees_of_freedom_batch<T: Float>(
     input: &[T],
     out: &mut [T],
 ) -> Result<(), BatchError> {
-    apply(Op::DegreesOfFreedom, input, out, welch::type_b_degrees_of_freedom::<T>)
+    apply(
+        Op::DegreesOfFreedom,
+        input,
+        out,
+        welch::type_b_degrees_of_freedom::<T>,
+    )
 }

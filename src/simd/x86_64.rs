@@ -3,9 +3,9 @@
 //! Each lane does the operations of the scalar code in the same order (no fused multiply-add).
 
 use core::arch::x86_64::{
-    __m256, __m256d, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps,
-    _mm256_mul_pd, _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_sqrt_pd,
-    _mm256_sqrt_ps, _mm256_storeu_pd, _mm256_storeu_ps,
+    __m256, __m256d, _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps, _mm256_mul_pd,
+    _mm256_mul_ps, _mm256_set1_pd, _mm256_set1_ps, _mm256_sqrt_pd, _mm256_sqrt_ps,
+    _mm256_storeu_pd, _mm256_storeu_ps,
 };
 use core::mem::size_of;
 use core::slice::{from_raw_parts, from_raw_parts_mut};
@@ -44,12 +44,28 @@ macro_rules! avx2_kernel {
 }
 
 avx2_kernel!(
-    kernel_f64, f64, __m256d, 4, _mm256_set1_pd, _mm256_sqrt_pd, _mm256_div_pd, _mm256_mul_pd,
-    _mm256_loadu_pd, _mm256_storeu_pd
+    kernel_f64,
+    f64,
+    __m256d,
+    4,
+    _mm256_set1_pd,
+    _mm256_sqrt_pd,
+    _mm256_div_pd,
+    _mm256_mul_pd,
+    _mm256_loadu_pd,
+    _mm256_storeu_pd
 );
 avx2_kernel!(
-    kernel_f32, f32, __m256, 8, _mm256_set1_ps, _mm256_sqrt_ps, _mm256_div_ps, _mm256_mul_ps,
-    _mm256_loadu_ps, _mm256_storeu_ps
+    kernel_f32,
+    f32,
+    __m256,
+    8,
+    _mm256_set1_ps,
+    _mm256_sqrt_ps,
+    _mm256_div_ps,
+    _mm256_mul_ps,
+    _mm256_loadu_ps,
+    _mm256_storeu_ps
 );
 
 /// Run the whole vectors of `src` into `dst`; return the number of lanes written.
