@@ -27,3 +27,4 @@ Repository and standalone Perl tests passed; WebAssembly release build passed an
 WebAssembly replay passed 3833 rows. Gate reported seven existing Python README-test lint findings outside Ada scope, then continued into Python tests.
 Python tests continue without reported failures; Ada code and test results remain unchanged.
 The final Python tests are still running without a reported failure; waiting for the remaining configured gate steps.
+All 166 Python tests passed; the wheel built successfully and installed-package replay is running.
