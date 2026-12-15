@@ -14,3 +14,4 @@ Consolidated all combine scenarios in one AUnit fixture and wrote the property m
 All six consolidated AUnit scenarios pass, including both precision fixture replays. Removing unused replay statistics gives margin for the required notes within the line budget.
 GNAT 14 crashes on a generic reduction expression; restored the explicit max loop. Final verification uses the supported loop form.
 Source formatting and whitespace checks pass; the final gate is running with the explicit max loop and unchanged fixture tolerances.
+The gate hit a read-only Staticcheck cache; retrying with XDG_CACHE_HOME under target. No project configuration changed.
