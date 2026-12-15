@@ -5,10 +5,7 @@ with Interfaces;
 generic
    with package N is new Ricemath_Gum.Numerics (<>);
 package Ricemath_Gum.Sampling with SPARK_Mode => Off is
-   --  The source of random words: each call gives the next 64 bits.
-   type Word_Source is
-     access function return Interfaces.Unsigned_64;
-
+   --  Next gives the next 64 random bits at each call.
    --  (high bits + 1/2) / 2^m in (0,1), exact; m = 53 or 24; no errors.
    function Uniform_Open (Bits : Interfaces.Unsigned_64) return N.Real;
 

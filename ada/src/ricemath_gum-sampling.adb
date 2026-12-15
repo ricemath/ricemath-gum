@@ -6,7 +6,6 @@ package body Ricemath_Gum.Sampling is
    use type Interfaces.Unsigned_64;
    package R is new Ricemath_Gum.Results (N);
    package H is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   type Source is not null access function return Interfaces.Unsigned_64;
 
    function Uniform_Open (Bits : Interfaces.Unsigned_64) return Real is
       Shifted : constant Interfaces.Unsigned_64 :=
