@@ -1,5 +1,3 @@
-with Ada.Text_IO;
-with Ada.Strings.Unbounded;
 with AUnit.Assertions;
 with Fixtures;
 with Ricemath_Gum.Combine;
@@ -13,24 +11,6 @@ is
    use AUnit.Assertions;
    use Ricemath_Gum;
 
-   function Split
-     (Text : String; Sep : Character) return Fixtures.Strings.Vector;
-   function Split
-     (Text : String; Sep : Character) return Fixtures.Strings.Vector
-   is
-      Result : Fixtures.Strings.Vector;
-      Start  : Positive := Text'First;
-   begin
-      for I in Text'Range loop
-         if Text (I) = Sep then
-            Result.Append (Text (Start .. I - 1));
-            Start := I + 1;
-         end if;
-      end loop;
-      Result.Append (Text (Start .. Text'Last));
-      return Result;
-   end Split;
-
    generic
       type Real is digits <>;
    package Matrix_Replay is
@@ -41,12 +21,13 @@ is
       package N is new Numerics (Real);
       package C is new Ricemath_Gum.Combine (N);
       use N;
-      procedure Row (Line : String; Errors : in out Natural);
-      procedure Row (Line : String; Errors : in out Natural) is
-         Fields      : constant Fixtures.Strings.Vector :=
-           Split (Line, ASCII.HT);
+      procedure Row
+        (Fields : Fixtures.Strings.Vector; Errors : in out Natural);
+      procedure Row
+        (Fields : Fixtures.Strings.Vector; Errors : in out Natural)
+      is
          Parts       : constant Fixtures.Strings.Vector :=
-           Split (Fields (3), ',');
+           Fixtures.Split (Fields (3), ',');
          Entry_Index : constant Natural := Natural'Value (Parts (1));
          M           : constant Natural := Natural'Value (Parts (2));
          Dim         : constant Natural := Natural'Value (Fields (2));
@@ -78,17 +59,17 @@ is
                 and then Failure.Name = Fields (4))
                or else (Failure.Kind = No_Value
                         and then Fields (4) = "NoValue"),
-               Line);
+               "matrix error kind or name");
             return;
          end if;
-         Assert (Failure.Kind = Success, Line);
+         Assert (Failure.Kind = Success, "matrix success");
          O := Number (5);
          Scale := Number (6);
          Y := Long_Float (Output (Entry_Index));
          Assert
            (abs (Y - O) <= Number (7) * Long_Float (Epsilon) * Scale,
-            "O: " & Line);
-         Assert (abs (Y - Number (8)) <= 1.0E-6 * Scale, "X: " & Line);
+            "matrix O");
+         Assert (abs (Y - Number (8)) <= 1.0E-6 * Scale, "matrix X");
          for I in 0 .. M - 1 loop
             for J in 0 .. M - 1 loop
                Assert
@@ -101,43 +82,15 @@ is
       end Row;
 
       procedure Run (Path : String) is
-         use Ada.Text_IO;
-         use Ada.Strings.Unbounded;
-         File         : File_Type;
-         Errors, Rows : Natural := 0;
+         Data   : constant Fixtures.Table := Fixtures.Read_Matrix (Path);
+         Errors : Natural := 0;
       begin
-         Open (File, In_File, Path);
-         while not End_Of_File (File) loop
-            declare
-               Line    : constant String := Get_Line (File);
-               Decoded : Unbounded_String;
-               I       : Positive := Line'First;
-            begin
-               if Line'Length > 0 and then Line (Line'First) /= '#' then
-                  --  These generated files encode tabs as two characters.
-                  while I <= Line'Last loop
-                     if I < Line'Last and then Line (I .. I + 1) = "\t"
-                     then
-                        Append (Decoded, ASCII.HT);
-                        I := I + 2;
-                     else
-                        Append (Decoded, Line (I));
-                        I := I + 1;
-                     end if;
-                  end loop;
-                  Row (To_String (Decoded), Errors);
-                  Rows := Rows + 1;
-               end if;
-            end;
+         for Fields of Data.Rows loop
+            Row (Fields, Errors);
          end loop;
-         Close (File);
-         Assert (Rows > Errors and Errors = 8, "matrix fixture counts");
-      exception
-         when others =>
-            if Is_Open (File) then
-               Close (File);
-            end if;
-            raise;
+         Assert
+           (Natural (Data.Rows.Length) > Errors and Errors = 8,
+            "matrix fixture counts");
       end Run;
    end Matrix_Replay;
 
@@ -163,6 +116,12 @@ is
       package C is new Ricemath_Gum.Combine (N);
       package H is new Ricemath_Gum.Float_Helpers (Real);
       use N;
+      function Plain (A, B : Real_Array) return Real_Result
+      renames C.Combined_Standard_Uncertainty;
+      function Corr (A, B, D : Real_Array) return Real_Result
+      renames C.Combined_Standard_Uncertainty_Correlated;
+      function Cov (A, B : Real_Array) return Real_Result
+      renames C.Combined_Standard_Uncertainty_Covariance;
       Cs     : constant Real_Array := [1.5, -2.0, 0.25, 3.0];
       U      : constant Real_Array := [0.1, 0.02, 4.0, 0.5];
       R      : constant Real_Array :=
@@ -184,8 +143,7 @@ is
          1.0];
       V, Eye : Real_Array (0 .. 15) := [others => 0.0];
       Scaled : Real_Array (Cs'Range);
-      Base   : constant Real_Result :=
-        C.Combined_Standard_Uncertainty (Cs, U);
+      Base   : constant Real_Result := Plain (Cs, U);
       Big    : constant Real :=
         (if Real'Digits > 6 then 1.0E200 else 1.0E30);
       function Value (X : Real_Result) return Real;
@@ -205,7 +163,7 @@ is
          --  order and scale properties of the Rust tests hold.
          Near
            (Value
-              (C.Combined_Standard_Uncertainty
+              (Plain
                  ([Cs (3), Cs (1), Cs (0), Cs (2)],
                   [U (3), U (1), U (0), U (2)])),
             Value (Base),
@@ -217,33 +175,17 @@ is
                V (I * 4 + J) := (U (I) * U (J)) * R (I * 4 + J);
             end loop;
          end loop;
+         Near (Value (Plain (Scaled, U)), 8.0 * Value (Base), 4.0);
+         Near (Value (Corr (Cs, U, Eye)), Value (Base), 8.0);
+         Near (Value (Cov (Cs, V)), Value (Corr (Cs, U, R)), 64.0);
          Near
-           (Value (C.Combined_Standard_Uncertainty (Scaled, U)),
-            8.0 * Value (Base),
-            4.0);
-         Near
-           (Value
-              (C.Combined_Standard_Uncertainty_Correlated (Cs, U, Eye)),
-            Value (Base),
-            8.0);
-         Near
-           (Value (C.Combined_Standard_Uncertainty_Covariance (Cs, V)),
-            Value (C.Combined_Standard_Uncertainty_Correlated (Cs, U, R)),
-            64.0);
-         Near
-           (Value
-              (C.Combined_Standard_Uncertainty_Correlated
-                 ([2.0, 3.0], [1.0, 1.0], [1.0, 1.0, 1.0, 1.0])),
+           (Value (Corr ([2.0, 3.0], [1.0, 1.0], [1.0, 1.0, 1.0, 1.0])),
             5.0,
             4.0);
+         Near (Value (Plain ([Big, Big], [3.0, 4.0])), 5.0 * Big, 8.0);
          Near
            (Value
-              (C.Combined_Standard_Uncertainty ([Big, Big], [3.0, 4.0])),
-            5.0 * Big,
-            8.0);
-         Near
-           (Value
-              (C.Combined_Standard_Uncertainty_Covariance
+              (Cov
                  ([1.0, 1.0, 1.0],
                   [4.0, 1.0, 2.0, 1.0, 5.0, 0.5, 2.0, 0.5, 6.0])),
             H.Sqrt (22.0),

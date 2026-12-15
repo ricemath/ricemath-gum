@@ -18,6 +18,8 @@ is
       Columns : Strings.Vector;
       Rows    : Row_Vectors.Vector;
    end record;
+   function Split (Text : String; Sep : Character) return Strings.Vector;
+   function Read_Matrix (Path : String) return Table;
    function Parse (Text : String) return Table;
    function Read (Path : String) return Table;
    function Field

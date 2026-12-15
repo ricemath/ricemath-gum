@@ -5,7 +5,6 @@ with Ada.Unchecked_Conversion;
 with Interfaces;
 
 package body Fixtures is
-   function Split (Text : String; Sep : Character) return Strings.Vector;
    function Split (Text : String; Sep : Character) return Strings.Vector is
       Result : Strings.Vector;
       Start  : Positive := Text'First;
@@ -59,7 +58,8 @@ package body Fixtures is
       when Format_Error =>
          raise Format_Error with "bad fixture at line" & Line_Number'Image;
    end Parse;
-   function Read (Path : String) return Table is
+   function Load (Path : String) return String;
+   function Load (Path : String) return String is
       use Ada.Text_IO;
       use Ada.Strings.Unbounded;
       File : File_Type;
@@ -70,14 +70,39 @@ package body Fixtures is
          Append (Text, Get_Line (File) & ASCII.LF);
       end loop;
       Close (File);
-      return Parse (To_String (Text));
+      return To_String (Text);
    exception
       when others =>
          if Is_Open (File) then
             Close (File);
          end if;
          raise;
-   end Read;
+   end Load;
+   function Read (Path : String) return Table
+   is (Parse (Load (Path)));
+   function Read_Matrix (Path : String) return Table is
+      use Ada.Strings.Unbounded;
+      Raw    : constant String := Load (Path);
+      Text   : Unbounded_String;
+      I      : Positive := Raw'First;
+      Result : Table;
+   begin
+      while I <= Raw'Last loop
+         if I < Raw'Last and then Raw (I .. I + 1) = "\t" then
+            Append (Text, ASCII.HT);
+            I := I + 2;
+         else
+            Append (Text, Raw (I));
+            I := I + 1;
+         end if;
+      end loop;
+      for Line of Split (To_String (Text), ASCII.LF) loop
+         if Line /= "" and then Line (Line'First) /= '#' then
+            Result.Rows.Append (Split (Line, ASCII.HT));
+         end if;
+      end loop;
+      return Result;
+   end Read_Matrix;
    function Field
      (Data : Table; Row : Positive; Column : String) return String is
    begin
