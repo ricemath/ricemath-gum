@@ -49,8 +49,7 @@ package body Ricemath_Gum.Dual_Numbers is
    function Power (A, K : Real) return Real;
    function Power (A, K : Real) return Real is
       Negative : constant Boolean :=
-        Real'Copy_Sign (1.0, A) < 0.0
-        and then Real'Remainder (K, 2.0) /= 0.0;
+        Real'Copy_Sign (1.0, A) < 0.0 and then Real'Remainder (K, 2.0) /= 0.0;
       V        : Real;
    begin
       if K = 0.0 or else A = 1.0 then
@@ -70,8 +69,7 @@ package body Ricemath_Gum.Dual_Numbers is
       D   : constant Real :=
         (if K = 0
          then 0.0
-         else
-           Real (K64) * Power (A.Value, Real (K64 - 1.0)) * A.Derivative);
+         else Real (K64) * Power (A.Value, Real (K64 - 1.0)) * A.Derivative);
    begin
       return (Power (A.Value, Real (K64)), D);
    end Powi;
@@ -82,10 +80,7 @@ package body Ricemath_Gum.Dual_Numbers is
       C     : in out Real_Array) return Real_Result
    is
       function Fail (Name, Reason : String) return Real_Result
-      is (Invalid_Input,
-          Name'Length,
-          Reason'Length,
-          Invalid (Name, Reason));
+      is (Invalid_Input, Name'Length, Reason'Length, Invalid (Name, Reason));
       Reason : constant String :=
         "the result is not a finite value of the type";
       Y      : Real := 0.0;
@@ -110,8 +105,7 @@ package body Ricemath_Gum.Dual_Numbers is
             if not (abs Result.Value <= Real'Last)
               or else not (abs Result.Derivative <= Real'Last)
             then
-               return
-                 (No_Value, 0, Reason'Length, No_Value_Error (Reason));
+               return (No_Value, 0, Reason'Length, No_Value_Error (Reason));
             end if;
             Y := Result.Value;
             C (C'First + I) := Result.Derivative;

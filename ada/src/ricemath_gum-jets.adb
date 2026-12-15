@@ -123,28 +123,19 @@ package body Ricemath_Gum.Jets is
    begin
       return
         Compose
-          (A,
-           Sin_Of (V),
-           Cos_Of (V),
-           -Sin_Of (V) * Half,
-           -Cos_Of (V) / 6.0);
+          (A, Sin_Of (V), Cos_Of (V), -Sin_Of (V) * Half, -Cos_Of (V) / 6.0);
    end Sin;
    function Cos (A : Jet) return Jet is
       V : constant Real := Value (A);
    begin
       return
         Compose
-          (A,
-           Cos_Of (V),
-           -Sin_Of (V),
-           -Cos_Of (V) * Half,
-           Sin_Of (V) / 6.0);
+          (A, Cos_Of (V), -Sin_Of (V), -Cos_Of (V) * Half, Sin_Of (V) / 6.0);
    end Cos;
    function Power (A, K : Real) return Real;
    function Power (A, K : Real) return Real is
       Negative : constant Boolean :=
-        Real'Copy_Sign (1.0, A) < 0.0
-        and then Real'Remainder (K, 2.0) /= 0.0;
+        Real'Copy_Sign (1.0, A) < 0.0 and then Real'Remainder (K, 2.0) /= 0.0;
       V        : Real;
    begin
       if K = 0.0 or else A = 1.0 then
@@ -172,8 +163,7 @@ package body Ricemath_Gum.Jets is
          for L in 0 .. Order - 1 loop
             Factor := Factor * (KR - Real (L));
          end loop;
-         return
-           Factor * Power (V, Real (Long_Float (K) - Long_Float (Order)));
+         return Factor * Power (V, Real (Long_Float (K) - Long_Float (Order)));
       end Derivative;
    begin
       if K = 0 then
@@ -194,10 +184,7 @@ package body Ricemath_Gum.Jets is
       Work  : in out Jet_Array) return Derivatives_Result
    is
       function Fail (Name, Reason : String) return Derivatives_Result
-      is (Invalid_Input,
-          Name'Length,
-          Reason'Length,
-          Invalid (Name, Reason));
+      is (Invalid_Input, Name'Length, Reason'Length, Invalid (Name, Reason));
       Reason  : constant String := "a derivative field is not finite";
       Factors : constant Real_Array (0 .. 9) :=
         [1.0, 1.0, 1.0, 2.0, 1.0, 2.0, 6.0, 2.0, 2.0, 6.0];

@@ -23,13 +23,13 @@ package Ricemath_Gum.Coverage with SPARK_Mode => Off is
    --  k for the trapezoidal distribution with ratio beta in 0 .. 1,
    --  dimensionless, in units of the standard deviation.
    --  Errors in order: Invalid_Input "p", "beta".
-   function Coverage_Factor_Trapezoidal (P, Beta : N.Real)
-     return N.Real_Result;
+   function Coverage_Factor_Trapezoidal
+     (P, Beta : N.Real) return N.Real_Result;
 
    --  p for k and beta. Errors in order: Invalid_Input "k" (NaN or
    --  negative), "beta" (not finite or outside 0 .. 1).
-   function Coverage_Probability_Trapezoidal (K, Beta : N.Real)
-     return N.Real_Result;
+   function Coverage_Probability_Trapezoidal
+     (K, Beta : N.Real) return N.Real_Result;
 
    --  k = sqrt 2 sin (p pi/2) for the arcsine distribution.
    --  Errors: Invalid_Input "p" (not finite or not in (0,1)).

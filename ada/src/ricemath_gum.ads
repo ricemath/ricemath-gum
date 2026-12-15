@@ -127,16 +127,12 @@ is
          D_III, D_IIJ, D_IJJ, D_JJJ        : Real;
       end record;
       type Budget is record
-         Y, Combined_Standard_Uncertainty, Effective_Degrees_Of_Freedom :
-           Real;
-         Coverage_Factor, Expanded_Uncertainty                          :
-           Real;
+         Y, Combined_Standard_Uncertainty, Effective_Degrees_Of_Freedom : Real;
+         Coverage_Factor, Expanded_Uncertainty                          : Real;
       end record;
       type Type_A is record
-         Mean,
-         Standard_Deviation,
-         Standard_Uncertainty,
-         Degrees_Of_Freedom : Real;
+         Mean, Standard_Deviation, Standard_Uncertainty, Degrees_Of_Freedom :
+           Real;
       end record;
       type Mc_Summary is record
          Mean, Standard_Uncertainty                                 : Real;

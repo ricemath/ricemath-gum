@@ -23,8 +23,7 @@ package Ricemath_Gum.Dual_Numbers with SPARK_Mode => Off is
    is ((-A.Value, -A.Derivative));
    --  (ab,a'b+ab'): product units; IEEE errors.
    function "*" (A, B : Dual) return Dual
-   is ((A.Value * B.Value,
-        A.Derivative * B.Value + A.Value * B.Derivative));
+   is ((A.Value * B.Value, A.Derivative * B.Value + A.Value * B.Derivative));
    --  (a/b,(a'-(a/b)b')/b): quotient units; IEEE errors.
    function "/" (A, B : Dual) return Dual;
    --  (sqrt(a),a'/(2 sqrt(a))): square root units; NaN if a < 0.

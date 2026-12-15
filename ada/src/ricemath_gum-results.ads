@@ -16,7 +16,5 @@ package Ricemath_Gum.Results with SPARK_Mode => Off is
    function Value_Of (X : Real) return Real_Result
    is (if Finite (X)
        then Success_Of (X)
-       else
-         No_Value_Failure
-           ("the result is not a finite value of the type"));
+       else No_Value_Failure ("the result is not a finite value of the type"));
 end Ricemath_Gum.Results;

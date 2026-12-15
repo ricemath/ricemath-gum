@@ -34,11 +34,8 @@ package body Ricemath_Gum.Combine is
    function Value_Of (X : Real) return Real_Result
    is (if abs X <= Real'Last
        then Success_Of (X)
-       else
-         No_Value_Failure
-           ("the result is not a finite value of the type"));
-   function Check_All_Finite
-     (Name : String; S : Real_Array) return Real_Result
+       else No_Value_Failure ("the result is not a finite value of the type"));
+   function Check_All_Finite (Name : String; S : Real_Array) return Real_Result
    is (if (for all X of S => abs X <= Real'Last)
        then Ok
        else Fail (Name, "each value must be finite"));
@@ -178,8 +175,7 @@ package body Ricemath_Gum.Combine is
          return Check;
       end if;
       Check :=
-        Check_Matrix
-          ("r", R, Dim, Is_One, "each diagonal entry must be 1");
+        Check_Matrix ("r", R, Dim, Is_One, "each diagonal entry must be 1");
       if Check.Kind /= Success then
          return Check;
       end if;
@@ -200,8 +196,7 @@ package body Ricemath_Gum.Combine is
          is (T (I) / M);
          function E (I, J : Natural) return Real
          is (R (R'First + I * Dim + J));
-         S : constant Real_Result :=
-           Quadratic_Form (W'Access, E'Access, Dim);
+         S : constant Real_Result := Quadratic_Form (W'Access, E'Access, Dim);
       begin
          if S.Kind /= Success then
             return S;
@@ -238,8 +233,7 @@ package body Ricemath_Gum.Combine is
          is (C (C'First + I) / MC);
          function E (I, J : Natural) return Real
          is (V (V'First + I * Dim + J) / MV);
-         S : constant Real_Result :=
-           Quadratic_Form (W'Access, E'Access, Dim);
+         S : constant Real_Result := Quadratic_Form (W'Access, E'Access, Dim);
       begin
          if S.Kind /= Success then
             return S;
@@ -385,8 +379,7 @@ package body Ricemath_Gum.Combine is
          for I in 0 .. M - 1 loop
             if U_Y (First + I * M + I) <= 0.0 then
                Check :=
-                 No_Value_Failure
-                   ("correlation requires positive variances");
+                 No_Value_Failure ("correlation requires positive variances");
             end if;
          end loop;
       end if;

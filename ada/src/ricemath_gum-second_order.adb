@@ -6,12 +6,10 @@ package body Ricemath_Gum.Second_Order is
    package R is new Ricemath_Gum.Results (N);
    package H is new Ada.Numerics.Generic_Elementary_Functions (Real);
 
-   function Check
-     (X, U : Real_Array; Work : J.Jet_Array) return Real_Result;
+   function Check (X, U : Real_Array; Work : J.Jet_Array) return Real_Result;
    function Failure_Of (Got : J.Derivatives_Result) return Real_Result;
 
-   function Check
-     (X, U : Real_Array; Work : J.Jet_Array) return Real_Result is
+   function Check (X, U : Real_Array; Work : J.Jet_Array) return Real_Result is
    begin
       if X'Length = 0 then
          return R.Fail ("x", "must hold at least one value");
@@ -29,8 +27,7 @@ package body Ricemath_Gum.Second_Order is
 
    function Failure_Of (Got : J.Derivatives_Result) return Real_Result
    is (if Got.Kind = Invalid_Input
-       then
-         (Invalid_Input, Got.Name_Length, Got.Reason_Length, Got.Failure)
+       then (Invalid_Input, Got.Name_Length, Got.Reason_Length, Got.Failure)
        elsif Got.Kind = No_Value
        then (No_Value, 0, Got.Reason_Length, Got.Failure)
        else (No_Convergence, 0, Got.Reason_Length, Got.Failure));
@@ -72,8 +69,7 @@ package body Ricemath_Gum.Second_Order is
          First := First + C_I * C_I * Ui2;
       end loop;
       if First + Second < Zero then
-         return
-           R.No_Value_Failure ("the second-order variance is negative");
+         return R.No_Value_Failure ("the second-order variance is negative");
       end if;
       return R.Value_Of (H.Sqrt (First + Second));
    end Second_Order_Standard_Uncertainty;
