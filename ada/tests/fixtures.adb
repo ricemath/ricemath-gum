@@ -5,7 +5,6 @@ with Ada.Unchecked_Conversion;
 with Interfaces;
 
 package body Fixtures is
-   function Split (Text : String; Sep : Character) return Strings.Vector;
    function Split (Text : String; Sep : Character) return Strings.Vector is
       Result : Strings.Vector;
       Start  : Positive := Text'First;
@@ -59,7 +58,8 @@ package body Fixtures is
       when Format_Error =>
          raise Format_Error with "bad fixture at line" & Line_Number'Image;
    end Parse;
-   function Read (Path : String) return Table is
+   function Load (Path : String) return String;
+   function Load (Path : String) return String is
       use Ada.Text_IO;
       use Ada.Strings.Unbounded;
       File : File_Type;
@@ -70,36 +70,68 @@ package body Fixtures is
          Append (Text, Get_Line (File) & ASCII.LF);
       end loop;
       Close (File);
-      return Parse (To_String (Text));
+      return To_String (Text);
    exception
       when others =>
          if Is_Open (File) then
             Close (File);
          end if;
          raise;
-   end Read;
-   function Field
-     (Data : Table; Row : Positive; Column : String) return String is
+   end Load;
+   function Read (Path : String) return Table
+   is (Parse (Load (Path)));
+   function Read_Matrix (Path : String) return Table is
+      use Ada.Strings.Unbounded;
+      Text   : Unbounded_String := To_Unbounded_String (Load (Path));
+      I      : Natural;
+      Result : Table;
    begin
-      for I in Data.Columns.First_Index .. Data.Columns.Last_Index loop
-         if Data.Columns (I) = Column then
-            return Data.Rows (Row) (I);
+      Result.Columns :=
+        Split ("function,n,args,error,o,scale,k,x,variant,unit", ',');
+      loop
+         I := Index (Text, "\t");
+         exit when I = 0;
+         Replace_Slice (Text, I, I + 1, [1 => ASCII.HT]);
+      end loop;
+      for Line of Split (To_String (Text), ASCII.LF) loop
+         if Line /= "" and then Line (Line'First) /= '#' then
+            declare
+               Fields : Strings.Vector := Split (Line, ASCII.HT);
+            begin
+               if Fields (4) /= "-" and Fields (4) /= "NoValue" then
+                  Fields.Replace_Element (4, "InvalidInput:" & Fields (4));
+               end if;
+               Fields.Append ("-");
+               Fields.Append ("eps");
+               Result.Rows.Append (Fields);
+            end;
          end if;
       end loop;
-      raise Format_Error with "missing column " & Column;
+      return Result;
+   end Read_Matrix;
+   function Field
+     (Data : Table; Row : Positive; Column : String) return String
+   is
+      Index : constant Natural :=
+        Natural (Data.Columns.Find_Index (Column));
+   begin
+      if Index = 0 then
+         raise Format_Error with "missing column " & Column;
+      end if;
+      return Data.Rows (Row) (Index);
    end Field;
    function Number (Text : String) return Long_Float is
       Lower : constant String := Ada.Characters.Handling.To_Lower (Text);
       package N renames Ricemath_Gum.Double;
    begin
-      if Lower = "nan" then
-         return N.NaN;
-      elsif Lower = "inf" or Lower = "+inf" then
-         return N.Infinity;
-      elsif Lower = "-inf" then
-         return -N.Infinity;
-      end if;
-      return Long_Float'Value (Text);
+      return
+        (if Lower = "nan"
+         then N.NaN
+         elsif Lower = "inf" or Lower = "+inf"
+         then N.Infinity
+         elsif Lower = "-inf"
+         then -N.Infinity
+         else Long_Float'Value (Text));
    exception
       when Constraint_Error =>
          raise Format_Error with "bad number " & Text;
@@ -121,26 +153,14 @@ package body Fixtures is
          end loop;
          return Result;
       end Arguments;
-      function Matches (Want : String; Got : N.Real_Result) return Boolean;
       function Matches (Want : String; Got : N.Real_Result) return Boolean
-      is
-         use Ricemath_Gum;
-         Prefix : constant String := "InvalidInput:";
-      begin
-         case Got.Kind is
-            when Success        =>
-               return Want = "-";
-
-            when No_Value       =>
-               return Want = "NoValue";
-
-            when No_Convergence =>
-               return Want = "NoConvergence";
-
-            when Invalid_Input  =>
-               return Want = Prefix & Got.Failure.Name;
-         end case;
-      end Matches;
+      is (Want
+          = (case Got.Kind is
+               when Ricemath_Gum.Success        => "-",
+               when Ricemath_Gum.No_Value       => "NoValue",
+               when Ricemath_Gum.No_Convergence => "NoConvergence",
+               when Ricemath_Gum.Invalid_Input  =>
+                 "InvalidInput:" & Got.Failure.Name));
       procedure Check
         (Data   : Table;
          I      : Positive;
@@ -181,10 +201,6 @@ package body Fixtures is
             raise Format_Error with "bad unit";
          end if;
          Bound := Number (F ("k")) * Unit;
-         if F ("unit") = "eps" and then Unit > 0.0 then
-            Result.Worst :=
-              Long_Float'Max (Result.Worst, abs (Y - O) / Unit);
-         end if;
          if not (Bound <= 0.0 and then Bits (Y) = Bits (O))
            and then not (abs (Y - O) <= Bound)
          then
@@ -203,9 +219,11 @@ package body Fixtures is
          Evaluate   :
            not null access function
              (Variant : String; Size : Natural; Args : N.Real_Array)
-              return N.Real_Result) return Report
+              return N.Real_Result;
+         Matrix     : Boolean := False) return Report
       is
-         Data   : constant Table := Read (Path);
+         Data   : constant Table :=
+           (if Matrix then Read_Matrix (Path) else Read (Path));
          Result : Report;
       begin
          for I in Data.Rows.First_Index .. Data.Rows.Last_Index loop

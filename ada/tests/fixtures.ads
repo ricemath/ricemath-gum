@@ -18,6 +18,8 @@ is
       Columns : Strings.Vector;
       Rows    : Row_Vectors.Vector;
    end record;
+   function Split (Text : String; Sep : Character) return Strings.Vector;
+   function Read_Matrix (Path : String) return Table;
    function Parse (Text : String) return Table;
    function Read (Path : String) return Table;
    function Field
@@ -29,13 +31,13 @@ is
       package N is new Ricemath_Gum.Numerics (Real);
       type Report is record
          Rows, Error_Rows, X_Rows, Failures : Natural := 0;
-         Worst                              : Long_Float := 0.0;
       end record;
       function Run
         (Path, Name : String;
          Evaluate   :
            not null access function
              (Variant : String; Size : Natural; Args : N.Real_Array)
-              return N.Real_Result) return Report;
+              return N.Real_Result;
+         Matrix     : Boolean := False) return Report;
    end Replay;
 end Fixtures;
