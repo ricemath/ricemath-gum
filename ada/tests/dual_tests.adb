@@ -7,13 +7,15 @@ package body Dual_Tests is
    use Ricemath_Gum;
    generic
       type Real is digits <>;
-   procedure Check_Real (Path : String);
-   procedure Check_Real (Path : String) is
+   package Check_Real is
+      procedure Run (Path : String);
+   end Check_Real;
+   package body Check_Real is
       package R is new Fixtures.Replay (Real);
       package D is new Ricemath_Gum.Dual_Numbers (R.N);
       use R.N;
       use D;
-      Model  : Fixtures.Strings.Vector;
+      Model : Fixtures.Strings.Vector;
       function Eval (X : Dual_Array) return Dual;
       function Eval (X : Dual_Array) return Dual is
          A : constant Natural := X'First;
@@ -62,18 +64,21 @@ package body Dual_Tests is
          if Y.Kind /= Success or else Model (3) = "y" then
             return Y;
          end if;
-         return
-           (Success,
-            0,
-            0,
-            C (1 + Natural'Value (Model (3) (2 .. Model (3)'Last))));
+         declare
+            Field : constant String := Model (3);
+         begin
+            return
+              (Success,
+               0,
+               0,
+               C (1 + Natural'Value (Field (2 .. Field'Last))));
+         end;
       end Evaluate;
-      Report : R.Report;
-      A      : constant Dual := (2.0, 1.0);
-      B      : constant Dual := From_Value (3.0);
-      Work   : Dual_Array (4 .. 4);
-      C      : Real_Array (8 .. 8);
-      Y      : Real_Result;
+      A     : constant Dual := (2.0, 1.0);
+      B     : constant Dual := From_Value (3.0);
+      Work  : Dual_Array (4 .. 4);
+      C     : Real_Array (8 .. 8);
+      Y     : Real_Result;
       procedure Bad (X : Real_Array; W, L : Natural; Name : String);
       procedure Bad (X : Real_Array; W, L : Natural; Name : String) is
          Buffer : Dual_Array (1 .. W);
@@ -85,63 +90,80 @@ package body Dual_Tests is
            (Got.Kind = Invalid_Input and then Got.Failure.Name = Name,
             "validation order " & Name);
       end Bad;
-   begin
-      --  Given dual fixtures, when replayed, then O/X and errors agree.
-      Report := R.Run (Path, "sensitivity_coefficients", Evaluate'Access);
-      Assert
-        (Report.Rows = 109
-         and Report.Error_Rows = 3
-         and Report.X_Rows = 77
-         and Report.Failures = 0,
-         "dual replay");
-      --  Given exact operands, when differentiated, then algebra agrees.
-      Assert (Value (A * B) = 6.0 and Slope (A * B) = 3.0, "product");
-      Assert (Slope (From_Value (1.0) / A) = -0.25, "reciprocal");
-      Assert
-        (Slope (A + B) = 1.0 and Slope (A - B) = 1.0 and Slope (-A) = -1.0,
-         "sum and signs");
-      Assert
-        (Powi (A, 0).Value = 1.0 and Powi (A, 0).Derivative = 0.0,
-         "zero power");
-      Assert (Powi (A, -2).Derivative = -0.25, "negative power");
-      Assert
-        (Powi ((1.0, 1.0), Integer'First).Derivative
-         = Real (Long_Float (Integer'First)),
-         "minimum exponent");
-      for I in 0 .. 31 loop
-         declare
-            X : constant Real := Real (I) / 8.0;
-            Z : constant Real := Real (31 - I) / 4.0;
-         begin
-            Assert
-              (Slope (Dual'(X, 2.0) * Dual'(Z, -3.0)) = 2.0 * Z - 3.0 * X,
-               "active seeds");
-         end;
-      end loop;
-      --  Given invalid inputs, when called, then argument order is kept.
-      Bad ([], 0, 0, "x");
-      for X of Real_Array'[NaN, Infinity, -Infinity] loop
-         Bad ([X], 0, 0, "x");
-      end loop;
-      for L in 0 .. 2 loop
-         if L /= 1 then
-            Bad ([1.0], L, 0, "work");
-            Bad ([1.0], 1, L, "c");
-         end if;
-      end loop;
-      Model := Fixtures.Split ("square", '/');
-      Y := Sensitivity_Coefficients (Eval'Access, [Real'Last], Work, C);
-      Assert (Y.Kind = No_Value, "overflow");
-      Model := Fixtures.Split ("root", '/');
-      Y := Sensitivity_Coefficients (Eval'Access, [0.0], Work, C);
-      Assert (Y.Kind = No_Value, "finite value, infinite derivative");
+      procedure Algebra;
+      procedure Algebra is
+      begin
+         --  Given exact operands, when differentiated, then algebra agrees.
+         Assert (Value (A * B) = 6.0 and Slope (A * B) = 3.0, "product");
+         Assert (Slope (From_Value (1.0) / A) = -0.25, "reciprocal");
+         Assert
+           (Slope (A + B) = 1.0
+            and Slope (A - B) = 1.0
+            and Slope (-A) = -1.0,
+            "sum and signs");
+         Assert
+           (Powi (A, 0).Value = 1.0 and Powi (A, 0).Derivative = 0.0,
+            "zero power");
+         Assert (Powi (A, -2).Derivative = -0.25, "negative power");
+         Assert
+           (Powi ((1.0, 1.0), Integer'First).Derivative
+            = Real (Long_Float (Integer'First)),
+            "minimum exponent");
+         for I in 0 .. 31 loop
+            declare
+               X : constant Real := Real (I) / 8.0;
+               Z : constant Real := Real (31 - I) / 4.0;
+            begin
+               Assert
+                 (Slope (Dual'(X, 2.0) * Dual'(Z, -3.0))
+                  = 2.0 * Z - 3.0 * X,
+                  "active seeds");
+            end;
+         end loop;
+      end Algebra;
+      procedure Boundaries;
+      procedure Boundaries is
+      begin
+         --  Given invalid inputs, when called, then argument order is kept.
+         Bad ([], 0, 0, "x");
+         for X of Real_Array'[NaN, Infinity, -Infinity] loop
+            Bad ([X], 0, 0, "x");
+         end loop;
+         for L in 0 .. 2 loop
+            if L /= 1 then
+               Bad ([1.0], L, 0, "work");
+               Bad ([1.0], 1, L, "c");
+            end if;
+         end loop;
+         Model := Fixtures.Split ("square", '/');
+         Y := Sensitivity_Coefficients (Eval'Access, [Real'Last], Work, C);
+         Assert (Y.Kind = No_Value, "overflow");
+         Model := Fixtures.Split ("root", '/');
+         Y := Sensitivity_Coefficients (Eval'Access, [0.0], Work, C);
+         Assert (Y.Kind = No_Value, "finite value, infinite derivative");
+      end Boundaries;
+      procedure Run (Path : String) is
+         Report : R.Report;
+      begin
+         --  Given dual fixtures, when replayed, then O/X and errors agree.
+         Report :=
+           R.Run (Path, "sensitivity_coefficients", Evaluate'Access);
+         Assert
+           (Report.Rows = 109
+            and Report.Error_Rows = 3
+            and Report.X_Rows = 77
+            and Report.Failures = 0,
+            "dual replay");
+         Algebra;
+         Boundaries;
+      end Run;
    end Check_Real;
    procedure Check (Object : in out Fixture) is
       pragma Unreferenced (Object);
-      procedure Double is new Check_Real (Long_Float);
-      procedure Single is new Check_Real (Float);
+      package Double is new Check_Real (Long_Float);
+      package Single is new Check_Real (Float);
    begin
-      Double ("tests/fixtures/values.tsv");
-      Single ("tests/fixtures/values_f32.tsv");
+      Double.Run ("tests/fixtures/values.tsv");
+      Single.Run ("tests/fixtures/values_f32.tsv");
    end Check;
 end Dual_Tests;
