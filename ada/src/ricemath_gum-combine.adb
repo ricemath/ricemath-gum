@@ -3,9 +3,7 @@ with Ricemath_Gum.Float_Helpers;
 package body Ricemath_Gum.Combine is
    use N;
    package H is new Ricemath_Gum.Float_Helpers (Real);
-
    type Diagonal_Rule is (Is_One, Non_Negative, Any);
-
    function Check_C_U (C, U : Real_Array) return Real_Result;
    function Check_Matrix
      (Name   : String;
@@ -25,7 +23,6 @@ package body Ricemath_Gum.Combine is
       Row_J      : Natural;
       Dim        : Natural;
       Mi, Mj, Mv : Real) return Real_Result;
-
    function Ok return Real_Result
    is (Success, 0, 0, 0.0);
    function Fail (Name, Reason : String) return Real_Result
@@ -34,7 +31,6 @@ package body Ricemath_Gum.Combine is
    is (No_Value, 0, Reason'Length, No_Value_Error (Reason));
    function Success_Of (X : Real) return Real_Result
    is (Success, 0, 0, X);
-
    --  The result must be a finite value of the type.
    function Value_Of (X : Real) return Real_Result
    is (if H.Is_Finite (X)
@@ -42,22 +38,18 @@ package body Ricemath_Gum.Combine is
        else
          No_Value_Failure
            ("the result is not a finite value of the type"));
-
    function Check_All_Finite
      (Name : String; S : Real_Array) return Real_Result
    is (if (for all X of S => H.Is_Finite (X))
        then Ok
        else Fail (Name, "each value must be finite"));
-
    function Check_C (Name : String; S : Real_Array) return Real_Result
    is (if S'Length = 0
        then Fail (Name, "must hold at least one value")
        else Check_All_Finite (Name, S));
-
    function Check_Len
      (Name : String; S : Real_Array; Len : Natural) return Real_Result
    is (if S'Length = Len then Ok else Fail (Name, "has the wrong length"));
-
    function Check_C_U (C, U : Real_Array) return Real_Result is
       Check : Real_Result := Check_C ("c", C);
    begin
@@ -190,7 +182,6 @@ package body Ricemath_Gum.Combine is
       Dim   : constant Natural := C'Length;
       Check : Real_Result := Check_C_U (C, U);
       M     : Real := 0.0;
-
       function T (I : Natural) return Real
       is (C (C'First + I) * U (U'First + I));
    begin
@@ -322,7 +313,6 @@ package body Ricemath_Gum.Combine is
 
    function Row_Max (C : Real_Array; Row, Dim : Natural) return Real
    is (Max_Abs (C (C'First + Row * Dim .. C'First + Row * Dim + Dim - 1)));
-
    procedure Output_Covariance
      (C       : Real_Array;
       M       : Natural;
