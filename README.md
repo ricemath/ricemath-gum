@@ -120,29 +120,27 @@ To choose a function by question, use the [guide index](https://github.com/ricem
 - [Compute a complete uncertainty budget](https://github.com/ricemath/ricemath-gum/blob/main/docs/guide/measurement-uncertainty-budget.md): model estimate, sensitivities, combined and expanded uncertainty.
 - [Propagate input distributions with Monte Carlo](https://github.com/ricemath/ricemath-gum/blob/main/docs/guide/monte-carlo-uncertainty-propagation.md): sampling, fixed or adaptive trials, symmetric and shortest intervals.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`combined_standard_uncertainty`](#combined_standard_uncertainty) | Combined standard uncertainty (`Y`) | `c_i` (`Y/X_i`), `u_i` (`X_i`) | First-order propagation for independent inputs. |
-| [`combined_standard_uncertainty_correlated`](#combined_standard_uncertainty_correlated) | Combined standard uncertainty (`Y`) | `c_i` (`Y/X_i`), `u_i` (`X_i`), `r_ij` (1) | Row-major correlation matrix. |
-| [`combined_standard_uncertainty_covariance`](#combined_standard_uncertainty_covariance) | Combined standard uncertainty (`Y`) | `c_i` (`Y/X_i`), `v_ij` (`X_i X_j`) | Row-major covariance matrix. |
-| [`sensitivity_coefficients`](#sensitivity_coefficients) | Model value (`Y`); writes `c_i` (`Y/X_i`) | Model, `x_i` (`X_i`), dual work and coefficient buffers | First derivatives by dual numbers; no step size. |
-| [`mixed_derivatives`](#mixed_derivatives) | Value (`Y`), derivatives through order three (`Y` divided by the differentiated input units) | Model, `x_i` (`X_i`), indices `i`, `j` (1), jet buffer | Two differentiation directions. |
-| [`second_order_standard_uncertainty`](#second_order_standard_uncertainty) | Combined standard uncertainty (`Y`) | Model, `x_i`, `u_i` (`X_i`), jet buffer | Includes second-order terms for independent normal inputs. |
-| [`effective_degrees_of_freedom`](#effective_degrees_of_freedom) | Effective degrees of freedom (1) | `c_i` (`Y/X_i`), `u_i` (`X_i`), `nu_i` (1) | Welch-Satterthwaite; independent inputs. |
-| [`type_b_degrees_of_freedom`](#type_b_degrees_of_freedom) | Type B degrees of freedom (1) | Relative uncertainty of the standard uncertainty (1) | Zero relative uncertainty gives positive infinity. |
-| [`normal_cdf`](#normal_cdf) | Cumulative probability (1) | Standard normal variate `z` (1) | Accepts infinite variates. |
-| [`normal_quantile`](#normal_quantile) | Standard normal quantile (1) | Cumulative probability `p` (1) | Inverse standard normal CDF. |
-| [`student_t_cdf`](#student_t_cdf) | Cumulative probability (1) | t variate (1), `nu` (1) | Finite, positive real degrees of freedom. |
-| [`student_t_quantile`](#student_t_quantile) | t quantile (1) | Cumulative probability `p`, `nu` (1) | Finite, positive real degrees of freedom. |
-| [`coverage_factor`](#coverage_factor) | Coverage factor `k` (1) | Coverage probability `p`, `nu` (1) | Symmetric t coverage; normal when `nu` is infinite. |
-| [`expanded_uncertainty`](#expanded_uncertainty) | Expanded uncertainty (`Y`) | Combined uncertainty (`Y`), `p`, `nu` (1) | Combined standard uncertainty times coverage factor. |
-| [`coverage_probability`](#coverage_probability) | Coverage probability (1) | Coverage factor `k`, `nu` (1) | Probability within the symmetric interval. |
-| [`uncertainty_budget`](#uncertainty_budget) | Estimate, combined and expanded uncertainty (`Y`); degrees of freedom and factor (1); writes `c_i` (`Y/X_i`) | Model, `x_i`, `u_i` (`X_i`), `nu_i`, optional `r_ij`, `p` (1), buffers | Correlation requires all input degrees of freedom infinite. |
-| [`uniform_open`](#uniform_open) | Uniform variate in `(0, 1)` (1) | Random bits (`u64`, unit 1) | Converts bits; does not supply a random source. |
-| [`sample`](#sample) | Sample (distribution quantity unit) | Distribution location, bounds, mode, scale or standard deviation (quantity unit); degrees of freedom (1); random source | Normal, rectangular, triangular, arcsine or t; Box-Muller and Marsaglia-Tsang methods. |
-| [`mc_summary`](#mc_summary) | Mean, standard uncertainty and interval endpoints (`Y`) | Mutable model values (`Y`), coverage probability `p` (1) | Sorts values in place; symmetric and shortest intervals. |
-| [`monte_carlo_fixed`](#monte_carlo_fixed) | Monte Carlo summary (all fields `Y`) | Model, independent input distributions (`X_i`), random source, `p` (1), buffers | Trial count equals the values buffer length. |
-| [`monte_carlo_adaptive`](#monte_carlo_adaptive) | Summary and numerical tolerance (`Y`), trial and batch counts (1) | As fixed trials, plus significant digits (1) | Caller buffer limits the adaptive run. |
+- [`combined_standard_uncertainty`](#combined_standard_uncertainty): returns Combined standard uncertainty (`Y`); inputs `c_i` (`Y/X_i`), `u_i` (`X_i`). First-order propagation for independent inputs.
+- [`combined_standard_uncertainty_correlated`](#combined_standard_uncertainty_correlated): returns Combined standard uncertainty (`Y`); inputs `c_i` (`Y/X_i`), `u_i` (`X_i`), `r_ij` (1). Row-major correlation matrix.
+- [`combined_standard_uncertainty_covariance`](#combined_standard_uncertainty_covariance): returns Combined standard uncertainty (`Y`); inputs `c_i` (`Y/X_i`), `v_ij` (`X_i X_j`). Row-major covariance matrix.
+- [`sensitivity_coefficients`](#sensitivity_coefficients): returns Model value (`Y`); writes `c_i` (`Y/X_i`); inputs Model, `x_i` (`X_i`), dual work and coefficient buffers. First derivatives by dual numbers; no step size.
+- [`mixed_derivatives`](#mixed_derivatives): returns Value (`Y`), derivatives through order three (`Y` divided by the differentiated input units); inputs Model, `x_i` (`X_i`), indices `i`, `j` (1), jet buffer. Two differentiation directions.
+- [`second_order_standard_uncertainty`](#second_order_standard_uncertainty): returns Combined standard uncertainty (`Y`); inputs Model, `x_i`, `u_i` (`X_i`), jet buffer. Includes second-order terms for independent normal inputs.
+- [`effective_degrees_of_freedom`](#effective_degrees_of_freedom): returns Effective degrees of freedom (1); inputs `c_i` (`Y/X_i`), `u_i` (`X_i`), `nu_i` (1). Welch-Satterthwaite; independent inputs.
+- [`type_b_degrees_of_freedom`](#type_b_degrees_of_freedom): returns Type B degrees of freedom (1); inputs Relative uncertainty of the standard uncertainty (1). Zero relative uncertainty gives positive infinity.
+- [`normal_cdf`](#normal_cdf): returns Cumulative probability (1); inputs Standard normal variate `z` (1). Accepts infinite variates.
+- [`normal_quantile`](#normal_quantile): returns Standard normal quantile (1); inputs Cumulative probability `p` (1). Inverse standard normal CDF.
+- [`student_t_cdf`](#student_t_cdf): returns Cumulative probability (1); inputs t variate (1), `nu` (1). Finite, positive real degrees of freedom.
+- [`student_t_quantile`](#student_t_quantile): returns t quantile (1); inputs Cumulative probability `p`, `nu` (1). Finite, positive real degrees of freedom.
+- [`coverage_factor`](#coverage_factor): returns Coverage factor `k` (1); inputs Coverage probability `p`, `nu` (1). Symmetric t coverage; normal when `nu` is infinite.
+- [`expanded_uncertainty`](#expanded_uncertainty): returns Expanded uncertainty (`Y`); inputs Combined uncertainty (`Y`), `p`, `nu` (1). Combined standard uncertainty times coverage factor.
+- [`coverage_probability`](#coverage_probability): returns Coverage probability (1); inputs Coverage factor `k`, `nu` (1). Probability within the symmetric interval.
+- [`uncertainty_budget`](#uncertainty_budget): returns Estimate, combined and expanded uncertainty (`Y`); degrees of freedom and factor (1); writes `c_i` (`Y/X_i`); inputs Model, `x_i`, `u_i` (`X_i`), `nu_i`, optional `r_ij`, `p` (1), buffers. Correlation requires all input degrees of freedom infinite.
+- [`uniform_open`](#uniform_open): returns Uniform variate in `(0, 1)` (1); inputs Random bits (`u64`, unit 1). Converts bits; does not supply a random source.
+- [`sample`](#sample): returns Sample (distribution quantity unit); inputs Distribution location, bounds, mode, scale or standard deviation (quantity unit); degrees of freedom (1); random source. Normal, rectangular, triangular, arcsine or t; Box-Muller and Marsaglia-Tsang methods.
+- [`mc_summary`](#mc_summary): returns Mean, standard uncertainty and interval endpoints (`Y`); inputs Mutable model values (`Y`), coverage probability `p` (1). Sorts values in place; symmetric and shortest intervals.
+- [`monte_carlo_fixed`](#monte_carlo_fixed): returns Monte Carlo summary (all fields `Y`); inputs Model, independent input distributions (`X_i`), random source, `p` (1), buffers. Trial count equals the values buffer length.
+- [`monte_carlo_adaptive`](#monte_carlo_adaptive): returns Summary and numerical tolerance (`Y`), trial and batch counts (1); inputs As fixed trials, plus significant digits (1). Caller buffer limits the adaptive run.
 
 The examples in the sections below use a model of two inputs. Its output is the product of the inputs:
 
@@ -175,10 +173,8 @@ pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Er
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T]` | `Y/X_i` | Sensitivity coefficients | Finite; at least one value |
-| `u` | `&[T]` | `X_i` | Standard uncertainties of the inputs | Finite, not negative; same length as `c` |
+- `c`: type `&[T]`; unit `Y/X_i`; Sensitivity coefficients. Limits: Finite; at least one value.
+- `u`: type `&[T]`; unit `X_i`; Standard uncertainties of the inputs. Limits: Finite, not negative; same length as `c`.
 
 - **Result:** `T`, in the unit `Y`. The combined standard uncertainty.
 - **Errors:** `InvalidInput` when a value is NaN or infinite, when a standard uncertainty is negative, when a list is empty or when the lists have different lengths. Correct the lists. `NoValue` when the result cannot be represented. Use smaller values.
@@ -211,11 +207,9 @@ pub fn combined_standard_uncertainty_correlated<T: Float>(c: &[T], u: &[T], r: &
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T]` | `Y/X_i` | Sensitivity coefficients | Finite; at least one value |
-| `u` | `&[T]` | `X_i` | Standard uncertainties of the inputs | Finite, not negative; same length as `c` |
-| `r` | `&[T]` | 1 | Correlation matrix, row by row | Length n times n; symmetric; diagonal entries 1; entries from -1 to 1 |
+- `c`: type `&[T]`; unit `Y/X_i`; Sensitivity coefficients. Limits: Finite; at least one value.
+- `u`: type `&[T]`; unit `X_i`; Standard uncertainties of the inputs. Limits: Finite, not negative; same length as `c`.
+- `r`: type `&[T]`; unit 1; Correlation matrix, row by row. Limits: Length n times n; symmetric; diagonal entries 1; entries from -1 to 1.
 
 - **Result:** `T`, in the unit `Y`. The combined standard uncertainty.
 - **Errors:** `InvalidInput` when a list is empty or has the wrong length, when a value is not finite, or when `r` is not symmetric, has a diagonal entry other than 1, or has an entry outside -1 to 1. Correct the matrix. `NoValue` when the matrix gives a negative variance. Use a matrix that is positive semidefinite.
@@ -249,10 +243,8 @@ pub fn combined_standard_uncertainty_covariance<T: Float>(c: &[T], v: &[T]) -> R
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T]` | `Y/X_i` | Sensitivity coefficients | Finite; at least one value |
-| `v` | `&[T]` | `X_i X_j` | Covariance matrix, row by row | Length n times n; symmetric; diagonal entries not negative |
+- `c`: type `&[T]`; unit `Y/X_i`; Sensitivity coefficients. Limits: Finite; at least one value.
+- `v`: type `&[T]`; unit `X_i X_j`; Covariance matrix, row by row. Limits: Length n times n; symmetric; diagonal entries not negative.
 
 - **Result:** `T`, in the unit `Y`. The combined standard uncertainty.
 - **Errors:** `InvalidInput` when a list is empty or has the wrong length, when a value is not finite, or when `v` is not symmetric or has a negative diagonal entry. Correct the matrix. `NoValue` when the matrix gives a negative variance. Use a matrix that is positive semidefinite.
@@ -290,12 +282,10 @@ pub fn sensitivity_coefficients<T: Float, M: Model<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&M` where `M: Model<T>` | n/a | Your model | The trait is described below |
-| `x` | `&[T]` | `X_i` | Input estimates | Finite; at least one value |
-| `work` | `&mut [Dual<T>]` | n/a | Work list | Same length as `x` |
-| `c` | `&mut [T]` | `Y/X_i` | The function writes the coefficients here | Same length as `x` |
+- `model`: type `&M` where `M: Model<T>`; unit n/a; Your model. Limits: The trait is described below.
+- `x`: type `&[T]`; unit `X_i`; Input estimates. Limits: Finite; at least one value.
+- `work`: type `&mut [Dual<T>]`; unit n/a; Work list. Limits: Same length as `x`.
+- `c`: type `&mut [T]`; unit `Y/X_i`; The function writes the coefficients here. Limits: Same length as `x`.
 
 - **Result:** `T`, in the unit `Y`. The value of the model at `x`. The function also fills `c`.
 - **Errors:** `InvalidInput` when `x` is empty, a value is not finite, or a list has the wrong length. Correct the lists. `NoValue` when the model gives a value that is not finite. Check the model and the inputs.
@@ -346,13 +336,11 @@ pub fn mixed_derivatives<T: Float, M: Model<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&M` where `M: Model<T>` | n/a | Your model | See `sensitivity_coefficients` |
-| `x` | `&[T]` | `X_i` | Input estimates | Finite; at least one value |
-| `i` | `usize` | 1 | Index of the first input | From 0 to the length of `x` minus 1 |
-| `j` | `usize` | 1 | Index of the second input | From 0 to the length of `x` minus 1; may equal `i` |
-| `work` | `&mut [Jet<T>]` | n/a | Work list | Same length as `x` |
+- `model`: type `&M` where `M: Model<T>`; unit n/a; Your model. Limits: See `sensitivity_coefficients`.
+- `x`: type `&[T]`; unit `X_i`; Input estimates. Limits: Finite; at least one value.
+- `i`: type `usize`; unit 1; Index of the first input. Limits: From 0 to the length of `x` minus 1.
+- `j`: type `usize`; unit 1; Index of the second input. Limits: From 0 to the length of `x` minus 1; may equal `i`.
+- `work`: type `&mut [Jet<T>]`; unit n/a; Work list. Limits: Same length as `x`.
 
 - **Result:** `Derivatives<T>`. A derivative has the unit `Y` divided by the units of the inputs that it differentiates. Fields:
   - `value`: the model value.
@@ -402,12 +390,10 @@ pub fn second_order_standard_uncertainty<T: Float, M: Model<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&M` where `M: Model<T>` | n/a | Your model | See `sensitivity_coefficients` |
-| `x` | `&[T]` | `X_i` | Input estimates | Finite; at least one value |
-| `u` | `&[T]` | `X_i` | Standard uncertainties | Finite, not negative; same length as `x` |
-| `work` | `&mut [Jet<T>]` | n/a | Work list | Same length as `x` |
+- `model`: type `&M` where `M: Model<T>`; unit n/a; Your model. Limits: See `sensitivity_coefficients`.
+- `x`: type `&[T]`; unit `X_i`; Input estimates. Limits: Finite; at least one value.
+- `u`: type `&[T]`; unit `X_i`; Standard uncertainties. Limits: Finite, not negative; same length as `x`.
+- `work`: type `&mut [Jet<T>]`; unit n/a; Work list. Limits: Same length as `x`.
 
 - **Result:** `T`, in the unit `Y`. The combined standard uncertainty with the second-order terms.
 - **Errors:** `InvalidInput` when `x` is empty, a value is not finite, a standard uncertainty is negative, or a list has the wrong length. Correct the lists. `NoValue` when the model gives a value that is not finite, or the variance is negative.
@@ -450,11 +436,9 @@ pub fn effective_degrees_of_freedom<T: Float>(c: &[T], u: &[T], nu: &[T]) -> Res
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `&[T]` | `Y/X_i` | Sensitivity coefficients | Finite; at least one value |
-| `u` | `&[T]` | `X_i` | Standard uncertainties | Finite, not negative; same length as `c` |
-| `nu` | `&[T]` | 1 | Degrees of freedom of each input | Positive; infinity is allowed; same length as `c` |
+- `c`: type `&[T]`; unit `Y/X_i`; Sensitivity coefficients. Limits: Finite; at least one value.
+- `u`: type `&[T]`; unit `X_i`; Standard uncertainties. Limits: Finite, not negative; same length as `c`.
+- `nu`: type `&[T]`; unit 1; Degrees of freedom of each input. Limits: Positive; infinity is allowed; same length as `c`.
 
 - **Result:** `T`, no unit. The effective degrees of freedom.
 - **Errors:** `InvalidInput` when a list is empty or has the wrong length, a value is not finite, a standard uncertainty is negative, or a degrees-of-freedom value is not positive. Correct the lists. `NoValue` when all contributions are zero. Give at least one input an uncertainty above zero.
@@ -488,9 +472,7 @@ pub fn type_b_degrees_of_freedom<T: Float>(relative_uncertainty: T) -> Result<T,
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `relative_uncertainty` | `T` | 1 | How uncertain the standard uncertainty is, as a fraction of its value | Finite; not negative; 0 gives infinity |
+- `relative_uncertainty`: type `T`; unit 1; How uncertain the standard uncertainty is, as a fraction of its value. Limits: Finite; not negative; 0 gives infinity.
 
 - **Result:** `T`, no unit. The degrees of freedom of a Type B evaluation.
 - **Errors:** `InvalidInput` when the value is NaN, infinite or negative. Give a finite fraction that is zero or more.
@@ -521,9 +503,7 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `z` | `T` | 1 | A value of the standard normal variable | Not NaN; infinity is allowed |
+- `z`: type `T`; unit 1; A value of the standard normal variable. Limits: Not NaN; infinity is allowed.
 
 - **Result:** `T`, no unit. The probability, from 0 to 1.
 - **Errors:** `InvalidInput` when `z` is NaN. Give a number.
@@ -554,9 +534,7 @@ pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | 1 | Cumulative probability | Finite; strictly between 0 and 1 |
+- `p`: type `T`; unit 1; Cumulative probability. Limits: Finite; strictly between 0 and 1.
 
 - **Result:** `T`, no unit. The value `z` with `normal_cdf(z) = p`.
 - **Errors:** `InvalidInput` when `p` is not finite, or is 0 or less, or is 1 or more. Give a probability inside (0, 1). `NoConvergence` when the iteration reaches its limit.
@@ -587,10 +565,8 @@ pub fn student_t_cdf<T: Float>(t: T, nu: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t` | `T` | 1 | A value of the t variable | Not NaN; infinity is allowed |
-| `nu` | `T` | 1 | Degrees of freedom | Finite; greater than 0 |
+- `t`: type `T`; unit 1; A value of the t variable. Limits: Not NaN; infinity is allowed.
+- `nu`: type `T`; unit 1; Degrees of freedom. Limits: Finite; greater than 0.
 
 - **Result:** `T`, no unit. The probability, from 0 to 1.
 - **Errors:** `InvalidInput` when `t` is NaN, or `nu` is not finite or not positive. Correct the numbers. `NoConvergence` when the iteration reaches its limit.
@@ -621,10 +597,8 @@ pub fn student_t_quantile<T: Float>(p: T, nu: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | 1 | Cumulative probability | Finite; strictly between 0 and 1 |
-| `nu` | `T` | 1 | Degrees of freedom | Finite; greater than 0 |
+- `p`: type `T`; unit 1; Cumulative probability. Limits: Finite; strictly between 0 and 1.
+- `nu`: type `T`; unit 1; Degrees of freedom. Limits: Finite; greater than 0.
 
 - **Result:** `T`, no unit. The value `t` with `student_t_cdf(t, nu) = p`.
 - **Errors:** `InvalidInput` when `p` is outside (0, 1), or `nu` is not finite or not positive. Correct the numbers. `NoConvergence` when the iteration reaches its limit.
@@ -655,10 +629,8 @@ pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `p` | `T` | 1 | Coverage probability | Finite; strictly between 0 and 1 |
-| `nu` | `T` | 1 | Degrees of freedom | Greater than 0; positive infinity selects the normal distribution |
+- `p`: type `T`; unit 1; Coverage probability. Limits: Finite; strictly between 0 and 1.
+- `nu`: type `T`; unit 1; Degrees of freedom. Limits: Greater than 0; positive infinity selects the normal distribution.
 
 - **Result:** `T`, no unit. The coverage factor `k`.
 - **Errors:** `InvalidInput` when `p` is outside (0, 1), or `nu` is NaN or not positive. Correct the numbers. `NoConvergence` when the iteration reaches its limit.
@@ -689,11 +661,9 @@ pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `u_c` | `T` | `Y` | Combined standard uncertainty | Finite; not negative |
-| `p` | `T` | 1 | Coverage probability | Finite; strictly between 0 and 1 |
-| `nu` | `T` | 1 | Degrees of freedom | Greater than 0; positive infinity selects the normal distribution |
+- `u_c`: type `T`; unit `Y`; Combined standard uncertainty. Limits: Finite; not negative.
+- `p`: type `T`; unit 1; Coverage probability. Limits: Finite; strictly between 0 and 1.
+- `nu`: type `T`; unit 1; Degrees of freedom. Limits: Greater than 0; positive infinity selects the normal distribution.
 
 - **Result:** `T`, in the unit `Y`. The expanded uncertainty.
 - **Errors:** `InvalidInput` when `u_c` is negative or not finite, `p` is outside (0, 1), or `nu` is not valid. Correct the numbers. `NoValue` when the product is too large to represent.
@@ -724,10 +694,8 @@ pub fn coverage_probability<T: Float>(k: T, nu: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `k` | `T` | 1 | Coverage factor | Not NaN; not negative; positive infinity gives probability 1 |
-| `nu` | `T` | 1 | Degrees of freedom | Greater than 0; positive infinity selects the normal distribution |
+- `k`: type `T`; unit 1; Coverage factor. Limits: Not NaN; not negative; positive infinity gives probability 1.
+- `nu`: type `T`; unit 1; Degrees of freedom. Limits: Greater than 0; positive infinity selects the normal distribution.
 
 - **Result:** `T`, no unit. The probability that the true value is inside the symmetric interval.
 - **Errors:** `InvalidInput` when `k` is NaN or negative, or `nu` is NaN or not positive. Correct the numbers.
@@ -767,16 +735,14 @@ pub fn uncertainty_budget<T: Float, M: Model<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&M` where `M: Model<T>` | n/a | Your model | See `sensitivity_coefficients` |
-| `x` | `&[T]` | `X_i` | Input estimates | Finite; at least one value |
-| `u` | `&[T]` | `X_i` | Standard uncertainties | Finite, not negative; same length as `x` |
-| `nu` | `&[T]` | 1 | Degrees of freedom of each input | Positive; infinity is allowed; same length as `x` |
-| `r` | `Option<&[T]>` | 1 | Correlation matrix, or `None` | n times n; all `nu` must be infinite when you give it |
-| `p` | `T` | 1 | Coverage probability | Finite; strictly between 0 and 1 |
-| `work` | `&mut [Dual<T>]` | n/a | Work list | Same length as `x` |
-| `c` | `&mut [T]` | `Y/X_i` | The function writes the sensitivities here | Same length as `x` |
+- `model`: type `&M` where `M: Model<T>`; unit n/a; Your model. Limits: See `sensitivity_coefficients`.
+- `x`: type `&[T]`; unit `X_i`; Input estimates. Limits: Finite; at least one value.
+- `u`: type `&[T]`; unit `X_i`; Standard uncertainties. Limits: Finite, not negative; same length as `x`.
+- `nu`: type `&[T]`; unit 1; Degrees of freedom of each input. Limits: Positive; infinity is allowed; same length as `x`.
+- `r`: type `Option<&[T]>`; unit 1; Correlation matrix, or `None`. Limits: n times n; all `nu` must be infinite when you give it.
+- `p`: type `T`; unit 1; Coverage probability. Limits: Finite; strictly between 0 and 1.
+- `work`: type `&mut [Dual<T>]`; unit n/a; Work list. Limits: Same length as `x`.
+- `c`: type `&mut [T]`; unit `Y/X_i`; The function writes the sensitivities here. Limits: Same length as `x`.
 
 - **Result:** `Budget<T>`. Fields:
   - `y`: the model estimate, in `Y`.
@@ -824,9 +790,7 @@ pub fn uniform_open<T: Float>(bits: u64) -> T
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `bits` | `u64` | 1 | 64 random bits | Any value |
+- `bits`: type `u64`; unit 1; 64 random bits. Limits: Any value.
 
 - **Result:** `T`, no unit. A number strictly between 0 and 1.
 - **Errors:** None. This function never fails and does not return a `Result`.
@@ -861,10 +825,8 @@ pub fn sample<T: Float, R: RandomSource>(distribution: &Distribution<T>, rng: &m
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `distribution` | `&Distribution<T>` | unit of the quantity | The distribution to draw from | See the variants below |
-| `rng` | `&mut R` where `R: RandomSource` | n/a | Your random source | Must give good random bits |
+- `distribution`: type `&Distribution<T>`; unit unit of the quantity; The distribution to draw from. Limits: See the variants below.
+- `rng`: type `&mut R` where `R: RandomSource`; unit n/a; Your random source. Limits: Must give good random bits.
 
 - **Result:** `T`, in the unit of the quantity. One random value.
 - **Errors:** `InvalidInput` when a number is not finite, a standard deviation or scale is negative, `upper` is not greater than `lower`, the mode is outside the bounds, or the degrees of freedom are not positive. Correct the distribution. `NoConvergence` when a gamma draw does not converge.
@@ -916,10 +878,8 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `values` | `&mut [T]` | `Y` | The model values of all trials | Finite; enough values for `p`; the function sorts them in place |
-| `p` | `T` | 1 | Coverage probability | Finite; strictly between 0 and 1 |
+- `values`: type `&mut [T]`; unit `Y`; The model values of all trials. Limits: Finite; enough values for `p`; the function sorts them in place.
+- `p`: type `T`; unit 1; Coverage probability. Limits: Finite; strictly between 0 and 1.
 
 - **Result:** `McSummary<T>`, all fields in `Y`:
   - `mean`: the mean of the values.
@@ -966,14 +926,12 @@ pub fn monte_carlo_fixed<T: Float, M: Model<T>, R: RandomSource>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&M` where `M: Model<T>` | n/a | Your model | See `sensitivity_coefficients` |
-| `inputs` | `&[Distribution<T>]` | `X_i` | One distribution for each input | At least one; the inputs are independent |
-| `rng` | `&mut R` | n/a | Your random source | See `sample` |
-| `p` | `T` | 1 | Coverage probability | Finite; strictly between 0 and 1 |
-| `x` | `&mut [T]` | `X_i` | Work list | Same length as `inputs` |
-| `values` | `&mut [T]` | `Y` | List for the model values | Its length is the number of trials |
+- `model`: type `&M` where `M: Model<T>`; unit n/a; Your model. Limits: See `sensitivity_coefficients`.
+- `inputs`: type `&[Distribution<T>]`; unit `X_i`; One distribution for each input. Limits: At least one; the inputs are independent.
+- `rng`: type `&mut R`; unit n/a; Your random source. Limits: See `sample`.
+- `p`: type `T`; unit 1; Coverage probability. Limits: Finite; strictly between 0 and 1.
+- `x`: type `&mut [T]`; unit `X_i`; Work list. Limits: Same length as `inputs`.
+- `values`: type `&mut [T]`; unit `Y`; List for the model values. Limits: Its length is the number of trials.
 
 - **Result:** `McSummary<T>`, in `Y`. The fields are in the section of `mc_summary`.
 - **Errors:** `InvalidInput` when `inputs` is empty, a list has the wrong length, `p` is outside (0, 1), a distribution is not valid, or `values` is too short for `p`. Correct the arguments. `NoValue` when the model gives a value that is not finite. `NoConvergence` when a gamma draw does not converge.
@@ -1033,15 +991,13 @@ pub fn monte_carlo_adaptive<T: Float, M: Model<T>, R: RandomSource>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `model` | `&M` where `M: Model<T>` | n/a | Your model | See `sensitivity_coefficients` |
-| `inputs` | `&[Distribution<T>]` | `X_i` | One distribution for each input | At least one; the inputs are independent |
-| `rng` | `&mut R` | n/a | Your random source | See `sample` |
-| `p` | `T` | 1 | Coverage probability | Finite; strictly between 0 and 1 |
-| `significant_digits` | `u32` | 1 | How many digits must be stable | From 1 to 15 |
-| `x` | `&mut [T]` | `X_i` | Work list | Same length as `inputs` |
-| `values` | `&mut [T]` | `Y` | List for the model values | Its length is the most trials the run can make |
+- `model`: type `&M` where `M: Model<T>`; unit n/a; Your model. Limits: See `sensitivity_coefficients`.
+- `inputs`: type `&[Distribution<T>]`; unit `X_i`; One distribution for each input. Limits: At least one; the inputs are independent.
+- `rng`: type `&mut R`; unit n/a; Your random source. Limits: See `sample`.
+- `p`: type `T`; unit 1; Coverage probability. Limits: Finite; strictly between 0 and 1.
+- `significant_digits`: type `u32`; unit 1; How many digits must be stable. Limits: From 1 to 15.
+- `x`: type `&mut [T]`; unit `X_i`; Work list. Limits: Same length as `inputs`.
+- `values`: type `&mut [T]`; unit `Y`; List for the model values. Limits: Its length is the most trials the run can make.
 
 - **Result:** `McResult<T>`. Fields:
   - `summary`: an `McSummary<T>`, in `Y`.
