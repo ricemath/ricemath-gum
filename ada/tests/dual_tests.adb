@@ -120,6 +120,10 @@ package body Dual_Tests is
            (Real'Copy_Sign (1.0, Powi ((-0.0, 1.0), 3).Value) = -1.0,
             "signed zero power");
          Assert (Exp ((10000.0, 1.0)).Value > Real'Last, "exp overflow");
+         --  Given a large odd exponent, when powered, then keep its sign.
+         Assert
+           (Powi ((-1.0, 0.0), 16_777_217).Value = -1.0,
+            "integer exponent must not round through Float");
          for I in 0 .. 31 loop
             declare
                X : constant Real := Real (I) / 8.0;
