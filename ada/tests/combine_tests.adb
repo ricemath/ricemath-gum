@@ -185,7 +185,7 @@ package body Combine_Tests is
       begin
          Assert (C.Combined_Standard_Uncertainty_Covariance
                    ([1.0, 1.0], [1.0 - 4.0 * N.Epsilon, -1.0, -1.0,
-                                 1.0 - 4.0 * N.Epsilon]).Kind /= Invalid_Input,
+                                 1.0 - 4.0 * N.Epsilon]).Value = 0.0,
                  "rounding allowance");
       end;
    end Check_Errors;
@@ -232,6 +232,8 @@ package body Combine_Tests is
       C.Output_Correlation ([1.0], 1, R2, Failure);
       Assert (Failure.Kind = Invalid_Input and then Failure.Name = "out",
               "out length");
+      C.Output_Covariance ([N.Max], 1, [1.0], One, Failure);
+      Assert (Failure.Kind = No_Value, "output overflow");
       C.Output_Correlation ([-1.0], 1, One, Failure);
       Assert (Failure.Kind = No_Value, "negative variance");
    end Check_Outputs;
