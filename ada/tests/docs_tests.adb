@@ -1,0 +1,182 @@
+with Ada.Characters.Latin_1;
+with Ada.Directories;
+with Ada.Strings.Fixed;
+with Ada.Strings.Unbounded;
+with Ada.Text_IO;
+with AUnit.Assertions;
+with Gum_Example;
+
+package body Docs_Tests is
+   use AUnit.Assertions;
+   use Ada.Strings.Unbounded;
+
+   function Find_Root return String;
+   function Find_Root return String is
+   begin
+      if Ada.Directories.Exists ("docs/ada.md") then
+         return "";
+      end if;
+      return "../";
+   end Find_Root;
+
+   function Lines (Path : String) return Unbounded_String;
+   function Lines (Path : String) return Unbounded_String is
+      File   : Ada.Text_IO.File_Type;
+      Result : Unbounded_String;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      while not Ada.Text_IO.End_Of_File (File) loop
+         Append (Result, Ada.Text_IO.Get_Line (File));
+         Append (Result, Ada.Characters.Latin_1.LF);
+      end loop;
+      Ada.Text_IO.Close (File);
+      return Result;
+   end Lines;
+
+   --  The next line of Text after Position, and its end.
+   procedure Next_Line
+     (Text     : String;
+      Position : in out Positive;
+      Line     : out Unbounded_String);
+   procedure Next_Line
+     (Text     : String;
+      Position : in out Positive;
+      Line     : out Unbounded_String)
+   is
+      Stop : Natural := Position;
+   begin
+      while Stop <= Text'Last
+        and then Text (Stop) /= Ada.Characters.Latin_1.LF
+      loop
+         Stop := Stop + 1;
+      end loop;
+      Line := To_Unbounded_String (Text (Position .. Stop - 1));
+      Position := Stop + 1;
+   end Next_Line;
+
+   procedure Check_Example (Object : in out Fixture) is
+      pragma Unreferenced (Object);
+      Doc      : constant String :=
+        To_String (Lines (Find_Root & "docs/ada.md"));
+      Marker   : constant String :=
+        "<!-- expected output of ada/examples/gum_example.adb -->";
+      Start    : constant Natural := Ada.Strings.Fixed.Index (Doc, Marker);
+      Expected : constant String := Gum_Example.Output;
+      Position : Positive;
+      Line     : Unbounded_String;
+      Mine     : Positive := Expected'First;
+      Want     : Unbounded_String;
+      Number   : Natural := 0;
+   begin
+      Assert (Start > 0, "docs/ada.md has no expected-output marker");
+      Position := Start;
+      Next_Line (Doc, Position, Line);
+      Next_Line (Doc, Position, Line);
+      Assert (To_String (Line) = "```text", "output block must open");
+      while Mine <= Expected'Last loop
+         Number := Number + 1;
+         Next_Line (Doc, Position, Line);
+         Next_Line (Expected, Mine, Want);
+         Assert
+           (Line = Want,
+            "docs/ada.md output line"
+            & Natural'Image (Number)
+            & " differs: "
+            & To_String (Line));
+      end loop;
+      Next_Line (Doc, Position, Line);
+      Assert (To_String (Line) = "```", "output block must close");
+   end Check_Example;
+
+   procedure Check_Functions (Object : in out Fixture) is
+      pragma Unreferenced (Object);
+      Doc  : constant String :=
+        To_String (Lines (Find_Root & "docs/ada.md"));
+      type Name_List is array (Positive range <>) of Unbounded_String;
+      function U (S : String) return Unbounded_String
+      renames To_Unbounded_String;
+      List : constant Name_List :=
+        [U ("Uncertainty_Budget"),
+         U ("Uncertainty_Contributions"),
+         U ("Contribution_Shares"),
+         U ("Relative_Uncertainty_Power_Model"),
+         U ("Combined_Standard_Uncertainty"),
+         U ("Combined_Standard_Uncertainty_Correlated"),
+         U ("Combined_Standard_Uncertainty_Covariance"),
+         U ("Output_Covariance"),
+         U ("Output_Correlation"),
+         U ("Coverage_Factor"),
+         U ("Expanded_Uncertainty"),
+         U ("Coverage_Probability"),
+         U ("Coverage_Factor_Trapezoidal"),
+         U ("Coverage_Probability_Trapezoidal"),
+         U ("Coverage_Factor_Arcsine"),
+         U ("Sensitivity_Coefficients"),
+         U ("Mixed_Derivatives"),
+         U ("Monte_Carlo_Fixed"),
+         U ("Monte_Carlo_Fixed_Correlated"),
+         U ("Monte_Carlo_Adaptive"),
+         U ("Normal_Cdf"),
+         U ("Normal_Quantile"),
+         U ("Uniform_Open"),
+         U ("Sample"),
+         U ("Second_Order_Standard_Uncertainty"),
+         U ("Student_T_Cdf"),
+         U ("Student_T_Quantile"),
+         U ("Type_A_Evaluation"),
+         U ("Type_A_Covariance_Of_Means"),
+         U ("Type_A_Correlation"),
+         U ("Mc_Summary"),
+         U ("Gum_Validation"),
+         U ("Mc_Multivariate_Summary"),
+         U ("Mc_Coverage_Region_Factor"),
+         U ("Effective_Degrees_Of_Freedom"),
+         U ("Type_B_Degrees_Of_Freedom"),
+         U ("Type_B_Rectangular"),
+         U ("Type_B_Triangular"),
+         U ("Type_B_Arcsine"),
+         U ("Type_B_Trapezoidal"),
+         U ("Type_B_Curvilinear_Trapezoidal")];
+   begin
+      for Name of List loop
+         Assert
+           (Ada.Strings.Fixed.Index
+              (Doc,
+               Ada.Characters.Latin_1.LF
+               & "### "
+               & To_String (Name)
+               & Ada.Characters.Latin_1.LF)
+            > 0,
+            "docs/ada.md has no section for " & To_String (Name));
+      end loop;
+   end Check_Functions;
+
+   procedure Check_Alire (Object : in out Fixture) is
+      pragma Unreferenced (Object);
+      Text   : constant String :=
+        To_String (Lines (Find_Root & "ada/alire.toml"));
+      Key    : constant String := "description = """;
+      From   : constant Natural := Ada.Strings.Fixed.Index (Text, Key);
+      Last   : Natural;
+      type Name_List is array (Positive range <>) of Unbounded_String;
+      Fields : constant Name_List :=
+        [To_Unbounded_String ("long-description"),
+         To_Unbounded_String ("website"),
+         To_Unbounded_String ("authors"),
+         To_Unbounded_String ("maintainers"),
+         To_Unbounded_String ("maintainers-logins"),
+         To_Unbounded_String ("licenses"),
+         To_Unbounded_String ("tags")];
+   begin
+      Assert (From > 0, "alire.toml has no description");
+      Last :=
+        Ada.Strings.Fixed.Index
+          (Text (From + Key'Length .. Text'Last), """");
+      Assert (Last - (From + Key'Length) <= 72, "description over 72");
+      for Field of Fields loop
+         Assert
+           (Ada.Strings.Fixed.Index (Text, To_String (Field) & " = ") > 0,
+            "alire.toml has no " & To_String (Field));
+      end loop;
+   end Check_Alire;
+end Docs_Tests;
