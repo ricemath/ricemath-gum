@@ -19,7 +19,7 @@ It uses the GUM (JCGM 100), the Welch-Satterthwaite formula and the Monte Carlo 
 
 - `no_std`: disable the default `std` feature to use the crate without the standard library.
 - No allocation: the library allocates nothing. You supply the work slices and a `RandomSource` for sampling.
-- No unsafe code.
+- No unsafe code with the default features.
 - `f32` and `f64` through the sealed `Float` trait.
 - Same bits on every platform: all transcendental math uses `libm`.
 
@@ -38,6 +38,18 @@ ricemath-gum = "0.1"
 ```
 
 For `no_std`, use `ricemath-gum = { version = "0.1", default-features = false }`.
+
+To enable SIMD for the four Type B batch functions, use:
+
+```toml
+ricemath-gum = { version = "0.1", features = ["simd"] }
+```
+
+The `simd` feature is off by default. It uses AVX2 on x86-64 or NEON on ARM64.
+With `std`, AVX2 is detected at run time. Without `std`, AVX2 needs the target feature.
+Other targets use the scalar kernel. SIMD results have the same bits as the scalar function.
+The kernels keep the scalar operation order and do not use fused multiply-add.
+See [the measured batch benchmarks](docs/benchmarks.md) for timings and the repeat command.
 
 - Supported Rust: version 1.85 or newer, edition 2024.
 - Supported platforms: every platform that Rust 1.85 supports, with or without the standard library. The only dependency is `libm`.
