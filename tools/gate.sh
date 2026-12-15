@@ -333,6 +333,9 @@ step "cargo test"
 cargo test --offline --locked $J --workspace
 cargo test --offline --locked $J -p ricemath-gum --features simd
 
+step "batch benchmark document tests"
+cargo test --offline --locked $J -p ricemath-gum --features simd --bench batch
+
 step "ARM64 batch tests under QEMU"
 cargo test --offline --locked $J -p ricemath-gum --target aarch64-unknown-linux-gnu --features simd --test batch --test batch_simd
 cargo test --offline --locked $J -p ricemath-gum --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch --test batch_simd
