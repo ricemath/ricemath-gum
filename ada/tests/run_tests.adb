@@ -8,7 +8,7 @@ with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Suites;
 
-procedure Run_Tests is
+package body Run_Tests is
 
    package Foundation is
       type Fixture is new AUnit.Test_Fixtures.Test_Fixture
