@@ -1,5 +1,4 @@
 with Ada.Numerics.Generic_Elementary_Functions;
-with Ada.Text_IO;
 with AUnit.Assertions;
 with Fixtures;
 with Interfaces;
@@ -146,7 +145,7 @@ package body Engine_Tests is
                elsif Name = "rectangular" then
                   Result (I) := (Rectangular, Lo, Hi);
                elsif Name = "triangular" then
-                  Result (I) := (Triangular, Lo, Hi, A (Pos));
+                  Result (I) := (Triangular, Lo, A (Pos), Hi);
                   Pos := Pos + 1;
                elsif Name = "arcsine" then
                   Result (I) := (Arcsine, Lo, Hi);
@@ -186,8 +185,6 @@ package body Engine_Tests is
          if Failure.Kind /= Success then
             return Of_Failure (Failure);
          end if;
-         Ada.Text_IO.Put_Line
-           (V & " " & Long_Float (Field_Of (Output, P (5)))'Image);
          return R.Success_Of (Field_Of (Output, P (5)));
       end Fixed;
 
@@ -490,10 +487,6 @@ package body Engine_Tests is
       end Monte_Carlo_Properties;
    begin
       Report := F.Run (Path, "monte_carlo_fixed", Fixed'Access);
-      Ada.Text_IO.Put_Line
-        (Report.Rows'Image
-         & Report.Error_Rows'Image
-         & Report.Failures'Image);
       Assert
         (Report.Rows = 34
          and then Report.Error_Rows = 2
