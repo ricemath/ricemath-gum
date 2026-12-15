@@ -191,7 +191,7 @@ package body Summary_Tests is
       procedure Other_Properties is
          Data    : constant Real_Array := [1.0, 2.0, 3.0, 4.0];
          Double  : constant Real_Array := [2.0, 4.0, 6.0, 8.0];
-         Mixed   : constant Real_Array := [4.0, 1.0, 3.0, 2.0];
+         Mixed   : constant Real_Array := [2.0, 1.0, 1.0, 2.0];
          Flat    : constant Real_Array := [1.0, 1.0, 1.0, 1.0];
          Output  : Type_A;
          Failure : Ricemath_Gum.Error;
