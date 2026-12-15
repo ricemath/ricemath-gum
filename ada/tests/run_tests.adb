@@ -201,19 +201,41 @@ package body Run_Tests is
          end Eval;
 
          function Cdf
+           (V : String; Size : Natural; A : Real_Array) return Real_Result;
+         function Quantile
+           (V : String; Size : Natural; A : Real_Array) return Real_Result;
+         function Uniform
+           (V : String; Size : Natural; A : Real_Array) return Real_Result;
+         function Cdf
            (V : String; Size : Natural; A : Real_Array) return Real_Result
-         is (Nm.Normal_Cdf (A (A'First)));
+         is
+            pragma Unreferenced (V, Size);
+         begin
+            return Nm.Normal_Cdf (A (A'First));
+         end Cdf;
          function Quantile
            (V : String; Size : Natural; A : Real_Array) return Real_Result
-         is (Nm.Normal_Quantile (A (A'First)));
+         is
+            pragma Unreferenced (V, Size);
+         begin
+            return Nm.Normal_Quantile (A (A'First));
+         end Quantile;
          function Uniform
            (V : String; Size : Natural; A : Real_Array) return Real_Result
-         is ((Success, 0, 0,
-              S.Uniform_Open (Interfaces.Unsigned_64'Value (Tail (V)))));
+         is
+            pragma Unreferenced (Size, A);
+         begin
+            return
+              (Success,
+               0,
+               0,
+               S.Uniform_Open (Interfaces.Unsigned_64'Value (Tail (V))));
+         end Uniform;
 
          function Draws
            (V : String; Size : Natural; A : Real_Array) return Real_Result
          is
+            pragma Unreferenced (Size);
             P  : constant Fixtures.Strings.Vector := Fixtures.Split (V, '/');
             B  : constant Natural := A'First;
             D  : constant Distribution :=
@@ -334,7 +356,8 @@ package body Run_Tests is
          Check_Single ("tests/fixtures/values_f32.tsv");
       end Check;
    end Distributions;
-   package Distribution_Caller is new AUnit.Test_Caller (Distributions.Fixture);
+   package Distribution_Caller is new
+     AUnit.Test_Caller (Distributions.Fixture);
    package Dual_Caller is new AUnit.Test_Caller (Dual_Tests.Fixture);
    package Jet_Caller is new AUnit.Test_Caller (Jet_Tests.Fixture);
    package Caller is new AUnit.Test_Caller (Foundation.Fixture);

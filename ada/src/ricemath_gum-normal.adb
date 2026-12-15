@@ -20,7 +20,7 @@ package body Ricemath_Gum.Normal is
    --  erfc(x) in Long_Float: series for 0 <= x < 1, continued fraction
    --  (Laplace) for x >= 1, and erfc(-x) = 2 - erfc(x).
    function Erfc (X : Long_Float) return Long_Float is
-      Term, Sum, F, C, D, A, Delta : Long_Float;
+      Term, Sum, F, C, D, A, Ratio : Long_Float;
    begin
       if not (abs X <= Long_Float'Last) then
          return (if X > 0.0 then 0.0 else 2.0);
@@ -45,9 +45,9 @@ package body Ricemath_Gum.Normal is
          A := Long_Float (K) / 2.0;
          D := 1.0 / (X + A * D);
          C := X + A / C;
-         Delta := C * D;
-         F := F * Delta;
-         exit when abs (Delta - 1.0) <= 1.0E-17;
+         Ratio := C * D;
+         F := F * Ratio;
+         exit when abs (Ratio - 1.0) <= 1.0E-17;
       end loop;
       return Exp_Neg_Square (X) / (Root_Pi * F);
    end Erfc;
