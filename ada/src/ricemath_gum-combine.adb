@@ -28,26 +28,12 @@ package body Ricemath_Gum.Combine is
       Dim        : Natural;
       Mi, Mj, Mv : Real) return Real_Result;
 
-   function Ok return Real_Result
-   is (Kind          => Success,
-       Name_Length   => 0,
-       Reason_Length => 0,
-       Value         => 0.0);
-
+   function Ok return Real_Result is (Success, 0, 0, 0.0);
    function Fail (Name, Reason : String) return Real_Result
-   is (Kind          => Invalid_Input,
-       Name_Length   => Name'Length,
-       Reason_Length => Reason'Length,
-       Failure       => Invalid (Name, Reason));
-
+   is (Invalid_Input, Name'Length, Reason'Length, Invalid (Name, Reason));
    function No_Value_Failure (Reason : String) return Real_Result
-   is (Kind          => No_Value,
-       Name_Length   => 0,
-       Reason_Length => Reason'Length,
-       Failure       => No_Value_Error (Reason));
-
-   function Success_Of (X : Real) return Real_Result
-   is (Kind => Success, Name_Length => 0, Reason_Length => 0, Value => X);
+   is (No_Value, 0, Reason'Length, No_Value_Error (Reason));
+   function Success_Of (X : Real) return Real_Result is (Success, 0, 0, X);
 
    --  The result must be a finite value of the type.
    function Value_Of (X : Real) return Real_Result
@@ -57,11 +43,9 @@ package body Ricemath_Gum.Combine is
          No_Value_Failure
            ("the result is not a finite value of the type"));
 
-   function Check_Not_Empty
-     (Name : String; S : Real_Array) return Real_Result
-   is (if S'Length = 0
-       then Fail (Name, "must hold at least one value")
-       else Ok);
+   function Check_C (Name : String; S : Real_Array) return Real_Result
+   is (if S'Length = 0 then Fail (Name, "must hold at least one value")
+       else Check_All_Finite (Name, S));
 
    function Check_All_Finite
      (Name : String; S : Real_Array) return Real_Result is
@@ -79,11 +63,8 @@ package body Ricemath_Gum.Combine is
    is (if S'Length = Len then Ok else Fail (Name, "has the wrong length"));
 
    function Check_C_U (C, U : Real_Array) return Real_Result is
-      Check : Real_Result := Check_Not_Empty ("c", C);
+      Check : Real_Result := Check_C ("c", C);
    begin
-      if Check.Kind = Success then
-         Check := Check_All_Finite ("c", C);
-      end if;
       if Check.Kind = Success then
          Check := Check_Len ("u", U, C'Length);
       end if;
@@ -164,7 +145,7 @@ package body Ricemath_Gum.Combine is
                   G := 2.0 * G;
                end if;
                S := S + G;
-               A := A + H.Absolute (G);
+               A := A + abs (G);
             end loop;
          end;
       end loop;
@@ -185,7 +166,7 @@ package body Ricemath_Gum.Combine is
       M : Real := 0.0;
    begin
       for X of S loop
-         M := H.Maximum (M, H.Absolute (X));
+         M := Real'Max (M, abs (X));
       end loop;
       return M;
    end Max_Abs;
@@ -202,7 +183,7 @@ package body Ricemath_Gum.Combine is
          return Check;
       end if;
       for I in C'Range loop
-         M := H.Maximum (M, H.Absolute (C (I)) * U (I + Shift));
+         M := Real'Max (M, abs (C (I)) * U (I + Shift));
       end loop;
       declare
          Finite : constant Real_Result := Value_Of (M);
@@ -214,7 +195,7 @@ package body Ricemath_Gum.Combine is
          end if;
       end;
       for I in C'Range loop
-         T := (H.Absolute (C (I)) * U (I + Shift)) / M;
+         T := (abs (C (I)) * U (I + Shift)) / M;
          S := S + T * T;
       end loop;
       return Value_Of (M * H.Sqrt (S));
@@ -240,13 +221,13 @@ package body Ricemath_Gum.Combine is
          return Check;
       end if;
       for X of R loop
-         if not (H.Absolute (X) <= 1.0) then
+         if not (abs (X) <= 1.0) then
             return
               Fail ("r", "each entry must be at least -1 and at most 1");
          end if;
       end loop;
       for I in 0 .. Dim - 1 loop
-         M := H.Maximum (M, H.Absolute (T (I)));
+         M := Real'Max (M, abs (T (I)));
       end loop;
       Check := Value_Of (M);
       if Check.Kind /= Success then
@@ -273,12 +254,9 @@ package body Ricemath_Gum.Combine is
      (C, V : Real_Array) return Real_Result
    is
       Dim    : constant Natural := C'Length;
-      Check  : Real_Result := Check_Not_Empty ("c", C);
+      Check  : Real_Result := Check_C ("c", C);
       MC, MV : Real;
    begin
-      if Check.Kind = Success then
-         Check := Check_All_Finite ("c", C);
-      end if;
       if Check.Kind = Success then
          Check :=
            Check_Matrix
@@ -380,13 +358,10 @@ package body Ricemath_Gum.Combine is
       if M = 0 then
          Check := Fail ("m", "must be at least 1");
       else
-         Check := Check_Not_Empty ("c", C);
+         Check := Check_C ("c", C);
       end if;
       if Check.Kind = Success and then C'Length mod M /= 0 then
          Check := Fail ("c", "must have m complete rows");
-      end if;
-      if Check.Kind = Success then
-         Check := Check_All_Finite ("c", C);
       end if;
       if Check.Kind = Success then
          Dim := C'Length / M;
@@ -474,8 +449,8 @@ package body Ricemath_Gum.Combine is
                      then Success_Of (1.0)
                      else
                        Value_Of
-                         ((U_Y (First + I * M + J) / H.Maximum (Si, Sj))
-                          / H.Minimum (Si, Sj)));
+                         ((U_Y (First + I * M + J) / Real'Max (Si, Sj))
+                          / Real'Min (Si, Sj)));
                begin
                   if Entry_Value.Kind /= Success then
                      Failure := Entry_Value.Failure;

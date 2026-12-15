@@ -208,21 +208,21 @@ is
       Big     : constant Real :=
         (if Real'Digits > 6 then 1.0E200 else 1.0E20);
       Tiny    : constant Real := 1.0 / Big;
+      procedure Invalid_Name (Name, Message : String);
+      procedure Invalid_Name (Name, Message : String) is
+      begin
+         Assert (Failure.Kind = Invalid_Input and then Failure.Name = Name,
+                 Message);
+      end Invalid_Name;
    begin
       --  Given boundary inputs, when matrices are computed, then the
       --  Rust validation order and stable scaling are preserved.
       C.Output_Correlation ([1.0], Natural'Last, Output, Failure);
-      Assert
-        (Failure.Kind = Invalid_Input and then Failure.Name = "u_y",
-         "matrix size overflow");
+      Invalid_Name ("u_y", "matrix size overflow");
       C.Output_Correlation ([N.NaN], 1, Output, Failure);
-      Assert
-        (Failure.Kind = Invalid_Input and then Failure.Name = "u_y",
-         "finite check before output length");
+      Invalid_Name ("u_y", "finite check before output length");
       C.Output_Covariance (Empty, 0, Empty, Output, Failure);
-      Assert
-        (Failure.Kind = Invalid_Input and then Failure.Name = "m",
-         "m before c");
+      Invalid_Name ("m", "m before c");
       C.Output_Covariance ([N.NaN], 2, Empty, Output, Failure);
       Assert
         (Failure.Kind = Invalid_Input
