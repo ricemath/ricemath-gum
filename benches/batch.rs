@@ -1,6 +1,7 @@
 //! Given benchmark documentation and README, check the measurements and feature contract.
-#![cfg(test)]
+#![cfg(all(test, feature = "simd"))]
 
+#[cfg(test)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 
@@ -55,11 +56,12 @@ fn readme_explains_simd_activation_and_equal_bits() {
 type Batch<T> = fn(&[T], &mut [T]) -> Result<(), ricemath_gum::batch::BatchError>;
 type Scalar<T> = fn(T) -> Result<T, ricemath_gum::Error>;
 
-#[cfg(feature = "simd")]
+#[cfg(test)]
 fn measure<T: ricemath_gum::Float>(kind: &str) {
     use core::hint::black_box;
+    use core::time::Duration;
     use ricemath_gum::{batch, welch};
-    use std::time::{Duration, Instant};
+    use std::time::Instant;
 
     let functions: [(&str, Scalar<T>, Batch<T>); 4] = [
         (
@@ -133,7 +135,7 @@ fn measure<T: ricemath_gum::Float>(kind: &str) {
     batch::force_scalar_kernel(false);
 }
 
-#[cfg(feature = "simd")]
+#[cfg(test)]
 #[test]
 #[ignore = "manual timing run; see docs/benchmarks.md"]
 fn benchmark() {
