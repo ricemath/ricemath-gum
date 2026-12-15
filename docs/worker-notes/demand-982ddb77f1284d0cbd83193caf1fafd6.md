@@ -24,3 +24,4 @@ The gate passed Ada build, format, proof, and six AUnit scenarios; GNATcheck is 
 Package tests passed. The gate is building the Python wheel and running its install-and-replay check.
 Wheel replay passed. The gate has reached MATLAB/Octave checks; no source changes remain.
 MATLAB/Octave and Excel checks passed. The gate is running XLL checks.
+The gate reached Wine but its runtime directory is read-only; retrying with XDG_RUNTIME_DIR under target, without configuration changes.
