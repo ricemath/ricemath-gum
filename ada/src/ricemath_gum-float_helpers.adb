@@ -62,7 +62,10 @@ package body Ricemath_Gum.Float_Helpers is
       elsif X < 0.0 and then Floor (Power) /= Power then
          return N.NaN;
       end if;
-      Magnitude := Exp (Power * Ln (abs X));
+      if abs Power <= 2.0**30 and then Floor (Power) = Power then
+         return Powi (X, Integer (Power));
+      end if;
+      Magnitude := Math."**" (abs X, Power);
       if X < 0.0 and then abs Real'Remainder (Power, 2.0) = 1.0 then
          return -Magnitude;
       end if;

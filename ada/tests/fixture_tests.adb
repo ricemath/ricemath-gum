@@ -118,13 +118,45 @@ package body Fixture_Tests is
          "small log1p");
    end Helpers;
 
+   generic
+      type Real is digits <>;
+   procedure Check_Normal (Path : String);
+   procedure Check_Normal (Path : String) is
+      package H is new Ricemath_Gum.Float_Helpers (Real);
+      package R is new Fixtures.Replay (Real);
+      function Cdf
+        (Variant : String; N : Natural; Args : R.N.Real_Array)
+         return R.N.Real_Result;
+      function Cdf
+        (Variant : String; N : Natural; Args : R.N.Real_Array)
+         return R.N.Real_Result
+      is
+         pragma Unreferenced (Variant, N);
+      begin
+         if H.Is_NaN (Args (0)) then
+            return (Invalid_Input, 1, 0, (Invalid_Input, 1, 0, "", "z"));
+         end if;
+         return (Success, 0, 0, 0.5 * H.Erfc (-Args (0) / H.Sqrt (2.0)));
+      end Cdf;
+      Report : constant R.Report := R.Run (Path, "normal_cdf", Cdf'Access);
+   begin
+      --  Given normal fixtures, when erfc is used, then O/X bounds hold.
+      Assert
+        (Report.Failures = 0, "normal replay" & Report.Failures'Image);
+      Assert (Report.X_Rows > 0, "route X not checked");
+   end Check_Normal;
+
    procedure Check_Helpers (Object : in out Fixture) is
       pragma Unreferenced (Object);
       procedure Single is new Helpers (Float);
       procedure Double is new Helpers (Long_Float);
+      procedure Normal_Single is new Check_Normal (Float);
+      procedure Normal_Double is new Check_Normal (Long_Float);
    begin
       Single;
       Double;
+      Normal_Single ("tests/fixtures/values_f32.tsv");
+      Normal_Double ("tests/fixtures/values.tsv");
    end Check_Helpers;
 
    procedure Check_Replay (Object : in out Fixture) is
