@@ -1,0 +1,4 @@
+Reduce the Ada combine change to the requested line budget.
+Read the repository rules and reuse the existing Ada fixture and replay helpers.
+Keep the public behavior and coverage while removing repeated code.
+Run focused Ada tests and the declared gate before handing in.
