@@ -22,3 +22,4 @@ Go lint reported zero issues; the configured race tests are running.
 Go race tests and benchmarks passed; gate is checking standalone and cross builds before the other language ports.
 Ada gate steps passed build, formatting, all 31 SPARK checks and all 12 AUnit tests. Optional gnatcheck is unavailable and skipped by the gate.
 Perl lint and formatting passed; its fixture replay tests are progressing without failures.
+Repository and standalone Perl tests passed; WebAssembly release build passed and its replay checks are running.
