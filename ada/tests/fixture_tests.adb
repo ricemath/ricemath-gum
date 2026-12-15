@@ -146,15 +146,61 @@ package body Fixture_Tests is
       Assert (Report.X_Rows > 0, "route X not checked");
    end Check_Normal;
 
+   generic
+      type Real is digits <>;
+   procedure Special_Values;
+   procedure Special_Values is
+      package H is new Ricemath_Gum.Float_Helpers (Real);
+      use H;
+      Negzero : constant Real := Real'Copy_Sign (0.0, -1.0);
+      Sum     : Real := 0.0;
+   begin
+      --  Given helper edge cases, when evaluated, then limits agree.
+      Assert
+        (Real'Copy_Sign (1.0, Minimum (0.0, Negzero)) < 0.0,
+         "equal minimum selects second");
+      Assert
+        (Real'Copy_Sign (1.0, Maximum (0.0, Negzero)) < 0.0,
+         "equal maximum selects second");
+      Assert (Is_NaN (Powf (-2.0, 0.5)), "power domain");
+      Assert (abs (Powi (-2.0, -3) + 0.125) <= 0.0, "negative power");
+      Assert (abs (To_F64 (From_U32 (7)) - 7.0) <= 0.0, "conversion");
+      Assert (Is_NaN (Real (Fixtures.Number ("nan"))), "parse nan");
+      Assert
+        (not Is_Finite (Real (Fixtures.Number ("-inf"))),
+         "parse infinity");
+      for I in 2 .. 20 loop
+         Sum := Sum + Ln (Real (I));
+         Assert
+           (abs (Ln_Gamma (Real (I + 1)) - Sum) <= 64.0 * N.Epsilon * Sum,
+            "gamma factorial");
+      end loop;
+      Assert
+        (abs (Ln_Gamma (0.5) - Ln (N.Pi) / 2.0) <= 64.0 * N.Epsilon,
+         "gamma half");
+      Assert
+        (abs (Ln_Gamma (-0.5) - Ln (2.0 * Sqrt (N.Pi)))
+         <= 64.0 * N.Epsilon,
+         "gamma reflection");
+      Assert (abs (Erf (-1.0) + Erf (1.0)) <= 0.0, "erf odd");
+      Assert
+        (abs (Erf (1.0) + Erfc (1.0) - 1.0) <= N.Epsilon,
+         "erf complement");
+   end Special_Values;
+
    procedure Check_Helpers (Object : in out Fixture) is
       pragma Unreferenced (Object);
       procedure Single is new Helpers (Float);
       procedure Double is new Helpers (Long_Float);
+      procedure Edges_Single is new Special_Values (Float);
+      procedure Edges_Double is new Special_Values (Long_Float);
       procedure Normal_Single is new Check_Normal (Float);
       procedure Normal_Double is new Check_Normal (Long_Float);
    begin
       Single;
       Double;
+      Edges_Single;
+      Edges_Double;
       Normal_Single ("tests/fixtures/values_f32.tsv");
       Normal_Double ("tests/fixtures/values.tsv");
    end Check_Helpers;
