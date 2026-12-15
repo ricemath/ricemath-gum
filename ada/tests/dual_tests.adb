@@ -67,9 +67,15 @@ package body Dual_Tests is
             return Y;
          elsif Model (3) = "y" then
             --  Given a model, when evaluated in duals, then value is exact.
-            Assert
-              (Y.Value = Plain.Eval (Model (1), Args),
-               "dual plain value " & Variant);
+            declare
+               Want : constant Real := Plain.Eval (Model (1), Args);
+            begin
+               Assert
+                 (Y.Value = Want
+                  and then Real'Copy_Sign (1.0, Y.Value)
+                           = Real'Copy_Sign (1.0, Want),
+                  "dual plain value " & Variant);
+            end;
             return Y;
          end if;
          declare
