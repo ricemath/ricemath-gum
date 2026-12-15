@@ -1,6 +1,6 @@
 with AUnit.Assertions;
 with Fixtures;
-with Ricemath_Gum.Float_Helpers;
+with Ada.Numerics.Generic_Elementary_Functions;
 with Ricemath_Gum.Combine;
 
 package body Combine_Tests is
@@ -194,7 +194,7 @@ package body Combine_Tests is
    package body Properties is
       package N is new Numerics (Real);
       package C is new Ricemath_Gum.Combine (N);
-      package H is new Ricemath_Gum.Float_Helpers (Real);
+      package H is new Ada.Numerics.Generic_Elementary_Functions (Real);
       use N;
       function Plain (A, B : Real_Array) return Real_Result
       renames C.Combined_Standard_Uncertainty;

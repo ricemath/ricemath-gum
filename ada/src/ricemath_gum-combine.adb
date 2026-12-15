@@ -1,8 +1,8 @@
-with Ricemath_Gum.Float_Helpers;
+with Ada.Numerics.Generic_Elementary_Functions;
 
 package body Ricemath_Gum.Combine is
    use N;
-   package H is new Ricemath_Gum.Float_Helpers (Real);
+   package H is new Ada.Numerics.Generic_Elementary_Functions (Real);
    type Diagonal_Rule is (Is_One, Non_Negative, Any);
    function Check_C_U (C, U : Real_Array) return Real_Result;
    function Check_Matrix
@@ -33,14 +33,14 @@ package body Ricemath_Gum.Combine is
    is (Success, 0, 0, X);
    --  The result must be a finite value of the type.
    function Value_Of (X : Real) return Real_Result
-   is (if H.Is_Finite (X)
+   is (if abs X <= Real'Last
        then Success_Of (X)
        else
          No_Value_Failure
            ("the result is not a finite value of the type"));
    function Check_All_Finite
      (Name : String; S : Real_Array) return Real_Result
-   is (if (for all X of S => H.Is_Finite (X))
+   is (if (for all X of S => abs X <= Real'Last)
        then Ok
        else Fail (Name, "each value must be finite"));
    function Check_C (Name : String; S : Real_Array) return Real_Result
@@ -60,7 +60,7 @@ package body Ricemath_Gum.Combine is
          return Check;
       end if;
       return
-        (if (for all X of U => H.Is_Finite (X) and then X >= 0.0)
+        (if (for all X of U => abs X <= Real'Last and then X >= 0.0)
          then Ok
          else Fail ("u", "each value must be finite and at least 0"));
    end Check_C_U;
