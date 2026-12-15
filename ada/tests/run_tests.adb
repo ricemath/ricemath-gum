@@ -369,8 +369,7 @@ package body Run_Tests is
      AUnit.Test_Caller (Distributions.Fixture);
    package Coverage_Caller is new
      AUnit.Test_Caller (Coverage_Tests.Fixture);
-   package Summary_Caller is new
-     AUnit.Test_Caller (Summary_Tests.Fixture);
+   package Summary_Caller is new AUnit.Test_Caller (Summary_Tests.Fixture);
    package Dual_Caller is new AUnit.Test_Caller (Dual_Tests.Fixture);
    package Jet_Caller is new AUnit.Test_Caller (Jet_Tests.Fixture);
    package Caller is new AUnit.Test_Caller (Foundation.Fixture);
@@ -408,8 +407,7 @@ package body Run_Tests is
         (Jet_Caller.Create
            ("jet replay and properties", Jet_Tests.Check'Access));
       Result.Add_Test
-        (Summary_Caller.Create
-           ("summary", Summary_Tests.Check'Access));
+        (Summary_Caller.Create ("summary", Summary_Tests.Check'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);

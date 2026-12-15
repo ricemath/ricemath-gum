@@ -18,11 +18,8 @@ package body Summary_Tests is
       use F.N;
       use type S.Count;
 
-      function Golden
-        (M : Natural; A, B : Long_Float) return Real_Array;
-      function Golden
-        (M : Natural; A, B : Long_Float) return Real_Array
-      is
+      function Golden (M : Natural; A, B : Long_Float) return Real_Array;
+      function Golden (M : Natural; A, B : Long_Float) return Real_Array is
          Result : Real_Array (0 .. M - 1);
          X, W   : Long_Float;
       begin
@@ -135,26 +132,31 @@ package body Summary_Tests is
 
       procedure Counts_Properties;
       procedure Counts_Properties is
-         Q, Rho  : S.Count;
-         Found   : Boolean;
-         Floor_V : S.Count;
-         Failure : Ricemath_Gum.Error;
+         Q, Rho    : S.Count;
+         Found     : Boolean;
+         Floor_V   : S.Count;
+         Failure   : Ricemath_Gum.Error;
          type Pair is record
-            M : S.Count;
-            P : Long_Float;
+            M    : S.Count;
+            P    : Long_Float;
             Q, R : S.Count;
          end record;
-         Pairs   : constant array (1 .. 5) of Pair :=
+         Pairs     : constant array (1 .. 5) of Pair :=
            [(3, 1.0 / 3.0, 1, 1),
             (4, 0.5, 2, 1),
             (5, 0.4, 2, 2),
             (4, 0.75, 3, 1),
-            (S.Count'Last, 1.0 / Long_Float (S.Count'Last), 1,
+            (S.Count'Last,
+             1.0 / Long_Float (S.Count'Last),
+             1,
              S.Count'Last / 2)];
-      Bad     : constant array (1 .. 4) of Long_Float :=
+         Bad       : constant array (1 .. 4) of Long_Float :=
            [Long_Float'Last * 2.0, -1.0, -0.5, 4294967296.0];
-      Bad_Pairs : constant array (1 .. 4) of Pair :=
-           [(4, 0.0, 0, 0), (4, 1.0, 0, 0), (4, 2.0, 0, 0), (0, 0.5, 0, 0)];
+         Bad_Pairs : constant array (1 .. 4) of Pair :=
+           [(4, 0.0, 0, 0),
+            (4, 1.0, 0, 0),
+            (4, 2.0, 0, 0),
+            (0, 0.5, 0, 0)];
       begin
          --  Given non-finite or negative values, then no count.
          for V of Bad loop
@@ -207,8 +209,7 @@ package body Summary_Tests is
            (Failure.Kind = Success
             and then Near (Output.Mean, 2.5)
             and then Near (Output.Standard_Deviation, 1.2909944487358056)
-            and then Near
-                       (Output.Standard_Uncertainty, 0.6454972243679028)
+            and then Near (Output.Standard_Uncertainty, 0.6454972243679028)
             and then Output.Degrees_Of_Freedom = 3.0,
             "type a");
          S.Type_A_Evaluation ([1.0], Output, Failure);
@@ -224,7 +225,8 @@ package body Summary_Tests is
             and then Near (Got.Value, 2.0 * 1.6666666666666667 / 4.0),
             "covariance");
          Got := S.Type_A_Correlation (Data, Double);
-         Assert (Got.Kind = Success and then Near (Got.Value, 1.0), "r = 1");
+         Assert
+           (Got.Kind = Success and then Near (Got.Value, 1.0), "r = 1");
          Got := S.Type_A_Correlation (Data, Mixed);
          Assert
            (Got.Kind = Success and then Near (Got.Value, 0.0, 40.0),
@@ -240,7 +242,8 @@ package body Summary_Tests is
          Assert
            (Failure.Kind = Success
             and then Check.Passed
-            and then abs (Check.Numerical_Delta - 0.0005) <= 1.0E-6 * 0.0005,
+            and then abs (Check.Numerical_Delta - 0.0005)
+                     <= 1.0E-6 * 0.0005,
             "validation");
          S.Gum_Validation (1.0, 0.5, 0.5, 1.5, 0.96, 1, Check, Failure);
          Assert
@@ -267,8 +270,7 @@ package body Summary_Tests is
             "multivariate");
          S.Mc_Multivariate_Summary (Trials, 3, Mean, Cov, Failure);
          Assert
-           (Failure.Kind = Invalid_Input and then Failure.Name = "m",
-            "m");
+           (Failure.Kind = Invalid_Input and then Failure.Name = "m", "m");
          --  Given the covariance, then the factor is positive.
          Got :=
            S.Mc_Coverage_Region_Factor (Trials, 2, Mean, Cov, 0.5, Work);

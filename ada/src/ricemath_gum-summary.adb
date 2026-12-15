@@ -375,7 +375,7 @@ package body Ricemath_Gum.Summary is
             Exp_Val := Exp_Val + 1;
          end if;
       end if;
-      return Real (0.5 * 10.0 ** (Exp_Val - (Significant - 1)));
+      return Real (0.5 * 10.0**(Exp_Val - (Significant - 1)));
    end Numerical_Tolerance;
 
    procedure Gum_Validation
@@ -384,7 +384,7 @@ package body Ricemath_Gum.Summary is
       Result                         : out N.Gum_Validation;
       Failure                        : out Ricemath_Gum.Error)
    is
-      Name  : constant String :=
+      Name                : constant String :=
         (if not R.Finite (Y)
          then "y"
          elsif not (R.Finite (U_Expanded) and then U_Expanded >= 0.0)
@@ -398,7 +398,7 @@ package body Ricemath_Gum.Summary is
          elsif Significant_Digits not in 1 .. 6
          then "significant_digits"
          else "");
-      Delta_Value        : Real;
+      Delta_Value         : Real;
       Low_Diff, High_Diff : Real_Result;
    begin
       Result := (0.0, 0.0, 0.0, False);
@@ -513,13 +513,14 @@ package body Ricemath_Gum.Summary is
                Add (Acc, Work (B + I * M + K) * Work (B + J * M + K));
             end loop;
             Pivot :=
-              R.Value_Of (Covariance (Covariance'First + I * M + J)
-                          - Total (Acc));
+              R.Value_Of
+                (Covariance (Covariance'First + I * M + J) - Total (Acc));
             if Pivot.Kind /= Success then
                return Pivot;
             elsif I = J and then Pivot.Value <= 0.0 then
                return
-                 R.No_Value_Failure ("covariance is not positive definite");
+                 R.No_Value_Failure
+                   ("covariance is not positive definite");
             end if;
             Item :=
               R.Value_Of
