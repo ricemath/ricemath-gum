@@ -52,7 +52,8 @@ package body Docs_Tests is
 
    procedure Check_Example (Object : in out Fixture) is
       pragma Unreferenced (Object);
-      Doc      : constant String := To_String (Lines (Find_Root & "docs/ada.md"));
+      Doc      : constant String :=
+        To_String (Lines (Find_Root & "docs/ada.md"));
       Marker   : constant String :=
         "<!-- expected output of ada/examples/gum_example.adb -->";
       Start    : constant Natural := Ada.Strings.Fixed.Index (Doc, Marker);
@@ -83,10 +84,8 @@ package body Docs_Tests is
 
    procedure Check_Functions (Object : in out Fixture) is
       pragma Unreferenced (Object);
-      Doc   : constant String := To_String (Lines (Find_Root & "docs/ada.md"));
-      Names : constant array (Positive range <>) of access constant String :=
-        [others => null];
-      pragma Unreferenced (Names);
+      Doc   : constant String :=
+        To_String (Lines (Find_Root & "docs/ada.md"));
       type Name_List is array (Positive range <>) of Unbounded_String;
       function U (S : String) return Unbounded_String
       renames To_Unbounded_String;
@@ -125,25 +124,28 @@ package body Docs_Tests is
 
    procedure Check_Alire (Object : in out Fixture) is
       pragma Unreferenced (Object);
-      Text : constant String := To_String (Lines (Find_Root & "ada/alire.toml"));
+      Text : constant String :=
+        To_String (Lines (Find_Root & "ada/alire.toml"));
       Key  : constant String := "description = """;
       From : constant Natural := Ada.Strings.Fixed.Index (Text, Key);
       Last : Natural;
+      type Name_List is array (Positive range <>) of Unbounded_String;
+      Fields : constant Name_List :=
+        [To_Unbounded_String ("long-description"),
+         To_Unbounded_String ("website"), To_Unbounded_String ("authors"),
+         To_Unbounded_String ("maintainers"),
+         To_Unbounded_String ("maintainers-logins"),
+         To_Unbounded_String ("licenses"), To_Unbounded_String ("tags")];
    begin
       Assert (From > 0, "alire.toml has no description");
       Last :=
         Ada.Strings.Fixed.Index
           (Text (From + Key'Length .. Text'Last), """");
       Assert (Last - (From + Key'Length) <= 72, "description over 72");
-      for Field of
-        [new String'("long-description"), new String'("website"),
-         new String'("authors"), new String'("maintainers"),
-         new String'("maintainers-logins"), new String'("licenses"),
-         new String'("tags")]
-      loop
+      for Field of Fields loop
          Assert
-           (Ada.Strings.Fixed.Index (Text, Field.all & " = ") > 0,
-            "alire.toml has no " & Field.all);
+           (Ada.Strings.Fixed.Index (Text, To_String (Field) & " = ") > 0,
+            "alire.toml has no " & To_String (Field));
       end loop;
    end Check_Alire;
 end Docs_Tests;
