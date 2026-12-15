@@ -21,3 +21,4 @@ Go checks pass. The full gate has reached Perl; Ada fixture and property tests r
 Final Ada rebuild and all six consolidated scenarios pass; the complete change is 1,186 added lines before this note.
 - 2026-12-15T07:51:36Z launcher: no commit for 60 s; 1004 s elapsed. Files changed so far: CHANGELOG.md, ada/src/ricemath_gum-combine.adb, ada/src/ricemath_gum-combine.ads, ada/src/ricemath_gum-float_helpers.adb, ada/src/ricemath_gum-float_helpers.ads, ada/tests/combine_tests.adb, ada/tests/combine_tests.ads, ada/tests/fixture_tests.adb, ada/tests/fixture_tests.ads, ada/tests/fixtures.adb, ada/tests/fixtures.ads, ada/tests/run_tests.adb.
 The gate passed Ada build, format, proof, and six AUnit scenarios; GNATcheck is unavailable. The gate continues through package tests.
+Package tests passed. The gate is building the Python wheel and running its install-and-replay check.
