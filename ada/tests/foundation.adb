@@ -12,7 +12,7 @@ package body Foundation is
       File  : Ada.Text_IO.File_Type;
       Found : Boolean := False;
    begin
-      --  Given Cargo.toml, when Version is read, then its package version agrees.
+      --  Given Cargo.toml, when Version is read, then it agrees.
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "Cargo.toml");
       while not Ada.Text_IO.End_Of_File (File) loop
          declare
@@ -31,7 +31,7 @@ package body Foundation is
    procedure Check_Errors (Object : in out Fixture) is
       pragma Unreferenced (Object);
    begin
-      --  Given every error kind, when formatted, then Rust Display text agrees.
+      --  Given each error, when formatted, then Rust text agrees.
       Assert (Text (Invalid ("c", "x")) = "invalid input c: x", "invalid");
       Assert (Text (No_Value_Error ("r")) = "no value: r", "no value");
       Assert
@@ -42,7 +42,7 @@ package body Foundation is
       Assert
         (Text (No_Convergence_Error ("")) = "no convergence: ",
          "empty limit");
-      Assert (Text ((Kind => Success)) = "", "success");
+      Assert (Text ((Kind => Success, others => <>)) = "", "success");
    end Check_Errors;
 
    generic
@@ -52,20 +52,30 @@ package body Foundation is
    procedure Check_Real is
       package N is new Ricemath_Gum.Numerics (Real);
       use N;
+      procedure Equal (Actual, Expected : Real; Message : String) is
+      begin
+         Assert (Actual = Expected, Message);
+      end Equal;
       Pi_64  : constant Long_Float := 3.141592653589793;
-      Result : constant Real_Result := (Kind => Success, Value => One);
+      Result : constant Real_Result :=
+        (Kind          => Success,
+         Name_Length   => 0,
+         Reason_Length => 0,
+         Value         => One);
    begin
-      --  Given either real type, when constants are read, then Rust values agree.
-      Assert
-        (Zero = 0.0 and One = 1.0 and Two = 2.0 and Half = 0.5, "exact");
-      Assert (Pi = Real (Pi_64), "pi rounds from f64");
-      Assert (Epsilon = Real'Model_Epsilon, "epsilon");
-      Assert (Max = Real'Last, "max");
-      Assert (Min_Positive = 2.0**(Real'Machine_Emin - 1), "min normal");
+      --  Given either real type, when constants are read, then they agree.
+      Equal (Zero, 0.0, "zero");
+      Equal (One, 1.0, "one");
+      Equal (Two, 2.0, "two");
+      Equal (Half, 0.5, "half");
+      Equal (Pi, Real (Pi_64), "pi rounds from f64");
+      Equal (Epsilon, Real'Model_Epsilon, "epsilon");
+      Equal (Max, Real'Last, "max");
+      Equal (Min_Positive, 2.0**(Real'Machine_Emin - 1), "min normal");
       Assert (Mantissa_Digits = Real'Machine_Mantissa, "mantissa");
       Assert (not (NaN <= Zero) and not (NaN >= Zero), "NaN");
       Assert (Infinity > Max, "infinity");
-      Assert (Result.Value = One, "successful result");
+      Equal (Result.Value, One, "successful result");
    end Check_Real;
 
    procedure Check_Numerics (Object : in out Fixture) is
