@@ -30,3 +30,4 @@ The final Python tests are still running without a reported failure; waiting for
 All 166 Python tests passed; the wheel built successfully and installed-package replay is running.
 Installed-wheel replay is still running; no new failure or source edit.
 Installed-wheel tests passed (3 tests). MATLAB lint and fixture replay passed; Octave emitted a shutdown warning while the gate continued.
+MATLAB replay passed all 3833 rows and all 23 Excel tests passed. XLL cross-build checks are in progress.
