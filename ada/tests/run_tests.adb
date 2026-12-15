@@ -1,3 +1,4 @@
+with Combine_Tests;
 with Fixture_Tests;
 with Ada.Text_IO;
 with AUnit.Assertions;
@@ -112,6 +113,7 @@ package body Run_Tests is
    end Foundation;
    package Caller is new AUnit.Test_Caller (Foundation.Fixture);
    package Fixture_Caller is new AUnit.Test_Caller (Fixture_Tests.Fixture);
+   package Combine_Caller is new AUnit.Test_Caller (Combine_Tests.Fixture);
    function Suite return AUnit.Test_Suites.Access_Test_Suite;
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
@@ -132,6 +134,18 @@ package body Run_Tests is
       Result.Add_Test
         (Fixture_Caller.Create
            ("replay guards", Fixture_Tests.Check_Replay'Access));
+      Result.Add_Test
+        (Combine_Caller.Create
+           ("combine replay", Combine_Tests.Check_Replay'Access));
+      Result.Add_Test
+        (Combine_Caller.Create
+           ("combine small cases", Combine_Tests.Check_Small_Cases'Access));
+      Result.Add_Test
+        (Combine_Caller.Create
+           ("combine errors", Combine_Tests.Check_Errors'Access));
+      Result.Add_Test
+        (Combine_Caller.Create
+           ("combine outputs", Combine_Tests.Check_Outputs'Access));
       return Result;
    end Suite;
    function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
