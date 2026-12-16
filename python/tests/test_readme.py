@@ -112,7 +112,6 @@ def test_readme_links_are_absolute_or_in_page() -> None:
     if plain:
         pytest.fail(f"plain http links: {plain}")
 
-
     check_pyproject()
 
 
@@ -129,6 +128,7 @@ def check_pyproject() -> None:
         pytest.fail("no keywords")
     if any(c.startswith("License ::") for c in project["classifiers"]):
         pytest.fail("a licence classifier with a licence expression")
-    missing = {"Homepage", "Documentation", "Repository", "Issues", "Changelog"} - set(project["urls"])
+    required = {"Homepage", "Documentation", "Repository", "Issues", "Changelog"}
+    missing = required - set(project["urls"])
     if missing:
         pytest.fail(f"missing [project.urls] keys: {sorted(missing)}")
