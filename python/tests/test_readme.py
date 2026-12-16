@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import importlib
 import re
 import subprocess
 import sys
@@ -24,7 +25,8 @@ SECTIONS = [
     "Help",
 ]
 STUB = (PYTHON / "pyrmathgum" / "__init__.pyi").read_text(encoding="utf-8")
-NAMES = [n for n in re.findall(r"^def ([a-z0-9_]+)\(", STUB, re.MULTILINE) if not n.endswith("_f32")]
+DEFS = re.findall(r"^def ([a-z0-9_]+)\(", STUB, re.MULTILINE)
+NAMES = [n for n in DEFS if not n.endswith("_f32")]
 FIELDS = ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]
 EXAMPLE = re.compile(r"```python\n((?:(?!```).)+)```\s*Output:\s*```text\n(.*?)```", re.DOTALL)
 
@@ -36,7 +38,8 @@ def test_readme_examples_print_the_text_after_them() -> None:
         pytest.fail(f"too few examples: {len(examples)}")
     for code, expected in examples:
         run = subprocess.run(
-            [sys.executable, "-c", code],
+            [sys.executable, "-"],
+            input=code,
             capture_output=True,
             text=True,
             check=False,
@@ -70,8 +73,10 @@ def test_readme_sections_and_install() -> None:
 
 def test_every_function_has_a_section_with_all_fields() -> None:
     """Given the type stub, when the readme is read, then each function has all its fields."""
-    text = README.read_text(encoding="utf-8").split("\n## Functions\n", 1)[1].split("\n## Errors\n", 1)[0]
-    parts = {m[1]: m[2] for m in re.finditer(r"^### `(\w+)`\n(.*?)(?=^### |\Z)", text, re.MULTILINE | re.DOTALL)}
+    readme = README.read_text(encoding="utf-8")
+    text = readme.split("\n## Functions\n", 1)[1].split("\n## Errors\n", 1)[0]
+    section = re.compile(r"^### `(\w+)`\n(.*?)(?=^### |\Z)", re.MULTILINE | re.DOTALL)
+    parts = {m[1]: m[2] for m in section.finditer(text)}
     names = NAMES
     missing = sorted(set(names) - set(parts))
     if missing:
@@ -113,9 +118,9 @@ def test_readme_links_are_absolute_or_in_page() -> None:
 
 def check_pyproject() -> None:
     """Check the readme, description, keywords and licence classifier of pyproject.toml."""
-    import tomllib
-
-    project = tomllib.loads((PYTHON / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    tomllib = importlib.import_module("tomllib")
+    pyproject = (PYTHON / "pyproject.toml").read_text(encoding="utf-8")
+    project = tomllib.loads(pyproject)["project"]
     if project["readme"] != "README.md":
         pytest.fail('pyproject.toml must have readme = "README.md"')
     if len(project["description"]) > 120:
