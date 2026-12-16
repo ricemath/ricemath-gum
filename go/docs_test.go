@@ -261,8 +261,13 @@ func TestDocsGoExamplesRun(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer func() { _ = os.RemoveAll(dir) }()
-			if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o600); err != nil {
+			defer func() {
+				if rmErr := os.RemoveAll(dir); rmErr != nil {
+					t.Logf("remove %s: %v", dir, rmErr)
+				}
+			}()
+			err = os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o600)
+			if err != nil {
 				t.Fatal(err)
 			}
 			got, err := exec.Command("go", "run", "./"+filepath.ToSlash(dir)).CombinedOutput() // #nosec G204 -- fixed command, temporary directory
