@@ -2949,3 +2949,69 @@ Compile
    [Ada]          run_tests.adb
    [Ada]          combine_tests.adb
    [Ada]          coverage_tests.adb
+   [Ada]          docs_tests.adb
+   [Ada]          dual_tests.adb
+   [Ada]          engine_tests.adb
+   [Ada]          fixtures.adb
+   [Ada]          jet_tests.adb
+   [Ada]          summary_tests.adb
+   [Ada]          gum_example.adb
+   [Ada]          plain_models.adb
+Bind
+   [gprbind]      run_tests.bexch
+   [Ada]          run_tests.ali
+Link
+   [link]         run_tests.adb
+
+OK version
+OK errors
+OK both reals
+OK combine replay
+OK matrix replay
+OK combine properties
+OK dual replay and properties
+OK normal, sampling, second order
+OK student t and coverage
+OK jet replay and properties
+OK summary
+OK docs example
+OK docs functions
+OK alire fields
+OK monte carlo, welch, budget
+
+Total Tests Run:   15
+Successful Tests:  15
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Gum/Budget.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Combine.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Coverage.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Dual.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Error.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Jet.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Normal.pm syntax OK
+perl/lib/Math/RiceMath/Gum.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Sampling.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Scalar.pm syntax OK
+perl/lib/Math/RiceMath/Gum/SecondOrder.pm syntax OK
+perl/lib/Math/RiceMath/Gum/StudentT.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Summary.pm syntax OK
+perl/lib/Math/RiceMath/Gum/Welch.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/12-scalar.t syntax OK
+perl/t/13-dual.t syntax OK
+perl/t/14-normal.t syntax OK
+perl/t/15-student_t.t syntax OK
+perl/t/16-summary.t syntax OK
+perl/t/17-monte_carlo.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/lib/Fixture.pm syntax OK
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
