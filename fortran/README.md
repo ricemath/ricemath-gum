@@ -313,7 +313,7 @@ status = gum_mc_summary(values, values_len, p, out, detail)
 
 **Result:** The mean, the standard uncertainty, and the ends of the symmetric range and of the shortest range.
 
-**It fails when:** a value is not finite, `p` is outside 0 to 1, or the list is too short for `p`.
+**It fails when:** a value is not finite, `p` is outside 0 to 1, or the list is too short for `p`. `out` is a `type(rm_gum_mc_summary_values)`.
 
 ### sample
 
@@ -342,7 +342,7 @@ status = gum_monte_carlo_fixed(model, model_ctx, inputs, inputs_len, rng, rng_ct
 
 **Inputs:**
 - `model`: your model, a `bind(c)` function passed with `c_funloc`. It takes the values `x`, their count `n` (`c_size_t`) and `ctx`.
-- `inputs`: one distribution for each input. The list must have at least one value. The inputs are independent.
+- `inputs`: one `type(rm_gum_distribution)` for each input. The list must have at least one value. The inputs are independent.
 - `rng`: your random source, a `bind(c)` function passed with `c_funloc`. It takes `ctx` and returns 64 random bits (`c_int64_t`).
 - `p`: the coverage probability, with no unit. It must be finite and strictly between 0 and 1.
 - `x`: a work list as long as `inputs`.
@@ -352,7 +352,7 @@ status = gum_monte_carlo_fixed(model, model_ctx, inputs, inputs_len, rng, rng_ct
 
 **Result:** A summary with the mean, the standard uncertainty and the ranges, in the unit of the result.
 
-**It fails when:** `inputs` is empty, a list has the wrong length, `p` is outside 0 to 1, a distribution is not valid, the model gives a value that is not finite, or `values` is too short for `p`.
+**It fails when:** `inputs` is empty, a list has the wrong length, `p` is outside 0 to 1, a distribution is not valid, the model gives a value that is not finite, or `values` is too short for `p`. `out` is a `type(rm_gum_mc_summary_values)`.
 
 ### monte_carlo_adaptive
 
@@ -364,7 +364,7 @@ status = gum_monte_carlo_adaptive(model, model_ctx, inputs, inputs_len, rng, rng
 
 **Inputs:**
 - `model`: your model, a `bind(c)` function passed with `c_funloc`. It takes the values `x`, their count `n` (`c_size_t`) and `ctx`.
-- `inputs`: one distribution for each input. The list must have at least one value.
+- `inputs`: one `type(rm_gum_distribution)` for each input. The list must have at least one value.
 - `rng`: your random source, a `bind(c)` function passed with `c_funloc`. It takes `ctx` and returns 64 random bits (`c_int64_t`).
 - `p`: the coverage probability, with no unit. It must be finite and strictly between 0 and 1.
 - `significant_digits`: how many digits must be stable, from 1 to 15.
@@ -375,7 +375,7 @@ status = gum_monte_carlo_adaptive(model, model_ctx, inputs, inputs_len, rng, rng
 
 **Result:** The summary, the number of trials, the number of batches and the numerical tolerance.
 
-**It fails when:** `inputs` is empty, a list has the wrong length, `p` is outside 0 to 1, `significant_digits` is outside 1 to 15, a distribution is not valid, the model gives a value that is not finite, or `values` is too short to reach the stable answer.
+**It fails when:** `inputs` is empty, a list has the wrong length, `p` is outside 0 to 1, `significant_digits` is outside 1 to 15, a distribution is not valid, the model gives a value that is not finite, or `values` is too short to reach the stable answer. `out` is a `type(rm_gum_mc_result)`.
 
 ### sensitivity_coefficients
 
@@ -386,15 +386,14 @@ status = gum_sensitivity_coefficients(model, model_ctx, x, x_len, c, c_len, out,
 **In plain words:** Tells you how much the result changes when you change one input a little. It does this for every input, and it also gives you the result itself. You write the model one time and the library does the rest.
 
 **Inputs:**
-- `model`: your model, a `bind(c)` function passed with `c_funloc`. It takes the values `x`, their count `n` (`c_size_t`) and `ctx`.
+- `model`: your model, a `bind(c)` function passed with `c_funloc`, with the arguments `x`, `n` (`c_size_t`, by value), `ctx` (by value) and `d`. The list `x` holds 2 numbers for each input: its value and its rate of change. Return the model value and put the rate of change of the result in `d(1)`.
 - `x`: the input values, in their own units. Each must be finite. The list must have at least one value.
-- `work`: a work list of dual numbers, as long as `x`.
 - `c`: an output list, as long as `x`. The function writes the coefficients here.
 - `model_ctx`: a `c_ptr` that the library passes to your model. Use `c_null_ptr` when the model needs no data.
 
 **Result:** The value of the model at `x`, in the unit of the result. The function also fills `c`.
 
-**It fails when:** an input is not finite, `x` is empty, a buffer has the wrong length, or the model gives a value that is not finite.
+**It fails when:** an input is not finite, `x` is empty, a buffer has the wrong length, or the model gives a value that is not finite. A model can have at most 64 inputs.
 
 ### mixed_derivatives
 
@@ -405,16 +404,15 @@ status = gum_mixed_derivatives(model, model_ctx, x, x_len, i, j, out, detail)
 **In plain words:** Tells you how the result changes when you change two inputs together. You need it when the first-order sensitivities are not enough.
 
 **Inputs:**
-- `model`: your model, a `bind(c)` function passed with `c_funloc`. It takes the values `x`, their count `n` (`c_size_t`) and `ctx`.
+- `model`: your model, a `bind(c)` function passed with `c_funloc`, with the arguments `x`, `n` (`c_size_t`, by value), `ctx` (by value) and `d`. The list `x` holds 10 numbers for each input: its value, its rate of change in a first direction `s`, its rate of change in a second direction `t`, then 7 zeros. Return the model value and put in `d(1:9)` the coefficients of `s`, `t`, `s*s`, `s*t`, `t*t`, `s*s*s`, `s*s*t`, `s*t*t` and `t*t*t` of the result.
 - `x`: the input values, in their own units. Each must be finite. The list must have at least one value.
 - `i`: the index of the first input, from 0 to the length of `x` minus 1.
 - `j`: the index of the second input, from 0 to the length of `x` minus 1.
-- `work`: a work list of jets, as long as `x`.
 - `model_ctx`: a `c_ptr` that the library passes to your model. Use `c_null_ptr` when the model needs no data.
 
 **Result:** The value of the model and its derivatives up to order three along the two chosen inputs.
 
-**It fails when:** an input is not finite, `x` is empty, `i` or `j` is not less than the length of `x`, the work list has the wrong length, or the model gives a value that is not finite.
+**It fails when:** an input is not finite, `x` is empty, `i` or `j` is not less than the length of `x`, the work list has the wrong length, or the model gives a value that is not finite. A model can have at most 64 inputs.
 
 ### coverage_factor_trapezoidal
 
@@ -730,15 +728,14 @@ status = gum_second_order_standard_uncertainty(model, model_ctx, x, x_len, u, u_
 **In plain words:** Tells you how uncertain a result is when the model bends a lot. The simple method can be too small then. Use this one when the inputs are independent and follow the normal distribution.
 
 **Inputs:**
-- `model`: your model, a `bind(c)` function passed with `c_funloc`. It takes the values `x`, their count `n` (`c_size_t`) and `ctx`.
+- `model`: your model, a `bind(c)` function passed with `c_funloc`, with the arguments `x`, `n` (`c_size_t`, by value), `ctx` (by value) and `d`. The list `x` holds 10 numbers for each input: its value, its rate of change in a first direction `s`, its rate of change in a second direction `t`, then 7 zeros. Return the model value and put in `d(1:9)` the coefficients of `s`, `t`, `s*s`, `s*t`, `t*t`, `s*s*s`, `s*s*t`, `s*t*t` and `t*t*t` of the result.
 - `x`: the input values, in their own units. Each must be finite. The list must have at least one value.
 - `u`: the standard uncertainties, in the unit of each input. Each must be finite and not negative. The list must be as long as `x`.
-- `work`: a work list of jets, as long as `x`.
 - `model_ctx`: a `c_ptr` that the library passes to your model. Use `c_null_ptr` when the model needs no data.
 
 **Result:** The combined standard uncertainty with second-order terms, in the unit of the result.
 
-**It fails when:** an input is not finite, a list is empty or has the wrong length, a standard uncertainty is negative, or the result is not a real number.
+**It fails when:** an input is not finite, a list is empty or has the wrong length, a standard uncertainty is negative, or the result is not a real number. A model can have at most 64 inputs.
 
 ### uncertainty_budget
 
@@ -749,19 +746,18 @@ status = gum_uncertainty_budget(model, model_ctx, x, x_len, u, u_len, nu, nu_len
 **In plain words:** Does the whole job in one call. It finds the result, its uncertainty and the range to report. Use it when you want one answer and not each step.
 
 **Inputs:**
-- `model`: your model, a `bind(c)` function passed with `c_funloc`. It takes the values `x`, their count `n` (`c_size_t`) and `ctx`.
+- `model`: your model, a `bind(c)` function passed with `c_funloc`, with the arguments `x`, `n` (`c_size_t`, by value), `ctx` (by value) and `d`. The list `x` holds 2 numbers for each input: its value and its rate of change. Return the model value and put the rate of change of the result in `d(1)`.
 - `x`: the input values, in their own units. Each must be finite. The list must have at least one value.
 - `u`: the standard uncertainties, in the unit of each input. Each must be finite and not negative.
 - `nu`: the degrees of freedom of each input, with no unit. Each must be greater than 0. Infinity is allowed.
-- `r`: the correlation matrix, or none. If you give it, every `nu` must be infinity.
+- `r`: the correlation matrix, as a flat list row by row. Give `r_len` 0 for no matrix. If you give it, every `nu` must be infinity.
 - `p`: the coverage probability, with no unit. It must be finite and strictly between 0 and 1.
-- `work`: a work list of dual numbers, as long as `x`.
 - `c`: an output list, as long as `x`, for the sensitivity coefficients.
 - `model_ctx`: a `c_ptr` that the library passes to your model. Use `c_null_ptr` when the model needs no data.
 
-**Result:** A budget with the result `y`, the combined standard uncertainty, the effective degrees of freedom, the coverage factor and the expanded uncertainty.
+**Result:** The result `y`, the combined standard uncertainty, the effective degrees of freedom, the coverage factor and the expanded uncertainty.
 
-**It fails when:** any step below it fails, or when you give a correlation matrix and a finite degrees-of-freedom value.
+**It fails when:** any step below it fails, or when you give a correlation matrix and a finite degrees-of-freedom value. `out` holds 5 values: the result, the combined standard uncertainty, the effective degrees of freedom, the coverage factor and the expanded uncertainty. A model can have at most 64 inputs.
 
 ### monte_carlo_fixed_correlated
 
@@ -773,16 +769,16 @@ status = gum_monte_carlo_fixed_correlated(model, model_ctx, mean, mean_len, v, v
 
 **Inputs:**
 - `mean`: the mean of each input, in its own unit. Each must be finite.
-- `v`: the covariance matrix of the inputs, in the product of the input units. none
+- `v`: the covariance matrix of the inputs, in the product of the input units.
 - `p`: the coverage probability, with no unit. It must be greater than 0 and less than 1.
-- `work`: the buffer for the work. Unit: none. none
+- `work`: the buffer for the work. It has no unit.
 - `values`: the buffer for the model values. Unit: none. Its length is the number of trials.
 - `model`: your model, a `bind(c)` function passed with `c_funloc`. It takes the values `x`, their count `n` (`c_size_t`) and `ctx`.
 - `model_ctx`: a `c_ptr` that the library passes to your model. Use `c_null_ptr` when the model needs no data.
 - `rng`: your random source, a `bind(c)` function passed with `c_funloc`. It takes `ctx` and returns 64 random bits (`c_int64_t`).
 - `rng_ctx`: a `c_ptr` that the library passes to your random source, for example the address of its state.
 
-**Result:** A summary with the mean, the standard uncertainty, the symmetric interval and the shortest interval of the result, in the unit of the result.
+**Result:** A summary with the mean, the standard uncertainty, the symmetric interval and the shortest interval of the result, in the unit of the result. `out` is a `type(rm_gum_mc_summary_values)`.
 
 ## Release notes
 
