@@ -4,3 +4,4 @@ Start: read gate failure (R NaNs produced / Execution halted), fix gate, keep li
 - 2026-12-17T16:23:44Z launcher: no commit for 60 s; 459 s elapsed. Files changed so far: docs/worker-notes/demand-bc7c07dfe9194b88aaee0275c9c7f283.md, docs/worker-notes/gate.out.
 Gate failed in R replay test: mc_summary golden set used (w)^3 (libm pow, 1 ulp off); fixed to (w*w)*w as Rust/Go do. Lint baseline: 2 exceptions both already have written reasons. Re-running gate.
 - 2026-12-17T16:42:11Z launcher: no commit for 60 s; 1566 s elapsed. Files changed so far: docs/worker-notes/demand-bc7c07dfe9194b88aaee0275c9c7f283.md, docs/worker-notes/gate.out, r/tests/testthat/test-replay.R.
+- 2026-12-17T16:43:43Z launcher: no commit for 60 s; 1658 s elapsed. Files changed so far: docs/worker-notes/demand-bc7c07dfe9194b88aaee0275c9c7f283.md, docs/worker-notes/gate.out, r/tests/testthat/test-replay.R.
