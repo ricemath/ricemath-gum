@@ -55,7 +55,8 @@ call_row <- function(name, variant, n, a, single) {
       # A variant g<m> names generated values: a + b * w^3, w the fraction of k times 0.618...
       if (startsWith(v[1], "g")) {
         x <- seq_len(as.integer(substring(v[1], 2))) * 0.6180339887498949
-        values <- a[2] + a[3] * (x - floor(x))^3
+        w <- x - floor(x)
+        values <- a[2] + a[3] * ((w * w) * w)
         p <- a[4]
       }
       f(values, p, single = single)[[summary_index[[field]]]]

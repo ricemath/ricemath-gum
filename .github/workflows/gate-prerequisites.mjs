@@ -7,7 +7,7 @@ import { test } from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
 const tools = `c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports
-  golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic
+  golangci-lint gfortran fpm mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic
   perltidy podchecker prove python3 ruff rustup staticcheck tsc wine
   x86_64-w64-mingw32-gcc eslint prettier`.split(/\s+/);
 // D69: only these Ada tools are optional; all existing prerequisites stay required.
@@ -360,6 +360,7 @@ const providers = new Map([
   ...['cargo', 'rustup'].map((tool) => [tool, 'rustup toolchain install 1.100.1']),
   ['clang-tidy', 'clang-tidy'], ['cppcheck', 'cppcheck'],
   ['x86_64-w64-mingw32-gcc', 'gcc-mingw-w64-x86-64'],
+  ['gfortran', 'build-essential gfortran'], ['fpm', 'fpm-0.10.1-linux-x86_64'],
   ['mkoctfile', 'octave-dev'], ['octave', 'octave'], ['wine', 'wine'],
   ['go', "go-version: '1.26.11'"], ['node', 'node-version: 22.22.1'],
   ['gofumpt', 'mvdan.cc/gofumpt@v0.8.0'],
