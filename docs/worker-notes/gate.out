@@ -3474,3 +3474,6 @@ ok 23 - integer and u64 inputs reject invalid Excel values
 78394 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f48aec4facfaff0d7d/demand-bc7c07dfe9194b88aaee0275c9c7f283-20261217-101602/work/excel-xll/tests/harness.c.
 159788 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f48aec4facfaff0d7d/demand-bc7c07dfe9194b88aaee0275c9c7f283-20261217-101602/work/target/xll/wine'
