@@ -2904,3 +2904,5 @@ ok  	ricemath.com/gum/cgo	0.092s
 ?   	ricemath.com/gum/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
