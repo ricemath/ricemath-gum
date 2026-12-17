@@ -967,3 +967,20 @@ check_fn_docs: 49 public functions have their sections
 == ARM64 SIMD clippy
    Compiling libm v0.2.16
     Checking ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.88s
+    Checking ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.34s
+
+== lint standard v1
+lint standard v1: ok, 4 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work)
+   Compiling ricemath-gum-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work/capi)
+    Finished `release` profile [optimized] target(s) in 11.09s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work/capi/examples/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work/capi/tests/smoke.c.
+5551 warnings generated.
