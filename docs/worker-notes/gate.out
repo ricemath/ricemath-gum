@@ -2886,3 +2886,4 @@ Warning messages:
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/gum	35.674s
