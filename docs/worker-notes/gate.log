@@ -2878,3 +2878,34 @@ all doctests ran in 1.04s; merged doctests compilation took 0.96s
    Compiling libm v0.2.16
    Compiling ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work)
    Compiling ricemath-gum-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work/capi)
+    Finished `release` profile [optimized] target(s) in 10.90s
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== R package: build, install and test (r/)
+    Finished `release` profile [optimized] target(s) in 0.02s
+* installing *source* package ‘ricemathgum’ ...
+** this is package ‘ricemathgum’ version ‘0.1.1’
+** using staged installation
+** libs
+using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+gcc -I"/usr/share/R/include" -DNDEBUG -I"/home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work/capi/include"      -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-gvLXiX/r-base-4.5.2=/usr/src/r-base-4.5.2-1ubuntu2 -Wdate-time -D_FORTIFY_SOURCE=3  -c gum.c -o gum.o
+gcc -shared -L/usr/lib/R/lib -Wl,-Bsymbolic-functions -Wl,--package-metadata=%7B%22type%22:%22deb%22%2C%22os%22:%22ubuntu%22%2C%22name%22:%22r-base%22%2C%22version%22:%224.5.2-1ubuntu2%22%2C%22architecture%22:%22amd64%22%7D -flto=auto -ffat-lto-objects -Wl,-z,relro -o ricemathgum.so gum.o /home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work/target/release/libricemath_gum_capi.a -ldl -lpthread -lm -L/usr/lib/R/lib -lR
+installing to /home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work/target/r-lib/00LOCK-r/00new/ricemathgum/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathgum)
+FAILURE: 'test-replay.R:135:5' --------------------
+Expected `head(failed, 10)` to be identical to `character(0)`.
+Differences:
+actual vs expected
+- "mc_summary g1000/short_low 1000.0,0.0,1.0,0.95 3.9405440688661511e-10"
+
+
