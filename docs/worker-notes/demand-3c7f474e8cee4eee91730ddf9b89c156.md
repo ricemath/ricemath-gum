@@ -1,4 +1,0 @@
-- docs/logs/ has no tracked file and /docs/logs/ is in .gitignore (done before this run).
-- The R step (bash r/tools/test.sh) fails; the log shows "NaNs produced" from log(x) then "Execution halted".
-- This session could not run the R step (the shell asked for approval), so the R fault is not found or fixed.
-- Read r/R/jet.R and r/tests/testthat/test-replay.R; no change made. Next run needs to run r/tools/test.sh and read the first failing test.
