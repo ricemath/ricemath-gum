@@ -156,7 +156,7 @@ contains
 
   subroutine replay_fixtures(path)
     character(len=*), intent(in) :: path
-    character(len=:), allocatable :: line, name, want, unit_name
+    character(len=:), allocatable :: line, name, want, unit_name, tmp3
     real(dp), allocatable :: a(:)
     integer :: u, ios, n
     integer(c_int32_t) :: status
@@ -183,7 +183,8 @@ contains
         cycle
       end select
       n = 0
-      if (field(trim(line), 3) /= '-') read (field(trim(line), 3), *) n
+      tmp3 = field(trim(line), 3)
+      if (tmp3 /= "-") read (tmp3, *) n
       call numbers(field(trim(line), 4), a)
       detail%set = 0
       call call_fixture(name, n, a, status, y, detail)
@@ -245,7 +246,7 @@ contains
 
   subroutine replay_reference(path)
     character(len=*), intent(in) :: path
-    character(len=:), allocatable :: line, name
+    character(len=:), allocatable :: line, name, tmp
     real(dp), allocatable :: a(:), want(:)
     real(dp) :: got(6)
     integer :: u, ios, nout, n
@@ -263,7 +264,8 @@ contains
       if (len_trim(line) == 0) cycle
       name = field(trim(line), 1)
       call numbers(field(trim(line), 2), a)
-      read (field(trim(line), 3), *) want_status
+      tmp = field(trim(line), 3)
+      read (tmp, *) want_status
       call numbers(field(trim(line), 4), want)
       nout = size(want)
       n = size(a)
