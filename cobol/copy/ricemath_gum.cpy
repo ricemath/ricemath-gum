@@ -83,3 +83,28 @@
            05  RM-RES32-BATCHES        BINARY-DOUBLE UNSIGNED.
            05  RM-RES32-NUMERICAL-TOLERANCE COMP-1.
            05  FILLER                  PIC X(4).
+
+      *> float BY VALUE: cobc calls a C function without its prototype, so it widens a
+      *> COMP-1 to double. To pass a float, put its bits in the low half of a COMP-2
+      *> (little-endian machine, float in the low half of the first SSE or NEON register)
+      *> and pass that COMP-2 BY VALUE. Move the float to RM-FLOAT-n, MOVE 0 TO
+      *> RM-FLOAT-n-DOUBLE, MOVE RM-FLOAT-n-BITS TO RM-FLOAT-n-LOW, then pass
+      *> RM-FLOAT-n-DOUBLE. Use RM-FLOAT-1 for the first float, RM-FLOAT-2 for the second.
+       01  RM-FLOAT-1.
+           05  RM-FLOAT-1-VALUE        COMP-1.
+           05  RM-FLOAT-1-BITS REDEFINES RM-FLOAT-1-VALUE
+                                       BINARY-LONG UNSIGNED.
+       01  RM-FLOAT-1-ARG.
+           05  RM-FLOAT-1-DOUBLE       COMP-2.
+           05  RM-FLOAT-1-HALVES REDEFINES RM-FLOAT-1-DOUBLE.
+               10  RM-FLOAT-1-LOW      BINARY-LONG UNSIGNED.
+               10  RM-FLOAT-1-HIGH     BINARY-LONG UNSIGNED.
+       01  RM-FLOAT-2.
+           05  RM-FLOAT-2-VALUE        COMP-1.
+           05  RM-FLOAT-2-BITS REDEFINES RM-FLOAT-2-VALUE
+                                       BINARY-LONG UNSIGNED.
+       01  RM-FLOAT-2-ARG.
+           05  RM-FLOAT-2-DOUBLE       COMP-2.
+           05  RM-FLOAT-2-HALVES REDEFINES RM-FLOAT-2-DOUBLE.
+               10  RM-FLOAT-2-LOW      BINARY-LONG UNSIGNED.
+               10  RM-FLOAT-2-HIGH     BINARY-LONG UNSIGNED.

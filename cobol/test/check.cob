@@ -60,8 +60,6 @@
        01  ONE-V                       COMP-2 VALUE 1.
        01  W-NAME                      PIC X(64).
        01  Y32                         COMP-1.
-       01  A32                         COMP-1.
-       01  B32                         COMP-1.
        01  BITS                        BINARY-DOUBLE UNSIGNED.
        01  U32M                        BINARY-LONG UNSIGNED.
        01  TEXT-PTR                    USAGE POINTER.
@@ -494,21 +492,31 @@
                    BY REFERENCE GOT(1) RM-GUM-ERROR-DETAIL
                    RETURNING STATUS-CODE
              WHEN "coverage_factor_f32"
-               CALL STATIC "rmcob_to_float" USING ARGS(1) A32
-               CALL STATIC "rmcob_to_float" USING ARGS(2) B32
+               PERFORM LOAD-FLOAT-1
+               PERFORM LOAD-FLOAT-2
                CALL STATIC "rm_gum_coverage_factor_f32" USING
-                   BY VALUE A32 B32
+                   BY VALUE RM-FLOAT-1-DOUBLE RM-FLOAT-2-DOUBLE
                    BY REFERENCE Y32 RM-GUM-ERROR-DETAIL
                    RETURNING STATUS-CODE
                CALL STATIC "rmcob_to_double" USING Y32 GOT(1)
              WHEN "type_b_rectangular_f32"
-               CALL STATIC "rmcob_to_float" USING ARGS(1) A32
+               PERFORM LOAD-FLOAT-1
                CALL STATIC "rm_gum_type_b_rectangular_f32" USING
-                   BY VALUE A32
+                   BY VALUE RM-FLOAT-1-DOUBLE
                    BY REFERENCE Y32 RM-GUM-ERROR-DETAIL
                    RETURNING STATUS-CODE
                CALL STATIC "rmcob_to_double" USING Y32 GOT(1)
            END-EVALUATE.
+
+       LOAD-FLOAT-1.
+           CALL STATIC "rmcob_to_float" USING ARGS(1) RM-FLOAT-1-VALUE
+           MOVE 0 TO RM-FLOAT-1-DOUBLE
+           MOVE RM-FLOAT-1-BITS TO RM-FLOAT-1-LOW.
+
+       LOAD-FLOAT-2.
+           CALL STATIC "rmcob_to_float" USING ARGS(2) RM-FLOAT-2-VALUE
+           MOVE 0 TO RM-FLOAT-2-DOUBLE
+           MOVE RM-FLOAT-2-BITS TO RM-FLOAT-2-LOW.
 
        EXPECT-ERROR.
            ADD 1 TO N-ERROR
@@ -576,11 +584,11 @@
            MOVE RM-GUM-INVALID-INPUT TO WANT-KIND
            MOVE 1.5 TO ARGS(1)
            MOVE 3.0 TO ARGS(2)
-           CALL STATIC "rmcob_to_float" USING ARGS(1) A32
-           CALL STATIC "rmcob_to_float" USING ARGS(2) B32
+           PERFORM LOAD-FLOAT-1
+           PERFORM LOAD-FLOAT-2
            MOVE "coverage_factor 32-bit" TO ERR-NAME
            CALL STATIC "rm_gum_coverage_factor_f32" USING
-               BY VALUE A32 B32
+               BY VALUE RM-FLOAT-1-DOUBLE RM-FLOAT-2-DOUBLE
                BY REFERENCE Y32 RM-GUM-ERROR-DETAIL RETURNING STATUS-CODE
            PERFORM EXPECT-ERROR
            PERFORM DETAIL-FIELD-TEXT
