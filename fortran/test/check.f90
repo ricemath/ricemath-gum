@@ -119,10 +119,10 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(dp), intent(out) :: y
     type(rm_gum_error_detail), intent(inout) :: detail
-    integer :: m
+    integer :: na
     y = 0.0_dp
     status = -1
-    m = n * n
+    na = size(a)
     select case (name)
     case ('normal_cdf')
       status = gum_normal_cdf(a(1), y, detail)
@@ -141,16 +141,19 @@ contains
     case ('type_b_degrees_of_freedom')
       status = gum_type_b_degrees_of_freedom(a(1), y, detail)
     case ('combined_standard_uncertainty')
-      status = gum_combined_standard_uncertainty(a(1:n), int(n, c_size_t), a(n + 1:2 * n), int(n, c_size_t), y, detail)
+      status = gum_combined_standard_uncertainty(a(1:min(n, na)), int(min(n, na), c_size_t), &
+        a(min(n, na) + 1:na), int(na - min(n, na), c_size_t), y, detail)
     case ('combined_standard_uncertainty_correlated')
-      status = gum_combined_standard_uncertainty_correlated(a(1:n), int(n, c_size_t), a(n + 1:2 * n), &
-        int(n, c_size_t), a(2 * n + 1:2 * n + m), int(m, c_size_t), y, detail)
+      status = gum_combined_standard_uncertainty_correlated(a(1:min(n, na)), int(min(n, na), c_size_t), &
+        a(min(n, na) + 1:min(2 * n, na)), int(min(2 * n, na) - min(n, na), c_size_t), &
+        a(min(2 * n, na) + 1:na), int(na - min(2 * n, na), c_size_t), y, detail)
     case ('combined_standard_uncertainty_covariance')
-      status = gum_combined_standard_uncertainty_covariance(a(1:n), int(n, c_size_t), a(n + 1:n + m), &
-        int(m, c_size_t), y, detail)
+      status = gum_combined_standard_uncertainty_covariance(a(1:min(n, na)), int(min(n, na), c_size_t), &
+        a(min(n, na) + 1:na), int(na - min(n, na), c_size_t), y, detail)
     case ('effective_degrees_of_freedom')
-      status = gum_effective_degrees_of_freedom(a(1:n), int(n, c_size_t), a(n + 1:2 * n), int(n, c_size_t), &
-        a(2 * n + 1:3 * n), int(n, c_size_t), y, detail)
+      status = gum_effective_degrees_of_freedom(a(1:min(n, na)), int(min(n, na), c_size_t), &
+        a(min(n, na) + 1:min(2 * n, na)), int(min(2 * n, na) - min(n, na), c_size_t), &
+        a(min(2 * n, na) + 1:na), int(na - min(2 * n, na), c_size_t), y, detail)
     end select
   end subroutine call_fixture
 
