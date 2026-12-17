@@ -2266,3 +2266,79 @@ test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; fini
 == ARM64 batch tests under QEMU
    Compiling libm v0.2.16
    Compiling ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work)
+    Finished `test` profile [optimized + debuginfo] target(s) in 17.79s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-gum/98fdfcb127d6dabe/out/batch-98fdfcb127d6dabe)
+
+running 5 tests
+test bad_lane_gives_scalar_error_and_index ... ok
+test kernel_name ... ok
+test wrong_length_writes_nothing ... ok
+test lanes_equal_scalar_f64 ... ok
+test lanes_equal_scalar_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/batch_simd.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-gum/f83798b833b400c7/out/batch_simd-f83798b833b400c7)
+
+running 1 test
+test both_kernels_have_the_bits_of_the_scalar_function ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+
+   Compiling ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work)
+    Finished `test` profile [optimized + debuginfo] target(s) in 8.55s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-gum/d2556ab8fe8d5232/out/batch-d2556ab8fe8d5232)
+
+running 5 tests
+test kernel_name ... ok
+test bad_lane_gives_scalar_error_and_index ... ok
+test wrong_length_writes_nothing ... ok
+test lanes_equal_scalar_f64 ... ok
+test lanes_equal_scalar_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/batch_simd.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-gum/b79e75560b5ec1c3/out/batch_simd-b79e75560b5ec1c3)
+
+running 1 test
+test both_kernels_have_the_bits_of_the_scalar_function ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+
+TAP version 13
+# Subtest: Given qemu-aarch64, when prerequisites run, then gate fails with its name
+ok 1 - Given qemu-aarch64, when prerequisites run, then gate fails with its name
+  ---
+  duration_ms: 10.548328
+  type: 'test'
+  ...
+# Subtest: Given aarch64-linux-gnu-gcc, when prerequisites run, then gate fails with its name
+ok 2 - Given aarch64-linux-gnu-gcc, when prerequisites run, then gate fails with its name
+  ---
+  duration_ms: 4.362409
+  type: 'test'
+  ...
+# Subtest: Given aarch64-unknown-linux-gnu, when prerequisites run, then gate fails with its name
+ok 3 - Given aarch64-unknown-linux-gnu, when prerequisites run, then gate fails with its name
+  ---
+  duration_ms: 6.177051
+  type: 'test'
+  ...
+# Subtest: Given all ARM64 tools, when prerequisites run, then gate continues
+ok 4 - Given all ARM64 tools, when prerequisites run, then gate continues
+  ---
+  duration_ms: 6.127437
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 187.974734
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work)
