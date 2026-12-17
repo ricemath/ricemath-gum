@@ -2871,3 +2871,18 @@ installing to /home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f
 ** testing if installed package can be loaded from final location
 ** testing if installed package keeps a record of temporary installation path
 * DONE (ricemathgum)
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 21 ]
+Warning messages:
+1: In log(x) : NaNs produced
+2: In log(x) : NaNs produced
+3: In log(x) : NaNs produced
+4: In log(x) : NaNs produced
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
