@@ -105,7 +105,8 @@ sensitivity_coefficients <- function(model, x, single = FALSE) {
 }
 mixed_derivatives <- function(model, x, i, j, single = FALSE) {
   # i and j count from 1, as R does.
-  out <- gum_run("mixed_derivatives", list(x, max(i, 0) - 1 + (i < 1) * 1e9, max(j, 0) - 1 + (j < 1) * 1e9), single, taylor_model(model, 10))
+  index <- function(k) if (k >= 1) k - 1 else length(x)
+  out <- gum_run("mixed_derivatives", list(x, index(i), index(j)), single, taylor_model(model, 10))
   named(out, c("value", "d_i", "d_j", "d_ii", "d_ij", "d_jj", "d_iii", "d_iij", "d_ijj", "d_jjj"))
 }
 second_order_standard_uncertainty <- function(model, x, u, single = FALSE) {
