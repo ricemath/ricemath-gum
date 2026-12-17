@@ -32,3 +32,7 @@ void rmcob_close(const double *got, const double *want, const double *k, const d
 
 /* Write a quiet NaN. */
 void rmcob_nan(double *out) { *out = nan(""); }
+
+/* Convert between double and float exactly (a COBOL MOVE goes through decimal text). */
+void rmcob_to_float(const double *in, float *out) { *out = (float)*in; }
+void rmcob_to_double(const float *in, double *out) { *out = (double)*in; }

@@ -65,6 +65,7 @@
        01  BITS                        BINARY-DOUBLE UNSIGNED.
        01  U32M                        BINARY-LONG UNSIGNED.
        01  TEXT-PTR                    USAGE POINTER.
+       01  NULL-PTR                    USAGE POINTER VALUE NULL.
        01  TXT                         PIC X(64).
        01  LABEL-TEXT                  PIC X(120).
        01  ERR-NAME                    PIC X(40).
@@ -493,20 +494,20 @@
                    BY REFERENCE GOT(1) RM-GUM-ERROR-DETAIL
                    RETURNING STATUS-CODE
              WHEN "coverage_factor_f32"
-               MOVE ARGS(1) TO A32
-               MOVE ARGS(2) TO B32
+               CALL STATIC "rmcob_to_float" USING ARGS(1) A32
+               CALL STATIC "rmcob_to_float" USING ARGS(2) B32
                CALL STATIC "rm_gum_coverage_factor_f32" USING
                    BY VALUE A32 B32
                    BY REFERENCE Y32 RM-GUM-ERROR-DETAIL
                    RETURNING STATUS-CODE
-               MOVE Y32 TO GOT(1)
+               CALL STATIC "rmcob_to_double" USING Y32 GOT(1)
              WHEN "type_b_rectangular_f32"
-               MOVE ARGS(1) TO A32
+               CALL STATIC "rmcob_to_float" USING ARGS(1) A32
                CALL STATIC "rm_gum_type_b_rectangular_f32" USING
                    BY VALUE A32
                    BY REFERENCE Y32 RM-GUM-ERROR-DETAIL
                    RETURNING STATUS-CODE
-               MOVE Y32 TO GOT(1)
+               CALL STATIC "rmcob_to_double" USING Y32 GOT(1)
            END-EVALUATE.
 
        EXPECT-ERROR.
@@ -569,12 +570,14 @@
            MOVE RM-GUM-NULL-POINTER TO WANT-KIND
            MOVE "normal_cdf null output" TO ERR-NAME
            CALL STATIC "rm_gum_normal_cdf" USING BY VALUE ARGS(1)
-               BY VALUE NULL BY VALUE NULL RETURNING STATUS-CODE
+               BY VALUE NULL-PTR BY VALUE NULL-PTR RETURNING STATUS-CODE
            PERFORM EXPECT-ERROR
       *> the 32-bit form
            MOVE RM-GUM-INVALID-INPUT TO WANT-KIND
-           MOVE 1.5 TO A32
-           MOVE 3.0 TO B32
+           MOVE 1.5 TO ARGS(1)
+           MOVE 3.0 TO ARGS(2)
+           CALL STATIC "rmcob_to_float" USING ARGS(1) A32
+           CALL STATIC "rmcob_to_float" USING ARGS(2) B32
            MOVE "coverage_factor 32-bit" TO ERR-NAME
            CALL STATIC "rm_gum_coverage_factor_f32" USING
                BY VALUE A32 B32
