@@ -227,7 +227,8 @@ contains
       call fail(label // ': expected ' // want // ', got success')
     else if (gum_error_kind(status) /= expected_kind) then
       call fail(label // ': expected ' // want // ', got ' // gum_error_kind_name(status))
-    else if (want(1:13) == 'InvalidInput:') then
+    else if (len(want) > 13) then
+      if (want(1:13) /= 'InvalidInput:') return
       if (gum_detail_text(detail%field) /= want(14:)) call fail(label // ': wrong argument name ' // &
         gum_detail_text(detail%field))
     end if
