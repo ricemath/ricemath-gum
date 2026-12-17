@@ -2909,3 +2909,12 @@ actual vs expected
 - "mc_summary g1000/short_low 1000.0,0.0,1.0,0.95 3.9405440688661511e-10"
 
 
+[ FAIL 1 | WARN 0 | SKIP 0 | PASS 20 ]
+Error:
+! Test failures.
+Warning messages:
+1: In log(x) : NaNs produced
+2: In log(x) : NaNs produced
+3: In log(x) : NaNs produced
+4: In log(x) : NaNs produced
+Execution halted
