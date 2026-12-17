@@ -3254,3 +3254,5 @@ PLR2004 Magic value used in comparison, consider replacing `120` with a constant
 Found 1 error.
 
 == Python: pyo3 module python/pyo3 (fmt, clippy, build)
+
+== Python: package tests under pytest (ctypes over the C library)
