@@ -1569,3 +1569,99 @@ test single::input_checks ... ok
 test double::input_checks ... ok
 test extra_single::additional_fixture_rows ... ok
 test single::replay ... ok
+test extra_double::additional_fixture_rows ... ok
+test double::replay ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.51s
+
+     Running tests/threads.rs (target/debug/build/ricemath-gum-capi/f10bb69806d5a84b/out/threads-f10bb69806d5a84b)
+
+running 1 test
+test threads_match_single_thread ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-gum-wasm/769fa307c84becdf/out/ricemath_gum_wasm-769fa307c84becdf)
+
+running 7 tests
+test tests::a_wrong_call_gives_100_and_an_empty_result ... ok
+test tests::core_errors_give_the_c_code_and_detail ... ok
+test tests::exports_run_a_call ... ok
+test tests::function_names_match_the_c_export_lines ... ok
+test tests::remaining_errors_and_bad_counts ... ok
+test tests::each_function_gives_the_core_bits ... ok
+test tests::remaining_functions_give_core_bits ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+   Doc-tests ricemath_gum
+
+running 51 tests
+test src/batch.rs - batch::batch_kernel (line 70) ... ok
+test src/budget.rs - budget::contribution_shares (line 208) ... ok
+test src/batch.rs - batch::type_b_rectangular_batch (line 143) ... ok
+test src/batch.rs - batch::type_b_arcsine_batch (line 193) ... ok
+test src/batch.rs - batch::type_b_triangular_batch (line 168) ... ok
+test src/batch.rs - batch::type_b_degrees_of_freedom_batch (line 218) ... ok
+test src/combine.rs - combine::combined_standard_uncertainty_correlated (line 174) ... ok
+test src/combine.rs - combine::output_correlation (line 408) ... ok
+test src/budget.rs - budget::uncertainty_contributions (line 180) ... ok
+test src/combine.rs - combine::combined_standard_uncertainty_covariance (line 252) ... ok
+test src/budget.rs - budget::uncertainty_budget (line 96) ... ok
+test src/combine.rs - combine::combined_standard_uncertainty (line 113) ... ok
+test src/combine.rs - combine::output_covariance (line 335) ... ok
+test src/coverage.rs - coverage::coverage_factor_trapezoidal (line 62) ... ok
+test src/coverage.rs - coverage::coverage_probability_trapezoidal (line 111) ... ok
+test src/budget.rs - budget::relative_uncertainty_power_model (line 261) ... ok
+test src/coverage.rs - coverage::coverage_region_probability (line 389) ... ok
+test src/coverage.rs - coverage::coverage_factor_arcsine (line 155) ... ok
+test src/coverage.rs - coverage::coverage_region_factor (line 439) ... ok
+test src/coverage.rs - coverage::expanded_uncertainty (line 261) ... ok
+test src/dual.rs - dual::sensitivity_coefficients (line 197) ... ok
+test src/jet.rs - jet::mixed_derivatives (line 233) ... ok
+test src/coverage.rs - coverage::coverage_probability (line 306) ... ok
+test src/coverage.rs - coverage::coverage_factor (line 208) ... ok
+test src/lib.rs - (line 26) ... ok
+test src/sampling.rs - sampling::sample (line 236) ... ok
+test src/sampling.rs - sampling::uniform_open (line 149) ... ok
+test src/scalar.rs - scalar (line 10) ... ok
+test src/monte_carlo.rs - monte_carlo::monte_carlo_fixed_correlated (line 228) ... ok
+test src/second_order.rs - second_order::second_order_standard_uncertainty (line 63) ... ok
+test src/normal.rs - normal::normal_cdf (line 55) ... ok
+test src/monte_carlo.rs - monte_carlo::monte_carlo_fixed (line 125) ... ok
+test src/lib.rs - (line 41) ... ok
+test src/student_t.rs - student_t::student_t_quantile (line 248) ... ok
+test src/student_t.rs - student_t::student_t_cdf (line 201) ... ok
+test src/summary.rs - summary::gum_validation (line 301) ... ok
+test src/summary.rs - summary::mc_multivariate_summary (line 495) ... ok
+test src/summary.rs - summary::mc_summary (line 210) ... ok
+test src/summary.rs - summary::type_a_evaluation (line 53) ... ok
+test src/summary.rs - summary::type_a_correlation (line 103) ... ok
+test src/summary.rs - summary::type_a_covariance_of_means (line 77) ... ok
+test src/summary.rs - summary::mc_coverage_region_factor (line 547) ... ok
+test src/welch.rs - welch::type_b_arcsine (line 229) ... ok
+test src/welch.rs - welch::type_b_curvilinear_trapezoidal (line 286) ... ok
+test src/welch.rs - welch::type_b_degrees_of_freedom (line 149) ... ok
+test src/welch.rs - welch::type_b_trapezoidal (line 255) ... ok
+test src/welch.rs - welch::effective_degrees_of_freedom (line 72) ... ok
+test src/normal.rs - normal::normal_quantile (line 100) ... ok
+test src/welch.rs - welch::type_b_rectangular (line 181) ... ok
+test src/welch.rs - welch::type_b_triangular (line 205) ... ok
+test src/monte_carlo.rs - monte_carlo::monte_carlo_adaptive (line 355) ... ok
+
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+all doctests ran in 1.07s; merged doctests compilation took 1.04s
+   Doc-tests ricemath_gum_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+   Doc-tests ricemath_gum_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f48aec4facfaff0d7d/demand-bc7c07dfe9194b88aaee0275c9c7f283-20261217-101602/work)
