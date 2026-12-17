@@ -2250,3 +2250,59 @@ test both_kernels_have_the_bits_of_the_scalar_function ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
 
    Compiling ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work)
+    Finished `test` profile [optimized + debuginfo] target(s) in 12.87s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-gum/d2556ab8fe8d5232/out/batch-d2556ab8fe8d5232)
+
+running 5 tests
+test bad_lane_gives_scalar_error_and_index ... ok
+test kernel_name ... ok
+test wrong_length_writes_nothing ... ok
+test lanes_equal_scalar_f64 ... ok
+test lanes_equal_scalar_f32 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/batch_simd.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-gum/b79e75560b5ec1c3/out/batch_simd-b79e75560b5ec1c3)
+
+running 1 test
+test both_kernels_have_the_bits_of_the_scalar_function ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+
+TAP version 13
+# Subtest: Given qemu-aarch64, when prerequisites run, then gate fails with its name
+ok 1 - Given qemu-aarch64, when prerequisites run, then gate fails with its name
+  ---
+  duration_ms: 21.690892
+  type: 'test'
+  ...
+# Subtest: Given aarch64-linux-gnu-gcc, when prerequisites run, then gate fails with its name
+ok 2 - Given aarch64-linux-gnu-gcc, when prerequisites run, then gate fails with its name
+  ---
+  duration_ms: 7.328368
+  type: 'test'
+  ...
+# Subtest: Given aarch64-unknown-linux-gnu, when prerequisites run, then gate fails with its name
+ok 3 - Given aarch64-unknown-linux-gnu, when prerequisites run, then gate fails with its name
+  ---
+  duration_ms: 30.378585
+  type: 'test'
+  ...
+# Subtest: Given all ARM64 tools, when prerequisites run, then gate continues
+ok 4 - Given all ARM64 tools, when prerequisites run, then gate continues
+  ---
+  duration_ms: 15.805386
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 310.903739
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work)
