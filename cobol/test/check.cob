@@ -22,7 +22,7 @@
        01  N-REFERENCE                 BINARY-LONG VALUE 0.
        01  N-ERROR                     BINARY-LONG VALUE 0.
        01  F1                          PIC X(64).
-       01  F2                          PIC X(64).
+       01  F2                          PIC X(400).
        01  F3                          PIC X(16).
        01  F4                          PIC X(3000).
        01  F5                          PIC X(64).
