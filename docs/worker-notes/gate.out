@@ -2902,3 +2902,10 @@ installing to /home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f
 ** testing if installed package can be loaded from final location
 ** testing if installed package keeps a record of temporary installation path
 * DONE (ricemathgum)
+FAILURE: 'test-replay.R:135:5' --------------------
+Expected `head(failed, 10)` to be identical to `character(0)`.
+Differences:
+actual vs expected
+- "mc_summary g1000/short_low 1000.0,0.0,1.0,0.95 3.9405440688661511e-10"
+
+
