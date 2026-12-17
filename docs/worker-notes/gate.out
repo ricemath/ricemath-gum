@@ -3258,4 +3258,13 @@ Found 1 error.
 == Python: package tests under pytest (ctypes over the C library)
 ........................................................................ [ 43%]
 ........................................................................ [ 86%]
-.....................
+......................                                                   [100%]
+166 passed in 93.35s (0:01:33)
+
+== Python: maturin wheel build (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathgum/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to /home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f48aec4facfaff0d7d/demand-bc7c07dfe9194b88aaee0275c9c7f283-20261217-101602/work/target/wheels/pyrmathgum-0.1.1-cp311-abi3-linux_x86_64.whl
