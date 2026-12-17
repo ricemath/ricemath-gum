@@ -225,7 +225,7 @@ The Wine prefix stays in `target/xll/wine`. The DLL overrides disable Wine’s
 optional CLR and HTML components; they do not replace the XLL. Run from the
 repository root so the harness finds `docs/excel-xll.md`.
 
-`excel-xll/tests/docs.c` is included in the harness translation unit. Given the
+`excel-xll/tests/docs.inc` is included in the harness translation unit. Given the
 guide and loaded exports, it checks one function table entry per registered
 Excel id and compares the marked example block line by line. Given a changed
 example line, it fails and prints the first difference. Given a missing guide,
