@@ -48,7 +48,10 @@ BANNED = [
     "not yet published",
     "names no overlap",
 ]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md", "fortran/README.md"]
+PAGES = [
+    "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
+    "fortran/README.md",
+]
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
 PLAIN = "**In plain words:**"
 
