@@ -956,3 +956,14 @@ check_fn_docs: 49 public functions have their sections
 == ARM64 SIMD prerequisites
 
 == cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work)
+    Checking ricemath-gum-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work/capi)
+    Checking ricemath-gum-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 13.22s
+    Checking ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 12.74s
+
+== ARM64 SIMD clippy
+   Compiling libm v0.2.16
+    Checking ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-137897-e92e7fc6792948a2b1bbf4323fe1e15d/demand-efca9e64d8a5462cbd12eb5746bb0ec7-20261217-100950/work)
