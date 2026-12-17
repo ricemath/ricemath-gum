@@ -370,6 +370,28 @@ monte_carlo_adaptive(model, inputs, p = 0.95, significant_digits = 2, max_trials
 
 **Result:** The summary, the number of trials, the number of batches and the numerical tolerance.
 
+## More functions
+
+Units: `p` is a probability between 0 and 1. A half width and the result have the unit of the measured value.
+
+| Call | Result |
+|---|---|
+| `coverage_factor_trapezoidal(p, beta)` | Coverage factor of a trapezoidal distribution, no unit. `beta` is the top width divided by the base width. |
+| `coverage_probability_trapezoidal(k, beta)` | Probability within `k` standard uncertainties, trapezoidal. |
+| `coverage_factor_arcsine(p)` | Coverage factor of an arcsine distribution, no unit. |
+| `coverage_region_factor(p, m)`, `coverage_region_probability(k, m)` | Factor and probability of a region for `m` results. |
+| `type_b_rectangular(half_width)`, `type_b_triangular(half_width)`, `type_b_arcsine(half_width)` | Standard uncertainty from the limits of that shape. |
+| `type_b_trapezoidal(half_width, beta)`, `type_b_curvilinear_trapezoidal(half_width, d)` | The same for a trapezoid. `d` says how uncertain the limits are. |
+| `type_a_evaluation(values)` | Mean, standard deviation, standard uncertainty and degrees of freedom of repeated values. |
+| `type_a_covariance_of_means(x, y)`, `type_a_correlation(x, y)` | Covariance of the two means (product of units) and correlation (no unit). |
+| `relative_uncertainty_power_model(p, x, u)` | Relative uncertainty of a product of powers. `p` holds the powers. |
+| `uncertainty_contributions(c, u)`, `contribution_shares(c, u)` | Part of each input in the result, in result units or as a share. |
+| `output_covariance(c, v)`, `output_correlation(u_y)` | Covariance or correlation matrix of several results. |
+| `gum_validation(y, u_expanded, low, high, u_mc)` | Says if the simple method agrees with a Monte Carlo range. |
+| `mc_multivariate_summary(values)` | Estimate and covariance matrix of trials (one row for each trial). |
+| `mc_coverage_region_factor(values, estimate, covariance, p)` | Factor of a region that holds the share `p` of the trials. |
+| `monte_carlo_fixed_correlated(model, mean, v)` | Monte Carlo summary for linked normal inputs with covariance `v`. |
+
 ## Release notes
 
 ### 0.1.1
