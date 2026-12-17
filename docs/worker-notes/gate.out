@@ -2866,3 +2866,8 @@ installing to /home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f
 ** help
 *** installing help indices
 ** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathgum)
