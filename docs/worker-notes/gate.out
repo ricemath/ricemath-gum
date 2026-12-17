@@ -3194,3 +3194,8 @@ Result: PASS
 
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
    Compiling libm v0.2.16
+   Compiling ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f48aec4facfaff0d7d/demand-bc7c07dfe9194b88aaee0275c9c7f283-20261217-101602/work)
+   Compiling ricemath-gum-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f48aec4facfaff0d7d/demand-bc7c07dfe9194b88aaee0275c9c7f283-20261217-101602/work/capi)
+   Compiling ricemath-gum-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f48aec4facfaff0d7d/demand-bc7c07dfe9194b88aaee0275c9c7f283-20261217-101602/work/wasm)
+    Finished `release` profile [optimized] target(s) in 17.66s
+types check: 3 value exports, 44 precision members
