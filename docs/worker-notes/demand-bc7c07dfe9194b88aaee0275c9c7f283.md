@@ -11,3 +11,4 @@ Gate failed in R replay test: mc_summary golden set used (w)^3 (libm pow, 1 ulp 
 - 2026-12-17T16:47:46Z launcher: no commit for 60 s; 1901 s elapsed. Files changed so far: docs/worker-notes/demand-bc7c07dfe9194b88aaee0275c9c7f283.md, docs/worker-notes/gate.out, r/tests/testthat/test-replay.R.
 - 2026-12-17T16:48:47Z launcher: no commit for 60 s; 1962 s elapsed. Files changed so far: docs/worker-notes/demand-bc7c07dfe9194b88aaee0275c9c7f283.md, docs/worker-notes/gate.out, r/tests/testthat/test-replay.R.
 - 2026-12-17T16:49:48Z launcher: no commit for 60 s; 2023 s elapsed. Files changed so far: docs/worker-notes/demand-bc7c07dfe9194b88aaee0275c9c7f283.md, docs/worker-notes/gate.out, r/tests/testthat/test-replay.R.
+- 2026-12-17T16:50:48Z launcher: no commit for 60 s; 2083 s elapsed. Files changed so far: docs/worker-notes/demand-bc7c07dfe9194b88aaee0275c9c7f283.md, docs/worker-notes/gate.out, r/tests/testthat/test-replay.R.
