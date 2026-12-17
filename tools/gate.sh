@@ -24,7 +24,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
-  golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic \
+  golangci-lint gfortran fpm mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic \
   perltidy podchecker prove python3 ruff rustup staticcheck tsc wine \
   x86_64-w64-mingw32-gcc eslint prettier; do
   require_tool "$tool"
@@ -532,6 +532,13 @@ awk '
 test -s target/wasm/example.expected
 node wasm/js/example.mjs target/wasm/ricemath_gum_wasm.wasm > target/wasm/example.actual
 diff -u target/wasm/example.expected target/wasm/example.actual
+
+step "Fortran: binding builds, replays the fixtures and agrees with the C library (fortran/)"
+mkdir -p target/fortran
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include fortran/test/c_reference.c target/release/libricemath_gum_capi.a -ldl -lpthread -lm -o target/fortran/c_reference
+target/fortran/c_reference > target/fortran/c_reference.tsv
+(cd fortran && fpm test --link-flag "$OLDPWD/target/release/libricemath_gum_capi.a -ldl -lpthread -lm" -- "$OLDPWD/tests/fixtures/values.tsv" "$OLDPWD/target/fortran/c_reference.tsv")
+(cd fortran && fpm run --example example --link-flag "$OLDPWD/target/release/libricemath_gum_capi.a -ldl -lpthread -lm")
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
