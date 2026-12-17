@@ -962,3 +962,19 @@ check_fn_docs: 49 public functions have their sections
     Checking ricemath-gum-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f48aec4facfaff0d7d/demand-bc7c07dfe9194b88aaee0275c9c7f283-20261217-101602/work/wasm)
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 20.83s
     Checking ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f48aec4facfaff0d7d/demand-bc7c07dfe9194b88aaee0275c9c7f283-20261217-101602/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 14.16s
+
+== ARM64 SIMD clippy
+   Compiling libm v0.2.16
+    Checking ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f48aec4facfaff0d7d/demand-bc7c07dfe9194b88aaee0275c9c7f283-20261217-101602/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 16.82s
+    Checking ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f48aec4facfaff0d7d/demand-bc7c07dfe9194b88aaee0275c9c7f283-20261217-101602/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.27s
+
+== lint standard v1
+lint standard v1: ok, 2 baseline exceptions
+lint standard v1: self-test ok
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-gum v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f48aec4facfaff0d7d/demand-bc7c07dfe9194b88aaee0275c9c7f283-20261217-101602/work)
