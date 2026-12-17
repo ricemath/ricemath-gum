@@ -85,6 +85,7 @@
                STOP RUN
            END-IF
            DISPLAY "cobol binding: all checks passed"
+           MOVE 0 TO RETURN-CODE
            STOP RUN.
 
        FAIL-PARA.
