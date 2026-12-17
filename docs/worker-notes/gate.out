@@ -3059,3 +3059,138 @@ perl/t/16-summary.t ...... ok
 # rows replayed: 470
 perl/t/17-monte_carlo.t .. ok
 perl/t/20-docs.t ......... ok
+perl/t/21-dist.t ......... ok
+perl/t/22-pod.t .......... ok
+All tests successful.
+Files=10, Tests=430, 27 wallclock secs ( 0.12 usr  0.03 sys + 25.28 cusr  0.56 csys = 25.99 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball builds and passes its tests outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Gum
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Gum-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Gum-v0.1.1', 'best');"
+mkdir Math-RiceMath-Gum-v0.1.1
+mkdir Math-RiceMath-Gum-v0.1.1/t
+mkdir Math-RiceMath-Gum-v0.1.1/t/fixtures
+mkdir Math-RiceMath-Gum-v0.1.1/lib
+mkdir Math-RiceMath-Gum-v0.1.1/lib/Math
+mkdir Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum
+mkdir Math-RiceMath-Gum-v0.1.1/examples
+mkdir Math-RiceMath-Gum-v0.1.1/t/lib
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Gum-v0.1.1.tar Math-RiceMath-Gum-v0.1.1
+Math-RiceMath-Gum-v0.1.1/
+Math-RiceMath-Gum-v0.1.1/META.json
+Math-RiceMath-Gum-v0.1.1/META.yml
+Math-RiceMath-Gum-v0.1.1/.perlcriticrc
+Math-RiceMath-Gum-v0.1.1/LICENSE
+Math-RiceMath-Gum-v0.1.1/examples/
+Math-RiceMath-Gum-v0.1.1/examples/example.pl
+Math-RiceMath-Gum-v0.1.1/.perltidyrc
+Math-RiceMath-Gum-v0.1.1/README.md
+Math-RiceMath-Gum-v0.1.1/Changes
+Math-RiceMath-Gum-v0.1.1/lib/
+Math-RiceMath-Gum-v0.1.1/lib/Math/
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum.pm
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum/
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum/Summary.pm
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum/Combine.pm
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum/Scalar.pm
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum/Error.pm
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum/Budget.pm
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum/Normal.pm
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum/Jet.pm
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum/Coverage.pm
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum/Welch.pm
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum/Sampling.pm
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum/Dual.pm
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum/SecondOrder.pm
+Math-RiceMath-Gum-v0.1.1/lib/Math/RiceMath/Gum/StudentT.pm
+Math-RiceMath-Gum-v0.1.1/Makefile.PL
+Math-RiceMath-Gum-v0.1.1/MANIFEST
+Math-RiceMath-Gum-v0.1.1/t/
+Math-RiceMath-Gum-v0.1.1/t/16-summary.t
+Math-RiceMath-Gum-v0.1.1/t/00-dist.t
+Math-RiceMath-Gum-v0.1.1/t/15-student_t.t
+Math-RiceMath-Gum-v0.1.1/t/13-dual.t
+Math-RiceMath-Gum-v0.1.1/t/22-pod.t
+Math-RiceMath-Gum-v0.1.1/t/14-normal.t
+Math-RiceMath-Gum-v0.1.1/t/20-docs.t
+Math-RiceMath-Gum-v0.1.1/t/lib/
+Math-RiceMath-Gum-v0.1.1/t/lib/Fixture.pm
+Math-RiceMath-Gum-v0.1.1/t/12-scalar.t
+Math-RiceMath-Gum-v0.1.1/t/21-dist.t
+Math-RiceMath-Gum-v0.1.1/t/17-monte_carlo.t
+Math-RiceMath-Gum-v0.1.1/t/fixtures/
+Math-RiceMath-Gum-v0.1.1/t/fixtures/coverage_region_f32.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/coverage_shapes_f32.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/contributions.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/gum_validation.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/mc_multivariate.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/coverage_shapes.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/values.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/type_b.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/mc_multivariate_f32.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/values_f32.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/gum_validation_f32.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/contributions_f32.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/multivariate_f32.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/type_a.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/multivariate.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/type_a_f32.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/type_b_f32.tsv
+Math-RiceMath-Gum-v0.1.1/t/fixtures/coverage_region.tsv
+rm -rf Math-RiceMath-Gum-v0.1.1
+gzip --best Math-RiceMath-Gum-v0.1.1.tar
+Created Math-RiceMath-Gum-v0.1.1.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Gum
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Gum/Summary.pm blib/lib/Math/RiceMath/Gum/Summary.pm
+cp lib/Math/RiceMath/Gum.pm blib/lib/Math/RiceMath/Gum.pm
+cp lib/Math/RiceMath/Gum/Scalar.pm blib/lib/Math/RiceMath/Gum/Scalar.pm
+cp lib/Math/RiceMath/Gum/SecondOrder.pm blib/lib/Math/RiceMath/Gum/SecondOrder.pm
+cp lib/Math/RiceMath/Gum/Sampling.pm blib/lib/Math/RiceMath/Gum/Sampling.pm
+cp lib/Math/RiceMath/Gum/Welch.pm blib/lib/Math/RiceMath/Gum/Welch.pm
+cp lib/Math/RiceMath/Gum/Budget.pm blib/lib/Math/RiceMath/Gum/Budget.pm
+cp lib/Math/RiceMath/Gum/Normal.pm blib/lib/Math/RiceMath/Gum/Normal.pm
+cp lib/Math/RiceMath/Gum/Dual.pm blib/lib/Math/RiceMath/Gum/Dual.pm
+cp lib/Math/RiceMath/Gum/Coverage.pm blib/lib/Math/RiceMath/Gum/Coverage.pm
+cp lib/Math/RiceMath/Gum/StudentT.pm blib/lib/Math/RiceMath/Gum/StudentT.pm
+cp lib/Math/RiceMath/Gum/Error.pm blib/lib/Math/RiceMath/Gum/Error.pm
+cp lib/Math/RiceMath/Gum/Combine.pm blib/lib/Math/RiceMath/Gum/Combine.pm
+cp lib/Math/RiceMath/Gum/Jet.pm blib/lib/Math/RiceMath/Gum/Jet.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ......... ok
+# rows replayed: 226
+t/12-scalar.t ....... ok
+# rows replayed: 906
+t/13-dual.t ......... ok
+# rows replayed: 551
+t/14-normal.t ....... ok
+# rows replayed: 1828
+t/15-student_t.t .... ok
+# rows replayed: 514
+t/16-summary.t ...... ok
+# rows replayed: 470
+t/17-monte_carlo.t .. ok
+t/20-docs.t ......... skipped: repository checkout required
+t/21-dist.t ......... skipped: repository checkout required
+t/22-pod.t .......... ok
+All tests successful.
+Files=10, Tests=294, 25 wallclock secs ( 0.09 usr  0.03 sys + 23.66 cusr  0.40 csys = 24.18 CPU)
+Result: PASS
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build
+   Compiling libm v0.2.16
