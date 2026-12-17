@@ -76,15 +76,21 @@ module ricemath_gum
     end function rm_gum_version
   end interface
   interface gum_normal_cdf
-    function c_normal_cdf(z, out, detail) bind(c, name="rm_gum_normal_cdf") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_normal_cdf( &
+      z, out, detail) &
+      bind(c, name="rm_gum_normal_cdf") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: z
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_normal_cdf
-    function c_normal_cdf_f32(z, out, detail) bind(c, name="rm_gum_normal_cdf_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_normal_cdf_f32( &
+      z, out, detail) &
+      bind(c, name="rm_gum_normal_cdf_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: z
       real(c_float), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
@@ -92,15 +98,21 @@ module ricemath_gum
     end function c_normal_cdf_f32
   end interface gum_normal_cdf
   interface gum_normal_quantile
-    function c_normal_quantile(p, out, detail) bind(c, name="rm_gum_normal_quantile") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_normal_quantile( &
+      p, out, detail) &
+      bind(c, name="rm_gum_normal_quantile") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: p
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_normal_quantile
-    function c_normal_quantile_f32(p, out, detail) bind(c, name="rm_gum_normal_quantile_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_normal_quantile_f32( &
+      p, out, detail) &
+      bind(c, name="rm_gum_normal_quantile_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: p
       real(c_float), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
@@ -108,16 +120,22 @@ module ricemath_gum
     end function c_normal_quantile_f32
   end interface gum_normal_quantile
   interface gum_student_t_cdf
-    function c_student_t_cdf(t, nu, out, detail) bind(c, name="rm_gum_student_t_cdf") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_student_t_cdf( &
+      t, nu, out, detail) &
+      bind(c, name="rm_gum_student_t_cdf") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: t
       real(c_double), value :: nu
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_student_t_cdf
-    function c_student_t_cdf_f32(t, nu, out, detail) bind(c, name="rm_gum_student_t_cdf_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_student_t_cdf_f32( &
+      t, nu, out, detail) &
+      bind(c, name="rm_gum_student_t_cdf_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: t
       real(c_float), value :: nu
       real(c_float), intent(out) :: out
@@ -126,16 +144,22 @@ module ricemath_gum
     end function c_student_t_cdf_f32
   end interface gum_student_t_cdf
   interface gum_student_t_quantile
-    function c_student_t_quantile(p, nu, out, detail) bind(c, name="rm_gum_student_t_quantile") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_student_t_quantile( &
+      p, nu, out, detail) &
+      bind(c, name="rm_gum_student_t_quantile") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: p
       real(c_double), value :: nu
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_student_t_quantile
-    function c_student_t_quantile_f32(p, nu, out, detail) bind(c, name="rm_gum_student_t_quantile_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_student_t_quantile_f32( &
+      p, nu, out, detail) &
+      bind(c, name="rm_gum_student_t_quantile_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: p
       real(c_float), value :: nu
       real(c_float), intent(out) :: out
@@ -144,16 +168,22 @@ module ricemath_gum
     end function c_student_t_quantile_f32
   end interface gum_student_t_quantile
   interface gum_coverage_factor
-    function c_coverage_factor(p, nu, out, detail) bind(c, name="rm_gum_coverage_factor") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_coverage_factor( &
+      p, nu, out, detail) &
+      bind(c, name="rm_gum_coverage_factor") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: p
       real(c_double), value :: nu
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_coverage_factor
-    function c_coverage_factor_f32(p, nu, out, detail) bind(c, name="rm_gum_coverage_factor_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_coverage_factor_f32( &
+      p, nu, out, detail) &
+      bind(c, name="rm_gum_coverage_factor_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: p
       real(c_float), value :: nu
       real(c_float), intent(out) :: out
@@ -162,8 +192,11 @@ module ricemath_gum
     end function c_coverage_factor_f32
   end interface gum_coverage_factor
   interface gum_expanded_uncertainty
-    function c_expanded_uncertainty(u_c, p, nu, out, detail) bind(c, name="rm_gum_expanded_uncertainty") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_expanded_uncertainty( &
+      u_c, p, nu, out, detail) &
+      bind(c, name="rm_gum_expanded_uncertainty") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: u_c
       real(c_double), value :: p
       real(c_double), value :: nu
@@ -171,8 +204,11 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_expanded_uncertainty
-    function c_expanded_uncertainty_f32(u_c, p, nu, out, detail) bind(c, name="rm_gum_expanded_uncertainty_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_expanded_uncertainty_f32( &
+      u_c, p, nu, out, detail) &
+      bind(c, name="rm_gum_expanded_uncertainty_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: u_c
       real(c_float), value :: p
       real(c_float), value :: nu
@@ -182,16 +218,22 @@ module ricemath_gum
     end function c_expanded_uncertainty_f32
   end interface gum_expanded_uncertainty
   interface gum_coverage_probability
-    function c_coverage_probability(k, nu, out, detail) bind(c, name="rm_gum_coverage_probability") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_coverage_probability( &
+      k, nu, out, detail) &
+      bind(c, name="rm_gum_coverage_probability") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: k
       real(c_double), value :: nu
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_coverage_probability
-    function c_coverage_probability_f32(k, nu, out, detail) bind(c, name="rm_gum_coverage_probability_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_coverage_probability_f32( &
+      k, nu, out, detail) &
+      bind(c, name="rm_gum_coverage_probability_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: k
       real(c_float), value :: nu
       real(c_float), intent(out) :: out
@@ -200,15 +242,21 @@ module ricemath_gum
     end function c_coverage_probability_f32
   end interface gum_coverage_probability
   interface gum_type_b_degrees_of_freedom
-    function c_type_b_degrees_of_freedom(relative_uncertainty, out, detail) bind(c, name="rm_gum_type_b_degrees_of_freedom") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_b_degrees_of_freedom( &
+      relative_uncertainty, out, detail) &
+      bind(c, name="rm_gum_type_b_degrees_of_freedom") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: relative_uncertainty
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_type_b_degrees_of_freedom
-    function c_type_b_degrees_of_freedom_f32(relative_uncertainty, out, detail) bind(c, name="rm_gum_type_b_degrees_of_freedom_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_b_degrees_of_freedom_f32( &
+      relative_uncertainty, out, detail) &
+      bind(c, name="rm_gum_type_b_degrees_of_freedom_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: relative_uncertainty
       real(c_float), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
@@ -216,8 +264,11 @@ module ricemath_gum
     end function c_type_b_degrees_of_freedom_f32
   end interface gum_type_b_degrees_of_freedom
   interface gum_combined_standard_uncertainty
-    function c_combined_standard_uncertainty(c, c_len, u, u_len, out, detail) bind(c, name="rm_gum_combined_standard_uncertainty") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_combined_standard_uncertainty( &
+      c, c_len, u, u_len, out, detail) &
+      bind(c, name="rm_gum_combined_standard_uncertainty") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), intent(in) :: c(*)
       integer(c_size_t), value :: c_len
       real(c_double), intent(in) :: u(*)
@@ -226,8 +277,11 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_combined_standard_uncertainty
-    function c_combined_standard_uncertainty_f32(c, c_len, u, u_len, out, detail) bind(c, name="rm_gum_combined_standard_uncertainty_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_combined_standard_uncertainty_f32( &
+      c, c_len, u, u_len, out, detail) &
+      bind(c, name="rm_gum_combined_standard_uncertainty_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), intent(in) :: c(*)
       integer(c_size_t), value :: c_len
       real(c_float), intent(in) :: u(*)
@@ -238,8 +292,12 @@ module ricemath_gum
     end function c_combined_standard_uncertainty_f32
   end interface gum_combined_standard_uncertainty
   interface gum_combined_standard_uncertainty_correlated
-    function c_combined_standard_uncertainty_correlated(c, c_len, u, u_len, r, r_len, out, detail) bind(c, name="rm_gum_combined_standard_uncertainty_correlated") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_combined_standard_uncertainty_correlated( &
+      c, c_len, u, u_len, r, r_len, &
+      out, detail) &
+      bind(c, name="rm_gum_combined_standard_uncertainty_correlated") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), intent(in) :: c(*)
       integer(c_size_t), value :: c_len
       real(c_double), intent(in) :: u(*)
@@ -250,8 +308,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_combined_standard_uncertainty_correlated
-    function c_combined_standard_uncertainty_correlated_f32(c, c_len, u, u_len, r, r_len, out, detail) bind(c, name="rm_gum_combined_standard_uncertainty_correlated_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_combined_standard_uncertainty_correlated_f32( &
+      c, c_len, u, u_len, r, r_len, &
+      out, detail) &
+      bind(c, name="rm_gum_combined_standard_uncertainty_correlated_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), intent(in) :: c(*)
       integer(c_size_t), value :: c_len
       real(c_float), intent(in) :: u(*)
@@ -264,8 +326,11 @@ module ricemath_gum
     end function c_combined_standard_uncertainty_correlated_f32
   end interface gum_combined_standard_uncertainty_correlated
   interface gum_combined_standard_uncertainty_covariance
-    function c_combined_standard_uncertainty_covariance(c, c_len, v, v_len, out, detail) bind(c, name="rm_gum_combined_standard_uncertainty_covariance") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_combined_standard_uncertainty_covariance( &
+      c, c_len, v, v_len, out, detail) &
+      bind(c, name="rm_gum_combined_standard_uncertainty_covariance") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), intent(in) :: c(*)
       integer(c_size_t), value :: c_len
       real(c_double), intent(in) :: v(*)
@@ -274,8 +339,11 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_combined_standard_uncertainty_covariance
-    function c_combined_standard_uncertainty_covariance_f32(c, c_len, v, v_len, out, detail) bind(c, name="rm_gum_combined_standard_uncertainty_covariance_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_combined_standard_uncertainty_covariance_f32( &
+      c, c_len, v, v_len, out, detail) &
+      bind(c, name="rm_gum_combined_standard_uncertainty_covariance_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), intent(in) :: c(*)
       integer(c_size_t), value :: c_len
       real(c_float), intent(in) :: v(*)
@@ -286,8 +354,12 @@ module ricemath_gum
     end function c_combined_standard_uncertainty_covariance_f32
   end interface gum_combined_standard_uncertainty_covariance
   interface gum_effective_degrees_of_freedom
-    function c_effective_degrees_of_freedom(c, c_len, u, u_len, nu, nu_len, out, detail) bind(c, name="rm_gum_effective_degrees_of_freedom") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_effective_degrees_of_freedom( &
+      c, c_len, u, u_len, nu, nu_len, &
+      out, detail) &
+      bind(c, name="rm_gum_effective_degrees_of_freedom") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), intent(in) :: c(*)
       integer(c_size_t), value :: c_len
       real(c_double), intent(in) :: u(*)
@@ -298,8 +370,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_effective_degrees_of_freedom
-    function c_effective_degrees_of_freedom_f32(c, c_len, u, u_len, nu, nu_len, out, detail) bind(c, name="rm_gum_effective_degrees_of_freedom_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_effective_degrees_of_freedom_f32( &
+      c, c_len, u, u_len, nu, nu_len, &
+      out, detail) &
+      bind(c, name="rm_gum_effective_degrees_of_freedom_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), intent(in) :: c(*)
       integer(c_size_t), value :: c_len
       real(c_float), intent(in) :: u(*)
@@ -312,15 +388,21 @@ module ricemath_gum
     end function c_effective_degrees_of_freedom_f32
   end interface gum_effective_degrees_of_freedom
   interface gum_uniform_open
-    function c_uniform_open(bits, out, detail) bind(c, name="rm_gum_uniform_open") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_uniform_open( &
+      bits, out, detail) &
+      bind(c, name="rm_gum_uniform_open") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       integer(c_int64_t), value :: bits
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_uniform_open
-    function c_uniform_open_f32(bits, out, detail) bind(c, name="rm_gum_uniform_open_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_uniform_open_f32( &
+      bits, out, detail) &
+      bind(c, name="rm_gum_uniform_open_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       integer(c_int64_t), value :: bits
       real(c_float), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
@@ -328,8 +410,12 @@ module ricemath_gum
     end function c_uniform_open_f32
   end interface gum_uniform_open
   interface gum_mc_summary
-    function c_mc_summary(values, values_len, p, out, detail) bind(c, name="rm_gum_mc_summary") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail, rm_gum_mc_summary_values
+    function c_mc_summary( &
+      values, values_len, p, out, detail) &
+      bind(c, name="rm_gum_mc_summary") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      import :: rm_gum_mc_summary_values
       real(c_double), intent(inout) :: values(*)
       integer(c_size_t), value :: values_len
       real(c_double), value :: p
@@ -337,8 +423,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_mc_summary
-    function c_mc_summary_f32(values, values_len, p, out, detail) bind(c, name="rm_gum_mc_summary_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail, rm_gum_mc_summary_values_f32
+    function c_mc_summary_f32( &
+      values, values_len, p, out, detail) &
+      bind(c, name="rm_gum_mc_summary_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      import :: rm_gum_mc_summary_values_f32
       real(c_float), intent(inout) :: values(*)
       integer(c_size_t), value :: values_len
       real(c_float), value :: p
@@ -348,8 +438,12 @@ module ricemath_gum
     end function c_mc_summary_f32
   end interface gum_mc_summary
   interface gum_sample
-    function c_sample(distribution, rng, rng_ctx, out, detail) bind(c, name="rm_gum_sample") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_distribution, rm_gum_error_detail
+    function c_sample( &
+      distribution, rng, rng_ctx, out, detail) &
+      bind(c, name="rm_gum_sample") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_distribution
+      import :: rm_gum_error_detail
       type(rm_gum_distribution), intent(in) :: distribution
       type(c_funptr), value :: rng
       type(c_ptr), value :: rng_ctx
@@ -357,8 +451,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_sample
-    function c_sample_f32(distribution, rng, rng_ctx, out, detail) bind(c, name="rm_gum_sample_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_distribution_f32, rm_gum_error_detail
+    function c_sample_f32( &
+      distribution, rng, rng_ctx, out, detail) &
+      bind(c, name="rm_gum_sample_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_distribution_f32
+      import :: rm_gum_error_detail
       type(rm_gum_distribution_f32), intent(in) :: distribution
       type(c_funptr), value :: rng
       type(c_ptr), value :: rng_ctx
@@ -368,8 +466,15 @@ module ricemath_gum
     end function c_sample_f32
   end interface gum_sample
   interface gum_monte_carlo_fixed
-    function c_monte_carlo_fixed(model, model_ctx, inputs, inputs_len, rng, rng_ctx, p, x, x_len, values, values_len, out, detail) bind(c, name="rm_gum_monte_carlo_fixed") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_distribution, rm_gum_error_detail, rm_gum_mc_summary_values
+    function c_monte_carlo_fixed( &
+      model, model_ctx, inputs, inputs_len, rng, rng_ctx, &
+      p, x, x_len, values, values_len, out, &
+      detail) &
+      bind(c, name="rm_gum_monte_carlo_fixed") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_distribution
+      import :: rm_gum_error_detail
+      import :: rm_gum_mc_summary_values
       type(c_funptr), value :: model
       type(c_ptr), value :: model_ctx
       type(rm_gum_distribution), intent(in) :: inputs(*)
@@ -385,8 +490,15 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_monte_carlo_fixed
-    function c_monte_carlo_fixed_f32(model, model_ctx, inputs, inputs_len, rng, rng_ctx, p, x, x_len, values, values_len, out, detail) bind(c, name="rm_gum_monte_carlo_fixed_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_distribution_f32, rm_gum_error_detail, rm_gum_mc_summary_values_f32
+    function c_monte_carlo_fixed_f32( &
+      model, model_ctx, inputs, inputs_len, rng, rng_ctx, &
+      p, x, x_len, values, values_len, out, &
+      detail) &
+      bind(c, name="rm_gum_monte_carlo_fixed_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_distribution_f32
+      import :: rm_gum_error_detail
+      import :: rm_gum_mc_summary_values_f32
       type(c_funptr), value :: model
       type(c_ptr), value :: model_ctx
       type(rm_gum_distribution_f32), intent(in) :: inputs(*)
@@ -404,8 +516,15 @@ module ricemath_gum
     end function c_monte_carlo_fixed_f32
   end interface gum_monte_carlo_fixed
   interface gum_monte_carlo_adaptive
-    function c_monte_carlo_adaptive(model, model_ctx, inputs, inputs_len, rng, rng_ctx, p, significant_digits, x, x_len, values, values_len, out, detail) bind(c, name="rm_gum_monte_carlo_adaptive") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_distribution, rm_gum_error_detail, rm_gum_mc_result
+    function c_monte_carlo_adaptive( &
+      model, model_ctx, inputs, inputs_len, rng, rng_ctx, &
+      p, significant_digits, x, x_len, values, values_len, &
+      out, detail) &
+      bind(c, name="rm_gum_monte_carlo_adaptive") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_distribution
+      import :: rm_gum_error_detail
+      import :: rm_gum_mc_result
       type(c_funptr), value :: model
       type(c_ptr), value :: model_ctx
       type(rm_gum_distribution), intent(in) :: inputs(*)
@@ -422,8 +541,15 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_monte_carlo_adaptive
-    function c_monte_carlo_adaptive_f32(model, model_ctx, inputs, inputs_len, rng, rng_ctx, p, significant_digits, x, x_len, values, values_len, out, detail) bind(c, name="rm_gum_monte_carlo_adaptive_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_distribution_f32, rm_gum_error_detail, rm_gum_mc_result_f32
+    function c_monte_carlo_adaptive_f32( &
+      model, model_ctx, inputs, inputs_len, rng, rng_ctx, &
+      p, significant_digits, x, x_len, values, values_len, &
+      out, detail) &
+      bind(c, name="rm_gum_monte_carlo_adaptive_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_distribution_f32
+      import :: rm_gum_error_detail
+      import :: rm_gum_mc_result_f32
       type(c_funptr), value :: model
       type(c_ptr), value :: model_ctx
       type(rm_gum_distribution_f32), intent(in) :: inputs(*)
@@ -442,8 +568,12 @@ module ricemath_gum
     end function c_monte_carlo_adaptive_f32
   end interface gum_monte_carlo_adaptive
   interface gum_sensitivity_coefficients
-    function c_sensitivity_coefficients(model, model_ctx, x, x_len, c, c_len, out, detail) bind(c, name="rm_gum_sensitivity_coefficients") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_sensitivity_coefficients( &
+      model, model_ctx, x, x_len, c, c_len, &
+      out, detail) &
+      bind(c, name="rm_gum_sensitivity_coefficients") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       type(c_funptr), value :: model
       type(c_ptr), value :: model_ctx
       real(c_double), intent(in) :: x(*)
@@ -454,8 +584,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_sensitivity_coefficients
-    function c_sensitivity_coefficients_f32(model, model_ctx, x, x_len, c, c_len, out, detail) bind(c, name="rm_gum_sensitivity_coefficients_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_sensitivity_coefficients_f32( &
+      model, model_ctx, x, x_len, c, c_len, &
+      out, detail) &
+      bind(c, name="rm_gum_sensitivity_coefficients_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       type(c_funptr), value :: model
       type(c_ptr), value :: model_ctx
       real(c_float), intent(in) :: x(*)
@@ -468,8 +602,12 @@ module ricemath_gum
     end function c_sensitivity_coefficients_f32
   end interface gum_sensitivity_coefficients
   interface gum_mixed_derivatives
-    function c_mixed_derivatives(model, model_ctx, x, x_len, i, j, out, detail) bind(c, name="rm_gum_mixed_derivatives") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_mixed_derivatives( &
+      model, model_ctx, x, x_len, i, j, &
+      out, detail) &
+      bind(c, name="rm_gum_mixed_derivatives") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       type(c_funptr), value :: model
       type(c_ptr), value :: model_ctx
       real(c_double), intent(in) :: x(*)
@@ -480,8 +618,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_mixed_derivatives
-    function c_mixed_derivatives_f32(model, model_ctx, x, x_len, i, j, out, detail) bind(c, name="rm_gum_mixed_derivatives_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_mixed_derivatives_f32( &
+      model, model_ctx, x, x_len, i, j, &
+      out, detail) &
+      bind(c, name="rm_gum_mixed_derivatives_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       type(c_funptr), value :: model
       type(c_ptr), value :: model_ctx
       real(c_float), intent(in) :: x(*)
@@ -494,16 +636,22 @@ module ricemath_gum
     end function c_mixed_derivatives_f32
   end interface gum_mixed_derivatives
   interface gum_coverage_factor_trapezoidal
-    function c_coverage_factor_trapezoidal(p, beta, out, detail) bind(c, name="rm_gum_coverage_factor_trapezoidal") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_coverage_factor_trapezoidal( &
+      p, beta, out, detail) &
+      bind(c, name="rm_gum_coverage_factor_trapezoidal") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: p
       real(c_double), value :: beta
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_coverage_factor_trapezoidal
-    function c_coverage_factor_trapezoidal_f32(p, beta, out, detail) bind(c, name="rm_gum_coverage_factor_trapezoidal_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_coverage_factor_trapezoidal_f32( &
+      p, beta, out, detail) &
+      bind(c, name="rm_gum_coverage_factor_trapezoidal_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: p
       real(c_float), value :: beta
       real(c_float), intent(out) :: out
@@ -512,16 +660,22 @@ module ricemath_gum
     end function c_coverage_factor_trapezoidal_f32
   end interface gum_coverage_factor_trapezoidal
   interface gum_coverage_probability_trapezoidal
-    function c_coverage_probability_trapezoidal(k, beta, out, detail) bind(c, name="rm_gum_coverage_probability_trapezoidal") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_coverage_probability_trapezoidal( &
+      k, beta, out, detail) &
+      bind(c, name="rm_gum_coverage_probability_trapezoidal") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: k
       real(c_double), value :: beta
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_coverage_probability_trapezoidal
-    function c_coverage_probability_trapezoidal_f32(k, beta, out, detail) bind(c, name="rm_gum_coverage_probability_trapezoidal_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_coverage_probability_trapezoidal_f32( &
+      k, beta, out, detail) &
+      bind(c, name="rm_gum_coverage_probability_trapezoidal_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: k
       real(c_float), value :: beta
       real(c_float), intent(out) :: out
@@ -530,15 +684,21 @@ module ricemath_gum
     end function c_coverage_probability_trapezoidal_f32
   end interface gum_coverage_probability_trapezoidal
   interface gum_coverage_factor_arcsine
-    function c_coverage_factor_arcsine(p, out, detail) bind(c, name="rm_gum_coverage_factor_arcsine") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_coverage_factor_arcsine( &
+      p, out, detail) &
+      bind(c, name="rm_gum_coverage_factor_arcsine") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: p
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_coverage_factor_arcsine
-    function c_coverage_factor_arcsine_f32(p, out, detail) bind(c, name="rm_gum_coverage_factor_arcsine_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_coverage_factor_arcsine_f32( &
+      p, out, detail) &
+      bind(c, name="rm_gum_coverage_factor_arcsine_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: p
       real(c_float), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
@@ -546,15 +706,21 @@ module ricemath_gum
     end function c_coverage_factor_arcsine_f32
   end interface gum_coverage_factor_arcsine
   interface gum_type_b_rectangular
-    function c_type_b_rectangular(half_width, out, detail) bind(c, name="rm_gum_type_b_rectangular") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_b_rectangular( &
+      half_width, out, detail) &
+      bind(c, name="rm_gum_type_b_rectangular") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: half_width
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_type_b_rectangular
-    function c_type_b_rectangular_f32(half_width, out, detail) bind(c, name="rm_gum_type_b_rectangular_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_b_rectangular_f32( &
+      half_width, out, detail) &
+      bind(c, name="rm_gum_type_b_rectangular_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: half_width
       real(c_float), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
@@ -562,15 +728,21 @@ module ricemath_gum
     end function c_type_b_rectangular_f32
   end interface gum_type_b_rectangular
   interface gum_type_b_triangular
-    function c_type_b_triangular(half_width, out, detail) bind(c, name="rm_gum_type_b_triangular") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_b_triangular( &
+      half_width, out, detail) &
+      bind(c, name="rm_gum_type_b_triangular") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: half_width
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_type_b_triangular
-    function c_type_b_triangular_f32(half_width, out, detail) bind(c, name="rm_gum_type_b_triangular_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_b_triangular_f32( &
+      half_width, out, detail) &
+      bind(c, name="rm_gum_type_b_triangular_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: half_width
       real(c_float), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
@@ -578,15 +750,21 @@ module ricemath_gum
     end function c_type_b_triangular_f32
   end interface gum_type_b_triangular
   interface gum_type_b_arcsine
-    function c_type_b_arcsine(half_width, out, detail) bind(c, name="rm_gum_type_b_arcsine") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_b_arcsine( &
+      half_width, out, detail) &
+      bind(c, name="rm_gum_type_b_arcsine") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: half_width
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_type_b_arcsine
-    function c_type_b_arcsine_f32(half_width, out, detail) bind(c, name="rm_gum_type_b_arcsine_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_b_arcsine_f32( &
+      half_width, out, detail) &
+      bind(c, name="rm_gum_type_b_arcsine_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: half_width
       real(c_float), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
@@ -594,16 +772,22 @@ module ricemath_gum
     end function c_type_b_arcsine_f32
   end interface gum_type_b_arcsine
   interface gum_type_b_trapezoidal
-    function c_type_b_trapezoidal(half_width, beta, out, detail) bind(c, name="rm_gum_type_b_trapezoidal") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_b_trapezoidal( &
+      half_width, beta, out, detail) &
+      bind(c, name="rm_gum_type_b_trapezoidal") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: half_width
       real(c_double), value :: beta
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_type_b_trapezoidal
-    function c_type_b_trapezoidal_f32(half_width, beta, out, detail) bind(c, name="rm_gum_type_b_trapezoidal_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_b_trapezoidal_f32( &
+      half_width, beta, out, detail) &
+      bind(c, name="rm_gum_type_b_trapezoidal_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: half_width
       real(c_float), value :: beta
       real(c_float), intent(out) :: out
@@ -612,16 +796,22 @@ module ricemath_gum
     end function c_type_b_trapezoidal_f32
   end interface gum_type_b_trapezoidal
   interface gum_type_b_curvilinear_trapezoidal
-    function c_type_b_curvilinear_trapezoidal(half_width, d, out, detail) bind(c, name="rm_gum_type_b_curvilinear_trapezoidal") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_b_curvilinear_trapezoidal( &
+      half_width, d, out, detail) &
+      bind(c, name="rm_gum_type_b_curvilinear_trapezoidal") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: half_width
       real(c_double), value :: d
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_type_b_curvilinear_trapezoidal
-    function c_type_b_curvilinear_trapezoidal_f32(half_width, d, out, detail) bind(c, name="rm_gum_type_b_curvilinear_trapezoidal_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_b_curvilinear_trapezoidal_f32( &
+      half_width, d, out, detail) &
+      bind(c, name="rm_gum_type_b_curvilinear_trapezoidal_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: half_width
       real(c_float), value :: d
       real(c_float), intent(out) :: out
@@ -630,8 +820,12 @@ module ricemath_gum
     end function c_type_b_curvilinear_trapezoidal_f32
   end interface gum_type_b_curvilinear_trapezoidal
   interface gum_relative_uncertainty_power_model
-    function c_relative_uncertainty_power_model(p, p_len, x, x_len, u, u_len, out, detail) bind(c, name="rm_gum_relative_uncertainty_power_model") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_relative_uncertainty_power_model( &
+      p, p_len, x, x_len, u, u_len, &
+      out, detail) &
+      bind(c, name="rm_gum_relative_uncertainty_power_model") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), intent(in) :: p(*)
       integer(c_size_t), value :: p_len
       real(c_double), intent(in) :: x(*)
@@ -642,8 +836,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_relative_uncertainty_power_model
-    function c_relative_uncertainty_power_model_f32(p, p_len, x, x_len, u, u_len, out, detail) bind(c, name="rm_gum_relative_uncertainty_power_model_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_relative_uncertainty_power_model_f32( &
+      p, p_len, x, x_len, u, u_len, &
+      out, detail) &
+      bind(c, name="rm_gum_relative_uncertainty_power_model_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), intent(in) :: p(*)
       integer(c_size_t), value :: p_len
       real(c_float), intent(in) :: x(*)
@@ -656,8 +854,11 @@ module ricemath_gum
     end function c_relative_uncertainty_power_model_f32
   end interface gum_relative_uncertainty_power_model
   interface gum_type_a_covariance_of_means
-    function c_type_a_covariance_of_means(x, x_len, y, y_len, out, detail) bind(c, name="rm_gum_type_a_covariance_of_means") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_a_covariance_of_means( &
+      x, x_len, y, y_len, out, detail) &
+      bind(c, name="rm_gum_type_a_covariance_of_means") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), intent(in) :: x(*)
       integer(c_size_t), value :: x_len
       real(c_double), intent(in) :: y(*)
@@ -666,8 +867,11 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_type_a_covariance_of_means
-    function c_type_a_covariance_of_means_f32(x, x_len, y, y_len, out, detail) bind(c, name="rm_gum_type_a_covariance_of_means_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_a_covariance_of_means_f32( &
+      x, x_len, y, y_len, out, detail) &
+      bind(c, name="rm_gum_type_a_covariance_of_means_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), intent(in) :: x(*)
       integer(c_size_t), value :: x_len
       real(c_float), intent(in) :: y(*)
@@ -678,8 +882,11 @@ module ricemath_gum
     end function c_type_a_covariance_of_means_f32
   end interface gum_type_a_covariance_of_means
   interface gum_type_a_correlation
-    function c_type_a_correlation(x, x_len, y, y_len, out, detail) bind(c, name="rm_gum_type_a_correlation") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_a_correlation( &
+      x, x_len, y, y_len, out, detail) &
+      bind(c, name="rm_gum_type_a_correlation") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), intent(in) :: x(*)
       integer(c_size_t), value :: x_len
       real(c_double), intent(in) :: y(*)
@@ -688,8 +895,11 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_type_a_correlation
-    function c_type_a_correlation_f32(x, x_len, y, y_len, out, detail) bind(c, name="rm_gum_type_a_correlation_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_a_correlation_f32( &
+      x, x_len, y, y_len, out, detail) &
+      bind(c, name="rm_gum_type_a_correlation_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), intent(in) :: x(*)
       integer(c_size_t), value :: x_len
       real(c_float), intent(in) :: y(*)
@@ -700,16 +910,22 @@ module ricemath_gum
     end function c_type_a_correlation_f32
   end interface gum_type_a_correlation
   interface gum_coverage_region_probability
-    function c_coverage_region_probability(k, m, out, detail) bind(c, name="rm_gum_coverage_region_probability") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_coverage_region_probability( &
+      k, m, out, detail) &
+      bind(c, name="rm_gum_coverage_region_probability") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: k
       integer(c_int32_t), value :: m
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_coverage_region_probability
-    function c_coverage_region_probability_f32(k, m, out, detail) bind(c, name="rm_gum_coverage_region_probability_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_coverage_region_probability_f32( &
+      k, m, out, detail) &
+      bind(c, name="rm_gum_coverage_region_probability_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: k
       integer(c_int32_t), value :: m
       real(c_float), intent(out) :: out
@@ -718,16 +934,22 @@ module ricemath_gum
     end function c_coverage_region_probability_f32
   end interface gum_coverage_region_probability
   interface gum_coverage_region_factor
-    function c_coverage_region_factor(p, m, out, detail) bind(c, name="rm_gum_coverage_region_factor") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_coverage_region_factor( &
+      p, m, out, detail) &
+      bind(c, name="rm_gum_coverage_region_factor") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: p
       integer(c_int32_t), value :: m
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_coverage_region_factor
-    function c_coverage_region_factor_f32(p, m, out, detail) bind(c, name="rm_gum_coverage_region_factor_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_coverage_region_factor_f32( &
+      p, m, out, detail) &
+      bind(c, name="rm_gum_coverage_region_factor_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: p
       integer(c_int32_t), value :: m
       real(c_float), intent(out) :: out
@@ -736,8 +958,12 @@ module ricemath_gum
     end function c_coverage_region_factor_f32
   end interface gum_coverage_region_factor
   interface gum_uncertainty_contributions
-    function c_uncertainty_contributions(c, c_len, u, u_len, contributions, contributions_len, out, detail) bind(c, name="rm_gum_uncertainty_contributions") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_uncertainty_contributions( &
+      c, c_len, u, u_len, contributions, contributions_len, &
+      out, detail) &
+      bind(c, name="rm_gum_uncertainty_contributions") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), intent(in) :: c(*)
       integer(c_size_t), value :: c_len
       real(c_double), intent(in) :: u(*)
@@ -748,8 +974,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_uncertainty_contributions
-    function c_uncertainty_contributions_f32(c, c_len, u, u_len, contributions, contributions_len, out, detail) bind(c, name="rm_gum_uncertainty_contributions_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_uncertainty_contributions_f32( &
+      c, c_len, u, u_len, contributions, contributions_len, &
+      out, detail) &
+      bind(c, name="rm_gum_uncertainty_contributions_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), intent(in) :: c(*)
       integer(c_size_t), value :: c_len
       real(c_float), intent(in) :: u(*)
@@ -762,8 +992,12 @@ module ricemath_gum
     end function c_uncertainty_contributions_f32
   end interface gum_uncertainty_contributions
   interface gum_contribution_shares
-    function c_contribution_shares(c, c_len, u, u_len, contributions, contributions_len, out, detail) bind(c, name="rm_gum_contribution_shares") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_contribution_shares( &
+      c, c_len, u, u_len, contributions, contributions_len, &
+      out, detail) &
+      bind(c, name="rm_gum_contribution_shares") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), intent(in) :: c(*)
       integer(c_size_t), value :: c_len
       real(c_double), intent(in) :: u(*)
@@ -774,8 +1008,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_contribution_shares
-    function c_contribution_shares_f32(c, c_len, u, u_len, contributions, contributions_len, out, detail) bind(c, name="rm_gum_contribution_shares_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_contribution_shares_f32( &
+      c, c_len, u, u_len, contributions, contributions_len, &
+      out, detail) &
+      bind(c, name="rm_gum_contribution_shares_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), intent(in) :: c(*)
       integer(c_size_t), value :: c_len
       real(c_float), intent(in) :: u(*)
@@ -788,8 +1026,12 @@ module ricemath_gum
     end function c_contribution_shares_f32
   end interface gum_contribution_shares
   interface gum_output_covariance
-    function c_output_covariance(c, c_len, m, v, v_len, covariance, covariance_len, out, detail) bind(c, name="rm_gum_output_covariance") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_output_covariance( &
+      c, c_len, m, v, v_len, covariance, &
+      covariance_len, out, detail) &
+      bind(c, name="rm_gum_output_covariance") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), intent(in) :: c(*)
       integer(c_size_t), value :: c_len
       integer(c_size_t), value :: m
@@ -801,8 +1043,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_output_covariance
-    function c_output_covariance_f32(c, c_len, m, v, v_len, covariance, covariance_len, out, detail) bind(c, name="rm_gum_output_covariance_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_output_covariance_f32( &
+      c, c_len, m, v, v_len, covariance, &
+      covariance_len, out, detail) &
+      bind(c, name="rm_gum_output_covariance_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), intent(in) :: c(*)
       integer(c_size_t), value :: c_len
       integer(c_size_t), value :: m
@@ -816,8 +1062,12 @@ module ricemath_gum
     end function c_output_covariance_f32
   end interface gum_output_covariance
   interface gum_output_correlation
-    function c_output_correlation(u_y, u_y_len, m, correlation, correlation_len, out, detail) bind(c, name="rm_gum_output_correlation") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_output_correlation( &
+      u_y, u_y_len, m, correlation, correlation_len, out, &
+      detail) &
+      bind(c, name="rm_gum_output_correlation") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), intent(in) :: u_y(*)
       integer(c_size_t), value :: u_y_len
       integer(c_size_t), value :: m
@@ -827,8 +1077,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_output_correlation
-    function c_output_correlation_f32(u_y, u_y_len, m, correlation, correlation_len, out, detail) bind(c, name="rm_gum_output_correlation_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_output_correlation_f32( &
+      u_y, u_y_len, m, correlation, correlation_len, out, &
+      detail) &
+      bind(c, name="rm_gum_output_correlation_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), intent(in) :: u_y(*)
       integer(c_size_t), value :: u_y_len
       integer(c_size_t), value :: m
@@ -840,16 +1094,22 @@ module ricemath_gum
     end function c_output_correlation_f32
   end interface gum_output_correlation
   interface gum_type_a_evaluation
-    function c_type_a_evaluation(values, values_len, out, detail) bind(c, name="rm_gum_type_a_evaluation") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_a_evaluation( &
+      values, values_len, out, detail) &
+      bind(c, name="rm_gum_type_a_evaluation") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), intent(in) :: values(*)
       integer(c_size_t), value :: values_len
       real(c_double), intent(out) :: out
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_type_a_evaluation
-    function c_type_a_evaluation_f32(values, values_len, out, detail) bind(c, name="rm_gum_type_a_evaluation_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_type_a_evaluation_f32( &
+      values, values_len, out, detail) &
+      bind(c, name="rm_gum_type_a_evaluation_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), intent(in) :: values(*)
       integer(c_size_t), value :: values_len
       real(c_float), intent(out) :: out
@@ -858,8 +1118,12 @@ module ricemath_gum
     end function c_type_a_evaluation_f32
   end interface gum_type_a_evaluation
   interface gum_gum_validation
-    function c_gum_validation(y, u_expanded, low, high, u_mc, significant_digits, out, detail) bind(c, name="rm_gum_gum_validation") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_gum_validation( &
+      y, u_expanded, low, high, u_mc, significant_digits, &
+      out, detail) &
+      bind(c, name="rm_gum_gum_validation") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), value :: y
       real(c_double), value :: u_expanded
       real(c_double), value :: low
@@ -870,8 +1134,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_gum_validation
-    function c_gum_validation_f32(y, u_expanded, low, high, u_mc, significant_digits, out, detail) bind(c, name="rm_gum_gum_validation_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_gum_validation_f32( &
+      y, u_expanded, low, high, u_mc, significant_digits, &
+      out, detail) &
+      bind(c, name="rm_gum_gum_validation_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), value :: y
       real(c_float), value :: u_expanded
       real(c_float), value :: low
@@ -884,8 +1152,12 @@ module ricemath_gum
     end function c_gum_validation_f32
   end interface gum_gum_validation
   interface gum_mc_multivariate_summary
-    function c_mc_multivariate_summary(values, values_len, m, estimate, estimate_len, covariance, covariance_len, out, detail) bind(c, name="rm_gum_mc_multivariate_summary") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_mc_multivariate_summary( &
+      values, values_len, m, estimate, estimate_len, covariance, &
+      covariance_len, out, detail) &
+      bind(c, name="rm_gum_mc_multivariate_summary") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), intent(in) :: values(*)
       integer(c_size_t), value :: values_len
       integer(c_size_t), value :: m
@@ -897,8 +1169,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_mc_multivariate_summary
-    function c_mc_multivariate_summary_f32(values, values_len, m, estimate, estimate_len, covariance, covariance_len, out, detail) bind(c, name="rm_gum_mc_multivariate_summary_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_mc_multivariate_summary_f32( &
+      values, values_len, m, estimate, estimate_len, covariance, &
+      covariance_len, out, detail) &
+      bind(c, name="rm_gum_mc_multivariate_summary_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), intent(in) :: values(*)
       integer(c_size_t), value :: values_len
       integer(c_size_t), value :: m
@@ -912,8 +1188,12 @@ module ricemath_gum
     end function c_mc_multivariate_summary_f32
   end interface gum_mc_multivariate_summary
   interface gum_mc_coverage_region_factor
-    function c_mc_coverage_region_factor(values, values_len, m, estimate, estimate_len, covariance, covariance_len, p, work, work_len, out, detail) bind(c, name="rm_gum_mc_coverage_region_factor") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_mc_coverage_region_factor( &
+      values, values_len, m, estimate, estimate_len, covariance, &
+      covariance_len, p, work, work_len, out, detail) &
+      bind(c, name="rm_gum_mc_coverage_region_factor") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_double), intent(in) :: values(*)
       integer(c_size_t), value :: values_len
       integer(c_size_t), value :: m
@@ -928,8 +1208,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_mc_coverage_region_factor
-    function c_mc_coverage_region_factor_f32(values, values_len, m, estimate, estimate_len, covariance, covariance_len, p, work, work_len, out, detail) bind(c, name="rm_gum_mc_coverage_region_factor_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_mc_coverage_region_factor_f32( &
+      values, values_len, m, estimate, estimate_len, covariance, &
+      covariance_len, p, work, work_len, out, detail) &
+      bind(c, name="rm_gum_mc_coverage_region_factor_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       real(c_float), intent(in) :: values(*)
       integer(c_size_t), value :: values_len
       integer(c_size_t), value :: m
@@ -946,8 +1230,12 @@ module ricemath_gum
     end function c_mc_coverage_region_factor_f32
   end interface gum_mc_coverage_region_factor
   interface gum_second_order_standard_uncertainty
-    function c_second_order_standard_uncertainty(model, model_ctx, x, x_len, u, u_len, out, detail) bind(c, name="rm_gum_second_order_standard_uncertainty") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_second_order_standard_uncertainty( &
+      model, model_ctx, x, x_len, u, u_len, &
+      out, detail) &
+      bind(c, name="rm_gum_second_order_standard_uncertainty") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       type(c_funptr), value :: model
       type(c_ptr), value :: model_ctx
       real(c_double), intent(in) :: x(*)
@@ -958,8 +1246,12 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_second_order_standard_uncertainty
-    function c_second_order_standard_uncertainty_f32(model, model_ctx, x, x_len, u, u_len, out, detail) bind(c, name="rm_gum_second_order_standard_uncertainty_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_second_order_standard_uncertainty_f32( &
+      model, model_ctx, x, x_len, u, u_len, &
+      out, detail) &
+      bind(c, name="rm_gum_second_order_standard_uncertainty_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       type(c_funptr), value :: model
       type(c_ptr), value :: model_ctx
       real(c_float), intent(in) :: x(*)
@@ -972,8 +1264,13 @@ module ricemath_gum
     end function c_second_order_standard_uncertainty_f32
   end interface gum_second_order_standard_uncertainty
   interface gum_uncertainty_budget
-    function c_uncertainty_budget(model, model_ctx, x, x_len, u, u_len, nu, nu_len, r, r_len, p, c, c_len, out, detail) bind(c, name="rm_gum_uncertainty_budget") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_uncertainty_budget( &
+      model, model_ctx, x, x_len, u, u_len, &
+      nu, nu_len, r, r_len, p, c, &
+      c_len, out, detail) &
+      bind(c, name="rm_gum_uncertainty_budget") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       type(c_funptr), value :: model
       type(c_ptr), value :: model_ctx
       real(c_double), intent(in) :: x(*)
@@ -991,8 +1288,13 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_uncertainty_budget
-    function c_uncertainty_budget_f32(model, model_ctx, x, x_len, u, u_len, nu, nu_len, r, r_len, p, c, c_len, out, detail) bind(c, name="rm_gum_uncertainty_budget_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail
+    function c_uncertainty_budget_f32( &
+      model, model_ctx, x, x_len, u, u_len, &
+      nu, nu_len, r, r_len, p, c, &
+      c_len, out, detail) &
+      bind(c, name="rm_gum_uncertainty_budget_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
       type(c_funptr), value :: model
       type(c_ptr), value :: model_ctx
       real(c_float), intent(in) :: x(*)
@@ -1012,8 +1314,14 @@ module ricemath_gum
     end function c_uncertainty_budget_f32
   end interface gum_uncertainty_budget
   interface gum_monte_carlo_fixed_correlated
-    function c_monte_carlo_fixed_correlated(model, model_ctx, mean, mean_len, v, v_len, rng, rng_ctx, p, work, work_len, values, values_len, out, detail) bind(c, name="rm_gum_monte_carlo_fixed_correlated") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail, rm_gum_mc_summary_values
+    function c_monte_carlo_fixed_correlated( &
+      model, model_ctx, mean, mean_len, v, v_len, &
+      rng, rng_ctx, p, work, work_len, values, &
+      values_len, out, detail) &
+      bind(c, name="rm_gum_monte_carlo_fixed_correlated") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      import :: rm_gum_mc_summary_values
       type(c_funptr), value :: model
       type(c_ptr), value :: model_ctx
       real(c_double), intent(in) :: mean(*)
@@ -1031,8 +1339,14 @@ module ricemath_gum
       type(rm_gum_error_detail), intent(inout) :: detail
       integer(c_int32_t) :: status
     end function c_monte_carlo_fixed_correlated
-    function c_monte_carlo_fixed_correlated_f32(model, model_ctx, mean, mean_len, v, v_len, rng, rng_ctx, p, work, work_len, values, values_len, out, detail) bind(c, name="rm_gum_monte_carlo_fixed_correlated_f32") result(status)
-      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr, rm_gum_error_detail, rm_gum_mc_summary_values_f32
+    function c_monte_carlo_fixed_correlated_f32( &
+      model, model_ctx, mean, mean_len, v, v_len, &
+      rng, rng_ctx, p, work, work_len, values, &
+      values_len, out, detail) &
+      bind(c, name="rm_gum_monte_carlo_fixed_correlated_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      import :: rm_gum_mc_summary_values_f32
       type(c_funptr), value :: model
       type(c_ptr), value :: model_ctx
       real(c_float), intent(in) :: mean(*)

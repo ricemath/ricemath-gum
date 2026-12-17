@@ -146,9 +146,14 @@ def build(header: str) -> str:
             names, lines = declare([x.strip() for x in params.split(",")])
             sp = "c_" + fn.removeprefix("rm_gum_")
             derived = sorted({t for ln in lines for t in re.findall(r"type\((rm_\w+)\)", ln)})
-            imports = ["c_int32_t", "c_int64_t", "c_size_t", "c_double", "c_float", "c_funptr", "c_ptr", *derived]
-            w(f'    function {sp}({", ".join(names)}) bind(c, name="{fn}") result(status)')
+            imports = ["c_int32_t", "c_int64_t", "c_size_t", "c_double", "c_float", "c_funptr", "c_ptr"]
+            rows = [", ".join(names[i : i + 6]) for i in range(0, len(names), 6)]
+            w(f"    function {sp}( &")
+            w("      " + ", &\n      ".join(rows) + ") &")
+            w(f'      bind(c, name="{fn}") result(status)')
             w("      import :: " + ", ".join(imports))
+            for t in derived:
+                w(f"      import :: {t}")
             for ln in lines:
                 w("      " + ln)
             w("      integer(c_int32_t) :: status")
