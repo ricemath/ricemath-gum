@@ -2887,3 +2887,20 @@ Warning messages:
 
 == Go: tests with the race detector, benchmarks once
 ok  	ricemath.com/gum	35.674s
+ok  	ricemath.com/gum/cgo	48.458s
+?   	ricemath.com/gum/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/gum	0.035s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/gum/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkMonteCarloFixedGo-88                 	       1	  14042822 ns/op
+BenchmarkMonteCarloFixedCgo-88                	       1	  21988902 ns/op
+BenchmarkCombinedStandardUncertaintyGo-88     	       1	      3556 ns/op
+BenchmarkCombinedStandardUncertaintyCgo-88    	       1	     20289 ns/op
+PASS
+ok  	ricemath.com/gum/cgo	0.092s
+?   	ricemath.com/gum/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
