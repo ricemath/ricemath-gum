@@ -1,0 +1,14 @@
+Package: ricemathgum
+Title: Measurement Uncertainty by the Methods of the GUM
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "justanyone@gmail.com")
+Description: Combined and expanded uncertainty, coverage factors, degrees of
+    freedom, sensitivity coefficients and Monte Carlo propagation, from the
+    ricemath-gum C library.
+License: MIT | Apache License 2.0
+URL: https://github.com/ricemath/ricemath-gum/tree/main/r
+Encoding: UTF-8
+NeedsCompilation: yes
+SystemRequirements: Cargo (Rust), to build the C library
+Suggests: testthat
+Config/testthat/edition: 3
