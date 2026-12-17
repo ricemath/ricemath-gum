@@ -49,7 +49,17 @@ call_row <- function(name, variant, n, a, single) {
     combined_standard_uncertainty_correlated = ,
     effective_degrees_of_freedom = f(first, a[n + seq_len(n)], a[seq_along(a) > 2 * n], single = single),
     uniform_open = f(substring(variant, 2), single = single),
-    mc_summary = f(a[seq_len(n)], a[n + 1], single = single)[[summary_index[[field]]]],
+    mc_summary = {
+      values <- a[seq_len(n)]
+      p <- a[n + 1]
+      # A variant g<m> names generated values: a + b * w^3, w the fraction of k times 0.618...
+      if (startsWith(v[1], "g")) {
+        x <- seq_len(as.integer(substring(v[1], 2))) * 0.6180339887498949
+        values <- a[2] + a[3] * (x - floor(x))^3
+        p <- a[4]
+      }
+      f(values, p, single = single)[[summary_index[[field]]]]
+    },
     sample = {
       index <- as.integer(substring(v[4], 2))
       f(inputs_of(v[1], a)[[1]], index + 1, seed = substring(v[3], 2), single = single)[index + 1]
@@ -115,7 +125,8 @@ for (single in c(FALSE, TRUE)) {
       count <- count + 1
       n <- if (row[3] == "-") 0 else as.integer(row[3])
       y <- try_call(call_row(name, row[2], n, num(row[4]), single))
-      bound <- as.double(row[10]) * as.double(row[9]) * (if (row[6] == "eps") eps else 1)
+      # A row with an error has "-" in the number columns.
+      bound <- suppressWarnings(as.double(row[10]) * as.double(row[9])) * (if (row[6] == "eps") eps else 1)
       x <- if (row[11] == "-") NULL else as.double(row[11])
       o <- if (row[5] == "-") as.double(row[7]) else 0
       if (!agrees(y, row[5], o, bound, x)) failed <- c(failed, paste(name, row[2], row[4], shown(y)))
@@ -198,6 +209,8 @@ for (single in c(FALSE, TRUE)) {
       a <- num(row[3])
       weights <- a[n + n * n + seq_len(n)]
       v <- strsplit(row[8], "/")[[1]]
+      # The R function makes its own work buffer, so a wrong buffer length cannot occur.
+      if (v[2] == "work") next
       y <- try_call(monte_carlo_fixed_correlated(
         function(x) sum(weights * x), a[seq_len(n)], a[n + seq_len(n * n)], a[length(a)],
         200000, substring(v[1], 2), single
