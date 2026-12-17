@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -280,8 +280,23 @@ python3 -I tools/lint/check_fn_docs.py
 step "cargo fmt --check"
 cargo fmt --all --check
 
+step "ARM64 SIMD prerequisites"
+for tool in qemu-aarch64 aarch64-linux-gnu-gcc; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu"
+
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
+cargo clippy --offline --locked $J -p ricemath-gum --all-targets --features simd -- -D warnings
+
+step "ARM64 SIMD clippy"
+cargo clippy --offline --locked $J -p ricemath-gum --all-targets --target aarch64-unknown-linux-gnu --features simd -- -D warnings
+cargo clippy --offline --locked $J -p ricemath-gum --lib --target aarch64-unknown-linux-gnu --no-default-features --features simd -- -D warnings
 
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
@@ -316,6 +331,15 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+cargo test --offline --locked $J -p ricemath-gum --features simd
+
+step "batch benchmark document tests"
+cargo test --offline --locked $J -p ricemath-gum --features simd --bench batch
+
+step "ARM64 batch tests under QEMU"
+cargo test --offline --locked $J -p ricemath-gum --target aarch64-unknown-linux-gnu --features simd --test batch --test batch_simd
+cargo test --offline --locked $J -p ricemath-gum --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch --test batch_simd
+node --test tests/gate-arm64.mjs
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -356,6 +380,13 @@ diff -u target/capi/example.expected target/capi/example.actual
 LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.actual
 diff -u target/capi/example.expected target/capi/example-shared.actual
 
+step "R package: build, install and test (r/)"
+for tool in R Rscript; do
+  require_tool "$tool"
+done
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
+bash r/tools/test.sh
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
@@ -389,11 +420,64 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
   && test "$(go list -m)" = ricemath.com/gum \
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
+
+# Ada tools are optional under owner decision D69. Other tools stay required.
+export ADA_BUILD_ROOT="$PWD/target/ada"
+ada_tree() {
+  python3 - <<'PYADA'
+from hashlib import sha256
+from pathlib import Path
+for path in sorted(Path("ada").rglob("*")):
+    if path.is_file():
+        print(path, sha256(path.read_bytes()).hexdigest())
+PYADA
+}
+ada_before=$(ada_tree)
+
+step "Ada: build with warnings as errors"
+if command -v gprbuild >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -u -P ada/ricemath_gum.gpr
+else
+  echo "SKIPPED: gprbuild"
+fi
+
+step "Ada: gnatformat --check"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
+  gnatformat --check --width 75 $(find ada -type f \( -name '*.ads' -o -name '*.adb' \))
+else
+  echo "SKIPPED: gnatformat"
+fi
+
+step "Ada: gnatcheck"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
+  nice -n 10 gnatcheck -P ada/ricemath_gum.gpr -U -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck"
+fi
+
+step "Ada: gnatprove level 2 silver on SPARK units"
+if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
+  nice -n 10 gnatprove -P ada/ricemath_gum.gpr -j2 --level=2 --mode=silver \
+    --checks-as-errors=on --warnings=error -u ricemath_gum.ads
+else
+  echo "SKIPPED: gnatprove"
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if command -v gprbuild >/dev/null 2>&1 && gprls -aP "$(dirname "$(command -v gprbuild)")/../share/gpr" -P aunit >/dev/null 2>&1; then
+  nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
+  timeout 60 target/ada/bin/run_tests
+else
+  echo "SKIPPED: AUnit"
+fi
+
+[ "$(ada_tree)" = "$ada_before" ] || { echo "Ada build changed ada/" >&2; exit 1; }
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
 

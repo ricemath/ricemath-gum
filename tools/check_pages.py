@@ -12,10 +12,10 @@ _LANGS = [
     ("Python", BASE + "python/README.md"),
     ("JavaScript and TypeScript", BASE + "wasm/js/README.md"),
     ("C", BASE + "docs/c-api.md"),
-    ("R (under construction)", UC + "r"),
+    ("R", BASE + "r/README.md"),
     ("Perl", BASE + "docs/perl.md"),
     ("Java (under construction)", UC + "java"),
-    ("Ada (under construction)", UC + "ada"),
+    ("Ada", BASE + "docs/ada.md"),
     ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran (under construction)", UC + "fortran"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
@@ -48,7 +48,7 @@ BANNED = [
     "not yet published",
     "names no overlap",
 ]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
 PLAIN = "**In plain words:**"
 

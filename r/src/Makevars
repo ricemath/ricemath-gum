@@ -1,0 +1,3 @@
+# RICEMATH_GUM_ROOT is the repository folder, after: cargo build --release -p ricemath-gum-capi
+PKG_CPPFLAGS = -I"$(RICEMATH_GUM_ROOT)/capi/include"
+PKG_LIBS = "$(RICEMATH_GUM_ROOT)/target/release/libricemath_gum_capi.a" -ldl -lpthread -lm
