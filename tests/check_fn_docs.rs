@@ -8,6 +8,15 @@ use std::{fs, io};
 
 const FULL: &str = "/// F.\n///\n/// # Usage\n///\n/// # Examples\n///\n/// # See also\n";
 
+/// True when `python3` runs. Without it the test skips and says why: the tests of the repository tools need Python.
+fn python_found() -> bool {
+    let found = Command::new("python3").arg("-V").output().is_ok();
+    if !found {
+        eprintln!("SKIPPED: python3 is not installed; this test checks a repository tool");
+    }
+    found
+}
+
 /// Runs the check on the crate at `root`.
 fn check(root: &Path) -> io::Result<Output> {
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_fn_docs.py");
@@ -30,6 +39,9 @@ fn check_source(name: &str, source: &str) -> io::Result<Output> {
 
 #[test]
 fn passes_on_the_crate() -> io::Result<()> {
+    if !python_found() {
+        return Ok(());
+    }
     let out = check(Path::new(env!("CARGO_MANIFEST_DIR")))?;
     assert!(
         out.status.success(),
@@ -41,6 +53,9 @@ fn passes_on_the_crate() -> io::Result<()> {
 
 #[test]
 fn fails_with_file_line_and_missing_sections() -> io::Result<()> {
+    if !python_found() {
+        return Ok(());
+    }
     let out = check_source("bare", "//! M.\n\n/// F.\npub fn bare() {}\n")?;
     assert_eq!(out.status.code(), Some(1));
     let err = String::from_utf8_lossy(&out.stderr);
@@ -53,6 +68,9 @@ fn fails_with_file_line_and_missing_sections() -> io::Result<()> {
 
 #[test]
 fn requires_errors_only_for_a_result() -> io::Result<()> {
+    if !python_found() {
+        return Ok(());
+    }
     let signature = "#[must_use]\npub const fn f(\n    x: [u8; 2],\n) -> Result<u8, ()> {\n";
     let out = check_source("result", &format!("{FULL}{signature}}}\n"))?;
     assert_eq!(out.status.code(), Some(1));
@@ -71,6 +89,9 @@ fn requires_errors_only_for_a_result() -> io::Result<()> {
 
 #[test]
 fn ignores_a_heading_in_a_code_fence() -> io::Result<()> {
+    if !python_found() {
+        return Ok(());
+    }
     let source = "/// # Usage\n/// # Examples\n/// ```\n/// # See also\n/// ```\npub fn f() {}\n";
     let out = check_source("fence", source)?;
     assert_eq!(out.status.code(), Some(1));
@@ -81,6 +102,9 @@ fn ignores_a_heading_in_a_code_fence() -> io::Result<()> {
 
 #[test]
 fn fails_when_it_finds_no_function() -> io::Result<()> {
+    if !python_found() {
+        return Ok(());
+    }
     assert_eq!(check_source("empty", "//! M.\n")?.status.code(), Some(1));
     Ok(())
 }
