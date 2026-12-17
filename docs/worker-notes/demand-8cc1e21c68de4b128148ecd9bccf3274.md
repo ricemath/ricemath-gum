@@ -10,3 +10,4 @@ Next: rename the harness .c includes to .inc so bugprone-suspicious-include is n
 - 2026-12-17T15:29:11Z launcher: no commit for 60 s; 287 s elapsed. Files changed so far: docs/worker-notes/demand-8cc1e21c68de4b128148ecd9bccf3274.md.
 - 2026-12-17T15:30:17Z launcher: no commit for 60 s; 353 s elapsed. Files changed so far: docs/worker-notes/demand-8cc1e21c68de4b128148ecd9bccf3274.md.
 - 2026-12-17T15:32:29Z launcher: no commit for 60 s; 485 s elapsed. Files changed so far: docs/excel-xll.md, docs/worker-notes/demand-8cc1e21c68de4b128148ecd9bccf3274.md, excel-xll/tests/docs.inc, excel-xll/tests/harness.c, excel-xll/tests/replay.inc, tools/lint/baseline.txt.
+- 2026-12-17T15:33:37Z launcher: no commit for 60 s; 553 s elapsed. Files changed so far: docs/excel-xll.md, docs/worker-notes/demand-8cc1e21c68de4b128148ecd9bccf3274.md, excel-xll/tests/docs.inc, excel-xll/tests/harness.c, excel-xll/tests/replay.inc, tools/lint/baseline.txt.
