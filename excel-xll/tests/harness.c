@@ -109,6 +109,7 @@ static void edges(HMODULE dll) {
     numeric_error(invoke(dll, 0, &bad_range, &b, &b, 1));
     a.val.array.lparray = NULL; numeric_error(invoke(dll, 0, &a, &b, &b, 1));
 }
+/* Fragments of this translation unit: they use its static registration table. */
 #include "replay.inc"
 #include "docs.inc"
 static double budget_sum(const double *x, size_t n, void *ctx, double *out) {
