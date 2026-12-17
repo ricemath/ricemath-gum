@@ -221,7 +221,7 @@ static SEXP W(run)(int id, SEXP args, model_ctx *m, rng_state *g)
     }
     case ID_mc_coverage_region_factor: {
         VEC(v, A(0)); VEC(e, A(2)); VEC(cov, A(3));
-        size_t k = count32(A(1)), work_n = v_n + 2 * k * k + 4 * k;
+        size_t k = count32(A(1)), work_n = k > 0 ? k * k + v_n / k : 0;
         T *work = W(room)(work_n);
         code = F(mc_coverage_region_factor)(v, v_n, k, e, e_n, cov, cov_n, ONE(A(4)), work, work_n, &y, &d);
         DONE(&y, 1);
