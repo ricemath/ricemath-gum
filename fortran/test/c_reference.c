@@ -67,7 +67,7 @@ int main(void) {
   double in8[8] = {1.0, 3.0, 2.0, 5.0, 4.0, 7.0, 6.0, 0.95};
   double in6[6] = {1.0, 2.0, 3.0, 4.0, 0.1, 0.2}, in4[4] = {1.0, -2.0, 0.1, 0.2};
   double o2[2], r = 0.0, o = 0.0, sample = 0.0, un = 0.0, bitsd[1];
-  uint64_t seed = 12345, bits = 0x123456789abcdefULL;
+  uint64_t seed = 12345, bits = 0x123456789abc000ULL;
   rm_gum_mc_summary_values sv;
   rm_gum_distribution d = {10.0, 0.5, 0.0, RM_GUM_DIST_NORMAL};
   float o32 = 0.0f;
