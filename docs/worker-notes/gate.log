@@ -1,0 +1,958 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: Given missing c++, when gate runs, then prerequisites fail before cargo
+ok 1 - Given missing c++, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 42.524744
+  type: 'test'
+  ...
+# Subtest: Given missing cargo, when gate runs, then prerequisites fail before cargo
+ok 2 - Given missing cargo, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 21.047751
+  type: 'test'
+  ...
+# Subtest: Given missing cc, when gate runs, then prerequisites fail before cargo
+ok 3 - Given missing cc, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 15.788222
+  type: 'test'
+  ...
+# Subtest: Given missing clang-tidy, when gate runs, then prerequisites fail before cargo
+ok 4 - Given missing clang-tidy, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 20.707231
+  type: 'test'
+  ...
+# Subtest: Given missing cppcheck, when gate runs, then prerequisites fail before cargo
+ok 5 - Given missing cppcheck, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 17.338141
+  type: 'test'
+  ...
+# Subtest: Given missing g++, when gate runs, then prerequisites fail before cargo
+ok 6 - Given missing g++, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 14.644111
+  type: 'test'
+  ...
+# Subtest: Given missing gcc, when gate runs, then prerequisites fail before cargo
+ok 7 - Given missing gcc, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 14.715309
+  type: 'test'
+  ...
+# Subtest: Given missing go, when gate runs, then prerequisites fail before cargo
+ok 8 - Given missing go, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 14.929118
+  type: 'test'
+  ...
+# Subtest: Given missing gofumpt, when gate runs, then prerequisites fail before cargo
+ok 9 - Given missing gofumpt, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 19.339272
+  type: 'test'
+  ...
+# Subtest: Given missing goimports, when gate runs, then prerequisites fail before cargo
+ok 10 - Given missing goimports, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 14.667035
+  type: 'test'
+  ...
+# Subtest: Given missing golangci-lint, when gate runs, then prerequisites fail before cargo
+ok 11 - Given missing golangci-lint, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 11.20793
+  type: 'test'
+  ...
+# Subtest: Given missing mh_lint, when gate runs, then prerequisites fail before cargo
+ok 12 - Given missing mh_lint, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 10.610743
+  type: 'test'
+  ...
+# Subtest: Given missing mh_metric, when gate runs, then prerequisites fail before cargo
+ok 13 - Given missing mh_metric, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 11.70241
+  type: 'test'
+  ...
+# Subtest: Given missing mh_style, when gate runs, then prerequisites fail before cargo
+ok 14 - Given missing mh_style, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 13.381895
+  type: 'test'
+  ...
+# Subtest: Given missing mkoctfile, when gate runs, then prerequisites fail before cargo
+ok 15 - Given missing mkoctfile, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 14.949607
+  type: 'test'
+  ...
+# Subtest: Given missing node, when gate runs, then prerequisites fail before cargo
+ok 16 - Given missing node, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 12.823034
+  type: 'test'
+  ...
+# Subtest: Given missing octave, when gate runs, then prerequisites fail before cargo
+ok 17 - Given missing octave, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 11.731217
+  type: 'test'
+  ...
+# Subtest: Given missing perl, when gate runs, then prerequisites fail before cargo
+ok 18 - Given missing perl, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 12.915114
+  type: 'test'
+  ...
+# Subtest: Given missing perlcritic, when gate runs, then prerequisites fail before cargo
+ok 19 - Given missing perlcritic, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 13.044106
+  type: 'test'
+  ...
+# Subtest: Given missing perltidy, when gate runs, then prerequisites fail before cargo
+ok 20 - Given missing perltidy, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 16.930208
+  type: 'test'
+  ...
+# Subtest: Given missing podchecker, when gate runs, then prerequisites fail before cargo
+ok 21 - Given missing podchecker, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 11.856588
+  type: 'test'
+  ...
+# Subtest: Given missing prove, when gate runs, then prerequisites fail before cargo
+ok 22 - Given missing prove, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 11.86344
+  type: 'test'
+  ...
+# Subtest: Given missing python3, when gate runs, then prerequisites fail before cargo
+ok 23 - Given missing python3, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 12.230477
+  type: 'test'
+  ...
+# Subtest: Given missing ruff, when gate runs, then prerequisites fail before cargo
+ok 24 - Given missing ruff, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 19.434135
+  type: 'test'
+  ...
+# Subtest: Given missing rustup, when gate runs, then prerequisites fail before cargo
+ok 25 - Given missing rustup, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 25.927327
+  type: 'test'
+  ...
+# Subtest: Given missing staticcheck, when gate runs, then prerequisites fail before cargo
+ok 26 - Given missing staticcheck, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 22.891241
+  type: 'test'
+  ...
+# Subtest: Given missing tsc, when gate runs, then prerequisites fail before cargo
+ok 27 - Given missing tsc, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 21.914593
+  type: 'test'
+  ...
+# Subtest: Given missing wine, when gate runs, then prerequisites fail before cargo
+ok 28 - Given missing wine, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 15.941643
+  type: 'test'
+  ...
+# Subtest: Given missing x86_64-w64-mingw32-gcc, when gate runs, then prerequisites fail before cargo
+ok 29 - Given missing x86_64-w64-mingw32-gcc, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 12.50687
+  type: 'test'
+  ...
+# Subtest: Given missing eslint, when gate runs, then prerequisites fail before cargo
+ok 30 - Given missing eslint, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 15.036755
+  type: 'test'
+  ...
+# Subtest: Given missing prettier, when gate runs, then prerequisites fail before cargo
+ok 31 - Given missing prettier, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 15.786933
+  type: 'test'
+  ...
+# Subtest: Given missing thumbv7em-none-eabihf, when gate runs, then target prerequisite fails
+ok 32 - Given missing thumbv7em-none-eabihf, when gate runs, then target prerequisite fails
+  ---
+  duration_ms: 17.412024
+  type: 'test'
+  ...
+# Subtest: Given missing wasm32-unknown-unknown, when gate runs, then target prerequisite fails
+ok 33 - Given missing wasm32-unknown-unknown, when gate runs, then target prerequisite fails
+  ---
+  duration_ms: 25.657074
+  type: 'test'
+  ...
+# Subtest: Given missing x86_64-pc-windows-gnu, when gate runs, then target prerequisite fails
+ok 34 - Given missing x86_64-pc-windows-gnu, when gate runs, then target prerequisite fails
+  ---
+  duration_ms: 26.924009
+  type: 'test'
+  ...
+# Subtest: Given failing rustup, when gate runs, then listing error is reported
+ok 35 - Given failing rustup, when gate runs, then listing error is reported
+  ---
+  duration_ms: 20.289022
+  type: 'test'
+  ...
+# Subtest: Given missing perl module, when gate runs, then module prerequisite fails
+ok 36 - Given missing perl module, when gate runs, then module prerequisite fails
+  ---
+  duration_ms: 32.137018
+  type: 'test'
+  ...
+# Subtest: Given missing python module, when gate runs, then module prerequisite fails
+ok 37 - Given missing python module, when gate runs, then module prerequisite fails
+  ---
+  duration_ms: 35.817727
+  type: 'test'
+  ...
+# Subtest: Given missing @types/node, when gate runs, then package prerequisite fails
+ok 38 - Given missing @types/node, when gate runs, then package prerequisite fails
+  ---
+  duration_ms: 41.66599
+  type: 'test'
+  ...
+# Subtest: Given missing typescript-eslint, when gate runs, then package prerequisite fails
+ok 39 - Given missing typescript-eslint, when gate runs, then package prerequisite fails
+  ---
+  duration_ms: 37.388776
+  type: 'test'
+  ...
+# Subtest: Given missing rustfmt, when gate runs, then component prerequisite fails
+ok 40 - Given missing rustfmt, when gate runs, then component prerequisite fails
+  ---
+  duration_ms: 32.907476
+  type: 'test'
+  ...
+# Subtest: Given missing clippy, when gate runs, then component prerequisite fails
+ok 41 - Given missing clippy, when gate runs, then component prerequisite fails
+  ---
+  duration_ms: 37.035837
+  type: 'test'
+  ...
+# Subtest: Given no workflows, when workflow pin check runs, then status is 0
+ok 42 - Given no workflows, when workflow pin check runs, then status is 0
+  ---
+  duration_ms: 87.990944
+  type: 'test'
+  ...
+# Subtest: Given unpinned action, when workflow pin check runs, then status is 1
+ok 43 - Given unpinned action, when workflow pin check runs, then status is 1
+  ---
+  duration_ms: 69.715033
+  type: 'test'
+  ...
+# Subtest: Given pinned action, when workflow pin check runs, then status is 0
+ok 44 - Given pinned action, when workflow pin check runs, then status is 0
+  ---
+  duration_ms: 53.785236
+  type: 'test'
+  ...
+# Subtest: Given missing tag, when workflow pin check runs, then status is 1
+ok 45 - Given missing tag, when workflow pin check runs, then status is 1
+  ---
+  duration_ms: 85.262741
+  type: 'test'
+  ...
+# Subtest: Given nested action, when workflow pin check runs, then status is 0
+ok 46 - Given nested action, when workflow pin check runs, then status is 0
+  ---
+  duration_ms: 57.667168
+  type: 'test'
+  ...
+# Subtest: Given all prerequisites, when gate runs, then it reaches cargo checks
+ok 47 - Given all prerequisites, when gate runs, then it reaches cargo checks
+  ---
+  duration_ms: 100.375708
+  type: 'test'
+  ...
+# Subtest: Given gate steps, when optional paths are inspected, then only repository files and Ada tools permit skips
+ok 48 - Given gate steps, when optional paths are inspected, then only repository files and Ada tools permit skips
+  ---
+  duration_ms: 1.507011
+  type: 'test'
+  ...
+# Subtest: Given real release files, when release file check runs, then status is 0
+ok 49 - Given real release files, when release file check runs, then status is 0
+  ---
+  duration_ms: 65.689225
+  type: 'test'
+  ...
+# Subtest: Given explicit blank CFF owner fields, when release file check runs, then status is 0
+ok 50 - Given explicit blank CFF owner fields, when release file check runs, then status is 0
+  ---
+  duration_ms: 109.245364
+  type: 'test'
+  ...
+# Subtest: Given mismatched titles, when release file check runs, then status is 1
+ok 51 - Given mismatched titles, when release file check runs, then status is 1
+  ---
+  duration_ms: 63.815663
+  type: 'test'
+  ...
+# Subtest: Given wrong CFF version, when release file check runs, then status is 1
+ok 52 - Given wrong CFF version, when release file check runs, then status is 1
+  ---
+  duration_ms: 55.748365
+  type: 'test'
+  ...
+# Subtest: Given wrong CFF license, when release file check runs, then status is 1
+ok 53 - Given wrong CFF license, when release file check runs, then status is 1
+  ---
+  duration_ms: 58.587768
+  type: 'test'
+  ...
+# Subtest: Given wrong Zenodo license, when release file check runs, then status is 1
+ok 54 - Given wrong Zenodo license, when release file check runs, then status is 1
+  ---
+  duration_ms: 87.503349
+  type: 'test'
+  ...
+# Subtest: Given filled publication date, when release file check runs, then status is 1
+ok 55 - Given filled publication date, when release file check runs, then status is 1
+  ---
+  duration_ms: 68.308211
+  type: 'test'
+  ...
+# Subtest: Given filled creator ORCID, when release file check runs, then status is 1
+ok 56 - Given filled creator ORCID, when release file check runs, then status is 1
+  ---
+  duration_ms: 63.400957
+  type: 'test'
+  ...
+# Subtest: Given filled CFF author ORCID, when release file check runs, then status is 1
+ok 57 - Given filled CFF author ORCID, when release file check runs, then status is 1
+  ---
+  duration_ms: 59.036383
+  type: 'test'
+  ...
+# Subtest: Given filled CFF release date, when release file check runs, then status is 1
+ok 58 - Given filled CFF release date, when release file check runs, then status is 1
+  ---
+  duration_ms: 66.993838
+  type: 'test'
+  ...
+# Subtest: Given invalid JSON, when release file check runs, then status is 1
+ok 59 - Given invalid JSON, when release file check runs, then status is 1
+  ---
+  duration_ms: 65.385094
+  type: 'test'
+  ...
+# Subtest: Given CITATION.cff with a DOI, when release file check runs, then status is 1
+ok 60 - Given CITATION.cff with a DOI, when release file check runs, then status is 1
+  ---
+  duration_ms: 51.073017
+  type: 'test'
+  ...
+# Subtest: Given .zenodo.json with a DOI, when release file check runs, then status is 1
+ok 61 - Given .zenodo.json with a DOI, when release file check runs, then status is 1
+  ---
+  duration_ms: 66.067353
+  type: 'test'
+  ...
+# Subtest: Given equal versions, when the Python version check runs, then status is 0
+ok 62 - Given equal versions, when the Python version check runs, then status is 0
+  ---
+  duration_ms: 87.142834
+  type: 'test'
+  ...
+# Subtest: Given another pyproject.toml version, when the Python version check runs, then status is 1
+ok 63 - Given another pyproject.toml version, when the Python version check runs, then status is 1
+  ---
+  duration_ms: 56.329217
+  type: 'test'
+  ...
+# Subtest: Given another Cargo.toml version, when the Python version check runs, then status is 1
+ok 64 - Given another Cargo.toml version, when the Python version check runs, then status is 1
+  ---
+  duration_ms: 48.407726
+  type: 'test'
+  ...
+# Subtest: Given a pyproject.toml without a version, when the Python version check runs, then status is 1
+ok 65 - Given a pyproject.toml without a version, when the Python version check runs, then status is 1
+  ---
+  duration_ms: 62.313941
+  type: 'test'
+  ...
+# Subtest: Given the list of this repository, when the crates.io package check runs, then it passes
+ok 66 - Given the list of this repository, when the crates.io package check runs, then it passes
+  ---
+  duration_ms: 237.485539
+  type: 'test'
+  ...
+# Subtest: Given an extra path tools/gate.sh, when the crates.io package check runs, then it fails
+ok 67 - Given an extra path tools/gate.sh, when the crates.io package check runs, then it fails
+  ---
+  duration_ms: 137.892769
+  type: 'test'
+  ...
+# Subtest: Given a list without LICENSE-MIT, when the crates.io package check runs, then it fails
+ok 68 - Given a list without LICENSE-MIT, when the crates.io package check runs, then it fails
+  ---
+  duration_ms: 91.369833
+  type: 'test'
+  ...
+# Subtest: Given a cargo that exits 1, when the crates.io package check runs, then it fails
+ok 69 - Given a cargo that exits 1, when the crates.io package check runs, then it fails
+  ---
+  duration_ms: 90.420962
+  type: 'test'
+  ...
+# Subtest: Given the release workflow, when inspected, then a v tag publishes with the organisation token only
+ok 70 - Given the release workflow, when inspected, then a v tag publishes with the organisation token only
+  ---
+  duration_ms: 1.277792
+  type: 'test'
+  ...
+# Subtest: Given a release workflow with the token at job level or in a second step, when inspected, then the check fails
+ok 71 - Given a release workflow with the token at job level or in a second step, when inspected, then the check fails
+  ---
+  duration_ms: 3.642133
+  type: 'test'
+  ...
+# Subtest: Given the CI workflow, when inspected, then push and pull requests run setup, prerequisites and the gate
+ok 72 - Given the CI workflow, when inspected, then push and pull requests run setup, prerequisites and the gate
+  ---
+  duration_ms: 94.703092
+  type: 'test'
+  ...
+# Subtest: Given gate dependencies, when setup is checked, then fixed formatter and wheel prerequisites exist
+ok 73 - Given gate dependencies, when setup is checked, then fixed formatter and wheel prerequisites exist
+  ---
+  duration_ms: 0.63243
+  type: 'test'
+  ...
+# Subtest: Given setup without Perl::Tidy, when checked, then the missing prerequisite is named
+ok 74 - Given setup without Perl::Tidy, when checked, then the missing prerequisite is named
+  ---
+  duration_ms: 1.109647
+  type: 'test'
+  ...
+# Subtest: Given setup without maturin, when checked, then the missing prerequisite is named
+ok 75 - Given setup without maturin, when checked, then the missing prerequisite is named
+  ---
+  duration_ms: 0.364099
+  type: 'test'
+  ...
+# Subtest: Given setup without setuptools, when checked, then the missing prerequisite is named
+ok 76 - Given setup without setuptools, when checked, then the missing prerequisite is named
+  ---
+  duration_ms: 0.357398
+  type: 'test'
+  ...
+# Subtest: Given setup without wheel, when checked, then the missing prerequisite is named
+ok 77 - Given setup without wheel, when checked, then the missing prerequisite is named
+  ---
+  duration_ms: 0.420012
+  type: 'test'
+  ...
+# Subtest: Given setup without python3-venv, when checked, then the missing prerequisite is named
+ok 78 - Given setup without python3-venv, when checked, then the missing prerequisite is named
+  ---
+  duration_ms: 0.710614
+  type: 'test'
+  ...
+# Subtest: Given setup without python/pyo3/Cargo.toml, when checked, then the missing prerequisite is named
+ok 79 - Given setup without python/pyo3/Cargo.toml, when checked, then the missing prerequisite is named
+  ---
+  duration_ms: 0.353902
+  type: 'test'
+  ...
+# Subtest: Given ci.yml, when gate requirements are inspected, then setup covers every prerequisite
+ok 80 - Given ci.yml, when gate requirements are inspected, then setup covers every prerequisite
+  ---
+  duration_ms: 1.719243
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without c++, when setup is checked, then it fails and names c++
+ok 81 - Given ci.yml without c++, when setup is checked, then it fails and names c++
+  ---
+  duration_ms: 3.512816
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without cc, when setup is checked, then it fails and names cc
+ok 82 - Given ci.yml without cc, when setup is checked, then it fails and names cc
+  ---
+  duration_ms: 0.760529
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without g++, when setup is checked, then it fails and names g++
+ok 83 - Given ci.yml without g++, when setup is checked, then it fails and names g++
+  ---
+  duration_ms: 0.603651
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without gcc, when setup is checked, then it fails and names gcc
+ok 84 - Given ci.yml without gcc, when setup is checked, then it fails and names gcc
+  ---
+  duration_ms: 0.822053
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without cargo, when setup is checked, then it fails and names cargo
+ok 85 - Given ci.yml without cargo, when setup is checked, then it fails and names cargo
+  ---
+  duration_ms: 0.579238
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without rustup, when setup is checked, then it fails and names rustup
+ok 86 - Given ci.yml without rustup, when setup is checked, then it fails and names rustup
+  ---
+  duration_ms: 0.562632
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without clang-tidy, when setup is checked, then it fails and names clang-tidy
+ok 87 - Given ci.yml without clang-tidy, when setup is checked, then it fails and names clang-tidy
+  ---
+  duration_ms: 0.567975
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without cppcheck, when setup is checked, then it fails and names cppcheck
+ok 88 - Given ci.yml without cppcheck, when setup is checked, then it fails and names cppcheck
+  ---
+  duration_ms: 0.831823
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without x86_64-w64-mingw32-gcc, when setup is checked, then it fails and names x86_64-w64-mingw32-gcc
+ok 89 - Given ci.yml without x86_64-w64-mingw32-gcc, when setup is checked, then it fails and names x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 0.570773
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without mkoctfile, when setup is checked, then it fails and names mkoctfile
+ok 90 - Given ci.yml without mkoctfile, when setup is checked, then it fails and names mkoctfile
+  ---
+  duration_ms: 0.572943
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without octave, when setup is checked, then it fails and names octave
+ok 91 - Given ci.yml without octave, when setup is checked, then it fails and names octave
+  ---
+  duration_ms: 0.577931
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without wine, when setup is checked, then it fails and names wine
+ok 92 - Given ci.yml without wine, when setup is checked, then it fails and names wine
+  ---
+  duration_ms: 0.541176
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without go, when setup is checked, then it fails and names go
+ok 93 - Given ci.yml without go, when setup is checked, then it fails and names go
+  ---
+  duration_ms: 0.543849
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without node, when setup is checked, then it fails and names node
+ok 94 - Given ci.yml without node, when setup is checked, then it fails and names node
+  ---
+  duration_ms: 0.515674
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without gofumpt, when setup is checked, then it fails and names gofumpt
+ok 95 - Given ci.yml without gofumpt, when setup is checked, then it fails and names gofumpt
+  ---
+  duration_ms: 0.541892
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without goimports, when setup is checked, then it fails and names goimports
+ok 96 - Given ci.yml without goimports, when setup is checked, then it fails and names goimports
+  ---
+  duration_ms: 0.529623
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without staticcheck, when setup is checked, then it fails and names staticcheck
+ok 97 - Given ci.yml without staticcheck, when setup is checked, then it fails and names staticcheck
+  ---
+  duration_ms: 0.524011
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without golangci-lint, when setup is checked, then it fails and names golangci-lint
+ok 98 - Given ci.yml without golangci-lint, when setup is checked, then it fails and names golangci-lint
+  ---
+  duration_ms: 0.52602
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without mh_lint, when setup is checked, then it fails and names mh_lint
+ok 99 - Given ci.yml without mh_lint, when setup is checked, then it fails and names mh_lint
+  ---
+  duration_ms: 0.510506
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without mh_metric, when setup is checked, then it fails and names mh_metric
+ok 100 - Given ci.yml without mh_metric, when setup is checked, then it fails and names mh_metric
+  ---
+  duration_ms: 1.858394
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without mh_style, when setup is checked, then it fails and names mh_style
+ok 101 - Given ci.yml without mh_style, when setup is checked, then it fails and names mh_style
+  ---
+  duration_ms: 0.558351
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without perlcritic, when setup is checked, then it fails and names perlcritic
+ok 102 - Given ci.yml without perlcritic, when setup is checked, then it fails and names perlcritic
+  ---
+  duration_ms: 0.509043
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without perltidy, when setup is checked, then it fails and names perltidy
+ok 103 - Given ci.yml without perltidy, when setup is checked, then it fails and names perltidy
+  ---
+  duration_ms: 0.527218
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without ruff, when setup is checked, then it fails and names ruff
+ok 104 - Given ci.yml without ruff, when setup is checked, then it fails and names ruff
+  ---
+  duration_ms: 0.628858
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without maturin, when setup is checked, then it fails and names maturin
+ok 105 - Given ci.yml without maturin, when setup is checked, then it fails and names maturin
+  ---
+  duration_ms: 0.527091
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without tsc, when setup is checked, then it fails and names tsc
+ok 106 - Given ci.yml without tsc, when setup is checked, then it fails and names tsc
+  ---
+  duration_ms: 0.520716
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without eslint, when setup is checked, then it fails and names eslint
+ok 107 - Given ci.yml without eslint, when setup is checked, then it fails and names eslint
+  ---
+  duration_ms: 0.493351
+  type: 'test'
+  ...
+# Subtest: Given ci.yml without prettier, when setup is checked, then it fails and names prettier
+ok 108 - Given ci.yml without prettier, when setup is checked, then it fails and names prettier
+  ---
+  duration_ms: 0.528804
+  type: 'test'
+  ...
+# Subtest: Given a new required tool in ci.yml, when setup is checked, then the tool is named
+ok 109 - Given a new required tool in ci.yml, when setup is checked, then the tool is named
+  ---
+  duration_ms: 0.771394
+  type: 'test'
+  ...
+# Subtest: Given release.yml, when gate requirements are inspected, then setup covers every prerequisite
+ok 110 - Given release.yml, when gate requirements are inspected, then setup covers every prerequisite
+  ---
+  duration_ms: 0.656942
+  type: 'test'
+  ...
+# Subtest: Given release.yml without c++, when setup is checked, then it fails and names c++
+ok 111 - Given release.yml without c++, when setup is checked, then it fails and names c++
+  ---
+  duration_ms: 0.56343
+  type: 'test'
+  ...
+# Subtest: Given release.yml without cc, when setup is checked, then it fails and names cc
+ok 112 - Given release.yml without cc, when setup is checked, then it fails and names cc
+  ---
+  duration_ms: 0.552914
+  type: 'test'
+  ...
+# Subtest: Given release.yml without g++, when setup is checked, then it fails and names g++
+ok 113 - Given release.yml without g++, when setup is checked, then it fails and names g++
+  ---
+  duration_ms: 0.52317
+  type: 'test'
+  ...
+# Subtest: Given release.yml without gcc, when setup is checked, then it fails and names gcc
+ok 114 - Given release.yml without gcc, when setup is checked, then it fails and names gcc
+  ---
+  duration_ms: 0.555952
+  type: 'test'
+  ...
+# Subtest: Given release.yml without cargo, when setup is checked, then it fails and names cargo
+ok 115 - Given release.yml without cargo, when setup is checked, then it fails and names cargo
+  ---
+  duration_ms: 0.548663
+  type: 'test'
+  ...
+# Subtest: Given release.yml without rustup, when setup is checked, then it fails and names rustup
+ok 116 - Given release.yml without rustup, when setup is checked, then it fails and names rustup
+  ---
+  duration_ms: 0.527169
+  type: 'test'
+  ...
+# Subtest: Given release.yml without clang-tidy, when setup is checked, then it fails and names clang-tidy
+ok 117 - Given release.yml without clang-tidy, when setup is checked, then it fails and names clang-tidy
+  ---
+  duration_ms: 1.644665
+  type: 'test'
+  ...
+# Subtest: Given release.yml without cppcheck, when setup is checked, then it fails and names cppcheck
+ok 118 - Given release.yml without cppcheck, when setup is checked, then it fails and names cppcheck
+  ---
+  duration_ms: 0.538653
+  type: 'test'
+  ...
+# Subtest: Given release.yml without x86_64-w64-mingw32-gcc, when setup is checked, then it fails and names x86_64-w64-mingw32-gcc
+ok 119 - Given release.yml without x86_64-w64-mingw32-gcc, when setup is checked, then it fails and names x86_64-w64-mingw32-gcc
+  ---
+  duration_ms: 0.716916
+  type: 'test'
+  ...
+# Subtest: Given release.yml without mkoctfile, when setup is checked, then it fails and names mkoctfile
+ok 120 - Given release.yml without mkoctfile, when setup is checked, then it fails and names mkoctfile
+  ---
+  duration_ms: 0.545336
+  type: 'test'
+  ...
+# Subtest: Given release.yml without octave, when setup is checked, then it fails and names octave
+ok 121 - Given release.yml without octave, when setup is checked, then it fails and names octave
+  ---
+  duration_ms: 0.838345
+  type: 'test'
+  ...
+# Subtest: Given release.yml without wine, when setup is checked, then it fails and names wine
+ok 122 - Given release.yml without wine, when setup is checked, then it fails and names wine
+  ---
+  duration_ms: 0.577948
+  type: 'test'
+  ...
+# Subtest: Given release.yml without go, when setup is checked, then it fails and names go
+ok 123 - Given release.yml without go, when setup is checked, then it fails and names go
+  ---
+  duration_ms: 1.333657
+  type: 'test'
+  ...
+# Subtest: Given release.yml without node, when setup is checked, then it fails and names node
+ok 124 - Given release.yml without node, when setup is checked, then it fails and names node
+  ---
+  duration_ms: 0.673724
+  type: 'test'
+  ...
+# Subtest: Given release.yml without gofumpt, when setup is checked, then it fails and names gofumpt
+ok 125 - Given release.yml without gofumpt, when setup is checked, then it fails and names gofumpt
+  ---
+  duration_ms: 0.540319
+  type: 'test'
+  ...
+# Subtest: Given release.yml without goimports, when setup is checked, then it fails and names goimports
+ok 126 - Given release.yml without goimports, when setup is checked, then it fails and names goimports
+  ---
+  duration_ms: 0.626283
+  type: 'test'
+  ...
+# Subtest: Given release.yml without staticcheck, when setup is checked, then it fails and names staticcheck
+ok 127 - Given release.yml without staticcheck, when setup is checked, then it fails and names staticcheck
+  ---
+  duration_ms: 3.74443
+  type: 'test'
+  ...
+# Subtest: Given release.yml without golangci-lint, when setup is checked, then it fails and names golangci-lint
+ok 128 - Given release.yml without golangci-lint, when setup is checked, then it fails and names golangci-lint
+  ---
+  duration_ms: 0.719737
+  type: 'test'
+  ...
+# Subtest: Given release.yml without mh_lint, when setup is checked, then it fails and names mh_lint
+ok 129 - Given release.yml without mh_lint, when setup is checked, then it fails and names mh_lint
+  ---
+  duration_ms: 0.653397
+  type: 'test'
+  ...
+# Subtest: Given release.yml without mh_metric, when setup is checked, then it fails and names mh_metric
+ok 130 - Given release.yml without mh_metric, when setup is checked, then it fails and names mh_metric
+  ---
+  duration_ms: 0.629647
+  type: 'test'
+  ...
+# Subtest: Given release.yml without mh_style, when setup is checked, then it fails and names mh_style
+ok 131 - Given release.yml without mh_style, when setup is checked, then it fails and names mh_style
+  ---
+  duration_ms: 0.855505
+  type: 'test'
+  ...
+# Subtest: Given release.yml without perlcritic, when setup is checked, then it fails and names perlcritic
+ok 132 - Given release.yml without perlcritic, when setup is checked, then it fails and names perlcritic
+  ---
+  duration_ms: 2.06647
+  type: 'test'
+  ...
+# Subtest: Given release.yml without perltidy, when setup is checked, then it fails and names perltidy
+ok 133 - Given release.yml without perltidy, when setup is checked, then it fails and names perltidy
+  ---
+  duration_ms: 0.418747
+  type: 'test'
+  ...
+# Subtest: Given release.yml without ruff, when setup is checked, then it fails and names ruff
+ok 134 - Given release.yml without ruff, when setup is checked, then it fails and names ruff
+  ---
+  duration_ms: 0.390857
+  type: 'test'
+  ...
+# Subtest: Given release.yml without maturin, when setup is checked, then it fails and names maturin
+ok 135 - Given release.yml without maturin, when setup is checked, then it fails and names maturin
+  ---
+  duration_ms: 0.389202
+  type: 'test'
+  ...
+# Subtest: Given release.yml without tsc, when setup is checked, then it fails and names tsc
+ok 136 - Given release.yml without tsc, when setup is checked, then it fails and names tsc
+  ---
+  duration_ms: 0.37678
+  type: 'test'
+  ...
+# Subtest: Given release.yml without eslint, when setup is checked, then it fails and names eslint
+ok 137 - Given release.yml without eslint, when setup is checked, then it fails and names eslint
+  ---
+  duration_ms: 0.385849
+  type: 'test'
+  ...
+# Subtest: Given release.yml without prettier, when setup is checked, then it fails and names prettier
+ok 138 - Given release.yml without prettier, when setup is checked, then it fails and names prettier
+  ---
+  duration_ms: 1.572625
+  type: 'test'
+  ...
+# Subtest: Given a new required tool in release.yml, when setup is checked, then the tool is named
+ok 139 - Given a new required tool in release.yml, when setup is checked, then the tool is named
+  ---
+  duration_ms: 0.635026
+  type: 'test'
+  ...
+# Subtest: Given the formatter step, when inspected, then its version equals the setup pin
+ok 140 - Given the formatter step, when inspected, then its version equals the setup pin
+  ---
+  duration_ms: 0.408882
+  type: 'test'
+  ...
+# Subtest: Given no gprbuild, when Ada steps run, then every Ada skip precedes green
+ok 141 - Given no gprbuild, when Ada steps run, then every Ada skip precedes green
+  ---
+  duration_ms: 20.764672
+  type: 'test'
+  ...
+# Subtest: Given missing gnatformat, when Ada steps run, then only that step skips
+ok 142 - Given missing gnatformat, when Ada steps run, then only that step skips
+  ---
+  duration_ms: 48.947491
+  type: 'test'
+  ...
+# Subtest: Given missing gnatcheck, when Ada steps run, then only that step skips
+ok 143 - Given missing gnatcheck, when Ada steps run, then only that step skips
+  ---
+  duration_ms: 34.470596
+  type: 'test'
+  ...
+# Subtest: Given missing gnatprove, when Ada steps run, then only that step skips
+ok 144 - Given missing gnatprove, when Ada steps run, then only that step skips
+  ---
+  duration_ms: 51.608735
+  type: 'test'
+  ...
+# Subtest: Given missing AUnit, when Ada steps run, then only that step skips
+ok 145 - Given missing AUnit, when Ada steps run, then only that step skips
+  ---
+  duration_ms: 38.791408
+  type: 'test'
+  ...
+# Subtest: Given failing gprbuild, when Ada steps run, then the gate fails
+ok 146 - Given failing gprbuild, when Ada steps run, then the gate fails
+  ---
+  duration_ms: 13.697144
+  type: 'test'
+  ...
+# Subtest: Given failing gnatformat, when Ada steps run, then the gate fails
+ok 147 - Given failing gnatformat, when Ada steps run, then the gate fails
+  ---
+  duration_ms: 16.966875
+  type: 'test'
+  ...
+# Subtest: Given failing gnatcheck, when Ada steps run, then the gate fails
+ok 148 - Given failing gnatcheck, when Ada steps run, then the gate fails
+  ---
+  duration_ms: 19.51718
+  type: 'test'
+  ...
+# Subtest: Given failing gnatprove, when Ada steps run, then the gate fails
+ok 149 - Given failing gnatprove, when Ada steps run, then the gate fails
+  ---
+  duration_ms: 27.812677
+  type: 'test'
+  ...
+# Subtest: Given failing timeout, when Ada steps run, then the gate fails
+ok 150 - Given failing timeout, when Ada steps run, then the gate fails
+  ---
+  duration_ms: 41.517448
+  type: 'test'
+  ...
+# Subtest: Given clean Ada sources, when a build leaves a file, then the gate fails
+ok 151 - Given clean Ada sources, when a build leaves a file, then the gate fails
+  ---
+  duration_ms: 46.71902
+  type: 'test'
+  ...
+1..151
+# tests 151
+# suites 0
+# pass 151
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3802.147308
+
+== workflow files name no retired macOS runner (macos-13, macos-14)
+
+== workflow actions are pinned by full commit hash
+
+== workflow action pins: no known-bad commit, full 40-hex commit hashes (standard-library check)
+check_action_pins: self-test passed
+
+== npm.yml: publish only on tag npm-v*, from environment npm; manual run is a dry run (standard-library check)
+self-test: ok
+
+== workflows: before-script-linux changes the directory only in a subshell (standard-library check)
+
+== wheels.yml: py-v* tag trigger, publish job to PyPI pyrmathgum, id-token only in publish
+
+== release files: CITATION.cff and .zenodo.json
+
+== Python version: python/pyproject.toml equals the root Cargo.toml
+
+== crates.io package: file list and size
+crates.io package: 112 files, archive 588380 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 7 files match tests/fixtures/MANIFEST
+
+== user pages: plain words, Languages line, footer, banned text (standard-library check)
+check_pages self-test: OK
+check_pages: 21 function(s), 0 fault(s)
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 21 specs, 43 functions, 43 implemented, all consistent
+
+== each public function has its rustdoc sections (standard-library check)
+check_fn_docs: 49 public functions have their sections
+
+== cargo fmt --check
+
+== ARM64 SIMD prerequisites
+
+== cargo clippy -D warnings
