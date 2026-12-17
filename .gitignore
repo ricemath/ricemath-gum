@@ -13,3 +13,5 @@ __pycache__/
 /wasm/js/LICENSE-MIT
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
+# Run logs and build output; never committed.
+/docs/logs/
