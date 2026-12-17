@@ -4,1072 +4,493 @@ TAP version 13
 # Subtest: Given missing c++, when gate runs, then prerequisites fail before cargo
 ok 1 - Given missing c++, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 27.443951
+  duration_ms: 77.20589
   type: 'test'
   ...
 # Subtest: Given missing cargo, when gate runs, then prerequisites fail before cargo
 ok 2 - Given missing cargo, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 23.706549
+  duration_ms: 29.524794
   type: 'test'
   ...
 # Subtest: Given missing cc, when gate runs, then prerequisites fail before cargo
 ok 3 - Given missing cc, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 18.82122
+  duration_ms: 28.051157
   type: 'test'
   ...
 # Subtest: Given missing clang-tidy, when gate runs, then prerequisites fail before cargo
 ok 4 - Given missing clang-tidy, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 16.786755
+  duration_ms: 35.536884
   type: 'test'
   ...
 # Subtest: Given missing cppcheck, when gate runs, then prerequisites fail before cargo
 ok 5 - Given missing cppcheck, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 21.913671
+  duration_ms: 26.34619
   type: 'test'
   ...
 # Subtest: Given missing g++, when gate runs, then prerequisites fail before cargo
 ok 6 - Given missing g++, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 17.311937
+  duration_ms: 29.003901
   type: 'test'
   ...
 # Subtest: Given missing gcc, when gate runs, then prerequisites fail before cargo
 ok 7 - Given missing gcc, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 13.900852
+  duration_ms: 51.071817
   type: 'test'
   ...
 # Subtest: Given missing go, when gate runs, then prerequisites fail before cargo
 ok 8 - Given missing go, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 16.415292
+  duration_ms: 30.668762
   type: 'test'
   ...
 # Subtest: Given missing gofumpt, when gate runs, then prerequisites fail before cargo
 ok 9 - Given missing gofumpt, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 23.966187
+  duration_ms: 25.633573
   type: 'test'
   ...
 # Subtest: Given missing goimports, when gate runs, then prerequisites fail before cargo
 ok 10 - Given missing goimports, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 17.583046
+  duration_ms: 24.961367
   type: 'test'
   ...
 # Subtest: Given missing golangci-lint, when gate runs, then prerequisites fail before cargo
 ok 11 - Given missing golangci-lint, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 17.259821
+  duration_ms: 18.344861
+  type: 'test'
+  ...
+# Subtest: Given missing gfortran, when gate runs, then prerequisites fail before cargo
+ok 12 - Given missing gfortran, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 22.711923
+  type: 'test'
+  ...
+# Subtest: Given missing fpm, when gate runs, then prerequisites fail before cargo
+ok 13 - Given missing fpm, when gate runs, then prerequisites fail before cargo
+  ---
+  duration_ms: 22.314693
   type: 'test'
   ...
 # Subtest: Given missing mh_lint, when gate runs, then prerequisites fail before cargo
-not ok 12 - Given missing mh_lint, when gate runs, then prerequisites fail before cargo
+ok 14 - Given missing mh_lint, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 20.771023
+  duration_ms: 17.453132
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing mh_metric, when gate runs, then prerequisites fail before cargo
-not ok 13 - Given missing mh_metric, when gate runs, then prerequisites fail before cargo
+ok 15 - Given missing mh_metric, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 16.756335
+  duration_ms: 28.541059
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing mh_style, when gate runs, then prerequisites fail before cargo
-not ok 14 - Given missing mh_style, when gate runs, then prerequisites fail before cargo
+ok 16 - Given missing mh_style, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 16.804862
+  duration_ms: 20.751319
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing mkoctfile, when gate runs, then prerequisites fail before cargo
-not ok 15 - Given missing mkoctfile, when gate runs, then prerequisites fail before cargo
+ok 17 - Given missing mkoctfile, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 50.116633
+  duration_ms: 16.68151
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing node, when gate runs, then prerequisites fail before cargo
-not ok 16 - Given missing node, when gate runs, then prerequisites fail before cargo
+ok 18 - Given missing node, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 24.306736
+  duration_ms: 16.416609
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing octave, when gate runs, then prerequisites fail before cargo
-not ok 17 - Given missing octave, when gate runs, then prerequisites fail before cargo
+ok 19 - Given missing octave, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 17.858413
+  duration_ms: 22.544422
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing perl, when gate runs, then prerequisites fail before cargo
-not ok 18 - Given missing perl, when gate runs, then prerequisites fail before cargo
+ok 20 - Given missing perl, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 24.483347
+  duration_ms: 17.105298
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing perlcritic, when gate runs, then prerequisites fail before cargo
-not ok 19 - Given missing perlcritic, when gate runs, then prerequisites fail before cargo
+ok 21 - Given missing perlcritic, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 19.628499
+  duration_ms: 16.610803
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing perltidy, when gate runs, then prerequisites fail before cargo
-not ok 20 - Given missing perltidy, when gate runs, then prerequisites fail before cargo
+ok 22 - Given missing perltidy, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 13.164515
+  duration_ms: 17.16519
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing podchecker, when gate runs, then prerequisites fail before cargo
-not ok 21 - Given missing podchecker, when gate runs, then prerequisites fail before cargo
+ok 23 - Given missing podchecker, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 12.944442
+  duration_ms: 15.390114
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing prove, when gate runs, then prerequisites fail before cargo
-not ok 22 - Given missing prove, when gate runs, then prerequisites fail before cargo
+ok 24 - Given missing prove, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 16.158305
+  duration_ms: 29.326561
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing python3, when gate runs, then prerequisites fail before cargo
-not ok 23 - Given missing python3, when gate runs, then prerequisites fail before cargo
+ok 25 - Given missing python3, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 29.886367
+  duration_ms: 22.217357
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing ruff, when gate runs, then prerequisites fail before cargo
-not ok 24 - Given missing ruff, when gate runs, then prerequisites fail before cargo
+ok 26 - Given missing ruff, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 27.22726
+  duration_ms: 33.22623
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing rustup, when gate runs, then prerequisites fail before cargo
-not ok 25 - Given missing rustup, when gate runs, then prerequisites fail before cargo
+ok 27 - Given missing rustup, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 16.765489
+  duration_ms: 22.691245
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing staticcheck, when gate runs, then prerequisites fail before cargo
-not ok 26 - Given missing staticcheck, when gate runs, then prerequisites fail before cargo
+ok 28 - Given missing staticcheck, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 35.557789
+  duration_ms: 22.800841
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing tsc, when gate runs, then prerequisites fail before cargo
-not ok 27 - Given missing tsc, when gate runs, then prerequisites fail before cargo
+ok 29 - Given missing tsc, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 28.104209
+  duration_ms: 18.786449
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing wine, when gate runs, then prerequisites fail before cargo
-not ok 28 - Given missing wine, when gate runs, then prerequisites fail before cargo
+ok 30 - Given missing wine, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 22.130397
+  duration_ms: 17.519778
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing x86_64-w64-mingw32-gcc, when gate runs, then prerequisites fail before cargo
-not ok 29 - Given missing x86_64-w64-mingw32-gcc, when gate runs, then prerequisites fail before cargo
+ok 31 - Given missing x86_64-w64-mingw32-gcc, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 16.111879
+  duration_ms: 25.040264
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing eslint, when gate runs, then prerequisites fail before cargo
-not ok 30 - Given missing eslint, when gate runs, then prerequisites fail before cargo
+ok 32 - Given missing eslint, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 17.798138
+  duration_ms: 32.587769
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing prettier, when gate runs, then prerequisites fail before cargo
-not ok 31 - Given missing prettier, when gate runs, then prerequisites fail before cargo
+ok 33 - Given missing prettier, when gate runs, then prerequisites fail before cargo
   ---
-  duration_ms: 20.260025
+  duration_ms: 12.695712
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:64:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:65:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing thumbv7em-none-eabihf, when gate runs, then target prerequisite fails
-not ok 32 - Given missing thumbv7em-none-eabihf, when gate runs, then target prerequisite fails
+ok 34 - Given missing thumbv7em-none-eabihf, when gate runs, then target prerequisite fails
   ---
-  duration_ms: 27.353827
+  duration_ms: 15.948814
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:69:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:70:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing wasm32-unknown-unknown, when gate runs, then target prerequisite fails
-not ok 33 - Given missing wasm32-unknown-unknown, when gate runs, then target prerequisite fails
+ok 35 - Given missing wasm32-unknown-unknown, when gate runs, then target prerequisite fails
   ---
-  duration_ms: 13.826319
+  duration_ms: 28.910375
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:69:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:70:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing x86_64-pc-windows-gnu, when gate runs, then target prerequisite fails
-not ok 34 - Given missing x86_64-pc-windows-gnu, when gate runs, then target prerequisite fails
+ok 36 - Given missing x86_64-pc-windows-gnu, when gate runs, then target prerequisite fails
   ---
-  duration_ms: 12.852491
+  duration_ms: 41.476449
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:69:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:70:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given failing rustup, when gate runs, then listing error is reported
-not ok 35 - Given failing rustup, when gate runs, then listing error is reported
+ok 37 - Given failing rustup, when gate runs, then listing error is reported
   ---
-  duration_ms: 15.891885
+  duration_ms: 38.202431
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:73:1'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:74:3)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing perl module, when gate runs, then module prerequisite fails
-not ok 36 - Given missing perl module, when gate runs, then module prerequisite fails
+ok 38 - Given missing perl module, when gate runs, then module prerequisite fails
   ---
-  duration_ms: 19.421332
+  duration_ms: 53.602999
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:77:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:78:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing python module, when gate runs, then module prerequisite fails
-not ok 37 - Given missing python module, when gate runs, then module prerequisite fails
+ok 39 - Given missing python module, when gate runs, then module prerequisite fails
   ---
-  duration_ms: 15.705776
+  duration_ms: 56.397192
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:77:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:78:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing @types/node, when gate runs, then package prerequisite fails
-not ok 38 - Given missing @types/node, when gate runs, then package prerequisite fails
+ok 40 - Given missing @types/node, when gate runs, then package prerequisite fails
   ---
-  duration_ms: 15.509156
+  duration_ms: 73.912243
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:82:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:83:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing typescript-eslint, when gate runs, then package prerequisite fails
-not ok 39 - Given missing typescript-eslint, when gate runs, then package prerequisite fails
+ok 41 - Given missing typescript-eslint, when gate runs, then package prerequisite fails
   ---
-  duration_ms: 31.780573
+  duration_ms: 78.664729
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:82:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:83:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing rustfmt, when gate runs, then component prerequisite fails
-not ok 40 - Given missing rustfmt, when gate runs, then component prerequisite fails
+ok 42 - Given missing rustfmt, when gate runs, then component prerequisite fails
   ---
-  duration_ms: 23.185423
+  duration_ms: 72.066609
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:87:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:88:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given missing clippy, when gate runs, then component prerequisite fails
-not ok 41 - Given missing clippy, when gate runs, then component prerequisite fails
+ok 43 - Given missing clippy, when gate runs, then component prerequisite fails
   ---
-  duration_ms: 39.76067
+  duration_ms: 50.378533
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:87:3'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: true
-  actual: false
-  operator: '=='
-  stack: |-
-    failed (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:59:10)
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:88:5)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given no workflows, when workflow pin check runs, then status is 0
-ok 42 - Given no workflows, when workflow pin check runs, then status is 0
+ok 44 - Given no workflows, when workflow pin check runs, then status is 0
   ---
-  duration_ms: 126.138395
+  duration_ms: 76.509941
   type: 'test'
   ...
 # Subtest: Given unpinned action, when workflow pin check runs, then status is 1
-ok 43 - Given unpinned action, when workflow pin check runs, then status is 1
+ok 45 - Given unpinned action, when workflow pin check runs, then status is 1
   ---
-  duration_ms: 121.147348
+  duration_ms: 76.707073
   type: 'test'
   ...
 # Subtest: Given pinned action, when workflow pin check runs, then status is 0
-ok 44 - Given pinned action, when workflow pin check runs, then status is 0
+ok 46 - Given pinned action, when workflow pin check runs, then status is 0
   ---
-  duration_ms: 123.503776
+  duration_ms: 80.65462
   type: 'test'
   ...
 # Subtest: Given missing tag, when workflow pin check runs, then status is 1
-ok 45 - Given missing tag, when workflow pin check runs, then status is 1
+ok 47 - Given missing tag, when workflow pin check runs, then status is 1
   ---
-  duration_ms: 93.69673
+  duration_ms: 65.950878
   type: 'test'
   ...
 # Subtest: Given nested action, when workflow pin check runs, then status is 0
-ok 46 - Given nested action, when workflow pin check runs, then status is 0
+ok 48 - Given nested action, when workflow pin check runs, then status is 0
   ---
-  duration_ms: 60.548253
+  duration_ms: 65.107272
   type: 'test'
   ...
 # Subtest: Given all prerequisites, when gate runs, then it reaches cargo checks
-not ok 47 - Given all prerequisites, when gate runs, then it reaches cargo checks
+ok 49 - Given all prerequisites, when gate runs, then it reaches cargo checks
   ---
-  duration_ms: 40.754005
+  duration_ms: 114.060712
   type: 'test'
-  location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:121:1'
-  failureType: 'testCodeFailure'
-  error: |-
-    gate: ERROR: required tool gfortran is not installed
-    
-    
-    1 !== 73
-    
-  code: 'ERR_ASSERTION'
-  name: 'AssertionError'
-  expected: 73
-  actual: 1
-  operator: 'strictEqual'
-  stack: |-
-    TestContext.<anonymous> (file:///home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:124:10)
-    Test.runInAsyncScope (node:async_hooks:214:14)
-    Test.run (node:internal/test_runner/test:1047:25)
-    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
-    Test.postRun (node:internal/test_runner/test:1173:19)
-    Test.run (node:internal/test_runner/test:1101:12)
-    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given gate steps, when optional paths are inspected, then only repository files and Ada tools permit skips
-ok 48 - Given gate steps, when optional paths are inspected, then only repository files and Ada tools permit skips
+ok 50 - Given gate steps, when optional paths are inspected, then only repository files and Ada tools permit skips
   ---
-  duration_ms: 1.80633
+  duration_ms: 1.148365
   type: 'test'
   ...
 # Subtest: Given real release files, when release file check runs, then status is 0
-ok 49 - Given real release files, when release file check runs, then status is 0
+ok 51 - Given real release files, when release file check runs, then status is 0
   ---
-  duration_ms: 109.509664
+  duration_ms: 52.274947
   type: 'test'
   ...
 # Subtest: Given explicit blank CFF owner fields, when release file check runs, then status is 0
-ok 50 - Given explicit blank CFF owner fields, when release file check runs, then status is 0
+ok 52 - Given explicit blank CFF owner fields, when release file check runs, then status is 0
   ---
-  duration_ms: 63.512435
+  duration_ms: 112.444529
   type: 'test'
   ...
 # Subtest: Given mismatched titles, when release file check runs, then status is 1
-ok 51 - Given mismatched titles, when release file check runs, then status is 1
+ok 53 - Given mismatched titles, when release file check runs, then status is 1
   ---
-  duration_ms: 68.061992
+  duration_ms: 74.086798
   type: 'test'
   ...
 # Subtest: Given wrong CFF version, when release file check runs, then status is 1
-ok 52 - Given wrong CFF version, when release file check runs, then status is 1
+ok 54 - Given wrong CFF version, when release file check runs, then status is 1
   ---
-  duration_ms: 71.289982
+  duration_ms: 87.653842
   type: 'test'
   ...
 # Subtest: Given wrong CFF license, when release file check runs, then status is 1
-ok 53 - Given wrong CFF license, when release file check runs, then status is 1
+ok 55 - Given wrong CFF license, when release file check runs, then status is 1
   ---
-  duration_ms: 84.338097
+  duration_ms: 72.370606
   type: 'test'
   ...
 # Subtest: Given wrong Zenodo license, when release file check runs, then status is 1
-ok 54 - Given wrong Zenodo license, when release file check runs, then status is 1
+ok 56 - Given wrong Zenodo license, when release file check runs, then status is 1
   ---
-  duration_ms: 74.475645
+  duration_ms: 69.248207
   type: 'test'
   ...
 # Subtest: Given filled publication date, when release file check runs, then status is 1
-ok 55 - Given filled publication date, when release file check runs, then status is 1
+ok 57 - Given filled publication date, when release file check runs, then status is 1
   ---
-  duration_ms: 96.756081
+  duration_ms: 73.11502
   type: 'test'
   ...
 # Subtest: Given filled creator ORCID, when release file check runs, then status is 1
-ok 56 - Given filled creator ORCID, when release file check runs, then status is 1
+ok 58 - Given filled creator ORCID, when release file check runs, then status is 1
   ---
-  duration_ms: 46.126443
+  duration_ms: 69.097144
   type: 'test'
   ...
 # Subtest: Given filled CFF author ORCID, when release file check runs, then status is 1
-ok 57 - Given filled CFF author ORCID, when release file check runs, then status is 1
+ok 59 - Given filled CFF author ORCID, when release file check runs, then status is 1
   ---
-  duration_ms: 77.535345
+  duration_ms: 93.105416
   type: 'test'
   ...
 # Subtest: Given filled CFF release date, when release file check runs, then status is 1
-ok 58 - Given filled CFF release date, when release file check runs, then status is 1
+ok 60 - Given filled CFF release date, when release file check runs, then status is 1
   ---
-  duration_ms: 84.585167
+  duration_ms: 64.547185
   type: 'test'
   ...
 # Subtest: Given invalid JSON, when release file check runs, then status is 1
-ok 59 - Given invalid JSON, when release file check runs, then status is 1
+ok 61 - Given invalid JSON, when release file check runs, then status is 1
   ---
-  duration_ms: 72.547052
+  duration_ms: 71.335603
   type: 'test'
   ...
 # Subtest: Given CITATION.cff with a DOI, when release file check runs, then status is 1
-ok 60 - Given CITATION.cff with a DOI, when release file check runs, then status is 1
+ok 62 - Given CITATION.cff with a DOI, when release file check runs, then status is 1
   ---
-  duration_ms: 85.947982
+  duration_ms: 111.418326
   type: 'test'
   ...
 # Subtest: Given .zenodo.json with a DOI, when release file check runs, then status is 1
-ok 61 - Given .zenodo.json with a DOI, when release file check runs, then status is 1
+ok 63 - Given .zenodo.json with a DOI, when release file check runs, then status is 1
   ---
-  duration_ms: 74.718274
+  duration_ms: 67.027441
   type: 'test'
   ...
 # Subtest: Given equal versions, when the Python version check runs, then status is 0
-ok 62 - Given equal versions, when the Python version check runs, then status is 0
+ok 64 - Given equal versions, when the Python version check runs, then status is 0
   ---
-  duration_ms: 58.96658
+  duration_ms: 92.572259
   type: 'test'
   ...
 # Subtest: Given another pyproject.toml version, when the Python version check runs, then status is 1
-ok 63 - Given another pyproject.toml version, when the Python version check runs, then status is 1
+ok 65 - Given another pyproject.toml version, when the Python version check runs, then status is 1
   ---
-  duration_ms: 66.182671
+  duration_ms: 70.299461
   type: 'test'
   ...
 # Subtest: Given another Cargo.toml version, when the Python version check runs, then status is 1
-ok 64 - Given another Cargo.toml version, when the Python version check runs, then status is 1
+ok 66 - Given another Cargo.toml version, when the Python version check runs, then status is 1
   ---
-  duration_ms: 70.109678
+  duration_ms: 85.262094
   type: 'test'
   ...
 # Subtest: Given a pyproject.toml without a version, when the Python version check runs, then status is 1
-ok 65 - Given a pyproject.toml without a version, when the Python version check runs, then status is 1
+ok 67 - Given a pyproject.toml without a version, when the Python version check runs, then status is 1
   ---
-  duration_ms: 74.345852
+  duration_ms: 94.365262
   type: 'test'
   ...
 # Subtest: Given the list of this repository, when the crates.io package check runs, then it passes
-ok 66 - Given the list of this repository, when the crates.io package check runs, then it passes
+ok 68 - Given the list of this repository, when the crates.io package check runs, then it passes
   ---
-  duration_ms: 296.428541
+  duration_ms: 314.008198
   type: 'test'
   ...
 # Subtest: Given an extra path tools/gate.sh, when the crates.io package check runs, then it fails
-ok 67 - Given an extra path tools/gate.sh, when the crates.io package check runs, then it fails
+ok 69 - Given an extra path tools/gate.sh, when the crates.io package check runs, then it fails
   ---
-  duration_ms: 167.673769
+  duration_ms: 152.12419
   type: 'test'
   ...
 # Subtest: Given a list without LICENSE-MIT, when the crates.io package check runs, then it fails
-ok 68 - Given a list without LICENSE-MIT, when the crates.io package check runs, then it fails
+ok 70 - Given a list without LICENSE-MIT, when the crates.io package check runs, then it fails
   ---
-  duration_ms: 116.484658
+  duration_ms: 150.805342
   type: 'test'
   ...
 # Subtest: Given a cargo that exits 1, when the crates.io package check runs, then it fails
-ok 69 - Given a cargo that exits 1, when the crates.io package check runs, then it fails
+ok 71 - Given a cargo that exits 1, when the crates.io package check runs, then it fails
   ---
-  duration_ms: 120.085897
+  duration_ms: 122.962515
   type: 'test'
   ...
 # Subtest: Given the release workflow, when inspected, then a v tag publishes with the organisation token only
-ok 70 - Given the release workflow, when inspected, then a v tag publishes with the organisation token only
+ok 72 - Given the release workflow, when inspected, then a v tag publishes with the organisation token only
   ---
-  duration_ms: 5.02396
+  duration_ms: 2.294258
   type: 'test'
   ...
 # Subtest: Given a release workflow with the token at job level or in a second step, when inspected, then the check fails
-ok 71 - Given a release workflow with the token at job level or in a second step, when inspected, then the check fails
+ok 73 - Given a release workflow with the token at job level or in a second step, when inspected, then the check fails
   ---
-  duration_ms: 2.821227
+  duration_ms: 5.983906
   type: 'test'
   ...
 # Subtest: Given the CI workflow, when inspected, then push and pull requests run setup, prerequisites and the gate
-ok 72 - Given the CI workflow, when inspected, then push and pull requests run setup, prerequisites and the gate
+ok 74 - Given the CI workflow, when inspected, then push and pull requests run setup, prerequisites and the gate
   ---
-  duration_ms: 127.867299
+  duration_ms: 103.786199
   type: 'test'
   ...
 # Subtest: Given gate dependencies, when setup is checked, then fixed formatter and wheel prerequisites exist
-ok 73 - Given gate dependencies, when setup is checked, then fixed formatter and wheel prerequisites exist
+ok 75 - Given gate dependencies, when setup is checked, then fixed formatter and wheel prerequisites exist
   ---
-  duration_ms: 0.771135
+  duration_ms: 0.508316
   type: 'test'
   ...
 # Subtest: Given setup without Perl::Tidy, when checked, then the missing prerequisite is named
-ok 74 - Given setup without Perl::Tidy, when checked, then the missing prerequisite is named
+ok 76 - Given setup without Perl::Tidy, when checked, then the missing prerequisite is named
   ---
-  duration_ms: 1.100425
+  duration_ms: 1.041414
   type: 'test'
   ...
 # Subtest: Given setup without maturin, when checked, then the missing prerequisite is named
-ok 75 - Given setup without maturin, when checked, then the missing prerequisite is named
+ok 77 - Given setup without maturin, when checked, then the missing prerequisite is named
   ---
-  duration_ms: 0.370933
+  duration_ms: 0.379677
   type: 'test'
   ...
 # Subtest: Given setup without setuptools, when checked, then the missing prerequisite is named
-ok 76 - Given setup without setuptools, when checked, then the missing prerequisite is named
+ok 78 - Given setup without setuptools, when checked, then the missing prerequisite is named
   ---
-  duration_ms: 0.328697
+  duration_ms: 0.289507
   type: 'test'
   ...
 # Subtest: Given setup without wheel, when checked, then the missing prerequisite is named
-ok 77 - Given setup without wheel, when checked, then the missing prerequisite is named
+ok 79 - Given setup without wheel, when checked, then the missing prerequisite is named
   ---
-  duration_ms: 0.382149
+  duration_ms: 0.335768
   type: 'test'
   ...
 # Subtest: Given setup without python3-venv, when checked, then the missing prerequisite is named
-ok 78 - Given setup without python3-venv, when checked, then the missing prerequisite is named
+ok 80 - Given setup without python3-venv, when checked, then the missing prerequisite is named
   ---
-  duration_ms: 0.767957
+  duration_ms: 0.39497
   type: 'test'
   ...
 # Subtest: Given setup without python/pyo3/Cargo.toml, when checked, then the missing prerequisite is named
-ok 79 - Given setup without python/pyo3/Cargo.toml, when checked, then the missing prerequisite is named
+ok 81 - Given setup without python/pyo3/Cargo.toml, when checked, then the missing prerequisite is named
   ---
-  duration_ms: 0.342763
+  duration_ms: 0.276631
   type: 'test'
   ...
 # Subtest: Given ci.yml, when gate requirements are inspected, then setup covers every prerequisite
-not ok 80 - Given ci.yml, when gate requirements are inspected, then setup covers every prerequisite
+not ok 82 - Given ci.yml, when gate requirements are inspected, then setup covers every prerequisite
   ---
-  duration_ms: 4.953691
+  duration_ms: 1.148696
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:417:3'
   failureType: 'testCodeFailure'
@@ -1089,9 +510,9 @@ not ok 80 - Given ci.yml, when gate requirements are inspected, then setup cover
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without c++, when setup is checked, then it fails and names c++
-not ok 81 - Given ci.yml without c++, when setup is checked, then it fails and names c++
+not ok 83 - Given ci.yml without c++, when setup is checked, then it fails and names c++
   ---
-  duration_ms: 2.676504
+  duration_ms: 0.582536
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1113,9 +534,9 @@ not ok 81 - Given ci.yml without c++, when setup is checked, then it fails and n
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without cc, when setup is checked, then it fails and names cc
-not ok 82 - Given ci.yml without cc, when setup is checked, then it fails and names cc
+not ok 84 - Given ci.yml without cc, when setup is checked, then it fails and names cc
   ---
-  duration_ms: 0.715322
+  duration_ms: 0.443053
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1137,9 +558,9 @@ not ok 82 - Given ci.yml without cc, when setup is checked, then it fails and na
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without g++, when setup is checked, then it fails and names g++
-not ok 83 - Given ci.yml without g++, when setup is checked, then it fails and names g++
+not ok 85 - Given ci.yml without g++, when setup is checked, then it fails and names g++
   ---
-  duration_ms: 0.557163
+  duration_ms: 0.496147
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1161,9 +582,9 @@ not ok 83 - Given ci.yml without g++, when setup is checked, then it fails and n
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without gcc, when setup is checked, then it fails and names gcc
-not ok 84 - Given ci.yml without gcc, when setup is checked, then it fails and names gcc
+not ok 86 - Given ci.yml without gcc, when setup is checked, then it fails and names gcc
   ---
-  duration_ms: 0.529083
+  duration_ms: 0.49509
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1185,9 +606,9 @@ not ok 84 - Given ci.yml without gcc, when setup is checked, then it fails and n
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without cargo, when setup is checked, then it fails and names cargo
-not ok 85 - Given ci.yml without cargo, when setup is checked, then it fails and names cargo
+not ok 87 - Given ci.yml without cargo, when setup is checked, then it fails and names cargo
   ---
-  duration_ms: 0.516078
+  duration_ms: 0.378465
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1209,9 +630,9 @@ not ok 85 - Given ci.yml without cargo, when setup is checked, then it fails and
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without rustup, when setup is checked, then it fails and names rustup
-not ok 86 - Given ci.yml without rustup, when setup is checked, then it fails and names rustup
+not ok 88 - Given ci.yml without rustup, when setup is checked, then it fails and names rustup
   ---
-  duration_ms: 0.917964
+  duration_ms: 0.58895
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1233,9 +654,9 @@ not ok 86 - Given ci.yml without rustup, when setup is checked, then it fails an
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without clang-tidy, when setup is checked, then it fails and names clang-tidy
-not ok 87 - Given ci.yml without clang-tidy, when setup is checked, then it fails and names clang-tidy
+not ok 89 - Given ci.yml without clang-tidy, when setup is checked, then it fails and names clang-tidy
   ---
-  duration_ms: 0.519009
+  duration_ms: 0.405096
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1257,9 +678,9 @@ not ok 87 - Given ci.yml without clang-tidy, when setup is checked, then it fail
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without cppcheck, when setup is checked, then it fails and names cppcheck
-not ok 88 - Given ci.yml without cppcheck, when setup is checked, then it fails and names cppcheck
+not ok 90 - Given ci.yml without cppcheck, when setup is checked, then it fails and names cppcheck
   ---
-  duration_ms: 0.513287
+  duration_ms: 0.53099
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1281,9 +702,9 @@ not ok 88 - Given ci.yml without cppcheck, when setup is checked, then it fails 
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without x86_64-w64-mingw32-gcc, when setup is checked, then it fails and names x86_64-w64-mingw32-gcc
-not ok 89 - Given ci.yml without x86_64-w64-mingw32-gcc, when setup is checked, then it fails and names x86_64-w64-mingw32-gcc
+not ok 91 - Given ci.yml without x86_64-w64-mingw32-gcc, when setup is checked, then it fails and names x86_64-w64-mingw32-gcc
   ---
-  duration_ms: 0.463288
+  duration_ms: 2.748995
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1305,9 +726,9 @@ not ok 89 - Given ci.yml without x86_64-w64-mingw32-gcc, when setup is checked, 
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without mkoctfile, when setup is checked, then it fails and names mkoctfile
-not ok 90 - Given ci.yml without mkoctfile, when setup is checked, then it fails and names mkoctfile
+not ok 92 - Given ci.yml without mkoctfile, when setup is checked, then it fails and names mkoctfile
   ---
-  duration_ms: 0.489356
+  duration_ms: 0.886395
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1329,9 +750,9 @@ not ok 90 - Given ci.yml without mkoctfile, when setup is checked, then it fails
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without octave, when setup is checked, then it fails and names octave
-not ok 91 - Given ci.yml without octave, when setup is checked, then it fails and names octave
+not ok 93 - Given ci.yml without octave, when setup is checked, then it fails and names octave
   ---
-  duration_ms: 0.464798
+  duration_ms: 0.498727
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1353,9 +774,9 @@ not ok 91 - Given ci.yml without octave, when setup is checked, then it fails an
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without wine, when setup is checked, then it fails and names wine
-not ok 92 - Given ci.yml without wine, when setup is checked, then it fails and names wine
+not ok 94 - Given ci.yml without wine, when setup is checked, then it fails and names wine
   ---
-  duration_ms: 0.491806
+  duration_ms: 0.542271
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1377,9 +798,9 @@ not ok 92 - Given ci.yml without wine, when setup is checked, then it fails and 
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without go, when setup is checked, then it fails and names go
-not ok 93 - Given ci.yml without go, when setup is checked, then it fails and names go
+not ok 95 - Given ci.yml without go, when setup is checked, then it fails and names go
   ---
-  duration_ms: 0.455439
+  duration_ms: 0.548721
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1401,9 +822,9 @@ not ok 93 - Given ci.yml without go, when setup is checked, then it fails and na
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without node, when setup is checked, then it fails and names node
-not ok 94 - Given ci.yml without node, when setup is checked, then it fails and names node
+not ok 96 - Given ci.yml without node, when setup is checked, then it fails and names node
   ---
-  duration_ms: 2.452192
+  duration_ms: 0.559263
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1425,9 +846,9 @@ not ok 94 - Given ci.yml without node, when setup is checked, then it fails and 
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without gofumpt, when setup is checked, then it fails and names gofumpt
-not ok 95 - Given ci.yml without gofumpt, when setup is checked, then it fails and names gofumpt
+not ok 97 - Given ci.yml without gofumpt, when setup is checked, then it fails and names gofumpt
   ---
-  duration_ms: 0.581452
+  duration_ms: 0.666712
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1449,9 +870,9 @@ not ok 95 - Given ci.yml without gofumpt, when setup is checked, then it fails a
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without goimports, when setup is checked, then it fails and names goimports
-not ok 96 - Given ci.yml without goimports, when setup is checked, then it fails and names goimports
+not ok 98 - Given ci.yml without goimports, when setup is checked, then it fails and names goimports
   ---
-  duration_ms: 0.505008
+  duration_ms: 0.537328
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1473,9 +894,9 @@ not ok 96 - Given ci.yml without goimports, when setup is checked, then it fails
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without staticcheck, when setup is checked, then it fails and names staticcheck
-not ok 97 - Given ci.yml without staticcheck, when setup is checked, then it fails and names staticcheck
+not ok 99 - Given ci.yml without staticcheck, when setup is checked, then it fails and names staticcheck
   ---
-  duration_ms: 0.455269
+  duration_ms: 0.552688
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1497,9 +918,9 @@ not ok 97 - Given ci.yml without staticcheck, when setup is checked, then it fai
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without golangci-lint, when setup is checked, then it fails and names golangci-lint
-not ok 98 - Given ci.yml without golangci-lint, when setup is checked, then it fails and names golangci-lint
+not ok 100 - Given ci.yml without golangci-lint, when setup is checked, then it fails and names golangci-lint
   ---
-  duration_ms: 0.444586
+  duration_ms: 0.565754
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1521,9 +942,9 @@ not ok 98 - Given ci.yml without golangci-lint, when setup is checked, then it f
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without mh_lint, when setup is checked, then it fails and names mh_lint
-not ok 99 - Given ci.yml without mh_lint, when setup is checked, then it fails and names mh_lint
+not ok 101 - Given ci.yml without mh_lint, when setup is checked, then it fails and names mh_lint
   ---
-  duration_ms: 0.473914
+  duration_ms: 0.593037
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1545,9 +966,9 @@ not ok 99 - Given ci.yml without mh_lint, when setup is checked, then it fails a
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without mh_metric, when setup is checked, then it fails and names mh_metric
-not ok 100 - Given ci.yml without mh_metric, when setup is checked, then it fails and names mh_metric
+not ok 102 - Given ci.yml without mh_metric, when setup is checked, then it fails and names mh_metric
   ---
-  duration_ms: 0.499653
+  duration_ms: 0.545008
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1569,9 +990,9 @@ not ok 100 - Given ci.yml without mh_metric, when setup is checked, then it fail
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without mh_style, when setup is checked, then it fails and names mh_style
-not ok 101 - Given ci.yml without mh_style, when setup is checked, then it fails and names mh_style
+not ok 103 - Given ci.yml without mh_style, when setup is checked, then it fails and names mh_style
   ---
-  duration_ms: 0.5088
+  duration_ms: 0.585179
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1593,9 +1014,9 @@ not ok 101 - Given ci.yml without mh_style, when setup is checked, then it fails
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without perlcritic, when setup is checked, then it fails and names perlcritic
-not ok 102 - Given ci.yml without perlcritic, when setup is checked, then it fails and names perlcritic
+not ok 104 - Given ci.yml without perlcritic, when setup is checked, then it fails and names perlcritic
   ---
-  duration_ms: 0.485207
+  duration_ms: 0.593751
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1617,9 +1038,9 @@ not ok 102 - Given ci.yml without perlcritic, when setup is checked, then it fai
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without perltidy, when setup is checked, then it fails and names perltidy
-not ok 103 - Given ci.yml without perltidy, when setup is checked, then it fails and names perltidy
+not ok 105 - Given ci.yml without perltidy, when setup is checked, then it fails and names perltidy
   ---
-  duration_ms: 0.526399
+  duration_ms: 0.560383
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1641,9 +1062,9 @@ not ok 103 - Given ci.yml without perltidy, when setup is checked, then it fails
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without ruff, when setup is checked, then it fails and names ruff
-not ok 104 - Given ci.yml without ruff, when setup is checked, then it fails and names ruff
+not ok 106 - Given ci.yml without ruff, when setup is checked, then it fails and names ruff
   ---
-  duration_ms: 0.453783
+  duration_ms: 0.577
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1665,9 +1086,9 @@ not ok 104 - Given ci.yml without ruff, when setup is checked, then it fails and
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without maturin, when setup is checked, then it fails and names maturin
-not ok 105 - Given ci.yml without maturin, when setup is checked, then it fails and names maturin
+not ok 107 - Given ci.yml without maturin, when setup is checked, then it fails and names maturin
   ---
-  duration_ms: 0.472187
+  duration_ms: 0.561449
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1689,9 +1110,9 @@ not ok 105 - Given ci.yml without maturin, when setup is checked, then it fails 
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without tsc, when setup is checked, then it fails and names tsc
-not ok 106 - Given ci.yml without tsc, when setup is checked, then it fails and names tsc
+not ok 108 - Given ci.yml without tsc, when setup is checked, then it fails and names tsc
   ---
-  duration_ms: 0.601147
+  duration_ms: 0.552009
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1713,9 +1134,9 @@ not ok 106 - Given ci.yml without tsc, when setup is checked, then it fails and 
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without eslint, when setup is checked, then it fails and names eslint
-not ok 107 - Given ci.yml without eslint, when setup is checked, then it fails and names eslint
+not ok 109 - Given ci.yml without eslint, when setup is checked, then it fails and names eslint
   ---
-  duration_ms: 0.502113
+  duration_ms: 2.407777
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1737,9 +1158,9 @@ not ok 107 - Given ci.yml without eslint, when setup is checked, then it fails a
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given ci.yml without prettier, when setup is checked, then it fails and names prettier
-not ok 108 - Given ci.yml without prettier, when setup is checked, then it fails and names prettier
+not ok 110 - Given ci.yml without prettier, when setup is checked, then it fails and names prettier
   ---
-  duration_ms: 0.496171
+  duration_ms: 0.575276
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1761,15 +1182,15 @@ not ok 108 - Given ci.yml without prettier, when setup is checked, then it fails
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given a new required tool in ci.yml, when setup is checked, then the tool is named
-ok 109 - Given a new required tool in ci.yml, when setup is checked, then the tool is named
+ok 111 - Given a new required tool in ci.yml, when setup is checked, then the tool is named
   ---
-  duration_ms: 0.491448
+  duration_ms: 0.849054
   type: 'test'
   ...
 # Subtest: Given release.yml, when gate requirements are inspected, then setup covers every prerequisite
-not ok 110 - Given release.yml, when gate requirements are inspected, then setup covers every prerequisite
+not ok 112 - Given release.yml, when gate requirements are inspected, then setup covers every prerequisite
   ---
-  duration_ms: 0.287881
+  duration_ms: 0.469936
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:417:3'
   failureType: 'testCodeFailure'
@@ -1789,9 +1210,9 @@ not ok 110 - Given release.yml, when gate requirements are inspected, then setup
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without c++, when setup is checked, then it fails and names c++
-not ok 111 - Given release.yml without c++, when setup is checked, then it fails and names c++
+not ok 113 - Given release.yml without c++, when setup is checked, then it fails and names c++
   ---
-  duration_ms: 0.330782
+  duration_ms: 0.595189
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1813,9 +1234,9 @@ not ok 111 - Given release.yml without c++, when setup is checked, then it fails
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without cc, when setup is checked, then it fails and names cc
-not ok 112 - Given release.yml without cc, when setup is checked, then it fails and names cc
+not ok 114 - Given release.yml without cc, when setup is checked, then it fails and names cc
   ---
-  duration_ms: 1.33623
+  duration_ms: 0.59844
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1837,9 +1258,9 @@ not ok 112 - Given release.yml without cc, when setup is checked, then it fails 
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without g++, when setup is checked, then it fails and names g++
-not ok 113 - Given release.yml without g++, when setup is checked, then it fails and names g++
+not ok 115 - Given release.yml without g++, when setup is checked, then it fails and names g++
   ---
-  duration_ms: 0.397942
+  duration_ms: 0.585143
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1861,9 +1282,9 @@ not ok 113 - Given release.yml without g++, when setup is checked, then it fails
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without gcc, when setup is checked, then it fails and names gcc
-not ok 114 - Given release.yml without gcc, when setup is checked, then it fails and names gcc
+not ok 116 - Given release.yml without gcc, when setup is checked, then it fails and names gcc
   ---
-  duration_ms: 0.365541
+  duration_ms: 0.971952
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1885,9 +1306,9 @@ not ok 114 - Given release.yml without gcc, when setup is checked, then it fails
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without cargo, when setup is checked, then it fails and names cargo
-not ok 115 - Given release.yml without cargo, when setup is checked, then it fails and names cargo
+not ok 117 - Given release.yml without cargo, when setup is checked, then it fails and names cargo
   ---
-  duration_ms: 0.462641
+  duration_ms: 0.58132
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1909,9 +1330,9 @@ not ok 115 - Given release.yml without cargo, when setup is checked, then it fai
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without rustup, when setup is checked, then it fails and names rustup
-not ok 116 - Given release.yml without rustup, when setup is checked, then it fails and names rustup
+not ok 118 - Given release.yml without rustup, when setup is checked, then it fails and names rustup
   ---
-  duration_ms: 0.457297
+  duration_ms: 0.584487
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1933,9 +1354,9 @@ not ok 116 - Given release.yml without rustup, when setup is checked, then it fa
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without clang-tidy, when setup is checked, then it fails and names clang-tidy
-not ok 117 - Given release.yml without clang-tidy, when setup is checked, then it fails and names clang-tidy
+not ok 119 - Given release.yml without clang-tidy, when setup is checked, then it fails and names clang-tidy
   ---
-  duration_ms: 0.448799
+  duration_ms: 0.582296
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1957,9 +1378,9 @@ not ok 117 - Given release.yml without clang-tidy, when setup is checked, then i
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without cppcheck, when setup is checked, then it fails and names cppcheck
-not ok 118 - Given release.yml without cppcheck, when setup is checked, then it fails and names cppcheck
+not ok 120 - Given release.yml without cppcheck, when setup is checked, then it fails and names cppcheck
   ---
-  duration_ms: 0.420253
+  duration_ms: 0.518807
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -1981,9 +1402,9 @@ not ok 118 - Given release.yml without cppcheck, when setup is checked, then it 
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without x86_64-w64-mingw32-gcc, when setup is checked, then it fails and names x86_64-w64-mingw32-gcc
-not ok 119 - Given release.yml without x86_64-w64-mingw32-gcc, when setup is checked, then it fails and names x86_64-w64-mingw32-gcc
+not ok 121 - Given release.yml without x86_64-w64-mingw32-gcc, when setup is checked, then it fails and names x86_64-w64-mingw32-gcc
   ---
-  duration_ms: 0.452959
+  duration_ms: 0.526416
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2005,9 +1426,9 @@ not ok 119 - Given release.yml without x86_64-w64-mingw32-gcc, when setup is che
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without mkoctfile, when setup is checked, then it fails and names mkoctfile
-not ok 120 - Given release.yml without mkoctfile, when setup is checked, then it fails and names mkoctfile
+not ok 122 - Given release.yml without mkoctfile, when setup is checked, then it fails and names mkoctfile
   ---
-  duration_ms: 0.426829
+  duration_ms: 0.490044
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2029,9 +1450,9 @@ not ok 120 - Given release.yml without mkoctfile, when setup is checked, then it
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without octave, when setup is checked, then it fails and names octave
-not ok 121 - Given release.yml without octave, when setup is checked, then it fails and names octave
+not ok 123 - Given release.yml without octave, when setup is checked, then it fails and names octave
   ---
-  duration_ms: 0.438767
+  duration_ms: 0.546448
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2053,9 +1474,9 @@ not ok 121 - Given release.yml without octave, when setup is checked, then it fa
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without wine, when setup is checked, then it fails and names wine
-not ok 122 - Given release.yml without wine, when setup is checked, then it fails and names wine
+not ok 124 - Given release.yml without wine, when setup is checked, then it fails and names wine
   ---
-  duration_ms: 0.397168
+  duration_ms: 0.52117
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2077,9 +1498,9 @@ not ok 122 - Given release.yml without wine, when setup is checked, then it fail
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without go, when setup is checked, then it fails and names go
-not ok 123 - Given release.yml without go, when setup is checked, then it fails and names go
+not ok 125 - Given release.yml without go, when setup is checked, then it fails and names go
   ---
-  duration_ms: 0.614163
+  duration_ms: 0.552153
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2101,9 +1522,9 @@ not ok 123 - Given release.yml without go, when setup is checked, then it fails 
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without node, when setup is checked, then it fails and names node
-not ok 124 - Given release.yml without node, when setup is checked, then it fails and names node
+not ok 126 - Given release.yml without node, when setup is checked, then it fails and names node
   ---
-  duration_ms: 0.49641
+  duration_ms: 0.588858
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2125,9 +1546,9 @@ not ok 124 - Given release.yml without node, when setup is checked, then it fail
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without gofumpt, when setup is checked, then it fails and names gofumpt
-not ok 125 - Given release.yml without gofumpt, when setup is checked, then it fails and names gofumpt
+not ok 127 - Given release.yml without gofumpt, when setup is checked, then it fails and names gofumpt
   ---
-  duration_ms: 0.716001
+  duration_ms: 0.555757
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2149,9 +1570,9 @@ not ok 125 - Given release.yml without gofumpt, when setup is checked, then it f
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without goimports, when setup is checked, then it fails and names goimports
-not ok 126 - Given release.yml without goimports, when setup is checked, then it fails and names goimports
+not ok 128 - Given release.yml without goimports, when setup is checked, then it fails and names goimports
   ---
-  duration_ms: 0.479825
+  duration_ms: 0.573343
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2173,9 +1594,9 @@ not ok 126 - Given release.yml without goimports, when setup is checked, then it
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without staticcheck, when setup is checked, then it fails and names staticcheck
-not ok 127 - Given release.yml without staticcheck, when setup is checked, then it fails and names staticcheck
+not ok 129 - Given release.yml without staticcheck, when setup is checked, then it fails and names staticcheck
   ---
-  duration_ms: 0.453754
+  duration_ms: 0.765687
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2197,9 +1618,9 @@ not ok 127 - Given release.yml without staticcheck, when setup is checked, then 
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without golangci-lint, when setup is checked, then it fails and names golangci-lint
-not ok 128 - Given release.yml without golangci-lint, when setup is checked, then it fails and names golangci-lint
+not ok 130 - Given release.yml without golangci-lint, when setup is checked, then it fails and names golangci-lint
   ---
-  duration_ms: 0.505099
+  duration_ms: 1.304039
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2221,9 +1642,9 @@ not ok 128 - Given release.yml without golangci-lint, when setup is checked, the
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without mh_lint, when setup is checked, then it fails and names mh_lint
-not ok 129 - Given release.yml without mh_lint, when setup is checked, then it fails and names mh_lint
+not ok 131 - Given release.yml without mh_lint, when setup is checked, then it fails and names mh_lint
   ---
-  duration_ms: 0.466988
+  duration_ms: 0.705491
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2245,9 +1666,9 @@ not ok 129 - Given release.yml without mh_lint, when setup is checked, then it f
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without mh_metric, when setup is checked, then it fails and names mh_metric
-not ok 130 - Given release.yml without mh_metric, when setup is checked, then it fails and names mh_metric
+not ok 132 - Given release.yml without mh_metric, when setup is checked, then it fails and names mh_metric
   ---
-  duration_ms: 0.509852
+  duration_ms: 0.580242
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2269,9 +1690,9 @@ not ok 130 - Given release.yml without mh_metric, when setup is checked, then it
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without mh_style, when setup is checked, then it fails and names mh_style
-not ok 131 - Given release.yml without mh_style, when setup is checked, then it fails and names mh_style
+not ok 133 - Given release.yml without mh_style, when setup is checked, then it fails and names mh_style
   ---
-  duration_ms: 0.47215
+  duration_ms: 0.563069
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2293,9 +1714,9 @@ not ok 131 - Given release.yml without mh_style, when setup is checked, then it 
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without perlcritic, when setup is checked, then it fails and names perlcritic
-not ok 132 - Given release.yml without perlcritic, when setup is checked, then it fails and names perlcritic
+not ok 134 - Given release.yml without perlcritic, when setup is checked, then it fails and names perlcritic
   ---
-  duration_ms: 0.482986
+  duration_ms: 2.519437
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2317,9 +1738,9 @@ not ok 132 - Given release.yml without perlcritic, when setup is checked, then i
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without perltidy, when setup is checked, then it fails and names perltidy
-not ok 133 - Given release.yml without perltidy, when setup is checked, then it fails and names perltidy
+not ok 135 - Given release.yml without perltidy, when setup is checked, then it fails and names perltidy
   ---
-  duration_ms: 0.444543
+  duration_ms: 0.598166
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2341,9 +1762,9 @@ not ok 133 - Given release.yml without perltidy, when setup is checked, then it 
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without ruff, when setup is checked, then it fails and names ruff
-not ok 134 - Given release.yml without ruff, when setup is checked, then it fails and names ruff
+not ok 136 - Given release.yml without ruff, when setup is checked, then it fails and names ruff
   ---
-  duration_ms: 0.50489
+  duration_ms: 0.555543
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2365,9 +1786,9 @@ not ok 134 - Given release.yml without ruff, when setup is checked, then it fail
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without maturin, when setup is checked, then it fails and names maturin
-not ok 135 - Given release.yml without maturin, when setup is checked, then it fails and names maturin
+not ok 137 - Given release.yml without maturin, when setup is checked, then it fails and names maturin
   ---
-  duration_ms: 0.502853
+  duration_ms: 0.578807
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2389,9 +1810,9 @@ not ok 135 - Given release.yml without maturin, when setup is checked, then it f
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without tsc, when setup is checked, then it fails and names tsc
-not ok 136 - Given release.yml without tsc, when setup is checked, then it fails and names tsc
+not ok 138 - Given release.yml without tsc, when setup is checked, then it fails and names tsc
   ---
-  duration_ms: 0.504626
+  duration_ms: 0.562976
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2413,9 +1834,9 @@ not ok 136 - Given release.yml without tsc, when setup is checked, then it fails
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without eslint, when setup is checked, then it fails and names eslint
-not ok 137 - Given release.yml without eslint, when setup is checked, then it fails and names eslint
+not ok 139 - Given release.yml without eslint, when setup is checked, then it fails and names eslint
   ---
-  duration_ms: 1.8703
+  duration_ms: 0.585303
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2437,9 +1858,9 @@ not ok 137 - Given release.yml without eslint, when setup is checked, then it fa
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given release.yml without prettier, when setup is checked, then it fails and names prettier
-not ok 138 - Given release.yml without prettier, when setup is checked, then it fails and names prettier
+not ok 140 - Given release.yml without prettier, when setup is checked, then it fails and names prettier
   ---
-  duration_ms: 0.511701
+  duration_ms: 0.568704
   type: 'test'
   location: '/home/kevin/.cache/skybuild-keeper-runs/run-138496-ab95a533e4c440bbaedfcdccc2a794e4/demand-31e404577fc04d01a63f2fb35ecf9a3f-20261217-103204/work/.github/workflows/gate-prerequisites.mjs:421:5'
   failureType: 'testCodeFailure'
@@ -2461,89 +1882,89 @@ not ok 138 - Given release.yml without prettier, when setup is checked, then it 
     async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
   ...
 # Subtest: Given a new required tool in release.yml, when setup is checked, then the tool is named
-ok 139 - Given a new required tool in release.yml, when setup is checked, then the tool is named
+ok 141 - Given a new required tool in release.yml, when setup is checked, then the tool is named
   ---
-  duration_ms: 0.391062
+  duration_ms: 0.42592
   type: 'test'
   ...
 # Subtest: Given the formatter step, when inspected, then its version equals the setup pin
-ok 140 - Given the formatter step, when inspected, then its version equals the setup pin
+ok 142 - Given the formatter step, when inspected, then its version equals the setup pin
   ---
-  duration_ms: 0.248987
+  duration_ms: 0.377498
   type: 'test'
   ...
 # Subtest: Given no gprbuild, when Ada steps run, then every Ada skip precedes green
-ok 141 - Given no gprbuild, when Ada steps run, then every Ada skip precedes green
+ok 143 - Given no gprbuild, when Ada steps run, then every Ada skip precedes green
   ---
-  duration_ms: 17.832733
+  duration_ms: 20.421709
   type: 'test'
   ...
 # Subtest: Given missing gnatformat, when Ada steps run, then only that step skips
-ok 142 - Given missing gnatformat, when Ada steps run, then only that step skips
+ok 144 - Given missing gnatformat, when Ada steps run, then only that step skips
   ---
-  duration_ms: 80.59864
+  duration_ms: 47.24517
   type: 'test'
   ...
 # Subtest: Given missing gnatcheck, when Ada steps run, then only that step skips
-ok 143 - Given missing gnatcheck, when Ada steps run, then only that step skips
+ok 145 - Given missing gnatcheck, when Ada steps run, then only that step skips
   ---
-  duration_ms: 122.896764
+  duration_ms: 35.218297
   type: 'test'
   ...
 # Subtest: Given missing gnatprove, when Ada steps run, then only that step skips
-ok 144 - Given missing gnatprove, when Ada steps run, then only that step skips
+ok 146 - Given missing gnatprove, when Ada steps run, then only that step skips
   ---
-  duration_ms: 57.83441
+  duration_ms: 78.989223
   type: 'test'
   ...
 # Subtest: Given missing AUnit, when Ada steps run, then only that step skips
-ok 145 - Given missing AUnit, when Ada steps run, then only that step skips
+ok 147 - Given missing AUnit, when Ada steps run, then only that step skips
   ---
-  duration_ms: 110.891513
+  duration_ms: 34.013674
   type: 'test'
   ...
 # Subtest: Given failing gprbuild, when Ada steps run, then the gate fails
-ok 146 - Given failing gprbuild, when Ada steps run, then the gate fails
+ok 148 - Given failing gprbuild, when Ada steps run, then the gate fails
   ---
-  duration_ms: 28.183705
+  duration_ms: 15.634217
   type: 'test'
   ...
 # Subtest: Given failing gnatformat, when Ada steps run, then the gate fails
-ok 147 - Given failing gnatformat, when Ada steps run, then the gate fails
+ok 149 - Given failing gnatformat, when Ada steps run, then the gate fails
   ---
-  duration_ms: 21.978432
+  duration_ms: 25.519483
   type: 'test'
   ...
 # Subtest: Given failing gnatcheck, when Ada steps run, then the gate fails
-ok 148 - Given failing gnatcheck, when Ada steps run, then the gate fails
+ok 150 - Given failing gnatcheck, when Ada steps run, then the gate fails
   ---
-  duration_ms: 23.287721
+  duration_ms: 23.321036
   type: 'test'
   ...
 # Subtest: Given failing gnatprove, when Ada steps run, then the gate fails
-ok 149 - Given failing gnatprove, when Ada steps run, then the gate fails
+ok 151 - Given failing gnatprove, when Ada steps run, then the gate fails
   ---
-  duration_ms: 48.399407
+  duration_ms: 36.789611
   type: 'test'
   ...
 # Subtest: Given failing timeout, when Ada steps run, then the gate fails
-ok 150 - Given failing timeout, when Ada steps run, then the gate fails
+ok 152 - Given failing timeout, when Ada steps run, then the gate fails
   ---
-  duration_ms: 54.581517
+  duration_ms: 49.863299
   type: 'test'
   ...
 # Subtest: Given clean Ada sources, when a build leaves a file, then the gate fails
-ok 151 - Given clean Ada sources, when a build leaves a file, then the gate fails
+ok 153 - Given clean Ada sources, when a build leaves a file, then the gate fails
   ---
-  duration_ms: 53.376807
+  duration_ms: 38.367373
   type: 'test'
   ...
-1..151
-# tests 151
+1..153
+# tests 153
 # suites 0
-# pass 62
-# fail 89
+# pass 95
+# fail 58
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 4749.505169
+# duration_ms 4926.404179

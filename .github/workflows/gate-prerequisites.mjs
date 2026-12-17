@@ -360,6 +360,7 @@ const providers = new Map([
   ...['cargo', 'rustup'].map((tool) => [tool, 'rustup toolchain install 1.100.1']),
   ['clang-tidy', 'clang-tidy'], ['cppcheck', 'cppcheck'],
   ['x86_64-w64-mingw32-gcc', 'gcc-mingw-w64-x86-64'],
+  ['gfortran', 'build-essential gfortran'], ['fpm', 'fpm-0.10.1-linux-x86_64'],
   ['mkoctfile', 'octave-dev'], ['octave', 'octave'], ['wine', 'wine'],
   ['go', "go-version: '1.26.11'"], ['node', 'node-version: 22.22.1'],
   ['gofumpt', 'mvdan.cc/gofumpt@v0.8.0'],
