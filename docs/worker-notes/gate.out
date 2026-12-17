@@ -2906,3 +2906,46 @@ ok  	ricemath.com/gum/cgo	0.092s
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
 
 == Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/gum	11.950s
+?   	ricemath.com/gum/cgo	[no test files]
+?   	ricemath.com/gum/internal/fixture	[no test files]
+
+== Ada: build with warnings as errors
+Setup
+   [mkdir]        object directory for project Ricemath_Gum
+Compile
+   [Ada]          ricemath_gum-results.ads
+   [Ada]          ricemath_gum-combine.adb
+   [Ada]          ricemath_gum-jets.adb
+   [Ada]          ricemath_gum-coverage.adb
+   [Ada]          ricemath_gum-second_order.adb
+   [Ada]          ricemath_gum-budget.adb
+   [Ada]          ricemath_gum.ads
+   [Ada]          ricemath_gum-student_t.adb
+   [Ada]          ricemath_gum-monte_carlo.adb
+   [Ada]          ricemath_gum-summary.adb
+   [Ada]          ricemath_gum-welch.adb
+   [Ada]          ricemath_gum-normal.adb
+   [Ada]          ricemath_gum-dual_numbers.adb
+   [Ada]          ricemath_gum-sampling.adb
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove level 2 silver on SPARK units
+Phase 1 of 3: generation of data representation information ...
+Phase 2 of 3: generation of Global contracts ...
+Phase 3 of 3: flow analysis and proof ...
+Success: all checks proved (31 checks).
+Summary logged in /home/kevin/.cache/skybuild-keeper-runs/run-138393-e513b333216b43f48aec4facfaff0d7d/demand-bc7c07dfe9194b88aaee0275c9c7f283-20261217-101602/work/target/ada/obj/gnatprove/gnatprove.out
+
+== Ada: AUnit tests for Float and Long_Float
+Setup
+   [mkdir]        object directory for project Tests
+   [mkdir]        exec directory for project Tests
+Compile
+   [Ada]          run_tests.adb
+   [Ada]          combine_tests.adb
+   [Ada]          coverage_tests.adb
