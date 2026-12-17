@@ -1,6 +1,6 @@
 ! Tests of the Fortran binding.
 ! Arguments: the fixture file (tests/fixtures/values.tsv) and the output of the C reference
-! program (fortran/test/c_reference.c). The test replays each row of both files through the
+! program (fortran/tools/c_reference.c). The test replays each row of both files through the
 ! Fortran binding, then checks the error paths. It stops with a failure status on a fault.
 program check
   use, intrinsic :: iso_c_binding
