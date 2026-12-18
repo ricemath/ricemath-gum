@@ -32,6 +32,40 @@ CONSTANTS = [
 KINDS = {"double": "c_double", "float": "c_float"}
 
 
+def _real_decl(k: str, nm: str, ptr: str | None, const: str | None, *, is_array: bool) -> str:
+    """Return the declaration of a real dummy argument of kind k."""
+    if not ptr:
+        return f"real({k}), value :: {nm}"
+    if const:
+        return f"real({k}), intent(in) :: {nm}(*)"
+    if is_array:
+        return f"real({k}), intent(inout) :: {nm}(*)"
+    return f"real({k}), intent(out) :: {nm}"
+
+
+def _one_decl(ty: str, nm: str, ptr: str | None, const: str | None, *, is_array: bool) -> str:
+    """Return the declaration of one dummy argument."""
+    fixed = {
+        "void": f"type(c_ptr), value :: {nm}",
+        "size_t": f"integer(c_size_t), value :: {nm}",
+        "uint64_t": f"integer(c_int64_t), value :: {nm}",
+        "uint32_t": "integer(c_int32_t), " + (f"intent(out) :: {nm}" if ptr else f"value :: {nm}"),
+    }
+    if nm == "detail":
+        return "type(rm_gum_error_detail), intent(inout) :: detail"
+    if ty in CALLBACKS:
+        return f"type(c_funptr), value :: {nm}"
+    if ty in fixed:
+        return fixed[ty]
+    if ty in KINDS:
+        return _real_decl(KINDS[ty], nm, ptr, const, is_array=is_array)
+    if ty.startswith("rm_gum_distribution"):
+        return f"type({ty}), intent(in) :: {nm}" + ("(*)" if nm == "inputs" else "")
+    if ty.startswith("rm_gum_mc_"):
+        return f"type({ty}), intent(out) :: {nm}"
+    raise ValueError(nm)
+
+
 def declare(params: list[str]) -> tuple[list[str], list[str]]:
     """Return the dummy argument names and their declarations."""
     names, lines = [], []
@@ -41,125 +75,125 @@ def declare(params: list[str]) -> tuple[list[str], list[str]]:
         nxt = params[i + 1] if i + 1 < len(params) else ""
         is_array = bool(ptr) and re.search(rf"\b{nm}_len$", nxt) is not None
         names.append(nm)
-        if nm == "detail":
-            lines.append("type(rm_gum_error_detail), intent(inout) :: detail")
-        elif ty in CALLBACKS:
-            lines.append(f"type(c_funptr), value :: {nm}")
-        elif ty == "void":
-            lines.append(f"type(c_ptr), value :: {nm}")
-        elif ty == "size_t":
-            lines.append(f"integer(c_size_t), value :: {nm}")
-        elif ty == "uint32_t":
-            lines.append(
-                f"integer(c_int32_t), intent(out) :: {nm}" if ptr else f"integer(c_int32_t), value :: {nm}"
-            )
-        elif ty == "uint64_t":
-            lines.append(f"integer(c_int64_t), value :: {nm}")
-        elif ty in KINDS:
-            k = KINDS[ty]
-            if not ptr:
-                lines.append(f"real({k}), value :: {nm}")
-            elif const:
-                lines.append(f"real({k}), intent(in) :: {nm}(*)")
-            elif is_array:
-                lines.append(f"real({k}), intent(inout) :: {nm}(*)")
-            else:
-                lines.append(f"real({k}), intent(out) :: {nm}")
-        elif ty.startswith("rm_gum_distribution"):
-            lines.append(f"type({ty}), intent(in) :: {nm}" + ("(*)" if nm == "inputs" else ""))
-        elif ty.startswith("rm_gum_mc_"):
-            lines.append(f"type({ty}), intent(out) :: {nm}")
-        else:
-            raise ValueError(p)
+        try:
+            lines.append(_one_decl(ty, nm, ptr, const, is_array=is_array))
+        except ValueError:
+            raise ValueError(p) from None
     return names, lines
+
+
+def _types_text(values: dict[str, int]) -> list[str]:
+    """Return the lines of the module head, the constants and the derived types."""
+    o = [
+        "! Fortran binding of the C library (capi/include/ricemath_gum.h), through iso_c_binding.",
+        "! Written by fortran/tools/gen_binding.py: do not edit by hand.",
+        "! Each C function has a generic name gum_<name>. The kind of the real arguments picks the",
+        "! 64-bit function or the 32-bit function (C name ending in _f32).",
+        "! A function returns a status: 0 is success; gum_error_kind reads the kind of a failure.",
+        "module ricemath_gum",
+        "  use, intrinsic :: iso_c_binding",
+        "  implicit none",
+        "  public",
+    ]
+    o += [f"  integer(c_int32_t), parameter :: {n} = {values[n]}_c_int32_t" for n in CONSTANTS]
+    o += [
+        "",
+        "  type, bind(c) :: rm_gum_error_detail",
+        "    integer(c_int32_t) :: code",
+        "    integer(c_int32_t) :: set",
+        "    integer(c_int64_t) :: expected",
+        "    integer(c_int64_t) :: found",
+        "    integer(c_int64_t) :: index",
+        "    real(c_double) :: expected_value",
+        "    real(c_double) :: found_value",
+        "    character(kind=c_char) :: field(32)",
+        "    character(kind=c_char) :: reason(128)",
+        "  end type rm_gum_error_detail",
+    ]
+    for s, k in (("", "c_double"), ("_f32", "c_float")):
+        o += [
+            f"  type, bind(c) :: rm_gum_distribution{s}",
+            f"    real({k}) :: a, b, c",
+            "    integer(c_int32_t) :: kind",
+            f"  end type rm_gum_distribution{s}",
+            f"  type, bind(c) :: rm_gum_mc_summary_values{s}",
+            f"    real({k}) :: mean, standard_uncertainty, symmetric_low, symmetric_high",
+            f"    real({k}) :: shortest_low, shortest_high",
+            f"  end type rm_gum_mc_summary_values{s}",
+            f"  type, bind(c) :: rm_gum_mc_result{s}",
+            f"    type(rm_gum_mc_summary_values{s}) :: summary",
+            "    integer(c_int64_t) :: trials, batches",
+            f"    real({k}) :: numerical_tolerance",
+            f"  end type rm_gum_mc_result{s}",
+        ]
+    return o
+
+
+def _plain_interface() -> list[str]:
+    """Return the interface block of the three functions with fixed text."""
+    return [
+        "",
+        "  interface",
+        '    function rm_gum_error_kind(code) bind(c, name="rm_gum_error_kind") result(kind)',
+        "      import :: c_int32_t",
+        "      integer(c_int32_t), value :: code",
+        "      integer(c_int32_t) :: kind",
+        "    end function rm_gum_error_kind",
+        (
+            "    function rm_gum_error_kind_name(code) "
+            'bind(c, name="rm_gum_error_kind_name") result(p)'
+        ),
+        "      import :: c_int32_t, c_ptr",
+        "      integer(c_int32_t), value :: code",
+        "      type(c_ptr) :: p",
+        "    end function rm_gum_error_kind_name",
+        '    function rm_gum_version() bind(c, name="rm_gum_version") result(p)',
+        "      import :: c_ptr",
+        "      type(c_ptr) :: p",
+        "    end function rm_gum_version",
+        "  end interface",
+    ]
+
+
+def _function_interface(fn: str, params: str) -> list[str]:
+    """Return the lines of the interface of one C function."""
+    names, lines = declare([x.strip() for x in params.split(",")])
+    sp = "c_" + fn.removeprefix("rm_gum_")
+    derived = sorted({t for ln in lines for t in re.findall(r"type\((rm_\w+)\)", ln)})
+    imports = ["c_int32_t", "c_int64_t", "c_size_t", "c_double", "c_float", "c_funptr"]
+    imports.append("c_ptr")
+    rows = [", ".join(names[i : i + 6]) for i in range(0, len(names), 6)]
+    o = [
+        f"    function {sp}( &",
+        "      " + ", &\n      ".join(rows) + ") &",
+        f'      bind(c, name="{fn}") result(status)',
+        "      import :: " + ", ".join(imports),
+    ]
+    o += [f"      import :: {t}" for t in derived]
+    o += ["      " + ln for ln in lines]
+    o += ["      integer(c_int32_t) :: status", f"    end function {sp}"]
+    return o
 
 
 def build(header: str) -> str:
     """Return the text of the Fortran module."""
     protos = [
-        p for p in re.findall(r"^int32_t (rm_gum_\w+)\((.*)\);$", header, re.M) if p[0] != "rm_gum_error_kind"
+        p
+        for p in re.findall(r"^int32_t (rm_gum_\w+)\((.*)\);$", header, re.MULTILINE)
+        if p[0] != "rm_gum_error_kind"
     ]
     values = {n: int(v) for n, v in re.findall(r"#define (RM_GUM_\w+) (\d+)", header)}
-    o: list[str] = []
-    w = o.append
-    w("! Fortran binding of the C library (capi/include/ricemath_gum.h), through iso_c_binding.")
-    w("! Written by fortran/tools/gen_binding.py: do not edit by hand.")
-    w("! Each C function has a generic name gum_<name>. The kind of the real arguments picks the")
-    w("! 64-bit function or the 32-bit function (C name ending in _f32).")
-    w("! A function returns a status: 0 is success; gum_error_kind reads the kind of a failure.")
-    w("module ricemath_gum")
-    w("  use, intrinsic :: iso_c_binding")
-    w("  implicit none")
-    w("  public")
-    for n in CONSTANTS:
-        w(f"  integer(c_int32_t), parameter :: {n} = {values[n]}_c_int32_t")
-    w("")
-    w("  type, bind(c) :: rm_gum_error_detail")
-    w("    integer(c_int32_t) :: code")
-    w("    integer(c_int32_t) :: set")
-    w("    integer(c_int64_t) :: expected")
-    w("    integer(c_int64_t) :: found")
-    w("    integer(c_int64_t) :: index")
-    w("    real(c_double) :: expected_value")
-    w("    real(c_double) :: found_value")
-    w("    character(kind=c_char) :: field(32)")
-    w("    character(kind=c_char) :: reason(128)")
-    w("  end type rm_gum_error_detail")
-    for s, k in (("", "c_double"), ("_f32", "c_float")):
-        w(f"  type, bind(c) :: rm_gum_distribution{s}")
-        w(f"    real({k}) :: a, b, c")
-        w("    integer(c_int32_t) :: kind")
-        w(f"  end type rm_gum_distribution{s}")
-        w(f"  type, bind(c) :: rm_gum_mc_summary_values{s}")
-        w(f"    real({k}) :: mean, standard_uncertainty, symmetric_low, symmetric_high")
-        w(f"    real({k}) :: shortest_low, shortest_high")
-        w(f"  end type rm_gum_mc_summary_values{s}")
-        w(f"  type, bind(c) :: rm_gum_mc_result{s}")
-        w(f"    type(rm_gum_mc_summary_values{s}) :: summary")
-        w("    integer(c_int64_t) :: trials, batches")
-        w(f"    real({k}) :: numerical_tolerance")
-        w(f"  end type rm_gum_mc_result{s}")
-    w("")
-    w("  interface")
-    w('    function rm_gum_error_kind(code) bind(c, name="rm_gum_error_kind") result(kind)')
-    w("      import :: c_int32_t")
-    w("      integer(c_int32_t), value :: code")
-    w("      integer(c_int32_t) :: kind")
-    w("    end function rm_gum_error_kind")
-    w('    function rm_gum_error_kind_name(code) bind(c, name="rm_gum_error_kind_name") result(p)')
-    w("      import :: c_int32_t, c_ptr")
-    w("      integer(c_int32_t), value :: code")
-    w("      type(c_ptr) :: p")
-    w("    end function rm_gum_error_kind_name")
-    w('    function rm_gum_version() bind(c, name="rm_gum_version") result(p)')
-    w("      import :: c_ptr")
-    w("      type(c_ptr) :: p")
-    w("    end function rm_gum_version")
-    w("  end interface")
+    o = _types_text(values) + _plain_interface()
     base: dict[str, list[tuple[str, str]]] = {}
     for fn, params in protos:
         base.setdefault(fn.removesuffix("_f32"), []).append((fn, params))
     for b, group in base.items():
         generic = "gum_" + b.removeprefix("rm_gum_")
-        w(f"  interface {generic}")
+        o.append(f"  interface {generic}")
         for fn, params in group:
-            names, lines = declare([x.strip() for x in params.split(",")])
-            sp = "c_" + fn.removeprefix("rm_gum_")
-            derived = sorted({t for ln in lines for t in re.findall(r"type\((rm_\w+)\)", ln)})
-            imports = ["c_int32_t", "c_int64_t", "c_size_t", "c_double", "c_float", "c_funptr", "c_ptr"]
-            rows = [", ".join(names[i : i + 6]) for i in range(0, len(names), 6)]
-            w(f"    function {sp}( &")
-            w("      " + ", &\n      ".join(rows) + ") &")
-            w(f'      bind(c, name="{fn}") result(status)')
-            w("      import :: " + ", ".join(imports))
-            for t in derived:
-                w(f"      import :: {t}")
-            for ln in lines:
-                w("      " + ln)
-            w("      integer(c_int32_t) :: status")
-            w(f"    end function {sp}")
-        w(f"  end interface {generic}")
-    w(TAIL)
+            o += _function_interface(fn, params)
+        o.append(f"  end interface {generic}")
+    o.append(TAIL)
     return "\n".join(o)
 
 
@@ -226,6 +260,7 @@ end module ricemath_gum
 
 
 def main() -> int:
+    """Write the binding, or with --check compare it with the file."""
     text = build(Path("capi/include/ricemath_gum.h").read_text(encoding="utf-8")) + "\n"
     target = Path("fortran/src/ricemath_gum.f90")
     if "--check" in sys.argv:
