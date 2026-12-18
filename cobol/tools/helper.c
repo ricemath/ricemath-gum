@@ -4,6 +4,12 @@
 #include <stdint.h>
 #include <stdlib.h>
 
+void rmcob_parse_list(const char *text, double *out, int32_t max, int32_t *count);
+void rmcob_close(const double *got, const double *want, const double *k, const double *scale, int32_t *ok);
+void rmcob_nan(double *out);
+void rmcob_to_float(const double *in, float *out);
+void rmcob_to_double(const float *in, double *out);
+
 /* Read a comma separated list into out (at most max values). The text ends with a space or NUL;
  * "-" is an empty list. Writes the count. */
 void rmcob_parse_list(const char *text, double *out, int32_t max, int32_t *count) {

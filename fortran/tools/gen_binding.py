@@ -49,9 +49,7 @@ def _one_decl(ty: str, nm: str, ptr: str | None, const: str | None, *, is_array:
         "void": f"type(c_ptr), value :: {nm}",
         "size_t": f"integer(c_size_t), value :: {nm}",
         "uint64_t": f"integer(c_int64_t), value :: {nm}",
-        "uint32_t": (
-            f"integer(c_int32_t), intent(out) :: {nm}" if ptr else f"integer(c_int32_t), value :: {nm}"
-        ),
+        "uint32_t": "integer(c_int32_t), " + (f"intent(out) :: {nm}" if ptr else f"value :: {nm}"),
     }
     if nm == "detail":
         return "type(rm_gum_error_detail), intent(inout) :: detail"
@@ -141,7 +139,10 @@ def _plain_interface() -> list[str]:
         "      integer(c_int32_t), value :: code",
         "      integer(c_int32_t) :: kind",
         "    end function rm_gum_error_kind",
-        '    function rm_gum_error_kind_name(code) bind(c, name="rm_gum_error_kind_name") result(p)',
+        (
+            "    function rm_gum_error_kind_name(code) "
+            'bind(c, name="rm_gum_error_kind_name") result(p)'
+        ),
         "      import :: c_int32_t, c_ptr",
         "      integer(c_int32_t), value :: code",
         "      type(c_ptr) :: p",
