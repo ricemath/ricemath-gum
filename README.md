@@ -1171,7 +1171,6 @@ Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-gum/b
 - New module `batch`: `type_b_rectangular_batch`, `type_b_triangular_batch`, `type_b_arcsine_batch` and `type_b_degrees_of_freedom_batch` take a slice and write a slice of results. Each lane has the same bits as the plain function. `batch_kernel` gives the name of the kernel. Errors are of the type `BatchError`.
 - No change to the other functions or their results.
 
-
 ### Rust 0.1.1 (2026-12-08)
 
 - Second release of the crate `ricemath-gum` on crates.io.

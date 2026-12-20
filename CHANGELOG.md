@@ -25,7 +25,6 @@ These changes are in the repository after the last release:
 - New module `batch`: `type_b_rectangular_batch`, `type_b_triangular_batch`, `type_b_arcsine_batch` and `type_b_degrees_of_freedom_batch` take a slice and write a slice of results. Each lane has the same bits as the plain function. `batch_kernel` gives the name of the kernel. Errors are of the type `BatchError`. The batch functions are in the Rust library only.
 - No change to the other functions or their results.
 
-
 ## JavaScript and TypeScript 0.1.1 (2026-12-11)
 
 First release of `@ricemath/gum` on npm.
