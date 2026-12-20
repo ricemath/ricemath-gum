@@ -16,7 +16,7 @@ go get ricemath.com/gum@latest
 To use a fixed version, run:
 
 ```sh
-go get ricemath.com/gum@v0.1.1
+go get ricemath.com/gum@v0.1.2
 ```
 
 Import the package:

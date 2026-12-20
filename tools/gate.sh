@@ -507,10 +507,10 @@ cpan_src="$(mktemp -d)"
 cpan_out="$(mktemp -d)"
 cp -R perl/. "$cpan_src/"
 (cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist)
-test -f "$cpan_src/Math-RiceMath-Gum-v0.1.1.tar.gz" || fail "tarball Math-RiceMath-Gum-v0.1.1.tar.gz missing"
-tar -xzf "$cpan_src/Math-RiceMath-Gum-v0.1.1.tar.gz" -C "$cpan_out"
-(cd "$cpan_out/Math-RiceMath-Gum-v0.1.1" && perl Makefile.PL && make test)
-(cd "$cpan_out/Math-RiceMath-Gum-v0.1.1" && make distmeta >/dev/null && grep -q ricemath-gum META.json)
+test -f "$cpan_src/Math-RiceMath-Gum-v0.1.2.tar.gz" || fail "tarball Math-RiceMath-Gum-v0.1.2.tar.gz missing"
+tar -xzf "$cpan_src/Math-RiceMath-Gum-v0.1.2.tar.gz" -C "$cpan_out"
+(cd "$cpan_out/Math-RiceMath-Gum-v0.1.2" && perl Makefile.PL && make test)
+(cd "$cpan_out/Math-RiceMath-Gum-v0.1.2" && make distmeta >/dev/null && grep -q ricemath-gum META.json)
 rm -rf "$cpan_src" "$cpan_out"
 
 step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
@@ -570,7 +570,7 @@ python3 -I tools/python/stage_lib.py
 WHEELS=(target/wheels/*.whl)
 if [ "${#WHEELS[@]}" -ne 1 ] || [ ! -f "${WHEELS[0]}" ]; then fail "expected exactly one wheel in target/wheels"; fi
 case "${WHEELS[0]}" in
-  target/wheels/pyrmathgum-0.1.1-cp311-abi3-*.whl) ;;
+  target/wheels/pyrmathgum-0.1.2-cp311-abi3-*.whl) ;;
   *) fail "unexpected wheel name ${WHEELS[0]} (expected an abi3 platform wheel)" ;;
 esac
 WHEEL="$PWD/${WHEELS[0]}"

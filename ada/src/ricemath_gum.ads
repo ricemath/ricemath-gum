@@ -6,7 +6,7 @@ with System;
 package Ricemath_Gum
   with SPARK_Mode => On
 is
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
    type Status_Kind is (Success, Invalid_Input, No_Value, No_Convergence);
    subtype Text_Length is Natural range 0 .. 1024;
    type Error

@@ -1165,6 +1165,12 @@ Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricem
 
 Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.md) has all releases.
 
+### Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch`: `type_b_rectangular_batch`, `type_b_triangular_batch`, `type_b_arcsine_batch` and `type_b_degrees_of_freedom_batch` take a slice and write a slice of results. Each lane has the same bits as the plain function. `batch_kernel` gives the name of the kernel. Errors are of the type `BatchError`.
+- No change to the other functions or their results.
+
 ### Rust 0.1.1 (2026-12-08)
 
 - Second release of the crate `ricemath-gum` on crates.io.

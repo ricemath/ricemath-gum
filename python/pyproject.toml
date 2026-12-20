@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathgum"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate measurement uncertainty in Python: GUM budgets, coverage factors and Monte Carlo."
 keywords = ["measurement uncertainty", "uncertainty budget", "GUM", "JCGM 100", "JCGM 101", "Monte Carlo", "Welch-Satterthwaite", "metrology", "coverage factor", "error propagation"]
 readme = "README.md"
