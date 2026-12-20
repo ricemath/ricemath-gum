@@ -1441,7 +1441,7 @@ pkg('load', 'ricemath-gum');
 ```
 
 `build_pkg(out_dir, mex_file)` returns
-`out_dir/ricemath-gum-0.1.1.tar.gz`. Use an output directory outside the checkout.
+`out_dir/ricemath-gum-0.1.2.tar.gz`. Use an output directory outside the checkout.
 Staging is temporary under that directory and is removed on success or failure.
 It includes the handwritten source, generated namespace, prebuilt MEX,
 DESCRIPTION, an INDEX made from `gen_mex.py --list`, and both licences

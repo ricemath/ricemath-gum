@@ -2004,7 +2004,7 @@ The Go functions take the steps of the Rust code of this library. The Go `math` 
 Newest first. Only what a user of Go can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.md).
 
 - **Unreleased, in the repository:** the Go module has all 43 functions of the Rust crate. Build it from a checkout, as Install shows. There is no tag yet.
-- **0.1.1 (planned first Go tag, `go/v0.1.1`):** the version of the module is the version of the Rust crate. Version 0 makes no promise that calls stay the same.
+- **0.1.2 (planned first Go tag, `go/v0.1.2`):** the version of the module is the version of the Rust crate. Version 0 makes no promise that calls stay the same.
 - **Rust crate 0.1.1 and 0.1.0 (2026-12-08):** the results that the Go functions follow. The functions and results of the two are the same.
 
 ## Help
@@ -2020,7 +2020,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Technical notes
 
-- The version of the module is the version of the Rust crate. A release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.1`. Version v0 makes no stability promise.
+- The version of the module is the version of the Rust crate. A release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.2`. Version v0 makes no stability promise.
 - The optional package `ricemath.com/gum/cgo` calls the C library of this repository. It needs cgo, a C compiler and a build of the C library (`cargo build --release -p ricemath-gum-capi`). It is not needed for the pure Go functions.
 - Documents for the maintainers: [docs/go.md](https://github.com/ricemath/ricemath-gum/blob/main/docs/go.md) holds the table of Rust and Go names and the checks that keep the documents equal to the code.
 - The tests `TestDocsGoExamplesRun` and `TestReadmeHoldsTheExample` run every program of this page and compare its output with the block after it.

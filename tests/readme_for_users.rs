@@ -46,6 +46,7 @@ fn readme_starts_with_crate_name_and_sections_are_in_order() {
 fn readme_release_notes_have_dates_and_footer_has_links() {
     // Given the README, when searched, then it has dated release notes, the footer and no progress table.
     let notes = &README[position("## Release notes")..position("## Help")];
+    assert!(notes.contains("0.1.2 (2026-12-14)"));
     assert!(notes.contains("0.1.1 (2026-12-08)") && notes.contains("0.1.0 (2026-12-08)"));
     assert!(notes.contains("CHANGELOG.md"));
     assert!(README.contains("justanyone.com"));

@@ -14,6 +14,18 @@ These changes are in the repository after the last release:
 - MATLAB and Octave binding over the C library. See [docs/matlab.md](docs/matlab.md).
 - Excel add-ins: an Office add-in and an XLL add-in for Windows. See [docs/excel.md](docs/excel.md) and [docs/excel-xll.md](docs/excel-xll.md).
 
+## Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
+## Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch`: `type_b_rectangular_batch`, `type_b_triangular_batch`, `type_b_arcsine_batch` and `type_b_degrees_of_freedom_batch` take a slice and write a slice of results. Each lane has the same bits as the plain function. `batch_kernel` gives the name of the kernel. Errors are of the type `BatchError`. The batch functions are in the Rust library only.
+- No change to the other functions or their results.
+
+
 ## JavaScript and TypeScript 0.1.1 (2026-12-11)
 
 First release of `@ricemath/gum` on npm.

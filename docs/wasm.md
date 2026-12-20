@@ -364,7 +364,7 @@ Every result and error detail below comes from the module.
 
 <!-- expected output of wasm/js/example.mjs -->
 ```text
-version 0.1.1
+version 0.1.2
 normalCdf(0) = 0.5
 studentTQuantile(0.975, 10) = 2.228138851986275
 combinedStandardUncertainty([3, 4], [1, 1]) = 5

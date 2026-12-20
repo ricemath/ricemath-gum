@@ -1847,6 +1847,12 @@ The Monte Carlo functions are random, so they are compared with statistical boun
 
 Newest first.
 
+### Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
+
 ### Python 0.1.1 (2026-12-11)
 
 First release of `pyrmathgum` on PyPI.
