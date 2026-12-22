@@ -29,3 +29,4 @@ WebAssembly replay passed 3833 equal-bit rows and Fortran checks passed. Python 
 The shortened wheel-test docstring passes focused ruff and format checks, and all three focused wheel tests passed again. The full gate continues past its nonblocking pre-existing Python lint finding.
 The pyo3 build checks passed and the full Python suite is running, with most tests already passing. Focused wheel lint, format and tests remain green after the docstring correction.
 The Python suite continues to report passing tests. I am waiting for the remaining slow replay checks and the wheel installation tests without altering their coverage.
+All 166 Python package tests passed. Maturin built the ABI3 wheel; the gate is checking installation and fixture replay against that wheel.
