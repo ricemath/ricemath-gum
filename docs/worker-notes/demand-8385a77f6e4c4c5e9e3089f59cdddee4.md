@@ -32,3 +32,5 @@ The Python suite continues to report passing tests. I am waiting for the remaini
 All 166 Python package tests passed. Maturin built the ABI3 wheel; the gate is checking installation and fixture replay against that wheel.
 Installed-wheel fixture replay is still running and reporting passes. This verifies the GUM replay retained in the copied workflow.
 All three installed-wheel replay tests passed. MATLAB style/lint/metrics passed and its replay reported zero differences. The gate is continuing toward the final integration checks.
+MATLAB replay passed all 3833 rows with zero differences. All 23 Excel tests and its build checks passed. The gate is now at the XLL cross-build and smoke-test stage.
+XLL cross-build and static checks passed. The final Wine smoke-test harness is starting. I will record its result and recheck provenance and the final diff before stopping.
