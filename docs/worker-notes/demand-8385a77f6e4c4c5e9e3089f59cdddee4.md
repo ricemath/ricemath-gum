@@ -17,3 +17,4 @@ Host no_std tests, 51 doctests, rustdoc, the microcontroller build and 544 C smo
 The C static/shared examples and microcontroller C library build passed. The R package built and installed; its fixture replay is running. No gate failure has appeared.
 The gate stopped at staticcheck because its default cache is on a read-only filesystem. R tests passed (21 checks). I will rerun the same gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no repository configuration change is needed.
 The full gate rerun is in progress with writable tool caches. The change remains limited to restoring provenance and retaining the two authorized test adjustments.
+The rerun passed the Rust and C checks again and progressed through the R stage with writable caches configured. I am waiting for the remaining gate output.
