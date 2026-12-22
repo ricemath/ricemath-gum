@@ -14,3 +14,4 @@ SIMD tests and ARM64 QEMU batch tests passed in both feature configurations. The
 The host no_std configuration is compiling. Existing focused checks remain green, and the full gate has reported no failure.
 The no_std build continues without additional output. I am waiting for the required gate instead of broadening the code changes or tests.
 Host no_std tests, 51 doctests, rustdoc, the microcontroller build and 544 C smoke checks passed. The gate is continuing through binding and package checks.
+The C static/shared examples and microcontroller C library build passed. The R package built and installed; its fixture replay is running. No gate failure has appeared.
