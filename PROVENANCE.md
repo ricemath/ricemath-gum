@@ -47,4 +47,3 @@ source text was read, so no page or equation is named.
 | mpmath 1.3.0, sympy 1.14.0, numpy 2.3.5, scipy 1.16.3 | test values and symbolic derivatives; no package source code was read | missing in the specs | none |
 
 See `NOTICE` for third-party notices.
-| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
