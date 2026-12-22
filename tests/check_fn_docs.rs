@@ -8,6 +8,15 @@ use std::{fs, io};
 
 const FULL: &str = "/// F.\n///\n/// # Usage\n///\n/// # Examples\n///\n/// # See also\n";
 
+/// True, after a SKIP line, when the program `python3` cannot start.
+fn no_python() -> bool {
+    if Command::new("python3").arg("--version").output().is_err() {
+        eprintln!("SKIP: python3 cannot start on this machine");
+        return true;
+    }
+    false
+}
+
 /// Runs the check on the crate at `root`.
 fn check(root: &Path) -> io::Result<Output> {
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint/check_fn_docs.py");
@@ -30,6 +39,9 @@ fn check_source(name: &str, source: &str) -> io::Result<Output> {
 
 #[test]
 fn passes_on_the_crate() -> io::Result<()> {
+    if no_python() {
+        return Ok(());
+    }
     let out = check(Path::new(env!("CARGO_MANIFEST_DIR")))?;
     assert!(
         out.status.success(),
@@ -41,6 +53,9 @@ fn passes_on_the_crate() -> io::Result<()> {
 
 #[test]
 fn fails_with_file_line_and_missing_sections() -> io::Result<()> {
+    if no_python() {
+        return Ok(());
+    }
     let out = check_source("bare", "//! M.\n\n/// F.\npub fn bare() {}\n")?;
     assert_eq!(out.status.code(), Some(1));
     let err = String::from_utf8_lossy(&out.stderr);
@@ -53,6 +68,9 @@ fn fails_with_file_line_and_missing_sections() -> io::Result<()> {
 
 #[test]
 fn requires_errors_only_for_a_result() -> io::Result<()> {
+    if no_python() {
+        return Ok(());
+    }
     let signature = "#[must_use]\npub const fn f(\n    x: [u8; 2],\n) -> Result<u8, ()> {\n";
     let out = check_source("result", &format!("{FULL}{signature}}}\n"))?;
     assert_eq!(out.status.code(), Some(1));
@@ -71,6 +89,9 @@ fn requires_errors_only_for_a_result() -> io::Result<()> {
 
 #[test]
 fn ignores_a_heading_in_a_code_fence() -> io::Result<()> {
+    if no_python() {
+        return Ok(());
+    }
     let source = "/// # Usage\n/// # Examples\n/// ```\n/// # See also\n/// ```\npub fn f() {}\n";
     let out = check_source("fence", source)?;
     assert_eq!(out.status.code(), Some(1));
@@ -81,6 +102,9 @@ fn ignores_a_heading_in_a_code_fence() -> io::Result<()> {
 
 #[test]
 fn fails_when_it_finds_no_function() -> io::Result<()> {
+    if no_python() {
+        return Ok(());
+    }
     assert_eq!(check_source("empty", "//! M.\n")?.status.code(), Some(1));
     Ok(())
 }

@@ -11,13 +11,14 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 PLATFORMS = (
-    "ubuntu-24.04, arch: x86_64, manylinux: auto",
-    "ubuntu-24.04, arch: x86_64, manylinux: musllinux_1_2",
-    "ubuntu-24.04-arm, arch: aarch64, manylinux: auto",
-    "ubuntu-24.04-arm, arch: aarch64, manylinux: musllinux_1_2",
-    "macos-15-intel, arch: x86_64",
-    "macos-15, arch: aarch64",
-    "windows-2022, arch: x64",
+    "name: linux-x86_64, os: ubuntu-24.04,",
+    "name: linux-aarch64, os: ubuntu-24.04-arm,",
+    "name: musllinux-x86_64, os: ubuntu-24.04,",
+    "name: musllinux-aarch64, os: ubuntu-24.04-arm,",
+    "name: macos-x86_64, os: macos-15-intel,",
+    "name: macos-arm64, os: macos-15,",
+    "name: windows-x64, os: windows-2025,",
+    "name: windows-arm64, os: windows-11-arm,",
 )
 
 
@@ -43,9 +44,9 @@ def test_maturin_build_config() -> None:
 
 
 def test_wheel_workflow_has_no_publish() -> None:
-    """Given wheels.yml, then maturin-action builds the same platforms, with no publish/secret."""
+    """Given wheels.yml, then maturin builds all template platforms with no publish or secret."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
-    _check("PyO3/maturin-action@" in text, "maturin-action is not used")
+    _check("python -m maturin build" in text, "the maturin module does not build")
     _check("cibuildwheel" not in text, "cibuildwheel is still used")
     for platform in PLATFORMS:
         _check(platform in text, f"platform missing: {platform}")
@@ -53,7 +54,6 @@ def test_wheel_workflow_has_no_publish() -> None:
     forbidden = r"publish|upload\s|twine|secrets\."
     _check(not re.search(forbidden, build_jobs), "publish in the build job")
     _check("secrets." not in text, "secret in wheels.yml")
-    _check("command: build" in text, "maturin-action does not only build")
     uses = re.findall(r"uses: (\S+)", text)
     _check(all(re.fullmatch(r"[\w./-]+@[0-9a-f]{40}", use) for use in uses), f"unpinned {uses}")
 
