@@ -20,6 +20,22 @@ Each file has one `env` block at the top. Change only these values for another l
 The `publish` job of `wheels.yml` has fixed text, because PyPI and `tools/gate.sh` check it.
 Change its package name and URL by hand.
 
+## Values of ricemath-gum
+
+| Name | Value |
+| --- | --- |
+| `LIB_CRATE` | `ricemath-gum` |
+| `LIB_CAPI_PACKAGE` | `ricemath-gum-capi` |
+| `LIB_CAPI_FILE` | `ricemath_gum_capi` |
+| `LIB_HEADER` | `ricemath_gum.h` |
+| `LIB_WASM_PACKAGE` | `ricemath-gum-wasm` |
+| `LIB_PYTHON_PACKAGE` | `pyrmathgum` |
+| `LIB_REPLAY_EXAMPLE` | `fixture_results` |
+
+The wheel of this library holds the C library in `pyrmathgum/_lib/`.
+Each build in `wheels.yml` builds the C library, then runs `tools/python/stage_lib.py`.
+The replay test is `python/tests/test_replay.py`.
+
 ## Layers a library may lack
 
 - No C library: delete `c-release.yml` and the C steps of `release-ci.yml`.
