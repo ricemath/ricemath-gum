@@ -21,3 +21,4 @@ The rerun passed the Rust and C checks again and progressed through the R stage 
 Writable cache settings resolved the sandbox failure: Go static analysis reported zero issues. The gate continues with Go race tests and the remaining bindings.
 Go race-test execution is still pending without new output or failures. I am keeping the same gate run active and making no further implementation changes.
 Go race tests and benchmark smoke checks passed. The gate is running Go cross builds and the standalone-module check before the other bindings.
+Go cross builds and standalone tests passed. Ada built and proved all 31 checks; the gate skipped unavailable gnatcheck as configured and is compiling Ada unit tests.
