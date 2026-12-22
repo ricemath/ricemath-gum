@@ -13,3 +13,4 @@ SIMD test compilation is still active with no new output. The gate has not repor
 SIMD tests and ARM64 QEMU batch tests passed in both feature configurations. The gate is now running the host no_std tests; no failures have appeared.
 The host no_std configuration is compiling. Existing focused checks remain green, and the full gate has reported no failure.
 The no_std build continues without additional output. I am waiting for the required gate instead of broadening the code changes or tests.
+Host no_std tests, 51 doctests, rustdoc, the microcontroller build and 544 C smoke checks passed. The gate is continuing through binding and package checks.
