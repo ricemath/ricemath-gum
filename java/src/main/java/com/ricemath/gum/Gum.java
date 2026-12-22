@@ -565,7 +565,7 @@ public final class Gum {
             final Callbacks _cb = new Callbacks();
             final MemorySegment _rng = _cb.random(_arena, rng);
             final MemorySegment _out = Native.bytes(_arena, 8);
-            final int _status = Native.call("rm_gum_sample", "pppp", _distribution, _rng, _out, _detail);
+            final int _status = Native.call("rm_gum_sample", "ppppp", _distribution, _rng, MemorySegment.NULL, _out, _detail);
             _cb.rethrow();
             Native.check(_status, _detail);
             return _out.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -587,7 +587,7 @@ public final class Gum {
             final Callbacks _cb = new Callbacks();
             final MemorySegment _rng = _cb.random(_arena, rng);
             final MemorySegment _out = Native.bytes(_arena, 8);
-            final int _status = Native.call("rm_gum_sample_f32", "pppp", _distribution, _rng, _out, _detail);
+            final int _status = Native.call("rm_gum_sample_f32", "ppppp", _distribution, _rng, MemorySegment.NULL, _out, _detail);
             _cb.rethrow();
             Native.check(_status, _detail);
             return _out.get(ValueLayout.JAVA_FLOAT, 0);
@@ -616,7 +616,7 @@ public final class Gum {
             final MemorySegment _x = Native.in(_arena, _xwork);
             final MemorySegment _values = Native.in(_arena, values);
             final MemorySegment _out = Native.bytes(_arena, 48);
-            final int _status = Native.call("rm_gum_monte_carlo_fixed", "pplpdplplpp", _model, _inputs, (long) inputs.length, _rng, p, _x, (long) _xwork.length, _values, (long) values.length, _out, _detail);
+            final int _status = Native.call("rm_gum_monte_carlo_fixed", "ppplppdplplpp", _model, MemorySegment.NULL, _inputs, (long) inputs.length, _rng, MemorySegment.NULL, p, _x, (long) _xwork.length, _values, (long) values.length, _out, _detail);
             Native.copyBack(_values, values);
             _cb.rethrow();
             Native.check(_status, _detail);
@@ -646,7 +646,7 @@ public final class Gum {
             final MemorySegment _x = Native.in(_arena, _xwork);
             final MemorySegment _values = Native.in(_arena, values);
             final MemorySegment _out = Native.bytes(_arena, 24);
-            final int _status = Native.call("rm_gum_monte_carlo_fixed_f32", "pplpfplplpp", _model, _inputs, (long) inputs.length, _rng, p, _x, (long) _xwork.length, _values, (long) values.length, _out, _detail);
+            final int _status = Native.call("rm_gum_monte_carlo_fixed_f32", "ppplppfplplpp", _model, MemorySegment.NULL, _inputs, (long) inputs.length, _rng, MemorySegment.NULL, p, _x, (long) _xwork.length, _values, (long) values.length, _out, _detail);
             Native.copyBack(_values, values);
             _cb.rethrow();
             Native.check(_status, _detail);
@@ -677,7 +677,7 @@ public final class Gum {
             final MemorySegment _x = Native.in(_arena, _xwork);
             final MemorySegment _values = Native.in(_arena, values);
             final MemorySegment _out = Native.bytes(_arena, 72);
-            final int _status = Native.call("rm_gum_monte_carlo_adaptive", "pplpdiplplpp", _model, _inputs, (long) inputs.length, _rng, p, significantDigits, _x, (long) _xwork.length, _values, (long) values.length, _out, _detail);
+            final int _status = Native.call("rm_gum_monte_carlo_adaptive", "ppplppdiplplpp", _model, MemorySegment.NULL, _inputs, (long) inputs.length, _rng, MemorySegment.NULL, p, significantDigits, _x, (long) _xwork.length, _values, (long) values.length, _out, _detail);
             Native.copyBack(_values, values);
             _cb.rethrow();
             Native.check(_status, _detail);
@@ -708,7 +708,7 @@ public final class Gum {
             final MemorySegment _x = Native.in(_arena, _xwork);
             final MemorySegment _values = Native.in(_arena, values);
             final MemorySegment _out = Native.bytes(_arena, 48);
-            final int _status = Native.call("rm_gum_monte_carlo_adaptive_f32", "pplpfiplplpp", _model, _inputs, (long) inputs.length, _rng, p, significantDigits, _x, (long) _xwork.length, _values, (long) values.length, _out, _detail);
+            final int _status = Native.call("rm_gum_monte_carlo_adaptive_f32", "ppplppfiplplpp", _model, MemorySegment.NULL, _inputs, (long) inputs.length, _rng, MemorySegment.NULL, p, significantDigits, _x, (long) _xwork.length, _values, (long) values.length, _out, _detail);
             Native.copyBack(_values, values);
             _cb.rethrow();
             Native.check(_status, _detail);
@@ -733,7 +733,7 @@ public final class Gum {
             final MemorySegment _x = Native.in(_arena, x);
             final MemorySegment _c = Native.in(_arena, c);
             final MemorySegment _out = Native.bytes(_arena, 8);
-            final int _status = Native.call("rm_gum_sensitivity_coefficients", "pplplpp", _model, _x, (long) x.length, _c, (long) c.length, _out, _detail);
+            final int _status = Native.call("rm_gum_sensitivity_coefficients", "ppplplpp", _model, MemorySegment.NULL, _x, (long) x.length, _c, (long) c.length, _out, _detail);
             Native.copyBack(_c, c);
             _cb.rethrow();
             Native.check(_status, _detail);
@@ -758,7 +758,7 @@ public final class Gum {
             final MemorySegment _x = Native.in(_arena, x);
             final MemorySegment _c = Native.in(_arena, c);
             final MemorySegment _out = Native.bytes(_arena, 8);
-            final int _status = Native.call("rm_gum_sensitivity_coefficients_f32", "pplplpp", _model, _x, (long) x.length, _c, (long) c.length, _out, _detail);
+            final int _status = Native.call("rm_gum_sensitivity_coefficients_f32", "ppplplpp", _model, MemorySegment.NULL, _x, (long) x.length, _c, (long) c.length, _out, _detail);
             Native.copyBack(_c, c);
             _cb.rethrow();
             Native.check(_status, _detail);
@@ -783,7 +783,7 @@ public final class Gum {
             final MemorySegment _model = _cb.taylor(_arena, model, 9);
             final MemorySegment _x = Native.in(_arena, x);
             final MemorySegment _out = Native.bytes(_arena, 8);
-            final int _status = Native.call("rm_gum_mixed_derivatives", "pplllpp", _model, _x, (long) x.length, (long) Native.size(i, "i"), (long) Native.size(j, "j"), _out, _detail);
+            final int _status = Native.call("rm_gum_mixed_derivatives", "ppplllpp", _model, MemorySegment.NULL, _x, (long) x.length, (long) Native.size(i, "i"), (long) Native.size(j, "j"), _out, _detail);
             _cb.rethrow();
             Native.check(_status, _detail);
             return _out.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -807,7 +807,7 @@ public final class Gum {
             final MemorySegment _model = _cb.taylor(_arena, model, 9);
             final MemorySegment _x = Native.in(_arena, x);
             final MemorySegment _out = Native.bytes(_arena, 8);
-            final int _status = Native.call("rm_gum_mixed_derivatives_f32", "pplllpp", _model, _x, (long) x.length, (long) Native.size(i, "i"), (long) Native.size(j, "j"), _out, _detail);
+            final int _status = Native.call("rm_gum_mixed_derivatives_f32", "ppplllpp", _model, MemorySegment.NULL, _x, (long) x.length, (long) Native.size(i, "i"), (long) Native.size(j, "j"), _out, _detail);
             _cb.rethrow();
             Native.check(_status, _detail);
             return _out.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1675,7 +1675,7 @@ public final class Gum {
             final MemorySegment _x = Native.in(_arena, x);
             final MemorySegment _u = Native.in(_arena, u);
             final MemorySegment _out = Native.bytes(_arena, 8);
-            final int _status = Native.call("rm_gum_second_order_standard_uncertainty", "pplplpp", _model, _x, (long) x.length, _u, (long) u.length, _out, _detail);
+            final int _status = Native.call("rm_gum_second_order_standard_uncertainty", "ppplplpp", _model, MemorySegment.NULL, _x, (long) x.length, _u, (long) u.length, _out, _detail);
             _cb.rethrow();
             Native.check(_status, _detail);
             return _out.get(ValueLayout.JAVA_DOUBLE, 0);
@@ -1699,7 +1699,7 @@ public final class Gum {
             final MemorySegment _x = Native.in(_arena, x);
             final MemorySegment _u = Native.in(_arena, u);
             final MemorySegment _out = Native.bytes(_arena, 8);
-            final int _status = Native.call("rm_gum_second_order_standard_uncertainty_f32", "pplplpp", _model, _x, (long) x.length, _u, (long) u.length, _out, _detail);
+            final int _status = Native.call("rm_gum_second_order_standard_uncertainty_f32", "ppplplpp", _model, MemorySegment.NULL, _x, (long) x.length, _u, (long) u.length, _out, _detail);
             _cb.rethrow();
             Native.check(_status, _detail);
             return _out.get(ValueLayout.JAVA_FLOAT, 0);
@@ -1730,7 +1730,7 @@ public final class Gum {
             final MemorySegment _r = Native.in(_arena, r);
             final MemorySegment _c = Native.in(_arena, c);
             final MemorySegment _out = Native.bytes(_arena, 8);
-            final int _status = Native.call("rm_gum_uncertainty_budget", "pplplplpldplpp", _model, _x, (long) x.length, _u, (long) u.length, _nu, (long) nu.length, _r, (long) r.length, p, _c, (long) c.length, _out, _detail);
+            final int _status = Native.call("rm_gum_uncertainty_budget", "ppplplplpldplpp", _model, MemorySegment.NULL, _x, (long) x.length, _u, (long) u.length, _nu, (long) nu.length, _r, (long) r.length, p, _c, (long) c.length, _out, _detail);
             Native.copyBack(_c, c);
             _cb.rethrow();
             Native.check(_status, _detail);
@@ -1762,7 +1762,7 @@ public final class Gum {
             final MemorySegment _r = Native.in(_arena, r);
             final MemorySegment _c = Native.in(_arena, c);
             final MemorySegment _out = Native.bytes(_arena, 8);
-            final int _status = Native.call("rm_gum_uncertainty_budget_f32", "pplplplplfplpp", _model, _x, (long) x.length, _u, (long) u.length, _nu, (long) nu.length, _r, (long) r.length, p, _c, (long) c.length, _out, _detail);
+            final int _status = Native.call("rm_gum_uncertainty_budget_f32", "ppplplplplfplpp", _model, MemorySegment.NULL, _x, (long) x.length, _u, (long) u.length, _nu, (long) nu.length, _r, (long) r.length, p, _c, (long) c.length, _out, _detail);
             Native.copyBack(_c, c);
             _cb.rethrow();
             Native.check(_status, _detail);
@@ -1794,7 +1794,7 @@ public final class Gum {
             final MemorySegment _work = Native.in(_arena, work);
             final MemorySegment _values = Native.in(_arena, values);
             final MemorySegment _out = Native.bytes(_arena, 48);
-            final int _status = Native.call("rm_gum_monte_carlo_fixed_correlated", "pplplpdplplpp", _model, _mean, (long) mean.length, _v, (long) v.length, _rng, p, _work, (long) work.length, _values, (long) values.length, _out, _detail);
+            final int _status = Native.call("rm_gum_monte_carlo_fixed_correlated", "ppplplppdplplpp", _model, MemorySegment.NULL, _mean, (long) mean.length, _v, (long) v.length, _rng, MemorySegment.NULL, p, _work, (long) work.length, _values, (long) values.length, _out, _detail);
             Native.copyBack(_work, work);
             Native.copyBack(_values, values);
             _cb.rethrow();
@@ -1827,7 +1827,7 @@ public final class Gum {
             final MemorySegment _work = Native.in(_arena, work);
             final MemorySegment _values = Native.in(_arena, values);
             final MemorySegment _out = Native.bytes(_arena, 24);
-            final int _status = Native.call("rm_gum_monte_carlo_fixed_correlated_f32", "pplplpfplplpp", _model, _mean, (long) mean.length, _v, (long) v.length, _rng, p, _work, (long) work.length, _values, (long) values.length, _out, _detail);
+            final int _status = Native.call("rm_gum_monte_carlo_fixed_correlated_f32", "ppplplppfplplpp", _model, MemorySegment.NULL, _mean, (long) mean.length, _v, (long) v.length, _rng, MemorySegment.NULL, p, _work, (long) work.length, _values, (long) values.length, _out, _detail);
             Native.copyBack(_work, work);
             Native.copyBack(_values, values);
             _cb.rethrow();
