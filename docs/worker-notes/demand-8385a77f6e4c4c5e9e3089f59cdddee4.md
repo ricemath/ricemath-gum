@@ -5,3 +5,4 @@ The merged implementation retains the extra provenance row; I restored PROVENANC
 Focused tests passed: 3 Python wheel checks and 5 Rust documentation-check tests. Workflow checks found no retired runners, native CPU flags or external reusable workflows. The full gate is running; an exact publish-job comparison needs inspection.
 The publish YAML is unchanged; the old file only adds a trailing KIT NOTE artifact. All saved template workflows match their pinned copies. Running the Rust test binary with python3 unavailable printed five SKIP reasons and passed.
 The gate passed prerequisites, workflow checks, fixture/spec checks, Rust/ARM64 lint checks and C/JavaScript/Python/shell lint checks. It is compiling workspace tests. No additional source change is needed so far.
+Workspace test compilation continues without a reported failure. The focused tests and provenance comparison are green; I am waiting for the required full gate.
