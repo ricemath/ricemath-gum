@@ -7,3 +7,4 @@ The publish YAML is unchanged; the old file only adds a trailing KIT NOTE artifa
 The gate passed prerequisites, workflow checks, fixture/spec checks, Rust/ARM64 lint checks and C/JavaScript/Python/shell lint checks. It is compiling workspace tests. No additional source change is needed so far.
 Workspace test compilation continues without a reported failure. The focused tests and provenance comparison are green; I am waiting for the required full gate.
 The gate remains in workspace compilation with no new output or failure. I am checking active processes while keeping the required two-job build limit.
+Workspace tests and 51 Rust doctests passed. The gate is compiling the SIMD test configuration next. Provenance remains identical to the merged base.
