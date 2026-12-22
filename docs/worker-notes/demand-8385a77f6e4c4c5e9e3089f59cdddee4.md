@@ -16,3 +16,4 @@ The no_std build continues without additional output. I am waiting for the requi
 Host no_std tests, 51 doctests, rustdoc, the microcontroller build and 544 C smoke checks passed. The gate is continuing through binding and package checks.
 The C static/shared examples and microcontroller C library build passed. The R package built and installed; its fixture replay is running. No gate failure has appeared.
 The gate stopped at staticcheck because its default cache is on a read-only filesystem. R tests passed (21 checks). I will rerun the same gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no repository configuration change is needed.
+The full gate rerun is in progress with writable tool caches. The change remains limited to restoring provenance and retaining the two authorized test adjustments.
