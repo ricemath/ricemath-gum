@@ -28,3 +28,4 @@ The standalone Perl package passed. WebAssembly compiled and passed its type che
 WebAssembly replay passed 3833 equal-bit rows and Fortran checks passed. Python lint found an overlong docstring in the authorized wheel test; I shortened it. A separate pre-existing magic-number finding in test_readme.py is outside this task's scope.
 The shortened wheel-test docstring passes focused ruff and format checks, and all three focused wheel tests passed again. The full gate continues past its nonblocking pre-existing Python lint finding.
 The pyo3 build checks passed and the full Python suite is running, with most tests already passing. Focused wheel lint, format and tests remain green after the docstring correction.
+The Python suite continues to report passing tests. I am waiting for the remaining slow replay checks and the wheel installation tests without altering their coverage.
