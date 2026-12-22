@@ -23,3 +23,4 @@ Go race-test execution is still pending without new output or failures. I am kee
 Go race tests and benchmark smoke checks passed. The gate is running Go cross builds and the standalone-module check before the other bindings.
 Go cross builds and standalone tests passed. Ada built and proved all 31 checks; the gate skipped unavailable gnatcheck as configured and is compiling Ada unit tests.
 All 15 Ada tests passed. Perl syntax and lint checks passed; its formatting and test stages are next. The gate has no code-related failures.
+All 430 Perl tests passed. The standalone Perl distribution checks are running before the Python, WebAssembly and desktop integration checks.
