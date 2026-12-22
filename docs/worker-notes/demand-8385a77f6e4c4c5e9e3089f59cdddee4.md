@@ -26,3 +26,4 @@ All 15 Ada tests passed. Perl syntax and lint checks passed; its formatting and 
 All 430 Perl tests passed. The standalone Perl distribution checks are running before the Python, WebAssembly and desktop integration checks.
 The standalone Perl package passed. WebAssembly compiled and passed its type checks; Node fixture replay is running next.
 WebAssembly replay passed 3833 equal-bit rows and Fortran checks passed. Python lint found an overlong docstring in the authorized wheel test; I shortened it. A separate pre-existing magic-number finding in test_readme.py is outside this task's scope.
+The shortened wheel-test docstring passes focused ruff and format checks, and all three focused wheel tests passed again. The full gate continues past its nonblocking pre-existing Python lint finding.
