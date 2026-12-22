@@ -30,3 +30,4 @@ The shortened wheel-test docstring passes focused ruff and format checks, and al
 The pyo3 build checks passed and the full Python suite is running, with most tests already passing. Focused wheel lint, format and tests remain green after the docstring correction.
 The Python suite continues to report passing tests. I am waiting for the remaining slow replay checks and the wheel installation tests without altering their coverage.
 All 166 Python package tests passed. Maturin built the ABI3 wheel; the gate is checking installation and fixture replay against that wheel.
+Installed-wheel fixture replay is still running and reporting passes. This verifies the GUM replay retained in the copied workflow.
