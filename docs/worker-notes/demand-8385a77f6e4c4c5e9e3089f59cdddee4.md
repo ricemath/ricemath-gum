@@ -19,3 +19,4 @@ The gate stopped at staticcheck because its default cache is on a read-only file
 The full gate rerun is in progress with writable tool caches. The change remains limited to restoring provenance and retaining the two authorized test adjustments.
 The rerun passed the Rust and C checks again and progressed through the R stage with writable caches configured. I am waiting for the remaining gate output.
 Writable cache settings resolved the sandbox failure: Go static analysis reported zero issues. The gate continues with Go race tests and the remaining bindings.
+Go race-test execution is still pending without new output or failures. I am keeping the same gate run active and making no further implementation changes.
