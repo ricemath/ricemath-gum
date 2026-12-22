@@ -44,7 +44,7 @@ def test_maturin_build_config() -> None:
 
 
 def test_wheel_workflow_has_no_publish() -> None:
-    """Given wheels.yml, then the maturin module builds the template platforms, with no publish/secret."""
+    """Given wheels.yml, then maturin builds all template platforms with no publish or secret."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     _check("python -m maturin build" in text, "the maturin module does not build")
     _check("cibuildwheel" not in text, "cibuildwheel is still used")
