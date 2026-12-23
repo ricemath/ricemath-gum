@@ -24,3 +24,4 @@ Rerun passed the Java section again and reached the remaining binding checks. Th
 Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues; the original sandbox cache error is resolved. Remaining binding tests are running without source changes.
 Go race tests and benchmarks passed, followed by cross-build checks. The gate is continuing through the remaining language/tool integrations; task implementation remains unchanged.
 Go cross builds completed and the gate reached Perl lint/tests. No remaining implementation changes are planned; waiting for the declared gate to finish.
+Perl replay tests are progressing successfully through generated numerical fixtures. Full-gate verification is the sole remaining step; Maven CI execution remains outside this offline run.
