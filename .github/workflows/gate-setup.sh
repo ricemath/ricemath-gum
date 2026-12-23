@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 sudo apt-get update
 sudo apt-get install -y build-essential gfortran clang-tidy cppcheck gcc-mingw-w64-x86-64 \
-  octave-dev octave wine wine64 cpanminus python3-venv default-jdk-headless
+  octave-dev octave wine wine64 cpanminus python3-venv
 # Keep Perl tools ahead of the system packages.
 export PATH="$HOME/perl5/bin:$PATH"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"

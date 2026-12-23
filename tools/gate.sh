@@ -24,7 +24,7 @@ require_target() {
 }
 
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
-  golangci-lint gfortran javac java fpm mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic \
+  golangci-lint gfortran fpm mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic \
   perltidy podchecker prove python3 ruff rustup staticcheck tsc wine \
   x86_64-w64-mingw32-gcc eslint prettier; do
   require_tool "$tool"

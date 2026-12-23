@@ -3,8 +3,10 @@
 # repository root after the C library is built (target/release). Offline.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+for tool in javac java; do
+  command -v "$tool" >/dev/null 2>&1 || { printf "java: required tool %s is not installed\n" "$tool" >&2; exit 1; }
+done
 OUT=target/java/classes
-rm -rf target/java
 mkdir -p "$OUT"
 find java/src -name '*.java' | sort > target/java/files.txt
 # -restricted is off: the foreign function calls are restricted by design and run with
@@ -14,7 +16,7 @@ LIB="target/release/libricemath_gum_capi.so"
 [ -f "$LIB" ] || LIB="target/release/libricemath_gum_capi.dylib"
 for test in CoverageTest ReplayTest ErrorsTest ThreadsTest; do
   printf 'java: %s\n' "$test"
-  timeout 300 java -Dricemath.gum.lib="$LIB" --enable-native-access=ALL-UNNAMED \
+  timeout 55 java -Dricemath.gum.lib="$LIB" --enable-native-access=ALL-UNNAMED \
     -cp "$OUT" "com.ricemath.gum.$test"
 done
 printf 'java: all tests passed\n'
