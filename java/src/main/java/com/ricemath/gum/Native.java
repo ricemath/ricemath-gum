@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -31,7 +32,18 @@ final class Native {
     }
 
     private static SymbolLookup load() {
-        final String expected = System.mapLibraryName(LIBRARY);
+        final String osName = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+        final String os = osName.startsWith("windows") ? "windows"
+                : osName.startsWith("mac") ? "macos" : osName.equals("linux") ? "linux" : osName;
+        final String archName = System.getProperty("os.arch").toLowerCase(Locale.ROOT);
+        final String arch = switch (archName) {
+            case "amd64", "x86_64" -> "x86_64";
+            case "arm64", "aarch64" -> "aarch64";
+            default -> archName;
+        };
+        final String platform = os + "-" + arch;
+        final String expected = os.equals("windows") ? LIBRARY + ".dll"
+                : "lib" + LIBRARY + (os.equals("macos") ? ".dylib" : ".so");
         final List<String> tried = new ArrayList<>();
         final String property = System.getProperty(PROPERTY);
         if (property != null && !property.isEmpty()) {
@@ -49,30 +61,55 @@ final class Native {
                 return found.get();
             }
         }
-        try (InputStream in = Native.class.getResourceAsStream("/com/ricemath/gum/native/" + expected)) {
+        final String resource = "/native/" + platform + "/" + expected;
+        tried.add("jar resource " + resource);
+        try (InputStream in = Native.class.getResourceAsStream(resource)) {
             if (in != null) {
-                final Path dir = Files.createTempDirectory("ricemath-gum");
-                final Path file = dir.resolve(expected);
-                Files.copy(in, file);
-                file.toFile().deleteOnExit();
-                dir.toFile().deleteOnExit();
-                tried.add("library packed in the jar");
-                final Optional<SymbolLookup> found = open(file);
-                if (found.isPresent()) {
-                    return found.get();
-                }
+                return unpack(in, expected);
             }
-        } catch (IOException e) {
-            tried.add("library packed in the jar (" + e.getMessage() + ")");
+        } catch (IOException | IllegalArgumentException e) {
+            tried.add("jar extraction (" + e.getMessage() + ")");
         }
         try {
             return SymbolLookup.libraryLookup(expected, Arena.global());
         } catch (IllegalArgumentException e) {
             tried.add("system library path");
         }
-        throw new UnsatisfiedLinkError("ricemath-gum: cannot load the C library. Set the system property "
+        throw new UnsatisfiedLinkError("ricemath-gum: cannot load the C library for "
+                + platform + ". Set the system property "
                 + PROPERTY + " (or the environment variable " + ENVIRONMENT + ") to the path of the file "
                 + expected + ". Tried: " + String.join("; ", tried));
+    }
+
+    private static SymbolLookup unpack(final InputStream in, final String expected) throws IOException {
+        final Path dir = Files.createTempDirectory("ricemath-gum-");
+        final Path file = dir.resolve(expected);
+        final Arena arena = Arena.ofShared();
+        try {
+            Files.copy(in, file);
+            final SymbolLookup lookup = SymbolLookup.libraryLookup(file, arena);
+            // Unload first so Windows permits deletion of the DLL. This arena owns the handle.
+            Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                arena.close();
+                cleanup(file, dir);
+            }, "ricemath-gum-cleanup"));
+            return lookup;
+        } catch (IOException | RuntimeException | Error e) {
+            arena.close();
+            cleanup(file, dir);
+            throw e;
+        }
+    }
+
+    private static void cleanup(final Path file, final Path dir) {
+        try {
+            Files.deleteIfExists(file);
+            Files.deleteIfExists(dir);
+        } catch (IOException e) {
+            // Retry at VM exit if another process still has the file open.
+            dir.toFile().deleteOnExit();
+            file.toFile().deleteOnExit();
+        }
     }
 
     private static Optional<SymbolLookup> open(final Path path) {
