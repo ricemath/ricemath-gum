@@ -15,7 +15,27 @@ It follows the GUM, the Guide to the Expression of Uncertainty in Measurement, a
 
 ## Install
 
-The assembly targets `net10.0`. It has no package dependency. It calls the C library `ricemath_gum_capi`, so you need that file:
+Add the package. It has no package dependency and holds the C library, so you install nothing else:
+
+```text
+dotnet add package RiceMath.Gum
+```
+
+The package targets `net10.0`. It holds the C library in `runtimes/<rid>/native/` for these platforms:
+
+| Platform | RID |
+| --- | --- |
+| Linux, x86-64 | `linux-x64` |
+| Linux, Arm64 | `linux-arm64` |
+| macOS, Intel | `osx-x64` |
+| macOS, Apple silicon | `osx-arm64` |
+| Windows, x86-64 | `win-x64` |
+| Windows, Arm64 | `win-arm64` |
+
+Every one of these platforms is built by `.github/workflows/c-release.yml` or `.github/workflows/release-ci.yml`, so none is missing.
+On any other platform (for example 32-bit or Linux with musl) the package has no library: build it yourself (below) and set `RICEMATH_GUM_LIB`.
+
+To build from source instead:
 
 ```text
 cargo build --release -p ricemath-gum-capi
