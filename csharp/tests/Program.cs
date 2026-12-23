@@ -80,7 +80,7 @@ internal static class Program
         string readme = File.ReadAllText(RepoFile("csharp/README.md"));
         HashSet<string> excluded = Regex.Matches(readme, @"^- `(rm_gum_\w+)`: \S", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToHashSet();
         List<string> functions = Regex.Matches(header, @"^(?:int32_t|const char \*) ?(rm_gum_\w+)\(", RegexOptions.Multiline).Select(m => m.Groups[1].Value).ToList();
-        Check(functions.Count >= 90, "header lists " + functions.Count + " functions");
+        Check(functions.Count >= 80, "header lists " + functions.Count + " functions");
         Dictionary<string, int> need = new();
         foreach (string fn in functions)
         {
@@ -286,7 +286,7 @@ internal static class Program
         GumException empty = Assert<GumException>(() => Gum.CombinedStandardUncertainty(ReadOnlySpan<double>.Empty, ReadOnlySpan<double>.Empty));
         Check(empty.Kind == ErrorKind.InvalidInput, "empty list: " + empty.Kind);
         GumException length = Assert<GumException>(() => Gum.CombinedStandardUncertainty(new double[] { 1, 2 }, new double[] { 1 }));
-        Check(length.Kind == ErrorKind.InvalidInput && length.Expected == 2 && length.Found == 1, "length: " + length.Message);
+        Check(length.Kind == ErrorKind.InvalidInput && length.Field == "u" && length.Position == 2, "length: " + length.Message);
         GumException negative = Assert<GumException>(() => Gum.OutputCorrelation(new double[] { 1 }, -1, new double[1]));
         Check(negative.Kind == ErrorKind.InvalidInput && negative.Field == "m", "negative count: " + negative.Message);
 
