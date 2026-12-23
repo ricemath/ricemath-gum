@@ -20,3 +20,4 @@ Full gate passed no_std tests, Rust documentation, microcontroller build, C gene
 Full gate passed all final Java tests, jar replay, metadata validation, missing-platform error and cleanup checks, then moved into R and subsequent bindings. No code changes needed during gate execution.
 Full gate stopped in Go staticcheck because its default cache is read-only in this sandbox. Java and R sections passed. Rerunning unchanged gate with XDG_CACHE_HOME under target/ to keep tool cache writes in the checkout.
 The gate rerun uses only a writable local cache override; no repository checks or configuration were weakened. Waiting for its final result after the sandbox-only cache failure.
+Rerun passed the Java section again and reached the remaining binding checks. The source is complete; only full-gate validation remains.
