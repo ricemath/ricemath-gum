@@ -1,0 +1,257 @@
+name: Maven Central
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_TERM_COLOR: never
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+concurrency:
+  group: maven-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            platform: linux-x86_64
+            file: libricemath_gum_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            file: libricemath_gum_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            platform: macos-x86_64
+            file: libricemath_gum_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            platform: macos-aarch64
+            file: libricemath_gum_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            platform: windows-x86_64
+            file: ricemath_gum_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - name: Fetch locked dependencies and build on the native runner
+        env:
+          TARGET: ${{ matrix.target }}
+          PLATFORM: ${{ matrix.platform }}
+          LIBRARY: ${{ matrix.file }}
+        run: |
+          cargo fetch --locked --target "$TARGET"
+          nice -n 10 cargo build --offline --locked --release -j 2 --target "$TARGET" -p ricemath-gum-capi
+          mkdir -p "staged/native/$PLATFORM"
+          cp "target/$TARGET/release/$LIBRARY" "staged/native/$PLATFORM/"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-native-${{ matrix.platform }}
+          path: staged/native
+          if-no-files-found: error
+
+  package:
+    needs: native
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Select the runner's Java 25
+        run: |
+          java_home="JAVA_HOME_25_${RUNNER_ARCH}"
+          test -n "${!java_home:-}" || { echo 'ERROR: runner needs Java 25' >&2; exit 1; }
+          echo "JAVA_HOME=${!java_home}" >> "$GITHUB_ENV"
+          echo "${!java_home}/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: java-native-*
+          merge-multiple: true
+          path: java/src/main/resources/native
+      - name: Check the version and complete platform set
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          import tomllib
+          import xml.etree.ElementTree as ET
+          version = tomllib.loads(Path('Cargo.toml').read_text())['package']['version']
+          pom = ET.parse('java/pom.xml').getroot()
+          assert pom.findtext('{http://maven.apache.org/POM/4.0.0}version') == version
+          if os.environ['GITHUB_EVENT_NAME'] == 'push':
+              assert os.environ['GITHUB_REF_NAME'] == 'v' + version, 'tag must match Maven and Cargo version'
+          base = Path('java/src/main/resources/native')
+          expected = {'linux-x86_64/libricemath_gum_capi.so', 'linux-aarch64/libricemath_gum_capi.so',
+                      'macos-x86_64/libricemath_gum_capi.dylib', 'macos-aarch64/libricemath_gum_capi.dylib',
+                      'windows-x86_64/ricemath_gum_capi.dll'}
+          assert {p.relative_to(base).as_posix() for p in base.rglob('*') if p.is_file()} == expected
+          assert all((base / p).stat().st_size > 0 for p in expected)
+          PY
+      - name: Build the jar, source jar and javadoc jar
+        run: mvn --batch-mode --no-transfer-progress -f java/pom.xml package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-maven
+          path: |
+            java/target/*.jar
+            java/pom.xml
+          if-no-files-found: error
+
+  replay:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+          - os: ubuntu-24.04-arm
+          - os: macos-15-intel
+          - os: macos-15
+          - os: windows-2025
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Select the runner's Java 25
+        run: |
+          java_home="JAVA_HOME_25_${RUNNER_ARCH}"
+          test -n "${!java_home:-}" || { echo 'ERROR: runner needs Java 25' >&2; exit 1; }
+          echo "JAVA_HOME=${!java_home}" >> "$GITHUB_ENV"
+          echo "${!java_home}/bin" >> "$GITHUB_PATH"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: java-maven
+          path: staged
+      - name: Replay from the assembled jar with no installed C library
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          library="$PWD/staged/target/ricemath-gum-$version.jar"
+          test -s "$library"
+          mkdir -p target/java-tests target/java-tmp
+          javac --release 22 -Xlint:all,-restricted -Werror -cp "$library" -d target/java-tests java/src/test/java/com/ricemath/gum/*.java
+          separator=:
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            library=$(cygpath -w "$library")
+            separator=';'
+          fi
+          unset RICEMATH_GUM_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS
+          for test in CoverageTest ReplayTest ErrorsTest ThreadsTest; do
+            java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Djava.io.tmpdir=target/java-tmp \
+              -cp "$library${separator}target/java-tests" "com.ricemath.gum.$test" jar-loader
+          done
+          java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+            -cp "$library${separator}target/java-tests" com.ricemath.gum.ErrorsTest missing-platform
+          test -z "$(find target/java-tmp -mindepth 1 -print -quit)"
+
+  publish:
+    needs: [package, replay]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: maven-central
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: java-maven
+          path: staged
+      - name: Sign the tested artifacts and publish the Central bundle unless already present
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_PRIVATE_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64
+          import hashlib
+          import io
+          import os
+          from pathlib import Path
+          import subprocess
+          import tempfile
+          import tomllib
+          import urllib.error
+          import urllib.request
+          import uuid
+          import zipfile
+
+          version = tomllib.loads(Path('Cargo.toml').read_text())['package']['version']
+          assert os.environ['GITHUB_REF_NAME'] == 'v' + version
+          name = 'ricemath-gum-' + version
+          coordinate = 'com/ricemath/ricemath-gum/' + version + '/'
+          existing = 'https://repo.maven.apache.org/maven2/' + coordinate + name + '.pom'
+          try:
+              with urllib.request.urlopen(urllib.request.Request(existing, method='HEAD'), timeout=30):
+                  print(version + ' already on Maven Central; nothing to publish')
+              raise SystemExit(0)
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+          for key in ('MAVEN_CENTRAL_USERNAME', 'MAVEN_CENTRAL_PASSWORD',
+                      'MAVEN_GPG_PRIVATE_KEY', 'MAVEN_GPG_PASSPHRASE'):
+              if not os.environ.get(key):
+                  raise SystemExit('ERROR: missing Maven Central secret: ' + key)
+          artifacts = {name + '.pom': Path('staged/pom.xml').read_bytes()}
+          for suffix in ('.jar', '-sources.jar', '-javadoc.jar'):
+              artifacts[name + suffix] = Path('staged/target/' + name + suffix).read_bytes()
+          with tempfile.TemporaryDirectory() as temporary:
+              home = Path(temporary)
+              home.chmod(0o700)
+              gpg = ['gpg', '--homedir', str(home), '--batch', '--yes']
+              subprocess.run(gpg + ['--import'], input=os.environ['MAVEN_GPG_PRIVATE_KEY'].encode(),
+                             check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+              for filename, content in list(artifacts.items()):
+                  path = home / filename
+                  path.write_bytes(content)
+                  subprocess.run(gpg + ['--pinentry-mode', 'loopback', '--passphrase-fd', '0',
+                                       '--armor', '--detach-sign', str(path)],
+                                 input=os.environ['MAVEN_GPG_PASSPHRASE'].encode() + b'\n', check=True)
+                  artifacts[filename + '.asc'] = Path(str(path) + '.asc').read_bytes()
+          bundle = io.BytesIO()
+          with zipfile.ZipFile(bundle, 'w', zipfile.ZIP_DEFLATED) as archive:
+              for filename, content in artifacts.items():
+                  archive.writestr(coordinate + filename, content)
+                  if not filename.endswith('.asc'):
+                      for algorithm in ('md5', 'sha1'):
+                          archive.writestr(coordinate + filename + '.' + algorithm,
+                                           hashlib.new(algorithm, content).hexdigest())
+          boundary = uuid.uuid4().hex
+          body = ('--' + boundary + '\r\nContent-Disposition: form-data; name="bundle"; filename="bundle.zip"'
+                  + '\r\nContent-Type: application/zip\r\n\r\n').encode() + bundle.getvalue()
+          body += ('\r\n--' + boundary + '--\r\n').encode()
+          token = base64.b64encode((os.environ['MAVEN_CENTRAL_USERNAME'] + ':'
+                                   + os.environ['MAVEN_CENTRAL_PASSWORD']).encode()).decode()
+          request = urllib.request.Request(
+              'https://central.sonatype.com/api/v1/publisher/upload?publishingType=AUTOMATIC',
+              data=body, headers={'Authorization': 'Bearer ' + token,
+                                  'Content-Type': 'multipart/form-data; boundary=' + boundary})
+          with urllib.request.urlopen(request, timeout=120) as response:
+              print('Central deployment submitted: ' + response.read().decode())
+          PY

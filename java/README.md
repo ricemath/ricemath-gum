@@ -7,6 +7,28 @@ Java foreign function API. It needs Java 22 or later (the tests ran on Java 25).
 `com.ricemath.gum.Gum` holds one static method for each function of the C header. A function of
 the C header with the suffix `_f32` is the overload of the same method that takes `float`.
 
+## Dependency
+
+Maven (Java 22 or later):
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-gum</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-gum:0.1.2'
+```
+
+The jar includes the C library for Linux x86_64 and aarch64, macOS x86_64 and aarch64,
+and Windows x86_64. No separate C library installation is needed on these platforms.
+Windows aarch64 is not bundled. The Java binding has no Java dependencies.
+
 ## Use
 
 ```java
@@ -24,10 +46,13 @@ The loader tries these places in order:
 
 1. the system property `ricemath.gum.lib` (a path to the shared library);
 2. the environment variable `RICEMATH_GUM_LIB` (a path);
-3. a copy packed in the jar at `/com/ricemath/gum/native/`;
+3. a copy packed in the jar at `native/<os>-<arch>/<file>`;
 4. the system library path (`ricemath_gum_capi`).
 
-If no place works, the first call throws an error that lists each place that was tried. Build the
+The loader maps `amd64` to `x86_64` and `arm64` to `aarch64`. It extracts the matching
+resource to a private temporary directory, loads it, and unloads and removes it at JVM shutdown.
+If no place works, the first call throws an error that names the platform and
+`ricemath.gum.lib`, and lists each place that was tried. Build the
 library with `cargo build --release -p ricemath-gum-capi`; the file is
 `target/release/libricemath_gum_capi.so` (`.dylib` on macOS, `.dll` on Windows).
 
@@ -65,3 +90,16 @@ kind and `errorKindName(code)` returns its C name, including `"ok"` for a succes
 The fixtures are made by `tools/oracle`, not typed by hand. The foreign function calls are
 "restricted" methods of Java; the check turns that one lint off and the tests run with
 `--enable-native-access`.
+
+The gate also checks Maven metadata against `Cargo.toml`, builds a jar with the `jar` tool,
+and runs all four tests using that jar with no library override or library search path.
+It checks an unsupported platform error and verifies that extraction files are removed at shutdown.
+The gate downloads nothing and needs no Maven plugins.
+
+`.github/workflows/maven.yml` builds the native libraries on the same five runners as
+`c-release.yml`, packages them with Maven, and replays the assembled jar on each runner.
+A manual run builds and tests only. A matching `v<version>` tag can publish from the
+`maven-central` environment after every replay passes. It requires the environment secrets
+`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` (Central user token credentials),
+`MAVEN_GPG_PRIVATE_KEY` (an armored signing key) and `MAVEN_GPG_PASSPHRASE`.
+An existing version on Maven Central is skipped. No credentials are needed for manual runs.
