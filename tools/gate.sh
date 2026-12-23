@@ -366,6 +366,11 @@ bash tools/java_check.sh
 step "C# binding: dotnet build (no package source), format check, then the C# tests"
 bash csharp/check.sh
 
+step "C# package: nuget.yml check, dotnet pack into target/, replay against the local package (no library variable)"
+python3 -I csharp/check_nuget_workflow.py --self-test
+python3 -I csharp/check_nuget_workflow.py .github/workflows/nuget.yml
+bash csharp/pack-check.sh
+
 step "Java jar: Maven metadata and Cargo version (offline)"
 python3 -I - <<'PYTHON'
 import pathlib

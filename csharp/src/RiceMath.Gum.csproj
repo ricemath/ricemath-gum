@@ -7,5 +7,22 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AssemblyName>RiceMath.Gum</AssemblyName>
     <RootNamespace>RiceMath.Gum</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageId>RiceMath.Gum</PackageId>
+    <Version Condition="'$(Version)' == '' or '$(Version)' == '1.0.0'">0.1.2</Version>
+    <Authors>RiceMath</Authors>
+    <Description>Measurement uncertainty by the GUM and its Monte Carlo supplement, for C#, F# and Visual Basic. The package holds the C library for Linux, macOS and Windows.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-gum</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>uncertainty;gum;metrology;monte-carlo;measurement</PackageTags>
+    <!-- Folder with runtimes/&lt;rid&gt;/native/ files to put in the package. -->
+    <GumRuntimes Condition="'$(GumRuntimes)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/runtimes/</GumRuntimes>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(GumRuntimes)**/*" Pack="true" PackagePath="/" Visible="false" />
+  </ItemGroup>
 </Project>
