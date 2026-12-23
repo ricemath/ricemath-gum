@@ -13,3 +13,4 @@
 Fixed gate-prerequisites.mjs (javac/java in fake tools + provider) and gate-setup.sh (default-jdk-headless); node prereq tests 163 pass; full gate running.
 - 2026-12-23T02:12:05Z launcher: no commit for 60 s; 727 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-9495a1a7a8db4dada3f31fd25b92569e.md.
 - 2026-12-23T02:13:06Z launcher: no commit for 60 s; 787 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-9495a1a7a8db4dada3f31fd25b92569e.md.
+- 2026-12-23T02:14:06Z launcher: no commit for 60 s; 848 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, docs/worker-notes/demand-9495a1a7a8db4dada3f31fd25b92569e.md.
