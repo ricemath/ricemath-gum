@@ -10,7 +10,7 @@ VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
 [ -n "$VERSION" ] || { printf "pack-check: no version in Cargo.toml\n" >&2; exit 1; }
 PKG="$PWD/target/csharp/pkg"
 if [ "${GUM_TEST_ONLY:-}" != 1 ]; then
-RUNTIMES="${1:-}"
+  RUNTIMES="${1:-}"
   if [ -z "$RUNTIMES" ]; then
     case "$(uname -s)-$(uname -m)" in
       Linux-x86_64) RID=linux-x64; FILE=libricemath_gum_capi.so ;;
@@ -30,6 +30,7 @@ NUPKG="$PKG/RiceMath.Gum.$VERSION.nupkg"
 python3 -I csharp/check_package.py "$NUPKG" "$VERSION" ${GUM_REQUIRED_RIDS:-}
 unset RICEMATH_GUM_LIB
 # A fresh package cache per package content, so a stale cached copy of the same version is never used.
-CACHE="$PWD/target/csharp/packages/$(sha256sum "$NUPKG" | cut -c1-16)"
+CACHE="$PWD/target/csharp/packages/$(python3 -I -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest()[:16])' "$NUPKG")"
 dotnet build csharp/package-tests/RiceMath.Gum.PackageTests.csproj -nologo -warnaserror -p:GumVersion="$VERSION" -p:GumPackages="$PKG" -p:RestorePackagesPath="$CACHE"
-timeout 55 dotnet target/csharp/bin/RiceMath.Gum.PackageTests/Debug/net10.0/RiceMath.Gum.PackageTests.dll
+RUN=(dotnet target/csharp/bin/RiceMath.Gum.PackageTests/Debug/net10.0/RiceMath.Gum.PackageTests.dll)
+if command -v timeout >/dev/null 2>&1; then timeout 55 "${RUN[@]}"; else "${RUN[@]}"; fi
