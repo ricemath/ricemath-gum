@@ -363,6 +363,67 @@ node --test tests/gate-java.mjs
 step "Java binding: javac with warnings as errors, then the Java tests"
 bash tools/java_check.sh
 
+step "Java jar: Maven metadata and Cargo version (offline)"
+python3 -I - <<'PYTHON'
+import pathlib
+import tomllib
+import xml.etree.ElementTree as ET
+
+root = ET.parse("java/pom.xml").getroot()
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+def text(path):
+    return root.findtext("/".join("m:" + part for part in path.split("/")), namespaces=ns)
+
+version = tomllib.loads(pathlib.Path("Cargo.toml").read_text())["package"]["version"]
+assert text("groupId") == "com.ricemath", "Maven groupId"
+assert text("artifactId") == "ricemath-gum", "Maven artifactId"
+assert text("version") == version, "Maven version must equal Cargo.toml"
+for field in ("name", "description", "url", "developers/developer/name", "developers/developer/id",
+              "scm/connection", "scm/developerConnection", "scm/url"):
+    assert text(field), "Missing Maven Central field: " + field
+assert text("url") == "https://ricemath.com", "Maven URL"
+licenses = root.findall("m:licenses/m:license", ns)
+assert {item.findtext("m:name", namespaces=ns) for item in licenses} == {"MIT", "Apache-2.0"}
+assert all(item.findtext("m:url", namespaces=ns) for item in licenses), "Maven license URLs"
+assert not root.findall(".//m:dependencies/m:dependency", ns), "Java has no dependencies"
+for artifact, goal in (("maven-source-plugin", "jar-no-fork"), ("maven-javadoc-plugin", "jar")):
+    plugins = root.findall("m:build/m:plugins/m:plugin", ns)
+    assert any(item.findtext("m:artifactId", namespaces=ns) == artifact
+               and goal in [node.text for node in item.findall(".//m:goal", ns)] for item in plugins), artifact
+print("java: Maven Central metadata and Cargo version match")
+PYTHON
+
+step "Java jar: bundled library replay with no loader overrides"
+require_tool jar
+mkdir -p target/java
+JAVA_JAR_STAGE=$(mktemp -d target/java/jar.XXXXXX)
+mkdir -p "$JAVA_JAR_STAGE/main" "$JAVA_JAR_STAGE/test" "$JAVA_JAR_STAGE/tmp"
+mapfile -t java_main < <(find java/src/main/java -name '*.java' | sort)
+mapfile -t java_test < <(find java/src/test/java -name '*.java' | sort)
+javac --release 22 -Xlint:all,-restricted -Werror -d "$JAVA_JAR_STAGE/main" "${java_main[@]}"
+JAVA_PLATFORM=$(python3 -c 'import platform; print({"Linux":"linux", "Darwin":"macos", "Windows":"windows"}[platform.system()] + "-" + {"AMD64":"x86_64", "x86_64":"x86_64", "arm64":"aarch64", "aarch64":"aarch64"}[platform.machine()])')
+case "$JAVA_PLATFORM" in
+  windows-*) JAVA_LIB=ricemath_gum_capi.dll ;;
+  macos-*) JAVA_LIB=libricemath_gum_capi.dylib ;;
+  *) JAVA_LIB=libricemath_gum_capi.so ;;
+esac
+mkdir -p "$JAVA_JAR_STAGE/main/native/$JAVA_PLATFORM" "$JAVA_JAR_STAGE/main/META-INF"
+cp "target/release/$JAVA_LIB" "$JAVA_JAR_STAGE/main/native/$JAVA_PLATFORM/"
+cp LICENSE-MIT LICENSE-APACHE NOTICE "$JAVA_JAR_STAGE/main/META-INF/"
+JAVA_JAR="$PWD/$JAVA_JAR_STAGE/ricemath-gum.jar"
+jar --create --file "$JAVA_JAR" -C "$JAVA_JAR_STAGE/main" .
+javac --release 22 -Xlint:all,-restricted -Werror -cp "$JAVA_JAR" -d "$JAVA_JAR_STAGE/test" "${java_test[@]}"
+for java_test_name in CoverageTest ReplayTest ErrorsTest ThreadsTest; do
+  env -u RICEMATH_GUM_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+    timeout 55 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+    -Djava.io.tmpdir="$PWD/$JAVA_JAR_STAGE/tmp" -cp "$JAVA_JAR:$JAVA_JAR_STAGE/test" "com.ricemath.gum.$java_test_name"
+done
+env -u RICEMATH_GUM_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
+  timeout 55 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
+  -cp "$JAVA_JAR:$JAVA_JAR_STAGE/test" com.ricemath.gum.ErrorsTest missing-platform
+[ -z "$(find "$JAVA_JAR_STAGE/tmp" -mindepth 1 -print -quit)" ] || fail "Java loader left temporary files after shutdown"
+printf 'java: jar replay, missing platform, and shutdown cleanup passed\n'
+
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_gum_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
