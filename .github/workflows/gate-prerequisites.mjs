@@ -239,5 +239,5 @@ function packageCase(lines, stubStatus = 0) {
     return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c',
       `step() { :; }\n${gate.slice(start, end < 0 ? undefined : end)}`], {
       cwd: root, encoding: 'utf8', timeout: 5000,
-      env: { ...process.env, PA
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 13388 bytes)
+      env: { ...proc
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 13467 bytes)
