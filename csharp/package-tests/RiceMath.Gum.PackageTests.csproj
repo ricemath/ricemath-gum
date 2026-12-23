@@ -9,7 +9,6 @@
     <RootNamespace>RiceMath.Gum.Tests</RootNamespace>
     <GumPackages Condition="'$(GumPackages)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/pkg</GumPackages>
     <RestoreSources>$(GumPackages)</RestoreSources>
-    <RestorePackagesPath>$(MSBuildThisFileDirectory)../../target/csharp/packages</RestorePackagesPath>
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../tests/Program.cs" />

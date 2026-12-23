@@ -33,5 +33,7 @@ if printf '%s' "$NUSPEC" | grep -q '<dependency '; then printf "pack-check: the 
 unzip -l "$NUPKG" | grep -q ' runtimes/[a-z0-9-]*/native/' || { printf "pack-check: no native library in the package\n" >&2; exit 1; }
 unzip -l "$NUPKG" | grep -q 'lib/net10.0/RiceMath.Gum.xml' || { printf "pack-check: no XML documentation in the package\n" >&2; exit 1; }
 unset RICEMATH_GUM_LIB
-dotnet build csharp/package-tests/RiceMath.Gum.PackageTests.csproj -nologo -warnaserror -p:GumVersion="$VERSION" -p:GumPackages="$PKG"
+# A fresh package cache per package content, so a stale cached copy of the same version is never used.
+CACHE="$PWD/target/csharp/packages/$(sha256sum "$NUPKG" | cut -c1-16)"
+dotnet build csharp/package-tests/RiceMath.Gum.PackageTests.csproj -nologo -warnaserror -p:GumVersion="$VERSION" -p:GumPackages="$PKG" -p:RestorePackagesPath="$CACHE"
 timeout 55 dotnet target/csharp/bin/RiceMath.Gum.PackageTests/Debug/net10.0/RiceMath.Gum.PackageTests.dll
