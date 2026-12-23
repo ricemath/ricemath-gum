@@ -363,6 +363,9 @@ node --test tests/gate-java.mjs
 step "Java binding: javac with warnings as errors, then the Java tests"
 bash tools/java_check.sh
 
+step "C# binding: dotnet build (no package source), format check, then the C# tests"
+bash csharp/check.sh
+
 step "Java jar: Maven metadata and Cargo version (offline)"
 python3 -I - <<'PYTHON'
 import pathlib
