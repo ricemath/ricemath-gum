@@ -416,7 +416,7 @@ javac --release 22 -Xlint:all,-restricted -Werror -cp "$JAVA_JAR" -d "$JAVA_JAR_
 for java_test_name in CoverageTest ReplayTest ErrorsTest ThreadsTest; do
   env -u RICEMATH_GUM_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
     timeout 55 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
-    -Djava.io.tmpdir="$PWD/$JAVA_JAR_STAGE/tmp" -cp "$JAVA_JAR:$JAVA_JAR_STAGE/test" "com.ricemath.gum.$java_test_name"
+    -Djava.io.tmpdir="$PWD/$JAVA_JAR_STAGE/tmp" -cp "$JAVA_JAR:$JAVA_JAR_STAGE/test" "com.ricemath.gum.$java_test_name" jar-loader
 done
 env -u RICEMATH_GUM_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS \
   timeout 55 java --enable-native-access=ALL-UNNAMED -Djava.library.path= \

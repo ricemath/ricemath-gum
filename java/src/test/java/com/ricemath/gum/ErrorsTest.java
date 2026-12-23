@@ -8,9 +8,10 @@ public final class ErrorsTest {
     /**
      * Runs the test.
      *
-     * @param args optional missing-platform loader check
+     * @param args optional missing-platform or jar-loader check
+     * @throws java.io.IOException if extraction files cannot be inspected
      */
-    public static void main(final String[] args) {
+    public static void main(final String[] args) throws java.io.IOException {
         if (args.length > 0 && args[0].equals("missing-platform")) {
             // Initialize the platform linker before simulating an unsupported jar platform.
             java.lang.foreign.Linker.nativeLinker();
@@ -62,6 +63,24 @@ public final class ErrorsTest {
         check(ErrorKind.of(4) == ErrorKind.NULL_POINTER, "code 4");
         check(ErrorKind.of(5) == ErrorKind.PANIC, "code 5");
         check(ErrorKind.of(99) == ErrorKind.UNKNOWN_ERROR, "unknown code");
+        if (args.length > 0 && args[0].equals("jar-loader")) {
+            final java.nio.file.Path temporary = java.nio.file.Path.of(System.getProperty("java.io.tmpdir"));
+            try (var entries = java.nio.file.Files.list(temporary)) {
+                final var directories = entries.toList();
+                check(directories.size() == 1, "expected one process extraction directory: " + directories);
+                final var directory = directories.get(0);
+                check(directory.getFileName().toString().startsWith("ricemath-gum-"), "extraction directory name");
+                try (var libraries = java.nio.file.Files.list(directory)) {
+                    final var files = libraries.toList();
+                    check(files.size() == 1 && java.nio.file.Files.isRegularFile(files.get(0)), "extracted library");
+                }
+                if (java.nio.file.Files.getFileStore(directory).supportsFileAttributeView("posix")) {
+                    check(java.nio.file.Files.getPosixFilePermissions(directory).equals(
+                            java.nio.file.attribute.PosixFilePermissions.fromString("rwx------")),
+                            "temporary extraction directory must be private");
+                }
+            }
+        }
         System.out.println("ErrorsTest ok");
     }
 

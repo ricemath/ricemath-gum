@@ -163,7 +163,7 @@ jobs:
           unset RICEMATH_GUM_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH JAVA_TOOL_OPTIONS JDK_JAVA_OPTIONS _JAVA_OPTIONS
           for test in CoverageTest ReplayTest ErrorsTest ThreadsTest; do
             java --enable-native-access=ALL-UNNAMED -Djava.library.path= -Djava.io.tmpdir=target/java-tmp \
-              -cp "$library${separator}target/java-tests" "com.ricemath.gum.$test"
+              -cp "$library${separator}target/java-tests" "com.ricemath.gum.$test" jar-loader
           done
           java --enable-native-access=ALL-UNNAMED -Djava.library.path= \
             -cp "$library${separator}target/java-tests" com.ricemath.gum.ErrorsTest missing-platform
