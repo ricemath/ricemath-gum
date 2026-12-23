@@ -357,6 +357,9 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-gum-capi
 mkdir -p target/capi
 
+step "Java gate rejects compile errors and warnings; pages link to Java"
+node --test tests/gate-java.mjs
+
 step "Java binding: javac with warnings as errors, then the Java tests"
 bash tools/java_check.sh
 
