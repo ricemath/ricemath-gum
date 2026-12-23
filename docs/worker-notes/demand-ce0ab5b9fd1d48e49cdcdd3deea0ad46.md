@@ -29,3 +29,5 @@ Gate passed Perl and moved into Python extension formatting, lint and build chec
 Python extension checks passed and the ctypes package test suite is progressing without failures. Continuing the unchanged full gate through remaining integrations.
 All 166 Python package tests passed, and the mixed Python/Rust wheel built successfully. Gate is installing/replaying the wheel before later integrations.
 Gate reached MATLAB after the wheel and intervening binding checks. MATLAB style, lint and metrics passed; the MEX gateway build/tests are running. Source changes remain complete and unchanged.
+MATLAB/Octave and Excel checks passed. Gate is at its final XLL cross-build, static analysis and Wine harness checks; final result will be recorded next.
+Finished: XDG_CACHE_HOME="$PWD/target/gate-cache" nice -n 10 tools/gate.sh exited 0 and its final line was GATE GREEN. All five acceptance criteria are covered by the passing gate, Java jar replay/error/cleanup tests, and 13 Node regression tests. Maven packaging and cross-platform runner execution remain for CI because Maven plugins are unavailable offline; nothing was published, pushed, or tagged.
