@@ -1,0 +1,2 @@
+- `rm_gum_error_kind`: x
+- `rm_gum_error_kind_name`: x
