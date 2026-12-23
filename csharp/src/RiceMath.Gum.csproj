@@ -23,6 +23,6 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(GumRuntimes)runtimes/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
+    <None Include="$(GumRuntimes)**/*" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
 </Project>
