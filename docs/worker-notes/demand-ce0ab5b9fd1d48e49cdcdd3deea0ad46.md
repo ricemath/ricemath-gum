@@ -13,3 +13,4 @@ Reviewed artifact layout and platform paths: only production classes and the cur
 Strengthened jar checks to inspect the live extraction directory: exactly one library in a uniquely named directory, with owner-only rwx permissions on POSIX. Both gate and CI invoke this check before verifying shutdown removal.
 Final review is limited to task paths and the unchanged five-platform C matrix. Checking whether Maven plugins are available offline as an extra packaging check; the required offline jar build does not depend on Maven.
 The main Rust tests and doc tests passed. Full gate continues through feature/target variants; focused Java checks remain green including private-directory permissions and cleanup.
+Extra Maven execution could not use its default cache under the sandbox; retried with a checkout-local cache and offline mode. This does not affect the required jar-tool replay or metadata checks, which already pass.
