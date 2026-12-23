@@ -14,3 +14,4 @@ Strengthened jar checks to inspect the live extraction directory: exactly one li
 Final review is limited to task paths and the unchanged five-platform C matrix. Checking whether Maven plugins are available offline as an extra packaging check; the required offline jar build does not depend on Maven.
 The main Rust tests and doc tests passed. Full gate continues through feature/target variants; focused Java checks remain green including private-directory permissions and cleanup.
 Extra Maven execution could not use its default cache under the sandbox; retried with a checkout-local cache and offline mode. This does not affect the required jar-tool replay or metadata checks, which already pass.
+Offline Maven has no preloaded plugin cache, so Maven packaging is reserved for CI; the gate intentionally uses javac/jar instead. Full gate continues with Rust feature and target checks.
