@@ -47,3 +47,35 @@ test('Given the Java page, when language lines are checked, then they link to it
     assert.ok(line?.includes(link), `${file} must link to the Java page`);
   }
 });
+
+function checkMavenWorkflow(workflow) {
+  assert.match(workflow, /tags: \['v\*'\]/);
+  assert.match(workflow, /workflow_dispatch:/);
+  const publish = workflow.split(/^  publish:$/m)[1];
+  assert.ok(publish, 'publish job exists');
+  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.match(publish, /environment: maven-central/);
+  assert.match(publish, /needs: \[package, replay\]/);
+  assert.match(publish, /missing Maven Central secret/);
+  assert.match(publish, /already on Maven Central/);
+  for (const action of workflow.matchAll(/^\s*- uses: (.+)$/gm)) {
+    assert.match(action[1], /^[\w-]+\/[\w-]+@[0-9a-f]{40} # .+$/);
+    assert.doesNotMatch(action[1], /^ricemath\//);
+  }
+  const cRelease = readFileSync(new URL('.github/workflows/c-release.yml', repository), 'utf8');
+  for (const key of ['target', 'os']) {
+    const entries = (text) => [...text.matchAll(new RegExp(`^\\s+(?:- )?${key}: ([\\w.-]+)$`, 'gm'))]
+      .map((match) => match[1]);
+    assert.deepEqual([...new Set(entries(workflow))].sort(), entries(cRelease).sort());
+  }
+}
+
+test('Given maven.yml, when inspected, then the C matrix builds and only v tags publish after replay', () => {
+  checkMavenWorkflow(readFileSync(new URL('.github/workflows/maven.yml', repository), 'utf8'));
+});
+
+test('Given a manual publish or unpinned Maven action, when inspected, then validation rejects it', () => {
+  const workflow = readFileSync(new URL('.github/workflows/maven.yml', repository), 'utf8');
+  assert.throws(() => checkMavenWorkflow(workflow.replace("if: github.event_name == 'push' && ", 'if: ')));
+  assert.throws(() => checkMavenWorkflow(workflow.replace(/actions\/checkout@[0-9a-f]{40}/, 'actions/checkout@main')));
+});
