@@ -25,6 +25,26 @@ public final class Gum {
     }
 
     /**
+     * Returns the low byte of a C status code (dimensionless).
+     *
+     * @param code the C status code, including any argument position
+     * @return the numeric error kind; zero means success
+     */
+    public static int errorKind(final int code) {
+        return Native.call("rm_gum_error_kind", "i", code);
+    }
+
+    /**
+     * Returns the C name of a status kind, including "ok" for success.
+     *
+     * @param code the C status code (dimensionless)
+     * @return the static C error name, or "unknown" for an unrecognized kind
+     */
+    public static String errorKindName(final int code) {
+        return Native.errorKindName(code);
+    }
+
+    /**
      * Standard normal CDF.
      *
      * @param z the input z
@@ -639,7 +659,7 @@ public final class Gum {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
             final Callbacks _cb = new Callbacks();
-            final MemorySegment _model = _cb.model(_arena, model);
+            final MemorySegment _model = _cb.modelF32(_arena, model);
             final MemorySegment _inputs = Native.in(_arena, inputs);
             final MemorySegment _rng = _cb.random(_arena, rng);
             final float[] _xwork = new float[inputs.length];
@@ -701,7 +721,7 @@ public final class Gum {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
             final Callbacks _cb = new Callbacks();
-            final MemorySegment _model = _cb.model(_arena, model);
+            final MemorySegment _model = _cb.modelF32(_arena, model);
             final MemorySegment _inputs = Native.in(_arena, inputs);
             final MemorySegment _rng = _cb.random(_arena, rng);
             final float[] _xwork = new float[inputs.length];
@@ -754,7 +774,7 @@ public final class Gum {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
             final Callbacks _cb = new Callbacks();
-            final MemorySegment _model = _cb.taylor(_arena, model, 1);
+            final MemorySegment _model = _cb.taylorF32(_arena, model, 1);
             final MemorySegment _x = Native.in(_arena, x);
             final MemorySegment _c = Native.in(_arena, c);
             final MemorySegment _out = Native.bytes(_arena, 8);
@@ -804,7 +824,7 @@ public final class Gum {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
             final Callbacks _cb = new Callbacks();
-            final MemorySegment _model = _cb.taylor(_arena, model, 9);
+            final MemorySegment _model = _cb.taylorF32(_arena, model, 9);
             final MemorySegment _x = Native.in(_arena, x);
             final MemorySegment _out = Native.bytes(_arena, 8);
             final int _status = Native.call("rm_gum_mixed_derivatives_f32", "ppplllpp", _model, MemorySegment.NULL, _x, (long) x.length, (long) Native.size(i, "i"), (long) Native.size(j, "j"), _out, _detail);
@@ -1695,7 +1715,7 @@ public final class Gum {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
             final Callbacks _cb = new Callbacks();
-            final MemorySegment _model = _cb.taylor(_arena, model, 9);
+            final MemorySegment _model = _cb.taylorF32(_arena, model, 9);
             final MemorySegment _x = Native.in(_arena, x);
             final MemorySegment _u = Native.in(_arena, u);
             final MemorySegment _out = Native.bytes(_arena, 8);
@@ -1755,7 +1775,7 @@ public final class Gum {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
             final Callbacks _cb = new Callbacks();
-            final MemorySegment _model = _cb.taylor(_arena, model, 1);
+            final MemorySegment _model = _cb.taylorF32(_arena, model, 1);
             final MemorySegment _x = Native.in(_arena, x);
             final MemorySegment _u = Native.in(_arena, u);
             final MemorySegment _nu = Native.in(_arena, nu);
@@ -1820,7 +1840,7 @@ public final class Gum {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
             final Callbacks _cb = new Callbacks();
-            final MemorySegment _model = _cb.model(_arena, model);
+            final MemorySegment _model = _cb.modelF32(_arena, model);
             final MemorySegment _mean = Native.in(_arena, mean);
             final MemorySegment _v = Native.in(_arena, v);
             final MemorySegment _rng = _cb.random(_arena, rng);

@@ -120,10 +120,18 @@ final class Native {
     }
 
     static String version() {
+        return text("rm_gum_version", FunctionDescriptor.of(ValueLayout.ADDRESS));
+    }
+
+    static String errorKindName(final int code) {
+        return text("rm_gum_error_kind_name",
+                FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT), code);
+    }
+
+    private static String text(final String symbol, final FunctionDescriptor descriptor, final Object... args) {
         try {
-            final MethodHandle h = LINKER.downcallHandle(LOOKUP.find("rm_gum_version").orElseThrow(),
-                    FunctionDescriptor.of(ValueLayout.ADDRESS));
-            final MemorySegment text = (MemorySegment) h.invokeWithArguments();
+            final MethodHandle h = LINKER.downcallHandle(LOOKUP.find(symbol).orElseThrow(), descriptor);
+            final MemorySegment text = (MemorySegment) h.invokeWithArguments(args);
             return text.reinterpret(256).getString(0);
         } catch (RuntimeException | Error e) {
             throw e;

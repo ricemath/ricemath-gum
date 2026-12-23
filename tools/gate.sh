@@ -357,6 +357,12 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-gum-capi
 mkdir -p target/capi
 
+step "Java gate rejects compile errors and warnings; pages link to Java"
+node --test tests/gate-java.mjs
+
+step "Java binding: javac with warnings as errors, then the Java tests"
+bash tools/java_check.sh
+
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_gum_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
