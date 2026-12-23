@@ -26,7 +26,7 @@ dotnet pack csharp/src/RiceMath.Gum.csproj -nologo -c Release -p:Version="$VERSI
 NUPKG="$PKG/RiceMath.Gum.$VERSION.nupkg"
 [ -f "$NUPKG" ] || { printf "pack-check: %s is missing; the package version is not the Cargo.toml version\n" "$NUPKG" >&2; exit 1; }
 NUSPEC=$(unzip -p "$NUPKG" RiceMath.Gum.nuspec)
-for field in "<version>$VERSION</version>" '<license type="expression">MIT OR Apache-2.0</license>' '<readme>README.md</readme>' '<repository type="git" url="https://github.com/ricemath/ricemath-gum"' '<projectUrl>https://ricemath.com</projectUrl>'; do
+for field in "<version>$VERSION</version>" '<license type="expression">MIT OR Apache-2.0</license>' '<readme>README.md</readme>' '<repository type="git" url="https://github.com/ricemath/ricemath-gum"' '<projectUrl>https://ricemath.com/</projectUrl>'; do
   printf '%s' "$NUSPEC" | grep -qF "$field" || { printf "pack-check: nuspec lacks %s\n" "$field" >&2; exit 1; }
 done
 if printf '%s' "$NUSPEC" | grep -q '<dependency '; then printf "pack-check: the package has a dependency\n" >&2; exit 1; fi
