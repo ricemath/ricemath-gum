@@ -27,3 +27,4 @@ Go cross builds completed and the gate reached Perl lint/tests. No remaining imp
 Perl replay tests are progressing successfully through generated numerical fixtures. Full-gate verification is the sole remaining step; Maven CI execution remains outside this offline run.
 Gate passed Perl and moved into Python extension formatting, lint and build checks. Java-specific validation remains green; no further code edits were needed.
 Python extension checks passed and the ctypes package test suite is progressing without failures. Continuing the unchanged full gate through remaining integrations.
+All 166 Python package tests passed, and the mixed Python/Rust wheel built successfully. Gate is installing/replaying the wheel before later integrations.
