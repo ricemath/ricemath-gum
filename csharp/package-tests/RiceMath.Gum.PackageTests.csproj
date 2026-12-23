@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The replay of csharp/tests, built against the package in GumPackages (a local folder, no other source). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RootNamespace>RiceMath.Gum.Tests</RootNamespace>
+    <GumPackages Condition="'$(GumPackages)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/pkg</GumPackages>
+    <RestoreSources>$(GumPackages)</RestoreSources>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory)../../target/csharp/packages</RestorePackagesPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/Program.cs" />
+    <PackageReference Include="RiceMath.Gum" Version="$(GumVersion)" />
+  </ItemGroup>
+</Project>
