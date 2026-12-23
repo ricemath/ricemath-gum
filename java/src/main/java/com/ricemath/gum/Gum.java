@@ -25,6 +25,26 @@ public final class Gum {
     }
 
     /**
+     * Returns the low byte of a C status code (dimensionless).
+     *
+     * @param code the C status code, including any argument position
+     * @return the numeric error kind; zero means success
+     */
+    public static int errorKind(final int code) {
+        return Native.call("rm_gum_error_kind", "i", code);
+    }
+
+    /**
+     * Returns the C name of a status kind, including "ok" for success.
+     *
+     * @param code the C status code (dimensionless)
+     * @return the static C error name, or "unknown" for an unrecognized kind
+     */
+    public static String errorKindName(final int code) {
+        return Native.errorKindName(code);
+    }
+
+    /**
      * Standard normal CDF.
      *
      * @param z the input z

@@ -44,13 +44,11 @@ A call that the library rejects throws `GumException` (unchecked). `kind()` give
 The calls keep no shared state: every call has its own memory arena and its own error detail.
 Several threads may call at the same time. `ThreadsTest` does this with 4 threads.
 
-## Functions that have no Java method
+## C API coverage
 
-Each function of the C header has a Java method, except these two. `CoverageTest` compares the list
-of the header with the methods of `Gum` and fails if a function has neither a method nor a reason here.
-
-- `rm_gum_error_kind`: the Java class `ErrorKind` and `GumException.kind()` give the kind of an error.
-- `rm_gum_error_kind_name`: `ErrorKind.name()` gives the name of the kind.
+Each function of the C header has a Java method. `CoverageTest` compares the header with
+`Gum` and fails if a function has no method. `errorKind(code)` returns the numeric C error
+kind and `errorKindName(code)` returns its C name, including `"ok"` for a successful status.
 
 ## Tests and the gate
 

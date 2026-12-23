@@ -31,6 +31,17 @@ public final class ErrorsTest {
         } catch (GumException e) {
             check(e.kind() == ErrorKind.INVALID_INPUT, "kind of the NaN input: " + e.kind());
         }
+        final String[] names = {"ok", "invalid_input", "no_value", "no_convergence",
+                "null_pointer", "panic", "unknown_error"};
+        for (int kind = 0; kind < names.length; kind++) {
+            for (int position : new int[] {0, 1, 255}) {
+                final int code = (position << 8) | kind;
+                check(Gum.errorKind(code) == kind, "C kind of " + code);
+                check(Gum.errorKindName(code).equals(names[kind]), "C name of " + code);
+            }
+        }
+        check(Gum.errorKind(-1) == 255, "negative C code");
+        check(Gum.errorKindName(-1).equals("unknown"), "unrecognized C kind");
         check(ErrorKind.of(1) == ErrorKind.INVALID_INPUT, "code 1");
         check(ErrorKind.of(2) == ErrorKind.NO_VALUE, "code 2");
         check(ErrorKind.of(3) == ErrorKind.NO_CONVERGENCE, "code 3");
