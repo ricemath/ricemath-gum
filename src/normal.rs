@@ -34,6 +34,8 @@
 use crate::error::{invalid, value};
 use crate::{Error, Float};
 
+/// Tells you how likely it is that a normal value is at or below `z` standard deviations from the mean.
+///
 /// The standard normal distribution function, `Phi(z) = erfc(-z / sqrt(2)) / 2`.
 ///
 /// Accepts every real value and both infinities, giving 0 at negative infinity and
@@ -65,6 +67,10 @@ use crate::{Error, Float};
 /// # Precision
 /// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
 /// No published f64-coefficient formula is used.
+/// # How it fits
+///
+/// [`normal_quantile`] is the inverse, and [`student_t_cdf`](crate::student_t_cdf) is the same idea for little data. [`coverage_probability`](crate::coverage_probability) gives the two-sided probability. See the [normal distribution](https://en.wikipedia.org/wiki/Normal_distribution).
+///
 /// # See also
 ///
 /// - [`normal_quantile`]: the inverse.
@@ -77,6 +83,8 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
     value(T::HALF * (-z * T::from_f64(core::f64::consts::FRAC_1_SQRT_2)).erfc())
 }
 
+/// Gives the value, in standard deviations, that has the probability `p` of the normal values below it.
+///
 /// The standard normal quantile, the root `x` of `Phi(x) = p`.
 ///
 /// Requires finite `0 < p < 1`; `p = 1/2` gives 0. Solves in the smaller tail
@@ -110,6 +118,10 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
 /// # Precision
 /// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
 /// No published f64-coefficient formula is used.
+/// # How it fits
+///
+/// [`normal_cdf`] is the inverse, and [`student_t_quantile`](crate::student_t_quantile) is the version for little data. [`coverage_factor`](crate::coverage_factor) handles the two-sided case. The method is [Newton's method](https://en.wikipedia.org/wiki/Newton%27s_method) with a bracket.
+///
 /// # See also
 ///
 /// - [`normal_cdf`]: the inverse.

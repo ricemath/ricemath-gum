@@ -4,47 +4,110 @@
 
 ## In plain words
 
-Every measurement is a little wrong. A ruler, a scale or a sensor never gives the exact value.
-This library tells you how wrong a result can be.
-You give it the size of the small errors in each measured value and the rule that turns them into a result.
-It gives back one number: how far the result can be from the true value.
-For example, you measure a box that is 2 m long and 3 m wide, and each side is wrong by about 0.1 m.
-The library tells you how wrong the area of 6 square metres can be.
-Laboratories, engineers and scientists use it to report results that other people can trust.
+Every measurement is a little wrong. This library tells you how wrong a result can be, so that other people can trust it.
+
+**What you can do with it:**
+
+- Find how uncertain a result is when each input has its own <abbr title="a number that says how far a value can be from the true value">uncertainty</abbr> and the inputs are <abbr title="the error of one input tells you nothing about the error of another">independent</abbr>: [combined_standard_uncertainty](#combined_standard_uncertainty).
+- Do the same when some inputs are linked, with a [correlation](https://en.wikipedia.org/wiki/Correlation) table or a [covariance](https://en.wikipedia.org/wiki/Covariance_matrix) table: [combined_standard_uncertainty_correlated](#combined_standard_uncertainty_correlated) and [combined_standard_uncertainty_covariance](#combined_standard_uncertainty_covariance).
+- Get the <abbr title="how much the result changes when one input changes by one unit">sensitivity</abbr> of a result to each input from your own <abbr title="the rule that turns the input values into the result">model</abbr>, with no step size to choose: [sensitivity_coefficients](#sensitivity_coefficients).
+- Handle a model that bends a lot, with <abbr title="extra terms that use the curvature of the model, not only its slope">second-order terms</abbr>: [mixed_derivatives](#mixed_derivatives) and [second_order_standard_uncertainty](#second_order_standard_uncertainty).
+- Turn an uncertainty into a range that holds the true value with the chance you choose, such as 95 in 100 (the <abbr title="the chance that the true value is inside the range">coverage probability</abbr>): [coverage_factor](#coverage_factor) and [expanded_uncertainty](#expanded_uncertainty).
+- Do the whole job in one call: [uncertainty_budget](#uncertainty_budget).
+- Check the answer by trying many random inputs: [monte_carlo_fixed](#monte_carlo_fixed) and [monte_carlo_adaptive](#monte_carlo_adaptive).
+
+**Who uses it:**
+
+- Calibration laboratories ([metrology](https://en.wikipedia.org/wiki/Metrology)) report a measured value with an uncertainty that a customer can check.
+- Mechanical and electrical engineers find how the <abbr title="the allowed error of a part">tolerance</abbr> of each part affects a final dimension or a final reading.
+- Physicists and chemists write the error bar of a result that they compute from several measured values.
+- Quality engineers decide whether a measured part is inside its limits when the measurement itself is uncertain.
+
+**Main topics:**
+
+- [Measurement uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty): a number that says how far a measured value can be from the true value.
+- [Propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty): how the uncertainty of the inputs becomes the uncertainty of the result.
+- [The GUM](https://en.wikipedia.org/wiki/Guide_to_the_expression_of_uncertainty_in_measurement): the standard guide that this library follows.
+- [Automatic differentiation](https://en.wikipedia.org/wiki/Automatic_differentiation) with [dual numbers](https://en.wikipedia.org/wiki/Dual_number): how the library gets exact sensitivities from your model.
+- [Degrees of freedom](https://en.wikipedia.org/wiki/Degrees_of_freedom_(statistics)) and the [Welch-Satterthwaite equation](https://en.wikipedia.org/wiki/Welch%E2%80%93Satterthwaite_equation): how much data supports the uncertainty.
+- [The normal distribution](https://en.wikipedia.org/wiki/Normal_distribution) and [Student's t distribution](https://en.wikipedia.org/wiki/Student%27s_t-distribution): the curves that give the range around the result.
+- [The Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method): finding the uncertainty by trying many random inputs.
+
+**A small example.** You measure a box that is 2 m long and 3 m wide. The length is wrong by about 0.1 m. The width is wrong by about 0.2 m. The area is 6 square metres. The sensitivity of the area to the length is 3 (the width). The sensitivity to the width is 2 (the length). The library gives the combined standard uncertainty of the area:
+
+```rust
+use ricemath_gum::combined_standard_uncertainty;
+let uc = combined_standard_uncertainty(&[3.0_f64, 2.0], &[0.1, 0.2])?;
+// uc is 0.5 square metres
+```
+
+The result is 0.5 square metres. If the lengths come from only 10 measurements, [expanded_uncertainty](#expanded_uncertainty) with a probability of 0.95 and 10 degrees of freedom gives a range of about plus and minus 1.11 square metres (0.5 times the <abbr title="the number that you multiply the combined standard uncertainty by to get a wider range">coverage factor</abbr> 2.228).
+
+![Right triangle: the two uncertainty parts 0.3 and 0.4 of the box example combine to 0.5](../images/gum-right-triangle.svg)
 
 ## Words to know
 
-- **Uncertainty:** a number that says how far a measured value can be from the true value.
-- **Standard uncertainty:** the uncertainty of one value, written as one standard deviation.
-- **Standard deviation:** a number that says how much repeated values spread around their mean.
-- **Mean:** the sum of the values, divided by how many values you have.
-- **Combined standard uncertainty:** the uncertainty of the final result, made from the uncertainty of each input.
-- **Expanded uncertainty:** the combined standard uncertainty times a coverage factor. It gives a wider range.
-- **Coverage probability:** how likely it is that the true value is inside the range. A value of 0.95 means 95 in 100.
-- **Coverage factor:** the number that turns the combined standard uncertainty into the expanded uncertainty.
-- **Sensitivity coefficient:** how much the result changes when one input changes by one unit.
-- **Degrees of freedom:** a number that says how much data supports an uncertainty. More data gives a higher number.
-- **Effective degrees of freedom:** one degrees-of-freedom number for the final result.
-- **Type A:** an uncertainty that you find from repeated measurements.
-- **Type B:** an uncertainty that you find from other facts, such as a certificate or the limits of a device.
-- **Correlation:** a link between two inputs. They tend to be wrong in the same way, or in opposite ways.
-- **Covariance:** a number that says how two inputs vary together. A table of covariances is a covariance matrix.
-- **Normal distribution:** the bell-shaped spread of values that many measurements follow.
-- **Student t distribution:** a bell-shaped spread with heavier tails. You use it when you have little data.
-- **Quantile:** the value below which a given share of all values falls.
-- **Cumulative probability:** the chance that a value is at or below a given number.
-- **Dual number:** a number that carries its own rate of change. The library uses it to find exact sensitivity coefficients.
-- **Jet:** like a dual number, but it carries more rates of change, up to order three.
-- **Monte Carlo method:** a way to find an uncertainty by trying many random values and looking at the results.
-- **Random source:** the thing that gives random numbers. You give it to the library, so you can repeat a run.
-- **Model:** the rule that turns the input values into the result.
-- **GUM:** the Guide to the Expression of Uncertainty in Measurement. It is the standard method that this library follows.
+Each term links to its English Wikipedia article. Some terms in the text above also show a hover definition when you point at them.
+
+- **[Uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty):** a number that says how far a measured value can be from the true value.
+- **[Standard uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty):** the uncertainty of one value, written as one standard deviation.
+- **[Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation):** a number that says how much repeated values spread around their mean.
+- **[Mean](https://en.wikipedia.org/wiki/Arithmetic_mean):** the sum of the values, divided by how many values you have.
+- **[Combined standard uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty):** the uncertainty of the final result, made from the uncertainty of each input.
+- **[Expanded uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty):** the combined standard uncertainty times a coverage factor. It gives a wider range.
+- **[Coverage probability](https://en.wikipedia.org/wiki/Coverage_probability):** how likely it is that the true value is inside the range. A value of 0.95 means 95 in 100.
+- **[Coverage factor](https://en.wikipedia.org/wiki/Measurement_uncertainty):** the number that turns the combined standard uncertainty into the expanded uncertainty.
+- **[Sensitivity coefficient](https://en.wikipedia.org/wiki/Sensitivity_analysis):** how much the result changes when one input changes by one unit. It is a partial derivative.
+- **[Degrees of freedom](https://en.wikipedia.org/wiki/Degrees_of_freedom_(statistics)):** a number that says how much data supports an uncertainty. More data gives a higher number.
+- **[Effective degrees of freedom](https://en.wikipedia.org/wiki/Welch%E2%80%93Satterthwaite_equation):** one degrees-of-freedom number for the final result.
+- **[Type A](https://en.wikipedia.org/wiki/Measurement_uncertainty):** an uncertainty that you find from repeated measurements.
+- **[Type B](https://en.wikipedia.org/wiki/Measurement_uncertainty):** an uncertainty that you find from other facts, such as a certificate or the limits of a device.
+- **[Correlation](https://en.wikipedia.org/wiki/Correlation):** a link between two inputs. They tend to be wrong in the same way, or in opposite ways.
+- **[Covariance](https://en.wikipedia.org/wiki/Covariance):** a number that says how two inputs vary together. A table of covariances is a covariance matrix.
+- **[Normal distribution](https://en.wikipedia.org/wiki/Normal_distribution):** the bell-shaped spread of values that many measurements follow.
+- **[Student t distribution](https://en.wikipedia.org/wiki/Student%27s_t-distribution):** a bell-shaped spread with heavier tails. You use it when you have little data.
+- **[Quantile](https://en.wikipedia.org/wiki/Quantile):** the value below which a given share of all values falls.
+- **[Cumulative probability](https://en.wikipedia.org/wiki/Cumulative_distribution_function):** the chance that a value is at or below a given number.
+- **[Dual number](https://en.wikipedia.org/wiki/Dual_number):** a number that carries its own rate of change. The library uses it to find exact sensitivity coefficients.
+- **[Jet](https://en.wikipedia.org/wiki/Taylor_series):** like a dual number, but it carries more rates of change, up to order three. It is a short Taylor polynomial.
+- **[Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method):** a way to find an uncertainty by trying many random values and looking at the results.
+- **[Random source](https://en.wikipedia.org/wiki/Pseudorandom_number_generator):** the thing that gives random numbers. You give it to the library, so you can repeat a run.
+- **[Model](https://en.wikipedia.org/wiki/Mathematical_model):** the rule that turns the input values into the result.
+- **[GUM](https://en.wikipedia.org/wiki/Guide_to_the_expression_of_uncertainty_in_measurement):** the Guide to the Expression of Uncertainty in Measurement. It is the standard method that this library follows.
+
+## How the parts fit together
+
+The library has two routes to an uncertainty. Pick one, or use both and compare.
+
+![Map of the library: the GUM formula route in one row and the Monte Carlo route in another](../images/gum-flow.svg)
+
+**Route 1: the GUM formula (first order).** The usual order of calls is this:
+
+- **Sensitivities.** [sensitivity_coefficients](#sensitivity_coefficients) runs your model and gives the value `y` and one coefficient for each input. You can type the coefficients by hand instead.
+- **Combine.** Give the coefficients and the standard uncertainties to [combined_standard_uncertainty](#combined_standard_uncertainty). Use [the correlated form](#combined_standard_uncertainty_correlated) or [the covariance form](#combined_standard_uncertainty_covariance) when inputs are linked. Use [second_order_standard_uncertainty](#second_order_standard_uncertainty) instead when the model bends a lot (it uses [mixed_derivatives](#mixed_derivatives)).
+- **Degrees of freedom.** [type_b_degrees_of_freedom](#type_b_degrees_of_freedom) gives the number for one input that has no repeated measurements. [effective_degrees_of_freedom](#effective_degrees_of_freedom) joins them into one number.
+- **Range.** [coverage_factor](#coverage_factor) gives `k` from the probability and the degrees of freedom. [expanded_uncertainty](#expanded_uncertainty) multiplies `k` by the combined uncertainty. [coverage_probability](#coverage_probability) goes the other way.
+- **All in one.** [uncertainty_budget](#uncertainty_budget) does these steps in this order and returns every number.
+
+**The distribution tools.** [normal_cdf](#normal_cdf) and [normal_quantile](#normal_quantile), and [student_t_cdf](#student_t_cdf) and [student_t_quantile](#student_t_quantile), are the base of the coverage functions. You rarely call them yourself.
+
+**Route 2: Monte Carlo.** Use it when the model is far from a straight line, or to check route 1.
+
+- **Draw.** [sample](#sample) draws one value of one input from a distribution. It gets its random bits through [uniform_open](#uniform_open) from your random source.
+- **Run.** [monte_carlo_fixed](#monte_carlo_fixed) runs the model for a number of trials that you choose. [monte_carlo_adaptive](#monte_carlo_adaptive) adds batches until the answer is stable.
+- **Summarise.** [mc_summary](#mc_summary) turns a list of model values into a mean, an uncertainty and a range. Both Monte Carlo functions call it.
+
+![Two bell curves, normal and Student t with 10 degrees of freedom, with their 95 percent coverage factors 1.960 and 2.228](../images/gum-coverage.svg)
 
 ## Combine uncertainties
 
 ### combined_standard_uncertainty
 
 **In plain words:** Tells you how uncertain a result is when you know how uncertain each input is and how much each input changes the result. Use it when the inputs are not linked to each other.
+
+**More detail:** Each input adds one part to the result: its sensitivity coefficient times its standard uncertainty. The parts add like the sides of a right triangle. Square each part, add the squares and take the square root. This is the first-order [law of propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty) of the GUM. The code first divides by the largest part, so the squares do not overflow or underflow early. With `c = (3, 2)` and `u = (0.1, 0.2)` the result is 0.5, the long side of a 0.3 and 0.4 triangle.
+
+**How it fits:** Get `c` from [sensitivity_coefficients](#sensitivity_coefficients) or type it by hand. Use [the correlated form](#combined_standard_uncertainty_correlated) or [the covariance form](#combined_standard_uncertainty_covariance) for linked inputs. Pass the result to [expanded_uncertainty](#expanded_uncertainty).
 
 **Inputs:**
 - `c`: the sensitivity coefficients, in the unit of the result per unit of each input. Each must be finite. The list must have at least one value.
@@ -60,6 +123,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 
 **In plain words:** Tells you how uncertain a result is when some inputs are linked to each other. You give the strength of each link as a correlation number.
 
+**More detail:** Linked inputs add cross terms to the sum. Each pair of inputs adds the product of two coefficients, two uncertainties and their [correlation](https://en.wikipedia.org/wiki/Correlation). A correlation of 1 means the two inputs are wrong in the same way. A correlation of 0 adds nothing, and then the result equals the independent form. For `y = x1 - x2` with two inputs of 0.5 and a correlation of 1, the errors cancel and the result is 0. The code checks that the matrix is a true correlation matrix, and it fails when the variance would be negative.
+
+**How it fits:** Use it instead of [combined_standard_uncertainty](#combined_standard_uncertainty) when you know correlations. Use [the covariance form](#combined_standard_uncertainty_covariance) when you have covariances. [uncertainty_budget](#uncertainty_budget) calls it when you give `r`.
+
 **Inputs:**
 - `c`: the sensitivity coefficients, in the unit of the result per unit of each input. Each must be finite.
 - `u`: the standard uncertainties, in the unit of each input. Each must be finite and not negative.
@@ -74,6 +141,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 ### combined_standard_uncertainty_covariance
 
 **In plain words:** Tells you how uncertain a result is when you know the covariance table of the inputs. Use it when you have covariances and not correlations.
+
+**More detail:** This is the same sum as the correlated form, but the matrix holds [covariances](https://en.wikipedia.org/wiki/Covariance_matrix) and not correlations. The diagonal holds the variances, which are the squares of the standard uncertainties. An off-diagonal value `v_ij` equals `u_i u_j r_ij`. For `y = x1 + x2` with variances 4 and 9 and a covariance of 3, the result is the square root of 4 + 9 + 6, which is about 4.36. The code fails when the matrix is not symmetric or when the variance would be negative.
+
+**How it fits:** Use [the correlated form](#combined_standard_uncertainty_correlated) when you have `u` and correlations. Use [combined_standard_uncertainty](#combined_standard_uncertainty) when the inputs are independent.
 
 **Inputs:**
 - `c`: the sensitivity coefficients, in the unit of the result per unit of each input. Each must be finite.
@@ -91,6 +162,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 
 **In plain words:** Tells you how much the result changes when you change one input a little. It does this for every input, and it also gives you the result itself. You write the model one time and the library does the rest.
 
+**More detail:** A sensitivity coefficient is the [partial derivative](https://en.wikipedia.org/wiki/Partial_derivative) of the result with respect to one input. The library gets it with [automatic differentiation](https://en.wikipedia.org/wiki/Automatic_differentiation). A [dual number](https://en.wikipedia.org/wiki/Dual_number) holds a value and its derivative, and each step of your model updates both by the chain rule. The library runs the model once for each input and sets that input's derivative to 1. The derivatives are exact up to rounding, and no step size is needed. For `y = x²` at `x = 3` the value is 9 and the coefficient is 6. You must write the model with the `Scalar` trait.
+
+**How it fits:** Call it first, then give `c` to [combined_standard_uncertainty](#combined_standard_uncertainty) or one of its forms. For derivatives of higher order use [mixed_derivatives](#mixed_derivatives). [uncertainty_budget](#uncertainty_budget) calls it for you.
+
 **Inputs:**
 - `model`: your model, written with the `Model` trait.
 - `x`: the input values, in their own units. Each must be finite. The list must have at least one value.
@@ -106,6 +181,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 ### mixed_derivatives
 
 **In plain words:** Tells you how the result changes when you change two inputs together. You need it when the first-order sensitivities are not enough.
+
+**More detail:** A [jet](https://en.wikipedia.org/wiki/Taylor_series) is a short Taylor polynomial in two directions, up to order three. It has 10 coefficients. One run of the model with jets gives the value, both first derivatives, the three second derivatives and the four third derivatives for inputs `i` and `j`. The result holds fields such as `d_i`, `d_ij` and `d_iij`. For `y = x²` at 1.5 the second derivative `d_ii` is 2. When `i` and `j` are the same input, every field is a derivative along that one input.
+
+**How it fits:** [sensitivity_coefficients](#sensitivity_coefficients) is cheaper when you need only first derivatives. [second_order_standard_uncertainty](#second_order_standard_uncertainty) calls this function for every pair of inputs.
 
 **Inputs:**
 - `model`: your model, written with the `Model` trait.
@@ -123,6 +202,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 ### second_order_standard_uncertainty
 
 **In plain words:** Tells you how uncertain a result is when the model bends a lot. The simple method can be too small then. Use this one when the inputs are independent and follow the normal distribution.
+
+**More detail:** The first-order formula treats the model as a straight line near the inputs. When the model bends, that formula can be too small. This function adds the terms that come from the second and third derivatives, as the GUM gives them for independent normal inputs. For `y = x0 x1` at `(0, 0)` with `u = (0.5, 2)` the first-order result is 0, and the second-order result is 1. The cost is one model run for each pair of inputs, which is `n²` runs. The function does not handle correlated inputs.
+
+**How it fits:** Use it instead of [combined_standard_uncertainty](#combined_standard_uncertainty) for a bent model. It calls [mixed_derivatives](#mixed_derivatives). [monte_carlo_adaptive](#monte_carlo_adaptive) is another way to check a model that bends a lot.
 
 **Inputs:**
 - `model`: your model, written with the `Model` trait.
@@ -142,6 +225,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 
 **In plain words:** Tells you how much data supports the final uncertainty. You need it to choose the right coverage factor when some inputs come from few measurements.
 
+**More detail:** Each input has its own degrees of freedom, which say how much data supports it. The result needs one number. The [Welch-Satterthwaite formula](https://en.wikipedia.org/wiki/Welch%E2%80%93Satterthwaite_equation) gives it. It uses the contribution of each input, `|c_i| u_i`. An input with infinite degrees of freedom is exactly known and adds nothing to the sum. A single input keeps its own number: 7 stays 7. The result can be infinity, and it fails when every contribution is zero. The formula is for independent inputs.
+
+**How it fits:** Call it after the combine step and before [coverage_factor](#coverage_factor). Use [type_b_degrees_of_freedom](#type_b_degrees_of_freedom) to find `nu` for an input that has no repeated measurements.
+
 **Inputs:**
 - `c`: the sensitivity coefficients, in the unit of the result per unit of each input. Each must be finite.
 - `u`: the standard uncertainties, in the unit of each input. Each must be finite and not negative.
@@ -156,6 +243,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 ### type_b_degrees_of_freedom
 
 **In plain words:** Tells you how many degrees of freedom to use for an uncertainty that does not come from repeated measurements. You say how sure you are of that uncertainty.
+
+**More detail:** A Type B uncertainty comes from a certificate or a device limit, so it has no count of measurements. The GUM says to judge how well you know the uncertainty itself. If you think it is right within 25 percent, the relative uncertainty is 0.25. The degrees of freedom are then 1 divided by 2 times that ratio squared. For a ratio of 0.5 the result is 2. A ratio of 0 means an exactly known uncertainty and gives infinity.
+
+**How it fits:** Give the result as an entry of `nu` to [effective_degrees_of_freedom](#effective_degrees_of_freedom) or to [uncertainty_budget](#uncertainty_budget).
 
 **Inputs:**
 - `relative_uncertainty`: how uncertain the uncertainty itself is, as a fraction with no unit. It must be finite and not negative. A value of 0.25 means 25 percent.
@@ -172,6 +263,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 
 **In plain words:** Tells you how likely it is that a normal value is at or below a given number. The number is counted in standard deviations from the mean.
 
+**More detail:** The input is a [z value](https://en.wikipedia.org/wiki/Standard_score): how many standard deviations a value is from the mean. For a value that is not standard, first compute `z = (value - mean) / standard deviation`. The result is the area under the [normal curve](https://en.wikipedia.org/wiki/Normal_distribution) to the left of `z`. For `z = 1` the result is about 0.8413. The code uses the [complementary error function](https://en.wikipedia.org/wiki/Error_function), so the lower tail keeps its accuracy. For an upper tail call `normal_cdf(-z)`.
+
+**How it fits:** [normal_quantile](#normal_quantile) is the inverse. [student_t_cdf](#student_t_cdf) is the same idea for little data. [coverage_probability](#coverage_probability) gives the two-sided probability.
+
 **Inputs:**
 - `z`: the value, in standard deviations, with no unit. It can be any number, and it can be infinity. It cannot be NaN.
 
@@ -185,6 +280,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 
 **In plain words:** Tells you which value has a given share of the normal values below it. It is the opposite of `normal_cdf`.
 
+**More detail:** This function answers the question the other way round: which `z` has the probability `p` below it? For `p = 0.975` the result is about 1.960. That is the coverage factor of a 95 percent range, because the 2.5 percent in each tail leave 95 percent in the middle. The code solves the equation in the smaller tail with [Newton](https://en.wikipedia.org/wiki/Newton%27s_method) steps, and uses [bisection](https://en.wikipedia.org/wiki/Bisection_method) when a step leaves the safe bracket. It stops after 100 steps with a no-convergence error.
+
+**How it fits:** [normal_cdf](#normal_cdf) is the inverse. [student_t_quantile](#student_t_quantile) is the version for little data. [coverage_factor](#coverage_factor) takes the two-sided case for you.
+
 **Inputs:**
 - `p`: the cumulative probability, with no unit. It must be finite and strictly between 0 and 1.
 
@@ -192,11 +291,15 @@ Laboratories, engineers and scientists use it to report results that other peopl
 
 **It fails when:** `p` is not finite, or is 0 or 1 or outside that range.
 
-**Method:** It inverts the normal distribution function with a rational approximation and a refinement step.
+**Method:** It inverts the normal distribution function with Newton steps in the smaller tail, and it uses bisection when a step leaves the safe bracket.
 
 ### student_t_cdf
 
 **In plain words:** Tells you how likely it is that a Student t value is at or below a given number. Use it when you have little data.
+
+**More detail:** The [Student t distribution](https://en.wikipedia.org/wiki/Student%27s_t-distribution) looks like the normal curve, but it has heavier tails. It fits the case where you estimate the spread from few measurements. The shape depends on the degrees of freedom `nu`. A low `nu` gives heavy tails. A high `nu` gives nearly the normal curve. The code finds the probability with the [regularized incomplete beta function](https://en.wikipedia.org/wiki/Beta_function#Incomplete_beta_function). It works in `f64` and rounds once to your number type.
+
+**How it fits:** [student_t_quantile](#student_t_quantile) is the inverse. Use [normal_cdf](#normal_cdf) when `nu` is infinite. [coverage_probability](#coverage_probability) gives the two-sided probability.
 
 **Inputs:**
 - `t`: the value, with no unit. It must not be NaN.
@@ -211,6 +314,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 ### student_t_quantile
 
 **In plain words:** Tells you which Student t value has a given share of the values below it. It is the opposite of `student_t_cdf`.
+
+**More detail:** This function finds the `t` value that has probability `p` below it, for `nu` degrees of freedom. For `p = 0.975` and `nu = 10` the result is about 2.228. That is the 95 percent coverage factor for 10 degrees of freedom. It is larger than the normal value 1.960, because little data means more doubt. The code uses Newton steps in the smaller tail and fails after 200 steps without a result.
+
+**How it fits:** [student_t_cdf](#student_t_cdf) is the inverse. [normal_quantile](#normal_quantile) is the limit for infinite `nu`. [coverage_factor](#coverage_factor) uses this function for you.
 
 **Inputs:**
 - `p`: the cumulative probability, with no unit. It must be finite and strictly between 0 and 1.
@@ -228,6 +335,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 
 **In plain words:** Tells you by which number to multiply the combined uncertainty to get a range that holds the true value with the chance you want. Use 0.95 for the usual range of 95 in 100.
 
+**More detail:** The coverage factor `k` is the number by which you multiply the combined standard uncertainty to get a range with the chance `p`. The range is symmetric: `p` of the values lie between minus `k` and plus `k`. The library takes the quantile at `(1 + p) / 2` from the Student t curve. For infinite `nu` it takes it from the normal curve. For `p = 0.95` and `nu = 10`, `k` is about 2.228. Pass `0.95` and not `95`. In `f32`, a `p` very near 1 can round to 1 and fail.
+
+**How it fits:** Get `nu` from [effective_degrees_of_freedom](#effective_degrees_of_freedom). Multiply by the result of [combined_standard_uncertainty](#combined_standard_uncertainty), or call [expanded_uncertainty](#expanded_uncertainty) to do that. [coverage_probability](#coverage_probability) is the inverse.
+
 **Inputs:**
 - `p`: the coverage probability, with no unit. It must be finite and strictly between 0 and 1.
 - `nu`: the degrees of freedom, with no unit. It must be greater than 0. Infinity selects the normal distribution.
@@ -241,6 +352,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 ### expanded_uncertainty
 
 **In plain words:** Tells you the wide range around your result that holds the true value with the chance you want. It is the number that you report with a result.
+
+**More detail:** The expanded uncertainty `U` is the half-width of the range that you report: `U = k × u_c`. You can say that the true value lies in `y ± U` with the chance `p`. For `u_c = 0.5`, `p = 0.95` and `nu = 10`, `U` is about 1.114 in the unit of the result. Pass the combined standard uncertainty, not a value that is already expanded.
+
+**How it fits:** Call it after [combined_standard_uncertainty](#combined_standard_uncertainty) and [effective_degrees_of_freedom](#effective_degrees_of_freedom). It uses [coverage_factor](#coverage_factor). [uncertainty_budget](#uncertainty_budget) gives `U` with all earlier steps.
 
 **Inputs:**
 - `u_c`: the combined standard uncertainty, in the unit of the result. It must be finite and not negative.
@@ -257,6 +372,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 
 **In plain words:** Tells you how likely it is that the true value is inside a range of a given width. It is the opposite of `coverage_factor`.
 
+**More detail:** This function answers: if I use a range of plus and minus `k` times `u_c`, how likely is it to hold the true value? It is the central probability `1 - 2 F(-k)` of the Student t curve, or of the normal curve for infinite `nu`. For `k = 2.228` and `nu = 10` the result is about 0.95. Pass `k = U / u_c` and not `U`. A `k` of 0 gives 0 and a `k` of infinity gives 1.
+
+**How it fits:** It is the inverse of [coverage_factor](#coverage_factor). It uses [student_t_cdf](#student_t_cdf) and [normal_cdf](#normal_cdf).
+
 **Inputs:**
 - `k`: the coverage factor, with no unit. It must not be negative. Infinity is allowed.
 - `nu`: the degrees of freedom, with no unit. It must be greater than 0. Infinity is allowed.
@@ -270,6 +389,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 ### uncertainty_budget
 
 **In plain words:** Does the whole job in one call. It finds the result, its uncertainty and the range to report. Use it when you want one answer and not each step.
+
+**More detail:** An <abbr title="a list of every number that leads to the final uncertainty">uncertainty budget</abbr> lists every number of a GUM result. This function gives them all: the result `y`, the combined standard uncertainty, the effective degrees of freedom, the coverage factor `k` and the expanded uncertainty. For `y = x1 x2` at `(2, 3)` with `u = (0.1, 0.2)` and exact input uncertainties, `y` is 6 and the coefficients are 3 and 2. Input degrees of freedom must be infinity when you give a correlation matrix. Infinite degrees of freedom select the normal curve.
+
+**How it fits:** It calls [sensitivity_coefficients](#sensitivity_coefficients), [combined_standard_uncertainty](#combined_standard_uncertainty) (or [the correlated form](#combined_standard_uncertainty_correlated)), [effective_degrees_of_freedom](#effective_degrees_of_freedom) and [coverage_factor](#coverage_factor) in this order. Use [monte_carlo_adaptive](#monte_carlo_adaptive) to check the answer.
 
 **Inputs:**
 - `model`: your model, written with the `Model` trait.
@@ -293,6 +416,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 
 **In plain words:** Turns random bits into a random number between 0 and 1. The number is never exactly 0 and never exactly 1.
 
+**More detail:** Most random methods start from a uniform random number between 0 and 1. This function builds one from 64 random bits. It keeps the top 52 bits for `f64` (23 bits for `f32`) and adds one half, so the value is exact and never 0 or 1. The smallest `f64` value is `2^-53` and the largest is `1 - 2^-53`. Real random bits are needed: a plain counter gives values that stay near 0.
+
+**How it fits:** [sample](#sample) calls it to draw from a distribution. Your {w('Pseudorandom_number_generator','random source')} gives the bits.
+
 **Inputs:**
 - `bits`: 64 random bits as an unsigned integer. Any value is allowed.
 
@@ -305,6 +432,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 ### sample
 
 **In plain words:** Draws one random value from a distribution that you describe. Use it to try one possible value of an input.
+
+**More detail:** The library offers five distributions. The normal and Student t curves suit repeated measurements. The [rectangular](https://en.wikipedia.org/wiki/Continuous_uniform_distribution), [triangular](https://en.wikipedia.org/wiki/Triangular_distribution) and [arcsine](https://en.wikipedia.org/wiki/Arcsine_distribution) curves describe an input that you know only by its limits. The library draws a normal value with the [Box-Muller method](https://en.wikipedia.org/wiki/Box%E2%80%93Muller_transform). A t value comes from a normal value and a [gamma](https://en.wikipedia.org/wiki/Gamma_distribution) draw. The run is repeatable: the same bits give the same values on every platform.
+
+**How it fits:** It uses [uniform_open](#uniform_open) for its random numbers. [monte_carlo_fixed](#monte_carlo_fixed) and [monte_carlo_adaptive](#monte_carlo_adaptive) call it once for each input in each trial.
 
 **Inputs:**
 - `distribution`: one of normal (mean and standard deviation), rectangular (lower and upper), triangular (lower, mode and upper), arcsine (lower and upper) or Student t (mean, scale and degrees of freedom). The numbers are in the unit of the quantity.
@@ -320,6 +451,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 
 **In plain words:** Turns a long list of Monte Carlo results into a mean, an uncertainty and a range. Use it when you ran the trials yourself.
 
+**More detail:** The model values of a Monte Carlo run are a sample of the result. This function sorts them and reads off the answer. The mean is the estimate and the standard deviation is the standard uncertainty. It gives two [coverage intervals](https://en.wikipedia.org/wiki/Coverage_probability) that hold the share `p` of the values. The symmetric interval leaves equal shares outside each end. The shortest interval is the narrowest one that holds that share. The ends are values from the sorted list, with no interpolation. The function fails when there are too few values for `p`.
+
+**How it fits:** [monte_carlo_fixed](#monte_carlo_fixed) and [monte_carlo_adaptive](#monte_carlo_adaptive) call it. Call it yourself when you ran the trials another way.
+
 **Inputs:**
 - `values`: the model values of all trials, in the unit of the result. Each must be finite. The function sorts the list in place. You need enough values for the chosen `p`.
 - `p`: the coverage probability, with no unit. It must be finite and strictly between 0 and 1.
@@ -333,6 +468,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 ### monte_carlo_fixed
 
 **In plain words:** Finds the uncertainty of a result by trying a fixed number of random inputs. Use it when the simple method does not fit your model.
+
+**More detail:** The [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method) of the GUM Supplement 1 does not use derivatives. It draws a random value for each input, runs the model, and repeats this many times. The spread of the model values is the uncertainty. It handles a model with any shape, and inputs with any of the five distributions. The inputs are independent. You choose the number of trials with the length of `values`, and a long list gives a more stable answer.
+
+**How it fits:** Use [monte_carlo_adaptive](#monte_carlo_adaptive) when you do not know how many trials you need. It calls [sample](#sample) and [mc_summary](#mc_summary). Compare the result with [uncertainty_budget](#uncertainty_budget).
 
 **Inputs:**
 - `model`: your model, written with the `Model` trait.
@@ -352,6 +491,10 @@ Laboratories, engineers and scientists use it to report results that other peopl
 
 **In plain words:** Finds the uncertainty by trying batches of random inputs until the answer is stable. Use it when you do not know how many trials you need.
 
+**More detail:** The method of the GUM Supplement 1 runs batches until the answer is stable. At least two batches run, and each batch has at least 10,000 trials. The code tracks four numbers from each batch: the estimate, the standard uncertainty and the two ends of the symmetric range. It stops when the scatter of those four numbers between batches is small enough for the `significant_digits` that you asked for. The result also holds the number of trials, the number of batches and the numerical tolerance. Asking for many digits can fill the `values` list, and then the function fails.
+
+**How it fits:** Use [monte_carlo_fixed](#monte_carlo_fixed) when you want a set number of trials. It uses [sample](#sample) and [mc_summary](#mc_summary). Compare it with [uncertainty_budget](#uncertainty_budget).
+
 **Inputs:**
 - `model`: your model, written with the `Model` trait.
 - `inputs`: one distribution for each input. The list must have at least one value.
@@ -365,7 +508,7 @@ Laboratories, engineers and scientists use it to report results that other peopl
 
 **It fails when:** `inputs` is empty, a list has the wrong length, `p` is outside 0 to 1, `significant_digits` is outside 1 to 15, a distribution is not valid, the model gives a value that is not finite, or `values` is too short to reach the stable answer.
 
-**Method:** It adds batches of 10,000 trials and stops when the results agree to the digits you asked for.
+**Method:** It adds batches of at least 10,000 trials and stops when the results agree to the digits you asked for.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

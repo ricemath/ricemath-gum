@@ -87,6 +87,8 @@ fn quadratic_form<T: Float>(
     }
 }
 
+/// Tells you how uncertain a result is when you know the uncertainty of each independent input and how much each input changes the result.
+///
 /// The combined standard uncertainty of uncorrelated inputs:
 /// `u_c = sqrt(sum_i (c_i u_i)^2)`.
 ///
@@ -124,6 +126,10 @@ fn quadratic_form<T: Float>(
 /// # Precision
 /// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
 /// No published f64-coefficient formula is used.
+/// # How it fits
+///
+/// Get `c` from [`sensitivity_coefficients`](crate::sensitivity_coefficients) or write it by hand, then pass the result to [`expanded_uncertainty`](crate::expanded_uncertainty). For linked inputs use [`combined_standard_uncertainty_correlated`] or [`combined_standard_uncertainty_covariance`]. The formula is the first-order [law of propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
 /// # See also
 ///
 /// - [`combined_standard_uncertainty_correlated`]: takes a correlation matrix.
@@ -146,6 +152,8 @@ pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Er
     value(m * s.sqrt())
 }
 
+/// Tells you how uncertain a result is when some inputs are linked, and you give the strength of each link as a correlation.
+///
 /// The combined standard uncertainty of correlated inputs:
 /// `u_c^2 = sum_i sum_j c_i c_j u_i u_j r_ij`.
 ///
@@ -186,6 +194,10 @@ pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Er
 /// # Precision
 /// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
 /// No published f64-coefficient formula is used.
+/// # How it fits
+///
+/// Use it in place of [`combined_standard_uncertainty`] when you know correlations. With a covariance table use [`combined_standard_uncertainty_covariance`]. [`uncertainty_budget`](crate::uncertainty_budget) calls it when you give `r`. See [correlation](https://en.wikipedia.org/wiki/Correlation).
+///
 /// # See also
 ///
 /// - [`combined_standard_uncertainty`]: independent inputs, no matrix.
@@ -223,6 +235,8 @@ pub fn combined_standard_uncertainty_correlated<T: Float>(
     value(m * s.sqrt())
 }
 
+/// Tells you how uncertain a result is when you give the covariance table of the inputs.
+///
 /// The combined standard uncertainty from the covariance matrix of the inputs:
 /// `u_c^2 = sum_i sum_j c_i c_j v_ij`.
 ///
@@ -264,6 +278,10 @@ pub fn combined_standard_uncertainty_correlated<T: Float>(
 /// # Precision
 /// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
 /// No published f64-coefficient formula is used.
+/// # How it fits
+///
+/// Use it when you have covariances and not correlations; with `u` and correlations call [`combined_standard_uncertainty_correlated`]. See [covariance matrix](https://en.wikipedia.org/wiki/Covariance_matrix).
+///
 /// # See also
 ///
 /// - [`combined_standard_uncertainty_correlated`]: takes `u` and correlations.

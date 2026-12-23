@@ -31,6 +31,8 @@ use crate::error::{
 use crate::jet::{Jet, mixed_derivatives};
 use crate::{Float, Model};
 
+/// Tells you how uncertain a result is when the model bends a lot, so that the first-order formula can be too small.
+///
 /// Combined standard uncertainty with the second-order terms for uncorrelated normal inputs:
 /// `u_c^2 = sum_i c_i^2 u_i^2 + sum_i sum_j (f_ij^2 / 2 + c_i f_ijj) u_i^2 u_j^2`.
 ///
@@ -79,6 +81,10 @@ use crate::{Float, Model};
 /// # Precision
 /// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
 /// No published f64-coefficient formula is used.
+/// # How it fits
+///
+/// Use it in place of [`combined_standard_uncertainty`](crate::combined_standard_uncertainty) for a model that bends a lot. It calls [`mixed_derivatives`]. [`monte_carlo_adaptive`](crate::monte_carlo_adaptive) is another way to check such a model.
+///
 /// # See also
 ///
 /// - [`combined_standard_uncertainty`](crate::combined_standard_uncertainty): first order, from coefficients.

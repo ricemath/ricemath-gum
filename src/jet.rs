@@ -248,6 +248,10 @@ pub struct Derivatives<T> {
 /// # Precision
 /// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
 /// No published f64-coefficient formula is used.
+/// # How it fits
+///
+/// [`sensitivity_coefficients`](crate::sensitivity_coefficients) is cheaper when you need only first derivatives. [`second_order_standard_uncertainty`](crate::second_order_standard_uncertainty) calls this function for every pair of inputs. A jet is a short [Taylor polynomial](https://en.wikipedia.org/wiki/Taylor_series).
+///
 /// # See also
 ///
 /// - [`sensitivity_coefficients`](crate::sensitivity_coefficients): first derivatives only, all inputs.

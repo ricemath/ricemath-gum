@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 390" width="760" height="390" role="img" aria-labelledby="t d" font-family="sans-serif" font-size="14">
+<title id="t">Two uncertainty parts combine like the sides of a right triangle</title>
+<desc id="d">A right triangle for the box example. The first part, c1 times u1, is 3 times 0.1 = 0.3. The second part, c2 times u2, is 2 times 0.2 = 0.4. The combined standard uncertainty is the long side, the square root of 0.3 squared plus 0.4 squared, which is 0.5. Illustration, not to scale.</desc>
+<polygon points="80,300 380,300 380,100" fill="none" stroke="currentColor" stroke-width="2"/>
+<polyline points="360,300 360,280 380,280" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<line x1="80" y1="300" x2="380" y2="300" stroke="#2a9d8f" stroke-width="5"/>
+<line x1="380" y1="300" x2="380" y2="100" stroke="#e07a1f" stroke-width="5"/>
+<line x1="80" y1="300" x2="380" y2="100" stroke="#7b6cd9" stroke-width="5"/>
+<text x="230" y="330" text-anchor="middle" fill="currentColor">part 1: c1 × u1 = 3 × 0.1 = 0.3</text>
+<text x="396" y="205" text-anchor="start" fill="currentColor">part 2: c2 × u2 =</text>
+<text x="396" y="225" text-anchor="start" fill="currentColor">2 × 0.2 = 0.4</text>
+<text x="215" y="185" text-anchor="end" fill="currentColor">combined standard</text>
+<text x="215" y="205" text-anchor="end" fill="currentColor">uncertainty u_c = 0.5</text>
+<text x="560" y="130" fill="currentColor">u_c = √(0.3² + 0.4²)</text>
+<text x="560" y="155" fill="currentColor">    = √(0.09 + 0.16)</text>
+<text x="560" y="180" fill="currentColor">    = √0.25 = 0.5</text>
+<text x="380" y="355" text-anchor="middle" fill="currentColor">Box example: y = x1 × x2 at x1 = 2, x2 = 3. The inputs are independent,</text>
+<text x="380" y="375" text-anchor="middle" fill="currentColor">so the parts meet at a right angle. Illustration, not to scale.</text>
+</svg>

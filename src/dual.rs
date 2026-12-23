@@ -214,6 +214,10 @@ impl<T: Float> Scalar<T> for Dual<T> {
 /// # Precision
 /// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
 /// No published f64-coefficient formula is used.
+/// # How it fits
+///
+/// Call it first, then pass `c` to [`combined_standard_uncertainty`](crate::combined_standard_uncertainty). [`mixed_derivatives`](crate::mixed_derivatives) gives higher orders, and [`uncertainty_budget`](crate::uncertainty_budget) calls this function for you. The method is [automatic differentiation](https://en.wikipedia.org/wiki/Automatic_differentiation) with [dual numbers](https://en.wikipedia.org/wiki/Dual_number).
+///
 /// # See also
 ///
 /// - [`mixed_derivatives`](crate::mixed_derivatives): derivatives up to third order in two inputs.

@@ -135,6 +135,8 @@ pub enum Distribution<T> {
     },
 }
 
+/// Turns 64 random bits into a random number strictly between 0 and 1.
+///
 /// Maps the highest significand bits to an exact value strictly between 0 and 1.
 ///
 /// # Usage
@@ -158,6 +160,10 @@ pub enum Distribution<T> {
 /// # Precision
 /// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
 /// No published f64-coefficient formula is used.
+/// # How it fits
+///
+/// [`sample`] calls it to draw from a distribution. Your [random source](https://en.wikipedia.org/wiki/Pseudorandom_number_generator) gives the bits.
+///
 /// # See also
 ///
 /// - [`sample`]: draws from a distribution.
@@ -216,6 +222,8 @@ fn bounds<T: Float>(lower: T, upper: T) -> Result<(), Error> {
     Ok(())
 }
 
+/// Draws one random value from a distribution that you describe.
+///
 /// Draws one sample using the methods and draw order documented by this module.
 ///
 /// # Usage
@@ -254,6 +262,10 @@ fn bounds<T: Float>(lower: T, upper: T) -> Result<(), Error> {
 /// # Precision
 /// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
 /// No published f64-coefficient formula is used.
+/// # How it fits
+///
+/// It uses [`uniform_open`] for its random numbers. [`monte_carlo_fixed`](crate::monte_carlo_fixed) and [`monte_carlo_adaptive`](crate::monte_carlo_adaptive) call it once for each input in each trial. The normal draw uses the [Box-Muller transform](https://en.wikipedia.org/wiki/Box%E2%80%93Muller_transform).
+///
 /// # See also
 ///
 /// - [`uniform_open`]: the uniform value from raw bits.

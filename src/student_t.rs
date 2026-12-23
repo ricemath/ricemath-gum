@@ -181,6 +181,8 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
     }
 }
 
+/// Tells you how likely it is that a Student t value is at or below `t`. Use it when you have little data.
+///
 /// The Student t CDF: the negative tail is half the regularized beta function.
 /// Accepts non-NaN t and finite positive nu; infinite t gives an endpoint.
 ///
@@ -210,6 +212,10 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
 /// them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
 /// # Precision
 /// Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
+/// # How it fits
+///
+/// [`student_t_quantile`] is the inverse. [`normal_cdf`](crate::normal_cdf) is the limit for infinite `nu`. [`coverage_probability`](crate::coverage_probability) gives the two-sided probability. See [Student's t-distribution](https://en.wikipedia.org/wiki/Student%27s_t-distribution).
+///
 /// # See also
 ///
 /// - [`student_t_quantile`]: the inverse.
@@ -227,6 +233,8 @@ pub fn student_t_cdf<T: Float>(t: T, nu: T) -> Result<T, Error> {
     value(T::from_f64(if t > T::ZERO { 1.0 - tail } else { tail }))
 }
 
+/// Gives the Student t value that has the probability `p` of the values below it. Use it when you have little data.
+///
 /// Inverts F(t) = p in the smaller tail using bracketed logarithmic Newton steps.
 /// Requires finite p in (0, 1) and finite positive nu.
 ///
@@ -257,6 +265,10 @@ pub fn student_t_cdf<T: Float>(t: T, nu: T) -> Result<T, Error> {
 /// them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
 /// # Precision
 /// Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
+/// # How it fits
+///
+/// [`student_t_cdf`] is the inverse. [`normal_quantile`](crate::normal_quantile) is the limit for infinite `nu`. [`coverage_factor`](crate::coverage_factor) uses this function for you. See [Student's t-distribution](https://en.wikipedia.org/wiki/Student%27s_t-distribution).
+///
 /// # See also
 ///
 /// - [`student_t_cdf`]: the inverse.

@@ -185,6 +185,8 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
     }
 }
 
+/// Gives the number to multiply an uncertainty by, to get a range that holds the true value with the chance you choose.
+///
 /// The coverage factor `k = -F_nu^-1((1 - p) / 2)`.
 ///
 /// Requires finite `0 < p < 1` and positive `nu`. Positive infinite `nu` uses
@@ -219,6 +221,10 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
 /// Computes in `T`, except the t-distribution quantile from
 /// [`student_t_quantile`], which computes in f64 and rounds
 /// once to `T`.
+/// # How it fits
+///
+/// Get `nu` from [`effective_degrees_of_freedom`](crate::effective_degrees_of_freedom). Multiply the result by the output of [`combined_standard_uncertainty`](crate::combined_standard_uncertainty), or call [`expanded_uncertainty`] to do that. [`coverage_probability`] is the inverse. See [coverage probability](https://en.wikipedia.org/wiki/Coverage_probability).
+///
 /// # See also
 ///
 /// - [`coverage_probability`]: the inverse: `p` from `k`.
@@ -238,6 +244,8 @@ pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error> {
     value(-quantile)
 }
 
+/// Gives the half-width of the range that you report with a result, for the chance you choose.
+///
 /// The expanded uncertainty `U = coverage_factor(p, nu) * u_c`.
 ///
 /// Requires finite `u_c >= 0`, finite `0 < p < 1`, and positive `nu`.
@@ -272,6 +280,10 @@ pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error> {
 /// Computes in `T`, except the coverage factor from
 /// [`student_t_quantile`], which computes in f64 and rounds
 /// once to `T`.
+/// # How it fits
+///
+/// Call it after [`combined_standard_uncertainty`](crate::combined_standard_uncertainty) and [`effective_degrees_of_freedom`](crate::effective_degrees_of_freedom). It uses [`coverage_factor`]. [`uncertainty_budget`](crate::uncertainty_budget) gives `U` together with all earlier steps. See [measurement uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty).
+///
 /// # See also
 ///
 /// - [`coverage_factor`]: only the factor `k`.
@@ -283,6 +295,8 @@ pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error> {
     value(coverage_factor(p, nu)? * u_c)
 }
 
+/// Tells you how likely it is that the true value lies inside a range of plus and minus `k` standard uncertainties.
+///
 /// The central coverage probability `p(k) = 1 - 2 F_nu(-k)`.
 ///
 /// Requires nonnegative `k` that is not NaN and positive `nu`. Positive infinite
@@ -317,6 +331,10 @@ pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error> {
 /// Computes in `T`, except the t-distribution value from
 /// [`student_t_cdf`], which computes in f64 and rounds once to
 /// `T`.
+/// # How it fits
+///
+/// It is the inverse of [`coverage_factor`]. It uses [`student_t_cdf`] and [`normal_cdf`]. See [coverage probability](https://en.wikipedia.org/wiki/Coverage_probability).
+///
 /// # See also
 ///
 /// - [`coverage_factor`]: the inverse: `k` from `p`.

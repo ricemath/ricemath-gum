@@ -45,6 +45,8 @@ use crate::error::{
 };
 use crate::float::Float;
 
+/// Tells you how much data supports the final uncertainty, as one degrees-of-freedom number.
+///
 /// The effective degrees of freedom for independent inputs:
 /// `nu_eff = (sum_i (c_i u_i)^2)^2 / sum_i ((c_i u_i)^4 / nu_i)`.
 ///
@@ -82,6 +84,10 @@ use crate::float::Float;
 /// # Precision
 /// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
 /// No published f64-coefficient formula is used.
+/// # How it fits
+///
+/// Call it after the combine step and before [`coverage_factor`](crate::coverage_factor). Use [`type_b_degrees_of_freedom`] to find `nu` for an input without repeated measurements. See the [Welch-Satterthwaite equation](https://en.wikipedia.org/wiki/Welch%E2%80%93Satterthwaite_equation).
+///
 /// # See also
 ///
 /// - [`type_b_degrees_of_freedom`] estimates an input's degrees of freedom from relative uncertainty.
@@ -127,6 +133,8 @@ pub fn effective_degrees_of_freedom<T: Float>(c: &[T], u: &[T], nu: &[T]) -> Res
     }
 }
 
+/// Tells you how many degrees of freedom to use for an uncertainty that does not come from repeated measurements.
+///
 /// The degrees of freedom of a Type B evaluation: `nu = 1 / (2 r^2)`, where
 /// `r = Delta u / u` is the relative uncertainty of the standard uncertainty.
 ///
@@ -159,6 +167,10 @@ pub fn effective_degrees_of_freedom<T: Float>(c: &[T], u: &[T], nu: &[T]) -> Res
 /// # Precision
 /// Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once.
 /// No published f64-coefficient formula is used.
+/// # How it fits
+///
+/// Give the result as an entry of `nu` to [`effective_degrees_of_freedom`] or [`uncertainty_budget`](crate::uncertainty_budget). See [degrees of freedom](https://en.wikipedia.org/wiki/Degrees_of_freedom_(statistics)).
+///
 /// # See also
 ///
 /// - [`effective_degrees_of_freedom`] combines degrees of freedom for independent inputs.

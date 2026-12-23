@@ -184,6 +184,8 @@ pub struct McSummary<T> {
     pub shortest_high: T,
 }
 
+/// Turns the model values of a Monte Carlo run into a mean, an uncertainty and a range.
+///
 /// The estimate, the standard uncertainty and the coverage intervals of `values`.
 ///
 /// # Usage
@@ -223,6 +225,10 @@ pub struct McSummary<T> {
 /// spec are in `spec/summary.yaml`.
 /// # Precision
 /// Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
+/// # How it fits
+///
+/// [`monte_carlo_fixed`](crate::monte_carlo_fixed) and [`monte_carlo_adaptive`](crate::monte_carlo_adaptive) call it. Call it yourself when you ran the trials another way. See the [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method).
+///
 /// # See also
 ///
 /// - [`monte_carlo_fixed`](crate::monte_carlo_fixed) generates a fixed number of model values.
