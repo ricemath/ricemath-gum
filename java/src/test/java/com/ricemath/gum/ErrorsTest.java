@@ -8,9 +8,23 @@ public final class ErrorsTest {
     /**
      * Runs the test.
      *
-     * @param args none
+     * @param args optional missing-platform loader check
      */
     public static void main(final String[] args) {
+        if (args.length > 0 && args[0].equals("missing-platform")) {
+            // Initialize the platform linker before simulating an unsupported jar platform.
+            java.lang.foreign.Linker.nativeLinker();
+            System.setProperty("os.arch", "missing-test");
+            try {
+                Gum.errorKind(0);
+                throw new AssertionError("missing jar platform was accepted");
+            } catch (UnsatisfiedLinkError e) {
+                check(e.getMessage().contains("missing-test"), "error omits platform: " + e);
+                check(e.getMessage().contains("ricemath.gum.lib"), "error omits property: " + e);
+            }
+            System.out.println("ErrorsTest missing-platform ok");
+            return;
+        }
         try {
             Gum.combinedStandardUncertainty(new double[] {3.0, 4.0}, new double[] {1.0});
             throw new AssertionError("a length mismatch was accepted");
