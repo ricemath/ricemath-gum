@@ -115,6 +115,10 @@ pub struct Budget<T> {
 /// Computes in `T`, except the coverage factor from
 /// [`student_t_quantile`](crate::student_t::student_t_quantile), which computes in f64 and rounds
 /// once to `T`.
+/// # How it fits
+///
+/// It calls [`sensitivity_coefficients`], [`combined_standard_uncertainty`] (or the correlated form), [`effective_degrees_of_freedom`] and [`coverage_factor`] in this order. Check the answer with [`monte_carlo_adaptive`](crate::monte_carlo_adaptive). See [propagation of uncertainty](https://en.wikipedia.org/wiki/Propagation_of_uncertainty).
+///
 /// # See also
 ///
 /// - [`sensitivity_coefficients`]: only the value and the coefficients.

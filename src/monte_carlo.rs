@@ -103,6 +103,8 @@ fn trials<T: Float, M: Model<T>, R: RandomSource>(
     }
     Ok(())
 }
+/// Finds the uncertainty of a result by running your model on a number of random inputs that you choose.
+///
 /// Propagates independent inputs through `model` for `values.len()` trials.
 ///
 /// # Usage
@@ -142,6 +144,10 @@ fn trials<T: Float, M: Model<T>, R: RandomSource>(
 /// spec are in `spec/monte_carlo.yaml`.
 /// # Precision
 /// Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
+/// # How it fits
+///
+/// Use [`monte_carlo_adaptive`] when you do not know how many trials you need. It calls [`sample`] and [`mc_summary`]. Compare the result with [`uncertainty_budget`](crate::uncertainty_budget). See the [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method).
+///
 /// # See also
 ///
 /// - [`monte_carlo_adaptive`]: chooses the number of trials.
@@ -335,6 +341,8 @@ fn tolerance<T: Float>(values: &[T], digits: u32) -> Result<T, Error> {
     let digits = i32::try_from(digits).map_err(|_| invalid("significant_digits", "too large"))?;
     Ok(T::from_f64(0.5 * Float::powi(ten, e - digits + 1)))
 }
+/// Finds the uncertainty of a result by running your model on batches of random inputs until the answer is stable.
+///
 /// Propagates independent inputs until the four batch statistics meet the stop rule.
 ///
 /// # Usage
@@ -376,6 +384,10 @@ fn tolerance<T: Float>(values: &[T], digits: u32) -> Result<T, Error> {
 /// # Precision
 /// Computes in `T`; the summary rank and the numerical tolerance are computed in f64 and the
 /// tolerance is rounded to `T` once.
+/// # How it fits
+///
+/// Use [`monte_carlo_fixed`] for a set number of trials. It calls [`sample`] and [`mc_summary`]. Compare the result with [`uncertainty_budget`](crate::uncertainty_budget). See the [Monte Carlo method](https://en.wikipedia.org/wiki/Monte_Carlo_method).
+///
 /// # See also
 ///
 /// - [`monte_carlo_fixed`]: fixed number of trials.
