@@ -25,3 +25,4 @@ Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues; t
 Go race tests and benchmarks passed, followed by cross-build checks. The gate is continuing through the remaining language/tool integrations; task implementation remains unchanged.
 Go cross builds completed and the gate reached Perl lint/tests. No remaining implementation changes are planned; waiting for the declared gate to finish.
 Perl replay tests are progressing successfully through generated numerical fixtures. Full-gate verification is the sole remaining step; Maven CI execution remains outside this offline run.
+Gate passed Perl and moved into Python extension formatting, lint and build checks. Java-specific validation remains green; no further code edits were needed.
