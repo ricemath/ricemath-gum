@@ -30,7 +30,7 @@ for field in "<version>$VERSION</version>" '<license type="expression">MIT OR Ap
   printf '%s' "$NUSPEC" | grep -qF "$field" || { printf "pack-check: nuspec lacks %s\n" "$field" >&2; exit 1; }
 done
 if printf '%s' "$NUSPEC" | grep -q '<dependency '; then printf "pack-check: the package has a dependency\n" >&2; exit 1; fi
-unzip -l "$NUPKG" | grep -q 'runtimes/.*/native/' || { printf "pack-check: no native library in the package\n" >&2; exit 1; }
+unzip -l "$NUPKG" | grep -q ' runtimes/[a-z0-9-]*/native/' || { printf "pack-check: no native library in the package\n" >&2; exit 1; }
 unzip -l "$NUPKG" | grep -q 'lib/net10.0/RiceMath.Gum.xml' || { printf "pack-check: no XML documentation in the package\n" >&2; exit 1; }
 unset RICEMATH_GUM_LIB
 dotnet build csharp/package-tests/RiceMath.Gum.PackageTests.csproj -nologo -warnaserror -p:GumVersion="$VERSION" -p:GumPackages="$PKG"
