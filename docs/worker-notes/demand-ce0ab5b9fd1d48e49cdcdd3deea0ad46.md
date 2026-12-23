@@ -28,3 +28,4 @@ Perl replay tests are progressing successfully through generated numerical fixtu
 Gate passed Perl and moved into Python extension formatting, lint and build checks. Java-specific validation remains green; no further code edits were needed.
 Python extension checks passed and the ctypes package test suite is progressing without failures. Continuing the unchanged full gate through remaining integrations.
 All 166 Python package tests passed, and the mixed Python/Rust wheel built successfully. Gate is installing/replaying the wheel before later integrations.
+Gate reached MATLAB after the wheel and intervening binding checks. MATLAB style, lint and metrics passed; the MEX gateway build/tests are running. Source changes remain complete and unchanged.
