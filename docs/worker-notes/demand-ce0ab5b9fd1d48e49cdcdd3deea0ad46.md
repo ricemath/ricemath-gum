@@ -23,3 +23,4 @@ The gate rerun uses only a writable local cache override; no repository checks o
 Rerun passed the Java section again and reached the remaining binding checks. The source is complete; only full-gate validation remains.
 Writable-cache rerun passed Go staticcheck and golangci-lint with zero issues; the original sandbox cache error is resolved. Remaining binding tests are running without source changes.
 Go race tests and benchmarks passed, followed by cross-build checks. The gate is continuing through the remaining language/tool integrations; task implementation remains unchanged.
+Go cross builds completed and the gate reached Perl lint/tests. No remaining implementation changes are planned; waiting for the declared gate to finish.
