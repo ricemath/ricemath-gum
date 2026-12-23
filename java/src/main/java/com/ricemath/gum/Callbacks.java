@@ -61,7 +61,7 @@ final class Callbacks {
                         ValueLayout.JAVA_LONG, ValueLayout.ADDRESS));
     }
 
-    MemorySegment model(final Arena arena, final ModelF32 m) {
+    MemorySegment modelF32(final Arena arena, final ModelF32 m) {
         if (m == null) {
             return MemorySegment.NULL;
         }
@@ -82,7 +82,7 @@ final class Callbacks {
                         ValueLayout.ADDRESS, ValueLayout.JAVA_LONG, ValueLayout.ADDRESS, ValueLayout.ADDRESS));
     }
 
-    MemorySegment taylor(final Arena arena, final TaylorModelF32 m, final int length) {
+    MemorySegment taylorF32(final Arena arena, final TaylorModelF32 m, final int length) {
         if (m == null) {
             return MemorySegment.NULL;
         }
