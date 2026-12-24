@@ -140,6 +140,6 @@ fn docs_have_archive_table_normal_first() {
     let d = root("docs/c-api.md");
     let table = d.split("## Prebuilt archives").nth(1).unwrap_or("");
     let normal = table.find("| normal").expect("normal row");
-    assert!(normal < table.find("x86-64-v3").expect("v3 row"));
+    assert!(normal < table.find("| `x86-64-v3`").expect("v3 row"));
     assert!(table.contains("/lib64/ld-linux-x86-64.so.2 --help"));
 }
