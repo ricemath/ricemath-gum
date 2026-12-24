@@ -97,12 +97,15 @@ def self_test() -> int:
         ),
         "foreign workflow": text.replace(
             "      - uses: actions/checkout@",
-            "      - uses: ricemath/x/.github/workflows/a.yml@main\n      - uses: actions/checkout@",
+            "      - uses: ricemath/x/.github/workflows/a.yml@main\n"
+            "      - uses: actions/checkout@",
             1,
         ),
         "no tag guard": text.replace("github.ref_type == 'tag'", "true"),
         "no environment": text.replace("environment: nuget", "environment: other"),
-        "branch trigger": text.replace("    tags: ['v*']", "    tags: ['v*']\n    branches: [main]"),
+        "branch trigger": text.replace(
+            "    tags: ['v*']", "    tags: ['v*']\n    branches: [main]"
+        ),
     }
     for label, bad in cases.items():
         if not check(bad, label):
