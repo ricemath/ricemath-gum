@@ -110,7 +110,7 @@
            PERFORM REPLAY-MC
            IF N-MV-ERR NOT = 8 OR N-GV-ERR NOT = 8 OR N-GV-ROWS NOT = 64
                OR N-MC NOT = 39
-               MOVE "row counts differ from the Rust tests" TO LABEL-TEXT
+               MOVE "row counts differ from Rust" TO LABEL-TEXT
                PERFORM FAIL-PARA
            END-IF
            DISPLAY "cobol more: " N-ROWS " value rows, " N-ERRORS
@@ -195,7 +195,7 @@
            PERFORM OPEN-CASES
            PERFORM UNTIL 1 = 0
                READ CASES AT END EXIT PERFORM END-READ
-               IF CASE-LINE(1:1) NOT = "#" AND CASE-LINE(1:1) NOT = SPACE
+               IF CASE-LINE(1:1) NOT = "#" AND NOT = SPACE
                    MOVE SPACES TO F1 F2 F3 F4 F5 F6 F7 F8
                    UNSTRING CASE-LINE DELIMITED BY WS-TAB INTO
                        F1 F2 F3 F4 F5 F6 F7 F8
@@ -259,8 +259,7 @@
            CALL STATIC "rmcob_parse_list" USING F7 K-V
                BY VALUE 1 BY REFERENCE NW
            MOVE 1 TO NW
-           STRING FUNCTION TRIM(F1) " " FUNCTION TRIM(F3)(1:60)
-               DELIMITED BY SIZE INTO W-NAME
+           MOVE F1 TO W-NAME
            PERFORM COMPARE-LIST
            CALL STATIC "rmcob_parse_list" USING F8 WANTS(1)
                BY VALUE 1 BY REFERENCE NW
@@ -273,7 +272,7 @@
            PERFORM OPEN-CASES
            PERFORM UNTIL 1 = 0
                READ CASES AT END EXIT PERFORM END-READ
-               IF CASE-LINE(1:1) NOT = "#" AND CASE-LINE(1:1) NOT = SPACE
+               IF CASE-LINE(1:1) NOT = "#" AND NOT = SPACE
                    MOVE SPACES TO F1 F2 F3 F4 F5 F6 F7 F8
                    UNSTRING CASE-LINE DELIMITED BY WS-TAB INTO
                        F1 F2 F3 F4 F5 F6 F7 F8
