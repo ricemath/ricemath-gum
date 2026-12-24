@@ -17,7 +17,13 @@ It follows the GUM, the Guide to the Expression of Uncertainty in Measurement, a
 
 ## Install
 
-Go has no release of this module yet, so `go get` does not work today. Build it from a checkout:
+Install the module from the module proxy:
+
+```sh
+go get ricemath.com/gum@v0.1.2
+```
+
+To build it from a checkout instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-gum.git
@@ -2003,8 +2009,7 @@ The Go functions take the steps of the Rust code of this library. The Go `math` 
 
 Newest first. Only what a user of Go can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.md).
 
-- **Unreleased, in the repository:** the Go module has all 43 functions of the Rust crate. Build it from a checkout, as Install shows. There is no tag yet.
-- **0.1.2 (planned first Go tag, `go/v0.1.2`):** the version of the module is the version of the Rust crate. Version 0 makes no promise that calls stay the same.
+- **0.1.2 (`ricemath.com/gum` on proxy.golang.org):** the Go module has all 43 functions of the Rust crate. Install it with `go get ricemath.com/gum@v0.1.2`, or build it from a checkout as Install shows. The version of the module is the version of the Rust crate. Version 0 makes no promise that calls stay the same.
 - **Rust crate 0.1.1 and 0.1.0 (2026-12-08):** the results that the Go functions follow. The functions and results of the two are the same.
 
 ## Help
