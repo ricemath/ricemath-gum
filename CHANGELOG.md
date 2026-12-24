@@ -6,6 +6,7 @@ This file lists what is new for a user of each release.
 
 These changes are in the repository after the last release:
 
+- C archives: new archives for Windows on ARM64, and for x86-64-v3 and x86-64-v4 on Linux and Windows. The level builds do not use FMA and are replayed against the baseline results.
 - SIMD: ARM64 batch functions now use NEON with the `simd` feature. Each lane has the bits of the scalar function. The gate requires the ARM64 compiler, Rust target, and QEMU.
 - SIMD: the cargo feature `simd` (off by default) adds AVX2 kernels for the batch functions on x86-64, chosen at run time. Each lane has the bits of the scalar function. Without the feature the crate has no `unsafe` code.
 - C library: a static and a shared library with a header file, 17 functions in `f64` and `f32`, C callbacks for models, and optional error details that the caller owns. Build it from a checkout. See [docs/c-api.md](docs/c-api.md).
