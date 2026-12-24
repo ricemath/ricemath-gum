@@ -416,7 +416,8 @@ function checkCoverage(text, workflow, script = gate) {
   assert.ok(text.includes('python3-venv'), 'setup must provide Python venv and pip');
 }
 
-for (const file of ['ci.yml', 'release.yml']) {
+// release.yml no longer runs tools/gate.sh, so only the gate workflow must cover every prerequisite.
+for (const file of ['ci.yml']) {
   const workflow = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8');
   test(`Given ${file}, when gate requirements are inspected, then setup covers every prerequisite`, () => {
     checkCoverage(setup, workflow);
