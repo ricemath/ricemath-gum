@@ -25,6 +25,11 @@
        01  N-GV-ROWS                   BINARY-LONG VALUE 0.
        01  N-GV-ERR                    BINARY-LONG VALUE 0.
        01  N-MC                        BINARY-LONG VALUE 0.
+       01  N-SENS                      BINARY-LONG VALUE 0.
+       01  MODEL-PTR                   USAGE POINTER.
+       01  NULL-PTR                    USAGE POINTER VALUE NULL.
+       01  SEG-POS                     BINARY-LONG.
+       01  SEG-TXT                     PIC X(16).
        01  F1                          PIC X(64).
        01  F2                          PIC X(64).
        01  F3                          PIC X(30000).
@@ -108,6 +113,12 @@
            PERFORM REPLAY-VALIDATION
            ACCEPT WS-PATH FROM ARGUMENT-VALUE
            PERFORM REPLAY-MC
+           ACCEPT WS-PATH FROM ARGUMENT-VALUE
+           PERFORM REPLAY-SENS
+           IF N-SENS < 50
+               MOVE "too few sensitivity rows" TO LABEL-TEXT
+               PERFORM FAIL-PARA
+           END-IF
            IF N-MV-ERR NOT = 8 OR N-GV-ERR NOT = 8 OR N-GV-ROWS NOT = 64
                OR N-MC NOT = 39
                MOVE "row counts differ from Rust" TO LABEL-TEXT
@@ -485,3 +496,77 @@
            CALL STATIC "rmcob_parse_list" USING P-F(12) WANTS(1)
                BY VALUE MAXBIG BY REFERENCE NW
            PERFORM COMPARE-LIST.
+
+      *> ---- values.tsv: sensitivity_coefficients, model in a C helper ----
+       REPLAY-SENS.
+           PERFORM OPEN-CASES
+           PERFORM UNTIL 1 = 0
+               READ CASES AT END EXIT PERFORM END-READ
+               IF CASE-LINE(1:24) = "sensitivity_coefficients"
+                   MOVE SPACES TO F1 F2 G-F2 G-F3 G-F4 G-F5 G-F6 G-F7
+                       G-F8 G-F9 G-F10 G-F11
+                   UNSTRING CASE-LINE DELIMITED BY WS-TAB INTO
+                       F1 F2 G-F2 G-F3 G-F4 G-F5 G-F6 G-F7 G-F8 G-F9
+                       G-F10
+                   PERFORM SENS-ROW
+               END-IF
+           END-PERFORM
+           CLOSE CASES.
+
+       SENS-ROW.
+           MOVE F2 TO W-NAME
+           CALL STATIC "rmcob_parse_list" USING G-F3 ARGS(1)
+               BY VALUE MAXN BY REFERENCE NARGS
+           CALL STATIC "rmcob_taylor_model" USING F2
+               BY REFERENCE MODEL-PTR
+           MOVE NARGS TO L1
+           MOVE NARGS TO L2
+           MOVE 0 TO RM-DETAIL-SET
+           MOVE 0 TO OUT4(1)
+           CALL STATIC "rm_gum_sensitivity_coefficients" USING
+               BY VALUE MODEL-PTR
+               BY VALUE NULL-PTR
+               BY REFERENCE ARGS(1) BY VALUE L1
+               BY REFERENCE COV(1) BY VALUE L2
+               BY REFERENCE OUT4(1) RM-GUM-ERROR-DETAIL
+               RETURNING STATUS-CODE
+           ADD 1 TO N-SENS
+           MOVE G-F4(1:64) TO ERR-WANT
+           IF ERR-WANT(1:1) NOT = "-"
+               ADD 1 TO N-ERRORS
+               PERFORM CHECK-ERROR
+               EXIT PARAGRAPH
+           END-IF
+           IF STATUS-CODE NOT = 0
+               MOVE "sensitivity_coefficients: unexpected status"
+                   TO LABEL-TEXT
+               PERFORM FAIL-PARA
+               EXIT PARAGRAPH
+           END-IF
+           MOVE 0 TO SEG-POS
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 64
+               IF F2(I:1) = "/"
+                   MOVE I TO SEG-POS
+               END-IF
+           END-PERFORM
+           MOVE SPACES TO SEG-TXT
+           MOVE F2(SEG-POS + 1:) TO SEG-TXT
+           IF SEG-TXT(1:1) = "y"
+               MOVE OUT4(1) TO GOTS(1)
+           ELSE
+               COMPUTE J = FUNCTION NUMVAL(SEG-TXT(2:)) + 1
+               MOVE COV(J) TO GOTS(1)
+           END-IF
+           CALL STATIC "rmcob_parse_list" USING G-F6 WANTS(1)
+               BY VALUE 1 BY REFERENCE NW
+           CALL STATIC "rmcob_parse_list" USING G-F8 SCALES(1)
+               BY VALUE 1 BY REFERENCE NW
+           CALL STATIC "rmcob_parse_list" USING G-F9 K-V
+               BY VALUE 1 BY REFERENCE NW
+           MOVE 1 TO NW
+           PERFORM COMPARE-LIST
+           CALL STATIC "rmcob_parse_list" USING G-F10 WANTS(1)
+               BY VALUE 1 BY REFERENCE NW
+           IF NW = 1
+               PERFORM COMPARE-LIST
+           END-IF.

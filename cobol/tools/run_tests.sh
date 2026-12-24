@@ -18,4 +18,5 @@ for t in check check_more; do
   cobc -x -Wall -I cobol/copy -o "$out/$t" "cobol/test/$t.cob" "$out/helper.o" "$lib" -ldl -lpthread -lm
 done
 "$out/check" tests/fixtures/values.tsv "$out/reference.tsv"
-"$out/check_more" tests/data/multivariate.tsv tests/data/gum_validation.tsv tests/data/mc_multivariate.tsv
+"$out/check_more" tests/data/multivariate.tsv tests/data/gum_validation.tsv tests/data/mc_multivariate.tsv \
+  tests/fixtures/values.tsv
