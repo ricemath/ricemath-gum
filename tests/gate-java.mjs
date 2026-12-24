@@ -66,7 +66,7 @@ function checkMavenWorkflow(workflow) {
   for (const key of ['target', 'os']) {
     const entries = (text) => [...text.matchAll(new RegExp(`^\\s+(?:- )?${key}: ([\\w.-]+)$`, 'gm'))]
       .map((match) => match[1]);
-    assert.deepEqual([...new Set(entries(workflow))].sort(), entries(cRelease).sort());
+    assert.deepEqual([...new Set(entries(workflow))].sort(), [...new Set(entries(cRelease))].sort());
   }
 }
 
