@@ -28,11 +28,11 @@
        01  F1                          PIC X(64).
        01  F2                          PIC X(64).
        01  F3                          PIC X(30000).
-       01  F4                          PIC X(64).
-       01  F5                          PIC X(64).
-       01  F6                          PIC X(64).
-       01  F7                          PIC X(64).
-       01  F8                          PIC X(64).
+       01  F4                          PIC X(200).
+       01  F5                          PIC X(200).
+       01  F6                          PIC X(200).
+       01  F7                          PIC X(200).
+       01  F8                          PIC X(200).
        01  G-F2                        PIC X(30000).
        01  G-F3                        PIC X(30000).
        01  G-F4                        PIC X(30000).
@@ -349,7 +349,8 @@
 
        MC-ROW.
            MOVE F1 TO W-NAME
-           CALL STATIC "rmcob_pick" USING G-F2 BY VALUE 1 P-F(1)
+           CALL STATIC "rmcob_pick" USING G-F2
+               BY VALUE 1 BY REFERENCE P-F(1)
                BY VALUE SEGSIZE BY REFERENCE NCASE
            PERFORM VARYING CASE-NO FROM 1 BY 1 UNTIL CASE-NO > NCASE
                PERFORM MC-PICK
@@ -358,27 +359,38 @@
            END-PERFORM.
 
        MC-PICK.
-           CALL STATIC "rmcob_pick" USING G-F2 BY VALUE CASE-NO P-F(2)
+           CALL STATIC "rmcob_pick" USING G-F2
+               BY VALUE CASE-NO BY REFERENCE P-F(2)
                BY VALUE SEGSIZE BY REFERENCE NG
-           CALL STATIC "rmcob_pick" USING G-F3 BY VALUE CASE-NO P-F(3)
+           CALL STATIC "rmcob_pick" USING G-F3
+               BY VALUE CASE-NO BY REFERENCE P-F(3)
                BY VALUE SEGSIZE BY REFERENCE NG
-           CALL STATIC "rmcob_pick" USING G-F4 BY VALUE CASE-NO P-F(4)
+           CALL STATIC "rmcob_pick" USING G-F4
+               BY VALUE CASE-NO BY REFERENCE P-F(4)
                BY VALUE SEGSIZE BY REFERENCE NG
-           CALL STATIC "rmcob_pick" USING G-F5 BY VALUE CASE-NO P-F(5)
+           CALL STATIC "rmcob_pick" USING G-F5
+               BY VALUE CASE-NO BY REFERENCE P-F(5)
                BY VALUE SEGSIZE BY REFERENCE NG
-           CALL STATIC "rmcob_pick" USING G-F6 BY VALUE CASE-NO P-F(6)
+           CALL STATIC "rmcob_pick" USING G-F6
+               BY VALUE CASE-NO BY REFERENCE P-F(6)
                BY VALUE SEGSIZE BY REFERENCE NG
-           CALL STATIC "rmcob_pick" USING G-F7 BY VALUE CASE-NO P-F(7)
+           CALL STATIC "rmcob_pick" USING G-F7
+               BY VALUE CASE-NO BY REFERENCE P-F(7)
                BY VALUE SEGSIZE BY REFERENCE NG
-           CALL STATIC "rmcob_pick" USING G-F8 BY VALUE CASE-NO P-F(8)
+           CALL STATIC "rmcob_pick" USING G-F8
+               BY VALUE CASE-NO BY REFERENCE P-F(8)
                BY VALUE SEGSIZE BY REFERENCE NG
-           CALL STATIC "rmcob_pick" USING G-F9 BY VALUE CASE-NO P-F(9)
+           CALL STATIC "rmcob_pick" USING G-F9
+               BY VALUE CASE-NO BY REFERENCE P-F(9)
                BY VALUE SEGSIZE BY REFERENCE NG
-           CALL STATIC "rmcob_pick" USING G-F10 BY VALUE CASE-NO P-F(10)
+           CALL STATIC "rmcob_pick" USING G-F10
+               BY VALUE CASE-NO BY REFERENCE P-F(10)
                BY VALUE SEGSIZE BY REFERENCE NG
-           CALL STATIC "rmcob_pick" USING G-F11 BY VALUE CASE-NO P-F(11)
+           CALL STATIC "rmcob_pick" USING G-F11
+               BY VALUE CASE-NO BY REFERENCE P-F(11)
                BY VALUE SEGSIZE BY REFERENCE NG
-           CALL STATIC "rmcob_pick" USING G-F12 BY VALUE CASE-NO P-F(12)
+           CALL STATIC "rmcob_pick" USING G-F12
+               BY VALUE CASE-NO BY REFERENCE P-F(12)
                BY VALUE SEGSIZE BY REFERENCE NG.
 
        MC-CASE.
