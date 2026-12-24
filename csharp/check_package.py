@@ -10,6 +10,7 @@ import zipfile
 
 
 def main(argv: list[str]) -> int:
+    """Check the package named in argv and return the exit code."""
     if len(argv) < 3:
         print("usage: check_package.py NUPKG VERSION [RID ...]", file=sys.stderr)
         return 2
