@@ -379,6 +379,31 @@ CALL STATIC "rm_gum_mc_summary" USING
 
 **It fails when:** a value is not finite, `p` is outside 0 to 1, or the list is too short for `p`. `out` is a `RM-GUM-MC-SUMMARY-VALUES`.
 
+### sensitivity_coefficients
+
+```cobol
+CALL STATIC "rm_gum_sensitivity_coefficients" USING
+    BY VALUE MODEL MODEL-CTX
+    BY REFERENCE X
+    BY VALUE X-LEN
+    BY REFERENCE C
+    BY VALUE C-LEN
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Tells you how much the result changes when you change one input a little. It does this for every input, and it also gives you the result itself. You write the model one time and the library does the rest.
+
+**Inputs:**
+- `model`: your model, a C function, whose address you pass as a `USAGE FUNCTION-POINTER` or `POINTER`, with the arguments `x`, `n` (`BINARY-DOUBLE UNSIGNED`, by value), `ctx` (by value) and `d`. The list `x` holds 2 numbers for each input: its value and its rate of change. Return the model value and put the rate of change of the result in `d(1)`.
+- `x`: the input values, in their own units. Each must be finite. The list must have at least one value.
+- `c`: an output list, as long as `x`. The function writes the coefficients here.
+- `model_ctx`: a `POINTER` that the library passes to your model. Use a `POINTER` set to `NULL` when the model needs no data.
+
+**Result:** The value of the model at `x`, in the unit of the result. The function also fills `c`.
+
+**It fails when:** an input is not finite, `x` is empty, a buffer has the wrong length, or the model gives a value that is not finite. A model can have at most 64 inputs.
+
 ### coverage_factor_trapezoidal
 
 ```cobol
@@ -789,9 +814,9 @@ CALL STATIC "rm_gum_mc_coverage_region_factor" USING
 
 **Result:** The radius of the region, with no unit.
 
-Not in this language: mixed_derivatives, monte_carlo_adaptive, monte_carlo_fixed, monte_carlo_fixed_correlated, sample, second_order_standard_uncertainty, sensitivity_coefficients, uncertainty_budget
+Not in this language: mixed_derivatives, monte_carlo_adaptive, monte_carlo_fixed, monte_carlo_fixed_correlated, sample, second_order_standard_uncertainty, uncertainty_budget
 
-These functions take a model or a random source as a callback. COBOL cannot pass a model that is a COBOL paragraph through the C call without a C helper, and this binding has none for them yet. Use the C library from a C program, or another language page.
+These functions take a model or a random source as a callback. The model must be a C function, and a COBOL paragraph cannot be one without a C helper. The helper `cobol/tools/helper.c` has such models for `sensitivity_coefficients` only. Use the C page or another language page for these functions.
 
 ## Release notes
 
