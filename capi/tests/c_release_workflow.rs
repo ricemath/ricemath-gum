@@ -7,12 +7,13 @@ fn root(path: &str) -> String {
     fs::read_to_string(&full).unwrap_or_default()
 }
 
-const TARGETS: [&str; 5] = [
+const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
 ];
 
 fn check_workflow(w: &str) -> Result<(), String> {
@@ -85,4 +86,60 @@ fn docs_have_prebuilt_section() {
     assert!(d.contains("https://github.com/ricemath/ricemath-gum/releases"));
     assert!(d.contains("ricemath-gum-capi-<version>-<target>"));
     assert!(d.contains("sha256sum -c SHA256SUMS.txt"));
+}
+
+fn matrix_entries(w: &str) -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    let mut target = String::new();
+    for line in w.lines() {
+        let l = line.trim();
+        if let Some(t) = l.strip_prefix("- target: ") {
+            target = t.to_string();
+        } else if let Some(v) = l.strip_prefix("level: ") {
+            out.push((target.clone(), v.to_string()));
+        }
+    }
+    out
+}
+
+#[test]
+fn matrix_has_ten_entries_with_levels() {
+    let e = matrix_entries(&root(".github/workflows/c-release.yml"));
+    assert_eq!(e.len(), 10);
+    assert_eq!(e.iter().filter(|(_, l)| l == "baseline").count(), 6);
+    for t in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+        for l in ["x86-64-v3", "x86-64-v4"] {
+            assert!(e.contains(&(t.to_string(), l.to_string())), "{t} {l}");
+        }
+    }
+    assert!(e.contains(&("aarch64-pc-windows-msvc".into(), "baseline".into())));
+}
+
+#[test]
+fn level_builds_disable_fma_and_never_use_native() {
+    let w = root(".github/workflows/c-release.yml");
+    assert!(w.contains("-C target-cpu={0} -C target-feature=-fma"));
+    assert!(!w.contains("target-cpu=native"));
+    assert!(w.contains("windows-11-arm"));
+    assert!(w.contains("-arch=$arch -host_arch=$arch"));
+    assert!(w.contains("VC.Tools.ARM64"));
+    assert!(w.contains("built and not run"));
+    assert!(w.contains("python/tests/test_replay.py"));
+}
+
+#[test]
+fn release_counts_ten_archives() {
+    let w = root(".github/workflows/c-release.yml");
+    assert!(w.contains("-eq 10"));
+    assert!(!w.contains("-eq 5"));
+    assert!(w.contains("archives=(*.tar.gz *.zip)"));
+}
+
+#[test]
+fn docs_have_archive_table_normal_first() {
+    let d = root("docs/c-api.md");
+    let table = d.split("## Prebuilt archives").nth(1).unwrap_or("");
+    let normal = table.find("| normal").expect("normal row");
+    assert!(normal < table.find("| `x86-64-v3`").expect("v3 row"));
+    assert!(table.contains("/lib64/ld-linux-x86-64.so.2 --help"));
 }

@@ -1745,6 +1745,22 @@ These targets are supported:
 - `x86_64-apple-darwin`
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
+
+The archives for a fixed processor level have the level at the end of the name,
+for example `ricemath-gum-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3.tar.gz`.
+Use the normal archive unless you know that you need a level.
+
+| Archive | Targets | Processor |
+| --- | --- | --- |
+| normal (recommended) | the 6 targets above | any processor of the target |
+| `x86-64-v3` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | AVX2, BMI1, BMI2, F16C, FMA, LZCNT, MOVBE |
+| `x86-64-v4` | `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc` | v3 and AVX-512 F, BW, CD, DQ, VL |
+
+The level builds do not use fused multiply-add, so the results have the same bits as the normal archive.
+On Linux, run `/lib64/ld-linux-x86-64.so.2 --help` to see the levels that your processor has.
+A program stops on a processor below the level of its archive.
+If a runner of the release has no AVX-512, the release text says that the v4 archive was built and not run.
 
 Each release has a file `SHA256SUMS.txt`.
 Put the archives and this file in one folder.
