@@ -66,7 +66,9 @@ function checkMavenWorkflow(workflow) {
   for (const key of ['target', 'os']) {
     const entries = (text) => [...text.matchAll(new RegExp(`^\\s+(?:- )?${key}: ([\\w.-]+)$`, 'gm'))]
       .map((match) => match[1]);
-    assert.deepEqual([...new Set(entries(workflow))].sort(), [...new Set(entries(cRelease))].sort());
+    const release = new Set(entries(cRelease));
+    // The C release also has Windows on ARM64, which the Java jar does not use.
+    assert.deepEqual([...release].filter((v) => !v.startsWith('aarch64-pc-windows') && v !== 'windows-11-arm').sort(), [...new Set(entries(workflow))].sort());
   }
 }
 
