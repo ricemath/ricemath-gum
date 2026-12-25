@@ -13,7 +13,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODULES = ["combine", "welch", "normal", "student_t", "coverage", "dual", "jet", "second_order",
+MODULES = ["combine", "conformity", "welch", "normal", "student_t", "coverage", "dual", "jet", "second_order",
            "budget", "sampling", "summary", "monte_carlo"]
 # Fixture keys of the test helpers (tests/common/models.rs and rng.rs), not functions of the crate.
 TEST_KEYS = {"function", "model_value", "splitmix64"}
