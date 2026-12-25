@@ -1192,3 +1192,38 @@ The generic names `gum_conformity_probability`, `gum_conformity_decision`, `gum_
 `gum_consensus_mandel_paule` and the others follow the C names. The kind of the real arguments picks the 64-bit or 32-bit function.
 An absent limit is NaN. Rules and score kinds are integer codes. A function with two or three results writes them to an array `out`.
 Example: `status = gum_en_number(1.0_dp, 2.0_dp, 0.0_dp, 2.0_dp, y, detail)` gives `y` = 0.35355339.
+
+Example for the groups of limits, capability, scores and consensus (the values come from the examples of the function list):
+
+```fortran
+program conformity_example
+  use, intrinsic :: iso_c_binding
+  use ricemath_gum
+  implicit none
+  real(c_double) :: w, lim(2), cap, tur, z, cons(3)
+  integer(c_int32_t) :: cls, status
+  type(rm_gum_error_detail) :: detail
+
+  status = gum_guard_band_simple(0.5_c_double, 1.0_c_double, w, detail)
+  status = gum_acceptance_limits_guarded(-2.0_c_double, 2.0_c_double, 0.5_c_double, lim, detail)
+  print '(a,f4.1,2f5.1)', 'w, limits: ', w, lim
+  status = gum_measurement_capability_index(-2.0_c_double, 2.0_c_double, 0.5_c_double, cap, detail)
+  status = gum_test_uncertainty_ratio(-2.0_c_double, 2.0_c_double, 0.5_c_double, tur, detail)
+  print '(a,f3.1,f4.1)', 'capability, ratio: ', cap, tur
+  status = gum_z_score(12.0_c_double, 10.0_c_double, 0.5_c_double, z, detail)
+  status = gum_score_class(2.5_c_double, 1_c_int32_t, cls, detail)
+  print '(a,f3.1,i2)', 'z, class: ', z, cls
+  status = gum_consensus_dersimonian_laird([10.0_c_double, 12.0_c_double, 11.0_c_double], 3_c_size_t, &
+    [0.5_c_double, 0.5_c_double, 0.5_c_double], 3_c_size_t, cons, detail)
+  print '(a,f7.4,f7.4,f7.4)', 'mean, u, tau2:', cons
+end program conformity_example
+```
+
+Output:
+
+```text
+w, limits:  0.5 -1.5  1.5
+capability, ratio: 2.0 4.0
+z, class: 4.0 1
+mean, u, tau2:11.0000 0.5774 0.7500
+```

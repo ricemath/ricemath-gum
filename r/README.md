@@ -807,3 +807,31 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 An absent limit is `NA` or `NULL`. The rule is a name (`"simple"`, `"guard_band"`, `"min_probability"`), the score kind is
 `"En"`, `"Zeta"`, `"Z"` or `"ZPrime"`. Example: `en_number(1, 2, 0, 2)` is 0.35355339.
 A rejected input raises an error of class `gum_error`.
+
+Example for the groups of limits, capability, scores and consensus (the values come from the examples of the function list):
+
+```r
+library(ricemathgum)
+
+guard_band_simple(0.5, 1)
+acceptance_limits_guarded(-2, 2, 0.5)
+measurement_capability_index(-2, 2, 0.5)
+test_uncertainty_ratio(-2, 2, 0.5)
+z_score(12, 10, 0.5)
+score_class(2.5, "Zeta")
+consensus_dersimonian_laird(c(10, 12, 11), c(0.5, 0.5, 0.5))
+```
+
+Output:
+
+```text
+[1] 0.5
+lower upper 
+ -1.5   1.5 
+[1] 2
+[1] 4
+[1] 4
+[1] "questionable"
+   mean  u_mean    tau2 
+11.0000  0.5774  0.7500 
+```

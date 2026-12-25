@@ -1382,3 +1382,30 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 An absent limit is `null`. The rule is `Gum.ConformityRule`, the score kind is `Gum.ScoreKind`, the class is `Gum.ScoreRating`.
 A function with several results returns a tuple. Example: `Gum.EnNumber(1.0, 2.0, 0.0, 2.0)` is 0.35355339.
 A rejected input throws `GumException` with the kind `InvalidInput`.
+
+Example for the groups of limits, capability, scores and consensus (the values come from the examples of the function list):
+
+```csharp
+using RiceMath.Gum;
+
+double w = Gum.GuardBandSimple(0.5, 1.0);
+var (lo, up) = Gum.AcceptanceLimitsGuarded(-2.0, 2.0, 0.5);
+Console.WriteLine($"{w} {lo} {up}");
+Console.WriteLine(Gum.MeasurementCapabilityIndex(-2.0, 2.0, 0.5));
+Console.WriteLine(Gum.TestUncertaintyRatio(-2.0, 2.0, 0.5));
+Console.WriteLine(Gum.ZScore(12.0, 10.0, 0.5));
+Console.WriteLine(Gum.ScoreClass(2.5, Gum.ScoreKind.Zeta));
+var (mean, u, tau2) = Gum.ConsensusDersimonianLaird(new[] { 10.0, 12.0, 11.0 }, new[] { 0.5, 0.5, 0.5 });
+Console.WriteLine($"{mean:F4} {u:F4} {tau2:F4}");
+```
+
+Output:
+
+```text
+0.5 -1.5 1.5
+2
+4
+4
+Questionable
+11.0000 0.5774 0.7500
+```

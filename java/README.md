@@ -912,3 +912,30 @@ An existing version on Maven Central is skipped. No credentials are needed for m
 An absent limit is `null`. The rule is `Gum.Rule`, the score kind is `Gum.Kind`, the class is `Gum.ScoreClass`.
 A function with several results returns an array. Example: `Gum.enNumber(1.0, 2.0, 0.0, 2.0)` is 0.35355339.
 A rejected input throws `GumException`.
+
+Example for the groups of limits, capability, scores and consensus (the values come from the examples of the function list):
+
+```java
+import com.ricemath.gum.Gum;
+
+double w = Gum.guardBandSimple(0.5, 1.0);
+double[] a = Gum.acceptanceLimitsGuarded(-2.0, 2.0, 0.5);
+System.out.println(w + " " + a[0] + " " + a[1]);
+System.out.println(Gum.measurementCapabilityIndex(-2.0, 2.0, 0.5));
+System.out.println(Gum.testUncertaintyRatio(-2.0, 2.0, 0.5));
+System.out.println(Gum.zScore(12.0, 10.0, 0.5));
+System.out.println(Gum.scoreClass(2.5, Gum.Kind.ZETA));
+double[] c = Gum.consensusDersimonianLaird(new double[] {10, 12, 11}, new double[] {0.5, 0.5, 0.5});
+System.out.printf("%.4f %.4f %.4f%n", c[0], c[1], c[2]);
+```
+
+Output:
+
+```text
+0.5 -1.5 1.5
+2.0
+4.0
+4.0
+QUESTIONABLE
+11.0000 0.5774 0.7500
+```
