@@ -14,7 +14,8 @@ setEngine(await load(await readFile(wasm)));
 
 const number = (text: string): number =>
   text === "inf" ? Infinity : text === "-inf" ? -Infinity : Number(text);
-const list = (text: string, sep: string): number[] => (text === "-" ? [] : text.split(sep).map(number));
+const list = (text: string, sep: string): number[] =>
+  text === "-" ? [] : text.split(sep).map(number);
 const rows = async (name: string): Promise<string[][]> =>
   (await readFile(`tests/data/${name}.tsv`, "utf8"))
     .split("\n")
@@ -27,7 +28,8 @@ const flat = (v: number | number[][]): number[] => (typeof v === "number" ? [v] 
 
 type Run = (a: number[]) => number | number[][];
 const conformity: Record<string, Run> = {
-  conformity_probability: (a) => f.conformity_probability(a[0]!, a[1]!, a[2]!, cell(a[3]!), cell(a[4]!)),
+  conformity_probability: (a) =>
+    f.conformity_probability(a[0]!, a[1]!, a[2]!, cell(a[3]!), cell(a[4]!)),
   nonconformance_probability: (a) =>
     f.nonconformance_probability(a[0]!, a[1]!, a[2]!, cell(a[3]!), cell(a[4]!)),
   acceptance_limits: (a) => f.acceptance_limits(cell(a[0]!), cell(a[1]!), a[2]!, a[3]!),
@@ -44,13 +46,23 @@ const conformity: Record<string, Run> = {
 await test("conformity rows of tests/data agree", async (): Promise<void> => {
   let values = 0;
   for (const row of await rows("conformity")) {
-    const [name, args, error, o, , mode, tol] = row as [string, string, string, string, string, string, string];
+    const [name, args, error, o, , mode, tol] = row as [
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
     const run = conformity[name];
     const a = list(args, " ");
     if (name === "decision") {
       const want = o.split(",");
       if (error !== "-") {
-        assert.throws(() => f.conformity_decision(a[0]!, a[1]!, cell(a[2]!), cell(a[3]!), a[4]!, a[5]!));
+        assert.throws(() =>
+          f.conformity_decision(a[0]!, a[1]!, cell(a[2]!), cell(a[3]!), a[4]!, a[5]!),
+        );
         continue;
       }
       const got = f.conformity_decision(a[0]!, a[1]!, cell(a[2]!), cell(a[3]!), a[4]!, a[5]!)[0]!;
@@ -61,14 +73,22 @@ await test("conformity rows of tests/data agree", async (): Promise<void> => {
     }
     assert.ok(run, name);
     if (error !== "-") {
-      assert.throws(() => run(a), (e: Error): boolean => e.message.startsWith("#NUM!") || e.message.startsWith("#VALUE!") || e.message.length > 0, row.join(" "));
+      assert.throws(
+        () => run(a),
+        (e: Error): boolean =>
+          e.message.startsWith("#NUM!") || e.message.startsWith("#VALUE!") || e.message.length > 0,
+        row.join(" "),
+      );
       continue;
     }
     const got = flat(run(a));
     const want = o.split(",").map(number);
     assert.equal(got.length, want.length, row.join(" "));
     want.forEach((w, i): void => {
-      assert.ok(near(got[i]!, w, Number(tol), mode === "rel"), `${row.join(" ")}: got ${String(got[i])}`);
+      assert.ok(
+        near(got[i]!, w, Number(tol), mode === "rel"),
+        `${row.join(" ")}: got ${String(got[i])}`,
+      );
     });
     values++;
   }
@@ -78,7 +98,15 @@ await test("conformity rows of tests/data agree", async (): Promise<void> => {
 await test("comparison rows of tests/data agree", async (): Promise<void> => {
   let ok = 0;
   for (const row of await rows("comparison")) {
-    const [name, variant, p, q, i, error, o] = row as [string, string, string, string, string, string, string];
+    const [name, variant, p, q, i, error, o] = row as [
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
     const a = list(p, ","),
       b = list(q, ",");
     const runs: Record<string, () => number | number[][]> = {
@@ -88,7 +116,8 @@ await test("comparison rows of tests/data agree", async (): Promise<void> => {
       z_prime_score: () => f.z_prime_score(a[0]!, a[1]!, a[2]!, a[3]!),
       score_class: () => f.score_class(a[0]!, ["En", "Zeta", "Z", "ZPrime"].indexOf(variant)),
       degree_of_equivalence: () => f.degree_of_equivalence(a[0]!, a[1]!, a[2]!, a[3]!, a[4]!),
-      pairwise_degree_of_equivalence: () => f.pairwise_degree_of_equivalence(a[0]!, a[1]!, a[2]!, a[3]!),
+      pairwise_degree_of_equivalence: () =>
+        f.pairwise_degree_of_equivalence(a[0]!, a[1]!, a[2]!, a[3]!),
       degree_of_equivalence_to_weighted_mean: () =>
         f.degree_of_equivalence_to_weighted_mean([a], [b], Number(i)),
       consistency_chi_square: () => f.consistency_chi_square([a], [b]),

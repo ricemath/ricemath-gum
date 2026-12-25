@@ -574,7 +574,13 @@ function limit(cell: number[][]): number {
  * @param upper One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
  * @returns Probability from 0 to 1 that the true value is inside the tolerance.
  */
-export function conformity_probability(y: number, u: number, nu: number, lower: number[][], upper: number[][]): number {
+export function conformity_probability(
+  y: number,
+  u: number,
+  nu: number,
+  lower: number[][],
+  upper: number[][],
+): number {
   return call(() => engine().f64.conformityProbability(y, u, nu, limit(lower), limit(upper)));
 }
 
@@ -588,7 +594,13 @@ export function conformity_probability(y: number, u: number, nu: number, lower: 
  * @param upper One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
  * @returns Probability from 0 to 1 that the true value is outside the tolerance.
  */
-export function nonconformance_probability(y: number, u: number, nu: number, lower: number[][], upper: number[][]): number {
+export function nonconformance_probability(
+  y: number,
+  u: number,
+  nu: number,
+  lower: number[][],
+  upper: number[][],
+): number {
   return call(() => engine().f64.nonconformanceProbability(y, u, nu, limit(lower), limit(upper)));
 }
 
@@ -601,8 +613,17 @@ export function nonconformance_probability(y: number, u: number, nu: number, low
  * @param min_probability Minimum conformity probability, strictly between 0 and 1.
  * @returns One row: lower and upper acceptance limit.
  */
-export function acceptance_limits(lower: number[][], upper: number[][], u: number, min_probability: number): number[][] {
-  return call(() => [Object.values(engine().f64.acceptanceLimits(limit(lower), limit(upper), u, min_probability))].map((row): number[] => row.map(Number)));
+export function acceptance_limits(
+  lower: number[][],
+  upper: number[][],
+  u: number,
+  min_probability: number,
+): number[][] {
+  return call(() =>
+    [
+      Object.values(engine().f64.acceptanceLimits(limit(lower), limit(upper), u, min_probability)),
+    ].map((row): number[] => row.map(Number)),
+  );
 }
 
 /**
@@ -624,8 +645,16 @@ export function guard_band_simple(expanded_uncertainty: number, multiplier: numb
  * @param w Finite guard band width, same unit as the limits.
  * @returns One row: lower and upper acceptance limit.
  */
-export function acceptance_limits_guarded(lower: number[][], upper: number[][], w: number): number[][] {
-  return call(() => [Object.values(engine().f64.acceptanceLimitsGuarded(limit(lower), limit(upper), w))].map((row): number[] => row.map(Number)));
+export function acceptance_limits_guarded(
+  lower: number[][],
+  upper: number[][],
+  w: number,
+): number[][] {
+  return call(() =>
+    [Object.values(engine().f64.acceptanceLimitsGuarded(limit(lower), limit(upper), w))].map(
+      (row): number[] => row.map(Number),
+    ),
+  );
 }
 
 /**
@@ -639,7 +668,14 @@ export function acceptance_limits_guarded(lower: number[][], upper: number[][], 
  * @param parameter Guard band width for rule 1, minimum probability for rule 2, unused for rule 0.
  * @returns One row: decision (0 accept, 1 reject) and conformity probability.
  */
-export function conformity_decision(y: number, u: number, lower: number[][], upper: number[][], rule: number, parameter: number): number[][] {
+export function conformity_decision(
+  y: number,
+  u: number,
+  lower: number[][],
+  upper: number[][],
+  rule: number,
+  parameter: number,
+): number[][] {
   return call(() => {
     const r = engine().f64.conformityDecision(y, u, limit(lower), limit(upper), rule, parameter);
     return [[r.decision === "accept" ? 0 : 1, r.probability]];
@@ -666,7 +702,11 @@ export function measurement_capability_index(lower: number, upper: number, u: nu
  * @param expanded_uncertainty Expanded uncertainty > 0.
  * @returns Test uncertainty ratio, no unit.
  */
-export function test_uncertainty_ratio(lower: number, upper: number, expanded_uncertainty: number): number {
+export function test_uncertainty_ratio(
+  lower: number,
+  upper: number,
+  expanded_uncertainty: number,
+): number {
   return call(() => engine().f64.testUncertaintyRatio(lower, upper, expanded_uncertainty));
 }
 
@@ -682,8 +722,26 @@ export function test_uncertainty_ratio(lower: number, upper: number, expanded_un
  * @param u_m Measurement standard uncertainty > 0.
  * @returns Probability that an accepted item is out of tolerance.
  */
-export function consumer_risk(y0: number, u0: number, lower: number[][], upper: number[][], a_lower: number[][], a_upper: number[][], u_m: number): number {
-  return call(() => engine().f64.consumerRisk(y0, u0, limit(lower), limit(upper), limit(a_lower), limit(a_upper), u_m));
+export function consumer_risk(
+  y0: number,
+  u0: number,
+  lower: number[][],
+  upper: number[][],
+  a_lower: number[][],
+  a_upper: number[][],
+  u_m: number,
+): number {
+  return call(() =>
+    engine().f64.consumerRisk(
+      y0,
+      u0,
+      limit(lower),
+      limit(upper),
+      limit(a_lower),
+      limit(a_upper),
+      u_m,
+    ),
+  );
 }
 
 /**
@@ -698,8 +756,26 @@ export function consumer_risk(y0: number, u0: number, lower: number[][], upper: 
  * @param u_m Measurement standard uncertainty > 0.
  * @returns Probability that a conforming item is rejected.
  */
-export function producer_risk(y0: number, u0: number, lower: number[][], upper: number[][], a_lower: number[][], a_upper: number[][], u_m: number): number {
-  return call(() => engine().f64.producerRisk(y0, u0, limit(lower), limit(upper), limit(a_lower), limit(a_upper), u_m));
+export function producer_risk(
+  y0: number,
+  u0: number,
+  lower: number[][],
+  upper: number[][],
+  a_lower: number[][],
+  a_upper: number[][],
+  u_m: number,
+): number {
+  return call(() =>
+    engine().f64.producerRisk(
+      y0,
+      u0,
+      limit(lower),
+      limit(upper),
+      limit(a_lower),
+      limit(a_upper),
+      u_m,
+    ),
+  );
 }
 
 /**
@@ -711,7 +787,12 @@ export function producer_risk(y0: number, u0: number, lower: number[][], upper: 
  * @param expanded_u_ref Expanded uncertainty of the reference >= 0.
  * @returns En number, no unit.
  */
-export function en_number(x: number, expanded_u_x: number, x_ref: number, expanded_u_ref: number): number {
+export function en_number(
+  x: number,
+  expanded_u_x: number,
+  x_ref: number,
+  expanded_u_ref: number,
+): number {
   return call(() => engine().f64.enNumber(x, expanded_u_x, x_ref, expanded_u_ref));
 }
 
@@ -749,7 +830,12 @@ export function z_score(x: number, assigned: number, sigma_pt: number): number {
  * @param u_assigned Standard uncertainty of the assigned value >= 0.
  * @returns Z prime score, no unit.
  */
-export function z_prime_score(x: number, assigned: number, sigma_pt: number, u_assigned: number): number {
+export function z_prime_score(
+  x: number,
+  assigned: number,
+  sigma_pt: number,
+  u_assigned: number,
+): number {
   return call(() => engine().f64.zPrimeScore(x, assigned, sigma_pt, u_assigned));
 }
 
@@ -761,7 +847,11 @@ export function z_prime_score(x: number, assigned: number, sigma_pt: number, u_a
  * @returns Class: 0 satisfactory, 1 questionable, 2 unsatisfactory.
  */
 export function score_class(score: number, kind: number): number {
-  return call(() => ["satisfactory", "questionable", "unsatisfactory"].indexOf(engine().f64.scoreClass(score, kind)));
+  return call(() =>
+    ["satisfactory", "questionable", "unsatisfactory"].indexOf(
+      engine().f64.scoreClass(score, kind),
+    ),
+  );
 }
 
 /**
@@ -774,8 +864,18 @@ export function score_class(score: number, kind: number): number {
  * @param covariance Covariance of x and the reference, finite.
  * @returns One row: difference, its standard uncertainty and its expanded uncertainty with k = 2.
  */
-export function degree_of_equivalence(x: number, u_x: number, x_ref: number, u_ref: number, covariance: number): number[][] {
-  return call(() => [Object.values(engine().f64.degreeOfEquivalence(x, u_x, x_ref, u_ref, covariance))].map((row): number[] => row.map(Number)));
+export function degree_of_equivalence(
+  x: number,
+  u_x: number,
+  x_ref: number,
+  u_ref: number,
+  covariance: number,
+): number[][] {
+  return call(() =>
+    [Object.values(engine().f64.degreeOfEquivalence(x, u_x, x_ref, u_ref, covariance))].map(
+      (row): number[] => row.map(Number),
+    ),
+  );
 }
 
 /**
@@ -787,8 +887,17 @@ export function degree_of_equivalence(x: number, u_x: number, x_ref: number, u_r
  * @param u_j Standard uncertainty of x_j >= 0.
  * @returns One row: difference, its standard uncertainty and its expanded uncertainty with k = 2.
  */
-export function pairwise_degree_of_equivalence(x_i: number, u_i: number, x_j: number, u_j: number): number[][] {
-  return call(() => [Object.values(engine().f64.pairwiseDegreeOfEquivalence(x_i, u_i, x_j, u_j))].map((row): number[] => row.map(Number)));
+export function pairwise_degree_of_equivalence(
+  x_i: number,
+  u_i: number,
+  x_j: number,
+  u_j: number,
+): number[][] {
+  return call(() =>
+    [Object.values(engine().f64.pairwiseDegreeOfEquivalence(x_i, u_i, x_j, u_j))].map(
+      (row): number[] => row.map(Number),
+    ),
+  );
 }
 
 /**
@@ -799,8 +908,18 @@ export function pairwise_degree_of_equivalence(x_i: number, u_i: number, x_j: nu
  * @param i Whole number index of the laboratory, counted from 0.
  * @returns One row: difference to the weighted mean, its standard uncertainty and its expanded uncertainty with k = 2.
  */
-export function degree_of_equivalence_to_weighted_mean(values: number[][], uncertainties: number[][], i: number): number[][] {
-  return call(() => [Object.values(engine().f64.degreeOfEquivalenceToWeightedMean(values.flat(), uncertainties.flat(), i))].map((row): number[] => row.map(Number)));
+export function degree_of_equivalence_to_weighted_mean(
+  values: number[][],
+  uncertainties: number[][],
+  i: number,
+): number[][] {
+  return call(() =>
+    [
+      Object.values(
+        engine().f64.degreeOfEquivalenceToWeightedMean(values.flat(), uncertainties.flat(), i),
+      ),
+    ].map((row): number[] => row.map(Number)),
+  );
 }
 
 /**
@@ -811,7 +930,11 @@ export function degree_of_equivalence_to_weighted_mean(values: number[][], uncer
  * @returns One row: chi square, degrees of freedom and upper tail probability.
  */
 export function consistency_chi_square(values: number[][], uncertainties: number[][]): number[][] {
-  return call(() => [Object.values(engine().f64.consistencyChiSquare(values.flat(), uncertainties.flat()))].map((row): number[] => row.map(Number)));
+  return call(() =>
+    [Object.values(engine().f64.consistencyChiSquare(values.flat(), uncertainties.flat()))].map(
+      (row): number[] => row.map(Number),
+    ),
+  );
 }
 
 /**
@@ -821,8 +944,15 @@ export function consistency_chi_square(values: number[][], uncertainties: number
  * @param uncertainties Standard uncertainties > 0, same length as values.
  * @returns One row: mean, its standard uncertainty and tau squared.
  */
-export function consensus_dersimonian_laird(values: number[][], uncertainties: number[][]): number[][] {
-  return call(() => [Object.values(engine().f64.consensusDersimonianLaird(values.flat(), uncertainties.flat()))].map((row): number[] => row.map(Number)));
+export function consensus_dersimonian_laird(
+  values: number[][],
+  uncertainties: number[][],
+): number[][] {
+  return call(() =>
+    [
+      Object.values(engine().f64.consensusDersimonianLaird(values.flat(), uncertainties.flat())),
+    ].map((row): number[] => row.map(Number)),
+  );
 }
 
 /**
@@ -833,5 +963,9 @@ export function consensus_dersimonian_laird(values: number[][], uncertainties: n
  * @returns One row: mean, its standard uncertainty and tau squared.
  */
 export function consensus_mandel_paule(values: number[][], uncertainties: number[][]): number[][] {
-  return call(() => [Object.values(engine().f64.consensusMandelPaule(values.flat(), uncertainties.flat()))].map((row): number[] => row.map(Number)));
+  return call(() =>
+    [Object.values(engine().f64.consensusMandelPaule(values.flat(), uncertainties.flat()))].map(
+      (row): number[] => row.map(Number),
+    ),
+  );
 }
