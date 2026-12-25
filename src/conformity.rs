@@ -2,8 +2,8 @@
 //! the true value is inside a tolerance interval, acceptance limits, guard bands, decision rules,
 //! capability indices, and the consumer and producer risks of a production process.
 //!
-//! Notation: measured value `y` with standard uncertainty `u`; tolerance limits `lower` (T_L)
-//! and `upper` (T_U); acceptance limits A_L and A_U. After the measurement the knowledge of the
+//! Notation: measured value `y` with standard uncertainty `u`; tolerance limits `lower` (`T_L`)
+//! and `upper` (`T_U`); acceptance limits `A_L` and `A_U`. After the measurement the knowledge of the
 //! true value is a normal distribution N(y, u^2), or a scaled Student t distribution with `nu`
 //! degrees of freedom (`nu = +inf` gives the normal distribution). All values have the unit of
 //! the measurand; probabilities and indices have no unit. A tolerance limit that is absent is
@@ -572,7 +572,6 @@ fn panels<T: Float, F: Fn(T) -> T>(
 }
 
 /// Shared integral of the two global risks; `inside` selects the producer risk.
-#[expect(clippy::too_many_arguments, reason = "the arguments of the public risk functions")]
 fn risk<T: Float>(
     y0: T,
     u0: T,
@@ -612,10 +611,10 @@ fn risk<T: Float>(
 
 /// Gives the consumer risk: the probability that an item is out of tolerance and accepted.
 ///
-/// The items have true values N(`y0`, `u0`^2) (the prior); a measurement with standard
+/// The items have true values N(`y0`, `u0` squared) (the prior); a measurement with standard
 /// uncertainty `u_m` accepts when the measured value is in `[a_lower, a_upper]`. The risk is the
-/// integral over the true value `eta` outside `[lower, upper]` of `g0(eta) * (Phi((A_U - eta) / u_m)
-/// - Phi((A_L - eta) / u_m))`. Derived; JCGM 106 not read. Computed by 16-point Gauss-Legendre
+/// integral over the true value `eta` outside `[lower, upper]` of the prior density `g0(eta)`
+/// times `Phi((A_U - eta) / u_m) - Phi((A_L - eta) / u_m)`. Derived; JCGM 106 not read. Computed by 16-point Gauss-Legendre
 /// panels of width `min(u0, u_m)` over `y0 +- 10 u0` (the prior mass beyond is about 1e-23).
 ///
 /// # Usage
@@ -661,8 +660,8 @@ pub fn consumer_risk<T: Float>(
 
 /// Gives the producer risk: the probability that an item is in tolerance and rejected.
 ///
-/// The integral over `eta` inside `[lower, upper]` of `g0(eta) * (1 - Phi((A_U - eta) / u_m) +
-/// Phi((A_L - eta) / u_m))`; the model and the method are those of [`consumer_risk`]. Derived;
+/// The integral over `eta` inside `[lower, upper]` of `g0(eta)` times
+/// `1 - Phi((A_U - eta) / u_m) + Phi((A_L - eta) / u_m)`; the model and the method are those of [`consumer_risk`]. Derived;
 /// JCGM 106 not read.
 ///
 /// # Usage

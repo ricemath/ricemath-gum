@@ -185,6 +185,12 @@ BAD = (
 )
 
 
+def sep(v: float) -> str:
+    """Rust literal with underscores in groups of three after the point."""
+    whole, frac = repr(float(v)).split(".")
+    return whole + "." + "_".join(frac[i:i + 3] for i in range(0, len(frac), 3))
+
+
 def nodes() -> str:
     """Gauss-Legendre nodes and weights (positive half) by Newton refinement at 50 digits."""
     xs0 = np.polynomial.legendre.leggauss(N_GL)[0]
@@ -197,9 +203,9 @@ def nodes() -> str:
             x = mp.findroot(lambda t: mp.legendre(N_GL, t), mp.mpf(float(x0)))
             dp = mp.diff(lambda t: mp.legendre(N_GL, t), x)
             pairs.append((x, 2 / ((1 - x * x) * dp * dp)))
-    lines += [f"    {float(x)!r}," for x, _ in pairs] + ["];", "",
+    lines += [f"    {sep(x)}," for x, _ in pairs] + ["];", "",
               "/// Weights of the positive nodes.", f"pub(crate) const GL_WEIGHTS: [f64; {N_GL // 2}] = ["]
-    lines += [f"    {float(w)!r}," for _, w in pairs] + ["];", ""]
+    lines += [f"    {sep(w)}," for _, w in pairs] + ["];", ""]
     return "\n".join(lines)
 
 
