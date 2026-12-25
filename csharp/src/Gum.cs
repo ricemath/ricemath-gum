@@ -1642,52 +1642,39 @@ public static unsafe class Gum
     /// <summary>The decision rule of <c>ConformityDecision</c>: simple acceptance, guard band (parameter w) or minimum probability (parameter p).</summary>
     public enum ConformityRule
     {
-        /// <summary>The value SimpleAcceptance.</summary>
-        SimpleAcceptance = 0,
-        /// <summary>The value GuardBand.</summary>
-        GuardBand = 1,
-        /// <summary>The value MinProbability.</summary>
-        MinProbability = 2,
+        /// <summary>The value SimpleAcceptance.</summary> SimpleAcceptance = 0,
+        /// <summary>The value GuardBand.</summary> GuardBand = 1,
+        /// <summary>The value MinProbability.</summary> MinProbability = 2,
     }
 
     /// <summary>The kind of a laboratory comparison score.</summary>
     public enum ScoreKind
     {
-        /// <summary>The value En.</summary>
-        En = 0,
-        /// <summary>The value Zeta.</summary>
-        Zeta = 1,
-        /// <summary>The value Z.</summary>
-        Z = 2,
-        /// <summary>The value ZPrime.</summary>
-        ZPrime = 3,
+        /// <summary>The value En.</summary> En = 0,
+        /// <summary>The value Zeta.</summary> Zeta = 1,
+        /// <summary>The value Z.</summary> Z = 2,
+        /// <summary>The value ZPrime.</summary> ZPrime = 3,
     }
 
     /// <summary>The class of a score.</summary>
     public enum ScoreRating
     {
-        /// <summary>The value Satisfactory.</summary>
-        Satisfactory = 0,
-        /// <summary>The value Questionable.</summary>
-        Questionable = 1,
-        /// <summary>The value Unsatisfactory.</summary>
-        Unsatisfactory = 2,
+        /// <summary>The value Satisfactory.</summary> Satisfactory = 0,
+        /// <summary>The value Questionable.</summary> Questionable = 1,
+        /// <summary>The value Unsatisfactory.</summary> Unsatisfactory = 2,
     }
 
     /// <summary>A conformity decision.</summary>
     public enum Decision
     {
-        /// <summary>The value Accept.</summary>
-        Accept = 0,
-        /// <summary>The value Reject.</summary>
-        Reject = 1,
+        /// <summary>The value Accept.</summary> Accept = 0,
+        /// <summary>The value Reject.</summary> Reject = 1,
     }
 
     /// <summary>Probability that the true value is inside the tolerance.</summary>
     public static unsafe double ConformityProbability(double y, double u, double nu, double? lower, double? upper)
     {
-        double result = default;
-        NativeDetail detail = default;
+        double result = default; NativeDetail detail = default;
         int status = Native.ConformityProbability(y, u, nu, lower ?? double.NaN, upper ?? double.NaN, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1696,8 +1683,7 @@ public static unsafe class Gum
     /// <summary></summary>
     public static unsafe float ConformityProbability(float y, float u, float nu, float? lower, float? upper)
     {
-        float result = default;
-        NativeDetail detail = default;
+        float result = default; NativeDetail detail = default;
         int status = Native.ConformityProbabilityF32(y, u, nu, lower ?? float.NaN, upper ?? float.NaN, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1706,8 +1692,7 @@ public static unsafe class Gum
     /// <summary>Probability that the true value is outside the tolerance.</summary>
     public static unsafe double NonconformanceProbability(double y, double u, double nu, double? lower, double? upper)
     {
-        double result = default;
-        NativeDetail detail = default;
+        double result = default; NativeDetail detail = default;
         int status = Native.NonconformanceProbability(y, u, nu, lower ?? double.NaN, upper ?? double.NaN, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1716,8 +1701,7 @@ public static unsafe class Gum
     /// <summary></summary>
     public static unsafe float NonconformanceProbability(float y, float u, float nu, float? lower, float? upper)
     {
-        float result = default;
-        NativeDetail detail = default;
+        float result = default; NativeDetail detail = default;
         int status = Native.NonconformanceProbabilityF32(y, u, nu, lower ?? float.NaN, upper ?? float.NaN, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1746,8 +1730,7 @@ public static unsafe class Gum
     /// <summary>Simple guard band width.</summary>
     public static unsafe double GuardBandSimple(double expandedUncertainty, double multiplier)
     {
-        double result = default;
-        NativeDetail detail = default;
+        double result = default; NativeDetail detail = default;
         int status = Native.GuardBandSimple(expandedUncertainty, multiplier, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1756,8 +1739,7 @@ public static unsafe class Gum
     /// <summary></summary>
     public static unsafe float GuardBandSimple(float expandedUncertainty, float multiplier)
     {
-        float result = default;
-        NativeDetail detail = default;
+        float result = default; NativeDetail detail = default;
         int status = Native.GuardBandSimpleF32(expandedUncertainty, multiplier, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1808,8 +1790,7 @@ public static unsafe class Gum
     /// <summary>Measurement capability index.</summary>
     public static unsafe double MeasurementCapabilityIndex(double lower, double upper, double u)
     {
-        double result = default;
-        NativeDetail detail = default;
+        double result = default; NativeDetail detail = default;
         int status = Native.MeasurementCapabilityIndex(lower, upper, u, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1818,8 +1799,7 @@ public static unsafe class Gum
     /// <summary></summary>
     public static unsafe float MeasurementCapabilityIndex(float lower, float upper, float u)
     {
-        float result = default;
-        NativeDetail detail = default;
+        float result = default; NativeDetail detail = default;
         int status = Native.MeasurementCapabilityIndexF32(lower, upper, u, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1828,8 +1808,7 @@ public static unsafe class Gum
     /// <summary>Test uncertainty ratio.</summary>
     public static unsafe double TestUncertaintyRatio(double lower, double upper, double expandedUncertainty)
     {
-        double result = default;
-        NativeDetail detail = default;
+        double result = default; NativeDetail detail = default;
         int status = Native.TestUncertaintyRatio(lower, upper, expandedUncertainty, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1838,8 +1817,7 @@ public static unsafe class Gum
     /// <summary></summary>
     public static unsafe float TestUncertaintyRatio(float lower, float upper, float expandedUncertainty)
     {
-        float result = default;
-        NativeDetail detail = default;
+        float result = default; NativeDetail detail = default;
         int status = Native.TestUncertaintyRatioF32(lower, upper, expandedUncertainty, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1848,8 +1826,7 @@ public static unsafe class Gum
     /// <summary>Consumer risk.</summary>
     public static unsafe double ConsumerRisk(double y0, double u0, double? lower, double? upper, double? aLower, double? aUpper, double uM)
     {
-        double result = default;
-        NativeDetail detail = default;
+        double result = default; NativeDetail detail = default;
         int status = Native.ConsumerRisk(y0, u0, lower ?? double.NaN, upper ?? double.NaN, aLower ?? double.NaN, aUpper ?? double.NaN, uM, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1858,8 +1835,7 @@ public static unsafe class Gum
     /// <summary></summary>
     public static unsafe float ConsumerRisk(float y0, float u0, float? lower, float? upper, float? aLower, float? aUpper, float uM)
     {
-        float result = default;
-        NativeDetail detail = default;
+        float result = default; NativeDetail detail = default;
         int status = Native.ConsumerRiskF32(y0, u0, lower ?? float.NaN, upper ?? float.NaN, aLower ?? float.NaN, aUpper ?? float.NaN, uM, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1868,8 +1844,7 @@ public static unsafe class Gum
     /// <summary>Producer risk.</summary>
     public static unsafe double ProducerRisk(double y0, double u0, double? lower, double? upper, double? aLower, double? aUpper, double uM)
     {
-        double result = default;
-        NativeDetail detail = default;
+        double result = default; NativeDetail detail = default;
         int status = Native.ProducerRisk(y0, u0, lower ?? double.NaN, upper ?? double.NaN, aLower ?? double.NaN, aUpper ?? double.NaN, uM, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1878,8 +1853,7 @@ public static unsafe class Gum
     /// <summary></summary>
     public static unsafe float ProducerRisk(float y0, float u0, float? lower, float? upper, float? aLower, float? aUpper, float uM)
     {
-        float result = default;
-        NativeDetail detail = default;
+        float result = default; NativeDetail detail = default;
         int status = Native.ProducerRiskF32(y0, u0, lower ?? float.NaN, upper ?? float.NaN, aLower ?? float.NaN, aUpper ?? float.NaN, uM, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1888,8 +1862,7 @@ public static unsafe class Gum
     /// <summary>En number from expanded uncertainties.</summary>
     public static unsafe double EnNumber(double x, double expandedUX, double xRef, double expandedURef)
     {
-        double result = default;
-        NativeDetail detail = default;
+        double result = default; NativeDetail detail = default;
         int status = Native.EnNumber(x, expandedUX, xRef, expandedURef, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1898,8 +1871,7 @@ public static unsafe class Gum
     /// <summary></summary>
     public static unsafe float EnNumber(float x, float expandedUX, float xRef, float expandedURef)
     {
-        float result = default;
-        NativeDetail detail = default;
+        float result = default; NativeDetail detail = default;
         int status = Native.EnNumberF32(x, expandedUX, xRef, expandedURef, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1908,8 +1880,7 @@ public static unsafe class Gum
     /// <summary>Zeta score.</summary>
     public static unsafe double ZetaScore(double x, double uX, double xRef, double uRef)
     {
-        double result = default;
-        NativeDetail detail = default;
+        double result = default; NativeDetail detail = default;
         int status = Native.ZetaScore(x, uX, xRef, uRef, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1918,8 +1889,7 @@ public static unsafe class Gum
     /// <summary></summary>
     public static unsafe float ZetaScore(float x, float uX, float xRef, float uRef)
     {
-        float result = default;
-        NativeDetail detail = default;
+        float result = default; NativeDetail detail = default;
         int status = Native.ZetaScoreF32(x, uX, xRef, uRef, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1928,8 +1898,7 @@ public static unsafe class Gum
     /// <summary>Z score.</summary>
     public static unsafe double ZScore(double x, double assigned, double sigmaPt)
     {
-        double result = default;
-        NativeDetail detail = default;
+        double result = default; NativeDetail detail = default;
         int status = Native.ZScore(x, assigned, sigmaPt, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1938,8 +1907,7 @@ public static unsafe class Gum
     /// <summary></summary>
     public static unsafe float ZScore(float x, float assigned, float sigmaPt)
     {
-        float result = default;
-        NativeDetail detail = default;
+        float result = default; NativeDetail detail = default;
         int status = Native.ZScoreF32(x, assigned, sigmaPt, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1948,8 +1916,7 @@ public static unsafe class Gum
     /// <summary>Z prime score.</summary>
     public static unsafe double ZPrimeScore(double x, double assigned, double sigmaPt, double uAssigned)
     {
-        double result = default;
-        NativeDetail detail = default;
+        double result = default; NativeDetail detail = default;
         int status = Native.ZPrimeScore(x, assigned, sigmaPt, uAssigned, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1958,8 +1925,7 @@ public static unsafe class Gum
     /// <summary></summary>
     public static unsafe float ZPrimeScore(float x, float assigned, float sigmaPt, float uAssigned)
     {
-        float result = default;
-        NativeDetail detail = default;
+        float result = default; NativeDetail detail = default;
         int status = Native.ZPrimeScoreF32(x, assigned, sigmaPt, uAssigned, &result, &detail);
         Errors.Check(status, in detail, null);
         return result;
@@ -1968,8 +1934,7 @@ public static unsafe class Gum
     /// <summary>Class of a score.</summary>
     public static unsafe ScoreRating ScoreClass(double score, ScoreKind kind)
     {
-        int result = default;
-        NativeDetail detail = default;
+        int result = default; NativeDetail detail = default;
         int status = Native.ScoreClass(score, (int)kind, &result, &detail);
         Errors.Check(status, in detail, null);
         return (ScoreRating)result;
@@ -1978,8 +1943,7 @@ public static unsafe class Gum
     /// <summary></summary>
     public static unsafe ScoreRating ScoreClass(float score, ScoreKind kind)
     {
-        int result = default;
-        NativeDetail detail = default;
+        int result = default; NativeDetail detail = default;
         int status = Native.ScoreClassF32(score, (int)kind, &result, &detail);
         Errors.Check(status, in detail, null);
         return (ScoreRating)result;

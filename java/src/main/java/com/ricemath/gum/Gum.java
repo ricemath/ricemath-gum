@@ -1873,11 +1873,7 @@ public final class Gum {
     public record ConformityDecisionF32(boolean accept, float probability) { }
 
 
-    /**
-     * Probability that the true value is inside the tolerance.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Probability that the true value is inside the tolerance. */
     public static double conformityProbability(final double y, final double u, final double nu, final Double lower, final Double upper) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -1888,11 +1884,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Probability that the true value is inside the tolerance.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Probability that the true value is inside the tolerance. */
     public static float conformityProbability(final float y, final float u, final float nu, final Float lower, final Float upper) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -1903,11 +1895,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Probability that the true value is outside the tolerance.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Probability that the true value is outside the tolerance. */
     public static double nonconformanceProbability(final double y, final double u, final double nu, final Double lower, final Double upper) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -1918,11 +1906,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Probability that the true value is outside the tolerance.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Probability that the true value is outside the tolerance. */
     public static float nonconformanceProbability(final float y, final float u, final float nu, final Float lower, final Float upper) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -1933,11 +1917,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Acceptance limits for a minimum conformity probability.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Acceptance limits for a minimum conformity probability. */
     public static double[] acceptanceLimits(final double lower, final double upper, final double u, final double minProbability) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -1948,11 +1928,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Acceptance limits for a minimum conformity probability.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Acceptance limits for a minimum conformity probability. */
     public static float[] acceptanceLimits(final float lower, final float upper, final float u, final float minProbability) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -1963,11 +1939,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Simple guard band width.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Simple guard band width. */
     public static double guardBandSimple(final double expandedUncertainty, final double multiplier) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -1978,11 +1950,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Simple guard band width.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Simple guard band width. */
     public static float guardBandSimple(final float expandedUncertainty, final float multiplier) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -1993,11 +1961,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Acceptance limits from a guard band.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Acceptance limits from a guard band. */
     public static double[] acceptanceLimitsGuarded(final double lower, final double upper, final double w) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2008,11 +1972,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Acceptance limits from a guard band.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Acceptance limits from a guard band. */
     public static float[] acceptanceLimitsGuarded(final float lower, final float upper, final float w) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2023,11 +1983,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Conformity decision under a decision rule.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Conformity decision under a decision rule. */
     public static ConformityDecision conformityDecision(final double y, final double u, final Double lower, final Double upper, final Rule rule, final double parameter) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2039,11 +1995,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Conformity decision under a decision rule.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Conformity decision under a decision rule. */
     public static ConformityDecisionF32 conformityDecision(final float y, final float u, final Float lower, final Float upper, final Rule rule, final float parameter) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2055,11 +2007,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Measurement capability index.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Measurement capability index. */
     public static double measurementCapabilityIndex(final double lower, final double upper, final double u) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2070,11 +2018,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Measurement capability index.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Measurement capability index. */
     public static float measurementCapabilityIndex(final float lower, final float upper, final float u) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2085,11 +2029,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Test uncertainty ratio.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Test uncertainty ratio. */
     public static double testUncertaintyRatio(final double lower, final double upper, final double expandedUncertainty) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2100,11 +2040,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Test uncertainty ratio.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Test uncertainty ratio. */
     public static float testUncertaintyRatio(final float lower, final float upper, final float expandedUncertainty) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2115,11 +2051,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Consumer risk.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Consumer risk. */
     public static double consumerRisk(final double y0, final double u0, final Double lower, final Double upper, final Double aLower, final Double aUpper, final double uM) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2130,11 +2062,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Consumer risk.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Consumer risk. */
     public static float consumerRisk(final float y0, final float u0, final Float lower, final Float upper, final Float aLower, final Float aUpper, final float uM) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2145,11 +2073,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Producer risk.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Producer risk. */
     public static double producerRisk(final double y0, final double u0, final Double lower, final Double upper, final Double aLower, final Double aUpper, final double uM) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2160,11 +2084,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Producer risk.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Producer risk. */
     public static float producerRisk(final float y0, final float u0, final Float lower, final Float upper, final Float aLower, final Float aUpper, final float uM) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2175,11 +2095,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * En number from expanded uncertainties.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** En number from expanded uncertainties. */
     public static double enNumber(final double x, final double expandedUX, final double xRef, final double expandedURef) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2190,11 +2106,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * En number from expanded uncertainties.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** En number from expanded uncertainties. */
     public static float enNumber(final float x, final float expandedUX, final float xRef, final float expandedURef) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2205,11 +2117,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Zeta score.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Zeta score. */
     public static double zetaScore(final double x, final double uX, final double xRef, final double uRef) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2220,11 +2128,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Zeta score.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Zeta score. */
     public static float zetaScore(final float x, final float uX, final float xRef, final float uRef) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2235,11 +2139,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Z score.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Z score. */
     public static double zScore(final double x, final double assigned, final double sigmaPt) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2250,11 +2150,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Z score.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Z score. */
     public static float zScore(final float x, final float assigned, final float sigmaPt) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2265,11 +2161,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Z prime score.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Z prime score. */
     public static double zPrimeScore(final double x, final double assigned, final double sigmaPt, final double uAssigned) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2280,11 +2172,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Z prime score.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Z prime score. */
     public static float zPrimeScore(final float x, final float assigned, final float sigmaPt, final float uAssigned) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2295,11 +2183,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Class of a score.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Class of a score. */
     public static ScoreClass scoreClass(final double score, final Kind kind) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2310,11 +2194,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Class of a score.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Class of a score. */
     public static ScoreClass scoreClass(final float score, final Kind kind) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2325,11 +2205,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Degree of equivalence: d, u_d and 2 u_d.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Degree of equivalence: d, u_d and 2 u_d. */
     public static double[] degreeOfEquivalence(final double x, final double uX, final double xRef, final double uRef, final double covariance) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2340,11 +2216,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Degree of equivalence: d, u_d and 2 u_d.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Degree of equivalence: d, u_d and 2 u_d. */
     public static float[] degreeOfEquivalence(final float x, final float uX, final float xRef, final float uRef, final float covariance) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2355,11 +2227,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Pairwise degree of equivalence: d, u_d and 2 u_d.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Pairwise degree of equivalence: d, u_d and 2 u_d. */
     public static double[] pairwiseDegreeOfEquivalence(final double xI, final double uI, final double xJ, final double uJ) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2370,11 +2238,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Pairwise degree of equivalence: d, u_d and 2 u_d.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Pairwise degree of equivalence: d, u_d and 2 u_d. */
     public static float[] pairwiseDegreeOfEquivalence(final float xI, final float uI, final float xJ, final float uJ) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2385,11 +2249,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Degree of equivalence to the weighted mean: d, u_d and 2 u_d.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Degree of equivalence to the weighted mean: d, u_d and 2 u_d. */
     public static double[] degreeOfEquivalenceToWeightedMean(final double[] values, final double[] uncertainties, final long i) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2402,11 +2262,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Degree of equivalence to the weighted mean: d, u_d and 2 u_d.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Degree of equivalence to the weighted mean: d, u_d and 2 u_d. */
     public static float[] degreeOfEquivalenceToWeightedMean(final float[] values, final float[] uncertainties, final long i) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2419,11 +2275,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Consistency chi square: chi square, degrees of freedom and p.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Consistency chi square: chi square, degrees of freedom and p. */
     public static double[] consistencyChiSquare(final double[] values, final double[] uncertainties) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2436,11 +2288,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Consistency chi square: chi square, degrees of freedom and p.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Consistency chi square: chi square, degrees of freedom and p. */
     public static float[] consistencyChiSquare(final float[] values, final float[] uncertainties) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2453,11 +2301,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * DerSimonian-Laird consensus: mean, its uncertainty and tau squared.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** DerSimonian-Laird consensus: mean, its uncertainty and tau squared. */
     public static double[] consensusDersimonianLaird(final double[] values, final double[] uncertainties) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2470,11 +2314,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * DerSimonian-Laird consensus: mean, its uncertainty and tau squared.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** DerSimonian-Laird consensus: mean, its uncertainty and tau squared. */
     public static float[] consensusDersimonianLaird(final float[] values, final float[] uncertainties) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2487,11 +2327,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Mandel-Paule consensus: mean, its uncertainty and tau squared.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Mandel-Paule consensus: mean, its uncertainty and tau squared. */
     public static double[] consensusMandelPaule(final double[] values, final double[] uncertainties) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
@@ -2504,11 +2340,7 @@ public final class Gum {
         }
     }
 
-    /**
-     * Mandel-Paule consensus: mean, its uncertainty and tau squared.
-     *
-     * @throws GumException when the library rejects the input
-     */
+    /** Mandel-Paule consensus: mean, its uncertainty and tau squared. */
     public static float[] consensusMandelPaule(final float[] values, final float[] uncertainties) {
         try (Arena _arena = Arena.ofConfined()) {
             final MemorySegment _detail = Native.detail(_arena);
