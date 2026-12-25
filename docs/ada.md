@@ -2,20 +2,27 @@
 
 # Ada library
 
-`ada/` is a native Ada 2022 port of every public function of the Rust crate. It has no C code and no other library. Alire name: `ricemath_gum`. Every package that does numerical work is generic: you choose `Ricemath_Gum.Single` (`Float`) or `Ricemath_Gum.Double` (`Long_Float`).
+`ada/` is a native Ada 2022 port of every public function of the Rust crate. It has no C code and no other library. Alire crate name in `ada/alire.toml`: `ricemath_gum`. The crate is not in the Alire index yet. Every package that does numerical work is generic: you choose `Ricemath_Gum.Single` (`Float`) or `Ricemath_Gum.Double` (`Long_Float`).
 
 ## Install
 
-With Alire:
-
-```sh
-alr with ricemath_gum
-```
-
-From a clone of the repository:
+The package is not on the Alire index yet. Until then, build it from the source. Use a copy of this repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-gum
+```
+
+To use it from an Alire project, run this command in the folder of your project. Replace `<path of the copy>` with the path of the copy:
+
+```sh
+alr with ricemath_gum --use=<path of the copy>/ada
+```
+
+The command `alr with ricemath_gum` alone does not work today, because no crate with this name is in the index.
+
+To build the library alone:
+
+```sh
 cd ricemath-gum/ada
 alr build
 ```
