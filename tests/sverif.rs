@@ -2627,10 +2627,12 @@ fn data_files_name_existing_generators() {
         generators.insert(generator);
         count += 1;
     }
-    assert_eq!(generators.len(), 10, "ten data generators");
+    assert_eq!(generators.len(), 11, "eleven data generators");
+    // gen_conformity.py writes one file for both types (a tolerance column for each);
+    // gen_comparison.py writes one file too.
     assert_eq!(
-        count, 19,
-        "one f64 and one f32 file per generator, one comparison file"
+        count, 20,
+        "one f64 and one f32 file per generator, conformity and comparison one file"
     );
     let report = include_str!("../docs/sverif/report.md");
     assert!(

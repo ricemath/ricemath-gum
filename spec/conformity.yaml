@@ -1,0 +1,37 @@
+name: conformity
+module: conformity
+status: implemented
+row: GUM-CONFORMITY-ASSESSMENT-RS
+functions: [nonconformance_probability, acceptance_limits, guard_band_simple, acceptance_limits_guarded, decision, measurement_capability_index, test_uncertainty_ratio, consumer_risk, producer_risk]
+signatures: |
+  pub fn nonconformance_probability<T: Float>(y: T, u: T, nu: T, lower: T, upper: T) -> Result<T, Error>
+  pub fn acceptance_limits<T: Float>(lower: T, upper: T, u: T, min_probability: T) -> Result<(T, T), Error>
+  pub fn guard_band_simple<T: Float>(expanded_uncertainty: T, multiplier: T) -> Result<T, Error>
+  pub fn acceptance_limits_guarded<T: Float>(lower: T, upper: T, w: T) -> Result<(T, T), Error>
+  pub fn decision<T: Float>(y: T, u: T, lower: T, upper: T, rule: DecisionRule<T>) -> Result<DecisionResult<T>, Error>
+  pub fn measurement_capability_index<T: Float>(lower: T, upper: T, u: T) -> Result<T, Error>
+  pub fn test_uncertainty_ratio<T: Float>(lower: T, upper: T, expanded_uncertainty: T) -> Result<T, Error>
+  pub fn consumer_risk<T: Float>(y0: T, u0: T, lower: T, upper: T, a_lower: T, a_upper: T, u_m: T) -> Result<T, Error>
+  pub fn producer_risk<T: Float>(y0: T, u0: T, lower: T, upper: T, a_lower: T, a_upper: T, u_m: T) -> Result<T, Error>
+summary: "conformity decisions from a measurement with uncertainty: conformity probability, acceptance limits, guard bands, decision rules, consumer and producer risk (stands for the draft conformity_probability and guard_band_limits of docs/sverif/proposed)"
+fixture: ../data/conformity.tsv nonconformance_probability
+formula: "P = F((upper - y)/u) - F((lower - y)/u), F the t distribution (normal for nu = inf), tail form; acceptance limit by bisection or A_U = upper - z u; w = r U; (lower + w, upper - w); risks by 16-point Gauss-Legendre panels of the prior times the acceptance probability; all derived; JCGM 106 not read"
+range_note: "u > 0 and finite (InvalidInput u); lower < upper, NaN not allowed, infinite allowed (InvalidInput lower); nu > 0 or inf (InvalidInput nu); probability in (0, 1) (InvalidInput min_probability, p); no y reaches the probability (NoValue); risks: y0, u0, u_m, a_lower (InvalidInput), too many panels (NoValue)"
+citations:
+  - source: "JCGM 106:2012, The role of measurement uncertainty in conformity assessment; free from the BIPM; read: via this task text (no document text read); formulas are derived from the definition of probability"
+    locator: missing
+    read: none
+  - source: "mpmath 1.3.0 (BSD-3-Clause) and scipy 1.16.3 (BSD-3-Clause), reference values only; source not read"
+    locator: "route O and route X values only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits (risks at 30 digits, mp.quad split at the limits); generated_rows_f64 and generated_rows_f32 in tests/conformity.rs"
+    test: tests/conformity.rs
+  - route: X
+    what: "scipy.stats.norm and scipy.stats.t distribution functions (the X column, probabilities)"
+    test: tests/conformity.rs
+  - route: P
+    what: "risk_property_accepted_mass, acceptance_limit_is_the_probability_boundary, small_dof_is_wider_than_normal, far_outside_keeps_relative_accuracy"
+    test: tests/conformity.rs
+types: [f32, f64]

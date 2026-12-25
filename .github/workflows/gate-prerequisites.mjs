@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-const tools = `c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports
+const tools = `c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports
   golangci-lint gfortran fpm mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic
   perltidy podchecker prove python3 ruff rustup staticcheck tsc wine
   x86_64-w64-mingw32-gcc eslint prettier`.split(/\s+/);
@@ -362,6 +362,7 @@ const providers = new Map([
   ...['c++', 'cc', 'g++', 'gcc'].map((tool) => [tool, 'build-essential']),
   ...['cargo', 'rustup'].map((tool) => [tool, 'rustup toolchain install 1.100.1']),
   ['clang-tidy', 'clang-tidy'], ['cppcheck', 'cppcheck'],
+  ['cobc', 'gnucobol'],
   ['x86_64-w64-mingw32-gcc', 'gcc-mingw-w64-x86-64'],
   ['gfortran', 'build-essential gfortran'], ['fpm', 'fpm-0.10.1-linux-x86_64'],
   ['mkoctfile', 'octave-dev'], ['octave', 'octave'], ['wine', 'wine'],

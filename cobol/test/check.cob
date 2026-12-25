@@ -590,7 +590,8 @@
            MOVE "coverage_factor 32-bit" TO ERR-NAME
            CALL STATIC "rm_gum_coverage_factor_f32" USING
                BY VALUE RM-FLOAT-1-DOUBLE RM-FLOAT-2-DOUBLE
-               BY REFERENCE Y32 RM-GUM-ERROR-DETAIL RETURNING STATUS-CODE
+               BY REFERENCE Y32 RM-GUM-ERROR-DETAIL
+               RETURNING STATUS-CODE
            PERFORM EXPECT-ERROR
            PERFORM DETAIL-FIELD-TEXT
            IF ERR-FIELD NOT = "p"

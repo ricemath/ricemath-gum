@@ -1,0 +1,26 @@
+name: conformity_probability
+module: conformity
+status: implemented
+row: GUM-CONFORMITY-ASSESSMENT-RS
+functions: [conformity_probability]
+signatures: |
+  pub fn conformity_probability<T: Float>(y: T, u: T, nu: T, lower: T, upper: T) -> Result<T, Error>
+summary: "the probability that the measurand is inside a tolerance interval, given the estimate and its standard uncertainty (conformity assessment); the draft of docs/sverif/proposed, built under its name; it stands for conformance_probability and conformance_probability_t of the task text"
+fixture: ../data/conformity.tsv conformity_probability
+formula: "P = F((upper - y) / u) - F((lower - y) / u), F the t distribution (normal for nu = inf); lower tail forms, so no cancellation far from y; derived; JCGM 106 not read"
+range_note: "y, u finite, u > 0 (InvalidInput u); lower < upper, infinite allowed for a one-sided tolerance (InvalidInput lower); nu > 0 or inf (InvalidInput nu)"
+citations:
+  - source: "JCGM 106:2012, Role of measurement uncertainty in conformity assessment; free from the BIPM; not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits on the formula above; named error rows; generated_rows_f64 and generated_rows_f32"
+    test: tests/conformity.rs
+  - route: X
+    what: "scipy.stats.norm and scipy.stats.t cdf differences"
+    test: tests/conformity.rs
+  - route: P
+    what: "far_outside_keeps_relative_accuracy and small_dof_is_wider_than_normal"
+    test: tests/conformity.rs
+types: [f32, f64]
