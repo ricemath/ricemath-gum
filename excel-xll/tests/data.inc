@@ -37,7 +37,7 @@ static void data_range(XLOPER12 *q, XLOPER12 *cells, const double *values, size_
     q->xltype = xltypeMulti; q->val.array.lparray = cells; q->val.array.rows = n == 0 ? 0 : 1; q->val.array.columns = n == 0 ? 1 : (int32_t)n;
 }
 static XLOPER12 *data_call(FARPROC proc, const char *name, const double *a, size_t n, const double *b, size_t m, double index) {
-    static XLOPER12 cells[2][DATA_MAX]; XLOPER12 q[2]; memset(q, 0, sizeof q);
+    static XLOPER12 cells[2][DATA_MAX]; static XLOPER12 q[2]; memset(q, 0, sizeof q);
     if (strcmp(name, "degree_of_equivalence_to_weighted_mean") == 0 || strcmp(name, "consistency_chi_square") == 0 || strncmp(name, "consensus_", 10) == 0) {
         data_range(&q[0], cells[0], a, n); data_range(&q[1], cells[1], b, m);
         if (name[0] == 'd') { DW call; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(index, &q[0], &q[1]); }
@@ -73,7 +73,7 @@ static int data_compare(const XLOPER12 *got, const double *want, size_t n, doubl
 /* One data row: the columns are already split. Returns 1 when the UDF agrees with the row. */
 static int data_row(HMODULE dll, DataRow *row, char *args_a, char *args_b, double index, char *expected, const char *error, double tol, int relative, int kind) {
     char proc_name[128]; (void)snprintf(proc_name, sizeof proc_name, "xll_%s", row->name); FARPROC proc = GetProcAddress(dll, proc_name);
-    double a[DATA_MAX]; double b[DATA_MAX]; double want[DATA_MAX]; size_t n = data_list(args_a, a); size_t m = data_list(args_b, b);
+    double a[DATA_MAX] = {0}; double b[DATA_MAX] = {0}; double want[DATA_MAX] = {0}; size_t n = data_list(args_a, a); size_t m = data_list(args_b, b);
     if (proc == NULL) { return 0; }
     if (strcmp(row->name, "score_class") == 0) { a[1] = (double)kind; n = 2; }
     const XLOPER12 *got = data_call(proc, row->name, a, n, b, m, index);
