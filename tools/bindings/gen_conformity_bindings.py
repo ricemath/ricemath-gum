@@ -93,12 +93,12 @@ def csharp_method(name: str, spec: str, res: str, doc: str, f32: bool) -> str:
             sig.append(f"ConformityRule {a}"); call.append(f"(int){a}")
         else:
             sig.append(f"ScoreKind {a}"); call.append(f"(int){a}")
-    ret = {"r": t, "r2": f"({t}, {t})", "r3": f"({t}, {t}, {t})", "cls": "ScoreClass", "dec": f"(Decision Decision, {t} Probability)"}[res]
+    ret = {"r": t, "r2": f"({t}, {t})", "r3": f"({t}, {t}, {t})", "cls": "ScoreRating", "dec": f"(Decision Decision, {t} Probability)"}[res]
     n = camel(name, True)
     decl = {"r": f"{t} result = default;", "cls": "int result = default;", "dec": f"int decision = default;\n        {t} probability = default;",
             "r2": f"{t}* result = stackalloc {t}[2];", "r3": f"{t}* result = stackalloc {t}[3];"}[res]
     outarg = {"r": "&result", "cls": "&result", "dec": "&decision, &probability", "r2": "result", "r3": "result"}[res]
-    ret_expr = {"r": "result", "cls": "(ScoreClass)result", "dec": "(decision == 0 ? Decision.Accept : Decision.Reject, probability)",
+    ret_expr = {"r": "result", "cls": "(ScoreRating)result", "dec": "(decision == 0 ? Decision.Accept : Decision.Reject, probability)",
                 "r2": "(result[0], result[1])", "r3": "(result[0], result[1], result[2])"}[res]
     spans = [camel(p, False) for p, k in ps if k == "v"]
     body = f"int status = Native.{n}{'F32' if f32 else ''}({', '.join(call)}, {outarg}, &detail);\n" \
@@ -114,16 +114,48 @@ def csharp_method(name: str, spec: str, res: str, doc: str, f32: bool) -> str:
 
 
 CS_ENUMS = """    /// <summary>The decision rule of <c>ConformityDecision</c>: simple acceptance, guard band (parameter w) or minimum probability (parameter p).</summary>
-    public enum ConformityRule { SimpleAcceptance = 0, GuardBand = 1, MinProbability = 2 }
+    public enum ConformityRule
+    {
+        /// <summary>The value SimpleAcceptance.</summary>
+        SimpleAcceptance = 0,
+        /// <summary>The value GuardBand.</summary>
+        GuardBand = 1,
+        /// <summary>The value MinProbability.</summary>
+        MinProbability = 2,
+    }
 
     /// <summary>The kind of a laboratory comparison score.</summary>
-    public enum ScoreKind { En = 0, Zeta = 1, Z = 2, ZPrime = 3 }
+    public enum ScoreKind
+    {
+        /// <summary>The value En.</summary>
+        En = 0,
+        /// <summary>The value Zeta.</summary>
+        Zeta = 1,
+        /// <summary>The value Z.</summary>
+        Z = 2,
+        /// <summary>The value ZPrime.</summary>
+        ZPrime = 3,
+    }
 
     /// <summary>The class of a score.</summary>
-    public enum ScoreClass { Satisfactory = 0, Questionable = 1, Unsatisfactory = 2 }
+    public enum ScoreRating
+    {
+        /// <summary>The value Satisfactory.</summary>
+        Satisfactory = 0,
+        /// <summary>The value Questionable.</summary>
+        Questionable = 1,
+        /// <summary>The value Unsatisfactory.</summary>
+        Unsatisfactory = 2,
+    }
 
     /// <summary>A conformity decision.</summary>
-    public enum Decision { Accept = 0, Reject = 1 }
+    public enum Decision
+    {
+        /// <summary>The value Accept.</summary>
+        Accept = 0,
+        /// <summary>The value Reject.</summary>
+        Reject = 1,
+    }
 """
 
 
@@ -186,7 +218,7 @@ JAVA_TYPES = """    /** The decision rule of {@code conformityDecision}: simple 
     public enum Kind { EN, ZETA, Z, Z_PRIME }
 
     /** The class of a score. */
-    public enum ScoreClass { SATISFACTORY, QUESTIONABLE, UNSATISFACTORY }
+    public enum ScoreRating { SATISFACTORY, QUESTIONABLE, UNSATISFACTORY }
 
     /** A conformity decision with its conformity probability. */
     public record ConformityDecision(boolean accept, double probability) { }

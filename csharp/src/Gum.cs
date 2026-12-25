@@ -1640,16 +1640,48 @@ public static unsafe class Gum
     }
     // conformity and comparison functions
     /// <summary>The decision rule of <c>ConformityDecision</c>: simple acceptance, guard band (parameter w) or minimum probability (parameter p).</summary>
-    public enum ConformityRule { SimpleAcceptance = 0, GuardBand = 1, MinProbability = 2 }
+    public enum ConformityRule
+    {
+        /// <summary>The value SimpleAcceptance.</summary>
+        SimpleAcceptance = 0,
+        /// <summary>The value GuardBand.</summary>
+        GuardBand = 1,
+        /// <summary>The value MinProbability.</summary>
+        MinProbability = 2,
+    }
 
     /// <summary>The kind of a laboratory comparison score.</summary>
-    public enum ScoreKind { En = 0, Zeta = 1, Z = 2, ZPrime = 3 }
+    public enum ScoreKind
+    {
+        /// <summary>The value En.</summary>
+        En = 0,
+        /// <summary>The value Zeta.</summary>
+        Zeta = 1,
+        /// <summary>The value Z.</summary>
+        Z = 2,
+        /// <summary>The value ZPrime.</summary>
+        ZPrime = 3,
+    }
 
     /// <summary>The class of a score.</summary>
-    public enum ScoreClass { Satisfactory = 0, Questionable = 1, Unsatisfactory = 2 }
+    public enum ScoreRating
+    {
+        /// <summary>The value Satisfactory.</summary>
+        Satisfactory = 0,
+        /// <summary>The value Questionable.</summary>
+        Questionable = 1,
+        /// <summary>The value Unsatisfactory.</summary>
+        Unsatisfactory = 2,
+    }
 
     /// <summary>A conformity decision.</summary>
-    public enum Decision { Accept = 0, Reject = 1 }
+    public enum Decision
+    {
+        /// <summary>The value Accept.</summary>
+        Accept = 0,
+        /// <summary>The value Reject.</summary>
+        Reject = 1,
+    }
 
     /// <summary>Probability that the true value is inside the tolerance.</summary>
     public static unsafe double ConformityProbability(double y, double u, double nu, double? lower, double? upper)
@@ -1934,23 +1966,23 @@ public static unsafe class Gum
     }
 
     /// <summary>Class of a score.</summary>
-    public static unsafe ScoreClass ScoreClass(double score, ScoreKind kind)
+    public static unsafe ScoreRating ScoreClass(double score, ScoreKind kind)
     {
         int result = default;
         NativeDetail detail = default;
         int status = Native.ScoreClass(score, (int)kind, &result, &detail);
         Errors.Check(status, in detail, null);
-        return (ScoreClass)result;
+        return (ScoreRating)result;
     }
 
     /// <summary></summary>
-    public static unsafe ScoreClass ScoreClass(float score, ScoreKind kind)
+    public static unsafe ScoreRating ScoreClass(float score, ScoreKind kind)
     {
         int result = default;
         NativeDetail detail = default;
         int status = Native.ScoreClassF32(score, (int)kind, &result, &detail);
         Errors.Check(status, in detail, null);
-        return (ScoreClass)result;
+        return (ScoreRating)result;
     }
 
     /// <summary>Degree of equivalence: d, u_d and 2 u_d.</summary>
