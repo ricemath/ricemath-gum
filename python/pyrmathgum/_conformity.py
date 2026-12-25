@@ -221,7 +221,7 @@ def _named(name: str, function: Callable[..., object]) -> Callable[..., object]:
     if name in _NAMES:
         kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
         signature = inspect.Signature([inspect.Parameter(n, kind) for n in _NAMES[name]])
-        setattr(function, "__signature__", signature)  # noqa: B010
+        function.__dict__["__signature__"] = signature
     return function
 
 
