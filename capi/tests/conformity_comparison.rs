@@ -88,9 +88,9 @@ fn absent_limit_as_nan_and_invalid_input() {
     let (s2, w, _, _) = conformity("conformity_probability", &[0.0, 1.0, f64::INFINITY, f64::NEG_INFINITY, 2.0]);
     assert_eq!((s, s2), (0, 0));
     assert_eq!(v[0].to_bits(), w[0].to_bits());
-    let (s, _, _, d) = conformity("guard_band_simple", &[1.0, -1.0]);
+    let (s, _, _, d) = conformity("guard_band_simple", &[-1.0, 1.0]);
     assert_eq!(rm_gum_error_kind(s), RM_GUM_INVALID_INPUT);
-    assert_eq!(field(&d), "multiplier");
+    assert_eq!(field(&d), "expanded_uncertainty");
     // a bad rule code is invalid input, a null output is a null pointer error, and nothing is written
     let mut d = detail();
     let mut p = 0.5_f64;
