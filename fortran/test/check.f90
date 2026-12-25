@@ -450,6 +450,17 @@ contains
     end select
   end subroutine call_conformity
 
+  ! Replace the spaces of a list by commas.
+  function commas(text) result(t)
+    character(len=*), intent(in) :: text
+    character(len=:), allocatable :: t
+    integer :: i
+    t = text
+    do i = 1, len(t)
+      if (t(i:i) == ' ') t(i:i) = ','
+    end do
+  end function commas
+
   subroutine replay_conformity(path)
     character(len=*), intent(in) :: path
     character(len=:), allocatable :: line, name, want
@@ -469,7 +480,7 @@ contains
       if (ios /= 0) exit
       if (line(1:1) == '#') cycle
       name = field(trim(line), 1)
-      call numbers(field(trim(line), 2), a)
+      call numbers(commas(field(trim(line), 2)), a)
       padded = 0.0_dp
       padded(1:min(size(a), 8)) = a(1:min(size(a), 8))
       detail%set = 0
@@ -481,7 +492,7 @@ contains
       end if
       n_conformity = n_conformity + 1
       if (status /= 0) then
-        call fail('conformity status: ' // name // ' ' // gum_detail_text(detail%field) // ' ' // gum_detail_text(detail%reason) // trim(line(1:60)))
+        call fail('conformity status: ' // name // ' ' // gum_detail_text(detail%field) // ' ' // gum_detail_text(detail%reason))
         cycle
       end if
       want = field(trim(line), 4)
