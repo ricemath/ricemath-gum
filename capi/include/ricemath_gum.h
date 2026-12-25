@@ -221,7 +221,7 @@ int32_t rm_gum_z_score_f32(float x, float assigned, float sigma_pt, float *out, 
 /* Z prime score. */
 int32_t rm_gum_z_prime_score(double x, double assigned, double sigma_pt, double u_assigned, double *out, rm_gum_error_detail *detail);
 int32_t rm_gum_z_prime_score_f32(float x, float assigned, float sigma_pt, float u_assigned, float *out, rm_gum_error_detail *detail);
-/* Score class; kind 0 En, 1 zeta, 2 z, 3 z prime; out 0 satisfactory, 1 questionable, 2 unsatisfactory. */
+/* Withdrawn: no clear free source, see docs/WITHDRAWN.md; every call returns the error `no value`. Score class; kind 0 En, 1 zeta, 2 z, 3 z prime; out 0 satisfactory, 1 questionable, 2 unsatisfactory. */
 int32_t rm_gum_score_class(double score, int32_t kind, int32_t *out, rm_gum_error_detail *detail);
 int32_t rm_gum_score_class_f32(float score, int32_t kind, int32_t *out, rm_gum_error_detail *detail);
 /* Degree of equivalence; out holds d, `u_d` and 2 `u_d`. */
