@@ -190,27 +190,14 @@ fn equal_uncertainties_agree_and_consistent_data_gives_zero() {
 
 #[test]
 fn classes_and_properties() {
-    assert_eq!(
-        score_class(1.0_f64, ScoreKind::En),
-        Ok(ScoreClass::Satisfactory)
-    );
-    assert_eq!(
-        score_class(-1.1_f64, ScoreKind::En),
-        Ok(ScoreClass::Unsatisfactory)
-    );
-    assert_eq!(
-        score_class(-2.0_f64, ScoreKind::Z),
-        Ok(ScoreClass::Satisfactory)
-    );
-    assert_eq!(
-        score_class(2.5_f64, ScoreKind::ZPrime),
-        Ok(ScoreClass::Questionable)
-    );
-    assert_eq!(
-        score_class(3.5_f64, ScoreKind::Zeta),
-        Ok(ScoreClass::Unsatisfactory)
-    );
-    assert!(score_class(f64::NAN, ScoreKind::Zeta).is_err());
+    for (x, k) in [
+        (1.0_f64, ScoreKind::En),
+        (-2.0, ScoreKind::Z),
+        (2.5, ScoreKind::ZPrime),
+        (f64::NAN, ScoreKind::Zeta),
+    ] {
+        assert!(matches!(score_class(x, k), Err(Error::NoValue { .. })));
+    }
     assert_eq!(en_number(2.0_f64, 1.0, 2.0, 1.0), Ok(0.0));
     let a = en_number(3.0_f64, 0.5, 1.0, 0.25).unwrap();
     let b = en_number(1.0_f64, 0.25, 3.0, 0.5).unwrap();

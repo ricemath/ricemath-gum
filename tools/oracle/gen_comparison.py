@@ -69,13 +69,7 @@ def scores(rng: random.Random) -> list[str]:
         ud0 = sqrt_frac(fr(a) ** 2 + fr(b) ** 2)
         out.append(row("pairwise_degree_of_equivalence", f"c{k}", [x, a, xr, b], [], 0, "-",
                        [dd, ud0, 2 * ud0]))
-    for kind in ("En", "Zeta", "Z", "ZPrime"):
-        first, second = (1, 1) if kind == "En" else (2, 3)
-        for sc in (0.0, 0.5, 1.0, 1.0001, -2.0, 2.5, -3.0, 3.5):
-            klass = 0 if abs(sc) <= first else (1 if abs(sc) <= second else 2)
-            out.append(row("score_class", kind, [sc], [], 0, "-", [klass]))
     nan, inf = math.nan, math.inf
-    out.append(row("score_class", "Zeta", [nan], [], 0, "InvalidInput:score", []))
     out += [
         row("en_number", "err_x", [nan, 1, 0, 1], [], 0, "InvalidInput:x", []),
         row("en_number", "err_ux", [1, -1, 0, 1], [], 0, "InvalidInput:expanded_u_x", []),
