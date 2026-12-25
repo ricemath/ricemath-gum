@@ -927,10 +927,10 @@ extra_correlated_mc!(
 
 // Conformity and comparison exports. An absent tolerance limit is NaN in C and becomes -inf or +inf here.
 fn lo<T: Float>(x: T) -> T {
-    if x != x { -T::INFINITY } else { x }
+    if x.is_nan() { -T::INFINITY } else { x }
 }
 fn hi<T: Float>(x: T) -> T {
-    if x != x { T::INFINITY } else { x }
+    if x.is_nan() { T::INFINITY } else { x }
 }
 fn conf_probability<T: Float>(y: T, u: T, nu: T, lower: T, upper: T) -> Result<T, Error> {
     ricemath_gum::conformity::conformity_probability(y, u, nu, lo(lower), hi(upper))
@@ -1064,7 +1064,7 @@ macro_rules! slices_triple {
 macro_rules! extra_degree_to_mean {
     ($f:ident, $f32:ident) => { extra_degree_to_mean!(@one $f, f64); extra_degree_to_mean!(@one $f32, f32); };
     (@one $f:ident, $ty:ty) => {
-        /// Degree of equivalence to the weighted mean; out holds d, u_d and 2 u_d.
+        /// Degree of equivalence to the weighted mean; out holds d, `u_d` and 2 `u_d`.
         /// # Safety
         /// Inputs aligned and readable; out aligned and writable for three results.
         #[unsafe(no_mangle)]
@@ -1149,8 +1149,8 @@ scalar! { "Zeta score.", rm_gum_zeta_score, rm_gum_zeta_score_f32, ricemath_gum:
 scalar! { "Z score.", rm_gum_z_score, rm_gum_z_score_f32, ricemath_gum::comparison::z_score, x, assigned, sigma_pt }
 scalar! { "Z prime score.", rm_gum_z_prime_score, rm_gum_z_prime_score_f32, ricemath_gum::comparison::z_prime_score, x, assigned, sigma_pt, u_assigned }
 extra_score_class!(rm_gum_score_class, rm_gum_score_class_f32);
-scalar_triple! { "Degree of equivalence; out holds d, u_d and 2 u_d.", rm_gum_degree_of_equivalence, rm_gum_degree_of_equivalence_f32, ricemath_gum::comparison::degree_of_equivalence, x, u_x, x_ref, u_ref, covariance }
-scalar_triple! { "Pairwise degree of equivalence; out holds d, u_d and 2 u_d.", rm_gum_pairwise_degree_of_equivalence, rm_gum_pairwise_degree_of_equivalence_f32, ricemath_gum::comparison::pairwise_degree_of_equivalence, x_i, u_i, x_j, u_j }
+scalar_triple! { "Degree of equivalence; out holds d, `u_d` and 2 `u_d`.", rm_gum_degree_of_equivalence, rm_gum_degree_of_equivalence_f32, ricemath_gum::comparison::degree_of_equivalence, x, u_x, x_ref, u_ref, covariance }
+scalar_triple! { "Pairwise degree of equivalence; out holds d, `u_d` and 2 `u_d`.", rm_gum_pairwise_degree_of_equivalence, rm_gum_pairwise_degree_of_equivalence_f32, ricemath_gum::comparison::pairwise_degree_of_equivalence, x_i, u_i, x_j, u_j }
 extra_degree_to_mean!(
     rm_gum_degree_of_equivalence_to_weighted_mean,
     rm_gum_degree_of_equivalence_to_weighted_mean_f32
