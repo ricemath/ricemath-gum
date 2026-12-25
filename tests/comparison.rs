@@ -1,14 +1,18 @@
 //! Comparison scores and consensus replays (route O from `tests/data/comparison.tsv`), the hand
 //! cases of the task text (route X), and the defining equations and properties (route P).
 #![cfg(test)]
-use ricemath_gum::Error;
 use ricemath_gum::comparison::{
     ScoreClass, ScoreKind, consensus_dersimonian_laird, consensus_mandel_paule,
     consistency_chi_square, degree_of_equivalence, degree_of_equivalence_to_weighted_mean,
     en_number, pairwise_degree_of_equivalence, score_class, z_prime_score, z_score, zeta_score,
 };
+use ricemath_gum::{Error, Float};
 
 const DATA: &str = include_str!("data/comparison.tsv");
+
+fn cnt(n: usize) -> f64 {
+    f64::from(u32::try_from(n).unwrap())
+}
 
 fn numbers(s: &str) -> Vec<f64> {
     if s == "-" {
@@ -41,7 +45,7 @@ fn run(f: &str, p: &[f64], q: &[f64], i: usize) -> Result<Vec<f64>, Error> {
             t(degree_of_equivalence_to_weighted_mean(p, q, i))
         }
         "consistency_chi_square" => {
-            consistency_chi_square(p, q).map(|(c, d, pv)| vec![c, d as f64, pv])
+            consistency_chi_square(p, q).map(|(c, d, pv)| vec![c, cnt(d), pv])
         }
         "consensus_dersimonian_laird" => t(consensus_dersimonian_laird(p, q)),
         "consensus_mandel_paule" => t(consensus_mandel_paule(p, q)),
@@ -95,7 +99,7 @@ fn replay_f32_scores() {
         if f[5] != "-" || !["en_number", "zeta_score"].contains(&f[0]) {
             continue;
         }
-        let p: Vec<f32> = numbers(f[2]).iter().map(|v| *v as f32).collect();
+        let p: Vec<f32> = numbers(f[2]).iter().map(|v| f32::from_f64(*v)).collect();
         let got = if f[0] == "en_number" {
             en_number(p[0], p[1], p[2], p[3])
         } else {
@@ -129,7 +133,7 @@ fn series(n: usize, seed: u64) -> (Vec<f64>, Vec<f64>) {
     let mut s = seed;
     let mut next = || {
         s = s.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
-        ((s >> 33) as f64) / f64::from(1_u32 << 31)
+        f64::from(u32::try_from(s >> 33).unwrap()) / f64::from(1_u32 << 31)
     };
     let u: Vec<f64> = (0..n).map(|_| 0.2 + next()).collect();
     let x: Vec<f64> = u.iter().map(|ui| (next() - 0.5) * 6.0 * ui).collect();
@@ -149,8 +153,8 @@ fn defining_equations() {
                 .zip(&x)
                 .map(|(a, b)| a * (b - m) * (b - m))
                 .sum::<f64>()
-                - (n as f64 - 1.0);
-            assert!(f.abs() < 1e-10 * (n as f64 - 1.0), "n {n}: F {f}");
+                - (cnt(n) - 1.0);
+            assert!(f.abs() < 1e-10 * (cnt(n) - 1.0), "n {n}: F {f}");
         }
         let (_, _, tau2) = consensus_dersimonian_laird(&x, &u).unwrap();
         if tau2 > 0.0 {
@@ -158,7 +162,7 @@ fn defining_equations() {
             let w: Vec<f64> = u.iter().map(|a| 1.0 / (a * a)).collect();
             let s1: f64 = w.iter().sum();
             let s2: f64 = w.iter().map(|a| a * a).sum();
-            let rhs = dof as f64 + tau2 * (s1 - s2 / s1);
+            let rhs = cnt(dof) + tau2 * (s1 - s2 / s1);
             assert!((q - rhs).abs() < 1e-12 * q, "n {n}");
         }
     }

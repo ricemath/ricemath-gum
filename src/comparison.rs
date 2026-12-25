@@ -453,7 +453,7 @@ pub fn degree_of_equivalence_to_weighted_mean<T: Float>(
     };
     let (x_ref, sw) = weighted(values, uncertainties, T::ZERO);
     let var = *u_i * *u_i - T::ONE / sw;
-    if !(var >= T::ZERO) {
+    if var.is_nan() || var < T::ZERO {
         return Err(Error::NoValue {
             reason: "the variance of the difference is not positive",
         });
@@ -552,7 +552,7 @@ fn consensus_from<T: Float>(
 /// At least two values, finite, in one unit; uncertainties of the same length, finite and
 /// greater than 0. `tau2` is in the square of that unit. `u_mean` does not include the
 /// uncertainty of `tau2`; it is too small for few laboratories (under about 6). The formulas
-/// are written from memory of the paper (DerSimonian and Laird 1986, not read) and checked by
+/// are written from memory of the paper (`DerSimonian` and Laird 1986, not read) and checked by
 /// the defining equation `Q = (n - 1) + tau2 (S1 - S2 / S1)` when `tau2 > 0`.
 ///
 /// # Errors
@@ -636,7 +636,7 @@ pub fn consensus_mandel_paule<T: Float>(
     }
     let mut lo = T::ZERO;
     let mut hi = T::ONE;
-    let (mut min, mut max) = (values[0], values[0]);
+    let (mut min, mut max) = (T::INFINITY, -T::INFINITY);
     for v in values {
         min = min.min(*v);
         max = max.max(*v);
