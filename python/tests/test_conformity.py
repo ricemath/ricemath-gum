@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import functools
 from pathlib import Path
+from typing import Any
 
 import pyrmathgum as g
 import pytest
@@ -16,7 +18,7 @@ def nums(text: str) -> list[float]:
     return [] if text == "-" else [float(v) for v in text.replace(" ", ",").split(",")]
 
 
-def run(name: str, a: list[float]) -> list[float | str]:
+def run(name: str, a: list[float]) -> list[Any]:
     """Call one conformity function; the decision gives its letter first."""
     f = getattr(g, name)
     if name == "decision":
@@ -54,6 +56,15 @@ def test_conformity_rows() -> None:
     assert values >= 60 and errors >= 20
 
 
+def _plan(fn: Any, f: list[str], p: list[float], q: list[float], i: int) -> tuple[Any, ...]:
+    """Give the function and the arguments of one comparison row."""
+    if f[0] == "score_class":
+        return fn, p[0], f[1]
+    if f[0] == "degree_of_equivalence_to_weighted_mean":
+        return fn, p, q, i
+    return (fn, p, q) if f[0].startswith("cons") else (fn, *p)
+
+
 def test_comparison_rows() -> None:
     """Each comparison row agrees within 1e-12 relative; error rows raise."""
     ok = errs = 0
@@ -61,11 +72,7 @@ def test_comparison_rows() -> None:
     for line in rows[1:]:
         f = line.split("\t")
         p, q, i = nums(f[2]), nums(f[3]), int(f[4])
-        fn = getattr(g, f[0])
-        call = {
-            "score_class": lambda: fn(p[0], f[1]),
-            "degree_of_equivalence_to_weighted_mean": lambda: fn(p, q, i),
-        }.get(f[0], (lambda: fn(p, q)) if f[0].startswith("cons") else (lambda: fn(*p)))
+        call = functools.partial(*_plan(getattr(g, f[0]), f, p, q, i))
         if f[5] != "-":
             errs += 1
             with pytest.raises(g.NoValueError if f[5] == "NoValue" else g.InvalidInputError):
@@ -81,11 +88,11 @@ def test_comparison_rows() -> None:
         want = nums(f[6])
         for x, w in zip(got, want, strict=True):
             if w == 0.0:
-                assert abs(x) <= 1e-14, line
+                assert abs(float(x)) <= 1e-14, line
             elif f[0] == "consistency_chi_square" and x < 1e-30:
                 assert w < 1e-29, line
             else:
-                assert abs(x - w) <= 1e-12 * abs(w), line
+                assert abs(float(x) - w) <= 1e-12 * abs(w), line
     assert ok > 400 and errs >= 24
 
 

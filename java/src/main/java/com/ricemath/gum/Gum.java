@@ -1876,11 +1876,6 @@ public final class Gum {
     /**
      * Probability that the true value is inside the tolerance.
      *
-     * @param y the input y
-     * @param u the input u
-     * @param nu the input nu
-     * @param lower the input lower
-     * @param upper the input upper
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -1897,11 +1892,6 @@ public final class Gum {
     /**
      * Probability that the true value is inside the tolerance.
      *
-     * @param y the input y
-     * @param u the input u
-     * @param nu the input nu
-     * @param lower the input lower
-     * @param upper the input upper
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -1918,11 +1908,6 @@ public final class Gum {
     /**
      * Probability that the true value is outside the tolerance.
      *
-     * @param y the input y
-     * @param u the input u
-     * @param nu the input nu
-     * @param lower the input lower
-     * @param upper the input upper
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -1939,11 +1924,6 @@ public final class Gum {
     /**
      * Probability that the true value is outside the tolerance.
      *
-     * @param y the input y
-     * @param u the input u
-     * @param nu the input nu
-     * @param lower the input lower
-     * @param upper the input upper
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -1960,10 +1940,6 @@ public final class Gum {
     /**
      * Acceptance limits for a minimum conformity probability.
      *
-     * @param lower the input lower
-     * @param upper the input upper
-     * @param u the input u
-     * @param minProbability the input minProbability
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -1980,10 +1956,6 @@ public final class Gum {
     /**
      * Acceptance limits for a minimum conformity probability.
      *
-     * @param lower the input lower
-     * @param upper the input upper
-     * @param u the input u
-     * @param minProbability the input minProbability
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2000,8 +1972,6 @@ public final class Gum {
     /**
      * Simple guard band width.
      *
-     * @param expandedUncertainty the input expandedUncertainty
-     * @param multiplier the input multiplier
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2018,8 +1988,6 @@ public final class Gum {
     /**
      * Simple guard band width.
      *
-     * @param expandedUncertainty the input expandedUncertainty
-     * @param multiplier the input multiplier
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2036,9 +2004,6 @@ public final class Gum {
     /**
      * Acceptance limits from a guard band.
      *
-     * @param lower the input lower
-     * @param upper the input upper
-     * @param w the input w
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2055,9 +2020,6 @@ public final class Gum {
     /**
      * Acceptance limits from a guard band.
      *
-     * @param lower the input lower
-     * @param upper the input upper
-     * @param w the input w
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2074,12 +2036,6 @@ public final class Gum {
     /**
      * Conformity decision under a decision rule.
      *
-     * @param y the input y
-     * @param u the input u
-     * @param lower the input lower
-     * @param upper the input upper
-     * @param rule the input rule
-     * @param parameter the input parameter
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2097,12 +2053,6 @@ public final class Gum {
     /**
      * Conformity decision under a decision rule.
      *
-     * @param y the input y
-     * @param u the input u
-     * @param lower the input lower
-     * @param upper the input upper
-     * @param rule the input rule
-     * @param parameter the input parameter
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2120,9 +2070,6 @@ public final class Gum {
     /**
      * Measurement capability index.
      *
-     * @param lower the input lower
-     * @param upper the input upper
-     * @param u the input u
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2139,9 +2086,6 @@ public final class Gum {
     /**
      * Measurement capability index.
      *
-     * @param lower the input lower
-     * @param upper the input upper
-     * @param u the input u
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2158,9 +2102,6 @@ public final class Gum {
     /**
      * Test uncertainty ratio.
      *
-     * @param lower the input lower
-     * @param upper the input upper
-     * @param expandedUncertainty the input expandedUncertainty
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2177,9 +2118,6 @@ public final class Gum {
     /**
      * Test uncertainty ratio.
      *
-     * @param lower the input lower
-     * @param upper the input upper
-     * @param expandedUncertainty the input expandedUncertainty
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2196,13 +2134,6 @@ public final class Gum {
     /**
      * Consumer risk.
      *
-     * @param y0 the input y0
-     * @param u0 the input u0
-     * @param lower the input lower
-     * @param upper the input upper
-     * @param aLower the input aLower
-     * @param aUpper the input aUpper
-     * @param uM the input uM
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2219,13 +2150,6 @@ public final class Gum {
     /**
      * Consumer risk.
      *
-     * @param y0 the input y0
-     * @param u0 the input u0
-     * @param lower the input lower
-     * @param upper the input upper
-     * @param aLower the input aLower
-     * @param aUpper the input aUpper
-     * @param uM the input uM
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2242,13 +2166,6 @@ public final class Gum {
     /**
      * Producer risk.
      *
-     * @param y0 the input y0
-     * @param u0 the input u0
-     * @param lower the input lower
-     * @param upper the input upper
-     * @param aLower the input aLower
-     * @param aUpper the input aUpper
-     * @param uM the input uM
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2265,13 +2182,6 @@ public final class Gum {
     /**
      * Producer risk.
      *
-     * @param y0 the input y0
-     * @param u0 the input u0
-     * @param lower the input lower
-     * @param upper the input upper
-     * @param aLower the input aLower
-     * @param aUpper the input aUpper
-     * @param uM the input uM
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2288,10 +2198,6 @@ public final class Gum {
     /**
      * En number from expanded uncertainties.
      *
-     * @param x the input x
-     * @param expandedUX the input expandedUX
-     * @param xRef the input xRef
-     * @param expandedURef the input expandedURef
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2308,10 +2214,6 @@ public final class Gum {
     /**
      * En number from expanded uncertainties.
      *
-     * @param x the input x
-     * @param expandedUX the input expandedUX
-     * @param xRef the input xRef
-     * @param expandedURef the input expandedURef
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2328,10 +2230,6 @@ public final class Gum {
     /**
      * Zeta score.
      *
-     * @param x the input x
-     * @param uX the input uX
-     * @param xRef the input xRef
-     * @param uRef the input uRef
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2348,10 +2246,6 @@ public final class Gum {
     /**
      * Zeta score.
      *
-     * @param x the input x
-     * @param uX the input uX
-     * @param xRef the input xRef
-     * @param uRef the input uRef
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2368,9 +2262,6 @@ public final class Gum {
     /**
      * Z score.
      *
-     * @param x the input x
-     * @param assigned the input assigned
-     * @param sigmaPt the input sigmaPt
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2387,9 +2278,6 @@ public final class Gum {
     /**
      * Z score.
      *
-     * @param x the input x
-     * @param assigned the input assigned
-     * @param sigmaPt the input sigmaPt
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2406,10 +2294,6 @@ public final class Gum {
     /**
      * Z prime score.
      *
-     * @param x the input x
-     * @param assigned the input assigned
-     * @param sigmaPt the input sigmaPt
-     * @param uAssigned the input uAssigned
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2426,10 +2310,6 @@ public final class Gum {
     /**
      * Z prime score.
      *
-     * @param x the input x
-     * @param assigned the input assigned
-     * @param sigmaPt the input sigmaPt
-     * @param uAssigned the input uAssigned
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2446,8 +2326,6 @@ public final class Gum {
     /**
      * Class of a score.
      *
-     * @param score the input score
-     * @param kind the input kind
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2464,8 +2342,6 @@ public final class Gum {
     /**
      * Class of a score.
      *
-     * @param score the input score
-     * @param kind the input kind
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2482,11 +2358,6 @@ public final class Gum {
     /**
      * Degree of equivalence: d, u_d and 2 u_d.
      *
-     * @param x the input x
-     * @param uX the input uX
-     * @param xRef the input xRef
-     * @param uRef the input uRef
-     * @param covariance the input covariance
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2503,11 +2374,6 @@ public final class Gum {
     /**
      * Degree of equivalence: d, u_d and 2 u_d.
      *
-     * @param x the input x
-     * @param uX the input uX
-     * @param xRef the input xRef
-     * @param uRef the input uRef
-     * @param covariance the input covariance
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2524,10 +2390,6 @@ public final class Gum {
     /**
      * Pairwise degree of equivalence: d, u_d and 2 u_d.
      *
-     * @param xI the input xI
-     * @param uI the input uI
-     * @param xJ the input xJ
-     * @param uJ the input uJ
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2544,10 +2406,6 @@ public final class Gum {
     /**
      * Pairwise degree of equivalence: d, u_d and 2 u_d.
      *
-     * @param xI the input xI
-     * @param uI the input uI
-     * @param xJ the input xJ
-     * @param uJ the input uJ
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2564,9 +2422,6 @@ public final class Gum {
     /**
      * Degree of equivalence to the weighted mean: d, u_d and 2 u_d.
      *
-     * @param values the input values
-     * @param uncertainties the input uncertainties
-     * @param i the input i
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2585,9 +2440,6 @@ public final class Gum {
     /**
      * Degree of equivalence to the weighted mean: d, u_d and 2 u_d.
      *
-     * @param values the input values
-     * @param uncertainties the input uncertainties
-     * @param i the input i
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2606,8 +2458,6 @@ public final class Gum {
     /**
      * Consistency chi square: chi square, degrees of freedom and p.
      *
-     * @param values the input values
-     * @param uncertainties the input uncertainties
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2626,8 +2476,6 @@ public final class Gum {
     /**
      * Consistency chi square: chi square, degrees of freedom and p.
      *
-     * @param values the input values
-     * @param uncertainties the input uncertainties
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2646,8 +2494,6 @@ public final class Gum {
     /**
      * DerSimonian-Laird consensus: mean, its uncertainty and tau squared.
      *
-     * @param values the input values
-     * @param uncertainties the input uncertainties
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2666,8 +2512,6 @@ public final class Gum {
     /**
      * DerSimonian-Laird consensus: mean, its uncertainty and tau squared.
      *
-     * @param values the input values
-     * @param uncertainties the input uncertainties
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2686,8 +2530,6 @@ public final class Gum {
     /**
      * Mandel-Paule consensus: mean, its uncertainty and tau squared.
      *
-     * @param values the input values
-     * @param uncertainties the input uncertainties
      * @return the result
      * @throws GumException when the library rejects the input
      */
@@ -2706,8 +2548,6 @@ public final class Gum {
     /**
      * Mandel-Paule consensus: mean, its uncertainty and tau squared.
      *
-     * @param values the input values
-     * @param uncertainties the input uncertainties
      * @return the result
      * @throws GumException when the library rejects the input
      */
