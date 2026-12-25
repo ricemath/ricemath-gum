@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check docs/withdrawn.txt against src/ (standard library only).
 
 Each name in docs/withdrawn.txt must exist as a pub fn in src/, its rustdoc must start with
