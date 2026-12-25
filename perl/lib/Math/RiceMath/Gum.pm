@@ -1188,7 +1188,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(acceptance_limits);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } acceptance_limits(-2, 2, 0.5, 0.95) ), "\n";
 
 Output: C<< -1.177573186 1.177573186 >>
@@ -1220,7 +1220,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(acceptance_limits_guarded);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } acceptance_limits_guarded(-2, 2, 0.5) ), "\n";
 
 Output: C<< -1.5 1.5 >>
@@ -1258,7 +1258,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(conformity_decision);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } conformity_decision(0, 0.5, -2, 2, 0, 0) ), "\n";
 
 Output: C<< accept 0.9999366575 >>
@@ -1294,7 +1294,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(conformity_probability);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } conformity_probability(0, 1, 9**9**9, -2, 2) ), "\n";
 
 Output: C<< 0.9544997361 >>
@@ -1324,7 +1324,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(consensus_dersimonian_laird);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } consensus_dersimonian_laird([10, 12, 11], [0.5, 0.5, 0.5]) ), "\n";
 
 Output: C<< 11 0.5773502692 0.75 >>
@@ -1354,7 +1354,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(consensus_mandel_paule);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } consensus_mandel_paule([10, 12, 11], [0.5, 0.5, 0.5]) ), "\n";
 
 Output: C<< 11 0.5773502692 0.75 >>
@@ -1384,7 +1384,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(consistency_chi_square);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } consistency_chi_square([10, 12, 11], [0.5, 0.5, 0.5]) ), "\n";
 
 Output: C<< 8 2 0.01831563889 >>
@@ -1424,7 +1424,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(consumer_risk);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } consumer_risk(0, 1, -2, 2, -2, 2, 0.5) ), "\n";
 
 Output: C<< 0.01238874931 >>
@@ -1460,7 +1460,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(degree_of_equivalence);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } degree_of_equivalence(1.514, 1.745, 4.742, 1.778, 0.088582) ), "\n";
 
 Output: C<< -3.228 2.455431734 4.910863468 >>
@@ -1492,7 +1492,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(degree_of_equivalence_to_weighted_mean);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } degree_of_equivalence_to_weighted_mean([10, 12, 11], [0.5, 0.5, 0.5], 0) ), "\n";
 
 Output: C<< -1 0.4082482905 0.8164965809 >>
@@ -1526,7 +1526,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(en_number);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } en_number(10.3, 0.2, 10, 0.1) ), "\n";
 
 Output: C<< 1.341640786 >>
@@ -1556,7 +1556,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(guard_band_simple);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } guard_band_simple(0.5, 1) ), "\n";
 
 Output: C<< 0.5 >>
@@ -1588,7 +1588,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(measurement_capability_index);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } measurement_capability_index(-2, 2, 0.5) ), "\n";
 
 Output: C<< 2 >>
@@ -1624,7 +1624,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(nonconformance_probability);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } nonconformance_probability(13.4, 1, 9**9**9, -2, 2) ), "\n";
 
 Output: C<< 1 >>
@@ -1658,7 +1658,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(pairwise_degree_of_equivalence);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } pairwise_degree_of_equivalence(1.514, 1.745, 4.742, 1.778) ), "\n";
 
 Output: C<< -3.228 2.491246475 4.98249295 >>
@@ -1698,7 +1698,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(producer_risk);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } producer_risk(0, 1, -2, 2, -2, 2, 0.5) ), "\n";
 
 Output: C<< 0.04052675553 >>
@@ -1728,7 +1728,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(score_class);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } score_class(2.5, 2) ), "\n";
 
 Output: C<< 1 >>
@@ -1760,7 +1760,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(test_uncertainty_ratio);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } test_uncertainty_ratio(-2, 2, 0.5) ), "\n";
 
 Output: C<< 4 >>
@@ -1794,7 +1794,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(z_prime_score);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } z_prime_score(1.514, 4.742, 1.745, 1.778) ), "\n";
 
 Output: C<< -1.295736906 >>
@@ -1826,7 +1826,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(z_score);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } z_score(1.514, 4.742, 1.745) ), "\n";
 
 Output: C<< -1.849856734 >>
@@ -1860,7 +1860,7 @@ Example:
     use strict;
     use warnings;
     use Math::RiceMath::Gum qw(zeta_score);
-    
+
     print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } zeta_score(1.514, 1.745, 4.742, 1.778) ), "\n";
 
 Output: C<< -1.295736906 >>
