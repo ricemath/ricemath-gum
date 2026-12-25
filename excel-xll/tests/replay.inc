@@ -28,6 +28,17 @@ static XLOPER12 *replay_correlated(FARPROC proc, const double *b, XLOPER12 *q) {
 static XLOPER12 *replay_pair(FARPROC proc, const double *b, XLOPER12 *q) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *a, XLOPER12 *b); Call call; (void)b; (void)q; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(&q[0], &q[1]); }
 static XLOPER12 *replay_triple(FARPROC proc, const double *b, XLOPER12 *q) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *a, XLOPER12 *b, XLOPER12 *c); Call call; (void)b; (void)q; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(&q[0], &q[1], &q[2]); }
 static XLOPER12 *replay_matrix(FARPROC proc, const double *b, XLOPER12 *q) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *a, double b, XLOPER12 *c); Call call; (void)b; (void)q; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(&q[0], b[0], &q[1]); }
+static XLOPER12 *replay_four(FARPROC proc, const double *b, XLOPER12 *q) { typedef XLOPER12 *(WINAPI *Call)(double a, double b, double c, double d); Call call; (void)b; (void)q; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(b[0], b[1], b[2], b[3]); }
+static XLOPER12 *replay_five(FARPROC proc, const double *b, XLOPER12 *q) { typedef XLOPER12 *(WINAPI *Call)(double a, double b, double c, double d, double e); Call call; (void)b; (void)q; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(b[0], b[1], b[2], b[3], b[4]); }
+static XLOPER12 *replay_seven(FARPROC proc, const double *b, XLOPER12 *q) { typedef XLOPER12 *(WINAPI *Call)(double a, double b, double c, double d, double e, double f, double g); Call call; (void)b; (void)q; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(b[0], b[1], b[2], b[3], b[4], b[5], b[6]); }
+static XLOPER12 *replay_limits4(FARPROC proc, const double *b, XLOPER12 *q) { typedef XLOPER12 *(WINAPI *Call)(double a, double b, double c, double d); Call call; (void)b; (void)q; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(b[0], b[1], b[2], b[3]); }
+static XLOPER12 *replay_limits3(FARPROC proc, const double *b, XLOPER12 *q) { typedef XLOPER12 *(WINAPI *Call)(double a, double b, double c); Call call; (void)b; (void)q; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(b[0], b[1], b[2]); }
+static XLOPER12 *replay_equiv4(FARPROC proc, const double *b, XLOPER12 *q) { typedef XLOPER12 *(WINAPI *Call)(double a, double b, double c, double d); Call call; (void)b; (void)q; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(b[0], b[1], b[2], b[3]); }
+static XLOPER12 *replay_equiv5(FARPROC proc, const double *b, XLOPER12 *q) { typedef XLOPER12 *(WINAPI *Call)(double a, double b, double c, double d, double e); Call call; (void)b; (void)q; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(b[0], b[1], b[2], b[3], b[4]); }
+static XLOPER12 *replay_decide(FARPROC proc, const double *b, XLOPER12 *q) { typedef XLOPER12 *(WINAPI *Call)(double a, double b, double c, double d, double e, double f); Call call; (void)b; (void)q; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(b[0], b[1], b[2], b[3], b[4], b[5]); }
+static XLOPER12 *replay_grade(FARPROC proc, const double *b, XLOPER12 *q) { typedef XLOPER12 *(WINAPI *Call)(double a, double b); Call call; (void)b; (void)q; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(b[0], b[1]); }
+static XLOPER12 *replay_consensus(FARPROC proc, const double *b, XLOPER12 *q) { typedef XLOPER12 *(WINAPI *Call)(XLOPER12 *a, XLOPER12 *b); Call call; (void)b; (void)q; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(&q[0], &q[1]); }
+static XLOPER12 *replay_equivmean(FARPROC proc, const double *b, XLOPER12 *q) { typedef XLOPER12 *(WINAPI *Call)(double a, XLOPER12 *b, XLOPER12 *c); Call call; (void)b; (void)q; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(b[0], &q[0], &q[1]); }
 typedef XLOPER12 *(*ReplayCall)(FARPROC, const double *, XLOPER12 *);
 #define UDF(fn, id, shape, help) {#fn, replay_##shape},
 static const struct { const char *name; ReplayCall call; } replay_rows[] = {
@@ -79,14 +90,10 @@ static int compare_result(const XLOPER12 *got, size_t n, int32_t status, unsigne
     else if (got->xltype != xltypeNum || n != 1) { return 0; }
     for (size_t i = 0; i < n; ++i) { uint64_t actual; uint64_t expected; const XLOPER12 *v = got->xltype == xltypeMulti ? &got->val.array.lparray[i] : got; if (v->xltype != xltypeNum) { return 0; } memcpy(&actual,&v->val.num,sizeof actual); memcpy(&expected,&replay_expected[i],sizeof expected); if (actual != expected) { return 0; } } return 1;
 }
-/* Exports that the Excel XLL does not offer (see docs/excel-xll.md): the replay reads fixture ids 0 to 42 only. */
-static int not_offered(const char *name) {
-    static const char *const list[] = {"conformity_probability","nonconformance_probability","acceptance_limits","guard_band_simple","acceptance_limits_guarded","conformity_decision","measurement_capability_index","test_uncertainty_ratio","consumer_risk","producer_risk","en_number","zeta_score","z_score","z_prime_score","score_class","degree_of_equivalence","pairwise_degree_of_equivalence","degree_of_equivalence_to_weighted_mean","consistency_chi_square","consensus_dersimonian_laird","consensus_mandel_paule"};
-    for (size_t i = 0; i < sizeof list/sizeof list[0]; ++i) { if (strcmp(name,list[i]) == 0) { return 1; } } return 0;
-}
+/* Every function of the C header has a UDF; the coverage test has no exception list. */
 static unsigned header_coverage(HMODULE dll) {
     FILE *header = fopen("capi/include/ricemath_gum.h","r"); if (header == NULL) { return 1; } char line[2048]; unsigned missing=0;
-    while (fgets(line,sizeof line,header) != NULL) { if (strncmp(line,"int32_t rm_gum_",15) != 0) { continue; } char *name=line+15; size_t len=strcspn(name,"("); name[len]='\0'; if (strstr(name,"_f32") != NULL || strcmp(name,"error_kind") == 0 || not_offered(name)) { continue; }
+    while (fgets(line,sizeof line,header) != NULL) { if (strncmp(line,"int32_t rm_gum_",15) != 0) { continue; } char *name=line+15; size_t len=strcspn(name,"("); name[len]='\0'; if (strstr(name,"_f32") != NULL || strcmp(name,"error_kind") == 0 ) { continue; }
         size_t i=0; while (i < sizeof replay_rows/sizeof replay_rows[0] && strcmp(name,replay_rows[i].name) != 0) { ++i; } char proc[128]; (void)snprintf(proc,sizeof proc,"xll_%.120s",name);
         if (i == sizeof replay_rows/sizeof replay_rows[0] || GetProcAddress(dll,proc) == NULL) { fprintf(stderr,"missing UDF row: rm_gum_%s\n",name); ++missing; }
     } if (ferror(header)) { ++missing; } fclose(header); return missing;
