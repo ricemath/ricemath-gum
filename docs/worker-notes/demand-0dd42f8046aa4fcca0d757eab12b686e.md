@@ -1,0 +1,1 @@
+- Cut Java javadoc filler (~290 lines) for bloat budget; fixed ruff B023/pyright in python/tests/test_conformity.py. wasm/src/lib.rs test count change is needed; owner question written.

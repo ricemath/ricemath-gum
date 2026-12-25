@@ -1876,7 +1876,6 @@ public final class Gum {
     /**
      * Probability that the true value is inside the tolerance.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double conformityProbability(final double y, final double u, final double nu, final Double lower, final Double upper) {
@@ -1892,7 +1891,6 @@ public final class Gum {
     /**
      * Probability that the true value is inside the tolerance.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float conformityProbability(final float y, final float u, final float nu, final Float lower, final Float upper) {
@@ -1908,7 +1906,6 @@ public final class Gum {
     /**
      * Probability that the true value is outside the tolerance.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double nonconformanceProbability(final double y, final double u, final double nu, final Double lower, final Double upper) {
@@ -1924,7 +1921,6 @@ public final class Gum {
     /**
      * Probability that the true value is outside the tolerance.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float nonconformanceProbability(final float y, final float u, final float nu, final Float lower, final Float upper) {
@@ -1940,7 +1936,6 @@ public final class Gum {
     /**
      * Acceptance limits for a minimum conformity probability.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double[] acceptanceLimits(final double lower, final double upper, final double u, final double minProbability) {
@@ -1956,7 +1951,6 @@ public final class Gum {
     /**
      * Acceptance limits for a minimum conformity probability.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float[] acceptanceLimits(final float lower, final float upper, final float u, final float minProbability) {
@@ -1972,7 +1966,6 @@ public final class Gum {
     /**
      * Simple guard band width.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double guardBandSimple(final double expandedUncertainty, final double multiplier) {
@@ -1988,7 +1981,6 @@ public final class Gum {
     /**
      * Simple guard band width.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float guardBandSimple(final float expandedUncertainty, final float multiplier) {
@@ -2004,7 +1996,6 @@ public final class Gum {
     /**
      * Acceptance limits from a guard band.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double[] acceptanceLimitsGuarded(final double lower, final double upper, final double w) {
@@ -2020,7 +2011,6 @@ public final class Gum {
     /**
      * Acceptance limits from a guard band.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float[] acceptanceLimitsGuarded(final float lower, final float upper, final float w) {
@@ -2036,7 +2026,6 @@ public final class Gum {
     /**
      * Conformity decision under a decision rule.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static ConformityDecision conformityDecision(final double y, final double u, final Double lower, final Double upper, final Rule rule, final double parameter) {
@@ -2053,7 +2042,6 @@ public final class Gum {
     /**
      * Conformity decision under a decision rule.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static ConformityDecisionF32 conformityDecision(final float y, final float u, final Float lower, final Float upper, final Rule rule, final float parameter) {
@@ -2070,7 +2058,6 @@ public final class Gum {
     /**
      * Measurement capability index.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double measurementCapabilityIndex(final double lower, final double upper, final double u) {
@@ -2086,7 +2073,6 @@ public final class Gum {
     /**
      * Measurement capability index.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float measurementCapabilityIndex(final float lower, final float upper, final float u) {
@@ -2102,7 +2088,6 @@ public final class Gum {
     /**
      * Test uncertainty ratio.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double testUncertaintyRatio(final double lower, final double upper, final double expandedUncertainty) {
@@ -2118,7 +2103,6 @@ public final class Gum {
     /**
      * Test uncertainty ratio.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float testUncertaintyRatio(final float lower, final float upper, final float expandedUncertainty) {
@@ -2134,7 +2118,6 @@ public final class Gum {
     /**
      * Consumer risk.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double consumerRisk(final double y0, final double u0, final Double lower, final Double upper, final Double aLower, final Double aUpper, final double uM) {
@@ -2150,7 +2133,6 @@ public final class Gum {
     /**
      * Consumer risk.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float consumerRisk(final float y0, final float u0, final Float lower, final Float upper, final Float aLower, final Float aUpper, final float uM) {
@@ -2166,7 +2148,6 @@ public final class Gum {
     /**
      * Producer risk.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double producerRisk(final double y0, final double u0, final Double lower, final Double upper, final Double aLower, final Double aUpper, final double uM) {
@@ -2182,7 +2163,6 @@ public final class Gum {
     /**
      * Producer risk.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float producerRisk(final float y0, final float u0, final Float lower, final Float upper, final Float aLower, final Float aUpper, final float uM) {
@@ -2198,7 +2178,6 @@ public final class Gum {
     /**
      * En number from expanded uncertainties.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double enNumber(final double x, final double expandedUX, final double xRef, final double expandedURef) {
@@ -2214,7 +2193,6 @@ public final class Gum {
     /**
      * En number from expanded uncertainties.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float enNumber(final float x, final float expandedUX, final float xRef, final float expandedURef) {
@@ -2230,7 +2208,6 @@ public final class Gum {
     /**
      * Zeta score.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double zetaScore(final double x, final double uX, final double xRef, final double uRef) {
@@ -2246,7 +2223,6 @@ public final class Gum {
     /**
      * Zeta score.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float zetaScore(final float x, final float uX, final float xRef, final float uRef) {
@@ -2262,7 +2238,6 @@ public final class Gum {
     /**
      * Z score.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double zScore(final double x, final double assigned, final double sigmaPt) {
@@ -2278,7 +2253,6 @@ public final class Gum {
     /**
      * Z score.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float zScore(final float x, final float assigned, final float sigmaPt) {
@@ -2294,7 +2268,6 @@ public final class Gum {
     /**
      * Z prime score.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double zPrimeScore(final double x, final double assigned, final double sigmaPt, final double uAssigned) {
@@ -2310,7 +2283,6 @@ public final class Gum {
     /**
      * Z prime score.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float zPrimeScore(final float x, final float assigned, final float sigmaPt, final float uAssigned) {
@@ -2326,7 +2298,6 @@ public final class Gum {
     /**
      * Class of a score.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static ScoreClass scoreClass(final double score, final Kind kind) {
@@ -2342,7 +2313,6 @@ public final class Gum {
     /**
      * Class of a score.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static ScoreClass scoreClass(final float score, final Kind kind) {
@@ -2358,7 +2328,6 @@ public final class Gum {
     /**
      * Degree of equivalence: d, u_d and 2 u_d.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double[] degreeOfEquivalence(final double x, final double uX, final double xRef, final double uRef, final double covariance) {
@@ -2374,7 +2343,6 @@ public final class Gum {
     /**
      * Degree of equivalence: d, u_d and 2 u_d.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float[] degreeOfEquivalence(final float x, final float uX, final float xRef, final float uRef, final float covariance) {
@@ -2390,7 +2358,6 @@ public final class Gum {
     /**
      * Pairwise degree of equivalence: d, u_d and 2 u_d.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double[] pairwiseDegreeOfEquivalence(final double xI, final double uI, final double xJ, final double uJ) {
@@ -2406,7 +2373,6 @@ public final class Gum {
     /**
      * Pairwise degree of equivalence: d, u_d and 2 u_d.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float[] pairwiseDegreeOfEquivalence(final float xI, final float uI, final float xJ, final float uJ) {
@@ -2422,7 +2388,6 @@ public final class Gum {
     /**
      * Degree of equivalence to the weighted mean: d, u_d and 2 u_d.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double[] degreeOfEquivalenceToWeightedMean(final double[] values, final double[] uncertainties, final long i) {
@@ -2440,7 +2405,6 @@ public final class Gum {
     /**
      * Degree of equivalence to the weighted mean: d, u_d and 2 u_d.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float[] degreeOfEquivalenceToWeightedMean(final float[] values, final float[] uncertainties, final long i) {
@@ -2458,7 +2422,6 @@ public final class Gum {
     /**
      * Consistency chi square: chi square, degrees of freedom and p.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double[] consistencyChiSquare(final double[] values, final double[] uncertainties) {
@@ -2476,7 +2439,6 @@ public final class Gum {
     /**
      * Consistency chi square: chi square, degrees of freedom and p.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float[] consistencyChiSquare(final float[] values, final float[] uncertainties) {
@@ -2494,7 +2456,6 @@ public final class Gum {
     /**
      * DerSimonian-Laird consensus: mean, its uncertainty and tau squared.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double[] consensusDersimonianLaird(final double[] values, final double[] uncertainties) {
@@ -2512,7 +2473,6 @@ public final class Gum {
     /**
      * DerSimonian-Laird consensus: mean, its uncertainty and tau squared.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float[] consensusDersimonianLaird(final float[] values, final float[] uncertainties) {
@@ -2530,7 +2490,6 @@ public final class Gum {
     /**
      * Mandel-Paule consensus: mean, its uncertainty and tau squared.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static double[] consensusMandelPaule(final double[] values, final double[] uncertainties) {
@@ -2548,7 +2507,6 @@ public final class Gum {
     /**
      * Mandel-Paule consensus: mean, its uncertainty and tau squared.
      *
-     * @return the result
      * @throws GumException when the library rejects the input
      */
     public static float[] consensusMandelPaule(final float[] values, final float[] uncertainties) {
