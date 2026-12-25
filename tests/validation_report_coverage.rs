@@ -8,7 +8,10 @@ use std::path::Path;
 
 /// Documented functions that intentionally have no entry in `docs/validation-report.json`,
 /// paired with a short reason. Every entry must be absent from the report.
-const NOT_IN_REPORT: &[(&str, &str)] = &[];
+const NOT_IN_REPORT: &[(&str, &str)] = &[(
+    "score_class",
+    "withdrawn by the owner decision of 2026-12-25; it has no values to report",
+)];
 
 fn documented_functions(markdown: &str) -> Vec<String> {
     markdown
