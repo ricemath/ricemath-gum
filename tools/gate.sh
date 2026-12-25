@@ -271,6 +271,10 @@ step "user pages: plain words, Languages line, footer, banned text (standard-lib
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "user text: no plan rows and no task names in user pages, spec citations or src doc comments (standard-library check)"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 

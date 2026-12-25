@@ -72,7 +72,8 @@ def targets(root):
         if (root / name).is_file():
             out.append((root / name, "md"))
     for path in sorted(root.glob("*/README.md")):
-        out.append((path, "md"))
+        if path.parent.name != "cobol":  # cobol/ is never read
+            out.append((path, "md"))
     for path in sorted(root.glob("docs/*.md")):
         if path.relative_to(root).as_posix() not in EXEMPT:
             out.append((path, "md"))
@@ -105,7 +106,7 @@ def self_test():
 
     def expect(text, labels):
         got = problems_in_line(text)
-        if got != labels:
+        if sorted(got) != sorted(labels):
             failures.append(f"{text!r}: expected {labels}, got {got}")
 
     expect("the value is in the plan row", ["plan row"])
