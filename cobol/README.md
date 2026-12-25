@@ -814,7 +814,7 @@ CALL STATIC "rm_gum_mc_coverage_region_factor" USING
 
 **Result:** The radius of the region, with no unit.
 
-Not in this language: mixed_derivatives, monte_carlo_adaptive, monte_carlo_fixed, monte_carlo_fixed_correlated, sample, second_order_standard_uncertainty, uncertainty_budget
+Not in this language: `mixed_derivatives`, `second_order_standard_uncertainty`, `uncertainty_budget`, `sample`, `monte_carlo_fixed`, `monte_carlo_adaptive`, `conformity_probability`, `nonconformance_probability`, `acceptance_limits`, `guard_band_simple`, `acceptance_limits_guarded`, `decision`, `measurement_capability_index`, `test_uncertainty_ratio`, `consumer_risk`, `producer_risk`, `en_number`, `zeta_score`, `z_score`, `z_prime_score`, `score_class`, `degree_of_equivalence`, `pairwise_degree_of_equivalence`, `degree_of_equivalence_to_weighted_mean`, `consistency_chi_square`, `consensus_dersimonian_laird`, `consensus_mandel_paule`.
 
 These functions take a model or a random source as a callback. The model must be a C function, and a COBOL paragraph cannot be one without a C helper. The helper `cobol/tools/helper.c` has such models for `sensitivity_coefficients` only. Use the C page or another language page for these functions.
 
@@ -835,7 +835,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Conformity and comparison
 
-COBOL does not have the conformity and comparison functions yet, and it has no function for sensitivities, budgets or Monte Carlo from a model. The C library has them. The line below names each one.
+COBOL does not have the conformity and comparison functions yet. It also lacks some other functions. The C library has them. The line below names each one.
 Use the C library, Python, R, C#, Java or Fortran for these functions now.
 
-Not in this language: `sensitivity_coefficients`, `mixed_derivatives`, `second_order_standard_uncertainty`, `uncertainty_budget`, `sample`, `monte_carlo_fixed`, `monte_carlo_adaptive`, `conformity_probability`, `nonconformance_probability`, `acceptance_limits`, `guard_band_simple`, `acceptance_limits_guarded`, `decision`, `measurement_capability_index`, `test_uncertainty_ratio`, `consumer_risk`, `producer_risk`, `en_number`, `zeta_score`, `z_score`, `z_prime_score`, `score_class`, `degree_of_equivalence`, `pairwise_degree_of_equivalence`, `degree_of_equivalence_to_weighted_mean`, `consistency_chi_square`, `consensus_dersimonian_laird`, `consensus_mandel_paule`.
+Not in this language: `mixed_derivatives`, `second_order_standard_uncertainty`, `uncertainty_budget`, `sample`, `monte_carlo_fixed`, `monte_carlo_adaptive`, `conformity_probability`, `nonconformance_probability`, `acceptance_limits`, `guard_band_simple`, `acceptance_limits_guarded`, `decision`, `measurement_capability_index`, `test_uncertainty_ratio`, `consumer_risk`, `producer_risk`, `en_number`, `zeta_score`, `z_score`, `z_prime_score`, `score_class`, `degree_of_equivalence`, `pairwise_degree_of_equivalence`, `degree_of_equivalence_to_weighted_mean`, `consistency_chi_square`, `consensus_dersimonian_laird`, `consensus_mandel_paule`.

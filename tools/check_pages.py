@@ -53,6 +53,14 @@ PAGES = [
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
     "fortran/README.md", "csharp/README.md", "cobol/README.md",
 ]
+# Pages that must have a section for every function of docs/pages/functions.md, or its name
+# on the line "Not in this language". The Java page has no user-page line, so it is checked
+# for its functions only.
+STRICT_PAGES = [
+    "r/README.md", "java/README.md", "csharp/README.md", "fortran/README.md", "cobol/README.md",
+]
+# A function that a language knows under another name: the header of functions.md -> the name here.
+ALIASES = {"decision": "conformitydecision"}
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
 PLAIN = "**In plain words:**"
 
@@ -99,6 +107,11 @@ def check_functions_page(text: str, functions: list[str]) -> list[str]:
     return faults
 
 
+def function_headers(text: str) -> list[str]:
+    """Return the names of the ### headers of functions.md, in order."""
+    return [line[4:].strip() for line in text.split("\n") if line.startswith("### ")]
+
+
 def not_in_language(text: str) -> set[str]:
     """Return the normalised names of the Not in this language lines."""
     names: set[str] = set()
@@ -107,6 +120,28 @@ def not_in_language(text: str) -> set[str]:
             parts = re.split(r"[,\s]+", line.split(":", 1)[1])
             names.update(norm(p).removeprefix("new") for p in parts)
     return names
+
+
+def check_coverage(name: str, text: str, functions: list[str], reference: dict) -> list[str]:
+    """Return the faults of the function sections: a function with no section and not on the
+    Not in this language line, or an In plain words line that differs from functions.md."""
+    faults = []
+    headers = {k.removeprefix("new"): v for k, v in plain_words(text).items()}
+    left_out = not_in_language(text)
+    lines = text.split("\n")
+    for f in functions:
+        key = norm(f)
+        ref = reference.get(key)
+        if key not in headers and ALIASES.get(key) in headers:
+            key = ALIASES[key]
+        if key not in headers:
+            if key not in left_out and not name.endswith(NO_RELEASE_NOTES):
+                faults.append(f"function missing (no header, no Not in this language line): {f}")
+        elif norm(f) in left_out:
+            faults.append(f"function has a section and is on the Not in this language line: {f}")
+        elif ref and ref not in lines:
+            faults.append(f"In plain words paragraph differs from functions.md: {f}")
+    return faults
 
 
 def check_user_page(name: str, text: str, functions: list[str], reference: dict) -> list[str]:
@@ -120,16 +155,7 @@ def check_user_page(name: str, text: str, functions: list[str], reference: dict)
         faults.append("## Release notes missing")
     body = text.split("\n## Technical notes", 1)[0]
     faults.extend(f"banned text: {word}" for word in BANNED if word in body)
-    headers = {k.removeprefix("new"): v for k, v in plain_words(text).items()}
-    left_out = not_in_language(text)
-    lines = text.split("\n")
-    for f in functions:
-        key = norm(f)
-        if key not in headers:
-            if key not in left_out and not name.endswith(NO_RELEASE_NOTES):
-                faults.append(f"function missing (no header, no Not in this language line): {f}")
-        elif reference.get(key) and reference[key] not in lines:
-            faults.append(f"In plain words paragraph differs from functions.md: {f}")
+    faults.extend(check_coverage(name, text, functions, reference))
     return faults
 
 
@@ -146,6 +172,13 @@ def run(root: Path) -> int:
         if not path.is_file():
             continue
         text = path.read_text(encoding="utf-8")
+        if page in STRICT_PAGES:
+            every = list(dict.fromkeys([*functions, *function_headers(fpage)]))
+            if MARKER in text.split("\n"):
+                problems.extend((page, m) for m in check_user_page(page, text, every, reference))
+            else:
+                problems.extend((page, m) for m in check_coverage(page, text, every, reference))
+            continue
         if MARKER in text.split("\n"):
             problems.extend((page, m) for m in check_user_page(page, text, functions, reference))
     for page, message in problems:
@@ -183,6 +216,17 @@ def self_test() -> int:
     assert "banned text: PLAN.md" not in check_user_page("p.md", tech, fns, ref)
     go = ok.replace("### RafterLength", "### NewRafterLength")
     assert check_user_page("p.md", go, fns, ref) == []
+    # Coverage of a page that has no user-page line (the Java page) and the alias of decision.
+    assert function_headers("## A\n### a_b\nx\n### decision\n") == ["a_b", "decision"]
+    ref2 = {"ab": PLAIN + " Ab.", "decision": PLAIN + " Decides."}
+    page = "### ab\n" + ref2["ab"] + "\n### conformity_decision\n" + ref2["decision"] + "\n"
+    assert check_coverage("j.md", page, ["a_b", "decision"], ref2) == []
+    assert check_coverage("j.md", page.replace("### ab\n", "### cd\n"), ["a_b", "decision"], ref2)
+    assert check_coverage("j.md", page.replace("Decides", "Chooses"), ["a_b", "decision"], ref2)
+    assert check_coverage("j.md", page + "Not in this language: a_b\n", ["a_b", "decision"], ref2)
+    gone = page.replace("### ab\n" + ref2["ab"] + "\n", "")
+    assert check_coverage("j.md", gone, ["a_b", "decision"], ref2)
+    assert check_coverage("j.md", gone + "Not in this language: `a_b`.\n", ["a_b", "decision"], ref2) == []
     assert public_functions("pub use a::{x_y, Foo, sample};") == ["sample", "x_y"]
     print("check_pages self-test: OK")
     return 0
