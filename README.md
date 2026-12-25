@@ -1139,12 +1139,12 @@ Write a model one time with the root traits `Model<T>` and `Scalar<T>`. The crat
 ## Accuracy
 
 The crate was compared with reference values from independent tools.
-[The validation report](https://github.com/ricemath/ricemath-gum/blob/main/docs/validation-report.json) records 1,718 test rows for `f64` and 1,701 for `f32`. Each type has 96 rows that expect an error.
+[The validation report](https://github.com/ricemath/ricemath-gum/blob/main/docs/validation-report.json) records the reference rows, error rows, independent comparison counts and largest measured error for each documented function in both `f64` and `f32`.
 
-- Reference values come from mpmath at 60 digits and from exact symbolic derivatives of the test models. A second independent calculation checks them where the specs say so.
-- 1,081 `f64` rows and 1,069 `f32` rows are also compared with numpy and scipy values.
+- Reference values come from mpmath at high precision and from exact symbolic derivatives of the test models. A second independent calculation checks them where the specs say so.
+- Many rows are also compared with numpy and scipy values; the exact counts are in the report.
 - Other tests check properties such as symmetry, scale, round trips and seeded replay.
-- The largest error is 19.65 for `f64` (`student_t_quantile`) and 2.215 for `f32` (`sample`). The unit is the error bound of each row, which is the machine epsilon times a scale of the row. It is not a relative error. Each row sets its own bound.
+- Each entry reports its largest measured error in units of machine epsilon times the scale of the row. It is not a relative error. Each row sets its own bound.
 - Monte Carlo functions use statistical absolute bounds. Their reported error of zero does not mean zero error.
 - The tests have no comparison with the worked examples of JCGM, and no speed measurement.
 
