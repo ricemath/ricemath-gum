@@ -5,6 +5,8 @@ examples/example.pl
 lib/Math/RiceMath/Gum.pm
 lib/Math/RiceMath/Gum/Budget.pm
 lib/Math/RiceMath/Gum/Combine.pm
+lib/Math/RiceMath/Gum/Comparison.pm
+lib/Math/RiceMath/Gum/Conformity.pm
 lib/Math/RiceMath/Gum/Coverage.pm
 lib/Math/RiceMath/Gum/Dual.pm
 lib/Math/RiceMath/Gum/Error.pm
@@ -27,6 +29,7 @@ t/14-normal.t
 t/15-student_t.t
 t/16-summary.t
 t/17-monte_carlo.t
+t/18-conformity.t
 t/20-docs.t
 t/21-dist.t
 t/22-pod.t

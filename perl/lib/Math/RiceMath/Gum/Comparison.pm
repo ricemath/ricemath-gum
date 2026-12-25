@@ -248,3 +248,11 @@ sub consensus_mandel_paule {
 }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Math::RiceMath::Gum::Comparison - conformity comparison scores and consensus values See L<Math::RiceMath::Gum>.
+
+=cut

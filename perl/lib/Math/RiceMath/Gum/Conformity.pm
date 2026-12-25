@@ -238,3 +238,11 @@ sub consumer_risk { return _risk( 0, @_ ) }
 sub producer_risk { return _risk( 1, @_ ) }
 
 1;
+
+__END__
+
+=head1 NAME
+
+Math::RiceMath::Gum::Conformity - conformity assessment, guard bands and risks See L<Math::RiceMath::Gum>.
+
+=cut
