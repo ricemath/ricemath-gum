@@ -75,8 +75,8 @@ def _details(status: int, set_bits: int) -> tuple[_native.Detail, object]:
     c_detail = _native.Detail()
     r_detail = native.Detail()
     for detail in (c_detail, r_detail):
-        detail.code = status
-        detail.set = set_bits
+        for attribute, value in (("code", status), ("set", set_bits)):
+            setattr(detail, attribute, value)
         for attribute, _, value in FIELDS:
             setattr(detail, attribute, value)
     c_detail.field = b"u"
