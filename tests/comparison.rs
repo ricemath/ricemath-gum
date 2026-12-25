@@ -2,9 +2,9 @@
 //! cases of the task text (route X), and the defining equations and properties (route P).
 #![cfg(test)]
 use ricemath_gum::comparison::{
-    ScoreKind, consensus_dersimonian_laird, consensus_mandel_paule,
-    consistency_chi_square, degree_of_equivalence, degree_of_equivalence_to_weighted_mean,
-    en_number, pairwise_degree_of_equivalence, score_class, z_prime_score, z_score, zeta_score,
+    ScoreKind, consensus_dersimonian_laird, consensus_mandel_paule, consistency_chi_square,
+    degree_of_equivalence, degree_of_equivalence_to_weighted_mean, en_number,
+    pairwise_degree_of_equivalence, score_class, z_prime_score, z_score, zeta_score,
 };
 use ricemath_gum::{Error, Float};
 
