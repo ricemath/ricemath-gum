@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import importlib
 
-from pyrmathgum import _errors, _functions
+from pyrmathgum import _conformity, _errors, _functions
 from pyrmathgum._functions import Distribution, DistributionKind
 from pyrmathgum._native import LibraryNotFoundError
 
@@ -37,6 +37,7 @@ def _pyo3() -> object | None:
 
 _native_pyo3 = _pyo3()
 _public = dict(_functions.FUNCTIONS)
+_public.update(_conformity.FUNCTIONS)
 _classes = {name: getattr(_errors, name) for name in ERRORS}
 if _native_pyo3 is not None:
     _public.update(
