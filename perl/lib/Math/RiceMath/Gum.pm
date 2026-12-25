@@ -70,8 +70,12 @@ our @EXPORT_OK = qw(
         student_t_quantile                => 'StudentT',
         ( map { $_ => 'Summary' } @summary_names ),
         ( map { $_ => 'Coverage' } @coverage_names ),
-        ( map { $_ => 'Conformity' } qw(acceptance_limits acceptance_limits_guarded conformity_decision conformity_probability consumer_risk guard_band_simple measurement_capability_index nonconformance_probability producer_risk test_uncertainty_ratio) ),
-        ( map { $_ => 'Comparison' } qw(consensus_dersimonian_laird consensus_mandel_paule consistency_chi_square degree_of_equivalence degree_of_equivalence_to_weighted_mean en_number pairwise_degree_of_equivalence score_class z_prime_score z_score zeta_score) ),
+        (   map { $_ => 'Conformity' }
+                qw(acceptance_limits acceptance_limits_guarded conformity_decision conformity_probability consumer_risk guard_band_simple measurement_capability_index nonconformance_probability producer_risk test_uncertainty_ratio)
+        ),
+        (   map { $_ => 'Comparison' }
+                qw(consensus_dersimonian_laird consensus_mandel_paule consistency_chi_square degree_of_equivalence degree_of_equivalence_to_weighted_mean en_number pairwise_degree_of_equivalence score_class z_prime_score z_score zeta_score)
+        ),
     );
 
     for my $name (@EXPORT_OK) {
