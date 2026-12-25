@@ -9,7 +9,7 @@ description = "Calculate measurement uncertainty in Python: GUM budgets, coverag
 keywords = ["measurement uncertainty", "uncertainty budget", "GUM", "JCGM 100", "JCGM 101", "Monte Carlo", "Welch-Satterthwaite", "metrology", "coverage factor", "error propagation"]
 readme = "README.md"
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+# license-files: the licence files of the repository root are added by maturin (path dependency).
 requires-python = ">=3.11"
 dependencies = []
 authors = [{ name = "Kevin J. Rice" }]
