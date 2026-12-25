@@ -11,7 +11,14 @@ internal static partial class Program
 {
     private static double[] Nums(string text) => text == "-"
         ? Array.Empty<double>()
-        : text.Replace(' ', ',').Split(',').Select(v => double.Parse(v, CultureInfo.InvariantCulture)).ToArray();
+        : text.Replace(' ', ',').Split(',').Select(Inf).ToArray();
+
+    private static double Inf(string v) => v switch
+    {
+        "inf" => double.PositiveInfinity,
+        "-inf" => double.NegativeInfinity,
+        _ => double.Parse(v, CultureInfo.InvariantCulture),
+    };
 
     private static double? Limit(double v) => double.IsInfinity(v) ? null : v;
 
@@ -97,7 +104,7 @@ internal static partial class Program
             double tol = double.Parse(f[6], CultureInfo.InvariantCulture);
             for (int k = skip; k < want.Length; k++)
             {
-                double w = double.Parse(want[k], CultureInfo.InvariantCulture);
+                double w = Inf(want[k]);
                 double bound = f[5] == "rel" ? tol * Math.Abs(w) : tol;
                 Check(Close(got[k - skip + (f[0] == "decision" ? 1 : 0)], w, bound), "conformity value: " + line);
             }
