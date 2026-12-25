@@ -18,6 +18,7 @@ _LANGS = [
     ("Ada", BASE + "docs/ada.md"),
     ("Kotlin (under construction)", UC + "kotlin"),
     ("Fortran", BASE + "fortran/README.md"),
+    ("COBOL", BASE + "cobol/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET", BASE + "csharp/README.md"),
     ("Excel", BASE + "docs/excel.md"),
@@ -50,7 +51,7 @@ BANNED = [
 ]
 PAGES = [
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
-    "fortran/README.md", "csharp/README.md",
+    "fortran/README.md", "csharp/README.md", "cobol/README.md",
 ]
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
 PLAIN = "**In plain words:**"

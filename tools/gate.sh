@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports \
+for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports \
   golangci-lint gfortran fpm mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic \
   perltidy podchecker prove python3 ruff rustup staticcheck tsc wine \
   x86_64-w64-mingw32-gcc eslint prettier; do
@@ -313,6 +313,9 @@ else
   clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
   cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
+step "COBOL tests: build and run all tests of cobol/ against the C library"
+sh cobol/tools/run_tests.sh
+
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
 if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
@@ -482,7 +485,7 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
-(cd go && golangci-lint run --build-tags ricemath_capi ./...)
+(cd go && GOLANGCI_LINT_CACHE="${GOLANGCI_LINT_CACHE:-$OLDPWD/target/golangci-lint-cache}" golangci-lint run --build-tags ricemath_capi ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
