@@ -2664,7 +2664,7 @@ The [Python document](https://github.com/ricemath/ricemath-gum/blob/main/docs/py
 
 The Python package calls the same Rust code as the Rust crate, so it gives the same results, bit for bit.
 A replay test compares every reference result bit for bit. It also compares f32 results, widened to f64.
-The [validation report](https://github.com/ricemath/ricemath-gum/blob/main/docs/validation-report.json) records 1,718 reference rows for `f64` and 1,701 for `f32`. It also holds 96 rows for each type that must give an error.
+The [validation report](https://github.com/ricemath/ricemath-gum/blob/main/docs/validation-report.json) records the reference rows, error rows and largest measured error for each documented function in both `f64` and `f32`.
 The Monte Carlo functions are random, so they are compared with statistical bounds and not bit for bit.
 
 ## Release notes
