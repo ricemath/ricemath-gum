@@ -584,7 +584,7 @@ let p = nonconformance_probability(0.0_f64, 1.0, f64::INFINITY, -2.0, 2.0)?; // 
 
 ```rust
 use ricemath_gum::conformity::*;
-let (a_lo, a_up) = acceptance_limits(-2.0_f64, 2.0, 0.5, 0.95)?; // about (-1.49, 1.49)
+let (a_lo, a_up) = acceptance_limits(-2.0_f64, 2.0, 0.5, 0.95)?; // about (-1.18, 1.18)
 ```
 
 ### guard_band_simple

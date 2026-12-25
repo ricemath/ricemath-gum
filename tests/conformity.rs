@@ -58,6 +58,7 @@ fn close(got: f64, want: f64, mode: &str, tol: f64) -> bool {
 
 fn replay<T: Float>(data: &str) {
     let (mut values, mut errors) = (0, 0);
+    let mut worst = std::collections::BTreeMap::<String, f64>::new();
     for line in data.lines().filter(|s| !s.starts_with('#')) {
         let f: Vec<&str> = line.split('\t').collect();
         let args = nums::<T>(f[1]);
@@ -87,6 +88,13 @@ fn replay<T: Float>(data: &str) {
         for (g, w) in got.iter().zip(want) {
             let w: f64 = w.parse().unwrap();
             assert!(close(*g, w, f[5], tol), "O: {line}: got {g}");
+            let e = if f[5] == "rel" {
+                (g - w).abs() / w.abs()
+            } else {
+                (g - w).abs()
+            };
+            let slot = worst.entry(format!("{} ({})", f[0], f[5])).or_insert(0.0);
+            *slot = slot.max(if e.is_nan() { 0.0 } else { e });
         }
         if f[4] != "-" {
             for (g, w) in got.iter().zip(f[4].split(',')) {
@@ -98,6 +106,9 @@ fn replay<T: Float>(data: &str) {
         }
     }
     assert!(values >= 60 && errors >= 20, "{values} {errors}");
+    for (name, e) in &worst {
+        eprintln!("worst error {name}: {e:e}");
+    }
 }
 
 #[test]
