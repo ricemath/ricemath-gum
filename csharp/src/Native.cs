@@ -355,4 +355,172 @@ internal static unsafe partial class Native
     [LibraryImport(Lib, EntryPoint = "rm_gum_monte_carlo_fixed_correlated_f32")]
     [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
     internal static partial int MonteCarloFixedCorrelatedF32(void* model, void* model_ctx, float* mean, nuint mean_len, float* v, nuint v_len, void* rng, void* rng_ctx, float p, float* work, nuint work_len, float* values, nuint values_len, McSummaryF32* result, NativeDetail* detail);
+    // conformity and comparison functions
+    [LibraryImport(Lib, EntryPoint = "rm_gum_conformity_probability")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ConformityProbability(double y, double u, double nu, double lower, double upper, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_nonconformance_probability")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int NonconformanceProbability(double y, double u, double nu, double lower, double upper, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_acceptance_limits")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int AcceptanceLimits(double lower, double upper, double u, double min_probability, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_guard_band_simple")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int GuardBandSimple(double expanded_uncertainty, double multiplier, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_acceptance_limits_guarded")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int AcceptanceLimitsGuarded(double lower, double upper, double w, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_conformity_decision")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ConformityDecision(double y, double u, double lower, double upper, int rule, double parameter, int* decision, double* probability, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_measurement_capability_index")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int MeasurementCapabilityIndex(double lower, double upper, double u, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_test_uncertainty_ratio")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int TestUncertaintyRatio(double lower, double upper, double expanded_uncertainty, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_consumer_risk")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ConsumerRisk(double y0, double u0, double lower, double upper, double a_lower, double a_upper, double u_m, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_producer_risk")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ProducerRisk(double y0, double u0, double lower, double upper, double a_lower, double a_upper, double u_m, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_en_number")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int EnNumber(double x, double expanded_u_x, double x_ref, double expanded_u_ref, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_zeta_score")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ZetaScore(double x, double u_x, double x_ref, double u_ref, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_z_score")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ZScore(double x, double assigned, double sigma_pt, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_z_prime_score")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ZPrimeScore(double x, double assigned, double sigma_pt, double u_assigned, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_score_class")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ScoreClass(double score, int kind, int* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_degree_of_equivalence")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int DegreeOfEquivalence(double x, double u_x, double x_ref, double u_ref, double covariance, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_pairwise_degree_of_equivalence")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int PairwiseDegreeOfEquivalence(double x_i, double u_i, double x_j, double u_j, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_degree_of_equivalence_to_weighted_mean")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int DegreeOfEquivalenceToWeightedMean(double* values, nuint values_len, double* uncertainties, nuint uncertainties_len, nuint i, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_consistency_chi_square")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ConsistencyChiSquare(double* values, nuint values_len, double* uncertainties, nuint uncertainties_len, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_consensus_dersimonian_laird")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ConsensusDersimonianLaird(double* values, nuint values_len, double* uncertainties, nuint uncertainties_len, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_consensus_mandel_paule")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ConsensusMandelPaule(double* values, nuint values_len, double* uncertainties, nuint uncertainties_len, double* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_conformity_probability_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ConformityProbabilityF32(float y, float u, float nu, float lower, float upper, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_nonconformance_probability_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int NonconformanceProbabilityF32(float y, float u, float nu, float lower, float upper, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_acceptance_limits_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int AcceptanceLimitsF32(float lower, float upper, float u, float min_probability, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_guard_band_simple_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int GuardBandSimpleF32(float expanded_uncertainty, float multiplier, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_acceptance_limits_guarded_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int AcceptanceLimitsGuardedF32(float lower, float upper, float w, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_conformity_decision_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ConformityDecisionF32(float y, float u, float lower, float upper, int rule, float parameter, int* decision, float* probability, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_measurement_capability_index_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int MeasurementCapabilityIndexF32(float lower, float upper, float u, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_test_uncertainty_ratio_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int TestUncertaintyRatioF32(float lower, float upper, float expanded_uncertainty, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_consumer_risk_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ConsumerRiskF32(float y0, float u0, float lower, float upper, float a_lower, float a_upper, float u_m, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_producer_risk_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ProducerRiskF32(float y0, float u0, float lower, float upper, float a_lower, float a_upper, float u_m, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_en_number_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int EnNumberF32(float x, float expanded_u_x, float x_ref, float expanded_u_ref, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_zeta_score_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ZetaScoreF32(float x, float u_x, float x_ref, float u_ref, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_z_score_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ZScoreF32(float x, float assigned, float sigma_pt, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_z_prime_score_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ZPrimeScoreF32(float x, float assigned, float sigma_pt, float u_assigned, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_score_class_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ScoreClassF32(float score, int kind, int* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_degree_of_equivalence_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int DegreeOfEquivalenceF32(float x, float u_x, float x_ref, float u_ref, float covariance, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_pairwise_degree_of_equivalence_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int PairwiseDegreeOfEquivalenceF32(float x_i, float u_i, float x_j, float u_j, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_degree_of_equivalence_to_weighted_mean_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int DegreeOfEquivalenceToWeightedMeanF32(float* values, nuint values_len, float* uncertainties, nuint uncertainties_len, nuint i, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_consistency_chi_square_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ConsistencyChiSquareF32(float* values, nuint values_len, float* uncertainties, nuint uncertainties_len, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_consensus_dersimonian_laird_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ConsensusDersimonianLairdF32(float* values, nuint values_len, float* uncertainties, nuint uncertainties_len, float* result, NativeDetail* detail);
+
+    [LibraryImport(Lib, EntryPoint = "rm_gum_consensus_mandel_paule_f32")]
+    [UnmanagedCallConv(CallConvs = new[] { typeof(CallConvCdecl) })]
+    internal static partial int ConsensusMandelPauleF32(float* values, nuint values_len, float* uncertainties, nuint uncertainties_len, float* result, NativeDetail* detail);
 }
