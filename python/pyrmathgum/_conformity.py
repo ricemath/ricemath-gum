@@ -8,6 +8,7 @@ Each function has a `_f32` form with single precision.
 from __future__ import annotations
 
 import ctypes
+import inspect
 import math
 from typing import TYPE_CHECKING
 
@@ -201,8 +202,32 @@ def _make(f32: bool) -> dict[str, Callable[..., object]]:
     }
 
 
+# Parameter names of the wrappers that take positional arguments, for `help` and `inspect`.
+_NAMES = {
+    "acceptance_limits_guarded": ("lower", "upper", "w"),
+    "en_number": ("x", "expanded_u_x", "x_ref", "expanded_u_ref"),
+    "zeta_score": ("x", "u_x", "x_ref", "u_ref"),
+    "z_score": ("x", "assigned", "sigma_pt"),
+    "z_prime_score": ("x", "assigned", "sigma_pt", "u_assigned"),
+    "degree_of_equivalence": ("x", "u_x", "x_ref", "u_ref", "covariance"),
+    "pairwise_degree_of_equivalence": ("x_i", "u_i", "x_j", "u_j"),
+    "degree_of_equivalence_to_weighted_mean": ("values", "uncertainties", "i"),
+    "consensus_dersimonian_laird": ("values", "uncertainties"),
+    "consensus_mandel_paule": ("values", "uncertainties"),
+}
+
+
+def _named(name: str, function: Callable[..., object]) -> Callable[..., object]:
+    if name in _NAMES:
+        kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
+        function.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
+            [inspect.Parameter(n, kind) for n in _NAMES[name]],
+        )
+    return function
+
+
 FUNCTIONS: dict[str, Callable[..., object]] = {}
 for _name, _function in _make(f32=False).items():
-    FUNCTIONS[_name] = _function
+    FUNCTIONS[_name] = _named(_name, _function)
 for _name, _function in _make(f32=True).items():
-    FUNCTIONS[f"{_name}_f32"] = _function
+    FUNCTIONS[f"{_name}_f32"] = _named(_name, _function)
