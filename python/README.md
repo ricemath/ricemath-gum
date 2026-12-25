@@ -82,6 +82,7 @@ Each function has an `_f32` form with the same arguments. The `_f32` form calcul
 - **Coverage:** [`coverage_factor`](#coverage_factor), [`expanded_uncertainty`](#expanded_uncertainty), [`coverage_probability`](#coverage_probability), [`coverage_factor_trapezoidal`](#coverage_factor_trapezoidal), [`coverage_probability_trapezoidal`](#coverage_probability_trapezoidal), [`coverage_factor_arcsine`](#coverage_factor_arcsine), [`coverage_region_probability`](#coverage_region_probability), [`coverage_region_factor`](#coverage_region_factor)
 - **Budgets:** [`uncertainty_budget`](#uncertainty_budget), [`uncertainty_contributions`](#uncertainty_contributions), [`contribution_shares`](#contribution_shares), [`relative_uncertainty_power_model`](#relative_uncertainty_power_model)
 - **Random numbers and Monte Carlo:** [`uniform_open`](#uniform_open), [`sample`](#sample), [`mc_summary`](#mc_summary), [`mc_multivariate_summary`](#mc_multivariate_summary), [`mc_coverage_region_factor`](#mc_coverage_region_factor), [`monte_carlo_fixed`](#monte_carlo_fixed), [`monte_carlo_fixed_correlated`](#monte_carlo_fixed_correlated), [`monte_carlo_adaptive`](#monte_carlo_adaptive), [`gum_validation`](#gum_validation)
+- **Conformity and laboratory comparison:** [`conformity_probability`](#conformity_probability), [`nonconformance_probability`](#nonconformance_probability), [`acceptance_limits`](#acceptance_limits), [`guard_band_simple`](#guard_band_simple), [`acceptance_limits_guarded`](#acceptance_limits_guarded), [`decision`](#decision), [`measurement_capability_index`](#measurement_capability_index), [`test_uncertainty_ratio`](#test_uncertainty_ratio), [`consumer_risk`](#consumer_risk), [`producer_risk`](#producer_risk), [`en_number`](#en_number), [`zeta_score`](#zeta_score), [`z_score`](#z_score), [`z_prime_score`](#z_prime_score), [`score_class`](#score_class), [`degree_of_equivalence`](#degree_of_equivalence), [`pairwise_degree_of_equivalence`](#pairwise_degree_of_equivalence), [`degree_of_equivalence_to_weighted_mean`](#degree_of_equivalence_to_weighted_mean), [`consistency_chi_square`](#consistency_chi_square), [`consensus_dersimonian_laird`](#consensus_dersimonian_laird), [`consensus_mandel_paule`](#consensus_mandel_paule)
 - **Types:** `Distribution` and `DistributionKind` are described in [Number types](#number-types).
 
 
@@ -1768,6 +1769,821 @@ Output:
 ```
 
 - **Method:** It compares y - U with the low end and y + U with the high end. Each difference must be at most half of the last trusted digit of `u_mc`.
+
+### `conformity_probability`
+
+**In plain words:** Gives the chance that the true value is inside the tolerance, from a measured value and its uncertainty.
+
+- **Call:** `conformity_probability(y: float, u: float, nu: float, lower: float | None, upper: float | None) -> float`. The form `conformity_probability_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `y` | `float` | unit of the quantity | Measured value. | Finite. |
+  | `u` | `float` | unit of the quantity | Standard uncertainty of `y`. | Finite, above 0. |
+  | `nu` | `float` | none | Degrees of freedom. `math.inf` gives the normal distribution. | Above 0, or infinite. |
+  | `lower` | `float` or `None` | unit of the quantity | Lower tolerance limit. `None` means no lower limit. | Below `upper` when both are given. |
+  | `upper` | `float` or `None` | unit of the quantity | Upper tolerance limit. `None` means no upper limit. | Above `lower` when both are given. |
+
+- **Result:** `float`, a probability from 0 to 1.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): `u` is not above 0, or `lower` is not below `upper`.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.conformity_probability(10.0, 0.5, math.inf, 9.0, 11.0)
+print(result)
+```
+
+Output:
+
+```text
+0.9544997361036416
+```
+
+- **Method:** It writes the probability of the standardised limits from the normal or Student t distribution.
+
+### `nonconformance_probability`
+
+**In plain words:** Gives the chance that the true value is outside the tolerance. It is the partner of `conformity_probability`, and it keeps accuracy when the chance is very small.
+
+- **Call:** `nonconformance_probability(y: float, u: float, nu: float, lower: float | None, upper: float | None) -> float`. The form `nonconformance_probability_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `y` | `float` | unit of the quantity | Measured value. | Finite. |
+  | `u` | `float` | unit of the quantity | Standard uncertainty of `y`. | Finite, above 0. |
+  | `nu` | `float` | none | Degrees of freedom. `math.inf` gives the normal distribution. | Above 0, or infinite. |
+  | `lower` | `float` or `None` | unit of the quantity | Lower tolerance limit. `None` means no lower limit. | Below `upper` when both are given. |
+  | `upper` | `float` or `None` | unit of the quantity | Upper tolerance limit. `None` means no upper limit. | Above `lower` when both are given. |
+
+- **Result:** `float`, a probability from 0 to 1.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): `u` is not above 0, or `lower` is not below `upper`.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.nonconformance_probability(10.0, 0.5, math.inf, 9.0, 11.0)
+print(result)
+```
+
+Output:
+
+```text
+0.04550026389635841
+```
+
+- **Method:** It adds the two tail areas outside the limits, each written from its own tail.
+
+### `acceptance_limits`
+
+**In plain words:** Gives the limits inside which a measured value must fall so that the conformity probability is at least a chosen value.
+
+- **Call:** `acceptance_limits(lower: float, upper: float, u: float, min_probability: float) -> tuple[float, float]`. The form `acceptance_limits_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `lower` | `float` | unit of the quantity | Lower tolerance limit. | Below `upper`. |
+  | `upper` | `float` | unit of the quantity | Upper tolerance limit. | Above `lower`. |
+  | `u` | `float` | unit of the quantity | Standard uncertainty. | Finite, above 0. |
+  | `min_probability` | `float` | none | Smallest accepted conformity probability. | Above 0 and below 1. |
+
+- **Result:** `tuple` of two floats: the lower and the upper acceptance limit.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): An input is out of range (the error names it), or `NoValueError` when no value reaches the probability.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.acceptance_limits(9.0, 11.0, 0.5, 0.95)
+print(result)
+```
+
+Output:
+
+```text
+(9.8981063602981, 10.1018936397019)
+```
+
+- **Method:** It uses the normal quantile for one limit, or a bisection for two limits.
+
+### `guard_band_simple`
+
+**In plain words:** Gives the width of a guard band from an expanded uncertainty and a multiplier.
+
+- **Call:** `guard_band_simple(expanded_uncertainty: float, multiplier: float) -> float`. The form `guard_band_simple_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `expanded_uncertainty` | `float` | unit of the quantity | Expanded uncertainty. | Finite, not negative. |
+  | `multiplier` | `float` | none | Share of the expanded uncertainty. | Finite, not negative. |
+
+- **Result:** `float`, unit of the quantity. The guard band width.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): `expanded_uncertainty` or `multiplier` is negative or not finite.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.guard_band_simple(1.0, 0.5)
+print(result)
+```
+
+Output:
+
+```text
+0.5
+```
+
+- **Method:** It multiplies the two inputs.
+
+### `acceptance_limits_guarded`
+
+**In plain words:** Gives the acceptance limits that you get when you pull each tolerance limit in by a guard band.
+
+- **Call:** `acceptance_limits_guarded(lower: float, upper: float, w: float) -> tuple[float, float]`. The form `acceptance_limits_guarded_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `lower` | `float` | unit of the quantity | Lower tolerance limit. | Below `upper`. |
+  | `upper` | `float` | unit of the quantity | Upper tolerance limit. | Above `lower`. |
+  | `w` | `float` | unit of the quantity | Guard band width. | Not negative, and smaller than half of the tolerance. |
+
+- **Result:** `tuple` of two floats: the lower and the upper acceptance limit.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): `w` is out of range, or `lower` is not below `upper`.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.acceptance_limits_guarded(9.0, 11.0, 0.2)
+print(result)
+```
+
+Output:
+
+```text
+(9.2, 10.8)
+```
+
+- **Method:** It adds `w` to the lower limit and subtracts it from the upper limit.
+
+### `decision`
+
+**In plain words:** Tells you to accept or reject an item. You choose a rule: simple acceptance, a guard band or a smallest conformity probability.
+
+- **Call:** `decision(y: float, u: float, lower: float | None, upper: float | None, rule: str = "simple", parameter: float = 0.0) -> tuple[str, float]`. The form `decision_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `y` | `float` | unit of the quantity | Measured value. | Finite. |
+  | `u` | `float` | unit of the quantity | Standard uncertainty of `y`. | Finite, above 0. |
+  | `lower` | `float` or `None` | unit of the quantity | Lower tolerance limit. `None` means no lower limit. | Below `upper` when both are given. |
+  | `upper` | `float` or `None` | unit of the quantity | Upper tolerance limit. `None` means no upper limit. | Above `lower` when both are given. |
+  | `rule` | `str` | none | `"simple"`, `"guard_band"` or `"min_probability"`. | One of the three names. |
+  | `parameter` | `float` | see rule | Guard band width, or the smallest probability. Not used by the simple rule. | Valid for the rule. |
+
+- **Result:** `tuple`: `"accept"` or `"reject"`, and the conformity probability.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): `ValueError` for an unknown rule. `InvalidInputError` for a bad number.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.decision(10.0, 0.5, 9.0, 11.0, 'guard_band', 0.2)
+print(result)
+```
+
+Output:
+
+```text
+('accept', 0.9544997361036416)
+```
+
+- **Method:** It checks `y` against the limits of the rule and reports the probability.
+
+### `measurement_capability_index`
+
+**In plain words:** Gives how well the measurement process fits the tolerance: the tolerance width over six times the uncertainty.
+
+- **Call:** `measurement_capability_index(lower: float, upper: float, u: float) -> float`. The form `measurement_capability_index_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `lower` | `float` | unit of the quantity | Lower tolerance limit. | Below `upper`. |
+  | `upper` | `float` | unit of the quantity | Upper tolerance limit. | Above `lower`. |
+  | `u` | `float` | unit of the quantity | Standard uncertainty. | Finite, above 0. |
+
+- **Result:** `float`, no unit.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): `u` is not above 0, or `lower` is not below `upper`.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.measurement_capability_index(9.0, 11.0, 0.1)
+print(result)
+```
+
+Output:
+
+```text
+5.0
+```
+
+- **Method:** It divides `upper - lower` by `6 u`.
+
+### `test_uncertainty_ratio`
+
+**In plain words:** Gives the tolerance width over the expanded uncertainty.
+
+- **Call:** `test_uncertainty_ratio(lower: float, upper: float, expanded_uncertainty: float) -> float`. The form `test_uncertainty_ratio_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `lower` | `float` | unit of the quantity | Lower tolerance limit. | Below `upper`. |
+  | `upper` | `float` | unit of the quantity | Upper tolerance limit. | Above `lower`. |
+  | `expanded_uncertainty` | `float` | unit of the quantity | Expanded uncertainty. | Finite, above 0. |
+
+- **Result:** `float`, no unit.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): `expanded_uncertainty` is not above 0, or `lower` is not below `upper`.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.test_uncertainty_ratio(9.0, 11.0, 0.2)
+print(result)
+```
+
+Output:
+
+```text
+5.0
+```
+
+- **Method:** It divides `upper - lower` by twice the expanded uncertainty.
+
+### `consumer_risk`
+
+**In plain words:** Gives the chance that an accepted item is out of tolerance, for a given acceptance interval and a known spread of the process.
+
+- **Call:** `consumer_risk(y0: float, u0: float, lower: float | None, upper: float | None, a_lower: float | None, a_upper: float | None, u_m: float) -> float`. The form `consumer_risk_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `y0` | `float` | unit of the quantity | Mean of the process. | Finite. |
+  | `u0` | `float` | unit of the quantity | Standard deviation of the process. | Finite, above 0. |
+  | `lower` | `float` or `None` | unit of the quantity | Lower tolerance limit. `None` means no lower limit. | Below `upper` when both are given. |
+  | `upper` | `float` or `None` | unit of the quantity | Upper tolerance limit. `None` means no upper limit. | Above `lower` when both are given. |
+  | `a_lower` | `float or None` | unit of the quantity | Lower acceptance limit. `None` means none. | Finite or `None`. |
+  | `a_upper` | `float or None` | unit of the quantity | Upper acceptance limit. `None` means none. | Finite or `None`. |
+  | `u_m` | `float` | unit of the quantity | Standard uncertainty of the measurement. | Finite, above 0. |
+
+- **Result:** `float`, a probability from 0 to 1.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): An input is out of range (the error names it), or `NoValueError` when the integral needs more than two million panels.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.consumer_risk(10.0, 0.3, 9.0, 11.0, 9.2, 10.8, 0.1)
+print(result)
+```
+
+Output:
+
+```text
+6.256759485858953e-06
+```
+
+- **Method:** It integrates the process density over the accepted values that are out of tolerance.
+
+### `producer_risk`
+
+**In plain words:** Gives the chance that a good item is rejected, for a given acceptance interval and a known spread of the process.
+
+- **Call:** `producer_risk(y0: float, u0: float, lower: float | None, upper: float | None, a_lower: float | None, a_upper: float | None, u_m: float) -> float`. The form `producer_risk_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `y0` | `float` | unit of the quantity | Mean of the process. | Finite. |
+  | `u0` | `float` | unit of the quantity | Standard deviation of the process. | Finite, above 0. |
+  | `lower` | `float` or `None` | unit of the quantity | Lower tolerance limit. `None` means no lower limit. | Below `upper` when both are given. |
+  | `upper` | `float` or `None` | unit of the quantity | Upper tolerance limit. `None` means no upper limit. | Above `lower` when both are given. |
+  | `a_lower` | `float or None` | unit of the quantity | Lower acceptance limit. `None` means none. | Finite or `None`. |
+  | `a_upper` | `float or None` | unit of the quantity | Upper acceptance limit. `None` means none. | Finite or `None`. |
+  | `u_m` | `float` | unit of the quantity | Standard uncertainty of the measurement. | Finite, above 0. |
+
+- **Result:** `float`, a probability from 0 to 1.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): An input is out of range (the error names it), or `NoValueError` when the integral needs more than two million panels.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.producer_risk(10.0, 0.3, 9.0, 11.0, 9.2, 10.8, 0.1)
+print(result)
+```
+
+Output:
+
+```text
+0.010560172479093787
+```
+
+- **Method:** It integrates the process density over the rejected values that are in tolerance.
+
+### `en_number`
+
+**In plain words:** Gives the En score of a laboratory against a reference, from the expanded uncertainties.
+
+- **Call:** `en_number(x: float, expanded_u_x: float, x_ref: float, expanded_u_ref: float) -> float`. The form `en_number_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | unit of the quantity | Laboratory result. | Finite. |
+  | `expanded_u_x` | `float` | unit of the quantity | Expanded uncertainty of `x`. | Finite, above 0. |
+  | `x_ref` | `float` | unit of the quantity | Reference value. | Finite. |
+  | `expanded_u_ref` | `float` | unit of the quantity | Expanded uncertainty of the reference. | Finite, not negative. |
+
+- **Result:** `float`, no unit. A magnitude of 1 or less is satisfactory.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): An uncertainty is out of range, or an input is not finite.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.en_number(10.2, 0.4, 10.0, 0.3)
+print(result)
+```
+
+Output:
+
+```text
+0.3999999999999986
+```
+
+- **Method:** It divides `x - x_ref` by the root of the sum of the squares of the two expanded uncertainties.
+
+### `zeta_score`
+
+**In plain words:** Gives the zeta score of a laboratory against a reference, from the standard uncertainties.
+
+- **Call:** `zeta_score(x: float, u_x: float, x_ref: float, u_ref: float) -> float`. The form `zeta_score_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | unit of the quantity | Laboratory result. | Finite. |
+  | `u_x` | `float` | unit of the quantity | Standard uncertainty of `x`. | Finite, above 0. |
+  | `x_ref` | `float` | unit of the quantity | Reference value. | Finite. |
+  | `u_ref` | `float` | unit of the quantity | Standard uncertainty of the reference. | Finite, not negative. |
+
+- **Result:** `float`, no unit. A magnitude of 2 or less is satisfactory.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): An uncertainty is out of range, or an input is not finite.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.zeta_score(10.2, 0.2, 10.0, 0.15)
+print(result)
+```
+
+Output:
+
+```text
+0.7999999999999972
+```
+
+- **Method:** It divides `x - x_ref` by the root of the sum of the squares of the two standard uncertainties.
+
+### `z_score`
+
+**In plain words:** Gives the z score of a laboratory in a proficiency test.
+
+- **Call:** `z_score(x: float, assigned: float, sigma_pt: float) -> float`. The form `z_score_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | unit of the quantity | Laboratory result. | Finite. |
+  | `assigned` | `float` | unit of the quantity | Assigned value. | Finite. |
+  | `sigma_pt` | `float` | unit of the quantity | Standard deviation for proficiency assessment. | Finite, above 0. |
+
+- **Result:** `float`, no unit. A magnitude of 2 or less is satisfactory.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): `sigma_pt` is not above 0, or an input is not finite.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.z_score(10.4, 10.0, 0.2)
+print(result)
+```
+
+Output:
+
+```text
+2.0000000000000018
+```
+
+- **Method:** It divides `x - assigned` by `sigma_pt`.
+
+### `z_prime_score`
+
+**In plain words:** Gives the z prime score, which adds the uncertainty of the assigned value to the spread.
+
+- **Call:** `z_prime_score(x: float, assigned: float, sigma_pt: float, u_assigned: float) -> float`. The form `z_prime_score_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | unit of the quantity | Laboratory result. | Finite. |
+  | `assigned` | `float` | unit of the quantity | Assigned value. | Finite. |
+  | `sigma_pt` | `float` | unit of the quantity | Standard deviation for proficiency assessment. | Finite, above 0. |
+  | `u_assigned` | `float` | unit of the quantity | Standard uncertainty of the assigned value. | Finite, not negative. |
+
+- **Result:** `float`, no unit. A magnitude of 2 or less is satisfactory.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): `sigma_pt` or `u_assigned` is out of range, or an input is not finite.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.z_prime_score(10.4, 10.0, 0.2, 0.1)
+print(result)
+```
+
+Output:
+
+```text
+1.7888543819998333
+```
+
+- **Method:** It divides `x - assigned` by the root of `sigma_pt` squared plus `u_assigned` squared.
+
+### `score_class`
+
+**In plain words:** Names the class of a score: satisfactory, questionable or unsatisfactory.
+
+- **Call:** `score_class(score: float, kind: str) -> str`. The form `score_class_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `score` | `float` | none | The score. | Not NaN. |
+  | `kind` | `str` | none | `"En"`, `"Zeta"`, `"Z"` or `"ZPrime"`. | One of the four names. |
+
+- **Result:** `str`: `"satisfactory"`, `"questionable"` or `"unsatisfactory"`.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): `ValueError` for an unknown kind. `InvalidInputError` when the score is NaN.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.score_class(2.5, 'Z')
+print(result)
+```
+
+Output:
+
+```text
+questionable
+```
+
+- **Method:** It compares the magnitude with 1 and 1 (En), or with 2 and 3 (the other kinds).
+
+### `degree_of_equivalence`
+
+**In plain words:** Gives the difference of a laboratory from a reference, its uncertainty and its expanded uncertainty.
+
+- **Call:** `degree_of_equivalence(x: float, u_x: float, x_ref: float, u_ref: float, covariance: float) -> tuple[float, float, float]`. The form `degree_of_equivalence_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x` | `float` | unit of the quantity | Laboratory result. | Finite. |
+  | `u_x` | `float` | unit of the quantity | Standard uncertainty of `x`. | Finite, not negative. |
+  | `x_ref` | `float` | unit of the quantity | Reference value. | Finite. |
+  | `u_ref` | `float` | unit of the quantity | Standard uncertainty of the reference. | Finite, not negative. |
+  | `covariance` | `float` | unit squared | Covariance of `x` and `x_ref`. | Finite; the variance of the difference must not be negative. |
+
+- **Result:** `tuple` of three floats: `d`, `u_d` and `2 u_d`.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): An input is not finite, or the variance of the difference is negative.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.degree_of_equivalence(10.2, 0.2, 10.0, 0.1, 0.0)
+print(result)
+```
+
+Output:
+
+```text
+(0.1999999999999993, 0.223606797749979, 0.447213595499958)
+```
+
+- **Method:** It gives `d = x - x_ref` and the root of `u_x^2 + u_ref^2 - 2 covariance`.
+
+### `pairwise_degree_of_equivalence`
+
+**In plain words:** Gives the difference of two laboratories, its uncertainty and its expanded uncertainty.
+
+- **Call:** `pairwise_degree_of_equivalence(x_i: float, u_i: float, x_j: float, u_j: float) -> tuple[float, float, float]`. The form `pairwise_degree_of_equivalence_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `x_i` | `float` | unit of the quantity | Result of laboratory i. | Finite. |
+  | `u_i` | `float` | unit of the quantity | Standard uncertainty of `x_i`. | Finite, not negative. |
+  | `x_j` | `float` | unit of the quantity | Result of laboratory j. | Finite. |
+  | `u_j` | `float` | unit of the quantity | Standard uncertainty of `x_j`. | Finite, not negative. |
+
+- **Result:** `tuple` of three floats: `d`, `u_d` and `2 u_d`.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): An input is not finite or an uncertainty is negative.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.pairwise_degree_of_equivalence(10.2, 0.2, 10.0, 0.1)
+print(result)
+```
+
+Output:
+
+```text
+(0.1999999999999993, 0.223606797749979, 0.447213595499958)
+```
+
+- **Method:** It gives `d = x_i - x_j` and the root of `u_i^2 + u_j^2`.
+
+### `degree_of_equivalence_to_weighted_mean`
+
+**In plain words:** Gives the difference of laboratory number `i` from the weighted mean of all laboratories, with its uncertainty.
+
+- **Call:** `degree_of_equivalence_to_weighted_mean(values: Sequence[float], uncertainties: Sequence[float], i: int) -> tuple[float, float, float]`. The form `degree_of_equivalence_to_weighted_mean_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `values` | `Sequence[float]` | unit of the quantity | Results of the laboratories. | At least 2, finite. |
+  | `uncertainties` | `Sequence[float]` | unit of the quantity | Standard uncertainties. | Same length, above 0. |
+  | `i` | `int` | none | Index of the laboratory, from 0. | Below the length. |
+
+- **Result:** `tuple` of three floats: `d`, `u_d` and `2 u_d`.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): The lists differ in length, `i` is out of range, or an uncertainty is not above 0.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.degree_of_equivalence_to_weighted_mean([10.0, 10.2, 9.9], [0.1, 0.2, 0.15], 1)
+print(result)
+```
+
+Output:
+
+```text
+(0.19672131147540917, 0.1846574142993931, 0.3693148285987862)
+```
+
+- **Method:** It uses the weighted mean with weights `1 / u^2` and `u_d^2 = u_i^2 - u_ref^2`.
+
+### `consistency_chi_square`
+
+**In plain words:** Tests whether the results of the laboratories agree with their weighted mean.
+
+- **Call:** `consistency_chi_square(values: Sequence[float], uncertainties: Sequence[float]) -> tuple[float, int, float]`. The form `consistency_chi_square_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `values` | `Sequence[float]` | unit of the quantity | Results of the laboratories. | At least 2, finite. |
+  | `uncertainties` | `Sequence[float]` | unit of the quantity | Standard uncertainties. | Same length, above 0. |
+
+- **Result:** `tuple`: the chi-square value, the degrees of freedom and the p value.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): The lists differ in length, or an uncertainty is not above 0.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.consistency_chi_square([10.0, 10.2, 9.9], [0.1, 0.2, 0.15])
+print(result)
+```
+
+Output:
+
+```text
+(1.4426229508196617, 2, 0.4861143107617577)
+```
+
+- **Method:** It sums the squared weighted differences from the weighted mean. The p value uses finite sums for whole degrees of freedom.
+
+### `consensus_dersimonian_laird`
+
+**In plain words:** Gives a consensus value with a between-laboratory variance (dark uncertainty), by the DerSimonian and Laird moment estimate.
+
+- **Call:** `consensus_dersimonian_laird(values: Sequence[float], uncertainties: Sequence[float]) -> tuple[float, ...]`. The form `consensus_dersimonian_laird_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `values` | `Sequence[float]` | unit of the quantity | Results of the laboratories. | At least 2, finite. |
+  | `uncertainties` | `Sequence[float]` | unit of the quantity | Standard uncertainties. | Same length, above 0. |
+
+- **Result:** `tuple` of floats: the consensus value, its standard uncertainty and the between-laboratory variance `tau2`.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): The lists differ in length, or an uncertainty is not above 0.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.consensus_dersimonian_laird([10.0, 10.2, 9.9], [0.1, 0.2, 0.15])
+print(result)
+```
+
+Output:
+
+```text
+(10.00327868852459, 0.07682212795973759, 0.0)
+```
+
+- **Method:** It estimates `tau2` from the chi-square statistic and weights each result by `1 / (u^2 + tau2)`.
+
+### `consensus_mandel_paule`
+
+**In plain words:** Gives a consensus value with a between-laboratory variance (dark uncertainty), by the Mandel and Paule root.
+
+- **Call:** `consensus_mandel_paule(values: Sequence[float], uncertainties: Sequence[float]) -> tuple[float, ...]`. The form `consensus_mandel_paule_f32` has the same arguments and calculates in f32.
+
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  | --- | --- | --- | --- | --- |
+  | `values` | `Sequence[float]` | unit of the quantity | Results of the laboratories. | At least 2, finite. |
+  | `uncertainties` | `Sequence[float]` | unit of the quantity | Standard uncertainties. | Same length, above 0. |
+
+- **Result:** `tuple` of floats: the consensus value, its standard uncertainty and the between-laboratory variance `tau2`.
+
+- **Errors:**
+
+  - `InvalidInputError` (also a `ValueError`): The lists differ in length, an uncertainty is not above 0, or `NoConvergenceError`.
+
+- **Example:**
+
+```python
+import math
+import pyrmathgum as g
+
+result = g.consensus_mandel_paule([10.0, 10.2, 9.9], [0.1, 0.2, 0.15])
+print(result)
+```
+
+Output:
+
+```text
+(10.00327868852459, 0.07682212795973759, 0.0)
+```
+
+- **Method:** It finds the `tau2` for which the weighted chi-square equals its degrees of freedom.
 
 ## Errors
 
