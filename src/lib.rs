@@ -64,6 +64,7 @@ mod simd;
 pub mod batch;
 pub mod budget;
 pub mod combine;
+pub mod comparison;
 pub mod coverage;
 pub mod dual;
 pub mod jet;
