@@ -679,7 +679,7 @@ fn report_matches_the_committed_file() {
     report::<f32>(&mut json, "f32");
     report_extra::<f64>(&mut json, "f64");
     report_extra::<f32>(&mut json, "f32");
-    assert_eq!(json.lines().count(), 85);
+    assert_eq!(json.lines().count(), 83);
     json.truncate(json.len() - 2);
     json.push_str("\n]\n");
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/validation-report.json");
