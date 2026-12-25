@@ -93,7 +93,10 @@ fn positive<T: Float>(name: &'static str, v: T) -> Result<(), Error> {
 /// Checks the pair of limits: not NaN, `lower < upper` (infinite values are allowed).
 fn limits<T: Float>(lower: T, upper: T) -> Result<(), Error> {
     if lower.is_nan() || upper.is_nan() || lower >= upper {
-        return Err(invalid("lower", "limits must not be NaN and lower must be below upper"));
+        return Err(invalid(
+            "lower",
+            "limits must not be NaN and lower must be below upper",
+        ));
     }
     Ok(())
 }
@@ -101,7 +104,10 @@ fn limits<T: Float>(lower: T, upper: T) -> Result<(), Error> {
 /// Checks that `nu` is greater than 0 (infinity allowed).
 fn check_dof<T: Float>(nu: T) -> Result<(), Error> {
     if nu.is_nan() || nu <= T::ZERO {
-        return Err(invalid("nu", "must be greater than 0 (infinity gives the normal)"));
+        return Err(invalid(
+            "nu",
+            "must be greater than 0 (infinity gives the normal)",
+        ));
     }
     Ok(())
 }
@@ -161,13 +167,7 @@ fn between<T: Float>(a: T, b: T, nu: T) -> Result<T, Error> {
 /// - [`nonconformance_probability`]: the complement, from the tails.
 /// - [`decision`]: a decision rule on this probability.
 /// - [`acceptance_limits`]: the limits of `y` for a given probability.
-pub fn conformity_probability<T: Float>(
-    y: T,
-    u: T,
-    nu: T,
-    lower: T,
-    upper: T,
-) -> Result<T, Error> {
+pub fn conformity_probability<T: Float>(y: T, u: T, nu: T, lower: T, upper: T) -> Result<T, Error> {
     if !y.is_finite() {
         return Err(invalid("y", "must be finite"));
     }
@@ -338,7 +338,10 @@ pub fn acceptance_limits<T: Float>(
 /// - [`acceptance_limits_guarded`]: the limits that use `w`.
 pub fn guard_band_simple<T: Float>(expanded_uncertainty: T, multiplier: T) -> Result<T, Error> {
     if !expanded_uncertainty.is_finite() || expanded_uncertainty < T::ZERO {
-        return Err(invalid("expanded_uncertainty", "must be finite and at least 0"));
+        return Err(invalid(
+            "expanded_uncertainty",
+            "must be finite and at least 0",
+        ));
     }
     if !multiplier.is_finite() {
         return Err(invalid("multiplier", "must be finite"));
@@ -439,7 +442,11 @@ pub fn decision<T: Float>(
             probability >= p
         }
     };
-    let decision = if accept { Decision::Accept } else { Decision::Reject };
+    let decision = if accept {
+        Decision::Accept
+    } else {
+        Decision::Reject
+    };
     Ok(DecisionResult {
         decision,
         probability,
@@ -475,7 +482,10 @@ pub fn decision<T: Float>(
 /// - [`test_uncertainty_ratio`]: the same idea with an expanded uncertainty.
 pub fn measurement_capability_index<T: Float>(lower: T, upper: T, u: T) -> Result<T, Error> {
     if !lower.is_finite() || !upper.is_finite() || lower >= upper {
-        return Err(invalid("lower", "limits must be finite and lower below upper"));
+        return Err(invalid(
+            "lower",
+            "limits must be finite and lower below upper",
+        ));
     }
     positive("u", u)?;
     value((upper - lower) / (T::from_f64(4.0) * u))
@@ -514,7 +524,10 @@ pub fn test_uncertainty_ratio<T: Float>(
     expanded_uncertainty: T,
 ) -> Result<T, Error> {
     if !lower.is_finite() || !upper.is_finite() || lower >= upper {
-        return Err(invalid("lower", "limits must be finite and lower below upper"));
+        return Err(invalid(
+            "lower",
+            "limits must be finite and lower below upper",
+        ));
     }
     positive("expanded_uncertainty", expanded_uncertainty)?;
     value((upper - lower) / (T::TWO * expanded_uncertainty))
@@ -588,7 +601,10 @@ fn risk<T: Float>(
     positive("u0", u0)?;
     limits(lower, upper)?;
     if a_lower.is_nan() || a_upper.is_nan() || a_lower > a_upper {
-        return Err(invalid("a_lower", "limits must not be NaN and a_lower must not exceed a_upper"));
+        return Err(invalid(
+            "a_lower",
+            "limits must not be NaN and a_lower must not exceed a_upper",
+        ));
     }
     positive("u_m", u_m)?;
     let norm = T::ONE / (u0 * (T::TWO * T::PI).sqrt());
