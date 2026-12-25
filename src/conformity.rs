@@ -559,7 +559,7 @@ fn panels<T: Float, F: Fn(T) -> T>(
     if to <= from {
         return Ok(T::ZERO);
     }
-    let count = ((to - from) / h).to_f64().ceil();
+    let count = libm::ceil(((to - from) / h).to_f64());
     if count > MAX_PANELS {
         return Err(Error::NoValue {
             reason: "the risk integral needs too many panels (u_m is too small for u0)",
