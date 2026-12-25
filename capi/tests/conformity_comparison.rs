@@ -372,3 +372,13 @@ fn f32_exports_agree() {
     }
     assert!((f64::from(a) - b).abs() <= 1e-4 * b.abs());
 }
+
+#[test]
+fn score_class_is_withdrawn() {
+    // Given the withdrawn score_class, When called with any kind, Then the status is the no-value error.
+    for variant in ["En", "Zeta", "Z", "ZPrime"] {
+        let mut d = detail();
+        let (s, _) = score_class(variant, 1.0, &raw mut d);
+        assert_eq!(s, 2, "kind {variant}");
+    }
+}
