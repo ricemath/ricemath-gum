@@ -2,7 +2,7 @@
 //! standard uncertainty, the probabilistically symmetric coverage interval and the shortest
 //! coverage interval.
 //!
-//! Status: implemented (row `MC-SUMMARY`, `spec/summary.yaml`). Design point G8 of `PLAN.md`.
+//! The specification is in `spec/summary.yaml`.
 //!
 //! [`mc_summary`] sorts `values` ascending in place (`sort_unstable_by` with a total order;
 //! no allocation). With `M` values and 1-based order statistics `y_(1) <= ... <= y_(M)`:

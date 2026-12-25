@@ -2,8 +2,7 @@
 //! Welch-Satterthwaite formula), and the degrees of freedom of a Type B evaluation from the
 //! relative uncertainty of its standard uncertainty.
 //!
-//! Status: implemented. Row `WELCH-SATTERTHWAITE`; replay and property tests are in
-//! `tests/welch.rs`, with the specification in `spec/welch.yaml`.
+//! The specification is in `spec/welch.yaml` and the tests are in `tests/welch.rs`.
 //!
 //! Public signatures (the spec file holds the formula, the
 //! input rules, the citations and the routes):
