@@ -423,7 +423,9 @@ def test_every_function_covered(monkeypatch: pytest.MonkeyPatch) -> None:
         source.read_text(encoding="utf-8").split("pub const FUNCTION_NAMES:")[1].split("];", 1)[0]
     )
     names = re.findall(r'c"([a-z_0-9]+)"', catalog)
-    if tuple(names) != NAMES:
+    # The WebAssembly table has the numbered ABI first; the conformity and comparison
+    # functions follow it and are not in the numbered ABI of the C library.
+    if tuple(names[: len(NAMES)]) != NAMES:
         pytest.fail("function table differs from numbered ABI")
     # Budget fixtures use models outside the numbered ABI's built-in set.
     for precision in ("f64", "f32"):
