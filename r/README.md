@@ -819,7 +819,7 @@ measurement_capability_index(-2, 2, 0.5)
 test_uncertainty_ratio(-2, 2, 0.5)
 z_score(12, 10, 0.5)
 score_class(2.5, "Zeta")
-consensus_dersimonian_laird(c(10, 12, 11), c(0.5, 0.5, 0.5))
+round(consensus_dersimonian_laird(c(10, 12, 11), c(0.5, 0.5, 0.5)), 4)
 ```
 
 Output:
