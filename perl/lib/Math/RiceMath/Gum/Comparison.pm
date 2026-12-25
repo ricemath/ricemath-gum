@@ -91,6 +91,7 @@ sub z_prime_score {
 # Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 sub score_class {
     Math::RiceMath::Gum::Error::NoValue->throw('withdrawn: no clear free source, see docs/WITHDRAWN.md');
+    return;    # not reached: throw dies
 }
 
 sub degree_of_equivalence {
