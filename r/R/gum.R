@@ -150,3 +150,38 @@ mc_multivariate_summary <- function(values, m = ncol(values), single = FALSE) {
 mc_coverage_region_factor <- function(values, estimate, covariance, p = 0.95, m = ncol(values), single = FALSE) {
   gum_run("mc_coverage_region_factor", list(by_row(values), m, estimate, by_row(covariance), p), single)
 }
+
+# Conformity decisions and laboratory comparison scores. A limit that is NA or NULL is absent.
+gum_limit <- function(x) if (is.null(x)) NA_real_ else x
+gum_code <- function(x, choices, what) {
+  i <- match(x, choices)
+  if (is.na(i)) stop(sprintf("%s must be one of: %s", what, paste(choices, collapse = ", ")), call. = FALSE)
+  i - 1L
+}
+gum_names <- function(x, names) { names(x) <- names; x }
+conformity_probability <- function(y, u, nu, lower = NA, upper = NA, single = FALSE) gum_run("conformity_probability", list(y, u, nu, gum_limit(lower), gum_limit(upper)), single)
+nonconformance_probability <- function(y, u, nu, lower = NA, upper = NA, single = FALSE) gum_run("nonconformance_probability", list(y, u, nu, gum_limit(lower), gum_limit(upper)), single)
+acceptance_limits <- function(lower, upper, u, min_probability, single = FALSE) gum_names(gum_run("acceptance_limits", list(lower, upper, u, min_probability), single), c("lower", "upper"))
+guard_band_simple <- function(expanded_uncertainty, multiplier, single = FALSE) gum_run("guard_band_simple", list(expanded_uncertainty, multiplier), single)
+acceptance_limits_guarded <- function(lower, upper, w, single = FALSE) gum_names(gum_run("acceptance_limits_guarded", list(lower, upper, w), single), c("lower", "upper"))
+conformity_decision <- function(y, u, lower = NA, upper = NA, rule = "simple", parameter = 0, single = FALSE) {
+  r <- gum_run("conformity_decision", list(y, u, gum_limit(lower), gum_limit(upper), gum_code(rule, c("simple", "guard_band", "min_probability"), "rule"), parameter), single)
+  list(decision = c("accept", "reject")[r[[1]] + 1L], probability = r[[2]])
+}
+measurement_capability_index <- function(lower, upper, u, single = FALSE) gum_run("measurement_capability_index", list(lower, upper, u), single)
+test_uncertainty_ratio <- function(lower, upper, expanded_uncertainty, single = FALSE) gum_run("test_uncertainty_ratio", list(lower, upper, expanded_uncertainty), single)
+consumer_risk <- function(y0, u0, lower = NA, upper = NA, a_lower = NA, a_upper = NA, u_m, single = FALSE) gum_run("consumer_risk", list(y0, u0, gum_limit(lower), gum_limit(upper), gum_limit(a_lower), gum_limit(a_upper), u_m), single)
+producer_risk <- function(y0, u0, lower = NA, upper = NA, a_lower = NA, a_upper = NA, u_m, single = FALSE) gum_run("producer_risk", list(y0, u0, gum_limit(lower), gum_limit(upper), gum_limit(a_lower), gum_limit(a_upper), u_m), single)
+en_number <- function(x, expanded_u_x, x_ref, expanded_u_ref, single = FALSE) gum_run("en_number", list(x, expanded_u_x, x_ref, expanded_u_ref), single)
+zeta_score <- function(x, u_x, x_ref, u_ref, single = FALSE) gum_run("zeta_score", list(x, u_x, x_ref, u_ref), single)
+z_score <- function(x, assigned, sigma_pt, single = FALSE) gum_run("z_score", list(x, assigned, sigma_pt), single)
+z_prime_score <- function(x, assigned, sigma_pt, u_assigned, single = FALSE) gum_run("z_prime_score", list(x, assigned, sigma_pt, u_assigned), single)
+score_class <- function(score, kind, single = FALSE) {
+  c("satisfactory", "questionable", "unsatisfactory")[gum_run("score_class", list(score, gum_code(kind, c("En", "Zeta", "Z", "ZPrime"), "kind")), single) + 1L]
+}
+degree_of_equivalence <- function(x, u_x, x_ref, u_ref, covariance = 0, single = FALSE) gum_names(gum_run("degree_of_equivalence", list(x, u_x, x_ref, u_ref, covariance), single), c("d", "u_d", "expanded"))
+pairwise_degree_of_equivalence <- function(x_i, u_i, x_j, u_j, single = FALSE) gum_names(gum_run("pairwise_degree_of_equivalence", list(x_i, u_i, x_j, u_j), single), c("d", "u_d", "expanded"))
+degree_of_equivalence_to_weighted_mean <- function(values, uncertainties, i, single = FALSE) gum_names(gum_run("degree_of_equivalence_to_weighted_mean", list(values, uncertainties, i), single), c("d", "u_d", "expanded"))
+consistency_chi_square <- function(values, uncertainties, single = FALSE) gum_names(gum_run("consistency_chi_square", list(values, uncertainties), single), c("chi_square", "dof", "p"))
+consensus_dersimonian_laird <- function(values, uncertainties, single = FALSE) gum_names(gum_run("consensus_dersimonian_laird", list(values, uncertainties), single), c("mean", "u_mean", "tau2"))
+consensus_mandel_paule <- function(values, uncertainties, single = FALSE) gum_names(gum_run("consensus_mandel_paule", list(values, uncertainties), single), c("mean", "u_mean", "tau2"))

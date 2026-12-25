@@ -28,6 +28,7 @@ static SEXP W(give)(const T *x, size_t n)
 #define SCALAR1(name) case ID_##name: { code = F(name)(ONE(A(0)), &y, &d); DONE(&y, 1); }
 #define SCALAR2(name) case ID_##name: { code = F(name)(ONE(A(0)), ONE(A(1)), &y, &d); DONE(&y, 1); }
 #define SCALAR3(name) case ID_##name: { code = F(name)(ONE(A(0)), ONE(A(1)), ONE(A(2)), &y, &d); DONE(&y, 1); }
+#define SCV(name, nout, ...) case ID_##name: { T o[3] = {0, 0, 0}; code = F(name)(__VA_ARGS__, o, &d); DONE(o, nout); }
 #define SLICE2(name) case ID_##name: { VEC(a, A(0)); VEC(b, A(1)); code = F(name)(a, a_n, b, b_n, &y, &d); DONE(&y, 1); }
 #define SLICE3(name) case ID_##name: { VEC(a, A(0)); VEC(b, A(1)); VEC(c, A(2)); code = F(name)(a, a_n, b, b_n, c, c_n, &y, &d); DONE(&y, 1); }
 
@@ -226,6 +227,44 @@ static SEXP W(run)(int id, SEXP args, model_ctx *m, rng_state *g)
         code = F(mc_coverage_region_factor)(v, v_n, k, e, e_n, cov, cov_n, ONE(A(4)), work, work_n, &y, &d);
         DONE(&y, 1);
     }
+    SCV(conformity_probability, 1, ONE(A(0)), ONE(A(1)), ONE(A(2)), ONE(A(3)), ONE(A(4)))
+    SCV(nonconformance_probability, 1, ONE(A(0)), ONE(A(1)), ONE(A(2)), ONE(A(3)), ONE(A(4)))
+    SCV(acceptance_limits, 2, ONE(A(0)), ONE(A(1)), ONE(A(2)), ONE(A(3)))
+    SCV(guard_band_simple, 1, ONE(A(0)), ONE(A(1)))
+    SCV(acceptance_limits_guarded, 2, ONE(A(0)), ONE(A(1)), ONE(A(2)))
+    SCV(measurement_capability_index, 1, ONE(A(0)), ONE(A(1)), ONE(A(2)))
+    SCV(test_uncertainty_ratio, 1, ONE(A(0)), ONE(A(1)), ONE(A(2)))
+    SCV(consumer_risk, 1, ONE(A(0)), ONE(A(1)), ONE(A(2)), ONE(A(3)), ONE(A(4)), ONE(A(5)), ONE(A(6)))
+    SCV(producer_risk, 1, ONE(A(0)), ONE(A(1)), ONE(A(2)), ONE(A(3)), ONE(A(4)), ONE(A(5)), ONE(A(6)))
+    SCV(en_number, 1, ONE(A(0)), ONE(A(1)), ONE(A(2)), ONE(A(3)))
+    SCV(zeta_score, 1, ONE(A(0)), ONE(A(1)), ONE(A(2)), ONE(A(3)))
+    SCV(z_score, 1, ONE(A(0)), ONE(A(1)), ONE(A(2)))
+    SCV(z_prime_score, 1, ONE(A(0)), ONE(A(1)), ONE(A(2)), ONE(A(3)))
+    SCV(degree_of_equivalence, 3, ONE(A(0)), ONE(A(1)), ONE(A(2)), ONE(A(3)), ONE(A(4)))
+    SCV(pairwise_degree_of_equivalence, 3, ONE(A(0)), ONE(A(1)), ONE(A(2)), ONE(A(3)))
+    case ID_conformity_decision: {
+        int32_t verdict = 0;
+        T o[2] = {0, 0};
+        code = F(conformity_decision)(ONE(A(0)), ONE(A(1)), ONE(A(2)), ONE(A(3)), (int32_t)asInteger(A(4)), ONE(A(5)), &verdict, &o[1], &d);
+        o[0] = (T)verdict;
+        DONE(o, 2);
+    }
+    case ID_score_class: {
+        int32_t cls = 0;
+        T o[1] = {0};
+        code = F(score_class)(ONE(A(0)), (int32_t)asInteger(A(1)), &cls, &d);
+        o[0] = (T)cls;
+        DONE(o, 1);
+    }
+    case ID_degree_of_equivalence_to_weighted_mean: {
+        T o[3] = {0, 0, 0};
+        VEC(a, A(0)); VEC(b, A(1));
+        code = F(degree_of_equivalence_to_weighted_mean)(a, a_n, b, b_n, (size_t)asReal(A(2)), o, &d);
+        DONE(o, 3);
+    }
+    case ID_consistency_chi_square: { T o[3] = {0, 0, 0}; VEC(a, A(0)); VEC(b, A(1)); code = F(consistency_chi_square)(a, a_n, b, b_n, o, &d); DONE(o, 3); }
+    case ID_consensus_dersimonian_laird: { T o[3] = {0, 0, 0}; VEC(a, A(0)); VEC(b, A(1)); code = F(consensus_dersimonian_laird)(a, a_n, b, b_n, o, &d); DONE(o, 3); }
+    case ID_consensus_mandel_paule: { T o[3] = {0, 0, 0}; VEC(a, A(0)); VEC(b, A(1)); code = F(consensus_mandel_paule)(a, a_n, b, b_n, o, &d); DONE(o, 3); }
     default:
         error("unknown function id %d", id);
     }
