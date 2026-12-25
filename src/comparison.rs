@@ -57,6 +57,7 @@ pub enum ScoreKind {
 /// The class of a score.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
+#[repr(u8)]
 pub enum ScoreClass {
     /// At or inside the first limit.
     Satisfactory,

@@ -29,7 +29,7 @@ fn close(got: f64, want: f64, rel: f64, line: &str) {
     );
 }
 
-fn run(f: &str, p: &[f64], q: &[f64], i: usize) -> Result<Vec<f64>, Error> {
+fn run(f: &str, variant: &str, p: &[f64], q: &[f64], i: usize) -> Result<Vec<f64>, Error> {
     let v = |x: Result<f64, Error>| x.map(|a| vec![a]);
     let t = |x: Result<(f64, f64, f64), Error>| x.map(|(a, b, c)| vec![a, b, c]);
     match f {
@@ -43,6 +43,15 @@ fn run(f: &str, p: &[f64], q: &[f64], i: usize) -> Result<Vec<f64>, Error> {
         }
         "degree_of_equivalence_to_weighted_mean" => {
             t(degree_of_equivalence_to_weighted_mean(p, q, i))
+        }
+        "score_class" => {
+            let kind = match variant {
+                "En" => ScoreKind::En,
+                "Zeta" => ScoreKind::Zeta,
+                "Z" => ScoreKind::Z,
+                _ => ScoreKind::ZPrime,
+            };
+            score_class(p[0], kind).map(|c| vec![f64::from(c as u8)])
         }
         "consistency_chi_square" => {
             consistency_chi_square(p, q).map(|(c, d, pv)| vec![c, cnt(d), pv])
@@ -67,7 +76,7 @@ fn replay_f64() {
     for line in DATA.lines().filter(|s| !s.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
         let (p, q) = (numbers(f[2]), numbers(f[3]));
-        let result = run(f[0], &p, &q, f[4].parse().unwrap());
+        let result = run(f[0], f[1], &p, &q, f[4].parse().unwrap());
         if f[5] == "-" {
             let got = result.unwrap_or_else(|e| panic!("{line}: {e}"));
             let want = numbers(f[6]);
