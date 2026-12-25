@@ -21,6 +21,11 @@ const rows = async (name: string): Promise<string[][]> =>
     .split("\n")
     .filter((l): boolean => l !== "" && !l.startsWith("#") && !l.startsWith("function\t"))
     .map((l): string[] => l.split("\t"));
+const at = <T>(items: readonly T[], i: number): T => {
+  const item = items[i];
+  assert.ok(item !== undefined, `missing element ${String(i)}`);
+  return item;
+};
 const cell = (v: number): number[][] => [[v]];
 const near = (got: number, want: number, tol: number, relative: boolean): boolean =>
   Object.is(got, want) || Math.abs(got - want) <= (relative ? tol * Math.abs(want) : tol);
@@ -29,18 +34,35 @@ const flat = (v: number | number[][]): number[] => (typeof v === "number" ? [v] 
 type Run = (a: number[]) => number | number[][];
 const conformity: Record<string, Run> = {
   conformity_probability: (a) =>
-    f.conformity_probability(a[0]!, a[1]!, a[2]!, cell(a[3]!), cell(a[4]!)),
+    f.conformity_probability(at(a, 0), at(a, 1), at(a, 2), cell(at(a, 3)), cell(at(a, 4))),
   nonconformance_probability: (a) =>
-    f.nonconformance_probability(a[0]!, a[1]!, a[2]!, cell(a[3]!), cell(a[4]!)),
-  acceptance_limits: (a) => f.acceptance_limits(cell(a[0]!), cell(a[1]!), a[2]!, a[3]!),
-  guard_band_simple: (a) => f.guard_band_simple(a[0]!, a[1]!),
-  acceptance_limits_guarded: (a) => f.acceptance_limits_guarded(cell(a[0]!), cell(a[1]!), a[2]!),
-  measurement_capability_index: (a) => f.measurement_capability_index(a[0]!, a[1]!, a[2]!),
-  test_uncertainty_ratio: (a) => f.test_uncertainty_ratio(a[0]!, a[1]!, a[2]!),
+    f.nonconformance_probability(at(a, 0), at(a, 1), at(a, 2), cell(at(a, 3)), cell(at(a, 4))),
+  acceptance_limits: (a) => f.acceptance_limits(cell(at(a, 0)), cell(at(a, 1)), at(a, 2), at(a, 3)),
+  guard_band_simple: (a) => f.guard_band_simple(at(a, 0), at(a, 1)),
+  acceptance_limits_guarded: (a) =>
+    f.acceptance_limits_guarded(cell(at(a, 0)), cell(at(a, 1)), at(a, 2)),
+  measurement_capability_index: (a) => f.measurement_capability_index(at(a, 0), at(a, 1), at(a, 2)),
+  test_uncertainty_ratio: (a) => f.test_uncertainty_ratio(at(a, 0), at(a, 1), at(a, 2)),
   consumer_risk: (a) =>
-    f.consumer_risk(a[0]!, a[1]!, cell(a[2]!), cell(a[3]!), cell(a[4]!), cell(a[5]!), a[6]!),
+    f.consumer_risk(
+      at(a, 0),
+      at(a, 1),
+      cell(at(a, 2)),
+      cell(at(a, 3)),
+      cell(at(a, 4)),
+      cell(at(a, 5)),
+      at(a, 6),
+    ),
   producer_risk: (a) =>
-    f.producer_risk(a[0]!, a[1]!, cell(a[2]!), cell(a[3]!), cell(a[4]!), cell(a[5]!), a[6]!),
+    f.producer_risk(
+      at(a, 0),
+      at(a, 1),
+      cell(at(a, 2)),
+      cell(at(a, 3)),
+      cell(at(a, 4)),
+      cell(at(a, 5)),
+      at(a, 6),
+    ),
 };
 
 await test("conformity rows of tests/data agree", async (): Promise<void> => {
@@ -61,13 +83,22 @@ await test("conformity rows of tests/data agree", async (): Promise<void> => {
       const want = o.split(",");
       if (error !== "-") {
         assert.throws(() =>
-          f.conformity_decision(a[0]!, a[1]!, cell(a[2]!), cell(a[3]!), a[4]!, a[5]!),
+          f.conformity_decision(
+            at(a, 0),
+            at(a, 1),
+            cell(at(a, 2)),
+            cell(at(a, 3)),
+            at(a, 4),
+            at(a, 5),
+          ),
         );
         continue;
       }
-      const got = f.conformity_decision(a[0]!, a[1]!, cell(a[2]!), cell(a[3]!), a[4]!, a[5]!)[0]!;
+      const got = f
+        .conformity_decision(at(a, 0), at(a, 1), cell(at(a, 2)), cell(at(a, 3)), at(a, 4), at(a, 5))
+        .flat();
       assert.equal(got[0], want[0] === "A" ? 0 : 1, row.join(" "));
-      assert.ok(near(got[1]!, number(want[1]!), Number(tol), false), row.join(" "));
+      assert.ok(near(at(got, 1), number(at(want, 1)), Number(tol), false), row.join(" "));
       values++;
       continue;
     }
@@ -86,7 +117,7 @@ await test("conformity rows of tests/data agree", async (): Promise<void> => {
     assert.equal(got.length, want.length, row.join(" "));
     want.forEach((w, i): void => {
       assert.ok(
-        near(got[i]!, w, Number(tol), mode === "rel"),
+        near(at(got, i), w, Number(tol), mode === "rel"),
         `${row.join(" ")}: got ${String(got[i])}`,
       );
     });
@@ -110,14 +141,15 @@ await test("comparison rows of tests/data agree", async (): Promise<void> => {
     const a = list(p, ","),
       b = list(q, ",");
     const runs: Record<string, () => number | number[][]> = {
-      en_number: () => f.en_number(a[0]!, a[1]!, a[2]!, a[3]!),
-      zeta_score: () => f.zeta_score(a[0]!, a[1]!, a[2]!, a[3]!),
-      z_score: () => f.z_score(a[0]!, a[1]!, a[2]!),
-      z_prime_score: () => f.z_prime_score(a[0]!, a[1]!, a[2]!, a[3]!),
-      score_class: () => f.score_class(a[0]!, ["En", "Zeta", "Z", "ZPrime"].indexOf(variant)),
-      degree_of_equivalence: () => f.degree_of_equivalence(a[0]!, a[1]!, a[2]!, a[3]!, a[4]!),
+      en_number: () => f.en_number(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
+      zeta_score: () => f.zeta_score(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
+      z_score: () => f.z_score(at(a, 0), at(a, 1), at(a, 2)),
+      z_prime_score: () => f.z_prime_score(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
+      score_class: () => f.score_class(at(a, 0), ["En", "Zeta", "Z", "ZPrime"].indexOf(variant)),
+      degree_of_equivalence: () =>
+        f.degree_of_equivalence(at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4)),
       pairwise_degree_of_equivalence: () =>
-        f.pairwise_degree_of_equivalence(a[0]!, a[1]!, a[2]!, a[3]!),
+        f.pairwise_degree_of_equivalence(at(a, 0), at(a, 1), at(a, 2), at(a, 3)),
       degree_of_equivalence_to_weighted_mean: () =>
         f.degree_of_equivalence_to_weighted_mean([a], [b], Number(i)),
       consistency_chi_square: () => f.consistency_chi_square([a], [b]),
@@ -134,9 +166,9 @@ await test("comparison rows of tests/data agree", async (): Promise<void> => {
     const want = list(o, ",");
     assert.equal(got.length, want.length, row.join(" "));
     want.forEach((w, k): void => {
-      if (w === 0) assert.ok(Math.abs(got[k]!) <= 1e-14, row.join(" "));
-      else if (name === "consistency_chi_square" && got[k]! < 1e-30) assert.ok(w < 1e-29);
-      else assert.ok(near(got[k]!, w, 1e-12, true), `${row.join(" ")}: got ${String(got[k])}`);
+      if (w === 0) assert.ok(Math.abs(at(got, k)) <= 1e-14, row.join(" "));
+      else if (name === "consistency_chi_square" && at(got, k) < 1e-30) assert.ok(w < 1e-29);
+      else assert.ok(near(at(got, k), w, 1e-12, true), `${row.join(" ")}: got ${String(got[k])}`);
     });
     ok++;
   }
