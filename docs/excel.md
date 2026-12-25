@@ -1619,15 +1619,7 @@ The namespace is `GUM`. Each section has the formula, the inputs, the result, th
 
 - **Result:** Class: 0 satisfactory, 1 questionable, 2 unsatisfactory. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
 - **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
-- **Example:**
-
-  ```text
-  =GUM.SCORE_CLASS(2.5, 2)
-  ```
-
-  ```text
-  1.00000000000
-  ```
+- **Example:** none. This function is withdrawn: every call gives `#NUM!` with the reason "withdrawn: no clear free source, see docs/WITHDRAWN.md".
 - **Method:** It calls the same tested core routine as the Rust function of the same name.
 
 ### `DEGREE_OF_EQUIVALENCE`
