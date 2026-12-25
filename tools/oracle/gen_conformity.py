@@ -78,7 +78,7 @@ def risks(y0, u0, lo, hi, al, ah, um):
     def integral(fn, inside):
         total = mp.mpf(0)
         for a, b in zip(ends[:-1], ends[1:]):
-            mid = (a if a != -mp.inf else b - 1) if b == mp.inf else ((b - 1) if a == -mp.inf else (a + b) / 2)
+            mid = (a + 1) if b == mp.inf else ((b - 1) if a == -mp.inf else (a + b) / 2)
             if (lo <= mid <= hi) == inside:
                 total += mp.quad(lambda e: g0(e) * fn(e), [a, b] if abs(a) == mp.inf or abs(b) == mp.inf
                                  else [a, (a + b) / 2, b])
