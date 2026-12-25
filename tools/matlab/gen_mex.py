@@ -23,14 +23,33 @@ SCOPE = {
     "type_b_curvilinear_trapezoidal", "type_b_degrees_of_freedom", "type_b_rectangular",
     "type_b_trapezoidal", "type_b_triangular", "uncertainty_budget", "uncertainty_contributions",
     "uniform_open",
+    # Conformity and comparison rows.
+    "acceptance_limits", "acceptance_limits_guarded", "conformity_decision",
+    "conformity_probability", "consensus_dersimonian_laird", "consensus_mandel_paule",
+    "consistency_chi_square", "consumer_risk", "degree_of_equivalence",
+    "degree_of_equivalence_to_weighted_mean", "en_number", "guard_band_simple",
+    "measurement_capability_index", "nonconformance_probability",
+    "pairwise_degree_of_equivalence", "producer_risk", "score_class",
+    "test_uncertainty_ratio", "z_prime_score", "z_score", "zeta_score",
 }
+# Scalar functions whose result is a short vector: name -> number of outputs.
+RECORD_OUT = {
+    "acceptance_limits": 2, "acceptance_limits_guarded": 2, "conformity_decision": 2,
+    "consensus_dersimonian_laird": 3, "consensus_mandel_paule": 3,
+    "consistency_chi_square": 3, "degree_of_equivalence": 3,
+    "degree_of_equivalence_to_weighted_mean": 3, "pairwise_degree_of_equivalence": 3,
+    "score_class": 1,
+}
+# Functions whose C result is an int32 code; conformity_decision also has a probability.
+INT_OUT = {"conformity_decision", "score_class"}
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
 def argument(declaration: str, index: int, ctype: str) -> str:
     """Render a checked scalar read, retaining all 64 bits of random words."""
     kind = declaration.split(maxsplit=1)[0]
-    reader = {"uint64_t": "word", "uint32_t": "count", "double": "number"}[kind]
+    reader = {"uint64_t": "word", "uint32_t": "count", "int32_t": "integer",
+              "double": "number"}[kind]
     value = f"{reader}(a[{index}], i)"
     return f"(float){value}" if kind == "double" and ctype in {"float", "REAL"} else value
 
@@ -87,7 +106,10 @@ def vector_inputs(name: str, args: list[str]) -> tuple:
         else:
             index = len(params)
             setup.append(f"scalar(a[{index}]);")
-            if decl.startswith("size_t"):
+            if decl.startswith("int32_t"):
+                setup.append(f"int32_t {param} = integer(a[{index}], 0);")
+                values.append(param)
+            elif decl.startswith("size_t"):
                 setup.append(f"size_t {param} = count(a[{index}], 0);")
                 values.append(param)
             else:
@@ -106,7 +128,7 @@ def concrete(text: str, suffix: str, real: str) -> str:
 def vector_result(name: str, out_decl: str, values: list[str], suffix: str, real: str) -> str:
     """Render fixed record storage and copy its named numeric fields."""
     out_size = {"mixed_derivatives": 10, "type_a_evaluation": 4,
-                "uncertainty_budget": 5, "gum_validation": 4}.get(name, 1)
+                "uncertainty_budget": 5, "gum_validation": 4}.get(name, RECORD_OUT.get(name, 1))
     code = ""
     result_type = "rm_gum_mc_result" if name.endswith("adaptive") else "rm_gum_mc_summary_values"
     record = "mc_summary" in out_decl or "mc_result" in out_decl
@@ -118,6 +140,14 @@ def vector_result(name: str, out_decl: str, values: list[str], suffix: str, real
         code += "        uint32_t ignored = 0;\n" if "uint32_t" in out_decl else ""
         out = "&ignored" if "uint32_t" in out_decl else f"({real} *)mxGetData(out)"
     code += "        rm_gum_error_detail detail = {0};\n"
+    if name in INT_OUT:
+        code += "        int32_t code_out = 0;\n"
+        extra = ["&code_out"]
+        if name == "conformity_decision":
+            extra.append(f"(({real} *)mxGetData(out)) + 1")
+        call_args = ", ".join([*values, *extra, "&detail"])
+        code += f"        int32_t status = rm_gum_{name}{suffix}({call_args});\n"
+        return code + f"        (({real} *)mxGetData(out))[0] = ({real})code_out;\n"
     call_args = ", ".join([*values, out, "&detail"])
     code += f"        int32_t status = rm_gum_{name}{suffix}({call_args});\n"
     if record:
@@ -133,6 +163,19 @@ def vector_result(name: str, out_decl: str, values: list[str], suffix: str, real
                 cast = "" if field == "numerical_tolerance" else f"({real})"
                 code += f"        (({real} *)mxGetData(out))[{i}] = {cast}result.{field};\n"
     return code
+
+
+def is_vector(name: str, args: list[str]) -> bool:
+    """Tell whether a function uses an owned-buffer adapter instead of the scalar one."""
+    inputs = args[:-2]
+    return (name == "gum_validation" or name in RECORD_OUT
+            or any("*" in a or "_fn" in a for a in inputs))
+
+
+def abi_args(name: str, declaration: str) -> list[str]:
+    """Split a declaration; the decision code of conformity_decision is a separate output."""
+    args = declaration.split(", ")
+    return args[:-3] + args[-2:] if name == "conformity_decision" else args
 
 
 def vector_binding(name: str, args: list[str]) -> tuple[str, list[str]]:
@@ -175,9 +218,9 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     files = {"miss_hit.cfg": "enable: false\n"}
     table, names, skipped = [], [], []
     for name in sorted(SCOPE):
-        args = declarations[name].split(", ")
+        args = abi_args(name, declarations[name])
         inputs = args[:-2]
-        vector = name == "gum_validation" or any("*" in a or "_fn" in a for a in inputs)
+        vector = is_vector(name, args)
         if vector:
             code, params = vector_binding(name, args)
             table.append(code)
@@ -225,8 +268,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             f"{int(vector)}, varargin{{:}});\n    end\nend\n")
     table.append("static const binding bindings[] = {\n")
     for n in names:
-        args = declarations[n].split(", ")
-        vector = n == "gum_validation" or any("*" in a or "_fn" in a for a in args[:-2])
+        args = abi_args(n, declarations[n])
+        vector = is_vector(n, args)
         count = len(vector_binding(n, args)[1]) if vector else len(args) - 2
         target = f"NULL, vector_{n}" if vector else f"call_{n}, NULL"
         table.append(f'    {{"{n}", {count}, {target}}},\n')

@@ -1,4 +1,54 @@
 /* Generated; do not edit. */
+static mxArray *vector_acceptance_limits(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
+    if (single) {
+        scalar(a[0]);
+        scalar(a[1]);
+        scalar(a[2]);
+        scalar(a[3]);
+        mxArray *out = numeric(2, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_acceptance_limits_f32((float)number(a[0], 0), (float)number(a[1], 0), (float)number(a[2], 0), (float)number(a[3], 0), (float *)mxGetData(out), &detail);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+    else {
+        scalar(a[0]);
+        scalar(a[1]);
+        scalar(a[2]);
+        scalar(a[3]);
+        mxArray *out = numeric(2, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_acceptance_limits(number(a[0], 0), number(a[1], 0), number(a[2], 0), number(a[3], 0), (double *)mxGetData(out), &detail);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+}
+static mxArray *vector_acceptance_limits_guarded(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
+    if (single) {
+        scalar(a[0]);
+        scalar(a[1]);
+        scalar(a[2]);
+        mxArray *out = numeric(2, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_acceptance_limits_guarded_f32((float)number(a[0], 0), (float)number(a[1], 0), (float)number(a[2], 0), (float *)mxGetData(out), &detail);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+    else {
+        scalar(a[0]);
+        scalar(a[1]);
+        scalar(a[2]);
+        mxArray *out = numeric(2, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_acceptance_limits_guarded(number(a[0], 0), number(a[1], 0), number(a[2], 0), (double *)mxGetData(out), &detail);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+}
 static mxArray *vector_combined_standard_uncertainty(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
         size_t nc = vector_length(a[0], 1);
@@ -95,6 +145,140 @@ static mxArray *vector_combined_standard_uncertainty_covariance(const mxArray *c
         return out;
     }
 }
+static mxArray *vector_conformity_decision(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
+    if (single) {
+        scalar(a[0]);
+        scalar(a[1]);
+        scalar(a[2]);
+        scalar(a[3]);
+        scalar(a[4]);
+        int32_t rule = integer(a[4], 0);
+        scalar(a[5]);
+        mxArray *out = numeric(2, single);
+        rm_gum_error_detail detail = {0};
+        int32_t code_out = 0;
+        int32_t status = rm_gum_conformity_decision_f32((float)number(a[0], 0), (float)number(a[1], 0), (float)number(a[2], 0), (float)number(a[3], 0), rule, (float)number(a[5], 0), &code_out, ((float *)mxGetData(out)) + 1, &detail);
+        ((float *)mxGetData(out))[0] = (float)code_out;
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+    else {
+        scalar(a[0]);
+        scalar(a[1]);
+        scalar(a[2]);
+        scalar(a[3]);
+        scalar(a[4]);
+        int32_t rule = integer(a[4], 0);
+        scalar(a[5]);
+        mxArray *out = numeric(2, single);
+        rm_gum_error_detail detail = {0};
+        int32_t code_out = 0;
+        int32_t status = rm_gum_conformity_decision(number(a[0], 0), number(a[1], 0), number(a[2], 0), number(a[3], 0), rule, number(a[5], 0), &code_out, ((double *)mxGetData(out)) + 1, &detail);
+        ((double *)mxGetData(out))[0] = (double)code_out;
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+}
+static int32_t call_conformity_probability(const mxArray *const *a, mwIndex i, int single, void *out, rm_gum_error_detail *detail) {
+    if (single) { return rm_gum_conformity_probability_f32((float)number(a[0], i), (float)number(a[1], i), (float)number(a[2], i), (float)number(a[3], i), (float)number(a[4], i), (float *)out, detail); }
+    else { return rm_gum_conformity_probability(number(a[0], i), number(a[1], i), number(a[2], i), number(a[3], i), number(a[4], i), (double *)out, detail); }
+}
+static mxArray *vector_consensus_dersimonian_laird(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
+    if (single) {
+        size_t nvalues = vector_length(a[0], 1);
+        mxArray *b_values = copy_vector(a[0], single);
+        size_t nuncertainties = vector_length(a[1], 1);
+        mxArray *b_uncertainties = copy_vector(a[1], single);
+        mxArray *out = numeric(3, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_consensus_dersimonian_laird_f32((float *)mxGetData(b_values), nvalues, (float *)mxGetData(b_uncertainties), nuncertainties, (float *)mxGetData(out), &detail);
+        mxDestroyArray(b_values);
+        mxDestroyArray(b_uncertainties);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+    else {
+        size_t nvalues = vector_length(a[0], 1);
+        mxArray *b_values = copy_vector(a[0], single);
+        size_t nuncertainties = vector_length(a[1], 1);
+        mxArray *b_uncertainties = copy_vector(a[1], single);
+        mxArray *out = numeric(3, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_consensus_dersimonian_laird((double *)mxGetData(b_values), nvalues, (double *)mxGetData(b_uncertainties), nuncertainties, (double *)mxGetData(out), &detail);
+        mxDestroyArray(b_values);
+        mxDestroyArray(b_uncertainties);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+}
+static mxArray *vector_consensus_mandel_paule(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
+    if (single) {
+        size_t nvalues = vector_length(a[0], 1);
+        mxArray *b_values = copy_vector(a[0], single);
+        size_t nuncertainties = vector_length(a[1], 1);
+        mxArray *b_uncertainties = copy_vector(a[1], single);
+        mxArray *out = numeric(3, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_consensus_mandel_paule_f32((float *)mxGetData(b_values), nvalues, (float *)mxGetData(b_uncertainties), nuncertainties, (float *)mxGetData(out), &detail);
+        mxDestroyArray(b_values);
+        mxDestroyArray(b_uncertainties);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+    else {
+        size_t nvalues = vector_length(a[0], 1);
+        mxArray *b_values = copy_vector(a[0], single);
+        size_t nuncertainties = vector_length(a[1], 1);
+        mxArray *b_uncertainties = copy_vector(a[1], single);
+        mxArray *out = numeric(3, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_consensus_mandel_paule((double *)mxGetData(b_values), nvalues, (double *)mxGetData(b_uncertainties), nuncertainties, (double *)mxGetData(out), &detail);
+        mxDestroyArray(b_values);
+        mxDestroyArray(b_uncertainties);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+}
+static mxArray *vector_consistency_chi_square(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
+    if (single) {
+        size_t nvalues = vector_length(a[0], 1);
+        mxArray *b_values = copy_vector(a[0], single);
+        size_t nuncertainties = vector_length(a[1], 1);
+        mxArray *b_uncertainties = copy_vector(a[1], single);
+        mxArray *out = numeric(3, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_consistency_chi_square_f32((float *)mxGetData(b_values), nvalues, (float *)mxGetData(b_uncertainties), nuncertainties, (float *)mxGetData(out), &detail);
+        mxDestroyArray(b_values);
+        mxDestroyArray(b_uncertainties);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+    else {
+        size_t nvalues = vector_length(a[0], 1);
+        mxArray *b_values = copy_vector(a[0], single);
+        size_t nuncertainties = vector_length(a[1], 1);
+        mxArray *b_uncertainties = copy_vector(a[1], single);
+        mxArray *out = numeric(3, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_consistency_chi_square((double *)mxGetData(b_values), nvalues, (double *)mxGetData(b_uncertainties), nuncertainties, (double *)mxGetData(out), &detail);
+        mxDestroyArray(b_values);
+        mxDestroyArray(b_uncertainties);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+}
+static int32_t call_consumer_risk(const mxArray *const *a, mwIndex i, int single, void *out, rm_gum_error_detail *detail) {
+    if (single) { return rm_gum_consumer_risk_f32((float)number(a[0], i), (float)number(a[1], i), (float)number(a[2], i), (float)number(a[3], i), (float)number(a[4], i), (float)number(a[5], i), (float)number(a[6], i), (float *)out, detail); }
+    else { return rm_gum_consumer_risk(number(a[0], i), number(a[1], i), number(a[2], i), number(a[3], i), number(a[4], i), number(a[5], i), number(a[6], i), (double *)out, detail); }
+}
 static mxArray *vector_contribution_shares(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
         size_t nc = vector_length(a[0], 1);
@@ -167,6 +351,68 @@ static int32_t call_coverage_region_probability(const mxArray *const *a, mwIndex
     if (single) { return rm_gum_coverage_region_probability_f32((float)number(a[0], i), count(a[1], i), (float *)out, detail); }
     else { return rm_gum_coverage_region_probability(number(a[0], i), count(a[1], i), (double *)out, detail); }
 }
+static mxArray *vector_degree_of_equivalence(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
+    if (single) {
+        scalar(a[0]);
+        scalar(a[1]);
+        scalar(a[2]);
+        scalar(a[3]);
+        scalar(a[4]);
+        mxArray *out = numeric(3, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_degree_of_equivalence_f32((float)number(a[0], 0), (float)number(a[1], 0), (float)number(a[2], 0), (float)number(a[3], 0), (float)number(a[4], 0), (float *)mxGetData(out), &detail);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+    else {
+        scalar(a[0]);
+        scalar(a[1]);
+        scalar(a[2]);
+        scalar(a[3]);
+        scalar(a[4]);
+        mxArray *out = numeric(3, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_degree_of_equivalence(number(a[0], 0), number(a[1], 0), number(a[2], 0), number(a[3], 0), number(a[4], 0), (double *)mxGetData(out), &detail);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+}
+static mxArray *vector_degree_of_equivalence_to_weighted_mean(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
+    if (single) {
+        size_t nvalues = vector_length(a[0], 1);
+        mxArray *b_values = copy_vector(a[0], single);
+        size_t nuncertainties = vector_length(a[1], 1);
+        mxArray *b_uncertainties = copy_vector(a[1], single);
+        scalar(a[2]);
+        size_t i = count(a[2], 0);
+        mxArray *out = numeric(3, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_degree_of_equivalence_to_weighted_mean_f32((float *)mxGetData(b_values), nvalues, (float *)mxGetData(b_uncertainties), nuncertainties, i, (float *)mxGetData(out), &detail);
+        mxDestroyArray(b_values);
+        mxDestroyArray(b_uncertainties);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+    else {
+        size_t nvalues = vector_length(a[0], 1);
+        mxArray *b_values = copy_vector(a[0], single);
+        size_t nuncertainties = vector_length(a[1], 1);
+        mxArray *b_uncertainties = copy_vector(a[1], single);
+        scalar(a[2]);
+        size_t i = count(a[2], 0);
+        mxArray *out = numeric(3, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_degree_of_equivalence_to_weighted_mean((double *)mxGetData(b_values), nvalues, (double *)mxGetData(b_uncertainties), nuncertainties, i, (double *)mxGetData(out), &detail);
+        mxDestroyArray(b_values);
+        mxDestroyArray(b_uncertainties);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+}
 static mxArray *vector_effective_degrees_of_freedom(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
         size_t nc = vector_length(a[0], 1);
@@ -203,9 +449,17 @@ static mxArray *vector_effective_degrees_of_freedom(const mxArray *const *a, int
         return out;
     }
 }
+static int32_t call_en_number(const mxArray *const *a, mwIndex i, int single, void *out, rm_gum_error_detail *detail) {
+    if (single) { return rm_gum_en_number_f32((float)number(a[0], i), (float)number(a[1], i), (float)number(a[2], i), (float)number(a[3], i), (float *)out, detail); }
+    else { return rm_gum_en_number(number(a[0], i), number(a[1], i), number(a[2], i), number(a[3], i), (double *)out, detail); }
+}
 static int32_t call_expanded_uncertainty(const mxArray *const *a, mwIndex i, int single, void *out, rm_gum_error_detail *detail) {
     if (single) { return rm_gum_expanded_uncertainty_f32((float)number(a[0], i), (float)number(a[1], i), (float)number(a[2], i), (float *)out, detail); }
     else { return rm_gum_expanded_uncertainty(number(a[0], i), number(a[1], i), number(a[2], i), (double *)out, detail); }
+}
+static int32_t call_guard_band_simple(const mxArray *const *a, mwIndex i, int single, void *out, rm_gum_error_detail *detail) {
+    if (single) { return rm_gum_guard_band_simple_f32((float)number(a[0], i), (float)number(a[1], i), (float *)out, detail); }
+    else { return rm_gum_guard_band_simple(number(a[0], i), number(a[1], i), (double *)out, detail); }
 }
 static mxArray *vector_gum_validation(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
@@ -392,6 +646,10 @@ static mxArray *vector_mc_summary(const mxArray *const *a, int single, rm_gum_er
         mxSetField(record, 0, "values", b_values);
         return record;
     }
+}
+static int32_t call_measurement_capability_index(const mxArray *const *a, mwIndex i, int single, void *out, rm_gum_error_detail *detail) {
+    if (single) { return rm_gum_measurement_capability_index_f32((float)number(a[0], i), (float)number(a[1], i), (float)number(a[2], i), (float *)out, detail); }
+    else { return rm_gum_measurement_capability_index(number(a[0], i), number(a[1], i), number(a[2], i), (double *)out, detail); }
 }
 static mxArray *vector_mixed_derivatives(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
@@ -673,6 +931,10 @@ static mxArray *vector_monte_carlo_fixed_correlated(const mxArray *const *a, int
         return record;
     }
 }
+static int32_t call_nonconformance_probability(const mxArray *const *a, mwIndex i, int single, void *out, rm_gum_error_detail *detail) {
+    if (single) { return rm_gum_nonconformance_probability_f32((float)number(a[0], i), (float)number(a[1], i), (float)number(a[2], i), (float)number(a[3], i), (float)number(a[4], i), (float *)out, detail); }
+    else { return rm_gum_nonconformance_probability(number(a[0], i), number(a[1], i), number(a[2], i), number(a[3], i), number(a[4], i), (double *)out, detail); }
+}
 static int32_t call_normal_cdf(const mxArray *const *a, mwIndex i, int single, void *out, rm_gum_error_detail *detail) {
     if (single) { return rm_gum_normal_cdf_f32((float)number(a[0], i), (float *)out, detail); }
     else { return rm_gum_normal_cdf(number(a[0], i), (double *)out, detail); }
@@ -775,6 +1037,36 @@ static mxArray *vector_output_covariance(const mxArray *const *a, int single, rm
         return record;
     }
 }
+static mxArray *vector_pairwise_degree_of_equivalence(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
+    if (single) {
+        scalar(a[0]);
+        scalar(a[1]);
+        scalar(a[2]);
+        scalar(a[3]);
+        mxArray *out = numeric(3, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_pairwise_degree_of_equivalence_f32((float)number(a[0], 0), (float)number(a[1], 0), (float)number(a[2], 0), (float)number(a[3], 0), (float *)mxGetData(out), &detail);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+    else {
+        scalar(a[0]);
+        scalar(a[1]);
+        scalar(a[2]);
+        scalar(a[3]);
+        mxArray *out = numeric(3, single);
+        rm_gum_error_detail detail = {0};
+        int32_t status = rm_gum_pairwise_degree_of_equivalence(number(a[0], 0), number(a[1], 0), number(a[2], 0), number(a[3], 0), (double *)mxGetData(out), &detail);
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+}
+static int32_t call_producer_risk(const mxArray *const *a, mwIndex i, int single, void *out, rm_gum_error_detail *detail) {
+    if (single) { return rm_gum_producer_risk_f32((float)number(a[0], i), (float)number(a[1], i), (float)number(a[2], i), (float)number(a[3], i), (float)number(a[4], i), (float)number(a[5], i), (float)number(a[6], i), (float *)out, detail); }
+    else { return rm_gum_producer_risk(number(a[0], i), number(a[1], i), number(a[2], i), number(a[3], i), number(a[4], i), number(a[5], i), number(a[6], i), (double *)out, detail); }
+}
 static mxArray *vector_relative_uncertainty_power_model(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
         size_t np = vector_length(a[0], 1);
@@ -838,6 +1130,34 @@ static mxArray *vector_sample(const mxArray *const *a, int single, rm_gum_error_
         int32_t status = rm_gum_sample(b_distribution, rng, &ctx_rng, (double *)mxGetData(out), &detail);
         mxFree(b_distribution);
         if (ctx_rng.failed) { status = RM_GUM_INVALID_INPUT; }
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+}
+static mxArray *vector_score_class(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
+    if (single) {
+        scalar(a[0]);
+        scalar(a[1]);
+        int32_t kind = integer(a[1], 0);
+        mxArray *out = numeric(1, single);
+        rm_gum_error_detail detail = {0};
+        int32_t code_out = 0;
+        int32_t status = rm_gum_score_class_f32((float)number(a[0], 0), kind, &code_out, &detail);
+        ((float *)mxGetData(out))[0] = (float)code_out;
+        detail.code = status;
+        *error_detail = detail;
+        return out;
+    }
+    else {
+        scalar(a[0]);
+        scalar(a[1]);
+        int32_t kind = integer(a[1], 0);
+        mxArray *out = numeric(1, single);
+        rm_gum_error_detail detail = {0};
+        int32_t code_out = 0;
+        int32_t status = rm_gum_score_class(number(a[0], 0), kind, &code_out, &detail);
+        ((double *)mxGetData(out))[0] = (double)code_out;
         detail.code = status;
         *error_detail = detail;
         return out;
@@ -930,6 +1250,10 @@ static int32_t call_student_t_cdf(const mxArray *const *a, mwIndex i, int single
 static int32_t call_student_t_quantile(const mxArray *const *a, mwIndex i, int single, void *out, rm_gum_error_detail *detail) {
     if (single) { return rm_gum_student_t_quantile_f32((float)number(a[0], i), (float)number(a[1], i), (float *)out, detail); }
     else { return rm_gum_student_t_quantile(number(a[0], i), number(a[1], i), (double *)out, detail); }
+}
+static int32_t call_test_uncertainty_ratio(const mxArray *const *a, mwIndex i, int single, void *out, rm_gum_error_detail *detail) {
+    if (single) { return rm_gum_test_uncertainty_ratio_f32((float)number(a[0], i), (float)number(a[1], i), (float)number(a[2], i), (float *)out, detail); }
+    else { return rm_gum_test_uncertainty_ratio(number(a[0], i), number(a[1], i), number(a[2], i), (double *)out, detail); }
 }
 static mxArray *vector_type_a_correlation(const mxArray *const *a, int single, rm_gum_error_detail *error_detail) {
     if (single) {
@@ -1151,10 +1475,30 @@ static int32_t call_uniform_open(const mxArray *const *a, mwIndex i, int single,
     if (single) { return rm_gum_uniform_open_f32(word(a[0], i), (float *)out, detail); }
     else { return rm_gum_uniform_open(word(a[0], i), (double *)out, detail); }
 }
+static int32_t call_z_prime_score(const mxArray *const *a, mwIndex i, int single, void *out, rm_gum_error_detail *detail) {
+    if (single) { return rm_gum_z_prime_score_f32((float)number(a[0], i), (float)number(a[1], i), (float)number(a[2], i), (float)number(a[3], i), (float *)out, detail); }
+    else { return rm_gum_z_prime_score(number(a[0], i), number(a[1], i), number(a[2], i), number(a[3], i), (double *)out, detail); }
+}
+static int32_t call_z_score(const mxArray *const *a, mwIndex i, int single, void *out, rm_gum_error_detail *detail) {
+    if (single) { return rm_gum_z_score_f32((float)number(a[0], i), (float)number(a[1], i), (float)number(a[2], i), (float *)out, detail); }
+    else { return rm_gum_z_score(number(a[0], i), number(a[1], i), number(a[2], i), (double *)out, detail); }
+}
+static int32_t call_zeta_score(const mxArray *const *a, mwIndex i, int single, void *out, rm_gum_error_detail *detail) {
+    if (single) { return rm_gum_zeta_score_f32((float)number(a[0], i), (float)number(a[1], i), (float)number(a[2], i), (float)number(a[3], i), (float *)out, detail); }
+    else { return rm_gum_zeta_score(number(a[0], i), number(a[1], i), number(a[2], i), number(a[3], i), (double *)out, detail); }
+}
 static const binding bindings[] = {
+    {"acceptance_limits", 4, NULL, vector_acceptance_limits},
+    {"acceptance_limits_guarded", 3, NULL, vector_acceptance_limits_guarded},
     {"combined_standard_uncertainty", 2, NULL, vector_combined_standard_uncertainty},
     {"combined_standard_uncertainty_correlated", 3, NULL, vector_combined_standard_uncertainty_correlated},
     {"combined_standard_uncertainty_covariance", 2, NULL, vector_combined_standard_uncertainty_covariance},
+    {"conformity_decision", 6, NULL, vector_conformity_decision},
+    {"conformity_probability", 5, call_conformity_probability, NULL},
+    {"consensus_dersimonian_laird", 2, NULL, vector_consensus_dersimonian_laird},
+    {"consensus_mandel_paule", 2, NULL, vector_consensus_mandel_paule},
+    {"consistency_chi_square", 2, NULL, vector_consistency_chi_square},
+    {"consumer_risk", 7, call_consumer_risk, NULL},
     {"contribution_shares", 2, NULL, vector_contribution_shares},
     {"coverage_factor", 2, call_coverage_factor, NULL},
     {"coverage_factor_arcsine", 1, call_coverage_factor_arcsine, NULL},
@@ -1163,26 +1507,36 @@ static const binding bindings[] = {
     {"coverage_probability_trapezoidal", 2, call_coverage_probability_trapezoidal, NULL},
     {"coverage_region_factor", 2, call_coverage_region_factor, NULL},
     {"coverage_region_probability", 2, call_coverage_region_probability, NULL},
+    {"degree_of_equivalence", 5, NULL, vector_degree_of_equivalence},
+    {"degree_of_equivalence_to_weighted_mean", 3, NULL, vector_degree_of_equivalence_to_weighted_mean},
     {"effective_degrees_of_freedom", 3, NULL, vector_effective_degrees_of_freedom},
+    {"en_number", 4, call_en_number, NULL},
     {"expanded_uncertainty", 3, call_expanded_uncertainty, NULL},
+    {"guard_band_simple", 2, call_guard_band_simple, NULL},
     {"gum_validation", 6, NULL, vector_gum_validation},
     {"mc_coverage_region_factor", 5, NULL, vector_mc_coverage_region_factor},
     {"mc_multivariate_summary", 2, NULL, vector_mc_multivariate_summary},
     {"mc_summary", 2, NULL, vector_mc_summary},
+    {"measurement_capability_index", 3, call_measurement_capability_index, NULL},
     {"mixed_derivatives", 4, NULL, vector_mixed_derivatives},
     {"monte_carlo_adaptive", 6, NULL, vector_monte_carlo_adaptive},
     {"monte_carlo_fixed", 5, NULL, vector_monte_carlo_fixed},
     {"monte_carlo_fixed_correlated", 6, NULL, vector_monte_carlo_fixed_correlated},
+    {"nonconformance_probability", 5, call_nonconformance_probability, NULL},
     {"normal_cdf", 1, call_normal_cdf, NULL},
     {"normal_quantile", 1, call_normal_quantile, NULL},
     {"output_correlation", 2, NULL, vector_output_correlation},
     {"output_covariance", 3, NULL, vector_output_covariance},
+    {"pairwise_degree_of_equivalence", 4, NULL, vector_pairwise_degree_of_equivalence},
+    {"producer_risk", 7, call_producer_risk, NULL},
     {"relative_uncertainty_power_model", 3, NULL, vector_relative_uncertainty_power_model},
     {"sample", 2, NULL, vector_sample},
+    {"score_class", 2, NULL, vector_score_class},
     {"second_order_standard_uncertainty", 3, NULL, vector_second_order_standard_uncertainty},
     {"sensitivity_coefficients", 2, NULL, vector_sensitivity_coefficients},
     {"student_t_cdf", 2, call_student_t_cdf, NULL},
     {"student_t_quantile", 2, call_student_t_quantile, NULL},
+    {"test_uncertainty_ratio", 3, call_test_uncertainty_ratio, NULL},
     {"type_a_correlation", 2, NULL, vector_type_a_correlation},
     {"type_a_covariance_of_means", 2, NULL, vector_type_a_covariance_of_means},
     {"type_a_evaluation", 1, NULL, vector_type_a_evaluation},
@@ -1195,4 +1549,7 @@ static const binding bindings[] = {
     {"uncertainty_budget", 6, NULL, vector_uncertainty_budget},
     {"uncertainty_contributions", 2, NULL, vector_uncertainty_contributions},
     {"uniform_open", 1, call_uniform_open, NULL},
+    {"z_prime_score", 4, call_z_prime_score, NULL},
+    {"z_score", 3, call_z_score, NULL},
+    {"zeta_score", 4, call_zeta_score, NULL},
 };

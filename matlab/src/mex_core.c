@@ -23,6 +23,12 @@ static uint32_t count(const mxArray *a, mwIndex i) {
     if ((double)(uint32_t)x != x) { invalid("Expected integer"); }
     return (uint32_t)x;
 }
+static int32_t integer(const mxArray *a, mwIndex i) {
+    const double x = number(a, i);
+    if (!(x >= -2147483648.0 && x <= 2147483647.0)) { invalid("Expected int32 range"); }
+    if ((double)(int32_t)x != x) { invalid("Expected integer"); }
+    return (int32_t)x;
+}
 static void scalar(const mxArray *a) {
     if (mxIsComplex(a) || mxIsSparse(a) || mxGetNumberOfElements(a) != 1) { invalid("Expected scalar"); }
 }
