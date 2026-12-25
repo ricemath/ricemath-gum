@@ -86,16 +86,26 @@ static DataRow *data_find(const char *name) {
     for (size_t i = 0; i < DATA_ROWS; ++i) { if (strcmp(data_rows[i].name, name) == 0) { return &data_rows[i]; } }
     return NULL;
 }
+static int data_kind(const char *name) {
+    static const char *const names[] = {"En", "Zeta", "Z"};
+    for (int i = 0; i < 3; ++i) { if (strcmp(name, names[i]) == 0) { return i; } }
+    return 3;
+}
+static size_t data_split(char *line, char **f, size_t max) {
+    size_t nf = 0;
+    for (char *t = line; nf < max; ) { f[nf++] = t; char *tab = strchr(t, '\t'); if (tab == NULL) { break; } *tab = '\0'; t = tab + 1; }
+    return nf;
+}
 static unsigned data_comparison(HMODULE dll, unsigned *rows_seen) {
     FILE *file = fopen("tests/data/comparison.tsv", "r"); unsigned bad = 0; if (file == NULL) { fputs("missing tests/data/comparison.tsv\n", stderr); return 1; }
     while (fgets(replay_line, sizeof replay_line, file) != NULL) {
-        char *f[7]; size_t nf = 0; char *line = replay_line;
+        char *f[7]; size_t nf; char *line = replay_line;
         if (line[0] == '#' || strncmp(line, "function", 8) == 0) { continue; }
-        for (char *t = line; nf < 7; ) { f[nf++] = t; char *tab = strchr(t, '\t'); if (tab == NULL) { break; } *tab = '\0'; t = tab + 1; }
+        nf = data_split(line, f, 7);
         if (nf != 7) { ++bad; continue; }
         f[6][strcspn(f[6], "\r\n")] = '\0';
         DataRow *row = data_find(f[0]); if (row == NULL || row->file[0] != 'm') { continue; }
-        int kind = strcmp(f[1], "En") == 0 ? 0 : strcmp(f[1], "Zeta") == 0 ? 1 : strcmp(f[1], "Z") == 0 ? 2 : 3;
+        int kind = data_kind(f[1]);
         ++*rows_seen;
         double index = data_number(f[4]);
         if (!data_row(dll, row, f[2], f[3], index, f[6], f[5], 1e-12, 1, kind)) { fprintf(stderr, "data difference: %s %s\n", f[0], f[1]); ++bad; }
@@ -105,9 +115,9 @@ static unsigned data_comparison(HMODULE dll, unsigned *rows_seen) {
 static unsigned data_conformity(HMODULE dll, unsigned *rows_seen) {
     FILE *file = fopen("tests/data/conformity.tsv", "r"); unsigned bad = 0; if (file == NULL) { fputs("missing tests/data/conformity.tsv\n", stderr); return 1; }
     while (fgets(replay_line, sizeof replay_line, file) != NULL) {
-        char *f[8]; size_t nf = 0;
+        char *f[8]; size_t nf;
         if (replay_line[0] == '#') { continue; }
-        for (char *t = replay_line; nf < 8; ) { f[nf++] = t; char *tab = strchr(t, '\t'); if (tab == NULL) { break; } *tab = '\0'; t = tab + 1; }
+        nf = data_split(replay_line, f, 8);
         if (nf != 8) { ++bad; continue; }
         f[7][strcspn(f[7], "\r\n")] = '\0';
         char name[64]; (void)snprintf(name, sizeof name, "%s", strcmp(f[0], "decision") == 0 ? "conformity_decision" : f[0]);
