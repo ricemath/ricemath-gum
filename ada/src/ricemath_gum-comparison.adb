@@ -409,11 +409,12 @@ package body Ricemath_Gum.Comparison is
    function Consensus_Mandel_Paule
      (Values, Uncertainties : Real_Array) return Consensus_Results.Result
    is
-      Got       : constant Real_Result :=
+      Got      : constant Real_Result :=
         Check_Lists (Values, Uncertainties);
-      Dof       : constant Real := Real (Values'Length - 1);
-      Lo        : Real := 0.0;
-      Hi        : Real := 1.0;
+      Dof      : constant Real := Real (Values'Length - 1);
+      Lo       : Real := 0.0;
+      Hi       : Real := 1.0;
+      Min, Max : Real := 0.0;
 
       Mid       : Real;
       Bracketed : Boolean := False;
