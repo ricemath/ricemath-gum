@@ -1638,4 +1638,526 @@ public static unsafe class Gum
         }
         return result;
     }
+    // conformity and comparison functions
+    /// <summary>The decision rule of <c>ConformityDecision</c>: simple acceptance, guard band (parameter w) or minimum probability (parameter p).</summary>
+    public enum ConformityRule
+    {
+        /// <summary>The value SimpleAcceptance.</summary>
+        SimpleAcceptance = 0,
+        /// <summary>The value GuardBand.</summary>
+        GuardBand = 1,
+        /// <summary>The value MinProbability.</summary>
+        MinProbability = 2,
+    }
+
+    /// <summary>The kind of a laboratory comparison score.</summary>
+    public enum ScoreKind
+    {
+        /// <summary>The value En.</summary>
+        En = 0,
+        /// <summary>The value Zeta.</summary>
+        Zeta = 1,
+        /// <summary>The value Z.</summary>
+        Z = 2,
+        /// <summary>The value ZPrime.</summary>
+        ZPrime = 3,
+    }
+
+    /// <summary>The class of a score.</summary>
+    public enum ScoreRating
+    {
+        /// <summary>The value Satisfactory.</summary>
+        Satisfactory = 0,
+        /// <summary>The value Questionable.</summary>
+        Questionable = 1,
+        /// <summary>The value Unsatisfactory.</summary>
+        Unsatisfactory = 2,
+    }
+
+    /// <summary>A conformity decision.</summary>
+    public enum Decision
+    {
+        /// <summary>The value Accept.</summary>
+        Accept = 0,
+        /// <summary>The value Reject.</summary>
+        Reject = 1,
+    }
+
+    /// <summary>Probability that the true value is inside the tolerance.</summary>
+    public static unsafe double ConformityProbability(double y, double u, double nu, double? lower, double? upper)
+    {
+        double result = default; NativeDetail detail = default;
+        int status = Native.ConformityProbability(y, u, nu, lower ?? double.NaN, upper ?? double.NaN, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary></summary>
+    public static unsafe float ConformityProbability(float y, float u, float nu, float? lower, float? upper)
+    {
+        float result = default; NativeDetail detail = default;
+        int status = Native.ConformityProbabilityF32(y, u, nu, lower ?? float.NaN, upper ?? float.NaN, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary>Probability that the true value is outside the tolerance.</summary>
+    public static unsafe double NonconformanceProbability(double y, double u, double nu, double? lower, double? upper)
+    {
+        double result = default; NativeDetail detail = default;
+        int status = Native.NonconformanceProbability(y, u, nu, lower ?? double.NaN, upper ?? double.NaN, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary></summary>
+    public static unsafe float NonconformanceProbability(float y, float u, float nu, float? lower, float? upper)
+    {
+        float result = default; NativeDetail detail = default;
+        int status = Native.NonconformanceProbabilityF32(y, u, nu, lower ?? float.NaN, upper ?? float.NaN, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary>Acceptance limits for a minimum conformity probability.</summary>
+    public static unsafe (double, double) AcceptanceLimits(double lower, double upper, double u, double minProbability)
+    {
+        double* result = stackalloc double[2];
+        NativeDetail detail = default;
+        int status = Native.AcceptanceLimits(lower, upper, u, minProbability, result, &detail);
+        Errors.Check(status, in detail, null);
+        return (result[0], result[1]);
+    }
+
+    /// <summary></summary>
+    public static unsafe (float, float) AcceptanceLimits(float lower, float upper, float u, float minProbability)
+    {
+        float* result = stackalloc float[2];
+        NativeDetail detail = default;
+        int status = Native.AcceptanceLimitsF32(lower, upper, u, minProbability, result, &detail);
+        Errors.Check(status, in detail, null);
+        return (result[0], result[1]);
+    }
+
+    /// <summary>Simple guard band width.</summary>
+    public static unsafe double GuardBandSimple(double expandedUncertainty, double multiplier)
+    {
+        double result = default; NativeDetail detail = default;
+        int status = Native.GuardBandSimple(expandedUncertainty, multiplier, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary></summary>
+    public static unsafe float GuardBandSimple(float expandedUncertainty, float multiplier)
+    {
+        float result = default; NativeDetail detail = default;
+        int status = Native.GuardBandSimpleF32(expandedUncertainty, multiplier, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary>Acceptance limits from a guard band.</summary>
+    public static unsafe (double, double) AcceptanceLimitsGuarded(double lower, double upper, double w)
+    {
+        double* result = stackalloc double[2];
+        NativeDetail detail = default;
+        int status = Native.AcceptanceLimitsGuarded(lower, upper, w, result, &detail);
+        Errors.Check(status, in detail, null);
+        return (result[0], result[1]);
+    }
+
+    /// <summary></summary>
+    public static unsafe (float, float) AcceptanceLimitsGuarded(float lower, float upper, float w)
+    {
+        float* result = stackalloc float[2];
+        NativeDetail detail = default;
+        int status = Native.AcceptanceLimitsGuardedF32(lower, upper, w, result, &detail);
+        Errors.Check(status, in detail, null);
+        return (result[0], result[1]);
+    }
+
+    /// <summary>Conformity decision under a decision rule.</summary>
+    public static unsafe (Decision Decision, double Probability) ConformityDecision(double y, double u, double? lower, double? upper, ConformityRule rule, double parameter)
+    {
+        int decision = default;
+        double probability = default;
+        NativeDetail detail = default;
+        int status = Native.ConformityDecision(y, u, lower ?? double.NaN, upper ?? double.NaN, (int)rule, parameter, &decision, &probability, &detail);
+        Errors.Check(status, in detail, null);
+        return (decision == 0 ? Decision.Accept : Decision.Reject, probability);
+    }
+
+    /// <summary></summary>
+    public static unsafe (Decision Decision, float Probability) ConformityDecision(float y, float u, float? lower, float? upper, ConformityRule rule, float parameter)
+    {
+        int decision = default;
+        float probability = default;
+        NativeDetail detail = default;
+        int status = Native.ConformityDecisionF32(y, u, lower ?? float.NaN, upper ?? float.NaN, (int)rule, parameter, &decision, &probability, &detail);
+        Errors.Check(status, in detail, null);
+        return (decision == 0 ? Decision.Accept : Decision.Reject, probability);
+    }
+
+    /// <summary>Measurement capability index.</summary>
+    public static unsafe double MeasurementCapabilityIndex(double lower, double upper, double u)
+    {
+        double result = default; NativeDetail detail = default;
+        int status = Native.MeasurementCapabilityIndex(lower, upper, u, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary></summary>
+    public static unsafe float MeasurementCapabilityIndex(float lower, float upper, float u)
+    {
+        float result = default; NativeDetail detail = default;
+        int status = Native.MeasurementCapabilityIndexF32(lower, upper, u, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary>Test uncertainty ratio.</summary>
+    public static unsafe double TestUncertaintyRatio(double lower, double upper, double expandedUncertainty)
+    {
+        double result = default; NativeDetail detail = default;
+        int status = Native.TestUncertaintyRatio(lower, upper, expandedUncertainty, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary></summary>
+    public static unsafe float TestUncertaintyRatio(float lower, float upper, float expandedUncertainty)
+    {
+        float result = default; NativeDetail detail = default;
+        int status = Native.TestUncertaintyRatioF32(lower, upper, expandedUncertainty, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary>Consumer risk.</summary>
+    public static unsafe double ConsumerRisk(double y0, double u0, double? lower, double? upper, double? aLower, double? aUpper, double uM)
+    {
+        double result = default; NativeDetail detail = default;
+        int status = Native.ConsumerRisk(y0, u0, lower ?? double.NaN, upper ?? double.NaN, aLower ?? double.NaN, aUpper ?? double.NaN, uM, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary></summary>
+    public static unsafe float ConsumerRisk(float y0, float u0, float? lower, float? upper, float? aLower, float? aUpper, float uM)
+    {
+        float result = default; NativeDetail detail = default;
+        int status = Native.ConsumerRiskF32(y0, u0, lower ?? float.NaN, upper ?? float.NaN, aLower ?? float.NaN, aUpper ?? float.NaN, uM, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary>Producer risk.</summary>
+    public static unsafe double ProducerRisk(double y0, double u0, double? lower, double? upper, double? aLower, double? aUpper, double uM)
+    {
+        double result = default; NativeDetail detail = default;
+        int status = Native.ProducerRisk(y0, u0, lower ?? double.NaN, upper ?? double.NaN, aLower ?? double.NaN, aUpper ?? double.NaN, uM, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary></summary>
+    public static unsafe float ProducerRisk(float y0, float u0, float? lower, float? upper, float? aLower, float? aUpper, float uM)
+    {
+        float result = default; NativeDetail detail = default;
+        int status = Native.ProducerRiskF32(y0, u0, lower ?? float.NaN, upper ?? float.NaN, aLower ?? float.NaN, aUpper ?? float.NaN, uM, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary>En number from expanded uncertainties.</summary>
+    public static unsafe double EnNumber(double x, double expandedUX, double xRef, double expandedURef)
+    {
+        double result = default; NativeDetail detail = default;
+        int status = Native.EnNumber(x, expandedUX, xRef, expandedURef, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary></summary>
+    public static unsafe float EnNumber(float x, float expandedUX, float xRef, float expandedURef)
+    {
+        float result = default; NativeDetail detail = default;
+        int status = Native.EnNumberF32(x, expandedUX, xRef, expandedURef, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary>Zeta score.</summary>
+    public static unsafe double ZetaScore(double x, double uX, double xRef, double uRef)
+    {
+        double result = default; NativeDetail detail = default;
+        int status = Native.ZetaScore(x, uX, xRef, uRef, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary></summary>
+    public static unsafe float ZetaScore(float x, float uX, float xRef, float uRef)
+    {
+        float result = default; NativeDetail detail = default;
+        int status = Native.ZetaScoreF32(x, uX, xRef, uRef, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary>Z score.</summary>
+    public static unsafe double ZScore(double x, double assigned, double sigmaPt)
+    {
+        double result = default; NativeDetail detail = default;
+        int status = Native.ZScore(x, assigned, sigmaPt, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary></summary>
+    public static unsafe float ZScore(float x, float assigned, float sigmaPt)
+    {
+        float result = default; NativeDetail detail = default;
+        int status = Native.ZScoreF32(x, assigned, sigmaPt, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary>Z prime score.</summary>
+    public static unsafe double ZPrimeScore(double x, double assigned, double sigmaPt, double uAssigned)
+    {
+        double result = default; NativeDetail detail = default;
+        int status = Native.ZPrimeScore(x, assigned, sigmaPt, uAssigned, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary></summary>
+    public static unsafe float ZPrimeScore(float x, float assigned, float sigmaPt, float uAssigned)
+    {
+        float result = default; NativeDetail detail = default;
+        int status = Native.ZPrimeScoreF32(x, assigned, sigmaPt, uAssigned, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return result;
+    }
+
+    /// <summary>Class of a score.</summary>
+    public static unsafe ScoreRating ScoreClass(double score, ScoreKind kind)
+    {
+        int result = default; NativeDetail detail = default;
+        int status = Native.ScoreClass(score, (int)kind, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return (ScoreRating)result;
+    }
+
+    /// <summary></summary>
+    public static unsafe ScoreRating ScoreClass(float score, ScoreKind kind)
+    {
+        int result = default; NativeDetail detail = default;
+        int status = Native.ScoreClassF32(score, (int)kind, &result, &detail);
+        Errors.Check(status, in detail, null);
+        return (ScoreRating)result;
+    }
+
+    /// <summary>Degree of equivalence: d, u_d and 2 u_d.</summary>
+    public static unsafe (double, double, double) DegreeOfEquivalence(double x, double uX, double xRef, double uRef, double covariance)
+    {
+        double* result = stackalloc double[3];
+        NativeDetail detail = default;
+        int status = Native.DegreeOfEquivalence(x, uX, xRef, uRef, covariance, result, &detail);
+        Errors.Check(status, in detail, null);
+        return (result[0], result[1], result[2]);
+    }
+
+    /// <summary></summary>
+    public static unsafe (float, float, float) DegreeOfEquivalence(float x, float uX, float xRef, float uRef, float covariance)
+    {
+        float* result = stackalloc float[3];
+        NativeDetail detail = default;
+        int status = Native.DegreeOfEquivalenceF32(x, uX, xRef, uRef, covariance, result, &detail);
+        Errors.Check(status, in detail, null);
+        return (result[0], result[1], result[2]);
+    }
+
+    /// <summary>Pairwise degree of equivalence: d, u_d and 2 u_d.</summary>
+    public static unsafe (double, double, double) PairwiseDegreeOfEquivalence(double xI, double uI, double xJ, double uJ)
+    {
+        double* result = stackalloc double[3];
+        NativeDetail detail = default;
+        int status = Native.PairwiseDegreeOfEquivalence(xI, uI, xJ, uJ, result, &detail);
+        Errors.Check(status, in detail, null);
+        return (result[0], result[1], result[2]);
+    }
+
+    /// <summary></summary>
+    public static unsafe (float, float, float) PairwiseDegreeOfEquivalence(float xI, float uI, float xJ, float uJ)
+    {
+        float* result = stackalloc float[3];
+        NativeDetail detail = default;
+        int status = Native.PairwiseDegreeOfEquivalenceF32(xI, uI, xJ, uJ, result, &detail);
+        Errors.Check(status, in detail, null);
+        return (result[0], result[1], result[2]);
+    }
+
+    /// <summary>Degree of equivalence to the weighted mean: d, u_d and 2 u_d.</summary>
+    public static unsafe (double, double, double) DegreeOfEquivalenceToWeightedMean(ReadOnlySpan<double> values, ReadOnlySpan<double> uncertainties, int i)
+    {
+        double* result = stackalloc double[3];
+        NativeDetail detail = default;
+        fixed (double* p_values = values)
+        {
+            double d_values = default;
+            double* a_values = p_values != null ? p_values : &d_values;
+            fixed (double* p_uncertainties = uncertainties)
+            {
+                double d_uncertainties = default;
+                double* a_uncertainties = p_uncertainties != null ? p_uncertainties : &d_uncertainties;
+                int status = Native.DegreeOfEquivalenceToWeightedMean(a_values, (nuint)values.Length, a_uncertainties, (nuint)uncertainties.Length, (nuint)i, result, &detail);
+                Errors.Check(status, in detail, null);
+            }
+        }
+        return (result[0], result[1], result[2]);
+    }
+
+    /// <summary></summary>
+    public static unsafe (float, float, float) DegreeOfEquivalenceToWeightedMean(ReadOnlySpan<float> values, ReadOnlySpan<float> uncertainties, int i)
+    {
+        float* result = stackalloc float[3];
+        NativeDetail detail = default;
+        fixed (float* p_values = values)
+        {
+            float d_values = default;
+            float* a_values = p_values != null ? p_values : &d_values;
+            fixed (float* p_uncertainties = uncertainties)
+            {
+                float d_uncertainties = default;
+                float* a_uncertainties = p_uncertainties != null ? p_uncertainties : &d_uncertainties;
+                int status = Native.DegreeOfEquivalenceToWeightedMeanF32(a_values, (nuint)values.Length, a_uncertainties, (nuint)uncertainties.Length, (nuint)i, result, &detail);
+                Errors.Check(status, in detail, null);
+            }
+        }
+        return (result[0], result[1], result[2]);
+    }
+
+    /// <summary>Consistency chi square: chi square, degrees of freedom and p.</summary>
+    public static unsafe (double, double, double) ConsistencyChiSquare(ReadOnlySpan<double> values, ReadOnlySpan<double> uncertainties)
+    {
+        double* result = stackalloc double[3];
+        NativeDetail detail = default;
+        fixed (double* p_values = values)
+        {
+            double d_values = default;
+            double* a_values = p_values != null ? p_values : &d_values;
+            fixed (double* p_uncertainties = uncertainties)
+            {
+                double d_uncertainties = default;
+                double* a_uncertainties = p_uncertainties != null ? p_uncertainties : &d_uncertainties;
+                int status = Native.ConsistencyChiSquare(a_values, (nuint)values.Length, a_uncertainties, (nuint)uncertainties.Length, result, &detail);
+                Errors.Check(status, in detail, null);
+            }
+        }
+        return (result[0], result[1], result[2]);
+    }
+
+    /// <summary></summary>
+    public static unsafe (float, float, float) ConsistencyChiSquare(ReadOnlySpan<float> values, ReadOnlySpan<float> uncertainties)
+    {
+        float* result = stackalloc float[3];
+        NativeDetail detail = default;
+        fixed (float* p_values = values)
+        {
+            float d_values = default;
+            float* a_values = p_values != null ? p_values : &d_values;
+            fixed (float* p_uncertainties = uncertainties)
+            {
+                float d_uncertainties = default;
+                float* a_uncertainties = p_uncertainties != null ? p_uncertainties : &d_uncertainties;
+                int status = Native.ConsistencyChiSquareF32(a_values, (nuint)values.Length, a_uncertainties, (nuint)uncertainties.Length, result, &detail);
+                Errors.Check(status, in detail, null);
+            }
+        }
+        return (result[0], result[1], result[2]);
+    }
+
+    /// <summary>DerSimonian-Laird consensus: mean, its uncertainty and tau squared.</summary>
+    public static unsafe (double, double, double) ConsensusDersimonianLaird(ReadOnlySpan<double> values, ReadOnlySpan<double> uncertainties)
+    {
+        double* result = stackalloc double[3];
+        NativeDetail detail = default;
+        fixed (double* p_values = values)
+        {
+            double d_values = default;
+            double* a_values = p_values != null ? p_values : &d_values;
+            fixed (double* p_uncertainties = uncertainties)
+            {
+                double d_uncertainties = default;
+                double* a_uncertainties = p_uncertainties != null ? p_uncertainties : &d_uncertainties;
+                int status = Native.ConsensusDersimonianLaird(a_values, (nuint)values.Length, a_uncertainties, (nuint)uncertainties.Length, result, &detail);
+                Errors.Check(status, in detail, null);
+            }
+        }
+        return (result[0], result[1], result[2]);
+    }
+
+    /// <summary></summary>
+    public static unsafe (float, float, float) ConsensusDersimonianLaird(ReadOnlySpan<float> values, ReadOnlySpan<float> uncertainties)
+    {
+        float* result = stackalloc float[3];
+        NativeDetail detail = default;
+        fixed (float* p_values = values)
+        {
+            float d_values = default;
+            float* a_values = p_values != null ? p_values : &d_values;
+            fixed (float* p_uncertainties = uncertainties)
+            {
+                float d_uncertainties = default;
+                float* a_uncertainties = p_uncertainties != null ? p_uncertainties : &d_uncertainties;
+                int status = Native.ConsensusDersimonianLairdF32(a_values, (nuint)values.Length, a_uncertainties, (nuint)uncertainties.Length, result, &detail);
+                Errors.Check(status, in detail, null);
+            }
+        }
+        return (result[0], result[1], result[2]);
+    }
+
+    /// <summary>Mandel-Paule consensus: mean, its uncertainty and tau squared.</summary>
+    public static unsafe (double, double, double) ConsensusMandelPaule(ReadOnlySpan<double> values, ReadOnlySpan<double> uncertainties)
+    {
+        double* result = stackalloc double[3];
+        NativeDetail detail = default;
+        fixed (double* p_values = values)
+        {
+            double d_values = default;
+            double* a_values = p_values != null ? p_values : &d_values;
+            fixed (double* p_uncertainties = uncertainties)
+            {
+                double d_uncertainties = default;
+                double* a_uncertainties = p_uncertainties != null ? p_uncertainties : &d_uncertainties;
+                int status = Native.ConsensusMandelPaule(a_values, (nuint)values.Length, a_uncertainties, (nuint)uncertainties.Length, result, &detail);
+                Errors.Check(status, in detail, null);
+            }
+        }
+        return (result[0], result[1], result[2]);
+    }
+
+    /// <summary></summary>
+    public static unsafe (float, float, float) ConsensusMandelPaule(ReadOnlySpan<float> values, ReadOnlySpan<float> uncertainties)
+    {
+        float* result = stackalloc float[3];
+        NativeDetail detail = default;
+        fixed (float* p_values = values)
+        {
+            float d_values = default;
+            float* a_values = p_values != null ? p_values : &d_values;
+            fixed (float* p_uncertainties = uncertainties)
+            {
+                float d_uncertainties = default;
+                float* a_uncertainties = p_uncertainties != null ? p_uncertainties : &d_uncertainties;
+                int status = Native.ConsensusMandelPauleF32(a_values, (nuint)values.Length, a_uncertainties, (nuint)uncertainties.Length, result, &detail);
+                Errors.Check(status, in detail, null);
+            }
+        }
+        return (result[0], result[1], result[2]);
+    }
 }

@@ -1612,3 +1612,8 @@ checks MANIFEST completeness, runs `perl Makefile.PL`, `make distcheck`, and
 `make dist`, then checks the tarball includes the example and both new tests.
 It skips with a reason if `make` is absent, has a 50-second limit, and removes its
 temporary copy on exit. No archive or Makefile is created in the checkout.
+
+## Conformity and comparison
+
+Perl does not have the conformity and comparison functions yet. The C library has them. The next row adds them to Perl.
+Use the C library, Python, R, C#, Java or Fortran for these functions now.

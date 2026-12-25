@@ -1040,3 +1040,15 @@ let (mean, u, tau2) = consensus_mandel_paule(&[10.0_f64, 12.0, 11.0], &[0.5; 3])
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Conformity and comparison functions in each language
+
+These languages have the conformity and comparison functions now: Rust, C, Python, Fortran, C#, Java and R.
+The C library has one export for each function, for `double` and for `float`: `rm_gum_<name>` and `rm_gum_<name>_f32`.
+An absent tolerance limit is NaN in C, `None` in Python, `NA` or `NULL` in R, `null` in C# and Java.
+Rules, score kinds and classes are integer codes in C and names in Python, R, C# and Java.
+Perl, MATLAB and Octave, COBOL and the Excel XLL do not have these functions yet. Each page of those languages says so.
+
+Plain call, the same in every language that has the functions: the En number of the value 1 with expanded uncertainty 2 and the
+reference value 0 with expanded uncertainty 2 is 0.35355339 (the difference 1 divided by the square root of 8).
+An invalid input, for example a negative uncertainty, gives the error kind `invalid_input` and names the argument.

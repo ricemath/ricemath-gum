@@ -925,6 +925,246 @@ extra_correlated_mc!(
     rm_gum_monte_carlo_fixed_correlated_f32
 );
 
+// Conformity and comparison exports. An absent tolerance limit is NaN in C and becomes -inf or +inf here.
+fn lo<T: Float>(x: T) -> T {
+    if x.is_nan() { -T::INFINITY } else { x }
+}
+fn hi<T: Float>(x: T) -> T {
+    if x.is_nan() { T::INFINITY } else { x }
+}
+fn conf_probability<T: Float>(y: T, u: T, nu: T, lower: T, upper: T) -> Result<T, Error> {
+    ricemath_gum::conformity::conformity_probability(y, u, nu, lo(lower), hi(upper))
+}
+fn nonconf_probability<T: Float>(y: T, u: T, nu: T, lower: T, upper: T) -> Result<T, Error> {
+    ricemath_gum::conformity::nonconformance_probability(y, u, nu, lo(lower), hi(upper))
+}
+fn consumer<T: Float>(
+    y0: T,
+    u0: T,
+    lower: T,
+    upper: T,
+    a_lower: T,
+    a_upper: T,
+    u_m: T,
+) -> Result<T, Error> {
+    ricemath_gum::conformity::consumer_risk(
+        y0,
+        u0,
+        lo(lower),
+        hi(upper),
+        lo(a_lower),
+        hi(a_upper),
+        u_m,
+    )
+}
+fn producer<T: Float>(
+    y0: T,
+    u0: T,
+    lower: T,
+    upper: T,
+    a_lower: T,
+    a_upper: T,
+    u_m: T,
+) -> Result<T, Error> {
+    ricemath_gum::conformity::producer_risk(
+        y0,
+        u0,
+        lo(lower),
+        hi(upper),
+        lo(a_lower),
+        hi(a_upper),
+        u_m,
+    )
+}
+macro_rules! scalar_pair {
+    ($doc:literal, $f:ident, $f32:ident, $core:path, $($arg:ident),+) => {
+        scalar_pair!(@one $doc, $f, f64, $core, $($arg),+);
+        scalar_pair!(@one $doc, $f32, f32, $core, $($arg),+);
+    };
+    (@one $doc:literal, $f:ident, $ty:ty, $core:path, $($arg:ident),+) => {
+        #[doc = $doc]
+        /// # Safety
+        /// A non-null out must be aligned and writable for two results.
+        /// `detail` is null, or aligned and valid for a write of one struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f($($arg: $ty,)+ out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
+            let names = &[$(stringify!($arg),)+ "out"];
+            let result = if out.is_null() {
+                Err(Fault { code: RM_GUM_NULL_POINTER + 256 * i32::try_from(names.len()).unwrap_or(0),
+                    field: "out", reason: "the pointer is null" })
+            } else { call(out.cast::<[$ty; 2]>(), names, || $core($($arg),+).map(|(a, b)| [a, b])) };
+            finish(result, detail)
+        }
+    };
+}
+macro_rules! scalar_triple {
+    ($doc:literal, $f:ident, $f32:ident, $core:path, $($arg:ident),+) => {
+        scalar_triple!(@one $doc, $f, f64, $core, $($arg),+);
+        scalar_triple!(@one $doc, $f32, f32, $core, $($arg),+);
+    };
+    (@one $doc:literal, $f:ident, $ty:ty, $core:path, $($arg:ident),+) => {
+        #[doc = $doc]
+        /// # Safety
+        /// A non-null out must be aligned and writable for three results.
+        /// `detail` is null, or aligned and valid for a write of one struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f($($arg: $ty,)+ out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
+            let names = &[$(stringify!($arg),)+ "out"];
+            let result = if out.is_null() {
+                Err(Fault { code: RM_GUM_NULL_POINTER + 256 * i32::try_from(names.len()).unwrap_or(0),
+                    field: "out", reason: "the pointer is null" })
+            } else { call(out.cast::<[$ty; 3]>(), names, || $core($($arg),+).map(|(a, b, c)| [a, b, c])) };
+            finish(result, detail)
+        }
+    };
+}
+fn chi_square<T: Float>(v: &[T], u: &[T]) -> Result<[T; 3], Error> {
+    let (q, dof, p) = ricemath_gum::comparison::consistency_chi_square(v, u)?;
+    let d = u32::try_from(dof).map_or(T::NAN, |d| {
+        let mut x = T::ZERO;
+        for _ in 0..d {
+            x = x + T::ONE;
+        }
+        x
+    });
+    Ok([q, d, p])
+}
+fn weighted_mean_equivalence<T: Float>(v: &[T], u: &[T], i: usize) -> Result<[T; 3], Error> {
+    ricemath_gum::comparison::degree_of_equivalence_to_weighted_mean(v, u, i)
+        .map(|(a, b, c)| [a, b, c])
+}
+macro_rules! slices_triple {
+    ($doc:literal, $f:ident, $f32:ident, $core:path, $($arg:ident, $len:ident),+) => {
+        slices_triple!(@one $doc, $f, f64, $core, $($arg, $len),+);
+        slices_triple!(@one $doc, $f32, f32, $core, $($arg, $len),+);
+    };
+    (@one $doc:literal, $f:ident, $ty:ty, $core:path, $($arg:ident, $len:ident),+) => {
+        #[doc = $doc]
+        /// # Safety
+        /// Non-null inputs must be aligned and readable for their lengths. Out must be aligned,
+        /// writable for three results, and disjoint from all inputs.
+        /// `detail` is null, or aligned and valid for a write of one struct.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f($($arg: *const $ty, $len: usize,)+ out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
+            let names = &[$(stringify!($arg), stringify!($len),)+ "out"];
+            let result = (|| {
+                for ((k, name), null) in names.iter().enumerate().zip([$($arg.is_null(), false,)+ out.is_null()]) {
+                    if null { return Err(Fault {
+                        code: RM_GUM_NULL_POINTER + 256 * (i32::try_from(k).unwrap_or(0) + 1),
+                        field: name, reason: "the pointer is null" }); }
+                }
+                $(// SAFETY: the caller guarantees a readable allocation; null was checked.
+                let $arg = unsafe { core::slice::from_raw_parts($arg, $len) };)+
+                call(out.cast::<[$ty; 3]>(), names, || $core($($arg),+))
+            })();
+            finish(result, detail)
+        }
+    };
+}
+macro_rules! extra_degree_to_mean {
+    ($f:ident, $f32:ident) => { extra_degree_to_mean!(@one $f, f64); extra_degree_to_mean!(@one $f32, f32); };
+    (@one $f:ident, $ty:ty) => {
+        /// Degree of equivalence to the weighted mean; out holds d, `u_d` and 2 `u_d`.
+        /// # Safety
+        /// Inputs aligned and readable; out aligned and writable for three results.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(values: *const $ty, values_len: usize, uncertainties: *const $ty, uncertainties_len: usize, i: usize, out: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
+            let names = &["values", "values_len", "uncertainties", "uncertainties_len", "i", "out"];
+            let result = (|| { pointers!(names, values => values.is_null(), uncertainties => uncertainties.is_null(), out => out.is_null()); call(out.cast::<[$ty; 3]>(), names, || {
+                    // SAFETY: caller guarantees aligned, readable storage of each stated length; nulls were checked.
+                    let (v, u) = unsafe { (core::slice::from_raw_parts(values, values_len), core::slice::from_raw_parts(uncertainties, uncertainties_len)) };
+                    weighted_mean_equivalence(v, u, i)
+                }) })(); finish(result, detail)
+        } };
+}
+macro_rules! extra_score_class {
+    ($f:ident, $f32:ident) => { extra_score_class!(@one $f, f64); extra_score_class!(@one $f32, f32); };
+    (@one $f:ident, $ty:ty) => {
+        /// Score class; kind 0 En, 1 zeta, 2 z, 3 z prime; out 0 satisfactory, 1 questionable, 2 unsatisfactory.
+        /// # Safety
+        /// A non-null out must be aligned and writable.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(score: $ty, kind: i32, out: *mut i32, detail: *mut RmGumErrorDetail) -> i32 {
+            use ricemath_gum::comparison::{ScoreClass, ScoreKind};
+            let names = &["score", "kind", "out"];
+            let result = (|| { pointers!(names, out => out.is_null()); call(out, names, || {
+                    let kind = match kind {
+                        0 => ScoreKind::En,
+                        1 => ScoreKind::Zeta,
+                        2 => ScoreKind::Z,
+                        3 => ScoreKind::ZPrime,
+                        _ => return Err(Error::InvalidInput { name: "kind", reason: "kind must be 0, 1, 2 or 3" }),
+                    };
+                    ricemath_gum::comparison::score_class(score, kind).map(|c| match c {
+                        ScoreClass::Satisfactory => 0,
+                        ScoreClass::Questionable => 1,
+                        _ => 2,
+                    })
+                }) })(); finish(result, detail)
+        } };
+}
+macro_rules! extra_decision {
+    ($f:ident, $f32:ident) => { extra_decision!(@one $f, f64); extra_decision!(@one $f32, f32); };
+    (@one $f:ident, $ty:ty) => {
+        /// Conformity decision; rule 0 simple acceptance, 1 guard band (parameter w), 2 minimum probability (parameter p). Decision 0 accept, 1 reject.
+        /// # Safety
+        /// Non-null outputs must be aligned and writable.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $f(y: $ty, u: $ty, lower: $ty, upper: $ty, rule: i32, parameter: $ty, out_decision: *mut i32, out_probability: *mut $ty, detail: *mut RmGumErrorDetail) -> i32 {
+            use ricemath_gum::conformity::{Decision, DecisionRule};
+            let names = &["y", "u", "lower", "upper", "rule", "parameter", "out_decision", "out_probability"];
+            let result = (|| { pointers!(names, out_decision => out_decision.is_null(), out_probability => out_probability.is_null());
+                let r = match rule {
+                    0 => DecisionRule::SimpleAcceptance,
+                    1 => DecisionRule::GuardBand(parameter),
+                    2 => DecisionRule::MinProbability(parameter),
+                    _ => return Err(fault_of(&Error::InvalidInput { name: "rule", reason: "rule must be 0, 1 or 2" }, names)),
+                };
+                let mut d = 0_i32;
+                let mut p = <$ty>::NAN;
+                call(core::ptr::addr_of_mut!(d), names, || {
+                    let x = ricemath_gum::conformity::decision(y, u, lo(lower), hi(upper), r)?;
+                    p = x.probability;
+                    Ok(if x.decision == Decision::Accept { 0 } else { 1 })
+                })?;
+                // SAFETY: both outputs were checked for null and the caller guarantees aligned writable storage.
+                unsafe { out_decision.write(d); out_probability.write(p); }
+                Ok(())
+            })(); finish(result, detail)
+        } };
+}
+
+scalar! { "Probability that the true value is inside the tolerance; NaN limit means absent.", rm_gum_conformity_probability, rm_gum_conformity_probability_f32, conf_probability, y, u, nu, lower, upper }
+scalar! { "Probability that the true value is outside the tolerance; NaN limit means absent.", rm_gum_nonconformance_probability, rm_gum_nonconformance_probability_f32, nonconf_probability, y, u, nu, lower, upper }
+scalar_pair! { "Acceptance limits for a minimum conformity probability; out holds lower and upper.", rm_gum_acceptance_limits, rm_gum_acceptance_limits_f32, ricemath_gum::conformity::acceptance_limits, lower, upper, u, min_probability }
+scalar! { "Simple guard band width.", rm_gum_guard_band_simple, rm_gum_guard_band_simple_f32, ricemath_gum::conformity::guard_band_simple, expanded_uncertainty, multiplier }
+scalar_pair! { "Acceptance limits from a guard band; out holds lower and upper.", rm_gum_acceptance_limits_guarded, rm_gum_acceptance_limits_guarded_f32, ricemath_gum::conformity::acceptance_limits_guarded, lower, upper, w }
+extra_decision!(rm_gum_conformity_decision, rm_gum_conformity_decision_f32);
+scalar! { "Measurement capability index.", rm_gum_measurement_capability_index, rm_gum_measurement_capability_index_f32, ricemath_gum::conformity::measurement_capability_index, lower, upper, u }
+scalar! { "Test uncertainty ratio.", rm_gum_test_uncertainty_ratio, rm_gum_test_uncertainty_ratio_f32, ricemath_gum::conformity::test_uncertainty_ratio, lower, upper, expanded_uncertainty }
+scalar! { "Consumer risk; NaN limit means absent.", rm_gum_consumer_risk, rm_gum_consumer_risk_f32, consumer, y0, u0, lower, upper, a_lower, a_upper, u_m }
+scalar! { "Producer risk; NaN limit means absent.", rm_gum_producer_risk, rm_gum_producer_risk_f32, producer, y0, u0, lower, upper, a_lower, a_upper, u_m }
+scalar! { "En number from expanded uncertainties.", rm_gum_en_number, rm_gum_en_number_f32, ricemath_gum::comparison::en_number, x, expanded_u_x, x_ref, expanded_u_ref }
+scalar! { "Zeta score.", rm_gum_zeta_score, rm_gum_zeta_score_f32, ricemath_gum::comparison::zeta_score, x, u_x, x_ref, u_ref }
+scalar! { "Z score.", rm_gum_z_score, rm_gum_z_score_f32, ricemath_gum::comparison::z_score, x, assigned, sigma_pt }
+scalar! { "Z prime score.", rm_gum_z_prime_score, rm_gum_z_prime_score_f32, ricemath_gum::comparison::z_prime_score, x, assigned, sigma_pt, u_assigned }
+extra_score_class!(rm_gum_score_class, rm_gum_score_class_f32);
+scalar_triple! { "Degree of equivalence; out holds d, `u_d` and 2 `u_d`.", rm_gum_degree_of_equivalence, rm_gum_degree_of_equivalence_f32, ricemath_gum::comparison::degree_of_equivalence, x, u_x, x_ref, u_ref, covariance }
+scalar_triple! { "Pairwise degree of equivalence; out holds d, `u_d` and 2 `u_d`.", rm_gum_pairwise_degree_of_equivalence, rm_gum_pairwise_degree_of_equivalence_f32, ricemath_gum::comparison::pairwise_degree_of_equivalence, x_i, u_i, x_j, u_j }
+extra_degree_to_mean!(
+    rm_gum_degree_of_equivalence_to_weighted_mean,
+    rm_gum_degree_of_equivalence_to_weighted_mean_f32
+);
+slices_triple! { "Consistency chi square; out holds chi square, degrees of freedom and p.", rm_gum_consistency_chi_square, rm_gum_consistency_chi_square_f32, chi_square, values, values_len, uncertainties, uncertainties_len }
+slices_triple! { "DerSimonian-Laird consensus; out holds mean, its uncertainty and tau squared.", rm_gum_consensus_dersimonian_laird, rm_gum_consensus_dersimonian_laird_f32, dl_consensus, values, values_len, uncertainties, uncertainties_len }
+slices_triple! { "Mandel-Paule consensus; out holds mean, its uncertainty and tau squared.", rm_gum_consensus_mandel_paule, rm_gum_consensus_mandel_paule_f32, mp_consensus, values, values_len, uncertainties, uncertainties_len }
+fn dl_consensus<T: Float>(v: &[T], u: &[T]) -> Result<[T; 3], Error> {
+    ricemath_gum::comparison::consensus_dersimonian_laird(v, u).map(|(a, b, c)| [a, b, c])
+}
+fn mp_consensus<T: Float>(v: &[T], u: &[T]) -> Result<[T; 3], Error> {
+    ricemath_gum::comparison::consensus_mandel_paule(v, u).map(|(a, b, c)| [a, b, c])
+}
+
 #[cfg(test)]
 mod tests {
     #[test]

@@ -30,6 +30,17 @@ CONSTANTS = [
     "RM_GUM_MAX_INPUTS",
 ]
 KINDS = {"double": "c_double", "float": "c_float"}
+# Functions whose out argument is an array of two or three reals.
+ARRAY_OUT = (
+    "acceptance_limits",
+    "acceptance_limits_guarded",
+    "degree_of_equivalence",
+    "pairwise_degree_of_equivalence",
+    "degree_of_equivalence_to_weighted_mean",
+    "consistency_chi_square",
+    "consensus_dersimonian_laird",
+    "consensus_mandel_paule",
+)
 
 
 def _real_decl(k: str, nm: str, ptr: str | None, const: str | None, *, is_array: bool) -> str:
@@ -49,6 +60,7 @@ def _one_decl(ty: str, nm: str, ptr: str | None, const: str | None, *, is_array:
         "void": f"type(c_ptr), value :: {nm}",
         "size_t": f"integer(c_size_t), value :: {nm}",
         "uint64_t": f"integer(c_int64_t), value :: {nm}",
+        "int32_t": "integer(c_int32_t), " + (f"intent(out) :: {nm}" if ptr else f"value :: {nm}"),
         "uint32_t": "integer(c_int32_t), " + (f"intent(out) :: {nm}" if ptr else f"value :: {nm}"),
     }
     if nm == "detail":
@@ -66,7 +78,7 @@ def _one_decl(ty: str, nm: str, ptr: str | None, const: str | None, *, is_array:
     raise ValueError(nm)
 
 
-def declare(params: list[str]) -> tuple[list[str], list[str]]:
+def declare(params: list[str], fn: str = "") -> tuple[list[str], list[str]]:
     """Return the dummy argument names and their declarations."""
     names, lines = [], []
     for i, p in enumerate(params):
@@ -74,6 +86,9 @@ def declare(params: list[str]) -> tuple[list[str], list[str]]:
         const, ty, ptr, nm = re.match(r"(const )?(\w+) (\* )?(\w+)$", text).groups()
         nxt = params[i + 1] if i + 1 < len(params) else ""
         is_array = bool(ptr) and re.search(rf"\b{nm}_len$", nxt) is not None
+        short = fn.removeprefix("rm_gum_").removesuffix("_f32")
+        if nm == "out" and ty in KINDS and short in ARRAY_OUT:
+            is_array = True
         names.append(nm)
         try:
             lines.append(_one_decl(ty, nm, ptr, const, is_array=is_array))
@@ -157,7 +172,7 @@ def _plain_interface() -> list[str]:
 
 def _function_interface(fn: str, params: str) -> list[str]:
     """Return the lines of the interface of one C function."""
-    names, lines = declare([x.strip() for x in params.split(",")])
+    names, lines = declare([x.strip() for x in params.split(",")], fn)
     sp = "c_" + fn.removeprefix("rm_gum_")
     derived = sorted({t for ln in lines for t in re.findall(r"type\((rm_\w+)\)", ln)})
     imports = ["c_int32_t", "c_int64_t", "c_size_t", "c_double", "c_float", "c_funptr"]

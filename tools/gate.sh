@@ -615,7 +615,7 @@ step "Fortran: binding builds, replays the fixtures and agrees with the C librar
 mkdir -p target/fortran
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include fortran/tools/c_reference.c target/release/libricemath_gum_capi.a -ldl -lpthread -lm -o target/fortran/c_reference
 target/fortran/c_reference > target/fortran/c_reference.tsv
-(cd fortran && fpm test --link-flag "-Wl,--whole-archive $OLDPWD/target/release/libricemath_gum_capi.a -Wl,--no-whole-archive -ldl -lpthread -lm" -- "$OLDPWD/tests/fixtures/values.tsv" "$OLDPWD/target/fortran/c_reference.tsv")
+(cd fortran && fpm test --link-flag "-Wl,--whole-archive $OLDPWD/target/release/libricemath_gum_capi.a -Wl,--no-whole-archive -ldl -lpthread -lm" -- "$OLDPWD/tests/fixtures/values.tsv" "$OLDPWD/target/fortran/c_reference.tsv" "$OLDPWD/tests/data/conformity.tsv" "$OLDPWD/tests/data/comparison.tsv")
 (cd fortran && fpm run --example example --link-flag "-Wl,--whole-archive $OLDPWD/target/release/libricemath_gum_capi.a -Wl,--no-whole-archive -ldl -lpthread -lm")
 
 step "Python: ruff check and ruff format --check (python/)"

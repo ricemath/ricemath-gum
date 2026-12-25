@@ -1468,4 +1468,7 @@ MATLAB and its licence are not available to the gate; this build is not
 gate-tested. MATLAB `checkcode` is an owner step (D54). The Octave package
 builder is for Octave; MATLAB uses the source paths and its own MEX binary.
 
+## Conformity and comparison
 
+MATLAB and Octave does not have the conformity and comparison functions yet. The C library has them. The next row adds them to MATLAB and Octave.
+Use the C library, Python, R, C#, Java or Fortran for these functions now.

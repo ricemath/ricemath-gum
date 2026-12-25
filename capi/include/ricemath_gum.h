@@ -179,6 +179,69 @@ int32_t rm_gum_uncertainty_budget_f32(rm_gum_taylor_fn_f32 model, void *model_ct
 /* Monte carlo fixed correlated; delegates to the core. */
 int32_t rm_gum_monte_carlo_fixed_correlated(rm_gum_model_fn model, void *model_ctx, const double *mean, size_t mean_len, const double *v, size_t v_len, rm_gum_random_fn rng, void *rng_ctx, double p, double *work, size_t work_len, double *values, size_t values_len, rm_gum_mc_summary_values *out, rm_gum_error_detail *detail);
 int32_t rm_gum_monte_carlo_fixed_correlated_f32(rm_gum_model_fn_f32 model, void *model_ctx, const float *mean, size_t mean_len, const float *v, size_t v_len, rm_gum_random_fn rng, void *rng_ctx, float p, float *work, size_t work_len, float *values, size_t values_len, rm_gum_mc_summary_values_f32 *out, rm_gum_error_detail *detail);
+/* Probability that the true value is inside the tolerance; NaN limit means absent. */
+int32_t rm_gum_conformity_probability(double y, double u, double nu, double lower, double upper, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_conformity_probability_f32(float y, float u, float nu, float lower, float upper, float *out, rm_gum_error_detail *detail);
+/* Probability that the true value is outside the tolerance; NaN limit means absent. */
+int32_t rm_gum_nonconformance_probability(double y, double u, double nu, double lower, double upper, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_nonconformance_probability_f32(float y, float u, float nu, float lower, float upper, float *out, rm_gum_error_detail *detail);
+/* Acceptance limits for a minimum conformity probability; out holds lower and upper. */
+int32_t rm_gum_acceptance_limits(double lower, double upper, double u, double min_probability, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_acceptance_limits_f32(float lower, float upper, float u, float min_probability, float *out, rm_gum_error_detail *detail);
+/* Simple guard band width. */
+int32_t rm_gum_guard_band_simple(double expanded_uncertainty, double multiplier, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_guard_band_simple_f32(float expanded_uncertainty, float multiplier, float *out, rm_gum_error_detail *detail);
+/* Acceptance limits from a guard band; out holds lower and upper. */
+int32_t rm_gum_acceptance_limits_guarded(double lower, double upper, double w, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_acceptance_limits_guarded_f32(float lower, float upper, float w, float *out, rm_gum_error_detail *detail);
+/* Conformity decision; rule 0 simple acceptance, 1 guard band (parameter w), 2 minimum probability (parameter p). Decision 0 accept, 1 reject. */
+int32_t rm_gum_conformity_decision(double y, double u, double lower, double upper, int32_t rule, double parameter, int32_t *out_decision, double *out_probability, rm_gum_error_detail *detail);
+int32_t rm_gum_conformity_decision_f32(float y, float u, float lower, float upper, int32_t rule, float parameter, int32_t *out_decision, float *out_probability, rm_gum_error_detail *detail);
+/* Measurement capability index. */
+int32_t rm_gum_measurement_capability_index(double lower, double upper, double u, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_measurement_capability_index_f32(float lower, float upper, float u, float *out, rm_gum_error_detail *detail);
+/* Test uncertainty ratio. */
+int32_t rm_gum_test_uncertainty_ratio(double lower, double upper, double expanded_uncertainty, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_test_uncertainty_ratio_f32(float lower, float upper, float expanded_uncertainty, float *out, rm_gum_error_detail *detail);
+/* Consumer risk; NaN limit means absent. */
+int32_t rm_gum_consumer_risk(double y0, double u0, double lower, double upper, double a_lower, double a_upper, double u_m, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_consumer_risk_f32(float y0, float u0, float lower, float upper, float a_lower, float a_upper, float u_m, float *out, rm_gum_error_detail *detail);
+/* Producer risk; NaN limit means absent. */
+int32_t rm_gum_producer_risk(double y0, double u0, double lower, double upper, double a_lower, double a_upper, double u_m, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_producer_risk_f32(float y0, float u0, float lower, float upper, float a_lower, float a_upper, float u_m, float *out, rm_gum_error_detail *detail);
+/* En number from expanded uncertainties. */
+int32_t rm_gum_en_number(double x, double expanded_u_x, double x_ref, double expanded_u_ref, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_en_number_f32(float x, float expanded_u_x, float x_ref, float expanded_u_ref, float *out, rm_gum_error_detail *detail);
+/* Zeta score. */
+int32_t rm_gum_zeta_score(double x, double u_x, double x_ref, double u_ref, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_zeta_score_f32(float x, float u_x, float x_ref, float u_ref, float *out, rm_gum_error_detail *detail);
+/* Z score. */
+int32_t rm_gum_z_score(double x, double assigned, double sigma_pt, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_z_score_f32(float x, float assigned, float sigma_pt, float *out, rm_gum_error_detail *detail);
+/* Z prime score. */
+int32_t rm_gum_z_prime_score(double x, double assigned, double sigma_pt, double u_assigned, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_z_prime_score_f32(float x, float assigned, float sigma_pt, float u_assigned, float *out, rm_gum_error_detail *detail);
+/* Score class; kind 0 En, 1 zeta, 2 z, 3 z prime; out 0 satisfactory, 1 questionable, 2 unsatisfactory. */
+int32_t rm_gum_score_class(double score, int32_t kind, int32_t *out, rm_gum_error_detail *detail);
+int32_t rm_gum_score_class_f32(float score, int32_t kind, int32_t *out, rm_gum_error_detail *detail);
+/* Degree of equivalence; out holds d, `u_d` and 2 `u_d`. */
+int32_t rm_gum_degree_of_equivalence(double x, double u_x, double x_ref, double u_ref, double covariance, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_degree_of_equivalence_f32(float x, float u_x, float x_ref, float u_ref, float covariance, float *out, rm_gum_error_detail *detail);
+/* Pairwise degree of equivalence; out holds d, `u_d` and 2 `u_d`. */
+int32_t rm_gum_pairwise_degree_of_equivalence(double x_i, double u_i, double x_j, double u_j, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_pairwise_degree_of_equivalence_f32(float x_i, float u_i, float x_j, float u_j, float *out, rm_gum_error_detail *detail);
+/* Degree of equivalence to the weighted mean; out holds d, `u_d` and 2 `u_d`. */
+int32_t rm_gum_degree_of_equivalence_to_weighted_mean(const double *values, size_t values_len, const double *uncertainties, size_t uncertainties_len, size_t i, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_degree_of_equivalence_to_weighted_mean_f32(const float *values, size_t values_len, const float *uncertainties, size_t uncertainties_len, size_t i, float *out, rm_gum_error_detail *detail);
+/* Consistency chi square; out holds chi square, degrees of freedom and p. */
+int32_t rm_gum_consistency_chi_square(const double *values, size_t values_len, const double *uncertainties, size_t uncertainties_len, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_consistency_chi_square_f32(const float *values, size_t values_len, const float *uncertainties, size_t uncertainties_len, float *out, rm_gum_error_detail *detail);
+/* DerSimonian-Laird consensus; out holds mean, its uncertainty and tau squared. */
+int32_t rm_gum_consensus_dersimonian_laird(const double *values, size_t values_len, const double *uncertainties, size_t uncertainties_len, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_consensus_dersimonian_laird_f32(const float *values, size_t values_len, const float *uncertainties, size_t uncertainties_len, float *out, rm_gum_error_detail *detail);
+/* Mandel-Paule consensus; out holds mean, its uncertainty and tau squared. */
+int32_t rm_gum_consensus_mandel_paule(const double *values, size_t values_len, const double *uncertainties, size_t uncertainties_len, double *out, rm_gum_error_detail *detail);
+int32_t rm_gum_consensus_mandel_paule_f32(const float *values, size_t values_len, const float *uncertainties, size_t uncertainties_len, float *out, rm_gum_error_detail *detail);
 #ifdef __cplusplus
 }
 #endif

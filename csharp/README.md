@@ -980,3 +980,11 @@ The source is at <https://github.com/ricemath/ricemath-gum/tree/main/csharp> . R
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Conformity and comparison
+
+`Gum.ConformityProbability`, `Gum.ConformityDecision`, `Gum.EnNumber`, `Gum.ZetaScore`, `Gum.DegreeOfEquivalence`,
+`Gum.ConsensusDersimonianLaird` and the other functions of the C library page are methods of `Gum`, for `double` and `float`.
+An absent limit is `null`. The rule is `Gum.ConformityRule`, the score kind is `Gum.ScoreKind`, the class is `Gum.ScoreRating`.
+A function with several results returns a tuple. Example: `Gum.EnNumber(1.0, 2.0, 0.0, 2.0)` is 0.35355339.
+A rejected input throws `GumException` with the kind `InvalidInput`.

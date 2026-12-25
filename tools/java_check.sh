@@ -14,7 +14,7 @@ mapfile -t sources < <(find java/src -name '*.java' | sort)
 javac -Xlint:all,-restricted -Werror -d "$OUT" "${sources[@]}"
 LIB="target/release/libricemath_gum_capi.so"
 [ -f "$LIB" ] || LIB="target/release/libricemath_gum_capi.dylib"
-for test in CoverageTest ReplayTest ErrorsTest ThreadsTest; do
+for test in CoverageTest ReplayTest ConformityTest ErrorsTest ThreadsTest; do
   printf 'java: %s\n' "$test"
   timeout 55 java -Dricemath.gum.lib="$LIB" --enable-native-access=ALL-UNNAMED \
     -cp "$OUT" "com.ricemath.gum.$test"

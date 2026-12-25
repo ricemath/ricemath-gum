@@ -1856,4 +1856,500 @@ public final class Gum {
         }
     }
 
+    // conformity and comparison functions
+    /** The decision rule of {@code conformityDecision}: simple acceptance, guard band (parameter w) or minimum probability (parameter p). */
+    public enum Rule { SIMPLE_ACCEPTANCE, GUARD_BAND, MIN_PROBABILITY }
+
+    /** The kind of a laboratory comparison score. */
+    public enum Kind { EN, ZETA, Z, Z_PRIME }
+
+    /** The class of a score. */
+    public enum ScoreClass { SATISFACTORY, QUESTIONABLE, UNSATISFACTORY }
+
+    /** A conformity decision with its conformity probability. */
+    public record ConformityDecision(boolean accept, double probability) { }
+
+    /** A conformity decision with its conformity probability, 32-bit form. */
+    public record ConformityDecisionF32(boolean accept, float probability) { }
+
+
+    /** Probability that the true value is inside the tolerance. */
+    public static double conformityProbability(final double y, final double u, final double nu, final Double lower, final Double upper) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 8);
+            final int _status = Native.call("rm_gum_conformity_probability", "dddddpp", y, u, nu, lower == null ? Double.NaN : lower, upper == null ? Double.NaN : upper, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /** Probability that the true value is inside the tolerance. */
+    public static float conformityProbability(final float y, final float u, final float nu, final Float lower, final Float upper) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final int _status = Native.call("rm_gum_conformity_probability_f32", "fffffpp", y, u, nu, lower == null ? Float.NaN : lower, upper == null ? Float.NaN : upper, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /** Probability that the true value is outside the tolerance. */
+    public static double nonconformanceProbability(final double y, final double u, final double nu, final Double lower, final Double upper) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 8);
+            final int _status = Native.call("rm_gum_nonconformance_probability", "dddddpp", y, u, nu, lower == null ? Double.NaN : lower, upper == null ? Double.NaN : upper, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /** Probability that the true value is outside the tolerance. */
+    public static float nonconformanceProbability(final float y, final float u, final float nu, final Float lower, final Float upper) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final int _status = Native.call("rm_gum_nonconformance_probability_f32", "fffffpp", y, u, nu, lower == null ? Float.NaN : lower, upper == null ? Float.NaN : upper, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /** Acceptance limits for a minimum conformity probability. */
+    public static double[] acceptanceLimits(final double lower, final double upper, final double u, final double minProbability) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 16);
+            final int _status = Native.call("rm_gum_acceptance_limits", "ddddpp", lower, upper, u, minProbability, _out, _detail);
+            Native.check(_status, _detail);
+            return new double[] {_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), _out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1)};
+        }
+    }
+
+    /** Acceptance limits for a minimum conformity probability. */
+    public static float[] acceptanceLimits(final float lower, final float upper, final float u, final float minProbability) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 8);
+            final int _status = Native.call("rm_gum_acceptance_limits_f32", "ffffpp", lower, upper, u, minProbability, _out, _detail);
+            Native.check(_status, _detail);
+            return new float[] {_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), _out.getAtIndex(ValueLayout.JAVA_FLOAT, 1)};
+        }
+    }
+
+    /** Simple guard band width. */
+    public static double guardBandSimple(final double expandedUncertainty, final double multiplier) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 8);
+            final int _status = Native.call("rm_gum_guard_band_simple", "ddpp", expandedUncertainty, multiplier, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /** Simple guard band width. */
+    public static float guardBandSimple(final float expandedUncertainty, final float multiplier) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final int _status = Native.call("rm_gum_guard_band_simple_f32", "ffpp", expandedUncertainty, multiplier, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /** Acceptance limits from a guard band. */
+    public static double[] acceptanceLimitsGuarded(final double lower, final double upper, final double w) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 16);
+            final int _status = Native.call("rm_gum_acceptance_limits_guarded", "dddpp", lower, upper, w, _out, _detail);
+            Native.check(_status, _detail);
+            return new double[] {_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), _out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1)};
+        }
+    }
+
+    /** Acceptance limits from a guard band. */
+    public static float[] acceptanceLimitsGuarded(final float lower, final float upper, final float w) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 8);
+            final int _status = Native.call("rm_gum_acceptance_limits_guarded_f32", "fffpp", lower, upper, w, _out, _detail);
+            Native.check(_status, _detail);
+            return new float[] {_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), _out.getAtIndex(ValueLayout.JAVA_FLOAT, 1)};
+        }
+    }
+
+    /** Conformity decision under a decision rule. */
+    public static ConformityDecision conformityDecision(final double y, final double u, final Double lower, final Double upper, final Rule rule, final double parameter) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final MemorySegment _prob = Native.bytes(_arena, 8);
+            final int _status = Native.call("rm_gum_conformity_decision", "ddddidppp", y, u, lower == null ? Double.NaN : lower, upper == null ? Double.NaN : upper, rule.ordinal(), parameter, _out, _prob, _detail);
+            Native.check(_status, _detail);
+            return new ConformityDecision(_out.get(ValueLayout.JAVA_INT, 0) == 0, _prob.get(ValueLayout.JAVA_DOUBLE, 0));
+        }
+    }
+
+    /** Conformity decision under a decision rule. */
+    public static ConformityDecisionF32 conformityDecision(final float y, final float u, final Float lower, final Float upper, final Rule rule, final float parameter) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final MemorySegment _prob = Native.bytes(_arena, 4);
+            final int _status = Native.call("rm_gum_conformity_decision_f32", "ffffifppp", y, u, lower == null ? Float.NaN : lower, upper == null ? Float.NaN : upper, rule.ordinal(), parameter, _out, _prob, _detail);
+            Native.check(_status, _detail);
+            return new ConformityDecisionF32(_out.get(ValueLayout.JAVA_INT, 0) == 0, _prob.get(ValueLayout.JAVA_FLOAT, 0));
+        }
+    }
+
+    /** Measurement capability index. */
+    public static double measurementCapabilityIndex(final double lower, final double upper, final double u) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 8);
+            final int _status = Native.call("rm_gum_measurement_capability_index", "dddpp", lower, upper, u, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /** Measurement capability index. */
+    public static float measurementCapabilityIndex(final float lower, final float upper, final float u) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final int _status = Native.call("rm_gum_measurement_capability_index_f32", "fffpp", lower, upper, u, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /** Test uncertainty ratio. */
+    public static double testUncertaintyRatio(final double lower, final double upper, final double expandedUncertainty) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 8);
+            final int _status = Native.call("rm_gum_test_uncertainty_ratio", "dddpp", lower, upper, expandedUncertainty, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /** Test uncertainty ratio. */
+    public static float testUncertaintyRatio(final float lower, final float upper, final float expandedUncertainty) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final int _status = Native.call("rm_gum_test_uncertainty_ratio_f32", "fffpp", lower, upper, expandedUncertainty, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /** Consumer risk. */
+    public static double consumerRisk(final double y0, final double u0, final Double lower, final Double upper, final Double aLower, final Double aUpper, final double uM) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 8);
+            final int _status = Native.call("rm_gum_consumer_risk", "dddddddpp", y0, u0, lower == null ? Double.NaN : lower, upper == null ? Double.NaN : upper, aLower == null ? Double.NaN : aLower, aUpper == null ? Double.NaN : aUpper, uM, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /** Consumer risk. */
+    public static float consumerRisk(final float y0, final float u0, final Float lower, final Float upper, final Float aLower, final Float aUpper, final float uM) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final int _status = Native.call("rm_gum_consumer_risk_f32", "fffffffpp", y0, u0, lower == null ? Float.NaN : lower, upper == null ? Float.NaN : upper, aLower == null ? Float.NaN : aLower, aUpper == null ? Float.NaN : aUpper, uM, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /** Producer risk. */
+    public static double producerRisk(final double y0, final double u0, final Double lower, final Double upper, final Double aLower, final Double aUpper, final double uM) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 8);
+            final int _status = Native.call("rm_gum_producer_risk", "dddddddpp", y0, u0, lower == null ? Double.NaN : lower, upper == null ? Double.NaN : upper, aLower == null ? Double.NaN : aLower, aUpper == null ? Double.NaN : aUpper, uM, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /** Producer risk. */
+    public static float producerRisk(final float y0, final float u0, final Float lower, final Float upper, final Float aLower, final Float aUpper, final float uM) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final int _status = Native.call("rm_gum_producer_risk_f32", "fffffffpp", y0, u0, lower == null ? Float.NaN : lower, upper == null ? Float.NaN : upper, aLower == null ? Float.NaN : aLower, aUpper == null ? Float.NaN : aUpper, uM, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /** En number from expanded uncertainties. */
+    public static double enNumber(final double x, final double expandedUX, final double xRef, final double expandedURef) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 8);
+            final int _status = Native.call("rm_gum_en_number", "ddddpp", x, expandedUX, xRef, expandedURef, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /** En number from expanded uncertainties. */
+    public static float enNumber(final float x, final float expandedUX, final float xRef, final float expandedURef) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final int _status = Native.call("rm_gum_en_number_f32", "ffffpp", x, expandedUX, xRef, expandedURef, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /** Zeta score. */
+    public static double zetaScore(final double x, final double uX, final double xRef, final double uRef) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 8);
+            final int _status = Native.call("rm_gum_zeta_score", "ddddpp", x, uX, xRef, uRef, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /** Zeta score. */
+    public static float zetaScore(final float x, final float uX, final float xRef, final float uRef) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final int _status = Native.call("rm_gum_zeta_score_f32", "ffffpp", x, uX, xRef, uRef, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /** Z score. */
+    public static double zScore(final double x, final double assigned, final double sigmaPt) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 8);
+            final int _status = Native.call("rm_gum_z_score", "dddpp", x, assigned, sigmaPt, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /** Z score. */
+    public static float zScore(final float x, final float assigned, final float sigmaPt) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final int _status = Native.call("rm_gum_z_score_f32", "fffpp", x, assigned, sigmaPt, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /** Z prime score. */
+    public static double zPrimeScore(final double x, final double assigned, final double sigmaPt, final double uAssigned) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 8);
+            final int _status = Native.call("rm_gum_z_prime_score", "ddddpp", x, assigned, sigmaPt, uAssigned, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+
+    /** Z prime score. */
+    public static float zPrimeScore(final float x, final float assigned, final float sigmaPt, final float uAssigned) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final int _status = Native.call("rm_gum_z_prime_score_f32", "ffffpp", x, assigned, sigmaPt, uAssigned, _out, _detail);
+            Native.check(_status, _detail);
+            return _out.get(ValueLayout.JAVA_FLOAT, 0);
+        }
+    }
+
+    /** Class of a score. */
+    public static ScoreClass scoreClass(final double score, final Kind kind) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final int _status = Native.call("rm_gum_score_class", "dipp", score, kind.ordinal(), _out, _detail);
+            Native.check(_status, _detail);
+            return ScoreClass.values()[_out.get(ValueLayout.JAVA_INT, 0)];
+        }
+    }
+
+    /** Class of a score. */
+    public static ScoreClass scoreClass(final float score, final Kind kind) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 4);
+            final int _status = Native.call("rm_gum_score_class_f32", "fipp", score, kind.ordinal(), _out, _detail);
+            Native.check(_status, _detail);
+            return ScoreClass.values()[_out.get(ValueLayout.JAVA_INT, 0)];
+        }
+    }
+
+    /** Degree of equivalence: d, u_d and 2 u_d. */
+    public static double[] degreeOfEquivalence(final double x, final double uX, final double xRef, final double uRef, final double covariance) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 24);
+            final int _status = Native.call("rm_gum_degree_of_equivalence", "dddddpp", x, uX, xRef, uRef, covariance, _out, _detail);
+            Native.check(_status, _detail);
+            return new double[] {_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), _out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1), _out.getAtIndex(ValueLayout.JAVA_DOUBLE, 2)};
+        }
+    }
+
+    /** Degree of equivalence: d, u_d and 2 u_d. */
+    public static float[] degreeOfEquivalence(final float x, final float uX, final float xRef, final float uRef, final float covariance) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 12);
+            final int _status = Native.call("rm_gum_degree_of_equivalence_f32", "fffffpp", x, uX, xRef, uRef, covariance, _out, _detail);
+            Native.check(_status, _detail);
+            return new float[] {_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), _out.getAtIndex(ValueLayout.JAVA_FLOAT, 1), _out.getAtIndex(ValueLayout.JAVA_FLOAT, 2)};
+        }
+    }
+
+    /** Pairwise degree of equivalence: d, u_d and 2 u_d. */
+    public static double[] pairwiseDegreeOfEquivalence(final double xI, final double uI, final double xJ, final double uJ) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 24);
+            final int _status = Native.call("rm_gum_pairwise_degree_of_equivalence", "ddddpp", xI, uI, xJ, uJ, _out, _detail);
+            Native.check(_status, _detail);
+            return new double[] {_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), _out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1), _out.getAtIndex(ValueLayout.JAVA_DOUBLE, 2)};
+        }
+    }
+
+    /** Pairwise degree of equivalence: d, u_d and 2 u_d. */
+    public static float[] pairwiseDegreeOfEquivalence(final float xI, final float uI, final float xJ, final float uJ) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _out = Native.bytes(_arena, 12);
+            final int _status = Native.call("rm_gum_pairwise_degree_of_equivalence_f32", "ffffpp", xI, uI, xJ, uJ, _out, _detail);
+            Native.check(_status, _detail);
+            return new float[] {_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), _out.getAtIndex(ValueLayout.JAVA_FLOAT, 1), _out.getAtIndex(ValueLayout.JAVA_FLOAT, 2)};
+        }
+    }
+
+    /** Degree of equivalence to the weighted mean: d, u_d and 2 u_d. */
+    public static double[] degreeOfEquivalenceToWeightedMean(final double[] values, final double[] uncertainties, final long i) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _values = Native.in(_arena, values);
+            final MemorySegment _uncertainties = Native.in(_arena, uncertainties);
+            final MemorySegment _out = Native.bytes(_arena, 24);
+            final int _status = Native.call("rm_gum_degree_of_equivalence_to_weighted_mean", "plpllpp", _values, (long) values.length, _uncertainties, (long) uncertainties.length, i, _out, _detail);
+            Native.check(_status, _detail);
+            return new double[] {_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), _out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1), _out.getAtIndex(ValueLayout.JAVA_DOUBLE, 2)};
+        }
+    }
+
+    /** Degree of equivalence to the weighted mean: d, u_d and 2 u_d. */
+    public static float[] degreeOfEquivalenceToWeightedMean(final float[] values, final float[] uncertainties, final long i) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _values = Native.in(_arena, values);
+            final MemorySegment _uncertainties = Native.in(_arena, uncertainties);
+            final MemorySegment _out = Native.bytes(_arena, 12);
+            final int _status = Native.call("rm_gum_degree_of_equivalence_to_weighted_mean_f32", "plpllpp", _values, (long) values.length, _uncertainties, (long) uncertainties.length, i, _out, _detail);
+            Native.check(_status, _detail);
+            return new float[] {_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), _out.getAtIndex(ValueLayout.JAVA_FLOAT, 1), _out.getAtIndex(ValueLayout.JAVA_FLOAT, 2)};
+        }
+    }
+
+    /** Consistency chi square: chi square, degrees of freedom and p. */
+    public static double[] consistencyChiSquare(final double[] values, final double[] uncertainties) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _values = Native.in(_arena, values);
+            final MemorySegment _uncertainties = Native.in(_arena, uncertainties);
+            final MemorySegment _out = Native.bytes(_arena, 24);
+            final int _status = Native.call("rm_gum_consistency_chi_square", "plplpp", _values, (long) values.length, _uncertainties, (long) uncertainties.length, _out, _detail);
+            Native.check(_status, _detail);
+            return new double[] {_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), _out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1), _out.getAtIndex(ValueLayout.JAVA_DOUBLE, 2)};
+        }
+    }
+
+    /** Consistency chi square: chi square, degrees of freedom and p. */
+    public static float[] consistencyChiSquare(final float[] values, final float[] uncertainties) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _values = Native.in(_arena, values);
+            final MemorySegment _uncertainties = Native.in(_arena, uncertainties);
+            final MemorySegment _out = Native.bytes(_arena, 12);
+            final int _status = Native.call("rm_gum_consistency_chi_square_f32", "plplpp", _values, (long) values.length, _uncertainties, (long) uncertainties.length, _out, _detail);
+            Native.check(_status, _detail);
+            return new float[] {_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), _out.getAtIndex(ValueLayout.JAVA_FLOAT, 1), _out.getAtIndex(ValueLayout.JAVA_FLOAT, 2)};
+        }
+    }
+
+    /** DerSimonian-Laird consensus: mean, its uncertainty and tau squared. */
+    public static double[] consensusDersimonianLaird(final double[] values, final double[] uncertainties) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _values = Native.in(_arena, values);
+            final MemorySegment _uncertainties = Native.in(_arena, uncertainties);
+            final MemorySegment _out = Native.bytes(_arena, 24);
+            final int _status = Native.call("rm_gum_consensus_dersimonian_laird", "plplpp", _values, (long) values.length, _uncertainties, (long) uncertainties.length, _out, _detail);
+            Native.check(_status, _detail);
+            return new double[] {_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), _out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1), _out.getAtIndex(ValueLayout.JAVA_DOUBLE, 2)};
+        }
+    }
+
+    /** DerSimonian-Laird consensus: mean, its uncertainty and tau squared. */
+    public static float[] consensusDersimonianLaird(final float[] values, final float[] uncertainties) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _values = Native.in(_arena, values);
+            final MemorySegment _uncertainties = Native.in(_arena, uncertainties);
+            final MemorySegment _out = Native.bytes(_arena, 12);
+            final int _status = Native.call("rm_gum_consensus_dersimonian_laird_f32", "plplpp", _values, (long) values.length, _uncertainties, (long) uncertainties.length, _out, _detail);
+            Native.check(_status, _detail);
+            return new float[] {_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), _out.getAtIndex(ValueLayout.JAVA_FLOAT, 1), _out.getAtIndex(ValueLayout.JAVA_FLOAT, 2)};
+        }
+    }
+
+    /** Mandel-Paule consensus: mean, its uncertainty and tau squared. */
+    public static double[] consensusMandelPaule(final double[] values, final double[] uncertainties) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _values = Native.in(_arena, values);
+            final MemorySegment _uncertainties = Native.in(_arena, uncertainties);
+            final MemorySegment _out = Native.bytes(_arena, 24);
+            final int _status = Native.call("rm_gum_consensus_mandel_paule", "plplpp", _values, (long) values.length, _uncertainties, (long) uncertainties.length, _out, _detail);
+            Native.check(_status, _detail);
+            return new double[] {_out.getAtIndex(ValueLayout.JAVA_DOUBLE, 0), _out.getAtIndex(ValueLayout.JAVA_DOUBLE, 1), _out.getAtIndex(ValueLayout.JAVA_DOUBLE, 2)};
+        }
+    }
+
+    /** Mandel-Paule consensus: mean, its uncertainty and tau squared. */
+    public static float[] consensusMandelPaule(final float[] values, final float[] uncertainties) {
+        try (Arena _arena = Arena.ofConfined()) {
+            final MemorySegment _detail = Native.detail(_arena);
+            final MemorySegment _values = Native.in(_arena, values);
+            final MemorySegment _uncertainties = Native.in(_arena, uncertainties);
+            final MemorySegment _out = Native.bytes(_arena, 12);
+            final int _status = Native.call("rm_gum_consensus_mandel_paule_f32", "plplpp", _values, (long) values.length, _uncertainties, (long) uncertainties.length, _out, _detail);
+            Native.check(_status, _detail);
+            return new float[] {_out.getAtIndex(ValueLayout.JAVA_FLOAT, 0), _out.getAtIndex(ValueLayout.JAVA_FLOAT, 1), _out.getAtIndex(ValueLayout.JAVA_FLOAT, 2)};
+        }
+    }
 }

@@ -12,6 +12,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../tests/Program.cs" />
+    <Compile Include="../tests/ConformityTests.cs" />
     <PackageReference Include="RiceMath.Gum" Version="$(GumVersion)" />
   </ItemGroup>
 </Project>

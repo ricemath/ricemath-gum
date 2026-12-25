@@ -246,3 +246,10 @@ GUM.TYPE_B_RECTANGULAR(2) = 1.15470053838
 GUM.EXPANDED_UNCERTAINTY(0.2,0.95,10) = 0.445627770397
 GUM.NORMAL_QUANTILE(0) = #NUM!
 ```
+
+## Conformity and comparison
+
+The Excel XLL does not have the conformity and comparison functions. The C library has them.
+The reason: the replay of the XLL checks each function against fixture records with an id from 0 to 42. The 21 new functions have no such id, so a UDF for them would have no test.
+The harness lists the 21 names in `not_offered` (`excel-xll/tests/replay.inc`).
+Use the C library, Python, R, C#, Java or Fortran for these functions now.

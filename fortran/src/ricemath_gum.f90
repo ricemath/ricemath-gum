@@ -1365,6 +1365,618 @@ module ricemath_gum
       integer(c_int32_t) :: status
     end function c_monte_carlo_fixed_correlated_f32
   end interface gum_monte_carlo_fixed_correlated
+  interface gum_conformity_probability
+    function c_conformity_probability( &
+      y, u, nu, lower, upper, out, &
+      detail) &
+      bind(c, name="rm_gum_conformity_probability") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: y
+      real(c_double), value :: u
+      real(c_double), value :: nu
+      real(c_double), value :: lower
+      real(c_double), value :: upper
+      real(c_double), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_conformity_probability
+    function c_conformity_probability_f32( &
+      y, u, nu, lower, upper, out, &
+      detail) &
+      bind(c, name="rm_gum_conformity_probability_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: y
+      real(c_float), value :: u
+      real(c_float), value :: nu
+      real(c_float), value :: lower
+      real(c_float), value :: upper
+      real(c_float), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_conformity_probability_f32
+  end interface gum_conformity_probability
+  interface gum_nonconformance_probability
+    function c_nonconformance_probability( &
+      y, u, nu, lower, upper, out, &
+      detail) &
+      bind(c, name="rm_gum_nonconformance_probability") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: y
+      real(c_double), value :: u
+      real(c_double), value :: nu
+      real(c_double), value :: lower
+      real(c_double), value :: upper
+      real(c_double), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_nonconformance_probability
+    function c_nonconformance_probability_f32( &
+      y, u, nu, lower, upper, out, &
+      detail) &
+      bind(c, name="rm_gum_nonconformance_probability_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: y
+      real(c_float), value :: u
+      real(c_float), value :: nu
+      real(c_float), value :: lower
+      real(c_float), value :: upper
+      real(c_float), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_nonconformance_probability_f32
+  end interface gum_nonconformance_probability
+  interface gum_acceptance_limits
+    function c_acceptance_limits( &
+      lower, upper, u, min_probability, out, detail) &
+      bind(c, name="rm_gum_acceptance_limits") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: lower
+      real(c_double), value :: upper
+      real(c_double), value :: u
+      real(c_double), value :: min_probability
+      real(c_double), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_acceptance_limits
+    function c_acceptance_limits_f32( &
+      lower, upper, u, min_probability, out, detail) &
+      bind(c, name="rm_gum_acceptance_limits_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: lower
+      real(c_float), value :: upper
+      real(c_float), value :: u
+      real(c_float), value :: min_probability
+      real(c_float), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_acceptance_limits_f32
+  end interface gum_acceptance_limits
+  interface gum_guard_band_simple
+    function c_guard_band_simple( &
+      expanded_uncertainty, multiplier, out, detail) &
+      bind(c, name="rm_gum_guard_band_simple") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: expanded_uncertainty
+      real(c_double), value :: multiplier
+      real(c_double), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_guard_band_simple
+    function c_guard_band_simple_f32( &
+      expanded_uncertainty, multiplier, out, detail) &
+      bind(c, name="rm_gum_guard_band_simple_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: expanded_uncertainty
+      real(c_float), value :: multiplier
+      real(c_float), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_guard_band_simple_f32
+  end interface gum_guard_band_simple
+  interface gum_acceptance_limits_guarded
+    function c_acceptance_limits_guarded( &
+      lower, upper, w, out, detail) &
+      bind(c, name="rm_gum_acceptance_limits_guarded") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: lower
+      real(c_double), value :: upper
+      real(c_double), value :: w
+      real(c_double), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_acceptance_limits_guarded
+    function c_acceptance_limits_guarded_f32( &
+      lower, upper, w, out, detail) &
+      bind(c, name="rm_gum_acceptance_limits_guarded_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: lower
+      real(c_float), value :: upper
+      real(c_float), value :: w
+      real(c_float), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_acceptance_limits_guarded_f32
+  end interface gum_acceptance_limits_guarded
+  interface gum_conformity_decision
+    function c_conformity_decision( &
+      y, u, lower, upper, rule, parameter, &
+      out_decision, out_probability, detail) &
+      bind(c, name="rm_gum_conformity_decision") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: y
+      real(c_double), value :: u
+      real(c_double), value :: lower
+      real(c_double), value :: upper
+      integer(c_int32_t), value :: rule
+      real(c_double), value :: parameter
+      integer(c_int32_t), intent(out) :: out_decision
+      real(c_double), intent(out) :: out_probability
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_conformity_decision
+    function c_conformity_decision_f32( &
+      y, u, lower, upper, rule, parameter, &
+      out_decision, out_probability, detail) &
+      bind(c, name="rm_gum_conformity_decision_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: y
+      real(c_float), value :: u
+      real(c_float), value :: lower
+      real(c_float), value :: upper
+      integer(c_int32_t), value :: rule
+      real(c_float), value :: parameter
+      integer(c_int32_t), intent(out) :: out_decision
+      real(c_float), intent(out) :: out_probability
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_conformity_decision_f32
+  end interface gum_conformity_decision
+  interface gum_measurement_capability_index
+    function c_measurement_capability_index( &
+      lower, upper, u, out, detail) &
+      bind(c, name="rm_gum_measurement_capability_index") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: lower
+      real(c_double), value :: upper
+      real(c_double), value :: u
+      real(c_double), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_measurement_capability_index
+    function c_measurement_capability_index_f32( &
+      lower, upper, u, out, detail) &
+      bind(c, name="rm_gum_measurement_capability_index_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: lower
+      real(c_float), value :: upper
+      real(c_float), value :: u
+      real(c_float), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_measurement_capability_index_f32
+  end interface gum_measurement_capability_index
+  interface gum_test_uncertainty_ratio
+    function c_test_uncertainty_ratio( &
+      lower, upper, expanded_uncertainty, out, detail) &
+      bind(c, name="rm_gum_test_uncertainty_ratio") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: lower
+      real(c_double), value :: upper
+      real(c_double), value :: expanded_uncertainty
+      real(c_double), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_test_uncertainty_ratio
+    function c_test_uncertainty_ratio_f32( &
+      lower, upper, expanded_uncertainty, out, detail) &
+      bind(c, name="rm_gum_test_uncertainty_ratio_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: lower
+      real(c_float), value :: upper
+      real(c_float), value :: expanded_uncertainty
+      real(c_float), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_test_uncertainty_ratio_f32
+  end interface gum_test_uncertainty_ratio
+  interface gum_consumer_risk
+    function c_consumer_risk( &
+      y0, u0, lower, upper, a_lower, a_upper, &
+      u_m, out, detail) &
+      bind(c, name="rm_gum_consumer_risk") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: y0
+      real(c_double), value :: u0
+      real(c_double), value :: lower
+      real(c_double), value :: upper
+      real(c_double), value :: a_lower
+      real(c_double), value :: a_upper
+      real(c_double), value :: u_m
+      real(c_double), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_consumer_risk
+    function c_consumer_risk_f32( &
+      y0, u0, lower, upper, a_lower, a_upper, &
+      u_m, out, detail) &
+      bind(c, name="rm_gum_consumer_risk_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: y0
+      real(c_float), value :: u0
+      real(c_float), value :: lower
+      real(c_float), value :: upper
+      real(c_float), value :: a_lower
+      real(c_float), value :: a_upper
+      real(c_float), value :: u_m
+      real(c_float), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_consumer_risk_f32
+  end interface gum_consumer_risk
+  interface gum_producer_risk
+    function c_producer_risk( &
+      y0, u0, lower, upper, a_lower, a_upper, &
+      u_m, out, detail) &
+      bind(c, name="rm_gum_producer_risk") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: y0
+      real(c_double), value :: u0
+      real(c_double), value :: lower
+      real(c_double), value :: upper
+      real(c_double), value :: a_lower
+      real(c_double), value :: a_upper
+      real(c_double), value :: u_m
+      real(c_double), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_producer_risk
+    function c_producer_risk_f32( &
+      y0, u0, lower, upper, a_lower, a_upper, &
+      u_m, out, detail) &
+      bind(c, name="rm_gum_producer_risk_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: y0
+      real(c_float), value :: u0
+      real(c_float), value :: lower
+      real(c_float), value :: upper
+      real(c_float), value :: a_lower
+      real(c_float), value :: a_upper
+      real(c_float), value :: u_m
+      real(c_float), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_producer_risk_f32
+  end interface gum_producer_risk
+  interface gum_en_number
+    function c_en_number( &
+      x, expanded_u_x, x_ref, expanded_u_ref, out, detail) &
+      bind(c, name="rm_gum_en_number") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: expanded_u_x
+      real(c_double), value :: x_ref
+      real(c_double), value :: expanded_u_ref
+      real(c_double), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_en_number
+    function c_en_number_f32( &
+      x, expanded_u_x, x_ref, expanded_u_ref, out, detail) &
+      bind(c, name="rm_gum_en_number_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: expanded_u_x
+      real(c_float), value :: x_ref
+      real(c_float), value :: expanded_u_ref
+      real(c_float), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_en_number_f32
+  end interface gum_en_number
+  interface gum_zeta_score
+    function c_zeta_score( &
+      x, u_x, x_ref, u_ref, out, detail) &
+      bind(c, name="rm_gum_zeta_score") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: u_x
+      real(c_double), value :: x_ref
+      real(c_double), value :: u_ref
+      real(c_double), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_zeta_score
+    function c_zeta_score_f32( &
+      x, u_x, x_ref, u_ref, out, detail) &
+      bind(c, name="rm_gum_zeta_score_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: u_x
+      real(c_float), value :: x_ref
+      real(c_float), value :: u_ref
+      real(c_float), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_zeta_score_f32
+  end interface gum_zeta_score
+  interface gum_z_score
+    function c_z_score( &
+      x, assigned, sigma_pt, out, detail) &
+      bind(c, name="rm_gum_z_score") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: assigned
+      real(c_double), value :: sigma_pt
+      real(c_double), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_z_score
+    function c_z_score_f32( &
+      x, assigned, sigma_pt, out, detail) &
+      bind(c, name="rm_gum_z_score_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: assigned
+      real(c_float), value :: sigma_pt
+      real(c_float), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_z_score_f32
+  end interface gum_z_score
+  interface gum_z_prime_score
+    function c_z_prime_score( &
+      x, assigned, sigma_pt, u_assigned, out, detail) &
+      bind(c, name="rm_gum_z_prime_score") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: assigned
+      real(c_double), value :: sigma_pt
+      real(c_double), value :: u_assigned
+      real(c_double), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_z_prime_score
+    function c_z_prime_score_f32( &
+      x, assigned, sigma_pt, u_assigned, out, detail) &
+      bind(c, name="rm_gum_z_prime_score_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: assigned
+      real(c_float), value :: sigma_pt
+      real(c_float), value :: u_assigned
+      real(c_float), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_z_prime_score_f32
+  end interface gum_z_prime_score
+  interface gum_score_class
+    function c_score_class( &
+      score, kind, out, detail) &
+      bind(c, name="rm_gum_score_class") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: score
+      integer(c_int32_t), value :: kind
+      integer(c_int32_t), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_score_class
+    function c_score_class_f32( &
+      score, kind, out, detail) &
+      bind(c, name="rm_gum_score_class_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: score
+      integer(c_int32_t), value :: kind
+      integer(c_int32_t), intent(out) :: out
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_score_class_f32
+  end interface gum_score_class
+  interface gum_degree_of_equivalence
+    function c_degree_of_equivalence( &
+      x, u_x, x_ref, u_ref, covariance, out, &
+      detail) &
+      bind(c, name="rm_gum_degree_of_equivalence") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: x
+      real(c_double), value :: u_x
+      real(c_double), value :: x_ref
+      real(c_double), value :: u_ref
+      real(c_double), value :: covariance
+      real(c_double), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_degree_of_equivalence
+    function c_degree_of_equivalence_f32( &
+      x, u_x, x_ref, u_ref, covariance, out, &
+      detail) &
+      bind(c, name="rm_gum_degree_of_equivalence_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: x
+      real(c_float), value :: u_x
+      real(c_float), value :: x_ref
+      real(c_float), value :: u_ref
+      real(c_float), value :: covariance
+      real(c_float), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_degree_of_equivalence_f32
+  end interface gum_degree_of_equivalence
+  interface gum_pairwise_degree_of_equivalence
+    function c_pairwise_degree_of_equivalence( &
+      x_i, u_i, x_j, u_j, out, detail) &
+      bind(c, name="rm_gum_pairwise_degree_of_equivalence") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), value :: x_i
+      real(c_double), value :: u_i
+      real(c_double), value :: x_j
+      real(c_double), value :: u_j
+      real(c_double), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_pairwise_degree_of_equivalence
+    function c_pairwise_degree_of_equivalence_f32( &
+      x_i, u_i, x_j, u_j, out, detail) &
+      bind(c, name="rm_gum_pairwise_degree_of_equivalence_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), value :: x_i
+      real(c_float), value :: u_i
+      real(c_float), value :: x_j
+      real(c_float), value :: u_j
+      real(c_float), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_pairwise_degree_of_equivalence_f32
+  end interface gum_pairwise_degree_of_equivalence
+  interface gum_degree_of_equivalence_to_weighted_mean
+    function c_degree_of_equivalence_to_weighted_mean( &
+      values, values_len, uncertainties, uncertainties_len, i, out, &
+      detail) &
+      bind(c, name="rm_gum_degree_of_equivalence_to_weighted_mean") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      real(c_double), intent(in) :: uncertainties(*)
+      integer(c_size_t), value :: uncertainties_len
+      integer(c_size_t), value :: i
+      real(c_double), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_degree_of_equivalence_to_weighted_mean
+    function c_degree_of_equivalence_to_weighted_mean_f32( &
+      values, values_len, uncertainties, uncertainties_len, i, out, &
+      detail) &
+      bind(c, name="rm_gum_degree_of_equivalence_to_weighted_mean_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      real(c_float), intent(in) :: uncertainties(*)
+      integer(c_size_t), value :: uncertainties_len
+      integer(c_size_t), value :: i
+      real(c_float), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_degree_of_equivalence_to_weighted_mean_f32
+  end interface gum_degree_of_equivalence_to_weighted_mean
+  interface gum_consistency_chi_square
+    function c_consistency_chi_square( &
+      values, values_len, uncertainties, uncertainties_len, out, detail) &
+      bind(c, name="rm_gum_consistency_chi_square") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      real(c_double), intent(in) :: uncertainties(*)
+      integer(c_size_t), value :: uncertainties_len
+      real(c_double), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_consistency_chi_square
+    function c_consistency_chi_square_f32( &
+      values, values_len, uncertainties, uncertainties_len, out, detail) &
+      bind(c, name="rm_gum_consistency_chi_square_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      real(c_float), intent(in) :: uncertainties(*)
+      integer(c_size_t), value :: uncertainties_len
+      real(c_float), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_consistency_chi_square_f32
+  end interface gum_consistency_chi_square
+  interface gum_consensus_dersimonian_laird
+    function c_consensus_dersimonian_laird( &
+      values, values_len, uncertainties, uncertainties_len, out, detail) &
+      bind(c, name="rm_gum_consensus_dersimonian_laird") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      real(c_double), intent(in) :: uncertainties(*)
+      integer(c_size_t), value :: uncertainties_len
+      real(c_double), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_consensus_dersimonian_laird
+    function c_consensus_dersimonian_laird_f32( &
+      values, values_len, uncertainties, uncertainties_len, out, detail) &
+      bind(c, name="rm_gum_consensus_dersimonian_laird_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      real(c_float), intent(in) :: uncertainties(*)
+      integer(c_size_t), value :: uncertainties_len
+      real(c_float), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_consensus_dersimonian_laird_f32
+  end interface gum_consensus_dersimonian_laird
+  interface gum_consensus_mandel_paule
+    function c_consensus_mandel_paule( &
+      values, values_len, uncertainties, uncertainties_len, out, detail) &
+      bind(c, name="rm_gum_consensus_mandel_paule") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_double), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      real(c_double), intent(in) :: uncertainties(*)
+      integer(c_size_t), value :: uncertainties_len
+      real(c_double), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_consensus_mandel_paule
+    function c_consensus_mandel_paule_f32( &
+      values, values_len, uncertainties, uncertainties_len, out, detail) &
+      bind(c, name="rm_gum_consensus_mandel_paule_f32") result(status)
+      import :: c_int32_t, c_int64_t, c_size_t, c_double, c_float, c_funptr, c_ptr
+      import :: rm_gum_error_detail
+      real(c_float), intent(in) :: values(*)
+      integer(c_size_t), value :: values_len
+      real(c_float), intent(in) :: uncertainties(*)
+      integer(c_size_t), value :: uncertainties_len
+      real(c_float), intent(inout) :: out(*)
+      type(rm_gum_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function c_consensus_mandel_paule_f32
+  end interface gum_consensus_mandel_paule
 
 contains
 

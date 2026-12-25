@@ -103,7 +103,9 @@ class Generator:
             words = [word.strip() for word in body.split(",")]
             sizes = {"summary": {2}, "sample": {2}, "monte_carlo": {5, 6},
                      "sensitivities": {2}, "derivatives": {2}, "bits": {4},
-                     "scalar": {4, 5, 6}, "slices": {7, 9}}
+                     "scalar": set(range(4, 11)), "slices": {7, 9},
+                     "scalar_pair": set(range(4, 11)), "scalar_triple": set(range(4, 11)),
+                     "slices_triple": {7, 9}}
             if len(words) not in ({2} if macro.startswith("extra_") else sizes[macro]) or not all(
                 re.fullmatch(r"[\w:]+", word) for word in words
             ):
@@ -114,10 +116,10 @@ class Generator:
         return result
     def expand(self, macro: str, args: str, words: list[str]) -> str:
         """Expand the three repetition forms used by the boundary macros."""
-        if macro in {"scalar", "slices"}:
-            step = 2 if macro == "slices" else 1
+        if macro in {"scalar", "slices", "scalar_pair", "scalar_triple", "slices_triple"}:
+            step = 2 if macro.startswith("slices") else 1
             pieces = [f"{words[i]}: $ty," for i in range(3, len(words), step)]
-            if macro == "slices":
+            if macro.startswith("slices"):
                 pieces = [f"{words[i]}: *const $ty, {words[i+1]}: usize,"
                           for i in range(3, len(words), step)]
             args = re.sub(r"\$\(.*?\)\+", " ".join(pieces), args)

@@ -11,7 +11,7 @@ using RiceMath.Gum;
 
 namespace RiceMath.Gum.Tests;
 
-internal static class Program
+internal static partial class Program
 {
     private static readonly List<string> Failures = new();
 
@@ -19,6 +19,7 @@ internal static class Program
     {
         Run("coverage", Coverage);
         Run("replay", Replay);
+        Run("conformity and comparison", ConformityAndComparison);
         Run("errors", ErrorsAndCallbacks);
         Run("threads", Threads);
         Run("readme example", ReadmeExample);

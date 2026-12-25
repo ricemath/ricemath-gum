@@ -408,3 +408,11 @@ First version of the R package.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Conformity and comparison
+
+`conformity_probability()`, `conformity_decision()`, `en_number()`, `zeta_score()`, `degree_of_equivalence()`,
+`consensus_dersimonian_laird()` and the other functions of the C library page take `single = TRUE` for the 32-bit form.
+An absent limit is `NA` or `NULL`. The rule is a name (`"simple"`, `"guard_band"`, `"min_probability"`), the score kind is
+`"En"`, `"Zeta"`, `"Z"` or `"ZPrime"`. Example: `en_number(1, 2, 0, 2)` is 0.35355339.
+A rejected input raises an error of class `gum_error`.

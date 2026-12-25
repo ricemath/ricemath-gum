@@ -832,3 +832,8 @@ The source folder is [cobol](https://github.com/ricemath/ricemath-gum/tree/main/
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Conformity and comparison
+
+COBOL does not have the conformity and comparison functions yet. The C library has them. The next row adds them to COBOL.
+Use the C library, Python, R, C#, Java or Fortran for these functions now.

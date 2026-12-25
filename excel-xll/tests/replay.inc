@@ -79,9 +79,14 @@ static int compare_result(const XLOPER12 *got, size_t n, int32_t status, unsigne
     else if (got->xltype != xltypeNum || n != 1) { return 0; }
     for (size_t i = 0; i < n; ++i) { uint64_t actual; uint64_t expected; const XLOPER12 *v = got->xltype == xltypeMulti ? &got->val.array.lparray[i] : got; if (v->xltype != xltypeNum) { return 0; } memcpy(&actual,&v->val.num,sizeof actual); memcpy(&expected,&replay_expected[i],sizeof expected); if (actual != expected) { return 0; } } return 1;
 }
+/* Exports that the Excel XLL does not offer (see docs/excel-xll.md): the replay reads fixture ids 0 to 42 only. */
+static int not_offered(const char *name) {
+    static const char *const list[] = {"conformity_probability","nonconformance_probability","acceptance_limits","guard_band_simple","acceptance_limits_guarded","conformity_decision","measurement_capability_index","test_uncertainty_ratio","consumer_risk","producer_risk","en_number","zeta_score","z_score","z_prime_score","score_class","degree_of_equivalence","pairwise_degree_of_equivalence","degree_of_equivalence_to_weighted_mean","consistency_chi_square","consensus_dersimonian_laird","consensus_mandel_paule"};
+    for (size_t i = 0; i < sizeof list/sizeof list[0]; ++i) { if (strcmp(name,list[i]) == 0) { return 1; } } return 0;
+}
 static unsigned header_coverage(HMODULE dll) {
     FILE *header = fopen("capi/include/ricemath_gum.h","r"); if (header == NULL) { return 1; } char line[2048]; unsigned missing=0;
-    while (fgets(line,sizeof line,header) != NULL) { if (strncmp(line,"int32_t rm_gum_",15) != 0) { continue; } char *name=line+15; size_t len=strcspn(name,"("); name[len]='\0'; if (strstr(name,"_f32") != NULL || strcmp(name,"error_kind") == 0) { continue; }
+    while (fgets(line,sizeof line,header) != NULL) { if (strncmp(line,"int32_t rm_gum_",15) != 0) { continue; } char *name=line+15; size_t len=strcspn(name,"("); name[len]='\0'; if (strstr(name,"_f32") != NULL || strcmp(name,"error_kind") == 0 || not_offered(name)) { continue; }
         size_t i=0; while (i < sizeof replay_rows/sizeof replay_rows[0] && strcmp(name,replay_rows[i].name) != 0) { ++i; } char proc[128]; (void)snprintf(proc,sizeof proc,"xll_%.120s",name);
         if (i == sizeof replay_rows/sizeof replay_rows[0] || GetProcAddress(dll,proc) == NULL) { fprintf(stderr,"missing UDF row: rm_gum_%s\n",name); ++missing; }
     } if (ferror(header)) { ++missing; } fclose(header); return missing;

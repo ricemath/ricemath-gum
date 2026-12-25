@@ -10,7 +10,7 @@ program check
   real(dp), parameter :: eps = 2.0_dp**(-52)
   character(len=*), parameter :: tab = achar(9)
   integer :: failures = 0
-  integer :: n_fixture = 0, n_reference = 0, n_error = 0
+  integer :: n_fixture = 0, n_reference = 0, n_error = 0, n_conformity = 0, n_comparison = 0
   character(len=:), allocatable :: path_fixture, path_reference
 
   path_fixture = argument(1)
@@ -18,8 +18,11 @@ program check
   call replay_fixtures(path_fixture)
   call replay_reference(path_reference)
   call check_errors()
-  print '(a,i0,a,i0,a,i0,a)', 'fortran binding: ', n_fixture, ' fixture rows, ', n_reference, &
-    ' C reference rows, ', n_error, ' error checks'
+  call replay_conformity(argument(3))
+  call replay_comparison(argument(4))
+  call check_new_errors()
+  print '(a,i0,a,i0,a,i0,a,i0,a)', 'fortran binding: ', n_fixture, ' fixture rows, ', n_reference, &
+    ' C reference rows, ', n_error, ' error checks, ', n_conformity + n_comparison, ' conformity and comparison rows'
   if (failures > 0) then
     print '(a,i0,a)', 'FAILED: ', failures, ' check(s)'
     error stop 1
@@ -411,5 +414,223 @@ contains
     if (len(gum_version()) == 0) call fail('version is empty')
     n_error = n_error + 2
   end subroutine check_errors
+
+  ! Call one conformity function of tests/data/conformity.tsv; the decision gives 0 or 1 first.
+  subroutine call_conformity(name, a, got, status, d)
+    character(len=*), intent(in) :: name
+    real(dp), intent(in) :: a(:)
+    real(dp), intent(out) :: got(3)
+    integer(c_int32_t), intent(out) :: status
+    type(rm_gum_error_detail), intent(inout) :: d
+    integer(c_int32_t) :: dec
+    got = 0.0_dp
+    status = -1
+    select case (name)
+    case ('conformity_probability')
+      status = gum_conformity_probability(a(1), a(2), a(3), a(4), a(5), got(1), d)
+    case ('nonconformance_probability')
+      status = gum_nonconformance_probability(a(1), a(2), a(3), a(4), a(5), got(1), d)
+    case ('acceptance_limits')
+      status = gum_acceptance_limits(a(1), a(2), a(3), a(4), got, d)
+    case ('acceptance_limits_guarded')
+      status = gum_acceptance_limits_guarded(a(1), a(2), a(3), got, d)
+    case ('guard_band_simple')
+      status = gum_guard_band_simple(a(1), a(2), got(1), d)
+    case ('decision')
+      status = gum_conformity_decision(a(1), a(2), a(3), a(4), int(a(5), c_int32_t), a(6), dec, got(2), d)
+      got(1) = real(dec, dp)
+    case ('measurement_capability_index')
+      status = gum_measurement_capability_index(a(1), a(2), a(3), got(1), d)
+    case ('test_uncertainty_ratio')
+      status = gum_test_uncertainty_ratio(a(1), a(2), a(3), got(1), d)
+    case ('consumer_risk')
+      status = gum_consumer_risk(a(1), a(2), a(3), a(4), a(5), a(6), a(7), got(1), d)
+    case ('producer_risk')
+      status = gum_producer_risk(a(1), a(2), a(3), a(4), a(5), a(6), a(7), got(1), d)
+    end select
+  end subroutine call_conformity
+
+  ! Replace the spaces of a list by commas.
+  function commas(text) result(t)
+    character(len=*), intent(in) :: text
+    character(len=:), allocatable :: t
+    integer :: i
+    t = text
+    do i = 1, len(t)
+      if (t(i:i) == ' ') t(i:i) = ','
+    end do
+  end function commas
+
+  subroutine replay_conformity(path)
+    character(len=*), intent(in) :: path
+    character(len=:), allocatable :: line, name, want
+    real(dp), allocatable :: a(:), w(:)
+    real(dp) :: got(3), bound, padded(8)
+    integer :: u, ios, k, m
+    integer(c_int32_t) :: status
+    type(rm_gum_error_detail) :: detail
+    allocate (character(len=100000) :: line)
+    open (newunit=u, file=path, status='old', action='read', iostat=ios)
+    if (ios /= 0) then
+      call fail('cannot open ' // path)
+      return
+    end if
+    do
+      read (u, '(a)', iostat=ios) line
+      if (ios /= 0) exit
+      if (line(1:1) == '#') cycle
+      name = field(trim(line), 1)
+      call numbers(commas(field(trim(line), 2)), a)
+      padded = 0.0_dp
+      padded(1:min(size(a), 8)) = a(1:min(size(a), 8))
+      detail%set = 0
+      call call_conformity(name, padded, got, status, detail)
+      if (field(trim(line), 3) /= '-') then
+        n_error = n_error + 1
+        if (status == 0) call fail('conformity error row succeeded: ' // name)
+        cycle
+      end if
+      n_conformity = n_conformity + 1
+      if (status /= 0) then
+        call fail('conformity status: ' // name // ' ' // gum_detail_text(detail%field) // ' ' // gum_detail_text(detail%reason))
+        cycle
+      end if
+      want = field(trim(line), 4)
+      if (name == 'decision') then
+        if (want(1:1) == 'A') then
+          if (got(1) /= 0.0_dp) call fail('decision verdict: ' // trim(line))
+        else
+          if (got(1) /= 1.0_dp) call fail('decision verdict: ' // trim(line))
+        end if
+        k = index(want, ',')
+        call numbers(want(k + 1:), w)
+        m = 2
+      else
+        call numbers(want, w)
+        m = 1
+      end if
+      do k = 1, size(w)
+        bound = number(field(trim(line), 7))
+        if (field(trim(line), 6) == 'rel') bound = bound * abs(w(k))
+        if (.not. same(got(m + k - 1), w(k), bound)) call fail('conformity value: ' // trim(line))
+      end do
+    end do
+    close (u)
+  end subroutine replay_conformity
+
+  subroutine replay_comparison(path)
+    character(len=*), intent(in) :: path
+    character(len=:), allocatable :: line, name
+    real(dp), allocatable :: p(:), q(:), w(:)
+    real(dp) :: got(3), x
+    integer :: u, ios, k, ncheck
+    integer(c_int32_t) :: status, cls, kind
+    type(rm_gum_error_detail) :: detail
+    allocate (character(len=100000) :: line)
+    open (newunit=u, file=path, status='old', action='read', iostat=ios)
+    if (ios /= 0) then
+      call fail('cannot open ' // path)
+      return
+    end if
+    do
+      read (u, '(a)', iostat=ios) line
+      if (ios /= 0) exit
+      if (line(1:1) == '#') cycle
+      name = field(trim(line), 1)
+      if (name == 'function') cycle
+      call numbers(field(trim(line), 3), p)
+      call numbers(field(trim(line), 4), q)
+      k = int(number(field(trim(line), 5)))
+      detail%set = 0
+      got = 0.0_dp
+      ncheck = 1
+      status = -1
+      select case (name)
+      case ('en_number')
+        status = gum_en_number(p(1), p(2), p(3), p(4), got(1), detail)
+      case ('zeta_score')
+        status = gum_zeta_score(p(1), p(2), p(3), p(4), got(1), detail)
+      case ('z_score')
+        status = gum_z_score(p(1), p(2), p(3), got(1), detail)
+      case ('z_prime_score')
+        status = gum_z_prime_score(p(1), p(2), p(3), p(4), got(1), detail)
+      case ('score_class')
+        kind = score_kind(field(trim(line), 2))
+        status = gum_score_class(p(1), kind, cls, detail)
+        got(1) = real(cls, dp)
+      case ('degree_of_equivalence')
+        status = gum_degree_of_equivalence(p(1), p(2), p(3), p(4), p(5), got, detail)
+        ncheck = 3
+      case ('pairwise_degree_of_equivalence')
+        status = gum_pairwise_degree_of_equivalence(p(1), p(2), p(3), p(4), got, detail)
+        ncheck = 3
+      case ('degree_of_equivalence_to_weighted_mean')
+        status = gum_degree_of_equivalence_to_weighted_mean(p, size(p, kind=c_size_t), q, &
+          size(q, kind=c_size_t), int(k, c_size_t), got, detail)
+        ncheck = 3
+      case ('consistency_chi_square')
+        status = gum_consistency_chi_square(p, size(p, kind=c_size_t), q, size(q, kind=c_size_t), got, detail)
+        ncheck = 3
+      case ('consensus_dersimonian_laird')
+        status = gum_consensus_dersimonian_laird(p, size(p, kind=c_size_t), q, size(q, kind=c_size_t), got, detail)
+        ncheck = 3
+      case ('consensus_mandel_paule')
+        status = gum_consensus_mandel_paule(p, size(p, kind=c_size_t), q, size(q, kind=c_size_t), got, detail)
+        ncheck = 3
+      end select
+      if (field(trim(line), 6) /= '-') then
+        n_error = n_error + 1
+        if (status == 0) call fail('comparison error row succeeded: ' // name)
+        cycle
+      end if
+      n_comparison = n_comparison + 1
+      if (status /= 0) then
+        call fail('comparison status: ' // name)
+        cycle
+      end if
+      call numbers(field(trim(line), 7), w)
+      do k = 1, ncheck
+        x = 1.0e-12_dp * abs(w(k))
+        if (w(k) == 0.0_dp) x = 1.0e-14_dp
+        if (name == 'consistency_chi_square' .and. got(k) < 1.0e-30_dp) x = 1.0e-29_dp
+        if (.not. same(got(k), w(k), x)) call fail('comparison value: ' // trim(line))
+      end do
+    end do
+    close (u)
+  end subroutine replay_comparison
+
+  function score_kind(text) result(k)
+    character(len=*), intent(in) :: text
+    integer(c_int32_t) :: k
+    select case (text)
+    case ('En')
+      k = 0
+    case ('zeta', 'Zeta')
+      k = 1
+    case ('z', 'Z')
+      k = 2
+    case default
+      k = 3
+    end select
+  end function score_kind
+
+  ! One invalid input for the new functions, and one 32-bit call.
+  subroutine check_new_errors()
+    type(rm_gum_error_detail) :: detail
+    real(dp) :: y, o(2)
+    real(c_float) :: f
+    integer(c_int32_t) :: status, d
+    detail%set = 0
+    status = gum_guard_band_simple(-1.0_dp, 1.0_dp, y, detail)
+    call expect_error('guard_band_simple(-1)', status, RM_GUM_INVALID_INPUT, detail, '')
+    status = gum_conformity_decision(0.0_dp, 0.5_dp, -2.0_dp, 2.0_dp, 9_c_int32_t, 0.0_dp, d, y, detail)
+    call expect_error('conformity_decision rule', status, RM_GUM_INVALID_INPUT, detail, 'rule')
+    status = gum_score_class(1.0_dp, 7_c_int32_t, d, detail)
+    call expect_error('score_class kind', status, RM_GUM_INVALID_INPUT, detail, 'kind')
+    status = gum_acceptance_limits(-2.0_dp, 2.0_dp, 0.5_dp, 0.95_dp, o, detail)
+    if (status /= 0) call fail('acceptance_limits')
+    status = gum_en_number(1.0_c_float, 2.0_c_float, 0.0_c_float, 2.0_c_float, f, detail)
+    if (status /= 0 .or. abs(f - 0.3535534_c_float) > 1.0e-5_c_float) call fail('en_number 32-bit')
+  end subroutine check_new_errors
 
 end program check

@@ -1,6 +1,27 @@
 \name{ricemathgum-functions}
 \alias{ricemathgum-functions}
 \alias{version}
+\alias{conformity_probability}
+\alias{nonconformance_probability}
+\alias{acceptance_limits}
+\alias{guard_band_simple}
+\alias{acceptance_limits_guarded}
+\alias{conformity_decision}
+\alias{measurement_capability_index}
+\alias{test_uncertainty_ratio}
+\alias{consumer_risk}
+\alias{producer_risk}
+\alias{en_number}
+\alias{zeta_score}
+\alias{z_score}
+\alias{z_prime_score}
+\alias{score_class}
+\alias{degree_of_equivalence}
+\alias{pairwise_degree_of_equivalence}
+\alias{degree_of_equivalence_to_weighted_mean}
+\alias{consistency_chi_square}
+\alias{consensus_dersimonian_laird}
+\alias{consensus_mandel_paule}
 \alias{error_kind}
 \alias{error_kind_name}
 \alias{normal_cdf}
@@ -56,6 +77,27 @@
 \description{Functions over the ricemath-gum C library. The README of the package gives the inputs, units and result of each one.}
 \usage{
 version()
+conformity_probability(y, u, nu, lower = NA, upper = NA, single = FALSE)
+nonconformance_probability(y, u, nu, lower = NA, upper = NA, single = FALSE)
+acceptance_limits(lower, upper, u, min_probability, single = FALSE)
+guard_band_simple(expanded_uncertainty, multiplier, single = FALSE)
+acceptance_limits_guarded(lower, upper, w, single = FALSE)
+conformity_decision(y, u, lower = NA, upper = NA, rule = "simple", parameter = 0, single = FALSE)
+measurement_capability_index(lower, upper, u, single = FALSE)
+test_uncertainty_ratio(lower, upper, expanded_uncertainty, single = FALSE)
+consumer_risk(y0, u0, lower = NA, upper = NA, a_lower = NA, a_upper = NA, u_m, single = FALSE)
+producer_risk(y0, u0, lower = NA, upper = NA, a_lower = NA, a_upper = NA, u_m, single = FALSE)
+en_number(x, expanded_u_x, x_ref, expanded_u_ref, single = FALSE)
+zeta_score(x, u_x, x_ref, u_ref, single = FALSE)
+z_score(x, assigned, sigma_pt, single = FALSE)
+z_prime_score(x, assigned, sigma_pt, u_assigned, single = FALSE)
+score_class(score, kind, single = FALSE)
+degree_of_equivalence(x, u_x, x_ref, u_ref, covariance = 0, single = FALSE)
+pairwise_degree_of_equivalence(x_i, u_i, x_j, u_j, single = FALSE)
+degree_of_equivalence_to_weighted_mean(values, uncertainties, i, single = FALSE)
+consistency_chi_square(values, uncertainties, single = FALSE)
+consensus_dersimonian_laird(values, uncertainties, single = FALSE)
+consensus_mandel_paule(values, uncertainties, single = FALSE)
 error_kind(code)
 error_kind_name(code)
 normal_cdf(z, single = FALSE)
