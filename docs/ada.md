@@ -37,6 +37,8 @@ Units: a result has the unit of the quantity that the section names. Probabiliti
 
 ## Functions
 
+The Ada library does not have these functions of the C library yet: the conformity functions, the comparison functions and `coverage_region_factor`. The C helpers `error_kind`, `error_kind_name` and `version` are not in Ada: the kind of an error is the type `Status_Kind`, and the version is in `alire.toml`.
+
 ### Uncertainty_Budget
 
 **In plain words:** Does the whole job in one call. It finds the result, its uncertainty and the range to report. Use it when you want one answer and not each step.
