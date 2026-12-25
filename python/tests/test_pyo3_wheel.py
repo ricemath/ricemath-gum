@@ -35,11 +35,15 @@ def test_maturin_build_config() -> None:
     maturin = config["tool"]["maturin"]
     _check(maturin["bindings"] == "pyo3", "bindings is not pyo3")
     _check(maturin["module-name"] == "pyrmathgum._native_pyo3", "module-name")
-    _check("pyo3/abi3-py311" in maturin["features"], "abi3 feature missing")
+    manifest = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
+    features = manifest["features"]
+    _check(features["default"] == ["abi3"], "abi3 is not the default feature")
+    _check(features["abi3"] == ["pyo3/abi3-py311"], "abi3 feature missing")
+    _check("free-threaded" in features, "free-threaded feature missing")
     _check(maturin["locked"] is True, "maturin build is not --locked")
     _check({"path": "pyrmathgum/_lib/*", "format": "wheel"} in maturin["include"], "C library")
     cargo = (ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8")
-    _check('"abi3-py311"' in cargo, "pyo3 crate is not abi3")
+    _check('"pyo3/abi3-py311"' in cargo, "pyo3 crate is not abi3")
     _check(not (ROOT / "python/setup.py").exists(), "setup.py is still present")
 
 

@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-gum",
+ "ricemath-gum-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-gum"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-gum-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-gum",
 ]
 
 [[package]]

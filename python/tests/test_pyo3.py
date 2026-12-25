@@ -75,8 +75,8 @@ def _details(status: int, set_bits: int) -> tuple[_native.Detail, object]:
     c_detail = _native.Detail()
     r_detail = native.Detail()
     for detail in (c_detail, r_detail):
-        detail.code = status
-        detail.set = set_bits
+        for attribute, value in (("code", status), ("set", set_bits)):
+            setattr(detail, attribute, value)
         for attribute, _, value in FIELDS:
             setattr(detail, attribute, value)
     c_detail.field = b"u"
@@ -106,11 +106,11 @@ def test_pyo3_package_manifest() -> None:
     _check(manifest["lib"]["crate-type"] == ["cdylib"], "crate-type is not cdylib")
     pyo3 = manifest["dependencies"]["pyo3"]
     _check(re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"]), "pyo3 is not pinned")
-    _check(
-        set(pyo3["features"]) == {"abi3-py311", "extension-module"},
-        f"pyo3 features differ: {pyo3['features']}",
-    )
+    _check(pyo3["features"] == ["extension-module"], f"pyo3 features differ: {pyo3['features']}")
+    _check(manifest["features"]["abi3"] == ["pyo3/abi3-py311"], "abi3 feature differs")
     _check(manifest["dependencies"]["ricemath-gum"]["path"] == "../..", "no path dependency")
+    capi = manifest["dependencies"]["ricemath-gum-capi"]["path"]
+    _check(capi == "../../capi", "no path dependency on capi")
     _check(manifest["lints"] == {"workspace": True}, "[lints] is not workspace = true")
     _check(
         manifest["workspace"]["lints"] == root["workspace"]["lints"],

@@ -175,3 +175,9 @@ The argument `work` of `uncertainty_budget` is accepted and not used.
 The C library supplies its own workspace.
 Python float arithmetic does not round steps to f32.
 A callback of an `_f32` function must round its own steps to reproduce the bits of the core.
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources and no built C library: the C functions are linked into the module file `_native_pyo3`, and the ctypes layer loads them from that file when no other C library is found.
+The wheel for free-threaded Python (3.14t) is built with `--no-default-features --features free-threaded`, because the abi3 wheels cannot serve that build.
+`tools/gen_keep.py` writes the list of C functions that the module keeps, and the gate checks it.
