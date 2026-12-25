@@ -123,8 +123,11 @@ def not_in_language(text: str) -> set[str]:
 
 
 def check_coverage(name: str, text: str, functions: list[str], reference: dict) -> list[str]:
-    """Return the faults of the function sections: a function with no section and not on the
-    Not in this language line, or an In plain words line that differs from functions.md."""
+    """Return the faults of the function sections.
+
+    A fault is a function with no section and not on the Not in this language line,
+    or an In plain words line that differs from functions.md.
+    """
     faults = []
     headers = {k.removeprefix("new"): v for k, v in plain_words(text).items()}
     left_out = not_in_language(text)
@@ -226,7 +229,8 @@ def self_test() -> int:
     assert check_coverage("j.md", page + "Not in this language: a_b\n", ["a_b", "decision"], ref2)
     gone = page.replace("### ab\n" + ref2["ab"] + "\n", "")
     assert check_coverage("j.md", gone, ["a_b", "decision"], ref2)
-    assert not check_coverage("j.md", gone + "Not in this language: `a_b`.\n", ["a_b", "decision"], ref2)
+    listed = gone + "Not in this language: `a_b`.\n"
+    assert not check_coverage("j.md", listed, ["a_b", "decision"], ref2)
     assert public_functions("pub use a::{x_y, Foo, sample};") == ["sample", "x_y"]
     print("check_pages self-test: OK")
     return 0
