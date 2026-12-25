@@ -1,0 +1,47 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: comparison
+module: comparison
+status: implemented
+row: GUM-COMPARISON-SCORES-AND-CONSENSUS-RS
+functions: [zeta_score, z_score, z_prime_score, score_class, degree_of_equivalence, pairwise_degree_of_equivalence, degree_of_equivalence_to_weighted_mean, consistency_chi_square, consensus_dersimonian_laird, consensus_mandel_paule]
+signatures: |
+  pub fn zeta_score<T: Float>(x: T, u_x: T, x_ref: T, u_ref: T) -> Result<T, Error>
+  pub fn z_score<T: Float>(x: T, assigned: T, sigma_pt: T) -> Result<T, Error>
+  pub fn z_prime_score<T: Float>(x: T, assigned: T, sigma_pt: T, u_assigned: T) -> Result<T, Error>
+  pub fn score_class<T: Float>(score: T, kind: ScoreKind) -> Result<ScoreClass, Error>
+  pub fn degree_of_equivalence<T: Float>(x: T, u_x: T, x_ref: T, u_ref: T, covariance: T) -> Result<(T, T, T), Error>
+  pub fn pairwise_degree_of_equivalence<T: Float>(x_i: T, u_i: T, x_j: T, u_j: T) -> Result<(T, T, T), Error>
+  pub fn degree_of_equivalence_to_weighted_mean<T: Float>(values: &[T], uncertainties: &[T], i: usize) -> Result<(T, T, T), Error>
+  pub fn consistency_chi_square<T: Float>(values: &[T], uncertainties: &[T]) -> Result<(T, usize, T), Error>
+  pub fn consensus_dersimonian_laird<T: Float>(values: &[T], uncertainties: &[T]) -> Result<(T, T, T), Error>
+  pub fn consensus_mandel_paule<T: Float>(values: &[T], uncertainties: &[T]) -> Result<(T, T, T), Error>
+summary: "scores for laboratory comparisons (zeta, z, z'), degrees of equivalence, the chi-square consistency test and consensus values with dark uncertainty; en_number has its own spec"
+fixture: ../data/comparison.tsv all
+formula: "zeta = (x - x_ref)/sqrt(u_x^2 + u_ref^2); z = (x - a)/sigma; z' = (x - a)/sqrt(sigma^2 + u_a^2); d = x - x_ref, u_d^2 = u_x^2 + u_ref^2 - 2 cov, U_d = 2 u_d; to the weighted mean u_d^2 = u_i^2 - u_ref^2 (derived for this row); chi2 = sum w_j (x_j - x_ref)^2, dof = n - 1; DerSimonian-Laird tau2 = max(0, (Q - (n - 1))/(S1 - S2/S1)); Mandel-Paule: F(tau2) = sum (x_j - m)^2/(u_j^2 + tau2) - (n - 1) = 0; mean = sum w*_j x_j / sum w*_j, u_mean^2 = 1/sum w*_j with w*_j = 1/(u_j^2 + tau2)"
+range_note: "scores: arguments finite, uncertainties >= 0, sigma_pt > 0, zero denominator is NoValue; lists: n >= 2, equal lengths, finite values, uncertainties finite and > 0; i < n; u_mean does not include the uncertainty of tau2 (too small for n under about 6)"
+citations:
+  - source: "ISO 13528 and ISO/IEC 17043 (standards, paid); not read: the score formulas and the usual limits (1; 2 and 3) are the forms in common use, written from memory"
+    locator: "missing"
+    read: none
+  - source: "DerSimonian and Laird (1986), Controlled Clinical Trials 7, 177; not open, not read; the estimator is defined by the equation Q = (n - 1) + tau2 (S1 - S2/S1), which the tests check"
+    locator: "missing"
+    read: via
+    via: "task GUM-COMPARISON-SCORES-AND-CONSENSUS-RS (equations given in the task text)"
+  - source: "Paule and Mandel (1982), J. Res. Natl. Bur. Stand. 87, 377; not read; the estimator is defined by the equation F(tau2) = 0, which the tests check"
+    locator: "missing"
+    read: via
+    via: "task GUM-COMPARISON-SCORES-AND-CONSENSUS-RS (equations given in the task text)"
+  - source: "mpmath and exact fractions (tools/oracle/gen_comparison.py); the weighted-mean degree of equivalence is derived for the task text (cov(x_i, x_ref) = u_ref^2)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "exact fractions and mpmath at 60 digits, tests/data/comparison.tsv (60 consensus cases, n = 2 to 30; consistent data, one outlier, equal uncertainties); relative tolerance 1e-12; error rows"
+    test: tests/comparison.rs
+  - route: X
+    what: "the hand cases of the task text (values 10, 12, 11: tau2 = 0.75; the four-value case in exact fractions)"
+    test: tests/comparison.rs
+  - route: P
+    what: "defining equations: |F(tau2)| < 1e-10 (n - 1) for Mandel-Paule; Q = (n - 1) + tau2 (S1 - S2/S1) for DerSimonian-Laird; equal uncertainties give the same tau2; consistent data gives tau2 = 0; the weighted-mean degree equals the covariance form"
+    test: tests/comparison.rs
+types: [f32, f64]
