@@ -1642,33 +1642,45 @@ public static unsafe class Gum
     /// <summary>The decision rule of <c>ConformityDecision</c>: simple acceptance, guard band (parameter w) or minimum probability (parameter p).</summary>
     public enum ConformityRule
     {
-        /// <summary>The value SimpleAcceptance.</summary> SimpleAcceptance = 0,
-        /// <summary>The value GuardBand.</summary> GuardBand = 1,
-        /// <summary>The value MinProbability.</summary> MinProbability = 2,
+        /// <summary>The value SimpleAcceptance.</summary>
+        SimpleAcceptance = 0,
+        /// <summary>The value GuardBand.</summary>
+        GuardBand = 1,
+        /// <summary>The value MinProbability.</summary>
+        MinProbability = 2,
     }
 
     /// <summary>The kind of a laboratory comparison score.</summary>
     public enum ScoreKind
     {
-        /// <summary>The value En.</summary> En = 0,
-        /// <summary>The value Zeta.</summary> Zeta = 1,
-        /// <summary>The value Z.</summary> Z = 2,
-        /// <summary>The value ZPrime.</summary> ZPrime = 3,
+        /// <summary>The value En.</summary>
+        En = 0,
+        /// <summary>The value Zeta.</summary>
+        Zeta = 1,
+        /// <summary>The value Z.</summary>
+        Z = 2,
+        /// <summary>The value ZPrime.</summary>
+        ZPrime = 3,
     }
 
     /// <summary>The class of a score.</summary>
     public enum ScoreRating
     {
-        /// <summary>The value Satisfactory.</summary> Satisfactory = 0,
-        /// <summary>The value Questionable.</summary> Questionable = 1,
-        /// <summary>The value Unsatisfactory.</summary> Unsatisfactory = 2,
+        /// <summary>The value Satisfactory.</summary>
+        Satisfactory = 0,
+        /// <summary>The value Questionable.</summary>
+        Questionable = 1,
+        /// <summary>The value Unsatisfactory.</summary>
+        Unsatisfactory = 2,
     }
 
     /// <summary>A conformity decision.</summary>
     public enum Decision
     {
-        /// <summary>The value Accept.</summary> Accept = 0,
-        /// <summary>The value Reject.</summary> Reject = 1,
+        /// <summary>The value Accept.</summary>
+        Accept = 0,
+        /// <summary>The value Reject.</summary>
+        Reject = 1,
     }
 
     /// <summary>Probability that the true value is inside the tolerance.</summary>
