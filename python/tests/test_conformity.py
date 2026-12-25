@@ -4,12 +4,14 @@
 from __future__ import annotations
 
 import functools
-from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pyrmathgum as g
 import pytest
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
 
@@ -58,7 +60,9 @@ def test_conformity_rows() -> None:
     assert errors >= 20
 
 
-def _plan(fn: Callable[..., object], f: list[str], p: list[float], q: list[float], i: int) -> tuple[Any, ...]:
+def _plan(
+    fn: Callable[..., object], f: list[str], p: list[float], q: list[float], i: int,
+) -> tuple[Any, ...]:
     """Give the function and the arguments of one comparison row."""
     if f[0] == "score_class":
         return fn, p[0], f[1]
