@@ -414,7 +414,7 @@ package body Ricemath_Gum.Comparison is
       Dof       : constant Real := Real (Values'Length - 1);
       Lo        : Real := 0.0;
       Hi        : Real := 1.0;
-      Min, Max  : Real := Values (Values'First);
+
       Mid       : Real;
       Bracketed : Boolean := False;
    begin
@@ -423,6 +423,8 @@ package body Ricemath_Gum.Comparison is
       elsif Mandel_Paule_F (Values, Uncertainties, 0.0, Dof) <= 0.0 then
          return Consensus_From (Values, Uncertainties, 0.0);
       end if;
+      Min := Values (Values'First);
+      Max := Min;
       for V of Values loop
          Min := Real'Min (Min, V);
          Max := Real'Max (Max, V);

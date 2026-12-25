@@ -138,7 +138,6 @@ package body Comparison_Tests is
          Want          : Fixtures.Strings.Vector :=
            Numbers (Fields (4), ",");
          Err           : constant String := Fields (3);
-         One           : Real_Result;
          Pair          : Limit_Results.Result;
          Dec           : Decision_Results.Result;
          Kind          : Ricemath_Gum.Status_Kind := Success;
@@ -258,7 +257,6 @@ package body Comparison_Tests is
          Err   : constant String := Fields (6);
          Want  : constant Fixtures.Strings.Vector :=
            Numbers (Fields (7), ",");
-         One   : Real_Result;
          Eq    : Cp.Equivalence_Results.Result;
          Cn    : Cp.Consensus_Results.Result;
          Ch    : Cp.Chi_Square_Results.Result;
