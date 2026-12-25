@@ -127,7 +127,7 @@ package body Fixtures is
                end if;
                Row.Append (F (1));
                Row.Append ("-");
-               Row.Append (F (2) & "," & F (3));
+               Row.Append (String'(F (2) & "," & F (3)));
                Row.Append
                  (String'
                     (if F (4) = "-"

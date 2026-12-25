@@ -140,6 +140,7 @@ package body Ricemath_Gum.Coverage is
 
    --  Tail of chi2 with m degrees: finite sum of Poisson terms, plus an
    --  erfc term for odd m. Summed from the smallest term, in Long_Float.
+   function Region_Tail (H : Long_Float; M : Natural) return Long_Float;
    function Region_Tail (H : Long_Float; M : Natural) return Long_Float is
       package L is new
         Ada.Numerics.Generic_Elementary_Functions (Long_Float);
