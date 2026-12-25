@@ -17,6 +17,9 @@ gcc -std=c99 -O1 -c cobol/tools/helper.c -o "$out/helper.o"
 for t in check check_more; do
   cobc -x -Wall -I cobol/copy -o "$out/$t" "cobol/test/$t.cob" "$out/helper.o" "$lib" -ldl -lpthread -lm
 done
+sh cobol/tools/check_coverage.sh
+cobc -x -Wall -I cobol/copy -o "$out/check_scores" cobol/test/check_scores.cob "$out/helper.o" "$lib" -ldl -lpthread -lm
+"$out/check_scores" tests/data/comparison.tsv tests/data/conformity.tsv
 "$out/check" tests/fixtures/values.tsv "$out/reference.tsv"
 "$out/check_more" tests/data/multivariate.tsv tests/data/gum_validation.tsv tests/data/mc_multivariate.tsv \
   tests/fixtures/values.tsv

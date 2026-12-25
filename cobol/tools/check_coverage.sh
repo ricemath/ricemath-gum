@@ -2,7 +2,7 @@
 # Coverage test of cobol/: each function of capi/include/ricemath_gum.h must be called in a
 # test program of cobol/test/ and have a section "### name" in cobol/README.md.
 # A name in the exception list needs a reason on its line (name|reason), and the README
-# must name it (in backticks) in the section "Functions that COBOL does not offer".
+# must name it in its line "Not in this language:".
 # The 32-bit forms (_f32) share the section of the 64-bit function.
 # Usage: check_coverage.sh [header] [test folder] [readme]
 set -eu
@@ -21,7 +21,7 @@ missing=0
 for name in $(sed -n 's/^int32_t rm_gum_\([a-z0-9_]*\)(.*/\1/p' "$header" | grep -v '_f32$'); do
   case "$name" in error_kind) continue ;; esac
   if printf '%s\n' "$exceptions" | grep -q "^$name|."; then
-    grep -q "^- \`$name\`" "$readme" || { echo "check_coverage: $name is an exception but $readme does not name it" >&2; missing=$((missing + 1)); }
+    grep -q "^Not in this language:.*\b$name\b" "$readme" || { echo "check_coverage: $name is an exception but $readme does not name it" >&2; missing=$((missing + 1)); }
     continue
   fi
   if ! grep -q "\"rm_gum_$name\"" "$tests"/*.cob; then

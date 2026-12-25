@@ -11,6 +11,7 @@ These changes are in the repository after the last release:
 - Comparisons: new module `comparison` with the scores En, zeta, z and z', degrees of equivalence, the chi-square consistency test, and consensus values with dark uncertainty (DerSimonian-Laird and Mandel-Paule). Rust only for now.
 - Conformity and comparison functions in Go, Ada, Perl, MATLAB and Octave, JavaScript, the Excel add-in, C, Python, Fortran, C#, Java and R, with tests on the common reference files. COBOL and the Excel XLL follow.
 - Perl, MATLAB and Octave: all conformity and comparison functions (21 each), with replay tests on the common reference files and a test that reads the C header. Ada has `Coverage_Region_Probability` now, with a replay test and a test that reads the C header.
+- Excel XLL and COBOL: all 21 conformity and comparison functions, with replay tests on `tests/data/comparison.tsv` and `tests/data/conformity.tsv` and a coverage test that reads the C header (`cobol/tools/check_coverage.sh`; the XLL harness).
 - COBOL: a user page, `cobol/README.md`, tests for the multivariate, validation and region functions that the gate runs with GnuCOBOL (`cobc`), and the COBOL page in every Languages line.
 - C archives: new archives for Windows on ARM64, and for x86-64-v3 and x86-64-v4 on Linux and Windows. The level builds do not use FMA and are replayed against the baseline results.
 - SIMD: ARM64 batch functions now use NEON with the `simd` feature. Each lane has the bits of the scalar function. The gate requires the ARM64 compiler, Rust target, and QEMU.
