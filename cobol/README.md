@@ -835,5 +835,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Conformity and comparison
 
-COBOL does not have the conformity and comparison functions yet. The C library has them. The next row adds them to COBOL.
+COBOL does not have the conformity and comparison functions yet, and it has no function for sensitivities, budgets or Monte Carlo from a model. The C library has them. The line below names each one.
 Use the C library, Python, R, C#, Java or Fortran for these functions now.
+
+Not in this language: `sensitivity_coefficients`, `mixed_derivatives`, `second_order_standard_uncertainty`, `uncertainty_budget`, `sample`, `monte_carlo_fixed`, `monte_carlo_adaptive`, `conformity_probability`, `nonconformance_probability`, `acceptance_limits`, `guard_band_simple`, `acceptance_limits_guarded`, `decision`, `measurement_capability_index`, `test_uncertainty_ratio`, `consumer_risk`, `producer_risk`, `en_number`, `zeta_score`, `z_score`, `z_prime_score`, `score_class`, `degree_of_equivalence`, `pairwise_degree_of_equivalence`, `degree_of_equivalence_to_weighted_mean`, `consistency_chi_square`, `consensus_dersimonian_laird`, `consensus_mandel_paule`.

@@ -370,6 +370,397 @@ monte_carlo_adaptive(model, inputs, p = 0.95, significant_digits = 2, max_trials
 
 **Result:** The summary, the number of trials, the number of batches and the numerical tolerance.
 
+### conformity_probability
+
+**In plain words:** Tells you how likely it is that the true value is inside a tolerance, given a measured value and its standard uncertainty.
+
+```r
+conformity_probability(y, u, nu, lower = NA, upper = NA, single = FALSE)
+```
+
+**Inputs:**
+- `y`: the measured value.
+- `u`: the standard uncertainty, in the unit of `y`. It must be finite and greater than 0.
+- `nu`: the degrees of freedom, with no unit. It must be greater than 0. Use infinity for the normal distribution.
+- `lower`, `upper`: the tolerance limits, in the unit of `y`. `lower` must be below `upper`. A limit of minus or plus infinity is one-sided.
+
+Numbers are `numeric`. An absent limit is `NA` or `NULL`. `single = TRUE` gives the 32-bit form.
+
+**Result:** The probability, from 0 to 1.
+
+**It fails when:** `y` or `u` is not finite, `u` is 0 or negative, `nu` is NaN or not above 0, or `lower` is NaN or not below `upper`. R raises an error of class `gum_error`.
+
+### nonconformance_probability
+
+**In plain words:** Tells you how likely it is that the true value is outside a tolerance.
+
+```r
+nonconformance_probability(y, u, nu, lower = NA, upper = NA, single = FALSE)
+```
+
+**Inputs:**
+- `y`: the measured value.
+- `u`: the standard uncertainty, in the unit of `y`. It must be finite and greater than 0.
+- `nu`: the degrees of freedom, with no unit. It must be greater than 0. Use infinity for the normal distribution.
+- `lower`, `upper`: the tolerance limits, in the unit of `y`. `lower` must be below `upper`. A limit of minus or plus infinity is one-sided.
+
+Numbers are `numeric`. An absent limit is `NA` or `NULL`. `single = TRUE` gives the 32-bit form.
+
+**Result:** The probability, from 0 to 1.
+
+**It fails when:** The same as for `conformity_probability`: `y` or `u` is not finite, `u` is 0 or negative, `nu` is NaN or not above 0, or `lower` is NaN or not below `upper`. R raises an error of class `gum_error`.
+
+### acceptance_limits
+
+**In plain words:** Gives the range of measured values for which the conformity probability is at least a chosen value.
+
+```r
+acceptance_limits(lower, upper, u, min_probability, single = FALSE)
+```
+
+**Inputs:**
+- `lower`, `upper`: the tolerance limits. A limit of minus or plus infinity is one-sided.
+- `u`: the standard uncertainty, in the unit of the limits. It must be finite and greater than 0.
+- `min_probability`: with no unit, strictly between 0 and 1.
+
+Numbers are `numeric`. An absent limit is `NA` or `NULL`. `single = TRUE` gives the 32-bit form.
+
+**Result:** The two acceptance limits, `(A_L, A_U)`. It is a numeric vector with the names `lower`, `upper`.
+
+**It fails when:** `lower` is NaN or not below `upper`, `u` is not valid, `min_probability` is outside 0 to 1, or no measured value reaches the probability. R raises an error of class `gum_error`.
+
+### guard_band_simple
+
+**In plain words:** Gives the width of a guard band as a multiple of the expanded uncertainty.
+
+```r
+guard_band_simple(expanded_uncertainty, multiplier, single = FALSE)
+```
+
+**Inputs:**
+- `expanded_uncertainty`: finite and at least 0, in the unit of the measurand.
+- `multiplier`: finite, with no unit. A negative value relaxes the acceptance.
+
+Numbers are `numeric`.
+
+**Result:** The width `w = multiplier * expanded_uncertainty`.
+
+**It fails when:** `expanded_uncertainty` is negative or not finite, or `multiplier` is not finite. R raises an error of class `gum_error`.
+
+### acceptance_limits_guarded
+
+**In plain words:** Moves each tolerance limit inward by a guard band width.
+
+```r
+acceptance_limits_guarded(lower, upper, w, single = FALSE)
+```
+
+**Inputs:**
+- `lower`, `upper`: the tolerance limits.
+- `w`: the guard band width, finite, in the unit of the limits. Negative widens the interval.
+
+Numbers are `numeric`. An absent limit is `NA` or `NULL`. `single = TRUE` gives the 32-bit form.
+
+**Result:** The pair `(lower + w, upper - w)`. It is a numeric vector with the names `lower`, `upper`.
+
+**It fails when:** `lower` is NaN or not below `upper`, `w` is not finite, or `w` is so large that no interval is left. R raises an error of class `gum_error`.
+
+### conformity_decision
+
+**In plain words:** Says accept or reject for a measured value by a chosen rule, and gives the conformity probability.
+
+```r
+conformity_decision(y, u, lower = NA, upper = NA, rule = "simple", parameter = 0, single = FALSE)
+```
+
+**Inputs:**
+- `y`, `u`, `lower`, `upper`: as in `conformity_probability`, with the normal distribution.
+- `rule`: `"simple"`, `"guard_band"` or `"min_probability"`.
+- `parameter`: the width `w` for `"guard_band"`, or the probability `p` for `"min_probability"`. The simple rule does not use it.
+
+Numbers are `numeric`. An absent limit is `NA` or `NULL`. `single = TRUE` gives the 32-bit form.
+
+**Result:** A list with `decision` (`"accept"` or `"reject"`) and `probability`.
+
+**It fails when:** An input of `conformity_probability` is not valid, `w` is not finite, or `p` is outside 0 to 1. R raises an error of class `gum_error`.
+
+### measurement_capability_index
+
+**In plain words:** Gives the tolerance width divided by four standard uncertainties.
+
+```r
+measurement_capability_index(lower, upper, u, single = FALSE)
+```
+
+**Inputs:**
+- `lower`, `upper`: finite tolerance limits, `lower` below `upper`.
+- `u`: the standard uncertainty. It must be finite and greater than 0.
+
+Numbers are `numeric`. An absent limit is `NA` or `NULL`. `single = TRUE` gives the 32-bit form.
+
+**Result:** `(upper - lower) / (4 u)`, with no unit.
+
+**It fails when:** A limit is not finite, `lower` is not below `upper`, or `u` is not valid. R raises an error of class `gum_error`.
+
+### test_uncertainty_ratio
+
+**In plain words:** Gives the tolerance width divided by two expanded uncertainties.
+
+```r
+test_uncertainty_ratio(lower, upper, expanded_uncertainty, single = FALSE)
+```
+
+**Inputs:**
+- `lower`, `upper`: finite tolerance limits, `lower` below `upper`.
+- `expanded_uncertainty`: finite and greater than 0.
+
+Numbers are `numeric`. An absent limit is `NA` or `NULL`. `single = TRUE` gives the 32-bit form.
+
+**Result:** `(upper - lower) / (2 U)`, with no unit.
+
+**It fails when:** A limit is not finite, `lower` is not below `upper`, or `expanded_uncertainty` is not valid. R raises an error of class `gum_error`.
+
+### consumer_risk
+
+**In plain words:** Gives the chance that an item is out of tolerance and still accepted.
+
+```r
+consumer_risk(y0, u0, lower = NA, upper = NA, a_lower = NA, a_upper = NA, u_m, single = FALSE)
+```
+
+**Inputs:**
+- `y0`, `u0`: the mean and standard deviation of the true values of the items (the prior). `u0` must be greater than 0.
+- `lower`, `upper`: the tolerance limits.
+- `a_lower`, `a_upper`: the acceptance limits, `a_lower` not above `a_upper`.
+- `u_m`: the standard uncertainty of the measurement. It must be greater than 0.
+
+Numbers are `numeric`. An absent limit is `NA` or `NULL`. `single = TRUE` gives the 32-bit form.
+
+**Result:** The probability, from 0 to 1.
+
+**It fails when:** An input is not valid, or `u_m` is so small against `u0` that more than two million panels are needed. R raises an error of class `gum_error`.
+
+### producer_risk
+
+**In plain words:** Gives the chance that an item is in tolerance and still rejected.
+
+```r
+producer_risk(y0, u0, lower = NA, upper = NA, a_lower = NA, a_upper = NA, u_m, single = FALSE)
+```
+
+**Inputs:**
+- `y0`, `u0`: the mean and standard deviation of the true values of the items (the prior). `u0` must be greater than 0.
+- `lower`, `upper`: the tolerance limits.
+- `a_lower`, `a_upper`: the acceptance limits, `a_lower` not above `a_upper`.
+- `u_m`: the standard uncertainty of the measurement. It must be greater than 0.
+
+Numbers are `numeric`. An absent limit is `NA` or `NULL`. `single = TRUE` gives the 32-bit form.
+
+**Result:** The probability, from 0 to 1.
+
+**It fails when:** The same as for `consumer_risk`: An input is not valid, or `u_m` is so small against `u0` that more than two million panels are needed. R raises an error of class `gum_error`.
+
+### en_number
+
+**In plain words:** Tells you how far a laboratory result is from a reference, in units of their combined expanded uncertainty.
+
+```r
+en_number(x, expanded_u_x, x_ref, expanded_u_ref, single = FALSE)
+```
+
+**Inputs:**
+- `x`, `x_ref`: the result and the reference, in one unit. Finite.
+- `expanded_u_x`, `expanded_u_ref`: their expanded uncertainties, in the same unit. Each must be finite and not negative.
+
+Numbers are `numeric`.
+
+**Result:** The En number, with no unit.
+
+**It fails when:** an input is not finite, an uncertainty is negative, or both uncertainties are 0. R raises an error of class `gum_error`.
+
+### zeta_score
+
+**In plain words:** Tells you how far a result is from a reference, in units of their combined standard uncertainty.
+
+```r
+zeta_score(x, u_x, x_ref, u_ref, single = FALSE)
+```
+
+**Inputs:**
+- `x`, `x_ref`: the result and the reference, in one unit.
+- `u_x`, `u_ref`: their standard uncertainties, in the same unit. Each must be finite and not negative.
+
+Numbers are `numeric`.
+
+**Result:** The zeta score, with no unit.
+
+**It fails when:** an input is not finite, an uncertainty is negative, or both are 0. R raises an error of class `gum_error`.
+
+### z_score
+
+**In plain words:** Tells you how far a result is from the assigned value, in units of the standard deviation for proficiency assessment.
+
+```r
+z_score(x, assigned, sigma_pt, single = FALSE)
+```
+
+**Inputs:**
+- `x`, `assigned`: the result and the assigned value, in one unit.
+- `sigma_pt`: the standard deviation for proficiency assessment, in the same unit. It must be greater than 0.
+
+Numbers are `numeric`.
+
+**Result:** The z score, with no unit.
+
+**It fails when:** an input is not finite or `sigma_pt` is not greater than 0. R raises an error of class `gum_error`.
+
+### z_prime_score
+
+**In plain words:** Tells you how far a result is from the assigned value, when the assigned value has its own uncertainty.
+
+```r
+z_prime_score(x, assigned, sigma_pt, u_assigned, single = FALSE)
+```
+
+**Inputs:**
+- `x`, `assigned`: the result and the assigned value, in one unit.
+- `sigma_pt`: greater than 0, in the same unit.
+- `u_assigned`: the standard uncertainty of the assigned value. Each must be finite and not negative.
+
+Numbers are `numeric`.
+
+**Result:** The z' score, with no unit.
+
+**It fails when:** an input is not finite, `sigma_pt` is not greater than 0, or `u_assigned` is negative. R raises an error of class `gum_error`.
+
+### score_class
+
+**In plain words:** Tells you if a score is satisfactory, questionable or unsatisfactory.
+
+```r
+score_class(score, kind, single = FALSE)
+```
+
+**Inputs:**
+- `score`: the score, with no unit.
+- `kind`: `"En"`, `"Zeta"`, `"Z"` or `"ZPrime"`.
+
+Numbers are `numeric`.
+
+**Result:** `"satisfactory"`, `"questionable"` or `"unsatisfactory"`.
+
+**It fails when:** the score is not finite. R raises an error of class `gum_error`.
+
+### degree_of_equivalence
+
+**In plain words:** Tells you the difference between a result and a reference, with its uncertainty.
+
+```r
+degree_of_equivalence(x, u_x, x_ref, u_ref, covariance = 0, single = FALSE)
+```
+
+**Inputs:**
+- `x`, `x_ref`: in one unit.
+- `u_x`, `u_ref`: standard uncertainties. Each must be finite and not negative.
+- `covariance`: in the square of that unit. Finite.
+
+Numbers are `numeric`.
+
+**Result:** The difference, its standard uncertainty and its expanded uncertainty (k = 2). It is a numeric vector with the names `d`, `u_d`, `expanded`.
+
+**It fails when:** an input is not finite, an uncertainty is negative, or the variance of the difference is negative. R raises an error of class `gum_error`.
+
+### pairwise_degree_of_equivalence
+
+**In plain words:** Tells you the difference between two independent results, with its uncertainty.
+
+```r
+pairwise_degree_of_equivalence(x_i, u_i, x_j, u_j, single = FALSE)
+```
+
+**Inputs:**
+- `x_i`, `x_j`: in one unit.
+- `u_i`, `u_j`: standard uncertainties. Each must be finite and not negative.
+
+Numbers are `numeric`.
+
+**Result:** The difference, its standard uncertainty and its expanded uncertainty (k = 2). It is a numeric vector with the names `d`, `u_d`, `expanded`.
+
+**It fails when:** an input is not finite or an uncertainty is negative. R raises an error of class `gum_error`.
+
+### degree_of_equivalence_to_weighted_mean
+
+**In plain words:** Tells you how far result number `i` is from the weighted mean of all results.
+
+```r
+degree_of_equivalence_to_weighted_mean(values, uncertainties, i, single = FALSE)
+```
+
+**Inputs:**
+- `values`: at least two results, in one unit. Finite.
+- `uncertainties`: standard uncertainties, one for each result. Finite and greater than 0.
+- `i`: the zero-based index of the result.
+
+Numbers are `numeric`.
+
+**Result:** The difference, its standard uncertainty and its expanded uncertainty (k = 2). It is a numeric vector with the names `d`, `u_d`, `expanded`.
+
+**It fails when:** a list is too short or has the wrong length, a value is not valid, or `i` is out of range. R raises an error of class `gum_error`.
+
+### consistency_chi_square
+
+**In plain words:** Tells you if several results agree within their uncertainties.
+
+```r
+consistency_chi_square(values, uncertainties, single = FALSE)
+```
+
+**Inputs:**
+- `values`: at least two results, in one unit. Finite.
+- `uncertainties`: standard uncertainties, one for each result. Finite and greater than 0.
+
+Numbers are `numeric`.
+
+**Result:** The chi-square value, the degrees of freedom (n - 1) and the upper tail probability. It is a numeric vector with the names `chi_square`, `dof`, `p`.
+
+**It fails when:** a list is too short or has the wrong length, or a value is not valid. R raises an error of class `gum_error`.
+
+### consensus_dersimonian_laird
+
+**In plain words:** Gives a consensus value of several results that disagree, with a dark uncertainty that covers the disagreement.
+
+```r
+consensus_dersimonian_laird(values, uncertainties, single = FALSE)
+```
+
+**Inputs:**
+- `values`: at least two results, in one unit. Finite.
+- `uncertainties`: standard uncertainties, one for each result. Finite and greater than 0.
+
+Numbers are `numeric`.
+
+**Result:** The mean, its standard uncertainty and the dark variance `tau2` (the square of the unit). It is a numeric vector with the names `mean`, `u_mean`, `tau2`.
+
+**It fails when:** a list is too short or has the wrong length, or a value is not valid. R raises an error of class `gum_error`.
+
+### consensus_mandel_paule
+
+**In plain words:** Gives a consensus value of several results that disagree, with a dark uncertainty found by the Mandel-Paule method.
+
+```r
+consensus_mandel_paule(values, uncertainties, single = FALSE)
+```
+
+**Inputs:**
+- `values`: at least two results, in one unit. Finite.
+- `uncertainties`: standard uncertainties, one for each result. Finite and greater than 0.
+
+Numbers are `numeric`.
+
+**Result:** The mean, its standard uncertainty and the dark variance `tau2` (the square of the unit). It is a numeric vector with the names `mean`, `u_mean`, `tau2`.
+
+**It fails when:** a list is too short or has the wrong length, a value is not valid, or no bracket of the root is found. R raises an error of class `gum_error`.
+
 ## More functions
 
 Units: `p` is a probability between 0 and 1. A half width and the result have the unit of the measured value.
