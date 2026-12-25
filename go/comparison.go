@@ -264,7 +264,7 @@ func DegreeOfEquivalenceToWeightedMean[T Float](values, uncertainties []T, i int
 	return cmpEquivalence(values[i]-xRef, sqrt(v))
 }
 
-func cmpChiSquareUpper[T Float](chi2 T, dof uint32) T {
+func cmpChiSquareUpper[T Float](chi2 T, dof int) T {
 	if chi2 <= 0 {
 		return 1
 	}
@@ -272,12 +272,12 @@ func cmpChiSquareUpper[T Float](chi2 T, dof uint32) T {
 	lnH := ln(h)
 	var sum T
 	if dof%2 == 0 {
-		for j := uint32(0); j < dof/2; j++ {
+		for j := 0; j < dof/2; j++ {
 			jf := T(j)
 			sum += exp(-h + jf*lnH - lnGamma(jf+1))
 		}
 	} else {
-		for j := uint32(1); j <= (dof-1)/2; j++ {
+		for j := 1; j <= (dof-1)/2; j++ {
 			jf := T(j) - 0.5
 			sum += exp(-h + jf*lnH - lnGamma(jf+1))
 		}
@@ -298,7 +298,7 @@ func ConsistencyChiSquare[T Float](values, uncertainties []T) (chi2 T, dof int, 
 		return 0, 0, 0, err
 	}
 	dof = len(values) - 1
-	return chi2, dof, cmpChiSquareUpper(chi2, uint32(dof)), nil
+	return chi2, dof, cmpChiSquareUpper(chi2, dof), nil
 }
 
 func cmpConsensusFrom[T Float](values, uncertainties []T, tau2 T) (Consensus[T], error) {
