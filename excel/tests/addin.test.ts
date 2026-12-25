@@ -25,7 +25,7 @@ function rejects(dir: string, args: string[], pattern: RegExp): void {
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, pattern);
 }
-await test("metadata is current and the registration map covers exactly 43 ids", (): void => {
+await test("metadata is current and the registration map covers exactly 64 ids", (): void => {
   const dir = sandbox();
   run(dir, "functions-json", "--check");
   const metadata = JSON.parse(
@@ -37,7 +37,7 @@ await test("metadata is current and the registration map covers exactly 43 ids",
   const ids = [...register.matchAll(/^  ([A-Z_]+): f\./gm)].map((match): string =>
     String(match[1]),
   );
-  assert.equal(metadata.functions.length, 43);
+  assert.equal(metadata.functions.length, 64);
   const result = (id: string): unknown =>
     metadata.functions.find((fn): boolean => fn.id === id)?.result;
   assert.deepEqual(result("MC_SUMMARY"), { type: "number", dimensionality: "matrix" });

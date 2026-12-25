@@ -82,5 +82,5 @@ generator rows (checked by hand against the task text, not typed in a test).
 
 ## Languages (row GUM-CONFORMITY-AND-COMPARISON-C-BINDINGS)
 
-These languages have the functions of this note now: C (`capi/`), Python, Fortran, C#, Java and R.
+These languages have the functions of this note now: Go, Ada, JavaScript (WebAssembly), the Excel add-in, C (`capi/`), Python, Fortran, C#, Java and R.
 Not yet: Perl (a pure Perl port), MATLAB and Octave, COBOL and the Excel XLL.

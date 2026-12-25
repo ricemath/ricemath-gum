@@ -2,6 +2,7 @@
 //! The host writes the argument list (f64 values), calls `rm_gum_wasm_call` or
 //! `rm_gum_wasm_call_f32` with a function number, and reads the result list.
 //! The safe function [`call`] has no formula of its own: it calls the core.
+mod conformity;
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_gum::combine::{
@@ -30,7 +31,7 @@ pub const MAX_VALUES: usize = 16_777_216;
 pub const C_EXPORT_COUNT: usize = 17;
 
 /// Function names; the index is the function number.
-pub const FUNCTION_NAMES: [&CStr; 43] = [
+pub const FUNCTION_NAMES: [&CStr; 64] = [
     c"normal_cdf",
     c"normal_quantile",
     c"student_t_cdf",
@@ -74,6 +75,27 @@ pub const FUNCTION_NAMES: [&CStr; 43] = [
     c"type_b_arcsine",
     c"type_b_trapezoidal",
     c"type_b_curvilinear_trapezoidal",
+    c"conformity_probability",
+    c"nonconformance_probability",
+    c"acceptance_limits",
+    c"guard_band_simple",
+    c"acceptance_limits_guarded",
+    c"conformity_decision",
+    c"measurement_capability_index",
+    c"test_uncertainty_ratio",
+    c"consumer_risk",
+    c"producer_risk",
+    c"en_number",
+    c"zeta_score",
+    c"z_score",
+    c"z_prime_score",
+    c"score_class",
+    c"degree_of_equivalence",
+    c"pairwise_degree_of_equivalence",
+    c"degree_of_equivalence_to_weighted_mean",
+    c"consistency_chi_square",
+    c"consensus_dersimonian_laird",
+    c"consensus_mandel_paule",
 ];
 
 /// Why a call failed.
@@ -533,6 +555,9 @@ fn remaining<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(
             fields!(out => g.d_low, g.d_high, g.delta);
             out.push(f64::from(u8::from(g.passed)));
             Ok(())
+        }
+        f if (conformity::FIRST..conformity::FIRST + conformity::COUNT).contains(&f) => {
+            conformity::run::<T>(f, a, out)
         }
         _ => Err(Fault::BadCall("unknown function")),
     }
@@ -1042,7 +1067,7 @@ mod tests {
             STATE.with(|s| s.borrow().result[0].to_bits()),
             normal_cdf(0.3_f64).unwrap().to_bits()
         );
-        assert_eq!(rm_gum_wasm_function_count(), 43);
+        assert_eq!(rm_gum_wasm_function_count(), 64);
     }
     #[test]
     fn function_names_match_the_c_export_lines() {
@@ -1061,7 +1086,7 @@ mod tests {
             .count();
         // 11 more scalar! lines: the conformity and comparison exports of the C library, not in the WebAssembly module.
         assert_eq!(lines, C_EXPORT_COUNT + 11 + 11);
-        let appended = 26;
+        let appended = 47;
         assert_eq!(C_EXPORT_COUNT + appended, FUNCTION_NAMES.len());
         assert_eq!(FUNCTION_NAMES.get(12).copied(), Some(c"uniform_open"));
     }

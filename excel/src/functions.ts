@@ -557,3 +557,422 @@ export function contribution_shares(c: Range, u: Range): Range {
 export function relative_uncertainty_power_model(p: Range, x: Range, u: Range): number {
   return call(() => engine().f64.relativeUncertaintyPowerModel(p.flat(), x.flat(), u.flat()));
 }
+
+/** An empty cell, an empty text or a missing value is an absent tolerance limit. */
+function limit(cell: number[][]): number {
+  const value: unknown = cell[0]?.[0];
+  return typeof value === "number" ? value : Number.NaN;
+}
+
+/**
+ * Probability from 0 to 1 that the true value is inside the tolerance.
+ * @customfunction CONFORMITY_PROBABILITY
+ * @param y Measured value, finite.
+ * @param u Standard uncertainty > 0, same unit as y.
+ * @param nu Degrees of freedom > 0; use a large value such as 1E300 for the normal distribution.
+ * @param lower One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param upper One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @returns Probability from 0 to 1 that the true value is inside the tolerance.
+ */
+export function conformity_probability(
+  y: number,
+  u: number,
+  nu: number,
+  lower: number[][],
+  upper: number[][],
+): number {
+  return call(() => engine().f64.conformityProbability(y, u, nu, limit(lower), limit(upper)));
+}
+
+/**
+ * Probability from 0 to 1 that the true value is outside the tolerance.
+ * @customfunction NONCONFORMANCE_PROBABILITY
+ * @param y Measured value, finite.
+ * @param u Standard uncertainty > 0, same unit as y.
+ * @param nu Degrees of freedom > 0; use a large value such as 1E300 for the normal distribution.
+ * @param lower One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param upper One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @returns Probability from 0 to 1 that the true value is outside the tolerance.
+ */
+export function nonconformance_probability(
+  y: number,
+  u: number,
+  nu: number,
+  lower: number[][],
+  upper: number[][],
+): number {
+  return call(() => engine().f64.nonconformanceProbability(y, u, nu, limit(lower), limit(upper)));
+}
+
+/**
+ * One row: lower and upper acceptance limit.
+ * @customfunction ACCEPTANCE_LIMITS
+ * @param lower One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param upper One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param u Standard uncertainty > 0, same unit as the limits.
+ * @param min_probability Minimum conformity probability, strictly between 0 and 1.
+ * @returns One row: lower and upper acceptance limit.
+ */
+export function acceptance_limits(
+  lower: number[][],
+  upper: number[][],
+  u: number,
+  min_probability: number,
+): number[][] {
+  return call(() =>
+    [
+      Object.values(engine().f64.acceptanceLimits(limit(lower), limit(upper), u, min_probability)),
+    ].map((row): number[] => row.map(Number)),
+  );
+}
+
+/**
+ * Guard band width in the unit of the uncertainty.
+ * @customfunction GUARD_BAND_SIMPLE
+ * @param expanded_uncertainty Expanded uncertainty >= 0.
+ * @param multiplier Finite unitless multiplier.
+ * @returns Guard band width in the unit of the uncertainty.
+ */
+export function guard_band_simple(expanded_uncertainty: number, multiplier: number): number {
+  return call(() => engine().f64.guardBandSimple(expanded_uncertainty, multiplier));
+}
+
+/**
+ * One row: lower and upper acceptance limit.
+ * @customfunction ACCEPTANCE_LIMITS_GUARDED
+ * @param lower One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param upper One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param w Finite guard band width, same unit as the limits.
+ * @returns One row: lower and upper acceptance limit.
+ */
+export function acceptance_limits_guarded(
+  lower: number[][],
+  upper: number[][],
+  w: number,
+): number[][] {
+  return call(() =>
+    [Object.values(engine().f64.acceptanceLimitsGuarded(limit(lower), limit(upper), w))].map(
+      (row): number[] => row.map(Number),
+    ),
+  );
+}
+
+/**
+ * One row: decision (0 accept, 1 reject) and conformity probability.
+ * @customfunction CONFORMITY_DECISION
+ * @param y Measured value, finite.
+ * @param u Standard uncertainty > 0, same unit as y.
+ * @param lower One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param upper One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param rule Rule 0 simple acceptance, 1 guard band, 2 minimum probability.
+ * @param parameter Guard band width for rule 1, minimum probability for rule 2, unused for rule 0.
+ * @returns One row: decision (0 accept, 1 reject) and conformity probability.
+ */
+export function conformity_decision(
+  y: number,
+  u: number,
+  lower: number[][],
+  upper: number[][],
+  rule: number,
+  parameter: number,
+): number[][] {
+  return call(() => {
+    const r = engine().f64.conformityDecision(
+      y,
+      u,
+      limit(lower),
+      limit(upper),
+      rule as 0 | 1 | 2,
+      parameter,
+    );
+    return [[r.decision === "accept" ? 0 : 1, r.probability]];
+  });
+}
+
+/**
+ * Capability index, no unit.
+ * @customfunction MEASUREMENT_CAPABILITY_INDEX
+ * @param lower Finite lower limit.
+ * @param upper Finite upper limit above the lower limit.
+ * @param u Standard uncertainty > 0.
+ * @returns Capability index, no unit.
+ */
+export function measurement_capability_index(lower: number, upper: number, u: number): number {
+  return call(() => engine().f64.measurementCapabilityIndex(lower, upper, u));
+}
+
+/**
+ * Test uncertainty ratio, no unit.
+ * @customfunction TEST_UNCERTAINTY_RATIO
+ * @param lower Finite lower limit.
+ * @param upper Finite upper limit above the lower limit.
+ * @param expanded_uncertainty Expanded uncertainty > 0.
+ * @returns Test uncertainty ratio, no unit.
+ */
+export function test_uncertainty_ratio(
+  lower: number,
+  upper: number,
+  expanded_uncertainty: number,
+): number {
+  return call(() => engine().f64.testUncertaintyRatio(lower, upper, expanded_uncertainty));
+}
+
+/**
+ * Probability that an accepted item is out of tolerance.
+ * @customfunction CONSUMER_RISK
+ * @param y0 Mean of the production process, finite.
+ * @param u0 Standard deviation of the process > 0.
+ * @param lower One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param upper One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param a_lower One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param a_upper One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param u_m Measurement standard uncertainty > 0.
+ * @returns Probability that an accepted item is out of tolerance.
+ */
+export function consumer_risk(
+  y0: number,
+  u0: number,
+  lower: number[][],
+  upper: number[][],
+  a_lower: number[][],
+  a_upper: number[][],
+  u_m: number,
+): number {
+  return call(() =>
+    engine().f64.consumerRisk(
+      y0,
+      u0,
+      limit(lower),
+      limit(upper),
+      limit(a_lower),
+      limit(a_upper),
+      u_m,
+    ),
+  );
+}
+
+/**
+ * Probability that a conforming item is rejected.
+ * @customfunction PRODUCER_RISK
+ * @param y0 Mean of the production process, finite.
+ * @param u0 Standard deviation of the process > 0.
+ * @param lower One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param upper One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param a_lower One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param a_upper One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.
+ * @param u_m Measurement standard uncertainty > 0.
+ * @returns Probability that a conforming item is rejected.
+ */
+export function producer_risk(
+  y0: number,
+  u0: number,
+  lower: number[][],
+  upper: number[][],
+  a_lower: number[][],
+  a_upper: number[][],
+  u_m: number,
+): number {
+  return call(() =>
+    engine().f64.producerRisk(
+      y0,
+      u0,
+      limit(lower),
+      limit(upper),
+      limit(a_lower),
+      limit(a_upper),
+      u_m,
+    ),
+  );
+}
+
+/**
+ * En number, no unit.
+ * @customfunction EN_NUMBER
+ * @param x Laboratory value, finite.
+ * @param expanded_u_x Expanded uncertainty of x >= 0.
+ * @param x_ref Reference value, finite.
+ * @param expanded_u_ref Expanded uncertainty of the reference >= 0.
+ * @returns En number, no unit.
+ */
+export function en_number(
+  x: number,
+  expanded_u_x: number,
+  x_ref: number,
+  expanded_u_ref: number,
+): number {
+  return call(() => engine().f64.enNumber(x, expanded_u_x, x_ref, expanded_u_ref));
+}
+
+/**
+ * Zeta score, no unit.
+ * @customfunction ZETA_SCORE
+ * @param x Laboratory value, finite.
+ * @param u_x Standard uncertainty of x >= 0.
+ * @param x_ref Reference value, finite.
+ * @param u_ref Standard uncertainty of the reference >= 0.
+ * @returns Zeta score, no unit.
+ */
+export function zeta_score(x: number, u_x: number, x_ref: number, u_ref: number): number {
+  return call(() => engine().f64.zetaScore(x, u_x, x_ref, u_ref));
+}
+
+/**
+ * Z score, no unit.
+ * @customfunction Z_SCORE
+ * @param x Laboratory value, finite.
+ * @param assigned Assigned value, finite.
+ * @param sigma_pt Standard deviation for proficiency assessment > 0.
+ * @returns Z score, no unit.
+ */
+export function z_score(x: number, assigned: number, sigma_pt: number): number {
+  return call(() => engine().f64.zScore(x, assigned, sigma_pt));
+}
+
+/**
+ * Z prime score, no unit.
+ * @customfunction Z_PRIME_SCORE
+ * @param x Laboratory value, finite.
+ * @param assigned Assigned value, finite.
+ * @param sigma_pt Standard deviation for proficiency assessment > 0.
+ * @param u_assigned Standard uncertainty of the assigned value >= 0.
+ * @returns Z prime score, no unit.
+ */
+export function z_prime_score(
+  x: number,
+  assigned: number,
+  sigma_pt: number,
+  u_assigned: number,
+): number {
+  return call(() => engine().f64.zPrimeScore(x, assigned, sigma_pt, u_assigned));
+}
+
+/**
+ * Class: 0 satisfactory, 1 questionable, 2 unsatisfactory.
+ * @customfunction SCORE_CLASS
+ * @param score Finite score.
+ * @param kind Score kind: 0 En, 1 zeta, 2 z, 3 z prime.
+ * @returns Class: 0 satisfactory, 1 questionable, 2 unsatisfactory.
+ */
+export function score_class(score: number, kind: number): number {
+  return call(() =>
+    ["satisfactory", "questionable", "unsatisfactory"].indexOf(
+      engine().f64.scoreClass(score, kind as 0 | 1 | 2 | 3),
+    ),
+  );
+}
+
+/**
+ * One row: difference, its standard uncertainty and its expanded uncertainty with k = 2.
+ * @customfunction DEGREE_OF_EQUIVALENCE
+ * @param x Laboratory value, finite.
+ * @param u_x Standard uncertainty of x >= 0.
+ * @param x_ref Reference value, finite.
+ * @param u_ref Standard uncertainty of the reference >= 0.
+ * @param covariance Covariance of x and the reference, finite.
+ * @returns One row: difference, its standard uncertainty and its expanded uncertainty with k = 2.
+ */
+export function degree_of_equivalence(
+  x: number,
+  u_x: number,
+  x_ref: number,
+  u_ref: number,
+  covariance: number,
+): number[][] {
+  return call(() =>
+    [Object.values(engine().f64.degreeOfEquivalence(x, u_x, x_ref, u_ref, covariance))].map(
+      (row): number[] => row.map(Number),
+    ),
+  );
+}
+
+/**
+ * One row: difference, its standard uncertainty and its expanded uncertainty with k = 2.
+ * @customfunction PAIRWISE_DEGREE_OF_EQUIVALENCE
+ * @param x_i Value of laboratory i, finite.
+ * @param u_i Standard uncertainty of x_i >= 0.
+ * @param x_j Value of laboratory j, finite.
+ * @param u_j Standard uncertainty of x_j >= 0.
+ * @returns One row: difference, its standard uncertainty and its expanded uncertainty with k = 2.
+ */
+export function pairwise_degree_of_equivalence(
+  x_i: number,
+  u_i: number,
+  x_j: number,
+  u_j: number,
+): number[][] {
+  return call(() =>
+    [Object.values(engine().f64.pairwiseDegreeOfEquivalence(x_i, u_i, x_j, u_j))].map(
+      (row): number[] => row.map(Number),
+    ),
+  );
+}
+
+/**
+ * One row: difference to the weighted mean, its standard uncertainty and its expanded uncertainty with k = 2.
+ * @customfunction DEGREE_OF_EQUIVALENCE_TO_WEIGHTED_MEAN
+ * @param values At least two finite values, one range.
+ * @param uncertainties Standard uncertainties > 0, same length as values.
+ * @param i Whole number index of the laboratory, counted from 0.
+ * @returns One row: difference to the weighted mean, its standard uncertainty and its expanded uncertainty with k = 2.
+ */
+export function degree_of_equivalence_to_weighted_mean(
+  values: number[][],
+  uncertainties: number[][],
+  i: number,
+): number[][] {
+  return call(() =>
+    [
+      Object.values(
+        engine().f64.degreeOfEquivalenceToWeightedMean(values.flat(), uncertainties.flat(), i),
+      ),
+    ].map((row): number[] => row.map(Number)),
+  );
+}
+
+/**
+ * One row: chi square, degrees of freedom and upper tail probability.
+ * @customfunction CONSISTENCY_CHI_SQUARE
+ * @param values At least two finite values, one range.
+ * @param uncertainties Standard uncertainties > 0, same length as values.
+ * @returns One row: chi square, degrees of freedom and upper tail probability.
+ */
+export function consistency_chi_square(values: number[][], uncertainties: number[][]): number[][] {
+  return call(() =>
+    [Object.values(engine().f64.consistencyChiSquare(values.flat(), uncertainties.flat()))].map(
+      (row): number[] => row.map(Number),
+    ),
+  );
+}
+
+/**
+ * One row: mean, its standard uncertainty and tau squared.
+ * @customfunction CONSENSUS_DERSIMONIAN_LAIRD
+ * @param values At least two finite values, one range.
+ * @param uncertainties Standard uncertainties > 0, same length as values.
+ * @returns One row: mean, its standard uncertainty and tau squared.
+ */
+export function consensus_dersimonian_laird(
+  values: number[][],
+  uncertainties: number[][],
+): number[][] {
+  return call(() =>
+    [
+      Object.values(engine().f64.consensusDersimonianLaird(values.flat(), uncertainties.flat())),
+    ].map((row): number[] => row.map(Number)),
+  );
+}
+
+/**
+ * One row: mean, its standard uncertainty and tau squared.
+ * @customfunction CONSENSUS_MANDEL_PAULE
+ * @param values At least two finite values, one range.
+ * @param uncertainties Standard uncertainties > 0, same length as values.
+ * @returns One row: mean, its standard uncertainty and tau squared.
+ */
+export function consensus_mandel_paule(values: number[][], uncertainties: number[][]): number[][] {
+  return call(() =>
+    [Object.values(engine().f64.consensusMandelPaule(values.flat(), uncertainties.flat()))].map(
+      (row): number[] => row.map(Number),
+    ),
+  );
+}
