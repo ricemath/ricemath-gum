@@ -40,10 +40,9 @@ def sqrt_frac(f: Fraction) -> object:
     return mp.sqrt(mp.mpf(f.numerator) / f.denominator)
 
 
-def row(
-    fn: str, variant: str, p: list[float], q: list[float], i: int, error: str, o: list[object],
-) -> str:
-    """One tab separated row."""
+def row(fn: str, variant: str, p: list[float], q: list[float], *tail: object) -> str:
+    """One tab separated row; tail is (index, error, outputs)."""
+    i, error, o = tail
     return "\t".join([fn, variant, fl(p), fl(q), str(i), error,
                       ",".join(num(v) for v in o) or "-"])
 
@@ -157,7 +156,7 @@ def consensus(x: list[float], u: list[float], label: str) -> list[str]:
 
 def main(date: str) -> None:
     """Write tests/data/comparison.tsv."""
-    rng = random.Random(1262026)
+    rng = random.Random(1262026)  # noqa: S311 (fixed seed for reproducible test data)
     lines = [f"# gen_comparison.py v1; date {date}; Python {platform.python_version()}",
              f"# mpmath {importlib.metadata.version('mpmath')}; precision 60 digits; fractions",
              "# tolerance: 1e-12 relative (f64), 1e-4 relative (f32, scores only); tau2 = 0 exact",

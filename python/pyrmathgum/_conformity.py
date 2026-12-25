@@ -36,11 +36,19 @@ def _bind(name: str, args: list[type], out: type) -> Callable[..., int]:
     return function
 
 
-_RISK = inspect.signature(
-    lambda y0, u0, lower, upper, a_lower, a_upper, u_m: None  # noqa: ARG005
+_POS = inspect.Parameter.POSITIONAL_OR_KEYWORD
+_RISK = inspect.Signature(
+    [
+        inspect.Parameter(n, _POS)
+        for n in ("y0", "u0", "lower", "upper", "a_lower", "a_upper", "u_m")
+    ]
 )
-_DECISION = inspect.signature(
-    lambda y, u, lower, upper, rule="simple", parameter=0.0: None  # noqa: ARG005
+_DECISION = inspect.Signature(
+    [
+        *(inspect.Parameter(n, _POS) for n in ("y", "u", "lower", "upper")),
+        inspect.Parameter("rule", _POS, default="simple"),
+        inspect.Parameter("parameter", _POS, default=0.0),
+    ]
 )
 
 
@@ -80,7 +88,7 @@ def _slices(name: str, *, f32: bool, index: bool = False) -> Callable[..., tuple
     return call
 
 
-def _make(f32: bool) -> dict[str, Callable[..., object]]:
+def _make(*, f32: bool) -> dict[str, Callable[..., object]]:
     sfx = "_f32" if f32 else ""
     real = ctypes.c_float if f32 else ctypes.c_double
     one = {
@@ -166,9 +174,7 @@ def _make(f32: bool) -> dict[str, Callable[..., object]]:
     return {
         "conformity_probability": conformity_probability,
         "nonconformance_probability": nonconformance_probability,
-        "acceptance_limits": lambda lower, upper, u, min_probability: two["acceptance_limits"](
-            lower, upper, u, min_probability,
-        ),
+        "acceptance_limits": two["acceptance_limits"],
         "guard_band_simple": lambda expanded_uncertainty, multiplier: one["guard_band_simple"](
             expanded_uncertainty, multiplier,
         )[0],

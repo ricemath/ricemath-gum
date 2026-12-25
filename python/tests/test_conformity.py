@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import functools
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -50,13 +51,14 @@ def test_conformity_rows() -> None:
             got, want = got[1:], want[1:]
         tol = float(f[6])
         for x, w in zip(got, want, strict=True):
-            w = float(w)
-            bound = tol * abs(w) if f[5] == "rel" else tol
-            assert x == w or abs(x - w) <= bound, line
-    assert values >= 60 and errors >= 20
+            expected = float(w)
+            bound = tol * abs(expected) if f[5] == "rel" else tol
+            assert x == expected or abs(x - expected) <= bound, line
+    assert values >= 60
+    assert errors >= 20
 
 
-def _plan(fn: Any, f: list[str], p: list[float], q: list[float], i: int) -> tuple[Any, ...]:
+def _plan(fn: Callable[..., object], f: list[str], p: list[float], q: list[float], i: int) -> tuple[Any, ...]:
     """Give the function and the arguments of one comparison row."""
     if f[0] == "score_class":
         return fn, p[0], f[1]
@@ -93,7 +95,8 @@ def test_comparison_rows() -> None:
                 assert w < 1e-29, line
             else:
                 assert abs(float(x) - w) <= 1e-12 * abs(w), line
-    assert ok > 400 and errs >= 24
+    assert ok > 400
+    assert errs >= 24
 
 
 def test_absent_limit_and_invalid_input() -> None:
