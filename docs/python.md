@@ -188,6 +188,27 @@ The remaining exports describe distributions and failures:
 | `PanicError` | Kind 5, `panic` | C boundary caught a Rust panic; also an ArithmeticError. |
 | `UnknownError` | Other nonzero kinds | Unknown failure; also an ArithmeticError. |
 | `LibraryNotFoundError` | None (library loading) | OSError subclass raised when the shared library file is absent. |
+| `conformity_probability`, `conformity_probability_f32` | `rm_gum_conformity_probability`, `rm_gum_conformity_probability_f32` | float |
+| `nonconformance_probability`, `nonconformance_probability_f32` | `rm_gum_nonconformance_probability`, `rm_gum_nonconformance_probability_f32` | float |
+| `acceptance_limits`, `acceptance_limits_f32` | `rm_gum_acceptance_limits`, `rm_gum_acceptance_limits_f32` | float |
+| `guard_band_simple`, `guard_band_simple_f32` | `rm_gum_guard_band_simple`, `rm_gum_guard_band_simple_f32` | float |
+| `acceptance_limits_guarded`, `acceptance_limits_guarded_f32` | `rm_gum_acceptance_limits_guarded`, `rm_gum_acceptance_limits_guarded_f32` | float |
+| `decision`, `decision_f32` | `rm_gum_conformity_decision`, `rm_gum_conformity_decision_f32` | float |
+| `measurement_capability_index`, `measurement_capability_index_f32` | `rm_gum_measurement_capability_index`, `rm_gum_measurement_capability_index_f32` | float |
+| `test_uncertainty_ratio`, `test_uncertainty_ratio_f32` | `rm_gum_test_uncertainty_ratio`, `rm_gum_test_uncertainty_ratio_f32` | float |
+| `consumer_risk`, `consumer_risk_f32` | `rm_gum_consumer_risk`, `rm_gum_consumer_risk_f32` | float |
+| `producer_risk`, `producer_risk_f32` | `rm_gum_producer_risk`, `rm_gum_producer_risk_f32` | float |
+| `en_number`, `en_number_f32` | `rm_gum_en_number`, `rm_gum_en_number_f32` | float |
+| `zeta_score`, `zeta_score_f32` | `rm_gum_zeta_score`, `rm_gum_zeta_score_f32` | float |
+| `z_score`, `z_score_f32` | `rm_gum_z_score`, `rm_gum_z_score_f32` | float |
+| `z_prime_score`, `z_prime_score_f32` | `rm_gum_z_prime_score`, `rm_gum_z_prime_score_f32` | float |
+| `score_class`, `score_class_f32` | `rm_gum_score_class`, `rm_gum_score_class_f32` | float |
+| `degree_of_equivalence`, `degree_of_equivalence_f32` | `rm_gum_degree_of_equivalence`, `rm_gum_degree_of_equivalence_f32` | float |
+| `pairwise_degree_of_equivalence`, `pairwise_degree_of_equivalence_f32` | `rm_gum_pairwise_degree_of_equivalence`, `rm_gum_pairwise_degree_of_equivalence_f32` | float |
+| `degree_of_equivalence_to_weighted_mean`, `degree_of_equivalence_to_weighted_mean_f32` | `rm_gum_degree_of_equivalence_to_weighted_mean`, `rm_gum_degree_of_equivalence_to_weighted_mean_f32` | float |
+| `consistency_chi_square`, `consistency_chi_square_f32` | `rm_gum_consistency_chi_square`, `rm_gum_consistency_chi_square_f32` | float |
+| `consensus_dersimonian_laird`, `consensus_dersimonian_laird_f32` | `rm_gum_consensus_dersimonian_laird`, `rm_gum_consensus_dersimonian_laird_f32` | float |
+| `consensus_mandel_paule`, `consensus_mandel_paule_f32` | `rm_gum_consensus_mandel_paule`, `rm_gum_consensus_mandel_paule_f32` | float |
 
 Distribution parameters `(a, b, c)` mean `(mean, standard_deviation, unused)` for
 normal, `(lower, upper, unused)` for rectangular and arcsine,
