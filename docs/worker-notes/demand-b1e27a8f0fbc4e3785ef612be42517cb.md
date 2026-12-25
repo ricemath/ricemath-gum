@@ -1,0 +1,3 @@
+- Plan: fix post-check findings in tools/check_user_text.py only: make file executable (EXE001), split targets() to cut C901 complexity, replace two loops with list comprehensions (FURB138).
+- Keep behavior unchanged; run the self-test and ruff/refurb on the file.
+- removed shebang (chmod denied) to clear EXE001; split helpers for C901/FURB138

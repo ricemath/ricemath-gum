@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the text a user reads has no names from the work on the library.
 
 Fails, with file and line, on:
@@ -34,15 +33,8 @@ DOC_COMMENT = re.compile(r"^\s*(?://[/!])")
 
 
 def problems_in_line(text):
-    found = []
-    for pattern, label in (
-        (PLAN_ROW, "plan row"),
-        (TASK_NAME, "task name"),
-        (ROW_OR_TASK, "task or row name"),
-    ):
-        if pattern.search(text):
-            found.append(label)
-    return found
+    checks = ((PLAN_ROW, "plan row"), (TASK_NAME, "task name"), (ROW_OR_TASK, "task or row name"))
+    return [label for pattern, label in checks if pattern.search(text)]
 
 
 def markdown_lines(lines):
@@ -65,25 +57,21 @@ def scan_file(path, root, lines_iter):
     return report
 
 
+def _sorted_glob(base, pattern):
+    return sorted(base.glob(pattern)) if base.is_dir() else []
+
+
 def targets(root):
     """Return (path, kind) pairs; kind is 'md', 'spec' or 'rs'."""
-    out = []
-    for name in ("README.md", "CHANGELOG.md"):
-        if (root / name).is_file():
-            out.append((root / name, "md"))
-    for path in sorted(root.glob("*/README.md")):
-        if path.parent.name != "cobol":  # cobol/ is never read
-            out.append((path, "md"))
-    for path in sorted(root.glob("docs/*.md")):
-        if path.relative_to(root).as_posix() not in EXEMPT:
-            out.append((path, "md"))
+    md = [root / n for n in ("README.md", "CHANGELOG.md") if (root / n).is_file()]
+    md += [p for p in _sorted_glob(root, "*/README.md") if p.parent.name != "cobol"]
+    md += [p for p in _sorted_glob(root, "docs/*.md")
+           if p.relative_to(root).as_posix() not in EXEMPT]
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
-        for path in sorted((root / folder).rglob("*.md")) if (root / folder).is_dir() else []:
-            out.append((path, "md"))
-    for path in sorted((root / "spec").glob("*.yaml")) if (root / "spec").is_dir() else []:
-        out.append((path, "spec"))
-    for path in sorted((root / "src").rglob("*.rs")) if (root / "src").is_dir() else []:
-        out.append((path, "rs"))
+        md += _sorted_glob(root / folder, "**/*.md")
+    out = [(p, "md") for p in md]
+    out += [(p, "spec") for p in _sorted_glob(root / "spec", "*.yaml")]
+    out += [(p, "rs") for p in _sorted_glob(root / "src", "**/*.rs")]
     return out
 
 
