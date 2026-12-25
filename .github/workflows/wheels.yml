@@ -119,6 +119,85 @@ jobs:
           path: wheelhouse/*.whl
           if-no-files-found: error
 
+  # The source package and the free-threaded wheels are artifacts named extra-*: the publish job
+  # takes only wheels-* and does not need these jobs. The owner decides later about PyPI.
+  sdist:
+    name: sdist
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: stable
+      - name: Build the source package
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          python -m pip install "maturin>=1.7,<2" pytest
+          cp -f LICENSE-MIT LICENSE-APACHE python/
+          (cd python && python -m maturin sdist --out ../sdist-out)
+      - name: Install the source package with no built C library and replay
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
+          CARGO_NET_OFFLINE=false bash tools/python/sdist_install_check.sh sdist-out "$PWD/fixture_results.tsv"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extra-sdist
+          path: sdist-out/*.tar.gz
+          if-no-files-found: error
+
+  freethreaded:
+    name: freethreaded-${{ matrix.python }}-${{ matrix.os }}
+    if: github.event_name == 'workflow_dispatch' || endsWith(github.ref, '.0.0')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.14t"]
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: stable
+      - name: Build the free-threaded wheel
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          python -m pip install "maturin>=1.7,<2" pytest
+          cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
+          python tools/python/stage_lib.py
+          (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
+      - name: Test the wheel with the replay and four threads
+        shell: bash
+        env:
+          RUSTUP_TOOLCHAIN: stable
+        run: |
+          cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > fixture_results.tsv
+          python -m venv .wheel-venv
+          if [ -f .wheel-venv/Scripts/python.exe ]; then VENV_PY=.wheel-venv/Scripts/python.exe; else VENV_PY=.wheel-venv/bin/python; fi
+          "$VENV_PY" -m pip install -q pytest
+          "$VENV_PY" -m pip install -q --no-deps --no-index --find-links wheelhouse "$LIB_PYTHON_PACKAGE"
+          "$VENV_PY" -c "import sys, pyrmathgum; assert not sys._is_gil_enabled()"
+          RICEMATH_GUM_RESULTS="$PWD/fixture_results.tsv" "$VENV_PY" -m pytest -q -p no:cacheprovider \
+            --import-mode=importlib --rootdir=python python/tests/test_replay.py python/tests/test_threads_four.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extra-freethreaded-${{ matrix.python }}-${{ matrix.os }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
   publish:
     name: publish pyrmathgum to PyPI
     needs: [wheels]
