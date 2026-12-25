@@ -1,3 +1,4 @@
 Plan: build src/comparison.rs (scores, degrees of equivalence, chi2 consistency, DL and Mandel-Paule), no alloc.
 Generator tools/oracle/gen_comparison.py writes tests/data/comparison.tsv (mpmath/fractions); tests/comparison.rs replays it.
 Spec spec/comparison.yaml, add module to tools/check_specs.py MODULES, docs, CHANGELOG. en_number.yaml draft = en_score (different name: kept both? see note in docs/expansion).
+- 2026-12-25T01:27:04Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: CHANGELOG.md, docs/expansion/comparison-scores-and-consensus-rs.md, docs/pages/functions.md, docs/sverif/proposed/en_number.yaml, docs/worker-notes/demand-da5413bfe33d4beb97997522cffd079c.md, spec/comparison.yaml, spec/en_number.yaml, src/comparison.rs, src/lib.rs, tests/comparison.rs, tests/data/comparison.tsv, tools/check_specs.py.
