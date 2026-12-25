@@ -2627,8 +2627,9 @@ fn data_files_name_existing_generators() {
         generators.insert(generator);
         count += 1;
     }
-    assert_eq!(generators.len(), 9, "nine data generators");
-    assert_eq!(count, 18, "one f64 and one f32 file per generator");
+    assert_eq!(generators.len(), 10, "ten data generators");
+    // gen_conformity.py writes one file for both types (a tolerance column for each).
+    assert_eq!(count, 19, "one f64 and one f32 file per generator, conformity one file");
     let report = include_str!("../docs/sverif/report.md");
     assert!(
         report.contains("D7.1 stays open: no generator-written digest covers tests/data/"),

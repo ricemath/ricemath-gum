@@ -8,6 +8,7 @@ none), mode (abs or rel), tolerance f64, tolerance f32.
 """
 import argparse
 import datetime as dt
+import itertools
 import pathlib
 import platform
 
@@ -77,7 +78,7 @@ def risks(y0, u0, lo, hi, al, ah, um):
 
     def integral(fn, inside):
         total = mp.mpf(0)
-        for a, b in zip(ends[:-1], ends[1:]):
+        for a, b in itertools.pairwise(ends):
             mid = (a + 1) if b == mp.inf else ((b - 1) if a == -mp.inf else (a + b) / 2)
             if (lo <= mid <= hi) == inside:
                 total += mp.quad(lambda e: g0(e) * fn(e), [a, b] if abs(a) == mp.inf or abs(b) == mp.inf
@@ -103,7 +104,7 @@ def rows():
             for nu in (INF, 4.0, 2.5, 30.0):
                 ref = conf(y, u, nu, lo, hi)
                 xs = scipy.stats.norm if nu == INF else scipy.stats.t(nu)
-                xv = xs.cdf((hi - y) / u) - xs.cdf((lo - y) / u) if nu == INF else xs.cdf((hi - y) / u) - xs.cdf((lo - y) / u)
+                xv = xs.cdf((hi - y) / u) - xs.cdf((lo - y) / u)
                 out.append(row("conformity_probability", (y, u, nu, lo, hi), "-", fmt([ref]), num(xv), "abs", "4e-14", "4e-6"))
     for y, u, nu in ((13.4, 1.0, INF), (-13.4, 1.0, INF), (40.0, 2.0, 5.0), (0.0, 1.0, INF), (3.0, 0.5, 8.0), (-2.0, 1.0, INF)):
         ref = nonconf(y, u, nu, -2.0, 2.0)
@@ -196,7 +197,7 @@ def nodes() -> str:
     xs0 = np.polynomial.legendre.leggauss(N_GL)[0]
     lines = ["//! Gauss-Legendre rule with 16 points on [-1, 1]: the positive half of the nodes and the",
              "//! weights. Written by `tools/oracle/gen_conformity.py` (mpmath at 50 digits); do not edit.", "",
-             f"/// Positive nodes, ascending.", f"pub(crate) const GL_NODES: [f64; {N_GL // 2}] = ["]
+             "/// Positive nodes, ascending.", f"pub(crate) const GL_NODES: [f64; {N_GL // 2}] = ["]
     with mp.workdps(50):
         pairs = []
         for x0 in sorted(v for v in xs0 if v > 0):
@@ -214,8 +215,9 @@ if __name__ == "__main__":
     parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
     args = parser.parse_args()
     mp.mp.dps = 80
-    head = [f"# gen_conformity.py v1; Python {platform.python_version()}; mpmath {mp.__version__}; "
-            f"numpy {np.__version__}; scipy {scipy.__version__}; {args.date}; precision 80 digits (risks 30)",
+    head = [(f"# gen_conformity.py v1; Python {platform.python_version()}; mpmath {mp.__version__}; "
+             f"numpy {np.__version__}; scipy {scipy.__version__}; {args.date}; "
+             "precision 80 digits (risks 30)"),
             "# fn, args, error, O, X, mode, tol f64, tol f32"]
     data = rows()
     data += [row(f, a, e, "0", "-", "abs", "0", "0") for f, a, e in BAD]
