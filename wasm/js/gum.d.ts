@@ -19,6 +19,14 @@ export type GumValidation = Readonly<{ d_low: number; d_high: number; delta: num
 export type Contributions = Readonly<{ combined_standard_uncertainty: number; contributions: readonly number[] }>;
 export type Shares = Readonly<{ combined_standard_uncertainty: number; shares: readonly number[] }>;
 export type MultivariateSummary = Readonly<{ estimate: readonly number[]; covariance: readonly number[] }>;
+/** An absent tolerance limit is undefined, null or NaN. */
+export type Limit = number | null | undefined;
+export type Limits = Readonly<{ lower: number; upper: number }>;
+export type ConformityDecision = Readonly<{ decision: 'accept' | 'reject'; probability: number }>;
+export type ScoreClass = 'satisfactory' | 'questionable' | 'unsatisfactory';
+export type Equivalence = Readonly<{ d: number; u_d: number; expanded: number }>;
+export type ChiSquare = Readonly<{ chi_square: number; degrees_of_freedom: number; p: number }>;
+export type Consensus = Readonly<{ mean: number; standard_uncertainty: number; tau_squared: number }>;
 export interface Functions {
   call(name: string, args: readonly (number | bigint)[]): readonly number[];
   normalCdf(z: number): number;
@@ -64,6 +72,27 @@ export interface Functions {
   typeBArcsine(half_width: number): number;
   typeBTrapezoidal(half_width: number, beta: number): number;
   typeBCurvilinearTrapezoidal(half_width: number, d: number): number;
+  conformityProbability(y: number, u: number, nu: number, lower: Limit, upper: Limit): number;
+  nonconformanceProbability(y: number, u: number, nu: number, lower: Limit, upper: Limit): number;
+  acceptanceLimits(lower: Limit, upper: Limit, u: number, min_probability: number): Limits;
+  guardBandSimple(expanded_uncertainty: number, multiplier: number): number;
+  acceptanceLimitsGuarded(lower: Limit, upper: Limit, w: number): Limits;
+  conformityDecision(y: number, u: number, lower: Limit, upper: Limit, rule: 0 | 1 | 2, parameter: number): ConformityDecision;
+  measurementCapabilityIndex(lower: number, upper: number, u: number): number;
+  testUncertaintyRatio(lower: number, upper: number, expanded_uncertainty: number): number;
+  consumerRisk(y0: number, u0: number, lower: Limit, upper: Limit, a_lower: Limit, a_upper: Limit, u_m: number): number;
+  producerRisk(y0: number, u0: number, lower: Limit, upper: Limit, a_lower: Limit, a_upper: Limit, u_m: number): number;
+  enNumber(x: number, expanded_u_x: number, x_ref: number, expanded_u_ref: number): number;
+  zetaScore(x: number, u_x: number, x_ref: number, u_ref: number): number;
+  zScore(x: number, assigned: number, sigma_pt: number): number;
+  zPrimeScore(x: number, assigned: number, sigma_pt: number, u_assigned: number): number;
+  scoreClass(score: number, kind: 0 | 1 | 2 | 3): ScoreClass;
+  degreeOfEquivalence(x: number, u_x: number, x_ref: number, u_ref: number, covariance: number): Equivalence;
+  pairwiseDegreeOfEquivalence(x_i: number, u_i: number, x_j: number, u_j: number): Equivalence;
+  degreeOfEquivalenceToWeightedMean(values: Values, uncertainties: Values, i: number): Equivalence;
+  consistencyChiSquare(values: Values, uncertainties: Values): ChiSquare;
+  consensusDersimonianLaird(values: Values, uncertainties: Values): Consensus;
+  consensusMandelPaule(values: Values, uncertainties: Values): Consensus;
 }
 export interface GumModule {
   version: string;
