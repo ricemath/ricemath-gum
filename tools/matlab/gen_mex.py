@@ -78,45 +78,55 @@ def pointer_input(name: str, decl: str, state: tuple) -> None:
     buffers.append((param, distribution, mutable))
 
 
+def callback_input(name: str, decl: str, param: str, state: tuple) -> None:
+    """Map a function pointer to a callback context and its validity check."""
+    params, setup, values, _ = state
+    index = len(params)
+    stride = 10 if name in {"mixed_derivatives", "second_order_standard_uncertainty"} else 2
+    setup.append(f"callback ctx_{param} = make_callback(a[{index}], {stride});")
+    function = "taylorSUFFIX" if "taylor" in decl else "modelSUFFIX"
+    values.append("rng" if param == "rng" else function)
+    native = param == "rng" or name.startswith("monte_carlo_")
+    extra = f" && !mxIsUint64(a[{index}])" if native else ""
+    setup.append(f'if (!mxIsClass(a[{index}], "function_handle"){extra}) '
+                 '{ invalid("Expected callback"); }')
+    if param == "model" and name.startswith("monte_carlo_"):
+        setup.append(f'if (mxIsUint64(a[{index}]) && ctx_model.state > 2) '
+                     '{ invalid("Unknown built-in model"); }')
+    params.append(param)
+
+
+def scalar_input(decl: str, param: str, state: tuple) -> None:
+    """Map a scalar argument to its checked reader."""
+    params, setup, values, _ = state
+    index = len(params)
+    setup.append(f"scalar(a[{index}]);")
+    if decl.startswith(("int32_t", "size_t")):
+        reader = "integer" if decl.startswith("int32_t") else "count"
+        setup.append(f"{decl.split()[0]} {param} = {reader}(a[{index}], 0);")
+        values.append(param)
+    else:
+        value = argument(decl, index, "REAL").replace(", i)", ", 0)")
+        values.append(value.replace("(float)", "(REAL)"))
+    params.append(param)
+
+
 def vector_inputs(name: str, args: list[str]) -> tuple:
     """Render slice lengths, owned work buffers and callback contexts from the ABI."""
-    params, setup, values, buffers = [], [], [], []
+    state = ([], [], [], [])
     for decl in args[:-2]:
         param = decl.split()[-1].lstrip("*")
         if param.endswith("_ctx"):
-            values.append(f"&ctx_{param[:-4]}")
+            state[2].append(f"&ctx_{param[:-4]}")
         elif param.endswith("_len"):
-            values.append("n" + param[:-4])
+            state[2].append("n" + param[:-4])
         elif "_fn" in decl:
-            stride = 10 if name in {"mixed_derivatives", "second_order_standard_uncertainty"} else 2
-            setup.append(f"callback ctx_{param} = make_callback(a[{len(params)}], {stride});")
-            function = "taylorSUFFIX" if "taylor" in decl else "modelSUFFIX"
-            values.append("rng" if param == "rng" else function)
-            index = len(params)
-            native = param == "rng" or name.startswith("monte_carlo_")
-            extra = f" && !mxIsUint64(a[{index}])" if native else ""
-            setup.append(f'if (!mxIsClass(a[{index}], "function_handle"){extra}) '
-                         '{ invalid("Expected callback"); }')
-            if param == "model" and name.startswith("monte_carlo_"):
-                setup.append(f'if (mxIsUint64(a[{index}]) && ctx_model.state > 2) '
-                             '{ invalid("Unknown built-in model"); }')
-            params.append(param)
+            callback_input(name, decl, param, state)
         elif "*" in decl:
-            pointer_input(name, decl, (params, setup, values, buffers))
+            pointer_input(name, decl, state)
         else:
-            index = len(params)
-            setup.append(f"scalar(a[{index}]);")
-            if decl.startswith("int32_t"):
-                setup.append(f"int32_t {param} = integer(a[{index}], 0);")
-                values.append(param)
-            elif decl.startswith("size_t"):
-                setup.append(f"size_t {param} = count(a[{index}], 0);")
-                values.append(param)
-            else:
-                value = argument(decl, index, "REAL").replace(", i)", ", 0)")
-                values.append(value.replace("(float)", "(REAL)"))
-            params.append(param)
-    return params, setup, values, buffers
+            scalar_input(decl, param, state)
+    return state
 
 
 def concrete(text: str, suffix: str, real: str) -> str:
