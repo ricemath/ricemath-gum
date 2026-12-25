@@ -1,148 +1,168 @@
-"""Check that the text a user reads has no names from the work on the library.
+"""Check that the text for users has no names of work items.
 
-Fails, with file and line, on:
-  - "plan row" or "plan rows";
-  - a task name: GUM- followed by at least three more words in capitals joined by "-";
-  - "Row " or "task " before a task name (a word in capitals that starts with GUM-).
+The public pages copy the citations of spec/ and the doc comments of src/. A user cannot
+look up the names of tasks, plan rows or private files, so this check fails on them.
 
-Scanned: README.md, CHANGELOG.md, */README.md, docs/*.md, docs/pages/, docs/guide/,
-docs/validation/, the citation fields of spec/*.yaml (source, via, read, locator, note),
-and the doc comments (/// and //!) of src/. Code blocks in Markdown are skipped.
-Not scanned: cobol/, PROVENANCE.md, PLAN.md, docs/planning/, docs/expansion/, docs/sources/
-(COBOL names such as RM-...-OK are real names there).
-
-Usage: python3 -I tools/check_user_text.py [--self-test] [ROOT]
+Standard library only. Run ``python3 tools/check_user_text.py`` to check the repository, or
+``python3 tools/check_user_text.py --self-test`` to test the rules.
 """
+
+from __future__ import annotations
 
 import re
 import sys
-from collections.abc import Iterable
 from pathlib import Path
 
-# Work notes in docs/*.md that no page links to. Each has a reason; they are not user text.
-EXEMPT = {
-    "docs/git-msg.txt": "commit message draft, not a page",
-    "docs/release-checklist-0.1.md": "maintainer checklist, no page links to it",
-    "docs/ci-template.md": "CI template notes, no page links to it",
-    "docs/validation-report.json": "generated report, not Markdown",
+ROOT: Path = Path(__file__).resolve().parent.parent
+
+# Work notes in docs/ that no page links to. Each entry has the reason it is not checked.
+WORK_NOTES: dict[str, str] = {
+    "docs/sverif/expansion.md": "work note of the expansion plan; no page links to it",
+    "docs/sverif/dod.md": "work note of the definition of done; no page links to it",
+    "docs/sverif/report.md": "work note of the validation report; no page links to it",
 }
 
-PLAN_ROW = re.compile(r"\bplan rows?\b", re.IGNORECASE)
-TASK_NAME = re.compile(r"\bGUM(?:-[A-Z0-9]+){3,}\b")
-ROW_OR_TASK = re.compile(r"\b(?:Row|task) (?=GUM-)")
-CITATION = re.compile(r"^\s*-?\s*(?:source|via|read|locator|note):")
-DOC_COMMENT = re.compile(r"^\s*(?://[/!])")
+# Work notes that the rule of the task text excludes from the scan.
+EXCLUDED_DIRS: tuple[str, ...] = ("cobol", "docs/planning", "docs/expansion", "docs/sources")
+EXCLUDED_FILES: tuple[str, ...] = ("PROVENANCE.md", "PLAN.md")
+
+PLAN_ROW: re.Pattern[str] = re.compile(r"plan rows?", re.IGNORECASE)
+TASK_NAME: re.Pattern[str] = re.compile(r"(?<![A-Za-z0-9-])GUM-[A-Z0-9]+(?:-[A-Z0-9]+){2,}")
+ROW_PREFIX: re.Pattern[str] = re.compile(r"\b(?:Row|task) `?GUM-[A-Z0-9]")
+CITATION_KEY: re.Pattern[str] = re.compile(r"^\s*(?:-\s*)?(source|via|read|locator|note):")
+FENCE: re.Pattern[str] = re.compile(r"^\s*(```|~~~)")
 
 
-def problems_in_line(text: str) -> list[str]:
-    """Return the labels of the forbidden patterns found in one line of text."""
-    checks = ((PLAN_ROW, "plan row"), (TASK_NAME, "task name"), (ROW_OR_TASK, "task or row name"))
-    return [label for pattern, label in checks if pattern.search(text)]
+def problems_in_line(line: str) -> list[str]:
+    """Return the rule names that the line breaks."""
+    found: list[str] = []
+    if PLAN_ROW.search(line):
+        found.append("plan row")
+    if TASK_NAME.search(line):
+        found.append("task name")
+    if ROW_PREFIX.search(line):
+        found.append("Row or task before a task name")
+    return found
 
 
-def markdown_lines(lines: list[str]) -> list[tuple[int, str]]:
-    """Return (number, text) pairs for lines outside fenced code blocks."""
-    fenced = False
-    kept: list[tuple[int, str]] = []
-    for number, line in enumerate(lines, 1):
-        if line.lstrip().startswith("```"):
-            fenced = not fenced
-            continue
-        if not fenced:
-            kept.append((number, line))
-    return kept
+def scan_lines(lines: list[str], kind: str) -> list[tuple[int, str]]:
+    """Return (line number, rule) for each problem in the lines of one file.
 
-
-def scan_file(path: Path, root: Path, lines_iter: Iterable[tuple[int, str]]) -> list[str]:
-    """Return one report line per forbidden pattern found in the selected lines of a file."""
-    rel = path.relative_to(root).as_posix()
-    return [
-        f"{rel}:{number}: {label}: {line.strip()}"
-        for number, line in lines_iter
-        for label in problems_in_line(line)
-    ]
-
-
-def _sorted_glob(base: Path, pattern: str) -> list[Path]:
-    return sorted(base.glob(pattern)) if base.is_dir() else []
-
-
-def targets(root: Path) -> list[tuple[Path, str]]:
-    """Return (path, kind) pairs; kind is 'md', 'spec' or 'rs'."""
-    md = [root / n for n in ("README.md", "CHANGELOG.md") if (root / n).is_file()]
-    md += [p for p in _sorted_glob(root, "*/README.md") if p.parent.name != "cobol"]
-    md += [
-        p for p in _sorted_glob(root, "docs/*.md")
-        if p.relative_to(root).as_posix() not in EXEMPT
-    ]
-    for folder in ("docs/pages", "docs/guide", "docs/validation"):
-        md += _sorted_glob(root / folder, "**/*.md")
-    out = [(p, "md") for p in md]
-    out += [(p, "spec") for p in _sorted_glob(root / "spec", "*.yaml")]
-    out += [(p, "rs") for p in _sorted_glob(root / "src", "**/*.rs")]
-    return out
-
-
-def check(root: Path) -> list[str]:
-    """Return every problem report for the repository rooted at root."""
-    problems: list[str] = []
-    for path, kind in targets(root):
-        lines = path.read_text(encoding="utf-8").splitlines()
-        if kind == "md":
-            selected = markdown_lines(lines)
+    kind is "markdown" (code blocks are skipped), "spec" (citation fields only),
+    "rust" (doc comments only) or "plain".
+    """
+    results: list[tuple[int, str]] = []
+    in_fence = False
+    for number, line in enumerate(lines, start=1):
+        if kind == "markdown":
+            if FENCE.match(line):
+                in_fence = not in_fence
+                continue
+            if in_fence:
+                continue
+            checked = line
         elif kind == "spec":
-            selected = [(n, t) for n, t in enumerate(lines, 1) if CITATION.match(t)]
+            if not CITATION_KEY.match(line):
+                continue
+            checked = line
+        elif kind == "rust":
+            stripped = line.lstrip()
+            if not (stripped.startswith(("//!", "///"))):
+                continue
+            checked = stripped
         else:
-            selected = [(n, t) for n, t in enumerate(lines, 1) if DOC_COMMENT.match(t)]
-        problems.extend(scan_file(path, root, selected))
-    return problems
+            checked = line
+        results.extend((number, rule) for rule in problems_in_line(checked))
+    return results
 
 
-def self_test() -> int:
-    """Run the built-in checks; return 0 when all pass, 1 otherwise."""
+def kind_of(relative: str) -> str:
+    """Return the scan kind of a repository path."""
+    if relative.endswith(".md"):
+        return "markdown"
+    if relative.startswith("spec/"):
+        return "spec"
+    if relative.startswith("src/") and relative.endswith(".rs"):
+        return "rust"
+    return "plain"
+
+
+def files_to_check(root: Path) -> list[str]:
+    """Return the repository paths that the check reads, in sorted order."""
+    patterns: list[str] = [
+        "README.md",
+        "CHANGELOG.md",
+        "*/README.md",
+        "docs/*.md",
+        "docs/pages/**/*",
+        "docs/guide/**/*",
+        "docs/validation/**/*",
+        "spec/*.yaml",
+        "src/**/*.rs",
+    ]
+    found: set[str] = set()
+    for pattern in patterns:
+        found.update(
+            path.relative_to(root).as_posix() for path in root.glob(pattern) if path.is_file()
+        )
+    excluded_prefixes: tuple[str, ...] = tuple(d + "/" for d in EXCLUDED_DIRS)
+    return sorted(
+        relative
+        for relative in found
+        if relative not in WORK_NOTES
+        and relative not in EXCLUDED_FILES
+        and not relative.startswith(excluded_prefixes)
+    )
+
+
+def check_repository(root: Path) -> list[str]:
+    """Return one message per problem: file, line and rule."""
+    messages: list[str] = []
+    for relative in files_to_check(root):
+        try:
+            text = (root / relative).read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        for number, rule in scan_lines(text.splitlines(), kind_of(relative)):
+            messages.append(f"{relative}:{number}: {rule}")
+    return messages
+
+
+def self_test() -> list[str]:
+    """Return the failures of the self-test; an empty list means it passed."""
     failures: list[str] = []
-
-    def expect(text: str, labels: list[str]) -> None:
-        got = problems_in_line(text)
-        if sorted(got) != sorted(labels):
-            failures.append(f"{text!r}: expected {labels}, got {got}")
-
-    expect("the value is in the plan row", ["plan row"])
-    expect("see the plan rows", ["plan row"])
-    expect("Row GUM-COMPARISON-SCORES-AND-CONSENSUS-RS; tests", ["task or row name", "task name"])
-    expect("via: task GUM-TYPE-A-EVALUATION-OF-OBSERVATIONS", ["task or row name", "task name"])
-    expect("the RM-PARSE-STATUS-OK field", [])
-    expect("cobol name RM-CLASS-NAME-OK is real", [])
-    expect("row: GUM-COMPARISON-SCORES-AND-CONSENSUS-RS", ["task name"])
-    expect("the specification is in spec/comparison.yaml", [])
-
-    # Code blocks are skipped; a violation outside them is found.
-    sample = ["```", "plan row", "```", "plan row outside"]
-    kept = [n for n, _ in markdown_lines(sample)]
-    if kept != [4]:
-        failures.append(f"markdown_lines kept {kept}, expected [4]")
-
-    if failures:
-        for item in failures:
-            print(f"check_user_text self-test: FAIL {item}", file=sys.stderr)
-        return 1
-    print("check_user_text self-test: ok")
-    return 0
+    cases: list[tuple[str, str, bool]] = [
+        ("the plan row says so", "plan row", False),
+        ("see the plan rows", "plan rows", False),
+        ("a task GUM-VALIDATION-BY-MONTE-CARLO here", "task name", False),
+        ("Row GUM-COMPARISON-SCORES-AND-CONSENSUS-RS", "Row task name", False),
+        ("the value 0 (RM-GUM-OK) means success", "COBOL name", True),
+        ("RM-GUM-MC-SUMMARY-VALUES is a record", "COBOL record", True),
+        ("the text that asked for this function", "clean text", True),
+    ]
+    for text, label, should_pass in cases:
+        passed = not problems_in_line(text)
+        if passed != should_pass:
+            failures.append(f"self-test: {label}: expected pass={should_pass}, got {passed}")
+    return failures
 
 
 def main(argv: list[str]) -> int:
-    """Command-line entry point; return the process exit code."""
+    """Run the self-test with --self-test, otherwise check the repository."""
     if "--self-test" in argv:
-        return self_test()
-    rest = [a for a in argv if not a.startswith("--")]
-    root = Path(rest[0]) if rest else Path(__file__).resolve().parent.parent
-    problems = check(root)
-    for line in problems:
-        print(f"check_user_text: {line}", file=sys.stderr)
-    if problems:
-        print(f"check_user_text: {len(problems)} problem(s)", file=sys.stderr)
+        failures = self_test()
+        for failure in failures:
+            print(failure, file=sys.stderr)
+        if failures:
+            return 1
+        print("check_user_text: self-test passed")
+        return 0
+    messages = check_repository(ROOT)
+    for message in messages:
+        print(f"check_user_text: ERROR: {message}", file=sys.stderr)
+    if messages:
         return 1
-    print("check_user_text: ok")
+    print("check_user_text: user text has no names of work items")
     return 0
 
 

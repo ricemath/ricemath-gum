@@ -31,7 +31,7 @@ citations:
     locator: "missing"
     read: via
     via: "the text that asked for this function; the source was not read"
-  - source: "mpmath and exact fractions (tools/oracle/gen_comparison.py); the weighted-mean degree of equivalence is derived for the task text (cov(x_i, x_ref) = u_ref^2)"
+  - source: "mpmath and exact fractions (tools/oracle/gen_comparison.py); the weighted-mean degree of equivalence is derived for the text that asked for this function (cov(x_i, x_ref) = u_ref^2)"
     locator: "missing"
     read: none
 validation:
