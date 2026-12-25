@@ -89,6 +89,27 @@ static XLOPER12 *one(int32_t (*fn)(double, double *, rm_gum_error_detail *), dou
 static XLOPER12 *two(int32_t (*fn)(double, double, double *, rm_gum_error_detail *), double a, double b) { NUMBER(fn(a, b, numbers, NULL)); }
 static XLOPER12 *three(int32_t (*fn)(double, double, double, double *, rm_gum_error_detail *), double a, double b, double c) { NUMBER(fn(a, b, c, numbers, NULL)); }
 static XLOPER12 *dimension(int32_t (*fn)(double, uint32_t, double *, rm_gum_error_detail *), double a, double b) { CHECK_INT(b, UINT32_MAX); NUMBER(fn(a, (uint32_t)b, numbers, NULL)); }
+static XLOPER12 *four(int32_t (*fn)(double, double, double, double, double *, rm_gum_error_detail *), double a, double b, double c, double d) { NUMBER(fn(a, b, c, d, numbers, NULL)); }
+static XLOPER12 *five(int32_t (*fn)(double, double, double, double, double, double *, rm_gum_error_detail *), double a, double b, double c, double d, double e) { NUMBER(fn(a, b, c, d, e, numbers, NULL)); }
+static XLOPER12 *seven(int32_t (*fn)(double, double, double, double, double, double, double, double *, rm_gum_error_detail *), double a, double b, double c, double d, double e, double f, double g) { NUMBER(fn(a, b, c, d, e, f, g, numbers, NULL)); }
+static XLOPER12 *limits4(int32_t (*fn)(double, double, double, double, double *, rm_gum_error_detail *), double a, double b, double c, double d) { RECORD(fn(a, b, c, d, numbers, NULL), 2); }
+static XLOPER12 *limits3(int32_t (*fn)(double, double, double, double *, rm_gum_error_detail *), double a, double b, double c) { RECORD(fn(a, b, c, numbers, NULL), 2); }
+static XLOPER12 *equiv4(int32_t (*fn)(double, double, double, double, double *, rm_gum_error_detail *), double a, double b, double c, double d) { RECORD(fn(a, b, c, d, numbers, NULL), 3); }
+static XLOPER12 *equiv5(int32_t (*fn)(double, double, double, double, double, double *, rm_gum_error_detail *), double a, double b, double c, double d, double e) { RECORD(fn(a, b, c, d, e, numbers, NULL), 3); }
+/* Rule 0 simple acceptance, 1 guard band, 2 minimum probability; returns decision (0 accept, 1 reject) then probability. */
+static XLOPER12 *decide(double a, double b, double c, double d, double e, double f) {
+    int32_t decision = 0; CHECK_INT(e, INT32_MAX);
+    int32_t code = rm_gum_conformity_decision(a, b, c, d, (int32_t)e, f, &decision, &numbers[1], NULL); numbers[0] = (double)decision; return record(code, 2);
+}
+static XLOPER12 *grade(double a, double b) {
+    int32_t out = 0; CHECK_INT(b, INT32_MAX);
+    int32_t code = rm_gum_score_class(a, (int32_t)b, &out, NULL); return scalar(code, (double)out);
+}
+typedef int32_t (*ConsensusFn)(const double *, size_t, const double *, size_t, double *, rm_gum_error_detail *);
+static XLOPER12 *consensus(ConsensusFn fn, XLOPER12 *a, XLOPER12 *b) { READ(a, 0, n); READ(b, 1, k); RECORD(fn(inputs[0], n, inputs[1], k, numbers, NULL), 3); }
+static XLOPER12 *equivmean(double c, XLOPER12 *a, XLOPER12 *b) {
+    CHECK_INT(c, CAP); READ(a, 0, n); READ(b, 1, k); RECORD(rm_gum_degree_of_equivalence_to_weighted_mean(inputs[0], n, inputs[1], k, (size_t)c, numbers, NULL), 3);
+}
 static uint64_t word_bits(double a) { uint64_t bits; memcpy(&bits, &a, sizeof bits); return bits; }
 static XLOPER12 *word(int32_t (*fn)(uint64_t, double *, rm_gum_error_detail *), double a) { NUMBER(fn(word_bits(a), numbers, NULL)); }
 static XLOPER12 *vector(int32_t (*fn)(const double *, size_t, double *, rm_gum_error_detail *), XLOPER12 *a) { READ(a, 0, n); RECORD(fn(inputs[0], n, numbers, NULL), 4); }
@@ -204,6 +225,28 @@ static XLOPER12 *mc_run(unsigned mode, double a, XLOPER12 *b, XLOPER12 *c, doubl
 #define CALL_adaptive(fn) adaptive(rm_gum_##fn, a, b, c, d, e, f)
 #define DECL_correlated(fn) (double a, XLOPER12 *b, XLOPER12 *c, double d, double e, double f)
 #define CALL_correlated(fn) correlated(rm_gum_##fn, a, b, c, d, e, f)
+#define DECL_four(fn) (double a, double b, double c, double d)
+#define CALL_four(fn) four(rm_gum_##fn, a, b, c, d)
+#define DECL_five(fn) (double a, double b, double c, double d, double e)
+#define CALL_five(fn) five(rm_gum_##fn, a, b, c, d, e)
+#define DECL_seven(fn) (double a, double b, double c, double d, double e, double f, double g)
+#define CALL_seven(fn) seven(rm_gum_##fn, a, b, c, d, e, f, g)
+#define DECL_limits4(fn) (double a, double b, double c, double d)
+#define CALL_limits4(fn) limits4(rm_gum_##fn, a, b, c, d)
+#define DECL_limits3(fn) (double a, double b, double c)
+#define CALL_limits3(fn) limits3(rm_gum_##fn, a, b, c)
+#define DECL_equiv4(fn) (double a, double b, double c, double d)
+#define CALL_equiv4(fn) equiv4(rm_gum_##fn, a, b, c, d)
+#define DECL_equiv5(fn) (double a, double b, double c, double d, double e)
+#define CALL_equiv5(fn) equiv5(rm_gum_##fn, a, b, c, d, e)
+#define DECL_decide(fn) (double a, double b, double c, double d, double e, double f)
+#define CALL_decide(fn) decide(a, b, c, d, e, f)
+#define DECL_grade(fn) (double a, double b)
+#define CALL_grade(fn) grade(a, b)
+#define DECL_consensus(fn) (XLOPER12 *a, XLOPER12 *b)
+#define CALL_consensus(fn) consensus(rm_gum_##fn, a, b)
+#define DECL_equivmean(fn) (double c, XLOPER12 *a, XLOPER12 *b)
+#define CALL_equivmean(fn) equivmean(c, a, b)
 #define UDF(fn, id, shape, help) \
     __declspec(dllexport) XLOPER12 *WINAPI xll_##fn DECL_##shape(fn); \
     XLOPER12 *WINAPI xll_##fn DECL_##shape(fn) { return CALL_##shape(fn); }

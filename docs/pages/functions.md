@@ -1043,11 +1043,11 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Conformity and comparison functions in each language
 
-These languages have the conformity and comparison functions now: Rust, Go, Ada, JavaScript (WebAssembly), the Excel add-in, C, Python, Fortran, C#, Java, R, Perl, and MATLAB and Octave.
+These languages have the conformity and comparison functions now: Rust, Go, Ada, JavaScript (WebAssembly), the Excel add-in, the Excel XLL, COBOL, C, Python, Fortran, C#, Java, R, Perl, and MATLAB and Octave.
 The C library has one export for each function, for `double` and for `float`: `rm_gum_<name>` and `rm_gum_<name>_f32`.
 An absent tolerance limit is NaN in C, `None` in Python, `NA` or `NULL` in R, `null` in C# and Java.
 Rules, score kinds and classes are integer codes in C and names in Python, R, C# and Java.
-Ada, COBOL and the Excel XLL do not have these functions yet. Each page of those languages says so.
+Ada does not have all of these functions yet. Its page says which ones. The Excel XLL (`GUM.<NAME>`) and COBOL have all 21; each takes the numbers of the C function in the same order.
 
 Plain call, the same in every language that has the functions: the En number of the value 1 with expanded uncertainty 2 and the
 reference value 0 with expanded uncertainty 2 is 0.35355339 (the difference 1 divided by the square root of 8).
