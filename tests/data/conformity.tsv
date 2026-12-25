@@ -139,7 +139,6 @@ acceptance_limits	-1.0 1.0 0.2 0.2	-	-1.168324246714582842448370839634505912145,
 acceptance_limits	-3.0 3.0 0.4 0.999	-	-1.763907077532874620279777912015245156236,1.763907077532874620279777912015245156236	-	abs	1e-12	2e-5
 acceptance_limits	5.0 6.0 0.05 0.97	-	5.094039680407562532583574184540606275843,5.905960319592437467416425815459393724157	-	abs	1e-12	2e-5
 acceptance_limits	-inf inf 1.0 0.95	-	-inf,inf	-	abs	1e-12	2e-5
-acceptance_limits	-0.1 0.1 1.0 0.95	NoValue	0	-	abs	0	0
 guard_band_simple	0.5 1.0	-	0.5	-	abs	1e-15	1e-6
 guard_band_simple	0.5 -0.5	-	-0.25	-	abs	1e-15	1e-6
 guard_band_simple	1.0 0.0	-	0.0	-	abs	1e-15	1e-6
@@ -149,6 +148,13 @@ acceptance_limits_guarded	-2.0 2.0 -0.5	-	-2.5,2.5	-	abs	1e-15	1e-6
 acceptance_limits_guarded	0.0 10.0 0.0	-	0.0,10.0	-	abs	1e-15	1e-6
 acceptance_limits_guarded	-inf 3.0 1.0	-	-inf,2.0	-	abs	1e-15	1e-6
 acceptance_limits_guarded	0.0 inf -1.0	-	-1.0,inf	-	abs	1e-15	1e-6
+measurement_capability_index	-2.0 2.0 0.5	-	2.0	-	rel	1e-14	1e-5
+test_uncertainty_ratio	-2.0 2.0 0.5	-	4.0	-	rel	1e-14	1e-5
+measurement_capability_index	0.0 1.0 0.01	-	24.99999999999999947958295720695788250978	-	rel	1e-14	1e-5
+test_uncertainty_ratio	0.0 1.0 0.01	-	49.99999999999999895916591441391576501956	-	rel	1e-14	1e-5
+measurement_capability_index	-5.0 5.0 1.0	-	2.5	-	rel	1e-14	1e-5
+test_uncertainty_ratio	-5.0 5.0 1.0	-	5.0	-	rel	1e-14	1e-5
+acceptance_limits	-0.1 0.1 1.0 0.95	NoValue	0	-	abs	0	0
 acceptance_limits_guarded	-1.0 1.0 1.5	w	0	-	abs	0	0
 decision	0.0 0.5 -2.0 2.0 0.0 0.0	-	A,0.9999366575163337601574924584865556974031	-	abs	4e-14	4e-6
 decision	2.1 0.5 -2.0 2.0 0.0 0.0	-	R,0.4207402905608967873009102256059906077924	-	abs	4e-14	4e-6
@@ -159,12 +165,6 @@ decision	1.5 0.5 -2.0 2.0 2.0 0.8	-	A,0.8413447460672631360413467106276542987871
 decision	1.5 0.5 -2.0 2.0 2.0 0.9	-	R,0.8413447460672631360413467106276542987871	-	abs	4e-14	4e-6
 decision	0.0 1.0 -2.0 inf 2.0 0.95	-	A,0.9772498680518207927997173628334665625282	-	abs	4e-14	4e-6
 decision	3.0 1.0 -2.0 inf 0.0 0.0	-	A,0.9999997133484281208060883262476671253546	-	abs	4e-14	4e-6
-measurement_capability_index	-2.0 2.0 0.5	-	2.0	-	rel	1e-14	1e-5
-test_uncertainty_ratio	-2.0 2.0 0.5	-	4.0	-	rel	1e-14	1e-5
-measurement_capability_index	0.0 1.0 0.01	-	24.99999999999999947958295720695788250978	-	rel	1e-14	1e-5
-test_uncertainty_ratio	0.0 1.0 0.01	-	49.99999999999999895916591441391576501956	-	rel	1e-14	1e-5
-measurement_capability_index	-5.0 5.0 1.0	-	2.5	-	rel	1e-14	1e-5
-test_uncertainty_ratio	-5.0 5.0 1.0	-	5.0	-	rel	1e-14	1e-5
 consumer_risk	0.0 1.0 -2.0 2.0 -2.0 2.0 0.5	-	0.01238874930782329896512358434189970449687	-	abs	1e-12	2e-5
 producer_risk	0.0 1.0 -2.0 2.0 -2.0 2.0 0.5	-	0.0405267555317675382024314379578147208318	-	abs	1e-12	2e-5
 consumer_risk	0.0 1.0 -2.0 2.0 -1.5 1.5 0.5	-	0.002988155243596505121748073943327278584215	-	abs	1e-12	2e-5
