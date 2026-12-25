@@ -3,12 +3,11 @@ name: comparison
 module: comparison
 status: implemented
 row: GUM-COMPARISON-SCORES-AND-CONSENSUS-RS
-functions: [zeta_score, z_score, z_prime_score, score_class, degree_of_equivalence, pairwise_degree_of_equivalence, degree_of_equivalence_to_weighted_mean, consistency_chi_square, consensus_dersimonian_laird, consensus_mandel_paule]
+functions: [zeta_score, z_score, z_prime_score, degree_of_equivalence, pairwise_degree_of_equivalence, degree_of_equivalence_to_weighted_mean, consistency_chi_square, consensus_dersimonian_laird, consensus_mandel_paule]
 signatures: |
   pub fn zeta_score<T: Float>(x: T, u_x: T, x_ref: T, u_ref: T) -> Result<T, Error>
   pub fn z_score<T: Float>(x: T, assigned: T, sigma_pt: T) -> Result<T, Error>
   pub fn z_prime_score<T: Float>(x: T, assigned: T, sigma_pt: T, u_assigned: T) -> Result<T, Error>
-  pub fn score_class<T: Float>(score: T, kind: ScoreKind) -> Result<ScoreClass, Error>
   pub fn degree_of_equivalence<T: Float>(x: T, u_x: T, x_ref: T, u_ref: T, covariance: T) -> Result<(T, T, T), Error>
   pub fn pairwise_degree_of_equivalence<T: Float>(x_i: T, u_i: T, x_j: T, u_j: T) -> Result<(T, T, T), Error>
   pub fn degree_of_equivalence_to_weighted_mean<T: Float>(values: &[T], uncertainties: &[T], i: usize) -> Result<(T, T, T), Error>

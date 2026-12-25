@@ -131,8 +131,11 @@ def main() -> int:
     specs = sorted((ROOT / "spec").glob("*.yaml"))
     for spec in specs:
         fixture_functions |= check_spec(spec, fns, owner, errors)
+    withdrawn = {ln.split("\t")[0] for ln in
+                 (ROOT / "docs" / "withdrawn.txt").read_text(encoding="utf-8").splitlines()
+                 if ln.strip()}
     errors += [f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items()
-               if n not in owner]
+               if n not in owner and n not in withdrawn]
     errors += [f"tests/fixtures: function {n} is in no spec"
                for n in sorted(fixture_functions - TEST_KEYS) if n not in owner]
     for e in errors:

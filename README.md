@@ -108,6 +108,8 @@ bad input u: each value must be finite and at least 0
 
 ## Functions
 
+Withdrawn: `score_class` has no clear free source and returns an error. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
+
 The crate has no units of its own. Here `Y` is the output unit and `X_i` is the unit of input `i`.
 `c_i` has units `Y/X_i`. `u_i` and `x_i` have units `X_i`.
 Probabilities, correlation coefficients, coverage factors and degrees of freedom have no unit (unit 1).

@@ -267,6 +267,10 @@ PYTHON
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "withdrawn functions: rustdoc, link and error (standard-library check)"
+python3 -I tools/check_withdrawn.py --self-test
+python3 -I tools/check_withdrawn.py
+
 step "user pages: plain words, Languages line, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
