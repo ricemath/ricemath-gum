@@ -103,3 +103,11 @@ A manual run builds and tests only. A matching `v<version>` tag can publish from
 `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` (Central user token credentials),
 `MAVEN_GPG_PRIVATE_KEY` (an armored signing key) and `MAVEN_GPG_PASSPHRASE`.
 An existing version on Maven Central is skipped. No credentials are needed for manual runs.
+
+## Conformity and comparison
+
+`Gum.conformityProbability`, `Gum.conformityDecision`, `Gum.enNumber`, `Gum.zetaScore`, `Gum.degreeOfEquivalence`,
+`Gum.consensusDersimonianLaird` and the other functions of the C library page are static methods, for `double` and `float`.
+An absent limit is `null`. The rule is `Gum.Rule`, the score kind is `Gum.Kind`, the class is `Gum.ScoreClass`.
+A function with several results returns an array. Example: `Gum.enNumber(1.0, 2.0, 0.0, 2.0)` is 0.35355339.
+A rejected input throws `GumException`.

@@ -246,3 +246,8 @@ GUM.TYPE_B_RECTANGULAR(2) = 1.15470053838
 GUM.EXPANDED_UNCERTAINTY(0.2,0.95,10) = 0.445627770397
 GUM.NORMAL_QUANTILE(0) = #NUM!
 ```
+
+## Conformity and comparison
+
+the Excel XLL does not have the conformity and comparison functions yet. The C library has them. The next row adds them to the Excel XLL.
+Use the C library, Python, R, C#, Java or Fortran for these functions now.

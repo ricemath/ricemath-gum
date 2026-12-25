@@ -8,6 +8,7 @@ These changes are in the repository after the last release:
 
 - Conformity assessment (Rust): the module `conformity` gives the conformity probability, acceptance limits, guard bands, decision rules, capability indices and the consumer and producer risk. See [docs/expansion/conformity-assessment-rs.md](docs/expansion/conformity-assessment-rs.md).
 - Comparisons: new module `comparison` with the scores En, zeta, z and z', degrees of equivalence, the chi-square consistency test, and consensus values with dark uncertainty (DerSimonian-Laird and Mandel-Paule). Rust only for now.
+- Conformity and comparison functions in C, Python, Fortran, C#, Java and R, with tests on the common reference files. Perl, MATLAB and Octave, COBOL and the Excel XLL follow.
 - COBOL: a user page, `cobol/README.md`, tests for the multivariate, validation and region functions that the gate runs with GnuCOBOL (`cobc`), and the COBOL page in every Languages line.
 - C archives: new archives for Windows on ARM64, and for x86-64-v3 and x86-64-v4 on Linux and Windows. The level builds do not use FMA and are replayed against the baseline results.
 - SIMD: ARM64 batch functions now use NEON with the `simd` feature. Each lane has the bits of the scalar function. The gate requires the ARM64 compiler, Rust target, and QEMU.

@@ -56,3 +56,8 @@ equations. The weighted-mean degree of equivalence (`u_d^2 = u_i^2 - u_ref^2`) i
 - `capi/` and the language folders: later tasks.
 - `consistency_chi_square` computes `p` by finite sums for whole degrees of freedom (cost grows with n); the crate
   has no general incomplete-gamma function, and no dependency was added.
+
+## Languages (row GUM-CONFORMITY-AND-COMPARISON-C-BINDINGS)
+
+These languages have the functions of this note and of the conformity note now: C (`capi/`), Python, Fortran, C# , Java and R.
+Not yet: Perl (a pure Perl port), MATLAB and Octave, COBOL and the Excel XLL.

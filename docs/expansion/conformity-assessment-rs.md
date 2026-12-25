@@ -79,3 +79,8 @@ generator rows (checked by hand against the task text, not typed in a test).
   distribution there. A later row may add `nu`.
 - JCGM 106 worked examples and clause numbers: the document is not in `docs/sources/`.
 - The C library, wasm and the other language folders: the next tasks.
+
+## Languages (row GUM-CONFORMITY-AND-COMPARISON-C-BINDINGS)
+
+These languages have the functions of this note now: C (`capi/`), Python, Fortran, C#, Java and R.
+Not yet: Perl (a pure Perl port), MATLAB and Octave, COBOL and the Excel XLL.

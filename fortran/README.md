@@ -794,3 +794,10 @@ The source folder is [fortran](https://github.com/ricemath/ricemath-gum/tree/mai
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Conformity and comparison
+
+The generic names `gum_conformity_probability`, `gum_conformity_decision`, `gum_en_number`, `gum_degree_of_equivalence`,
+`gum_consensus_mandel_paule` and the others follow the C names. The kind of the real arguments picks the 64-bit or 32-bit function.
+An absent limit is NaN. Rules and score kinds are integer codes. A function with two or three results writes them to an array `out`.
+Example: `status = gum_en_number(1.0_dp, 2.0_dp, 0.0_dp, 2.0_dp, y, detail)` gives `y` = 0.35355339.
