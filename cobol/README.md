@@ -814,7 +814,376 @@ CALL STATIC "rm_gum_mc_coverage_region_factor" USING
 
 **Result:** The radius of the region, with no unit.
 
-Not in this language: `mixed_derivatives`, `second_order_standard_uncertainty`, `uncertainty_budget`, `sample`, `monte_carlo_fixed`, `monte_carlo_adaptive`, `conformity_probability`, `nonconformance_probability`, `acceptance_limits`, `guard_band_simple`, `acceptance_limits_guarded`, `decision`, `measurement_capability_index`, `test_uncertainty_ratio`, `consumer_risk`, `producer_risk`, `en_number`, `zeta_score`, `z_score`, `z_prime_score`, `score_class`, `degree_of_equivalence`, `pairwise_degree_of_equivalence`, `degree_of_equivalence_to_weighted_mean`, `consistency_chi_square`, `consensus_dersimonian_laird`, `consensus_mandel_paule`.
+### conformity_probability
+
+```cobol
+CALL STATIC "rm_gum_conformity_probability" USING
+    BY VALUE Y U NU LOWER UPPER
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Tells you how likely it is that the true value is inside the tolerance. `y` is the measured value, `u` its standard uncertainty and `nu` its degrees of freedom.
+
+**Inputs:** `y`, `u`, `lower`, `upper`: in the unit of the quantity. `u` must be finite and not negative. A limit of NaN means that the limit is absent. `nu`: degrees of freedom, with no unit. Infinity is allowed.
+
+**Result:** The probability of conformity, from 0 to 1.
+
+**It fails when:** `u` or `nu` is not valid, or a limit is not valid.
+
+### nonconformance_probability
+
+```cobol
+CALL STATIC "rm_gum_nonconformance_probability" USING
+    BY VALUE Y U NU LOWER UPPER
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Tells you how likely it is that the true value is outside the tolerance. It is 1 minus the conformity probability.
+
+**Inputs:** `y`, `u`, `lower`, `upper`: in the unit of the quantity. `nu`: degrees of freedom, with no unit.
+
+**Result:** The probability of non-conformance, from 0 to 1.
+
+**It fails when:** An input is not valid, as for `conformity_probability`.
+
+### acceptance_limits
+
+```cobol
+CALL STATIC "rm_gum_acceptance_limits" USING
+    BY VALUE LOWER UPPER U MIN-PROBABILITY
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Finds the acceptance limits that give at least a chosen probability of conformity. The result holds the lower limit and then the upper limit.
+
+**Inputs:** `lower`, `upper`, `u`: in the unit of the quantity. `min_probability`: the least probability, with no unit, strictly between 0 and 1.
+
+**Result:** Two numbers in `OUT(1)` and `OUT(2)`: the lower and the upper acceptance limit.
+
+**It fails when:** An input is not valid, or no limit gives the probability (the error kind is no value).
+
+### guard_band_simple
+
+```cobol
+CALL STATIC "rm_gum_guard_band_simple" USING
+    BY VALUE EXPANDED-UNCERTAINTY MULTIPLIER
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives the width of a simple guard band: the expanded uncertainty times a multiplier.
+
+**Inputs:** `expanded_uncertainty` and `multiplier`: finite and not negative.
+
+**Result:** The guard band width, in the unit of the quantity.
+
+**It fails when:** An input is not finite or is negative.
+
+### acceptance_limits_guarded
+
+```cobol
+CALL STATIC "rm_gum_acceptance_limits_guarded" USING
+    BY VALUE LOWER UPPER W
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives the acceptance limits that you get when you move each tolerance limit inwards by the guard band `w`.
+
+**Inputs:** `lower`, `upper`: the tolerance limits. `w`: the guard band width.
+
+**Result:** Two numbers: the lower and the upper acceptance limit.
+
+**It fails when:** An input is not valid, or `w` is too wide for the tolerance.
+
+### conformity_decision
+
+```cobol
+CALL STATIC "rm_gum_conformity_decision" USING
+    BY VALUE Y U LOWER UPPER RULE PARAMETER
+    BY REFERENCE DECISION PROBABILITY RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Decides to accept or to reject a measured value. The rule is `RM-GUM-RULE-SIMPLE` (0, simple acceptance), `RM-GUM-RULE-GUARD-BAND` (1, parameter `w`) or `RM-GUM-RULE-MIN-PROBABILITY` (2, parameter `p`).
+
+**Inputs:** `y`, `u`, `lower`, `upper`: in the unit of the quantity. `rule`: a `BINARY-LONG`, 0 to 2. `parameter`: the guard band or the least probability.
+
+**Result:** `DECISION` (a `BINARY-LONG`: 0 accept, 1 reject) and `PROBABILITY` (the conformity probability).
+
+**It fails when:** An input is not valid, or the rule is not known.
+
+### measurement_capability_index
+
+```cobol
+CALL STATIC "rm_gum_measurement_capability_index" USING
+    BY VALUE LOWER UPPER U
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives the measurement capability index of a tolerance and a standard uncertainty `u`.
+
+**Inputs:** `lower`, `upper`, `u`: in the unit of the quantity.
+
+**Result:** The index, with no unit.
+
+**It fails when:** An input is not valid.
+
+### test_uncertainty_ratio
+
+```cobol
+CALL STATIC "rm_gum_test_uncertainty_ratio" USING
+    BY VALUE LOWER UPPER EXPANDED-UNCERTAINTY
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives the test uncertainty ratio of a tolerance and an expanded uncertainty.
+
+**Inputs:** `lower`, `upper`, `expanded_uncertainty`: in the unit of the quantity.
+
+**Result:** The ratio, with no unit.
+
+**It fails when:** An input is not valid.
+
+### consumer_risk
+
+```cobol
+CALL STATIC "rm_gum_consumer_risk" USING
+    BY VALUE Y0 U0 LOWER UPPER A-LOWER A-UPPER U-M
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives the risk that an accepted item is out of tolerance. `y0` and `u0` describe what you know before the test.
+
+**Inputs:** `y0`, `u0`, `lower`, `upper`, `a_lower`, `a_upper` (the acceptance limits) and `u_m` (the uncertainty of the test): in the unit of the quantity. A limit of NaN means that the limit is absent.
+
+**Result:** The risk, from 0 to 1.
+
+**It fails when:** An input is not valid.
+
+### producer_risk
+
+```cobol
+CALL STATIC "rm_gum_producer_risk" USING
+    BY VALUE Y0 U0 LOWER UPPER A-LOWER A-UPPER U-M
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives the risk that an item in tolerance is rejected. The inputs are the same as for `consumer_risk`.
+
+**Inputs:** The same as for `consumer_risk`.
+
+**Result:** The risk, from 0 to 1.
+
+**It fails when:** An input is not valid.
+
+### en_number
+
+```cobol
+CALL STATIC "rm_gum_en_number" USING
+    BY VALUE X EXPANDED-U-X X-REF EXPANDED-U-REF
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives the En number: the difference between a value and its reference divided by the root of the sum of the squares of the expanded uncertainties.
+
+**Inputs:** `x`, `x_ref`: the values. `expanded_u_x`, `expanded_u_ref`: the expanded uncertainties, in the same unit.
+
+**Result:** The En number, with no unit.
+
+**It fails when:** An uncertainty is negative or not finite.
+
+### zeta_score
+
+```cobol
+CALL STATIC "rm_gum_zeta_score" USING
+    BY VALUE X U-X X-REF U-REF
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives the zeta score: the difference between a value and its reference divided by the root of the sum of the squares of the standard uncertainties.
+
+**Inputs:** `x`, `x_ref`: the values. `u_x`, `u_ref`: the standard uncertainties.
+
+**Result:** The zeta score, with no unit.
+
+**It fails when:** An uncertainty is negative or not finite.
+
+### z_score
+
+```cobol
+CALL STATIC "rm_gum_z_score" USING
+    BY VALUE X ASSIGNED SIGMA-PT
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives the z score of a proficiency test: the difference to the assigned value divided by `sigma_pt`.
+
+**Inputs:** `x`, `assigned`: the values. `sigma_pt`: the standard deviation for the test, greater than 0.
+
+**Result:** The z score, with no unit.
+
+**It fails when:** `sigma_pt` is not finite or is not positive.
+
+### z_prime_score
+
+```cobol
+CALL STATIC "rm_gum_z_prime_score" USING
+    BY VALUE X ASSIGNED SIGMA-PT U-ASSIGNED
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives the z prime score: like the z score, but the uncertainty of the assigned value is in the divisor.
+
+**Inputs:** `x`, `assigned`, `sigma_pt`, `u_assigned`: in one unit.
+
+**Result:** The z prime score, with no unit.
+
+**It fails when:** An input is not valid.
+
+### score_class
+
+```cobol
+CALL STATIC "rm_gum_score_class" USING
+    BY VALUE SCORE KIND
+    BY REFERENCE CLASS RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives the class of a score: 0 satisfactory, 1 questionable, 2 unsatisfactory. The kind is 0 for En, 1 for zeta, 2 for z and 3 for z prime (`RM-GUM-SCORE-EN`, `RM-GUM-SCORE-ZETA`, `RM-GUM-SCORE-Z`, `RM-GUM-SCORE-ZPRIME`).
+
+**Inputs:** `score`: the score. `kind`: a `BINARY-LONG`, 0 to 3.
+
+**Result:** `CLASS` (a `BINARY-LONG`).
+
+**It fails when:** `score` is NaN or `kind` is not known.
+
+### degree_of_equivalence
+
+```cobol
+CALL STATIC "rm_gum_degree_of_equivalence" USING
+    BY VALUE X U-X X-REF U-REF COVARIANCE
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives the degree of equivalence of a value to a reference value.
+
+**Inputs:** `x`, `x_ref`: the values. `u_x`, `u_ref`: the standard uncertainties. `covariance`: the covariance of the two values.
+
+**Result:** Three numbers: the difference d, its standard uncertainty `u_d` and 2 times `u_d`.
+
+**It fails when:** An input is not valid.
+
+### pairwise_degree_of_equivalence
+
+```cobol
+CALL STATIC "rm_gum_pairwise_degree_of_equivalence" USING
+    BY VALUE X-I U-I X-J U-J
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives the degree of equivalence of two independent values.
+
+**Inputs:** `x_i`, `x_j`: the values. `u_i`, `u_j`: the standard uncertainties.
+
+**Result:** Three numbers: d, `u_d` and 2 times `u_d`.
+
+**It fails when:** An uncertainty is negative or not finite.
+
+### degree_of_equivalence_to_weighted_mean
+
+```cobol
+CALL STATIC "rm_gum_degree_of_equivalence_to_weighted_mean" USING
+    BY REFERENCE VALUES
+    BY VALUE VALUES-LEN
+    BY REFERENCE UNCERTAINTIES
+    BY VALUE UNCERTAINTIES-LEN I
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives the degree of equivalence of the value at index `i` to the weighted mean of all values.
+
+**Inputs:** `values`, `uncertainties`: lists of the same length, each with at least 2 entries. `i`: the zero-based index, a `BINARY-DOUBLE UNSIGNED`.
+
+**Result:** Three numbers: d, `u_d` and 2 times `u_d`.
+
+**It fails when:** A list is not valid, the lengths differ or `i` is out of range.
+
+### consistency_chi_square
+
+```cobol
+CALL STATIC "rm_gum_consistency_chi_square" USING
+    BY REFERENCE VALUES
+    BY VALUE VALUES-LEN
+    BY REFERENCE UNCERTAINTIES
+    BY VALUE UNCERTAINTIES-LEN
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Tests if the values agree with each other within their uncertainties.
+
+**Inputs:** `values`, `uncertainties`: lists of the same length.
+
+**Result:** Three numbers: chi square, the degrees of freedom and the probability p.
+
+**It fails when:** A list is not valid, or the lengths differ.
+
+### consensus_dersimonian_laird
+
+```cobol
+CALL STATIC "rm_gum_consensus_dersimonian_laird" USING
+    BY REFERENCE VALUES
+    BY VALUE VALUES-LEN
+    BY REFERENCE UNCERTAINTIES
+    BY VALUE UNCERTAINTIES-LEN
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives a consensus value with the DerSimonian-Laird estimate of the dark uncertainty.
+
+**Inputs:** `values`, `uncertainties`: lists of the same length.
+
+**Result:** Three numbers: the mean, its uncertainty and tau squared.
+
+**It fails when:** A list is not valid, or the lengths differ.
+
+### consensus_mandel_paule
+
+```cobol
+CALL STATIC "rm_gum_consensus_mandel_paule" USING
+    BY REFERENCE VALUES
+    BY VALUE VALUES-LEN
+    BY REFERENCE UNCERTAINTIES
+    BY VALUE UNCERTAINTIES-LEN
+    BY REFERENCE OUT RM-GUM-ERROR-DETAIL
+    RETURNING STATUS-CODE
+```
+
+**In plain words:** Gives a consensus value with the Mandel-Paule estimate of the dark uncertainty.
+
+**Inputs:** `values`, `uncertainties`: lists of the same length.
+
+**Result:** Three numbers: the mean, its uncertainty and tau squared.
+
+**It fails when:** A list is not valid, or the lengths differ.
+
+Not in this language: mixed_derivatives, monte_carlo_adaptive, monte_carlo_fixed, monte_carlo_fixed_correlated, sample, second_order_standard_uncertainty, uncertainty_budget
 
 These functions take a model or a random source as a callback. The model must be a C function, and a COBOL paragraph cannot be one without a C helper. The helper `cobol/tools/helper.c` has such models for `sensitivity_coefficients` only. Use the C page or another language page for these functions.
 
@@ -835,7 +1204,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ## Conformity and comparison
 
-COBOL does not have the conformity and comparison functions yet. It also lacks some other functions. The C library has them. The line below names each one.
-Use the C library, Python, R, C#, Java or Fortran for these functions now.
-
-Not in this language: `mixed_derivatives`, `second_order_standard_uncertainty`, `uncertainty_budget`, `sample`, `monte_carlo_fixed`, `monte_carlo_adaptive`, `conformity_probability`, `nonconformance_probability`, `acceptance_limits`, `guard_band_simple`, `acceptance_limits_guarded`, `decision`, `measurement_capability_index`, `test_uncertainty_ratio`, `consumer_risk`, `producer_risk`, `en_number`, `zeta_score`, `z_score`, `z_prime_score`, `score_class`, `degree_of_equivalence`, `pairwise_degree_of_equivalence`, `degree_of_equivalence_to_weighted_mean`, `consistency_chi_square`, `consensus_dersimonian_laird`, `consensus_mandel_paule`.
+COBOL has the 21 conformity and comparison functions, from `conformity_probability` to `consensus_mandel_paule`; each has a section in the list above.
+The test program `cobol/test/check_scores.cob` replays `tests/data/comparison.tsv` and `tests/data/conformity.tsv` (read in place) through `CALL STATIC`, with at least one valid row and one invalid row for each function.
+The test `cobol/tools/check_coverage.sh` reads `capi/include/ricemath_gum.h` and fails, and names the function, when a function has no test or no section here. Its exceptions are the functions in the line "Not in this language", each with the reason that it needs a C callback.
+The copybook has the constants for the rules (`RM-GUM-RULE-SIMPLE`, `RM-GUM-RULE-GUARD-BAND`, `RM-GUM-RULE-MIN-PROBABILITY`) and the score kinds (`RM-GUM-SCORE-EN`, `RM-GUM-SCORE-ZETA`, `RM-GUM-SCORE-Z`, `RM-GUM-SCORE-ZPRIME`).

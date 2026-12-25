@@ -111,6 +111,7 @@ static void edges(HMODULE dll) {
 }
 /* Fragments of this translation unit: they use its static registration table. */
 #include "replay.inc"
+#include "data.inc"
 #include "docs.inc"
 static double budget_sum(const double *x, size_t n, void *ctx, double *out) {
     (void)ctx; double value=0; double derivative=0; for (size_t i=0; i<n; ++i) { value += x[2*i]; derivative += x[2*i+1]; } *out=derivative; return value;
@@ -135,7 +136,7 @@ int main(int argc, char **argv) {
     check(open_addin() == 1);
     failures += docs_check(dll);
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { check(seen[i] == 1); }
-    exercise(dll); edges(dll); check(frees > 0); failures += header_coverage(dll); budget_check(dll); failures += replay(dll, argv[2]);
+    exercise(dll); edges(dll); check(frees > 0); failures += header_coverage(dll); budget_check(dll); failures += replay(dll, argv[2]); failures += data_replay(dll);
     proc = GetProcAddress(dll, "xlAddInManagerInfo12"); XLOPER12 *(WINAPI *info)(const XLOPER12 *);
     check(proc != NULL);
     if (proc != NULL) {

@@ -19,6 +19,13 @@
        78  RM-GUM-DIST-ARCSINE         VALUE 3.
        78  RM-GUM-DIST-STUDENT-T       VALUE 4.
        78  RM-GUM-MAX-INPUTS           VALUE 64.
+       78  RM-GUM-RULE-SIMPLE          VALUE 0.
+       78  RM-GUM-RULE-GUARD-BAND      VALUE 1.
+       78  RM-GUM-RULE-MIN-PROBABILITY VALUE 2.
+       78  RM-GUM-SCORE-EN             VALUE 0.
+       78  RM-GUM-SCORE-ZETA           VALUE 1.
+       78  RM-GUM-SCORE-Z              VALUE 2.
+       78  RM-GUM-SCORE-ZPRIME         VALUE 3.
 
       *> rm_gum_error_detail (208 bytes)
        01  RM-GUM-ERROR-DETAIL.

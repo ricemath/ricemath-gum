@@ -19,6 +19,17 @@
 #define TYPE_monte "QBQBBB$"
 #define TYPE_adaptive "QBQBBBB$"
 #define TYPE_correlated "QBQQBBB$"
+#define TYPE_four "QBBBB$"
+#define TYPE_five "QBBBBB$"
+#define TYPE_seven "QBBBBBBB$"
+#define TYPE_limits4 "QBBBB$"
+#define TYPE_limits3 "QBBB$"
+#define TYPE_equiv4 "QBBBB$"
+#define TYPE_equiv5 "QBBBBB$"
+#define TYPE_decide "QBBBBBB$"
+#define TYPE_grade "QBB$"
+#define TYPE_consensus "QQQ$"
+#define TYPE_equivmean "QBQQ$"
 #endif
 /* C suffix, Excel ID, calling shape, function help (unit-neutral). */
 UDF(combined_standard_uncertainty, COMBINED_STANDARD_UNCERTAINTY, pair, "Combined standard uncertainty of independent inputs in output units; c: output/input units, u: input units.")
@@ -64,3 +75,24 @@ UDF(type_a_covariance_of_means, TYPE_A_COVARIANCE_OF_MEANS, pair, "Paired values
 UDF(type_a_correlation, TYPE_A_CORRELATION, pair, "Paired values in input units; covariance in unit products or unitless correlation.")
 UDF(effective_degrees_of_freedom, EFFECTIVE_DEGREES_OF_FREEDOM, triple, "Unit-neutral arrays with matching lengths; returns effective degrees of freedom or relative uncertainty.")
 UDF(relative_uncertainty_power_model, RELATIVE_UNCERTAINTY_POWER_MODEL, triple, "Unit-neutral arrays with matching lengths; returns effective degrees of freedom or relative uncertainty.")
+UDF(conformity_probability, CONFORMITY_PROBABILITY, five, "Unit-neutral scalars; y,u,lower,upper in output units, nu unitless; returns the probability of conformity.")
+UDF(nonconformance_probability, NONCONFORMANCE_PROBABILITY, five, "y,u,lower,upper in output units, nu unitless; returns the probability that the true value is outside the tolerance.")
+UDF(acceptance_limits, ACCEPTANCE_LIMITS, limits4, "lower,upper,u in output units, minimum probability unitless; returns lower and upper acceptance limits in output units.")
+UDF(guard_band_simple, GUARD_BAND_SIMPLE, two, "Expanded uncertainty in output units, unitless multiplier; returns the guard band width in output units.")
+UDF(acceptance_limits_guarded, ACCEPTANCE_LIMITS_GUARDED, limits3, "lower,upper,w in output units; returns lower and upper acceptance limits in output units.")
+UDF(conformity_decision, CONFORMITY_DECISION, decide, "y,u,lower,upper in output units, integer rule 0 to 2, parameter w or p; returns decision (0 accept, 1 reject) then probability.")
+UDF(measurement_capability_index, MEASUREMENT_CAPABILITY_INDEX, three, "lower,upper,u in output units; returns the unitless capability index.")
+UDF(test_uncertainty_ratio, TEST_UNCERTAINTY_RATIO, three, "lower,upper,expanded uncertainty in output units; returns the unitless ratio.")
+UDF(consumer_risk, CONSUMER_RISK, seven, "y0,u0,lower,upper,a_lower,a_upper,u_m in output units; returns unitless risk.")
+UDF(producer_risk, PRODUCER_RISK, seven, "y0,u0,lower,upper,a_lower,a_upper,u_m in output units; returns unitless risk.")
+UDF(en_number, EN_NUMBER, four, "x,x_ref in one unit, expanded uncertainties in the same unit; returns the unitless En number.")
+UDF(zeta_score, ZETA_SCORE, four, "x,u_x,x_ref,u_ref in one unit; returns the unitless zeta score.")
+UDF(z_score, Z_SCORE, three, "x,assigned,sigma_pt in one unit; returns the unitless z score.")
+UDF(z_prime_score, Z_PRIME_SCORE, four, "x,assigned,sigma_pt,u_assigned in one unit; returns the unitless z prime score.")
+UDF(score_class, SCORE_CLASS, grade, "Unitless score, integer kind 0 En, 1 zeta, 2 z, 3 z prime; returns 0 satisfactory, 1 questionable, 2 unsatisfactory.")
+UDF(degree_of_equivalence, DEGREE_OF_EQUIVALENCE, equiv5, "x,u_x,x_ref,u_ref in one unit, covariance in unit products; returns d, u_d and 2 u_d.")
+UDF(pairwise_degree_of_equivalence, PAIRWISE_DEGREE_OF_EQUIVALENCE, equiv4, "x_i,u_i,x_j,u_j in one unit; returns d, u_d and 2 u_d.")
+UDF(degree_of_equivalence_to_weighted_mean, DEGREE_OF_EQUIVALENCE_TO_WEIGHTED_MEAN, equivmean, "Zero-based index, values and uncertainties in one unit; returns d, u_d and 2 u_d.")
+UDF(consistency_chi_square, CONSISTENCY_CHI_SQUARE, consensus, "Values and uncertainties in one unit; returns chi square, degrees of freedom and p.")
+UDF(consensus_dersimonian_laird, CONSENSUS_DERSIMONIAN_LAIRD, consensus, "Values and uncertainties in one unit; returns mean, its uncertainty and tau squared in unit squares.")
+UDF(consensus_mandel_paule, CONSENSUS_MANDEL_PAULE, consensus, "Values and uncertainties in one unit; returns mean, its uncertainty and tau squared in unit squares.")
