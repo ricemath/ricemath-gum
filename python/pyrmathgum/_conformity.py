@@ -204,6 +204,7 @@ def _make(*, f32: bool) -> dict[str, Callable[..., object]]:
 
 # Parameter names of the wrappers that take positional arguments, for `help` and `inspect`.
 _NAMES = {
+    "acceptance_limits": ("lower", "upper", "u", "min_probability"),
     "acceptance_limits_guarded": ("lower", "upper", "w"),
     "en_number": ("x", "expanded_u_x", "x_ref", "expanded_u_ref"),
     "zeta_score": ("x", "u_x", "x_ref", "u_ref"),
