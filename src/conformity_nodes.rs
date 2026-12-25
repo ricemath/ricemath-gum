@@ -1,5 +1,6 @@
 //! Gauss-Legendre rule with 16 points on [-1, 1]: the positive half of the nodes and the
-//! weights. Written by `tools/oracle/gen_conformity.py` (mpmath at 50 digits); do not edit.
+//! weights. Written by `tools/oracle/gen_conformity.py` (mpmath at 50 digits);
+//! do not edit.
 
 /// Positive nodes, ascending.
 pub(crate) const GL_NODES: [f64; 8] = [
