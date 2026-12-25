@@ -9,7 +9,6 @@ package body Ricemath_Gum.Normal is
    Root_Pi : constant Long_Float := L.Sqrt (3.141592653589793);
 
    function Exp_Neg_Square (X : Long_Float) return Long_Float;
-   function Erfc (X : Long_Float) return Long_Float;
 
    --  exp(-x^2) with x split so that the square of the high part is exact.
    function Exp_Neg_Square (X : Long_Float) return Long_Float is

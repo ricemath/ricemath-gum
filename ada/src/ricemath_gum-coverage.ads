@@ -21,6 +21,13 @@ package Ricemath_Gum.Coverage with SPARK_Mode => Off is
    --  "k"; No_Value if the result is not finite.
    function Coverage_Probability (K, Nu : N.Real) return N.Real_Result;
 
+   --  P(chi2_m <= k^2): a normal m-output vector lies in the region of
+   --  factor k, dimensionless; k = +inf gives 1, k = 0 gives 0.
+   --  Errors in order: Invalid_Input "k" (NaN or negative), "m" (not in
+   --  1 .. 100); No_Value if the result is not finite.
+   function Coverage_Region_Probability
+     (K : N.Real; M : Natural) return N.Real_Result;
+
    --  k for the trapezoidal distribution with ratio beta in 0 .. 1,
    --  dimensionless, in units of the standard deviation.
    --  Errors in order: Invalid_Input "p", "beta".

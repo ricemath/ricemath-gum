@@ -1,3 +1,4 @@
+with Ada.Characters.Handling;
 with Ada.Characters.Latin_1;
 with Ada.Directories;
 with Ada.Strings.Fixed;
@@ -88,6 +89,102 @@ package body Docs_Tests is
       Assert (To_String (Line) = "```", "output block must close");
    end Check_Example;
 
+   --  Exceptions to the header test, each with its reason. The names of
+   --  a group have the same reason.
+   function Is_Exception (Name : String) return Boolean;
+   function Is_Exception (Name : String) return Boolean is
+   begin
+      --  C-only helpers: the Ada kind is Status_Kind and the version is
+      --  in alire.toml.
+      if Name in "error_kind" | "error_kind_name" | "version" then
+         return True;
+      end if;
+      --  The Ada library has no conformity or comparison package and no
+      --  analytic region factor: the Ada page does not list them.
+      return
+        Name
+        in "acceptance_limits"
+         | "acceptance_limits_guarded"
+         | "conformity_decision"
+         | "conformity_probability"
+         | "consensus_dersimonian_laird"
+         | "consensus_mandel_paule"
+         | "consistency_chi_square"
+         | "consumer_risk"
+         | "coverage_region_factor"
+         | "degree_of_equivalence"
+         | "degree_of_equivalence_to_weighted_mean"
+         | "en_number"
+         | "guard_band_simple"
+         | "measurement_capability_index"
+         | "nonconformance_probability"
+         | "pairwise_degree_of_equivalence"
+         | "producer_risk"
+         | "score_class"
+         | "test_uncertainty_ratio"
+         | "z_prime_score"
+         | "z_score"
+         | "zeta_score";
+   end Is_Exception;
+
+   --  Given the C header, when a function has no section in docs/ada.md
+   --  and no exception, then the test fails and names the function.
+   procedure Check_Header (Doc : String);
+   procedure Check_Header (Doc : String) is
+      Header : constant String :=
+        To_String (Lines (Find_Root & "capi/include/ricemath_gum.h"));
+      Prefix : constant String := "rm_gum_";
+      I      : Natural := Header'First;
+      J      : Natural;
+   begin
+      while I + Prefix'Length <= Header'Last loop
+         if Header (I .. I + Prefix'Length - 1) = Prefix then
+            J := I + Prefix'Length;
+            while J <= Header'Last
+              and then (Header (J) in 'a' .. 'z'
+                        or else Header (J) in '0' .. '9'
+                        or else Header (J) = '_')
+            loop
+               J := J + 1;
+            end loop;
+            declare
+               Name  : constant String :=
+                 Header (I + Prefix'Length .. J - 1);
+               Title : String := Name;
+               Up    : Boolean := True;
+            begin
+               if J <= Header'Last
+                 and then Header (J) = '('
+                 and then not (Name'Length > 4
+                               and then Name (Name'Last - 3 .. Name'Last)
+                                        = "_f32")
+                 and then not Is_Exception (Name)
+               then
+                  for C of Title loop
+                     if Up then
+                        C := Ada.Characters.Handling.To_Upper (C);
+                     end if;
+                     Up := C = '_';
+                  end loop;
+                  Assert
+                    (Ada.Strings.Fixed.Index
+                       (Doc,
+                        Ada.Characters.Latin_1.LF
+                        & "### "
+                        & Title
+                        & Ada.Characters.Latin_1.LF)
+                     > 0,
+                     "docs/ada.md has no section for the C function "
+                     & Name);
+               end if;
+            end;
+            I := J;
+         else
+            I := I + 1;
+         end if;
+      end loop;
+   end Check_Header;
+
    procedure Check_Functions (Object : in out Fixture) is
       pragma Unreferenced (Object);
       Doc  : constant String :=
@@ -108,6 +205,7 @@ package body Docs_Tests is
          U ("Coverage_Factor"),
          U ("Expanded_Uncertainty"),
          U ("Coverage_Probability"),
+         U ("Coverage_Region_Probability"),
          U ("Coverage_Factor_Trapezoidal"),
          U ("Coverage_Probability_Trapezoidal"),
          U ("Coverage_Factor_Arcsine"),
@@ -149,6 +247,7 @@ package body Docs_Tests is
             > 0,
             "docs/ada.md has no section for " & To_String (Name));
       end loop;
+      Check_Header (Doc);
    end Check_Functions;
 
    procedure Check_Alire (Object : in out Fixture) is

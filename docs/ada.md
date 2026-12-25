@@ -44,6 +44,8 @@ Units: a result has the unit of the quantity that the section names. Probabiliti
 
 ## Functions
 
+The Ada library does not have these functions of the C library yet: the conformity functions, the comparison functions and `coverage_region_factor`. The C helpers `error_kind`, `error_kind_name` and `version` are not in Ada: the kind of an error is the type `Status_Kind`, and the version is in `alire.toml`.
+
 ### Uncertainty_Budget
 
 **In plain words:** Does the whole job in one call. It finds the result, its uncertainty and the range to report. Use it when you want one answer and not each step.
@@ -402,6 +404,34 @@ Example:
 ```ada
 package Coverage is new Ricemath_Gum.Coverage (N);
 --  Call Coverage.Coverage_Factor_Trapezoidal with the arguments of the call above.
+--  Then test the failure kind of the result, or its value.
+```
+
+### Coverage_Region_Probability
+
+**In plain words:** Tells you how likely it is that a result with several outputs is inside the region of a given factor `k`. It is the opposite of the region factor.
+
+Package: `Ricemath_Gum.Coverage`.
+
+Call:
+
+```ada
+function Coverage_Region_Probability
+  (K : N.Real; M : Natural) return N.Real_Result;
+```
+
+Parameters, units, limits, result and errors:
+
+> P(chi2_m <= k^2): a normal m-output vector lies in the region of
+> factor k, dimensionless; k = +inf gives 1, k = 0 gives 0.
+> Errors in order: Invalid_Input "k" (NaN or negative), "m" (not in
+> 1 .. 100); No_Value if the result is not finite.
+
+Example:
+
+```ada
+package Coverage is new Ricemath_Gum.Coverage (N);
+--  Call Coverage.Coverage_Region_Probability with the arguments of the call above.
 --  Then test the failure kind of the result, or its value.
 ```
 

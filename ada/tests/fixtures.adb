@@ -109,6 +109,42 @@ package body Fixtures is
       end loop;
       return Result;
    end Read_Matrix;
+   --  Rows of tests/data/coverage_region*.tsv: fn, arg, m, error, ref,
+   --  x, scale, k; the arguments of the replay are "arg,m".
+   function Read_Region (Path : String) return Table is
+      Result : Table;
+   begin
+      Result.Columns :=
+        Split ("function,n,args,error,o,x,scale,k,variant,unit", ',');
+      for Line of Split (Load (Path), ASCII.LF) loop
+         if Line /= "" and then Line (Line'First) /= '#' then
+            declare
+               F   : constant Strings.Vector := Split (Line, ASCII.HT);
+               Row : Strings.Vector;
+            begin
+               if Natural (F.Length) /= 8 then
+                  raise Format_Error with "wrong field count";
+               end if;
+               Row.Append (F (1));
+               Row.Append ("-");
+               Row.Append (String'(F (2) & "," & F (3)));
+               Row.Append
+                 (String'
+                    (if F (4) = "-"
+                     then "-"
+                     else "InvalidInput:" & F (4)));
+               Row.Append (F (5));
+               Row.Append (F (6));
+               Row.Append (F (7));
+               Row.Append (F (8));
+               Row.Append ("-");
+               Row.Append ("eps");
+               Result.Rows.Append (Row);
+            end;
+         end if;
+      end loop;
+      return Result;
+   end Read_Region;
    function Field
      (Data : Table; Row : Positive; Column : String) return String
    is
@@ -220,10 +256,15 @@ package body Fixtures is
            not null access function
              (Variant : String; Size : Natural; Args : N.Real_Array)
               return N.Real_Result;
-         Matrix     : Boolean := False) return Report
+         Matrix     : Boolean := False;
+         Region     : Boolean := False) return Report
       is
          Data   : constant Table :=
-           (if Matrix then Read_Matrix (Path) else Read (Path));
+           (if Region
+            then Read_Region (Path)
+            elsif Matrix
+            then Read_Matrix (Path)
+            else Read (Path));
          Result : Report;
       begin
          for I in Data.Rows.First_Index .. Data.Rows.Last_Index loop

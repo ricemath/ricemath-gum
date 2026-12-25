@@ -18,6 +18,8 @@ use Math::RiceMath::Gum::Coverage;
 use Math::RiceMath::Gum::Summary;
 use Math::RiceMath::Gum::Welch;
 use Math::RiceMath::Gum::Budget;
+use Math::RiceMath::Gum::Conformity;
+use Math::RiceMath::Gum::Comparison;
 use Exporter 'import';
 our @EXPORT_OK = qw(
     effective_degrees_of_freedom type_b_degrees_of_freedom type_b_rectangular type_b_triangular type_b_arcsine type_b_trapezoidal type_b_curvilinear_trapezoidal
@@ -32,6 +34,8 @@ our @EXPORT_OK = qw(
     coverage_region_probability coverage_region_factor
     type_a_evaluation type_a_covariance_of_means type_a_correlation mc_summary
     gum_validation mc_multivariate_summary mc_coverage_region_factor
+    acceptance_limits acceptance_limits_guarded conformity_decision conformity_probability consumer_risk guard_band_simple measurement_capability_index nonconformance_probability producer_risk test_uncertainty_ratio
+    consensus_dersimonian_laird consensus_mandel_paule consistency_chi_square degree_of_equivalence degree_of_equivalence_to_weighted_mean en_number pairwise_degree_of_equivalence score_class z_prime_score z_score zeta_score
 );
 
 {
@@ -66,6 +70,12 @@ our @EXPORT_OK = qw(
         student_t_quantile                => 'StudentT',
         ( map { $_ => 'Summary' } @summary_names ),
         ( map { $_ => 'Coverage' } @coverage_names ),
+        (   map { $_ => 'Conformity' }
+                qw(acceptance_limits acceptance_limits_guarded conformity_decision conformity_probability consumer_risk guard_band_simple measurement_capability_index nonconformance_probability producer_risk test_uncertainty_ratio)
+        ),
+        (   map { $_ => 'Comparison' }
+                qw(consensus_dersimonian_laird consensus_mandel_paule consistency_chi_square degree_of_equivalence degree_of_equivalence_to_weighted_mean en_number pairwise_degree_of_equivalence score_class z_prime_score z_score zeta_score)
+        ),
     );
 
     for my $name (@EXPORT_OK) {
@@ -1154,6 +1164,712 @@ Example:
     printf "%.6g\n", mc_coverage_region_factor( \@values, 2, \@estimate, \@covariance, 0.5, [ (0) x 7 ] );
 
 Method: It sorts the squared Mahalanobis distances of the trials and takes the one at rank floor(p times M + 1/2).
+
+=head2 acceptance_limits
+
+Gives the acceptance interval for a chosen minimum probability of conformity.
+
+Call: C<< my @result = acceptance_limits($lower, $upper, $u, $min_probability); >> Import it with C<< use Math::RiceMath::Gum qw(acceptance_limits); >>.
+
+Inputs:
+C<< lower >>. Type: number. Meaning: Lower tolerance limit, in the unit of the measurand; -Inf allowed. Limits: as stated.
+
+C<< upper >>. Type: number. Meaning: Upper tolerance limit, above lower; +Inf allowed. Limits: as stated.
+
+C<< u >>. Type: number. Meaning: Standard uncertainty, greater than 0. Limits: as stated.
+
+C<< min_probability >>. Type: number. Meaning: Minimum probability of conformity, strictly between 0 and 1. Limits: as stated.
+
+Result: List of [lower; upper] of acceptance limits.
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(acceptance_limits);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } acceptance_limits(-2, 2, 0.5, 0.95) ), "\n";
+
+Output: C<< -1.177573186 1.177573186 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 acceptance_limits_guarded
+
+Gives the acceptance interval that a guard band makes.
+
+Call: C<< my @result = acceptance_limits_guarded($lower, $upper, $w); >> Import it with C<< use Math::RiceMath::Gum qw(acceptance_limits_guarded); >>.
+
+Inputs:
+C<< lower >>. Type: number. Meaning: Lower tolerance limit. Limits: as stated.
+
+C<< upper >>. Type: number. Meaning: Upper tolerance limit, above lower. Limits: as stated.
+
+C<< w >>. Type: number. Meaning: Guard band width, finite; the band must leave an interval. Limits: as stated.
+
+Result: List of [lower; upper] of acceptance limits.
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(acceptance_limits_guarded);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } acceptance_limits_guarded(-2, 2, 0.5) ), "\n";
+
+Output: C<< -1.5 1.5 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 conformity_decision
+
+Decides whether a measured value conforms, with a rule you choose.
+
+Call: C<< my @result = conformity_decision($y, $u, $lower, $upper, $rule, $parameter); >> Import it with C<< use Math::RiceMath::Gum qw(conformity_decision); >>.
+
+Inputs:
+C<< y >>. Type: number. Meaning: Measured value, finite. Limits: as stated.
+
+C<< u >>. Type: number. Meaning: Standard uncertainty, greater than 0. Limits: as stated.
+
+C<< lower >>. Type: number. Meaning: Lower tolerance limit. Limits: as stated.
+
+C<< upper >>. Type: number. Meaning: Upper tolerance limit, above lower. Limits: as stated.
+
+C<< rule >>. Type: number. Meaning: Integer: 0 simple acceptance, 1 guard band, 2 minimum probability. Limits: as stated.
+
+C<< parameter >>. Type: number. Meaning: Guard band width for rule 1, minimum probability for rule 2; not used for rule 0. Limits: as stated.
+
+Result: List of the decision ('accept' or 'reject') and the probability of conformity.
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(conformity_decision);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } conformity_decision(0, 0.5, -2, 2, 0, 0) ), "\n";
+
+Output: C<< accept 0.9999366575 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 conformity_probability
+
+Gives the probability that the true value is inside the tolerance limits.
+
+Call: C<< my $result = conformity_probability($y, $u, $nu, $lower, $upper); >> Import it with C<< use Math::RiceMath::Gum qw(conformity_probability); >>.
+
+Inputs:
+C<< y >>. Type: number. Meaning: Measured value, finite. Limits: as stated.
+
+C<< u >>. Type: number. Meaning: Standard uncertainty, greater than 0. Limits: as stated.
+
+C<< nu >>. Type: number. Meaning: Degrees of freedom, greater than 0; Inf gives the normal distribution. Limits: as stated.
+
+C<< lower >>. Type: number. Meaning: Lower tolerance limit. Limits: as stated.
+
+C<< upper >>. Type: number. Meaning: Upper tolerance limit, above lower. Limits: as stated.
+
+Result: Probability in [0, 1].
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(conformity_probability);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } conformity_probability(0, 1, 9**9**9, -2, 2) ), "\n";
+
+Output: C<< 0.9544997361 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 consensus_dersimonian_laird
+
+Finds a consensus value of several results with the DerSimonian-Laird method.
+
+Call: C<< my @result = consensus_dersimonian_laird($values, $uncertainties); >> Import it with C<< use Math::RiceMath::Gum qw(consensus_dersimonian_laird); >>.
+
+Inputs:
+C<< values >>. Type: list of numbers. Meaning: Real vector of at least two finite values. Limits: as stated.
+
+C<< uncertainties >>. Type: list of numbers. Meaning: Real vector of standard uncertainties, same length, each greater than 0. Limits: as stated.
+
+Result: List of [mean; uncertainty of the mean; tau squared].
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(consensus_dersimonian_laird);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } consensus_dersimonian_laird([10, 12, 11], [0.5, 0.5, 0.5]) ), "\n";
+
+Output: C<< 11 0.5773502692 0.75 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 consensus_mandel_paule
+
+Finds a consensus value of several results with the Mandel-Paule method.
+
+Call: C<< my @result = consensus_mandel_paule($values, $uncertainties); >> Import it with C<< use Math::RiceMath::Gum qw(consensus_mandel_paule); >>.
+
+Inputs:
+C<< values >>. Type: list of numbers. Meaning: Real vector of at least two finite values. Limits: as stated.
+
+C<< uncertainties >>. Type: list of numbers. Meaning: Real vector of standard uncertainties, same length, each greater than 0. Limits: as stated.
+
+Result: List of [mean; uncertainty of the mean; tau squared].
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(consensus_mandel_paule);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } consensus_mandel_paule([10, 12, 11], [0.5, 0.5, 0.5]) ), "\n";
+
+Output: C<< 11 0.5773502692 0.75 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 consistency_chi_square
+
+Tests whether several results agree with each other.
+
+Call: C<< my @result = consistency_chi_square($values, $uncertainties); >> Import it with C<< use Math::RiceMath::Gum qw(consistency_chi_square); >>.
+
+Inputs:
+C<< values >>. Type: list of numbers. Meaning: Real vector of at least two finite values. Limits: as stated.
+
+C<< uncertainties >>. Type: list of numbers. Meaning: Real vector of standard uncertainties, same length, each greater than 0. Limits: as stated.
+
+Result: List of [chi square; degrees of freedom; p value].
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(consistency_chi_square);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } consistency_chi_square([10, 12, 11], [0.5, 0.5, 0.5]) ), "\n";
+
+Output: C<< 8 2 0.01831563889 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 consumer_risk
+
+Gives the consumer risk of a measurement process.
+
+Call: C<< my $result = consumer_risk($y0, $u0, $lower, $upper, $a_lower, $a_upper, $u_m); >> Import it with C<< use Math::RiceMath::Gum qw(consumer_risk); >>.
+
+Inputs:
+C<< y0 >>. Type: number. Meaning: Prior estimate of the value, finite. Limits: as stated.
+
+C<< u0 >>. Type: number. Meaning: Prior standard uncertainty, greater than 0. Limits: as stated.
+
+C<< lower >>. Type: number. Meaning: Lower tolerance limit. Limits: as stated.
+
+C<< upper >>. Type: number. Meaning: Upper tolerance limit, above lower. Limits: as stated.
+
+C<< a_lower >>. Type: number. Meaning: Lower acceptance limit; NaN means no limit. Limits: as stated.
+
+C<< a_upper >>. Type: number. Meaning: Upper acceptance limit; NaN means no limit. Limits: as stated.
+
+C<< u_m >>. Type: number. Meaning: Standard uncertainty of the measurement, greater than 0. Limits: as stated.
+
+Result: Risk in [0, 1].
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(consumer_risk);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } consumer_risk(0, 1, -2, 2, -2, 2, 0.5) ), "\n";
+
+Output: C<< 0.01238874931 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 degree_of_equivalence
+
+Gives the degree of equivalence of a result to a reference value.
+
+Call: C<< my @result = degree_of_equivalence($x, $u_x, $x_ref, $u_ref, $covariance); >> Import it with C<< use Math::RiceMath::Gum qw(degree_of_equivalence); >>.
+
+Inputs:
+C<< x >>. Type: number. Meaning: Result, finite. Limits: as stated.
+
+C<< u_x >>. Type: number. Meaning: Standard uncertainty of the result, at least 0. Limits: as stated.
+
+C<< x_ref >>. Type: number. Meaning: Reference value, finite. Limits: as stated.
+
+C<< u_ref >>. Type: number. Meaning: Standard uncertainty of the reference, at least 0. Limits: as stated.
+
+C<< covariance >>. Type: number. Meaning: Covariance of the result and the reference, finite. Limits: as stated.
+
+Result: List of [d; u_d; 2 u_d].
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(degree_of_equivalence);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } degree_of_equivalence(1.514, 1.745, 4.742, 1.778, 0.088582) ), "\n";
+
+Output: C<< -3.228 2.455431734 4.910863468 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 degree_of_equivalence_to_weighted_mean
+
+Gives the degree of equivalence of one result to the weighted mean of all results.
+
+Call: C<< my @result = degree_of_equivalence_to_weighted_mean($values, $uncertainties, $i); >> Import it with C<< use Math::RiceMath::Gum qw(degree_of_equivalence_to_weighted_mean); >>.
+
+Inputs:
+C<< values >>. Type: list of numbers. Meaning: Real vector of at least two finite values. Limits: as stated.
+
+C<< uncertainties >>. Type: list of numbers. Meaning: Real vector of standard uncertainties, same length, each greater than 0. Limits: as stated.
+
+C<< i >>. Type: number. Meaning: Integer index of the result, from 0 (zero), less than the number of values. Limits: as stated.
+
+Result: List of [d; u_d; 2 u_d].
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(degree_of_equivalence_to_weighted_mean);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } degree_of_equivalence_to_weighted_mean([10, 12, 11], [0.5, 0.5, 0.5], 0) ), "\n";
+
+Output: C<< -1 0.4082482905 0.8164965809 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 en_number
+
+Gives the En number from expanded uncertainties.
+
+Call: C<< my $result = en_number($x, $expanded_u_x, $x_ref, $expanded_u_ref); >> Import it with C<< use Math::RiceMath::Gum qw(en_number); >>.
+
+Inputs:
+C<< x >>. Type: number. Meaning: Result, finite. Limits: as stated.
+
+C<< expanded_u_x >>. Type: number. Meaning: Expanded uncertainty of the result, at least 0. Limits: as stated.
+
+C<< x_ref >>. Type: number. Meaning: Reference value, finite. Limits: as stated.
+
+C<< expanded_u_ref >>. Type: number. Meaning: Expanded uncertainty of the reference, at least 0. Limits: as stated.
+
+Result: Unitless score.
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(en_number);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } en_number(10.3, 0.2, 10, 0.1) ), "\n";
+
+Output: C<< 1.341640786 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 guard_band_simple
+
+Gives a guard band width as a multiple of the expanded uncertainty.
+
+Call: C<< my $result = guard_band_simple($expanded_uncertainty, $multiplier); >> Import it with C<< use Math::RiceMath::Gum qw(guard_band_simple); >>.
+
+Inputs:
+C<< expanded_uncertainty >>. Type: number. Meaning: Expanded uncertainty, at least 0. Limits: as stated.
+
+C<< multiplier >>. Type: number. Meaning: Multiplier, finite. Limits: as stated.
+
+Result: Guard band width.
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(guard_band_simple);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } guard_band_simple(0.5, 1) ), "\n";
+
+Output: C<< 0.5 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 measurement_capability_index
+
+Gives the measurement capability index of a tolerance.
+
+Call: C<< my $result = measurement_capability_index($lower, $upper, $u); >> Import it with C<< use Math::RiceMath::Gum qw(measurement_capability_index); >>.
+
+Inputs:
+C<< lower >>. Type: number. Meaning: Lower tolerance limit, finite. Limits: as stated.
+
+C<< upper >>. Type: number. Meaning: Upper tolerance limit, finite, above lower. Limits: as stated.
+
+C<< u >>. Type: number. Meaning: Standard uncertainty, greater than 0. Limits: as stated.
+
+Result: Unitless index.
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(measurement_capability_index);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } measurement_capability_index(-2, 2, 0.5) ), "\n";
+
+Output: C<< 2 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 nonconformance_probability
+
+Gives the probability that the true value is outside the tolerance limits.
+
+Call: C<< my $result = nonconformance_probability($y, $u, $nu, $lower, $upper); >> Import it with C<< use Math::RiceMath::Gum qw(nonconformance_probability); >>.
+
+Inputs:
+C<< y >>. Type: number. Meaning: Measured value, finite. Limits: as stated.
+
+C<< u >>. Type: number. Meaning: Standard uncertainty, greater than 0. Limits: as stated.
+
+C<< nu >>. Type: number. Meaning: Degrees of freedom, greater than 0; Inf gives the normal distribution. Limits: as stated.
+
+C<< lower >>. Type: number. Meaning: Lower tolerance limit. Limits: as stated.
+
+C<< upper >>. Type: number. Meaning: Upper tolerance limit, above lower. Limits: as stated.
+
+Result: Probability in [0, 1].
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(nonconformance_probability);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } nonconformance_probability(13.4, 1, 9**9**9, -2, 2) ), "\n";
+
+Output: C<< 1 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 pairwise_degree_of_equivalence
+
+Gives the degree of equivalence of two independent results.
+
+Call: C<< my @result = pairwise_degree_of_equivalence($x_i, $u_i, $x_j, $u_j); >> Import it with C<< use Math::RiceMath::Gum qw(pairwise_degree_of_equivalence); >>.
+
+Inputs:
+C<< x_i >>. Type: number. Meaning: First result, finite. Limits: as stated.
+
+C<< u_i >>. Type: number. Meaning: Standard uncertainty of the first result, at least 0. Limits: as stated.
+
+C<< x_j >>. Type: number. Meaning: Second result, finite. Limits: as stated.
+
+C<< u_j >>. Type: number. Meaning: Standard uncertainty of the second result, at least 0. Limits: as stated.
+
+Result: List of [d; u_d; 2 u_d].
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(pairwise_degree_of_equivalence);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } pairwise_degree_of_equivalence(1.514, 1.745, 4.742, 1.778) ), "\n";
+
+Output: C<< -3.228 2.491246475 4.98249295 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 producer_risk
+
+Gives the producer risk of a measurement process.
+
+Call: C<< my $result = producer_risk($y0, $u0, $lower, $upper, $a_lower, $a_upper, $u_m); >> Import it with C<< use Math::RiceMath::Gum qw(producer_risk); >>.
+
+Inputs:
+C<< y0 >>. Type: number. Meaning: Prior estimate of the value, finite. Limits: as stated.
+
+C<< u0 >>. Type: number. Meaning: Prior standard uncertainty, greater than 0. Limits: as stated.
+
+C<< lower >>. Type: number. Meaning: Lower tolerance limit. Limits: as stated.
+
+C<< upper >>. Type: number. Meaning: Upper tolerance limit, above lower. Limits: as stated.
+
+C<< a_lower >>. Type: number. Meaning: Lower acceptance limit; NaN means no limit. Limits: as stated.
+
+C<< a_upper >>. Type: number. Meaning: Upper acceptance limit; NaN means no limit. Limits: as stated.
+
+C<< u_m >>. Type: number. Meaning: Standard uncertainty of the measurement, greater than 0. Limits: as stated.
+
+Result: Risk in [0, 1].
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(producer_risk);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } producer_risk(0, 1, -2, 2, -2, 2, 0.5) ), "\n";
+
+Output: C<< 0.04052675553 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 score_class
+
+Puts a score in a class.
+
+Call: C<< my $result = score_class($score, $kind); >> Import it with C<< use Math::RiceMath::Gum qw(score_class); >>.
+
+Inputs:
+C<< score >>. Type: number. Meaning: Score, finite. Limits: as stated.
+
+C<< kind >>. Type: number. Meaning: Integer: 0 En, 1 zeta, 2 z, 3 z prime. Limits: as stated.
+
+Result: Class: 0 satisfactory, 1 questionable, 2 unsatisfactory.
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(score_class);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } score_class(2.5, 2) ), "\n";
+
+Output: C<< 1 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 test_uncertainty_ratio
+
+Gives the test uncertainty ratio of a tolerance.
+
+Call: C<< my $result = test_uncertainty_ratio($lower, $upper, $expanded_uncertainty); >> Import it with C<< use Math::RiceMath::Gum qw(test_uncertainty_ratio); >>.
+
+Inputs:
+C<< lower >>. Type: number. Meaning: Lower tolerance limit, finite. Limits: as stated.
+
+C<< upper >>. Type: number. Meaning: Upper tolerance limit, finite, above lower. Limits: as stated.
+
+C<< expanded_uncertainty >>. Type: number. Meaning: Expanded uncertainty, greater than 0. Limits: as stated.
+
+Result: Unitless ratio.
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(test_uncertainty_ratio);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } test_uncertainty_ratio(-2, 2, 0.5) ), "\n";
+
+Output: C<< 4 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 z_prime_score
+
+Gives the z prime score of a result.
+
+Call: C<< my $result = z_prime_score($x, $assigned, $sigma_pt, $u_assigned); >> Import it with C<< use Math::RiceMath::Gum qw(z_prime_score); >>.
+
+Inputs:
+C<< x >>. Type: number. Meaning: Result, finite. Limits: as stated.
+
+C<< assigned >>. Type: number. Meaning: Assigned value, finite. Limits: as stated.
+
+C<< sigma_pt >>. Type: number. Meaning: Standard deviation for proficiency assessment, greater than 0. Limits: as stated.
+
+C<< u_assigned >>. Type: number. Meaning: Standard uncertainty of the assigned value, at least 0. Limits: as stated.
+
+Result: Unitless score.
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(z_prime_score);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } z_prime_score(1.514, 4.742, 1.745, 1.778) ), "\n";
+
+Output: C<< -1.295736906 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 z_score
+
+Gives the z score of a result.
+
+Call: C<< my $result = z_score($x, $assigned, $sigma_pt); >> Import it with C<< use Math::RiceMath::Gum qw(z_score); >>.
+
+Inputs:
+C<< x >>. Type: number. Meaning: Result, finite. Limits: as stated.
+
+C<< assigned >>. Type: number. Meaning: Assigned value, finite. Limits: as stated.
+
+C<< sigma_pt >>. Type: number. Meaning: Standard deviation for proficiency assessment, greater than 0. Limits: as stated.
+
+Result: Unitless score.
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(z_score);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } z_score(1.514, 4.742, 1.745) ), "\n";
+
+Output: C<< -1.849856734 >>
+
+Method: It follows the Rust function of the same name.
+
+=head2 zeta_score
+
+Gives the zeta score of a result.
+
+Call: C<< my $result = zeta_score($x, $u_x, $x_ref, $u_ref); >> Import it with C<< use Math::RiceMath::Gum qw(zeta_score); >>.
+
+Inputs:
+C<< x >>. Type: number. Meaning: Result, finite. Limits: as stated.
+
+C<< u_x >>. Type: number. Meaning: Standard uncertainty of the result, at least 0. Limits: as stated.
+
+C<< x_ref >>. Type: number. Meaning: Reference value, finite. Limits: as stated.
+
+C<< u_ref >>. Type: number. Meaning: Standard uncertainty of the reference, at least 0. Limits: as stated.
+
+Result: Unitless score.
+
+Errors thrown:
+C<< Math::RiceMath::Gum::Error::InvalidInput >> (fields C<< name >>, C<< reason >>): cause: an input is outside its limits. Correct the input that C<< name >> gives, and call again.
+
+C<< Math::RiceMath::Gum::Error::NoValue >> (field C<< reason >>): the inputs are valid, but the result does not exist. Change the inputs.
+
+Example:
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Gum qw(zeta_score);
+
+    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } zeta_score(1.514, 1.745, 4.742, 1.778) ), "\n";
+
+Output: C<< -1.295736906 >>
+
+Method: It follows the Rust function of the same name.
 
 =head1 ERRORS
 

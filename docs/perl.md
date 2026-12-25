@@ -135,6 +135,27 @@ Arguments are positional. `[]` means an array reference, not a Perl list. A matr
 | [`expanded_uncertainty`](#expanded_uncertainty) | Tells you the wide range around your result that holds the true value with the chance you want. |
 | [`coverage_probability`](#coverage_probability) | Tells you how likely it is that the true value is inside a range of a given width. |
 | [`coverage_factor_trapezoidal`](#coverage_factor_trapezoidal) | Gives the coverage factor for an input that follows a symmetric trapezoid distribution. |
+| [`acceptance_limits`](#acceptance_limits) | Gives the acceptance interval for a chosen minimum probability of conformity. |
+| [`acceptance_limits_guarded`](#acceptance_limits_guarded) | Gives the acceptance interval that a guard band makes. |
+| [`conformity_decision`](#conformity_decision) | Decides whether a measured value conforms, with a rule you choose. |
+| [`conformity_probability`](#conformity_probability) | Gives the probability that the true value is inside the tolerance limits. |
+| [`consensus_dersimonian_laird`](#consensus_dersimonian_laird) | Finds a consensus value of several results with the DerSimonian-Laird method. |
+| [`consensus_mandel_paule`](#consensus_mandel_paule) | Finds a consensus value of several results with the Mandel-Paule method. |
+| [`consistency_chi_square`](#consistency_chi_square) | Tests whether several results agree with each other. |
+| [`consumer_risk`](#consumer_risk) | Gives the consumer risk of a measurement process. |
+| [`degree_of_equivalence`](#degree_of_equivalence) | Gives the degree of equivalence of a result to a reference value. |
+| [`degree_of_equivalence_to_weighted_mean`](#degree_of_equivalence_to_weighted_mean) | Gives the degree of equivalence of one result to the weighted mean of all results. |
+| [`en_number`](#en_number) | Gives the En number from expanded uncertainties. |
+| [`guard_band_simple`](#guard_band_simple) | Gives a guard band width as a multiple of the expanded uncertainty. |
+| [`measurement_capability_index`](#measurement_capability_index) | Gives the measurement capability index of a tolerance. |
+| [`nonconformance_probability`](#nonconformance_probability) | Gives the probability that the true value is outside the tolerance limits. |
+| [`pairwise_degree_of_equivalence`](#pairwise_degree_of_equivalence) | Gives the degree of equivalence of two independent results. |
+| [`producer_risk`](#producer_risk) | Gives the producer risk of a measurement process. |
+| [`score_class`](#score_class) | Puts a score in a class. |
+| [`test_uncertainty_ratio`](#test_uncertainty_ratio) | Gives the test uncertainty ratio of a tolerance. |
+| [`z_prime_score`](#z_prime_score) | Gives the z prime score of a result. |
+| [`z_score`](#z_score) | Gives the z score of a result. |
+| [`zeta_score`](#zeta_score) | Gives the zeta score of a result. |
 | [`coverage_probability_trapezoidal`](#coverage_probability_trapezoidal) | Tells you how likely a value of a symmetric trapezoid distribution is to fall within a given number of standard deviations of the centre. |
 | [`coverage_factor_arcsine`](#coverage_factor_arcsine) | Gives the coverage factor for an input that follows an arcsine (U-shaped) distribution, for example a value that swings between two limits. |
 | [`coverage_region_probability`](#coverage_region_probability) | Tells you how likely the true values of several outputs are to be inside a round region around the estimate, when the outputs follow a normal distribution. |
@@ -1536,6 +1557,737 @@ printf "%.6g\n", mc_coverage_region_factor( \@values, 2, \@estimate, \@covarianc
 
 - **Method:** It sorts the squared Mahalanobis distances of the trials and takes the one at rank floor(p times M + 1/2).
 
+### `acceptance_limits`
+
+**In plain words:** Gives the acceptance interval for a chosen minimum probability of conformity.
+
+- **Call:** `my @result = acceptance_limits($lower, $upper, $u, $min_probability);` Import it with `use Math::RiceMath::Gum qw(acceptance_limits);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `lower` | number | see Meaning | Lower tolerance limit, in the unit of the measurand; -Inf allowed. | As stated. |
+| `upper` | number | see Meaning | Upper tolerance limit, above lower; +Inf allowed. | As stated. |
+| `u` | number | see Meaning | Standard uncertainty, greater than 0. | As stated. |
+| `min_probability` | number | see Meaning | Minimum probability of conformity, strictly between 0 and 1. | As stated. |
+
+- **Result:** List of [lower; upper] of acceptance limits.
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(acceptance_limits);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } acceptance_limits(-2, 2, 0.5, 0.95) ), "\n";
+```
+
+```text
+-1.177573186 1.177573186
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `acceptance_limits_guarded`
+
+**In plain words:** Gives the acceptance interval that a guard band makes.
+
+- **Call:** `my @result = acceptance_limits_guarded($lower, $upper, $w);` Import it with `use Math::RiceMath::Gum qw(acceptance_limits_guarded);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `lower` | number | see Meaning | Lower tolerance limit. | As stated. |
+| `upper` | number | see Meaning | Upper tolerance limit, above lower. | As stated. |
+| `w` | number | see Meaning | Guard band width, finite; the band must leave an interval. | As stated. |
+
+- **Result:** List of [lower; upper] of acceptance limits.
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(acceptance_limits_guarded);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } acceptance_limits_guarded(-2, 2, 0.5) ), "\n";
+```
+
+```text
+-1.5 1.5
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `conformity_decision`
+
+**In plain words:** Decides whether a measured value conforms, with a rule you choose.
+
+- **Call:** `my @result = conformity_decision($y, $u, $lower, $upper, $rule, $parameter);` Import it with `use Math::RiceMath::Gum qw(conformity_decision);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | number | see Meaning | Measured value, finite. | As stated. |
+| `u` | number | see Meaning | Standard uncertainty, greater than 0. | As stated. |
+| `lower` | number | see Meaning | Lower tolerance limit. | As stated. |
+| `upper` | number | see Meaning | Upper tolerance limit, above lower. | As stated. |
+| `rule` | number | see Meaning | Integer: 0 simple acceptance, 1 guard band, 2 minimum probability. | As stated. |
+| `parameter` | number | see Meaning | Guard band width for rule 1, minimum probability for rule 2; not used for rule 0. | As stated. |
+
+- **Result:** List of the decision ('accept' or 'reject') and the probability of conformity.
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(conformity_decision);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } conformity_decision(0, 0.5, -2, 2, 0, 0) ), "\n";
+```
+
+```text
+accept 0.9999366575
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `conformity_probability`
+
+**In plain words:** Gives the probability that the true value is inside the tolerance limits.
+
+- **Call:** `my $result = conformity_probability($y, $u, $nu, $lower, $upper);` Import it with `use Math::RiceMath::Gum qw(conformity_probability);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | number | see Meaning | Measured value, finite. | As stated. |
+| `u` | number | see Meaning | Standard uncertainty, greater than 0. | As stated. |
+| `nu` | number | see Meaning | Degrees of freedom, greater than 0; Inf gives the normal distribution. | As stated. |
+| `lower` | number | see Meaning | Lower tolerance limit. | As stated. |
+| `upper` | number | see Meaning | Upper tolerance limit, above lower. | As stated. |
+
+- **Result:** Probability in [0, 1].
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(conformity_probability);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } conformity_probability(0, 1, 9**9**9, -2, 2) ), "\n";
+```
+
+```text
+0.9544997361
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `consensus_dersimonian_laird`
+
+**In plain words:** Finds a consensus value of several results with the DerSimonian-Laird method.
+
+- **Call:** `my @result = consensus_dersimonian_laird($values, $uncertainties);` Import it with `use Math::RiceMath::Gum qw(consensus_dersimonian_laird);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | list of numbers | see Meaning | Real vector of at least two finite values. | As stated. |
+| `uncertainties` | list of numbers | see Meaning | Real vector of standard uncertainties, same length, each greater than 0. | As stated. |
+
+- **Result:** List of [mean; uncertainty of the mean; tau squared].
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(consensus_dersimonian_laird);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } consensus_dersimonian_laird([10, 12, 11], [0.5, 0.5, 0.5]) ), "\n";
+```
+
+```text
+11 0.5773502692 0.75
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `consensus_mandel_paule`
+
+**In plain words:** Finds a consensus value of several results with the Mandel-Paule method.
+
+- **Call:** `my @result = consensus_mandel_paule($values, $uncertainties);` Import it with `use Math::RiceMath::Gum qw(consensus_mandel_paule);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | list of numbers | see Meaning | Real vector of at least two finite values. | As stated. |
+| `uncertainties` | list of numbers | see Meaning | Real vector of standard uncertainties, same length, each greater than 0. | As stated. |
+
+- **Result:** List of [mean; uncertainty of the mean; tau squared].
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(consensus_mandel_paule);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } consensus_mandel_paule([10, 12, 11], [0.5, 0.5, 0.5]) ), "\n";
+```
+
+```text
+11 0.5773502692 0.75
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `consistency_chi_square`
+
+**In plain words:** Tests whether several results agree with each other.
+
+- **Call:** `my @result = consistency_chi_square($values, $uncertainties);` Import it with `use Math::RiceMath::Gum qw(consistency_chi_square);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | list of numbers | see Meaning | Real vector of at least two finite values. | As stated. |
+| `uncertainties` | list of numbers | see Meaning | Real vector of standard uncertainties, same length, each greater than 0. | As stated. |
+
+- **Result:** List of [chi square; degrees of freedom; p value].
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(consistency_chi_square);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } consistency_chi_square([10, 12, 11], [0.5, 0.5, 0.5]) ), "\n";
+```
+
+```text
+8 2 0.01831563889
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `consumer_risk`
+
+**In plain words:** Gives the consumer risk of a measurement process.
+
+- **Call:** `my $result = consumer_risk($y0, $u0, $lower, $upper, $a_lower, $a_upper, $u_m);` Import it with `use Math::RiceMath::Gum qw(consumer_risk);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y0` | number | see Meaning | Prior estimate of the value, finite. | As stated. |
+| `u0` | number | see Meaning | Prior standard uncertainty, greater than 0. | As stated. |
+| `lower` | number | see Meaning | Lower tolerance limit. | As stated. |
+| `upper` | number | see Meaning | Upper tolerance limit, above lower. | As stated. |
+| `a_lower` | number | see Meaning | Lower acceptance limit; NaN means no limit. | As stated. |
+| `a_upper` | number | see Meaning | Upper acceptance limit; NaN means no limit. | As stated. |
+| `u_m` | number | see Meaning | Standard uncertainty of the measurement, greater than 0. | As stated. |
+
+- **Result:** Risk in [0, 1].
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(consumer_risk);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } consumer_risk(0, 1, -2, 2, -2, 2, 0.5) ), "\n";
+```
+
+```text
+0.01238874931
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `degree_of_equivalence`
+
+**In plain words:** Gives the degree of equivalence of a result to a reference value.
+
+- **Call:** `my @result = degree_of_equivalence($x, $u_x, $x_ref, $u_ref, $covariance);` Import it with `use Math::RiceMath::Gum qw(degree_of_equivalence);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | see Meaning | Result, finite. | As stated. |
+| `u_x` | number | see Meaning | Standard uncertainty of the result, at least 0. | As stated. |
+| `x_ref` | number | see Meaning | Reference value, finite. | As stated. |
+| `u_ref` | number | see Meaning | Standard uncertainty of the reference, at least 0. | As stated. |
+| `covariance` | number | see Meaning | Covariance of the result and the reference, finite. | As stated. |
+
+- **Result:** List of [d; u_d; 2 u_d].
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(degree_of_equivalence);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } degree_of_equivalence(1.514, 1.745, 4.742, 1.778, 0.088582) ), "\n";
+```
+
+```text
+-3.228 2.455431734 4.910863468
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `degree_of_equivalence_to_weighted_mean`
+
+**In plain words:** Gives the degree of equivalence of one result to the weighted mean of all results.
+
+- **Call:** `my @result = degree_of_equivalence_to_weighted_mean($values, $uncertainties, $i);` Import it with `use Math::RiceMath::Gum qw(degree_of_equivalence_to_weighted_mean);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `values` | list of numbers | see Meaning | Real vector of at least two finite values. | As stated. |
+| `uncertainties` | list of numbers | see Meaning | Real vector of standard uncertainties, same length, each greater than 0. | As stated. |
+| `i` | number | see Meaning | Integer index of the result, from 0 (zero), less than the number of values. | As stated. |
+
+- **Result:** List of [d; u_d; 2 u_d].
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(degree_of_equivalence_to_weighted_mean);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } degree_of_equivalence_to_weighted_mean([10, 12, 11], [0.5, 0.5, 0.5], 0) ), "\n";
+```
+
+```text
+-1 0.4082482905 0.8164965809
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `en_number`
+
+**In plain words:** Gives the En number from expanded uncertainties.
+
+- **Call:** `my $result = en_number($x, $expanded_u_x, $x_ref, $expanded_u_ref);` Import it with `use Math::RiceMath::Gum qw(en_number);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | see Meaning | Result, finite. | As stated. |
+| `expanded_u_x` | number | see Meaning | Expanded uncertainty of the result, at least 0. | As stated. |
+| `x_ref` | number | see Meaning | Reference value, finite. | As stated. |
+| `expanded_u_ref` | number | see Meaning | Expanded uncertainty of the reference, at least 0. | As stated. |
+
+- **Result:** Unitless score.
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(en_number);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } en_number(10.3, 0.2, 10, 0.1) ), "\n";
+```
+
+```text
+1.341640786
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `guard_band_simple`
+
+**In plain words:** Gives a guard band width as a multiple of the expanded uncertainty.
+
+- **Call:** `my $result = guard_band_simple($expanded_uncertainty, $multiplier);` Import it with `use Math::RiceMath::Gum qw(guard_band_simple);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `expanded_uncertainty` | number | see Meaning | Expanded uncertainty, at least 0. | As stated. |
+| `multiplier` | number | see Meaning | Multiplier, finite. | As stated. |
+
+- **Result:** Guard band width.
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(guard_band_simple);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } guard_band_simple(0.5, 1) ), "\n";
+```
+
+```text
+0.5
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `measurement_capability_index`
+
+**In plain words:** Gives the measurement capability index of a tolerance.
+
+- **Call:** `my $result = measurement_capability_index($lower, $upper, $u);` Import it with `use Math::RiceMath::Gum qw(measurement_capability_index);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `lower` | number | see Meaning | Lower tolerance limit, finite. | As stated. |
+| `upper` | number | see Meaning | Upper tolerance limit, finite, above lower. | As stated. |
+| `u` | number | see Meaning | Standard uncertainty, greater than 0. | As stated. |
+
+- **Result:** Unitless index.
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(measurement_capability_index);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } measurement_capability_index(-2, 2, 0.5) ), "\n";
+```
+
+```text
+2
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `nonconformance_probability`
+
+**In plain words:** Gives the probability that the true value is outside the tolerance limits.
+
+- **Call:** `my $result = nonconformance_probability($y, $u, $nu, $lower, $upper);` Import it with `use Math::RiceMath::Gum qw(nonconformance_probability);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y` | number | see Meaning | Measured value, finite. | As stated. |
+| `u` | number | see Meaning | Standard uncertainty, greater than 0. | As stated. |
+| `nu` | number | see Meaning | Degrees of freedom, greater than 0; Inf gives the normal distribution. | As stated. |
+| `lower` | number | see Meaning | Lower tolerance limit. | As stated. |
+| `upper` | number | see Meaning | Upper tolerance limit, above lower. | As stated. |
+
+- **Result:** Probability in [0, 1].
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(nonconformance_probability);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } nonconformance_probability(13.4, 1, 9**9**9, -2, 2) ), "\n";
+```
+
+```text
+1
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `pairwise_degree_of_equivalence`
+
+**In plain words:** Gives the degree of equivalence of two independent results.
+
+- **Call:** `my @result = pairwise_degree_of_equivalence($x_i, $u_i, $x_j, $u_j);` Import it with `use Math::RiceMath::Gum qw(pairwise_degree_of_equivalence);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x_i` | number | see Meaning | First result, finite. | As stated. |
+| `u_i` | number | see Meaning | Standard uncertainty of the first result, at least 0. | As stated. |
+| `x_j` | number | see Meaning | Second result, finite. | As stated. |
+| `u_j` | number | see Meaning | Standard uncertainty of the second result, at least 0. | As stated. |
+
+- **Result:** List of [d; u_d; 2 u_d].
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(pairwise_degree_of_equivalence);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } pairwise_degree_of_equivalence(1.514, 1.745, 4.742, 1.778) ), "\n";
+```
+
+```text
+-3.228 2.491246475 4.98249295
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `producer_risk`
+
+**In plain words:** Gives the producer risk of a measurement process.
+
+- **Call:** `my $result = producer_risk($y0, $u0, $lower, $upper, $a_lower, $a_upper, $u_m);` Import it with `use Math::RiceMath::Gum qw(producer_risk);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `y0` | number | see Meaning | Prior estimate of the value, finite. | As stated. |
+| `u0` | number | see Meaning | Prior standard uncertainty, greater than 0. | As stated. |
+| `lower` | number | see Meaning | Lower tolerance limit. | As stated. |
+| `upper` | number | see Meaning | Upper tolerance limit, above lower. | As stated. |
+| `a_lower` | number | see Meaning | Lower acceptance limit; NaN means no limit. | As stated. |
+| `a_upper` | number | see Meaning | Upper acceptance limit; NaN means no limit. | As stated. |
+| `u_m` | number | see Meaning | Standard uncertainty of the measurement, greater than 0. | As stated. |
+
+- **Result:** Risk in [0, 1].
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(producer_risk);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } producer_risk(0, 1, -2, 2, -2, 2, 0.5) ), "\n";
+```
+
+```text
+0.04052675553
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `score_class`
+
+**In plain words:** Puts a score in a class.
+
+- **Call:** `my $result = score_class($score, $kind);` Import it with `use Math::RiceMath::Gum qw(score_class);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `score` | number | see Meaning | Score, finite. | As stated. |
+| `kind` | number | see Meaning | Integer: 0 En, 1 zeta, 2 z, 3 z prime. | As stated. |
+
+- **Result:** Class: 0 satisfactory, 1 questionable, 2 unsatisfactory.
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(score_class);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } score_class(2.5, 2) ), "\n";
+```
+
+```text
+1
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `test_uncertainty_ratio`
+
+**In plain words:** Gives the test uncertainty ratio of a tolerance.
+
+- **Call:** `my $result = test_uncertainty_ratio($lower, $upper, $expanded_uncertainty);` Import it with `use Math::RiceMath::Gum qw(test_uncertainty_ratio);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `lower` | number | see Meaning | Lower tolerance limit, finite. | As stated. |
+| `upper` | number | see Meaning | Upper tolerance limit, finite, above lower. | As stated. |
+| `expanded_uncertainty` | number | see Meaning | Expanded uncertainty, greater than 0. | As stated. |
+
+- **Result:** Unitless ratio.
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(test_uncertainty_ratio);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } test_uncertainty_ratio(-2, 2, 0.5) ), "\n";
+```
+
+```text
+4
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `z_prime_score`
+
+**In plain words:** Gives the z prime score of a result.
+
+- **Call:** `my $result = z_prime_score($x, $assigned, $sigma_pt, $u_assigned);` Import it with `use Math::RiceMath::Gum qw(z_prime_score);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | see Meaning | Result, finite. | As stated. |
+| `assigned` | number | see Meaning | Assigned value, finite. | As stated. |
+| `sigma_pt` | number | see Meaning | Standard deviation for proficiency assessment, greater than 0. | As stated. |
+| `u_assigned` | number | see Meaning | Standard uncertainty of the assigned value, at least 0. | As stated. |
+
+- **Result:** Unitless score.
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(z_prime_score);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } z_prime_score(1.514, 4.742, 1.745, 1.778) ), "\n";
+```
+
+```text
+-1.295736906
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `z_score`
+
+**In plain words:** Gives the z score of a result.
+
+- **Call:** `my $result = z_score($x, $assigned, $sigma_pt);` Import it with `use Math::RiceMath::Gum qw(z_score);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | see Meaning | Result, finite. | As stated. |
+| `assigned` | number | see Meaning | Assigned value, finite. | As stated. |
+| `sigma_pt` | number | see Meaning | Standard deviation for proficiency assessment, greater than 0. | As stated. |
+
+- **Result:** Unitless score.
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(z_score);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } z_score(1.514, 4.742, 1.745) ), "\n";
+```
+
+```text
+-1.849856734
+```
+
+- **Method:** It follows the Rust function of the same name.
+
+### `zeta_score`
+
+**In plain words:** Gives the zeta score of a result.
+
+- **Call:** `my $result = zeta_score($x, $u_x, $x_ref, $u_ref);` Import it with `use Math::RiceMath::Gum qw(zeta_score);`.
+- **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `x` | number | see Meaning | Result, finite. | As stated. |
+| `u_x` | number | see Meaning | Standard uncertainty of the result, at least 0. | As stated. |
+| `x_ref` | number | see Meaning | Reference value, finite. | As stated. |
+| `u_ref` | number | see Meaning | Standard uncertainty of the reference, at least 0. | As stated. |
+
+- **Result:** Unitless score.
+- **Errors:**
+- `Math::RiceMath::Gum::Error::InvalidInput` (fields `name`, `reason`): cause: an input is outside its limits. Correct the input that `name` gives, and call again.
+- `Math::RiceMath::Gum::Error::NoValue` (field `reason`): the inputs are valid, but the result does not exist or is not a finite number. Change the inputs so that the result is finite.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Gum qw(zeta_score);
+
+print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } zeta_score(1.514, 1.745, 4.742, 1.778) ), "\n";
+```
+
+```text
+-1.295736906
+```
+
+- **Method:** It follows the Rust function of the same name.
+
 ## Errors
 
 Calls throw objects of a class under `Math::RiceMath::Gum::Error`. Catch them with `eval`, copy `$@` at once, and test `ref` before you call `->isa`, as the second program of Quick start does.
@@ -1615,5 +2367,4 @@ temporary copy on exit. No archive or Makefile is created in the checkout.
 
 ## Conformity and comparison
 
-Perl does not have the conformity and comparison functions yet. The C library has them. The next row adds them to Perl.
-Use the C library, Python, R, C#, Java or Fortran for these functions now.
+Perl has all conformity and comparison functions of the C library. Each one has a section in the list above. A function with a short result returns a list; the section names the order. Pass the rule of `conformity_decision` and the kind of `score_class` as integers.
