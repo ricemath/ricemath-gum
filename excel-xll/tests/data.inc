@@ -6,7 +6,7 @@ static DataRow data_rows[] = {
     {"guard_band_simple","c",0,0},{"acceptance_limits_guarded","c",0,0},{"conformity_decision","c",0,0},
     {"measurement_capability_index","c",0,0},{"test_uncertainty_ratio","c",0,0},{"consumer_risk","c",0,0},
     {"producer_risk","c",0,0},{"en_number","m",0,0},{"zeta_score","m",0,0},{"z_score","m",0,0},
-    {"z_prime_score","m",0,0},{"score_class","m",0,0},{"degree_of_equivalence","m",0,0},
+    {"z_prime_score","m",0,0},{"degree_of_equivalence","m",0,0},
     {"pairwise_degree_of_equivalence","m",0,0},{"degree_of_equivalence_to_weighted_mean","m",0,0},
     {"consistency_chi_square","m",0,0},{"consensus_dersimonian_laird","m",0,0},{"consensus_mandel_paule","m",0,0}
 };
