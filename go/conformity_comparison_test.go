@@ -83,7 +83,11 @@ func TestConformityReplay(t *testing.T) {
 		got, letter, err := cvRun(f[0], cvNums(t, f[1], " "))
 		if f[2] != "-" {
 			errs++
-			if !cvErrorMatches(f[2], err) {
+			want := f[2]
+			if want != "NoValue" {
+				want = "InvalidInput:" + want
+			}
+			if !cvErrorMatches(want, err) {
 				t.Errorf("%s: got %v", line, err)
 			}
 			continue
