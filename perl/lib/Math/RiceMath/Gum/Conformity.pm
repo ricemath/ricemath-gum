@@ -18,8 +18,14 @@ my $INF = 9**9**9;
 my $NAN = $INF - $INF;
 
 # Gauss-Legendre rule with 16 points: positive nodes and weights (from src/conformity_nodes.rs).
-my @GL_NODES   = (0.09501250983763744, 0.2816035507792589, 0.45801677765722737, 0.6178762444026438, 0.755404408355003, 0.8656312023878318, 0.9445750230732326, 0.9894009349916499);
-my @GL_WEIGHTS = (0.1894506104550685, 0.18260341504492358, 0.16915651939500254, 0.14959598881657674, 0.12462897125553388, 0.09515851168249279, 0.062253523938647894, 0.027152459411754096);
+my @GL_NODES = (
+    0.09501250983763744, 0.2816035507792589, 0.45801677765722737, 0.6178762444026438,
+    0.755404408355003,   0.8656312023878318, 0.9445750230732326,  0.9894009349916499
+);
+my @GL_WEIGHTS = (
+    0.1894506104550685,  0.18260341504492358, 0.16915651939500254,  0.14959598881657674,
+    0.12462897125553388, 0.09515851168249279, 0.062253523938647894, 0.027152459411754096
+);
 my $MAX_PANELS = 2_000_000;
 
 sub _positive {
@@ -43,7 +49,8 @@ sub _check_dof {
 
 sub _check_probability {
     my ( $name, $p ) = @_;
-    $BAD->( $name, 'must be finite and strictly between 0 and 1' ) if !$FINITE->($p) || $p <= 0 || $p >= 1;
+    $BAD->( $name, 'must be finite and strictly between 0 and 1' )
+        if !$FINITE->($p) || $p <= 0 || $p >= 1;
     return;
 }
 
@@ -56,7 +63,10 @@ sub _cdf {
 
 sub _between {
     my ( $a, $b, $nu ) = @_;
-    my $p = $a >= 0 ? $R->( _cdf( -$a, $nu ) - _cdf( -$b, $nu ) ) : $R->( _cdf( $b, $nu ) - _cdf( $a, $nu ) );
+    my $p
+        = $a >= 0
+        ? $R->( _cdf( -$a, $nu ) - _cdf( -$b, $nu ) )
+        : $R->( _cdf( $b,  $nu ) - _cdf( $a,  $nu ) );
     return $p > 0 ? $p : 0;
 }
 
@@ -78,7 +88,10 @@ sub nonconformance_probability {
     _check_dof($nu);
     _limits( $lower, $upper );
     return $VALUE->(
-        $R->( _cdf( $R->( ( $lower - $y ) / $u ), $nu ) + _cdf( $R->( -( $upper - $y ) / $u ), $nu ) ) );
+        $R->(
+            _cdf( $R->( ( $lower - $y ) / $u ), $nu ) + _cdf( $R->( -( $upper - $y ) / $u ), $nu )
+        )
+    );
 }
 
 sub _upper_root {
@@ -88,8 +101,8 @@ sub _upper_root {
     for ( 1 .. 400 ) {
         my $mid = $R->( ( $lo + $hi ) * 0.5 );
         last if $mid <= $lo || $mid >= $hi;
-        if ( conformity_probability( $mid, $u, $INF, $lower, $upper ) >= $p ) { $lo = $mid }
-        else                                                               { $hi = $mid }
+        if   ( conformity_probability( $mid, $u, $INF, $lower, $upper ) >= $p ) { $lo = $mid }
+        else                                                                    { $hi = $mid }
     }
     return $lo;
 }
@@ -103,7 +116,7 @@ sub acceptance_limits {
     my $z = Math::RiceMath::Gum::Normal::normal_quantile($p);
     return ( -$INF, $INF ) if !$FINITE->($lower) && !$FINITE->($upper);
     return ( -$INF, $VALUE->( $upper - $R->( $z * $u ) ) ) if !$FINITE->($lower);
-    return ( $VALUE->( $lower + $R->( $z * $u ) ), $INF ) if !$FINITE->($upper);
+    return ( $VALUE->( $lower + $R->( $z * $u ) ), $INF )  if !$FINITE->($upper);
     my $mid = $R->( ( $lower + $upper ) * 0.5 );
     Math::RiceMath::Gum::Error::NoValue->throw('no measured value reaches the minimum probability')
         if conformity_probability( $mid, $u, $INF, $lower, $upper ) < $p;
@@ -113,7 +126,8 @@ sub acceptance_limits {
 
 sub guard_band_simple {
     my ( $expanded_uncertainty, $multiplier ) = @_;
-    ( $expanded_uncertainty, $multiplier ) = map { $R->($_) } ( $expanded_uncertainty, $multiplier );
+    ( $expanded_uncertainty, $multiplier )
+        = map { $R->($_) } ( $expanded_uncertainty, $multiplier );
     $BAD->( 'expanded_uncertainty', 'must be finite and at least 0' )
         if !$FINITE->($expanded_uncertainty) || $expanded_uncertainty < 0;
     $BAD->( 'multiplier', 'must be finite' ) if !$FINITE->($multiplier);
@@ -134,10 +148,11 @@ sub acceptance_limits_guarded {
 # rule: 0 simple acceptance, 1 guard band (parameter w), 2 minimum probability (parameter p).
 sub conformity_decision {    ## no critic (Subroutines::ProhibitManyArgs) -- C signature
     my ( $y, $u, $lower, $upper, $rule, $parameter ) = @_;
-    ( $y, $u, $lower, $upper, $parameter ) = map { $R->($_) } ( $y, $u, $lower, $upper, $parameter );
+    ( $y, $u, $lower, $upper, $parameter )
+        = map { $R->($_) } ( $y, $u, $lower, $upper, $parameter );
     my $probability = conformity_probability( $y, $u, $INF, $lower, $upper );
     my $accept;
-    if ( $rule == 0 ) { $accept = $lower <= $y && $y <= $upper }
+    if    ( $rule == 0 ) { $accept = $lower <= $y && $y <= $upper }
     elsif ( $rule == 1 ) {
         $BAD->( 'w', 'must be finite' ) if !$FINITE->($parameter);
         $accept = $R->( $lower + $parameter ) <= $y && $y <= $R->( $upper - $parameter );
@@ -167,7 +182,8 @@ sub measurement_capability_index {
 
 sub test_uncertainty_ratio {
     my ( $lower, $upper, $expanded_uncertainty ) = @_;
-    ( $lower, $upper, $expanded_uncertainty ) = map { $R->($_) } ( $lower, $upper, $expanded_uncertainty );
+    ( $lower, $upper, $expanded_uncertainty )
+        = map { $R->($_) } ( $lower, $upper, $expanded_uncertainty );
     _finite_limits( $lower, $upper );
     _positive( 'expanded_uncertainty', $expanded_uncertainty );
     return $VALUE->( $R->( $upper - $lower ) / $R->( 2 * $expanded_uncertainty ) );
@@ -181,12 +197,15 @@ sub _tail {
 
 sub _rejected {
     my ( $eta, $a_lower, $a_upper, $u_m ) = @_;
-    return $R->( _tail( $R->( ( $a_lower - $eta ) / $u_m ) ) + _tail( $R->( -( $a_upper - $eta ) / $u_m ) ) );
+    return $R->( _tail( $R->( ( $a_lower - $eta ) / $u_m ) )
+            + _tail( $R->( -( $a_upper - $eta ) / $u_m ) ) );
 }
 
 sub _accepted {
     my ( $eta, $a_lower, $a_upper, $u_m ) = @_;
-    my $p = eval { _between( $R->( ( $a_lower - $eta ) / $u_m ), $R->( ( $a_upper - $eta ) / $u_m ), $INF ) };
+    my $p = eval {
+        _between( $R->( ( $a_lower - $eta ) / $u_m ), $R->( ( $a_upper - $eta ) / $u_m ), $INF );
+    };
     return defined $p ? $p : 0;
 }
 
@@ -194,12 +213,14 @@ sub _panels {
     my ( $from, $to, $h, $g0, $f ) = @_;
     return 0 if $to <= $from;
     my $count = POSIX::ceil( ( $to - $from ) / $h );
-    Math::RiceMath::Gum::Error::NoValue->throw('the risk integral needs too many panels (u_m is too small for u0)')
+    Math::RiceMath::Gum::Error::NoValue->throw(
+        'the risk integral needs too many panels (u_m is too small for u0)')
         if $count > $MAX_PANELS;
     my $n     = $count > 1 ? $count : 1;
     my $width = ( $to - $from ) / $n;
     my $half  = $width * 0.5;
     my $total = 0;
+
     for my $k ( 0 .. $n - 1 ) {
         my $centre = $from + ( $k + 0.5 ) * $width;
         my $sum    = 0;
@@ -224,14 +245,17 @@ sub _risk {    ## no critic (Subroutines::ProhibitManyArgs) -- Rust signature
         if $a_lower != $a_lower || $a_upper != $a_upper || $a_lower > $a_upper;
     _positive( 'u_m', $u_m );
     my $norm = 1 / ( $u0 * sqrt( 2 * 3.14159265358979323846 ) );
-    my $g0 = sub { my ($t) = @_; my $z = ( $t - $y0 ) / $u0; return $norm * exp( -( $z * $z ) * 0.5 ) };
+    my $g0
+        = sub { my ($t) = @_; my $z = ( $t - $y0 ) / $u0; return $norm * exp( -( $z * $z ) * 0.5 ) };
     my $h    = $u0 < $u_m ? $u0 : $u_m;
     my $span = 10 * $u0;
     my ( $r_lo, $r_hi ) = ( $y0 - $span, $y0 + $span );
     my $total;
+
     if ($inside) {
         my $f = sub { _rejected( $_[0], $a_lower, $a_upper, $u_m ) };
-        $total = _panels( $lower > $r_lo ? $lower : $r_lo, $upper < $r_hi ? $upper : $r_hi, $h, $g0, $f );
+        $total = _panels( $lower > $r_lo ? $lower : $r_lo, $upper < $r_hi ? $upper : $r_hi, $h, $g0,
+            $f );
     }
     else {
         my $f = sub { _accepted( $_[0], $a_lower, $a_upper, $u_m ) };

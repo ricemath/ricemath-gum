@@ -12,9 +12,9 @@ our @EXPORT_OK = qw(
 our $VERSION = 'v0.1.2';
 my ( $R, $BAD, $VALUE, $FINITE, $ALL_FINITE )
     = map { Math::RiceMath::Gum::Combine->can($_) } qw(_round _bad _value _finite _all_finite);
-my $INF            = 9**9**9;
-my $BRACKET_STEPS  = 2000;
-my $BISECT_STEPS   = 4000;
+my $INF           = 9**9**9;
+my $BRACKET_STEPS = 2000;
+my $BISECT_STEPS  = 4000;
 
 sub _finite_arg {
     my ( $name, $v ) = @_;
@@ -36,7 +36,7 @@ sub _positive {
 
 sub _rss {
     my ( $p0, $p1 ) = @_;
-    my ( $a, $b ) = ( abs $p0, abs $p1 );
+    my ( $a,  $b )  = ( abs $p0, abs $p1 );
     my $m = $a > $b ? $a : $b;
     return 0 if $m == 0;
     my ( $p, $q ) = ( $R->( $a / $m ), $R->( $b / $m ) );
@@ -72,7 +72,7 @@ sub zeta_score {
 sub z_score {
     my ( $x, $assigned, $sigma ) = @_;
     ( $x, $assigned, $sigma ) = map { $R->($_) } ( $x, $assigned, $sigma );
-    _finite_arg( 'x', $x );
+    _finite_arg( 'x',        $x );
     _finite_arg( 'assigned', $assigned );
     _positive( 'sigma_pt', $sigma );
     return _ratio( $R->( $x - $assigned ), $sigma );
@@ -81,7 +81,7 @@ sub z_score {
 sub z_prime_score {
     my ( $x, $assigned, $sigma, $ua ) = @_;
     ( $x, $assigned, $sigma, $ua ) = map { $R->($_) } ( $x, $assigned, $sigma, $ua );
-    _finite_arg( 'x', $x );
+    _finite_arg( 'x',        $x );
     _finite_arg( 'assigned', $assigned );
     _positive( 'sigma_pt', $sigma );
     _non_negative( 'u_assigned', $ua );
@@ -93,7 +93,8 @@ sub score_class {
     my ( $score, $kind ) = @_;
     $score = $R->($score);
     _finite_arg( 'score', $score );
-    $BAD->( 'kind', 'must be 0, 1, 2 or 3' ) if $kind != 0 && $kind != 1 && $kind != 2 && $kind != 3;
+    $BAD->( 'kind', 'must be 0, 1, 2 or 3' )
+        if $kind != 0 && $kind != 1 && $kind != 2 && $kind != 3;
     my $a = abs $score;
     my ( $first, $limit ) = $kind == 0 ? ( 1, 1 ) : ( 2, 3 );
     return $a <= $first ? 0 : $a <= $limit ? 1 : 2;
@@ -108,7 +109,8 @@ sub degree_of_equivalence {
     _non_negative( 'u_ref', $ur );
     _finite_arg( 'covariance', $cov );
     my $var = $R->( $R->( $R->( $ux * $ux ) + $R->( $ur * $ur ) ) - $R->( 2 * $cov ) );
-    Math::RiceMath::Gum::Error::NoValue->throw('the variance of the difference is negative') if $var < 0;
+    Math::RiceMath::Gum::Error::NoValue->throw('the variance of the difference is negative')
+        if $var < 0;
     my $u_d = $VALUE->( sqrt $var );
     return ( $VALUE->( $R->( $x - $xr ) ), $u_d, $VALUE->( $R->( 2 * $u_d ) ) );
 }
@@ -124,7 +126,8 @@ sub _check_lists {
     $ALL_FINITE->( 'values', $values );
     $BAD->( 'uncertainties', 'has the wrong length' ) if @{$unc} != @{$values};
     for my $u ( @{$unc} ) {
-        $BAD->( 'uncertainties', 'each value must be finite and greater than 0' ) if !$FINITE->($u) || $u <= 0;
+        $BAD->( 'uncertainties', 'each value must be finite and greater than 0' )
+            if !$FINITE->($u) || $u <= 0;
     }
     return;
 }
@@ -185,7 +188,7 @@ sub consistency_chi_square {
     $values = [ map { $R->($_) } @{$values} ];
     $unc    = [ map { $R->($_) } @{$unc} ];
     _check_lists( $values, $unc );
-    my ($m) = _weighted( $values, $unc, 0 );
+    my ($m)  = _weighted( $values, $unc, 0 );
     my $chi2 = $VALUE->( _chi_sum( $values, $unc, 0, $m ) );
     my $dof  = @{$values} - 1;
     return ( $chi2, $dof, _chi_square_upper( $chi2, $dof ) );
@@ -230,6 +233,7 @@ sub consensus_mandel_paule {
     return _consensus_from( $values, $unc, 0 ) if _mp_f( $values, $unc, 0, $dof ) <= 0;
     my ( $lo, $hi ) = ( 0, 1 );
     my ( $min, $max ) = ( $INF, -$INF );
+
     for my $v ( @{$values} ) {
         $min = $v if $v < $min;
         $max = $v if $v > $max;
@@ -243,12 +247,13 @@ sub consensus_mandel_paule {
         $hi = $R->( $hi * 2 );
         last if !$FINITE->($hi);
     }
-    Math::RiceMath::Gum::Error::NoConvergence->throw('no bracket of the Mandel-Paule root') if !$bracketed;
+    Math::RiceMath::Gum::Error::NoConvergence->throw('no bracket of the Mandel-Paule root')
+        if !$bracketed;
     for ( 1 .. $BISECT_STEPS ) {
         my $mid = $R->( $lo + $R->( $R->( $hi - $lo ) * 0.5 ) );
         last if $mid <= $lo || $mid >= $hi;
-        if ( _mp_f( $values, $unc, $mid, $dof ) > 0 ) { $lo = $mid }
-        else                                          { $hi = $mid }
+        if   ( _mp_f( $values, $unc, $mid, $dof ) > 0 ) { $lo = $mid }
+        else                                            { $hi = $mid }
     }
     return _consensus_from( $values, $unc, $R->( $lo + $R->( $R->( $hi - $lo ) * 0.5 ) ) );
 }
