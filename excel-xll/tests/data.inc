@@ -37,7 +37,7 @@ static void data_range(XLOPER12 *q, XLOPER12 *cells, const double *values, size_
     q->xltype = xltypeMulti; q->val.array.lparray = cells; q->val.array.rows = n == 0 ? 0 : 1; q->val.array.columns = n == 0 ? 1 : (int32_t)n;
 }
 static XLOPER12 *data_call(FARPROC proc, const char *name, const double *a, size_t n, const double *b, size_t m, double index) {
-    static XLOPER12 cells[2][DATA_MAX]; XLOPER12 q[2] = {{0}, {0}};
+    static XLOPER12 cells[2][DATA_MAX]; XLOPER12 q[2]; memset(q, 0, sizeof q);
     if (strcmp(name, "degree_of_equivalence_to_weighted_mean") == 0 || strcmp(name, "consistency_chi_square") == 0 || strncmp(name, "consensus_", 10) == 0) {
         data_range(&q[0], cells[0], a, n); data_range(&q[1], cells[1], b, m);
         if (name[0] == 'd') { DW call; memcpy((void *)&call, (const void *)&proc, sizeof call); return call(index, &q[0], &q[1]); }
@@ -118,9 +118,9 @@ static unsigned data_conformity(HMODULE dll, unsigned *rows_seen) {
 }
 /* Rows of f[6] hold the f64 tolerance in the conformity file; the f32 column is not replayed. */
 static unsigned data_replay(HMODULE dll) {
-    unsigned seen = 0; unsigned bad = data_comparison(dll, &seen) + data_conformity(dll, &seen);
+    unsigned rows = 0; unsigned bad = data_comparison(dll, &rows) + data_conformity(dll, &rows);
     for (size_t i = 0; i < DATA_ROWS; ++i) {
         if (data_rows[i].valid == 0 || data_rows[i].invalid == 0) { fprintf(stderr, "data replay: %s needs a valid and an invalid row\n", data_rows[i].name); ++bad; }
     }
-    printf("XLL data replay: %u rows, %u differences\n", seen, bad); return bad;
+    printf("XLL data replay: %u rows, %u differences\n", rows, bad); return bad;
 }
