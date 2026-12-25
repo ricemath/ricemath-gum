@@ -1,2 +1,6 @@
 extend = "ruff.toml"
 
+
+[lint.extend-per-file-ignores]
+"tools/oracle/gen_comparison.py" = ["S311"]
+"python/tests/test_threads_four.py" = ["S603"]

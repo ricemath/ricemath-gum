@@ -156,7 +156,7 @@ def consensus(x: list[float], u: list[float], label: str) -> list[str]:
 
 def main(date: str) -> None:
     """Write tests/data/comparison.tsv."""
-    rng = random.Random(1262026)  # noqa: S311 (fixed seed for reproducible test data)
+    rng = random.Random(1262026)
     lines = [f"# gen_comparison.py v1; date {date}; Python {platform.python_version()}",
              f"# mpmath {importlib.metadata.version('mpmath')}; precision 60 digits; fractions",
              "# tolerance: 1e-12 relative (f64), 1e-4 relative (f32, scores only); tau2 = 0 exact",
