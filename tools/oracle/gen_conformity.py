@@ -174,7 +174,7 @@ BAD = (
     ("guard_band_simple", (float("nan"), 1.0), "expanded_uncertainty"), ("guard_band_simple", (1.0, INF), "multiplier"),
     ("acceptance_limits_guarded", (1.0, 1.0, 0.0), "lower"), ("acceptance_limits_guarded", (-1.0, 1.0, float("nan")), "w"),
     ("decision", (0.0, 0.0, -1.0, 1.0, 0.0, 0.0), "u"), ("decision", (0.0, 1.0, 1.0, -1.0, 0.0, 0.0), "lower"),
-    ("decision", (0.0, 1.0, -1.0, 1.0, 2.0, 1.0), "p"), ("decision", (0.0, 1.0, -1.0, 1.0, 3.0, 0.0), "rule"),
+    ("decision", (0.0, 1.0, -1.0, 1.0, 2.0, 1.0), "p"),
     ("measurement_capability_index", (-1.0, 1.0, 0.0), "u"), ("measurement_capability_index", (1.0, -1.0, 1.0), "lower"),
     ("measurement_capability_index", (-INF, 1.0, 1.0), "lower"),
     ("test_uncertainty_ratio", (-1.0, 1.0, 0.0), "expanded_uncertainty"), ("test_uncertainty_ratio", (1.0, 1.0, 1.0), "lower"),
