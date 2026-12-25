@@ -103,7 +103,7 @@ def scalar_input(decl: str, param: str, state: tuple) -> None:
     setup.append(f"scalar(a[{index}]);")
     if decl.startswith(("int32_t", "size_t")):
         reader = "integer" if decl.startswith("int32_t") else "count"
-        setup.append(f"{decl.split()[0]} {param} = {reader}(a[{index}], 0);")
+        setup.append(f"{decl.split(maxsplit=1)[0]} {param} = {reader}(a[{index}], 0);")
         values.append(param)
     else:
         value = argument(decl, index, "REAL").replace(", i)", ", 0)")
