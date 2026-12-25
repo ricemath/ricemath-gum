@@ -1202,6 +1202,12 @@ The namespace is `GUM`. Each section has the formula, the inputs, the result, th
   ```
 - **Method:** It calls the same tested core routine as the Rust function of the same name.
 
+## Conformity and comparison functions
+
+The add-in has all the functions of the conformity and comparison notes, for example `=CONFORMITY_DECISION(...)`, `=EN_NUMBER(...)`, `=CONSENSUS_DERSIMONIAN_LAIRD(values, uncertainties)` and `=CONSENSUS_MANDEL_PAULE(values, uncertainties)`.
+An empty cell is an absent limit. The consensus functions take two ranges and return mean, uncertainty and tau squared in one row. An invalid input gives a `#VALUE!` error.
+Plain call: En number of the value 1 with expanded uncertainty 2 and the reference 0 with expanded uncertainty 2 is 0.35355339. The tests replay the common reference files and check one invalid input (a negative uncertainty gives `invalid_input` with the argument name).
+
 ## Errors
 
 | Error | Excel cell | Cause and fix |
