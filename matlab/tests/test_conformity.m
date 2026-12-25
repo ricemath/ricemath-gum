@@ -12,7 +12,8 @@ function rows = read_rows(path)
     rows = {};
     for k = 1:numel(lines)
         if ~isempty(lines{k}) && lines{k}(1) ~= '#'
-            rows{end + 1} = strsplit(lines{k}, sprintf('\t'), 'CollapseDelimiters', false); %#ok<AGROW>
+            fields = strsplit(lines{k}, sprintf('\t'), 'CollapseDelimiters', false);
+            rows{end + 1} = fields; %#ok<AGROW>
         end
     end
 end
@@ -127,7 +128,8 @@ end
 %!     if strcmp(name, 'error_kind') || strcmp(name, 'error_kind_name')
 %!         continue
 %!     end
-%!     if exist(fullfile(root, 'matlab', 'generated', '+ricemath', '+gum', [name '.m']), 'file') ~= 2
+%!     gen_dir = fullfile(root, 'matlab', 'generated', '+ricemath', '+gum');
+%!     if exist(fullfile(gen_dir, [name '.m']), 'file') ~= 2
 %!         missing{end + 1} = name;
 %!     end
 %! end
