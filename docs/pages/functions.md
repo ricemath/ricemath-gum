@@ -510,6 +510,259 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It adds batches of at least 10,000 trials and stops when the results agree to the digits you asked for.
 
+### conformity_probability
+
+**In plain words:** Tells you how likely it is that the true value is inside a tolerance, given a measured value and its standard uncertainty.
+
+**More detail:** This is a conformity-assessment function: a test laboratory uses it to say pass or fail against a tolerance and to state the risk. All values have the unit of the measurand; probabilities have no unit.
+
+**How it fits:** [nonconformance_probability](#nonconformance_probability), [decision](#decision), [acceptance_limits](#acceptance_limits).
+
+**Inputs:**
+- `y`: the measured value.
+- `u`: the standard uncertainty, in the unit of `y`. It must be finite and greater than 0.
+- `nu`: the degrees of freedom, with no unit. It must be greater than 0. Use infinity for the normal distribution.
+- `lower`, `upper`: the tolerance limits, in the unit of `y`. `lower` must be below `upper`. A limit of minus or plus infinity is one-sided.
+
+**Result:** The probability, from 0 to 1.
+
+**It fails when:** `y` or `u` is not finite, `u` is 0 or negative, `nu` is NaN or not above 0, or `lower` is NaN or not below `upper`.
+
+**Method:** It takes the difference of the distribution function (normal or Student t) at the two limits, written in the nearer tail so that a small result keeps its relative accuracy. Derived from the definition of probability; JCGM 106 was not read.
+
+**Example:**
+
+```rust
+use ricemath_gum::conformity::*;
+let p = conformity_probability(0.0_f64, 1.0, f64::INFINITY, -2.0, 2.0)?; // about 0.9545
+```
+
+### nonconformance_probability
+
+**In plain words:** Tells you how likely it is that the true value is outside a tolerance.
+
+**More detail:** This is a conformity-assessment function: a test laboratory uses it to say pass or fail against a tolerance and to state the risk. All values have the unit of the measurand; probabilities have no unit.
+
+**How it fits:** [conformity_probability](#conformity_probability) gives the probability inside.
+
+**Inputs:**
+- The same as [conformity_probability](#conformity_probability).
+
+**Result:** The probability, from 0 to 1.
+
+**It fails when:** The same as [conformity_probability](#conformity_probability).
+
+**Method:** It adds the two tails directly, with no subtraction from 1.
+
+**Example:**
+
+```rust
+use ricemath_gum::conformity::*;
+let p = nonconformance_probability(0.0_f64, 1.0, f64::INFINITY, -2.0, 2.0)?; // about 0.0455
+```
+
+### acceptance_limits
+
+**In plain words:** Gives the range of measured values for which the conformity probability is at least a chosen value.
+
+**More detail:** This is a conformity-assessment function: a test laboratory uses it to say pass or fail against a tolerance and to state the risk. All values have the unit of the measurand; probabilities have no unit.
+
+**How it fits:** [acceptance_limits_guarded](#acceptance_limits_guarded) takes a guard band width instead.
+
+**Inputs:**
+- `lower`, `upper`: the tolerance limits. A limit of minus or plus infinity is one-sided.
+- `u`: the standard uncertainty, in the unit of the limits. It must be finite and greater than 0.
+- `min_probability`: with no unit, strictly between 0 and 1.
+
+**Result:** The two acceptance limits, `(A_L, A_U)`.
+
+**It fails when:** `lower` is NaN or not below `upper`, `u` is not valid, `min_probability` is outside 0 to 1, or no measured value reaches the probability.
+
+**Method:** One-sided: `A_U = upper - z u` with `z` the normal quantile of `min_probability`. Two-sided: bisection on the conformity probability above the midpoint, and the mirror image below.
+
+**Example:**
+
+```rust
+use ricemath_gum::conformity::*;
+let (a_lo, a_up) = acceptance_limits(-2.0_f64, 2.0, 0.5, 0.95)?; // about (-1.49, 1.49)
+```
+
+### guard_band_simple
+
+**In plain words:** Gives the width of a guard band as a multiple of the expanded uncertainty.
+
+**More detail:** This is a conformity-assessment function: a test laboratory uses it to say pass or fail against a tolerance and to state the risk. All values have the unit of the measurand; probabilities have no unit.
+
+**How it fits:** [acceptance_limits_guarded](#acceptance_limits_guarded) uses the width.
+
+**Inputs:**
+- `expanded_uncertainty`: finite and at least 0, in the unit of the measurand.
+- `multiplier`: finite, with no unit. A negative value relaxes the acceptance.
+
+**Result:** The width `w = multiplier * expanded_uncertainty`.
+
+**It fails when:** `expanded_uncertainty` is negative or not finite, or `multiplier` is not finite.
+
+**Method:** One multiplication.
+
+**Example:**
+
+```rust
+use ricemath_gum::conformity::*;
+let w = guard_band_simple(0.5_f64, 1.0)?; // 0.5
+```
+
+### acceptance_limits_guarded
+
+**In plain words:** Moves each tolerance limit inward by a guard band width.
+
+**More detail:** This is a conformity-assessment function: a test laboratory uses it to say pass or fail against a tolerance and to state the risk. All values have the unit of the measurand; probabilities have no unit.
+
+**How it fits:** [guard_band_simple](#guard_band_simple) makes the width.
+
+**Inputs:**
+- `lower`, `upper`: the tolerance limits.
+- `w`: the guard band width, finite, in the unit of the limits. Negative widens the interval.
+
+**Result:** The pair `(lower + w, upper - w)`.
+
+**It fails when:** `lower` is NaN or not below `upper`, `w` is not finite, or `w` is so large that no interval is left.
+
+**Method:** It adds `w` to the lower limit and subtracts it from the upper limit.
+
+**Example:**
+
+```rust
+use ricemath_gum::conformity::*;
+let (a_lo, a_up) = acceptance_limits_guarded(-2.0_f64, 2.0, 0.5)?; // (-1.5, 1.5)
+```
+
+### decision
+
+**In plain words:** Says accept or reject for a measured value by a chosen rule, and gives the conformity probability.
+
+**More detail:** This is a conformity-assessment function: a test laboratory uses it to say pass or fail against a tolerance and to state the risk. All values have the unit of the measurand; probabilities have no unit.
+
+**How it fits:** [acceptance_limits](#acceptance_limits) and [acceptance_limits_guarded](#acceptance_limits_guarded) give the limits of the rules.
+
+**Inputs:**
+- `y`, `u`, `lower`, `upper`: as in [conformity_probability](#conformity_probability), with the normal distribution.
+- `rule`: `SimpleAcceptance`, `GuardBand(w)` or `MinProbability(p)`.
+
+**Result:** A `DecisionResult` with `decision` (`Accept` or `Reject`) and `probability`.
+
+**It fails when:** An input of [conformity_probability](#conformity_probability) is not valid, `w` is not finite, or `p` is outside 0 to 1.
+
+**Method:** It computes the probability and compares `y` or the probability with the limit of the rule.
+
+**Example:**
+
+```rust
+use ricemath_gum::conformity::*;
+let r = decision(1.9_f64, 0.5, -2.0, 2.0, DecisionRule::GuardBand(0.5))?; // Reject
+```
+
+### measurement_capability_index
+
+**In plain words:** Gives the tolerance width divided by four standard uncertainties.
+
+**More detail:** This is a conformity-assessment function: a test laboratory uses it to say pass or fail against a tolerance and to state the risk. All values have the unit of the measurand; probabilities have no unit.
+
+**How it fits:** [test_uncertainty_ratio](#test_uncertainty_ratio) uses the expanded uncertainty.
+
+**Inputs:**
+- `lower`, `upper`: finite tolerance limits, `lower` below `upper`.
+- `u`: the standard uncertainty. It must be finite and greater than 0.
+
+**Result:** `(upper - lower) / (4 u)`, with no unit.
+
+**It fails when:** A limit is not finite, `lower` is not below `upper`, or `u` is not valid.
+
+**Method:** The definition in common use; it was not read from a source.
+
+**Example:**
+
+```rust
+use ricemath_gum::conformity::*;
+let c = measurement_capability_index(-2.0_f64, 2.0, 0.5)?; // 2.0
+```
+
+### test_uncertainty_ratio
+
+**In plain words:** Gives the tolerance width divided by two expanded uncertainties.
+
+**More detail:** This is a conformity-assessment function: a test laboratory uses it to say pass or fail against a tolerance and to state the risk. All values have the unit of the measurand; probabilities have no unit.
+
+**How it fits:** [measurement_capability_index](#measurement_capability_index) uses the standard uncertainty.
+
+**Inputs:**
+- `lower`, `upper`: finite tolerance limits, `lower` below `upper`.
+- `expanded_uncertainty`: finite and greater than 0.
+
+**Result:** `(upper - lower) / (2 U)`, with no unit.
+
+**It fails when:** A limit is not finite, `lower` is not below `upper`, or `expanded_uncertainty` is not valid.
+
+**Method:** The definition in common use; it was not read from a source.
+
+**Example:**
+
+```rust
+use ricemath_gum::conformity::*;
+let r = test_uncertainty_ratio(-2.0_f64, 2.0, 0.5)?; // 4.0
+```
+
+### consumer_risk
+
+**In plain words:** Gives the chance that an item is out of tolerance and still accepted.
+
+**More detail:** This is a conformity-assessment function: a test laboratory uses it to say pass or fail against a tolerance and to state the risk. All values have the unit of the measurand; probabilities have no unit.
+
+**How it fits:** [producer_risk](#producer_risk) is the other risk.
+
+**Inputs:**
+- `y0`, `u0`: the mean and standard deviation of the true values of the items (the prior). `u0` must be greater than 0.
+- `lower`, `upper`: the tolerance limits.
+- `a_lower`, `a_upper`: the acceptance limits, `a_lower` not above `a_upper`.
+- `u_m`: the standard uncertainty of the measurement. It must be greater than 0.
+
+**Result:** The probability, from 0 to 1.
+
+**It fails when:** An input is not valid, or `u_m` is so small against `u0` that more than two million panels are needed.
+
+**Method:** A 16-point Gauss-Legendre rule on panels of width `min(u0, u_m)` over the prior mean plus or minus 10 `u0`. The accuracy is 1e-12 absolute in `f64`. Derived; JCGM 106 was not read.
+
+**Example:**
+
+```rust
+use ricemath_gum::conformity::*;
+let r = consumer_risk(0.0_f64, 1.0, -2.0, 2.0, -2.0, 2.0, 0.5)?; // about 0.0124
+```
+
+### producer_risk
+
+**In plain words:** Gives the chance that an item is in tolerance and still rejected.
+
+**More detail:** This is a conformity-assessment function: a test laboratory uses it to say pass or fail against a tolerance and to state the risk. All values have the unit of the measurand; probabilities have no unit.
+
+**How it fits:** [consumer_risk](#consumer_risk) is the other risk.
+
+**Inputs:**
+- The same as [consumer_risk](#consumer_risk).
+
+**Result:** The probability, from 0 to 1.
+
+**It fails when:** The same as [consumer_risk](#consumer_risk).
+
+**Method:** The same integral method, over the tolerance interval, with the rejection probability.
+
+**Example:**
+
+```rust
+use ricemath_gum::conformity::*;
+let r = producer_risk(0.0_f64, 1.0, -2.0, 2.0, -2.0, 2.0, 0.5)?; // about 0.0405
+```
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
