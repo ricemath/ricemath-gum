@@ -29,6 +29,8 @@ package body Ricemath_Gum.Comparison is
        then Ok
        else R.Fail (Name, "must be finite and greater than 0"));
 
+   function Root_Sum_Squares (A, B : Real) return Real;
+
    function Root_Sum_Squares (A, B : Real) return Real is
       P : constant Real := abs A;
       Q : constant Real := abs B;
@@ -56,6 +58,9 @@ package body Ricemath_Gum.Comparison is
        else D);
 
    function Check_Lists
+     (Values, Uncertainties : Real_Array) return Real_Result;
+
+   function Check_Lists
      (Values, Uncertainties : Real_Array) return Real_Result is
    begin
       if Values'Length < 2 then
@@ -80,6 +85,11 @@ package body Ricemath_Gum.Comparison is
    procedure Weighted
      (Values, Uncertainties : Real_Array;
       Tau2                  : Real;
+      Mean, Sum_Weights     : out Real);
+
+   procedure Weighted
+     (Values, Uncertainties : Real_Array;
+      Tau2                  : Real;
       Mean, Sum_Weights     : out Real)
    is
       W, Swx : Real;
@@ -93,6 +103,9 @@ package body Ricemath_Gum.Comparison is
       end loop;
       Mean := Swx / Sum_Weights;
    end Weighted;
+
+   function Chi_Sum
+     (Values, Uncertainties : Real_Array; Tau2, M : Real) return Real;
 
    function Chi_Sum
      (Values, Uncertainties : Real_Array; Tau2, M : Real) return Real
@@ -195,6 +208,9 @@ package body Ricemath_Gum.Comparison is
    end Classify_Score;
 
    function Make_Equivalence
+     (D, U : Real) return Equivalence_Results.Result;
+
+   function Make_Equivalence
      (D, U : Real) return Equivalence_Results.Result
    is
       Got : constant Real_Result :=
@@ -266,6 +282,8 @@ package body Ricemath_Gum.Comparison is
    end Degree_Of_Equivalence_To_Weighted_Mean;
 
    --  Q (chi2, dof) for whole degrees of freedom, by finite sums.
+   function Chi_Square_Upper (Chi2 : Real; Dof : Natural) return Real;
+
    function Chi_Square_Upper (Chi2 : Real; Dof : Natural) return Real is
       Sum, Jf, Half_Chi : Real := 0.0;
       Ln_H              : Real;
@@ -329,6 +347,10 @@ package body Ricemath_Gum.Comparison is
 
    function Consensus_From
      (Values, Uncertainties : Real_Array; Tau2 : Real)
+      return Consensus_Results.Result;
+
+   function Consensus_From
+     (Values, Uncertainties : Real_Array; Tau2 : Real)
       return Consensus_Results.Result
    is
       M, Sw : Real;
@@ -371,6 +393,9 @@ package body Ricemath_Gum.Comparison is
       return
         Consensus_From (Values, Uncertainties, Real'Max (Tau.Value, 0.0));
    end Consensus_Dersimonian_Laird;
+
+   function Mandel_Paule_F
+     (Values, Uncertainties : Real_Array; Tau2, Dof : Real) return Real;
 
    function Mandel_Paule_F
      (Values, Uncertainties : Real_Array; Tau2, Dof : Real) return Real
