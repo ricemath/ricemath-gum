@@ -670,6 +670,32 @@ fn infinite_degrees_of_freedom_is_exact() {
     }
 }
 
+/// C exports of the conformity and comparison tasks. Their reference rows are replayed in
+/// capi/tests/conformity_comparison.rs, so the fresh-replay and route-matrix scans skip them.
+const OWN_REPLAY: [&str; 21] = [
+    "acceptance_limits",
+    "acceptance_limits_guarded",
+    "conformity_decision",
+    "conformity_probability",
+    "consensus_dersimonian_laird",
+    "consensus_mandel_paule",
+    "consistency_chi_square",
+    "consumer_risk",
+    "degree_of_equivalence",
+    "degree_of_equivalence_to_weighted_mean",
+    "en_number",
+    "guard_band_simple",
+    "measurement_capability_index",
+    "nonconformance_probability",
+    "pairwise_degree_of_equivalence",
+    "producer_risk",
+    "score_class",
+    "test_uncertainty_ratio",
+    "z_prime_score",
+    "z_score",
+    "zeta_score",
+];
+
 #[test]
 fn fresh_replay_covers_every_numerical_export() {
     let header = include_str!("../capi/include/ricemath_gum.h");
@@ -686,7 +712,11 @@ fn fresh_replay_covers_every_numerical_export() {
             continue;
         };
         let name = rest.split('(').next().unwrap();
-        if name != "error_kind" && !name.ends_with("_f32") && !covered.contains(&name) {
+        if name != "error_kind"
+            && !name.ends_with("_f32")
+            && !OWN_REPLAY.contains(&name)
+            && !covered.contains(&name)
+        {
             missing.push(name);
         }
     }
@@ -2408,7 +2438,7 @@ fn independent_routes_account_for_every_function_and_precision() {
             continue;
         };
         let name = rest.split('(').next().unwrap();
-        if name == "error_kind" || name.ends_with("_f32") {
+        if name == "error_kind" || name.ends_with("_f32") || OWN_REPLAY.contains(&name) {
             continue;
         }
         let key = format!("| `{name}` | f64, f32 |");
