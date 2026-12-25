@@ -1045,7 +1045,7 @@ Real arguments are `real(c_double)` or `real(c_float)`; the kind picks the funct
 
 ### score_class
 
-**In plain words:** Tells you if a score is satisfactory, questionable or unsatisfactory.
+**In plain words:** It was meant to tell you if a score is satisfactory, questionable or unsatisfactory. Compare the score with your own limits.
 
 ```fortran
 status = gum_score_class(score, kind, out, detail)

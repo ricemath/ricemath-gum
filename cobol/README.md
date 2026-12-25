@@ -1073,7 +1073,7 @@ CALL STATIC "rm_gum_score_class" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Tells you if a score is satisfactory, questionable or unsatisfactory.
+**In plain words:** It was meant to tell you if a score is satisfactory, questionable or unsatisfactory. Compare the score with your own limits.
 
 The kind is 0 for En, 1 for zeta, 2 for z and 3 for z prime (`RM-GUM-SCORE-EN`, `RM-GUM-SCORE-ZETA`, `RM-GUM-SCORE-Z`, `RM-GUM-SCORE-ZPRIME`).
 
