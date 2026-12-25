@@ -61,6 +61,27 @@ const members = [
   ['typeBArcsine', 'type_b_arcsine', 'half_width'],
   ['typeBTrapezoidal', 'type_b_trapezoidal', 'half_width beta'],
   ['typeBCurvilinearTrapezoidal', 'type_b_curvilinear_trapezoidal', 'half_width d'],
+  ['conformityProbability', 'conformity_probability', 'y u nu lower upper'],
+  ['nonconformanceProbability', 'nonconformance_probability', 'y u nu lower upper'],
+  ['acceptanceLimits', 'acceptance_limits', 'lower upper u min_probability'],
+  ['guardBandSimple', 'guard_band_simple', 'expanded_uncertainty multiplier'],
+  ['acceptanceLimitsGuarded', 'acceptance_limits_guarded', 'lower upper w'],
+  ['conformityDecision', 'conformity_decision', 'y u lower upper rule parameter'],
+  ['measurementCapabilityIndex', 'measurement_capability_index', 'lower upper u'],
+  ['testUncertaintyRatio', 'test_uncertainty_ratio', 'lower upper expanded_uncertainty'],
+  ['consumerRisk', 'consumer_risk', 'y0 u0 lower upper a_lower a_upper u_m'],
+  ['producerRisk', 'producer_risk', 'y0 u0 lower upper a_lower a_upper u_m'],
+  ['enNumber', 'en_number', 'x expanded_u_x x_ref expanded_u_ref'],
+  ['zetaScore', 'zeta_score', 'x u_x x_ref u_ref'],
+  ['zScore', 'z_score', 'x assigned sigma_pt'],
+  ['zPrimeScore', 'z_prime_score', 'x assigned sigma_pt u_assigned'],
+  ['scoreClass', 'score_class', 'score kind'],
+  ['degreeOfEquivalence', 'degree_of_equivalence', 'x u_x x_ref u_ref covariance'],
+  ['pairwiseDegreeOfEquivalence', 'pairwise_degree_of_equivalence', 'x_i u_i x_j u_j'],
+  ['degreeOfEquivalenceToWeightedMean', 'degree_of_equivalence_to_weighted_mean', 'values[] uncertainties[] i'],
+  ['consistencyChiSquare', 'consistency_chi_square', 'values[] uncertainties*'],
+  ['consensusDersimonianLaird', 'consensus_dersimonian_laird', 'values[] uncertainties*'],
+  ['consensusMandelPaule', 'consensus_mandel_paule', 'values[] uncertainties*'],
 ];
 const summaryFields = 'mean standard_uncertainty symmetric_low symmetric_high shortest_low shortest_high';
 /** @param {string} fields @param {readonly number[]} values */
@@ -86,6 +107,13 @@ function result(name, v, args) {
       const m = Number(args[0]);
       return Object.freeze({ estimate: Object.freeze(v.slice(0, m)), covariance: Object.freeze(v.slice(m)) });
     }
+    case 'acceptance_limits': case 'acceptance_limits_guarded': return record('lower upper', v);
+    case 'conformity_decision': return Object.freeze({ decision: v[0] === 0 ? 'accept' : 'reject', probability: v[1] });
+    case 'score_class': return ['satisfactory', 'questionable', 'unsatisfactory'][v[0]];
+    case 'degree_of_equivalence': case 'pairwise_degree_of_equivalence': case 'degree_of_equivalence_to_weighted_mean':
+      return record('d u_d expanded', v);
+    case 'consistency_chi_square': return record('chi_square degrees_of_freedom p', v);
+    case 'consensus_dersimonian_laird': case 'consensus_mandel_paule': return record('mean standard_uncertainty tau_squared', v);
     case 'output_covariance': case 'output_correlation': return v;
     default: return v[0];
   }
@@ -172,7 +200,7 @@ export async function load(source) {
             const values = /** @type {ArrayLike<number>} */ (value);
             if (arg.endsWith('[]')) slots.push(arg === 'distributions[]' ? values.length / 4 : values.length);
             for (let j = 0; j < values.length; j++) slots.push(values[j]);
-          } else slots.push(/** @type {number | bigint} */ (value));
+          } else slots.push(/** @type {number | bigint} */ (value ?? NaN));
         });
         return result(name, call(name, slots, single), args);
       };

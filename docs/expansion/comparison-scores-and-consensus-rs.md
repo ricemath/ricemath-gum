@@ -59,5 +59,5 @@ equations. The weighted-mean degree of equivalence (`u_d^2 = u_i^2 - u_ref^2`) i
 
 ## Languages (row GUM-CONFORMITY-AND-COMPARISON-C-BINDINGS)
 
-These languages have the functions of this note and of the conformity note now: C (`capi/`), Python, Fortran, C# , Java and R.
+These languages have the functions of this note and of the conformity note now: Rust, Go, Ada, JavaScript (WebAssembly), the Excel add-in, Go, Ada, JavaScript (WebAssembly), the Excel add-in, C (`capi/`), Python, Fortran, C#, Java and R.
 Not yet: Perl (a pure Perl port), MATLAB and Octave, COBOL and the Excel XLL.

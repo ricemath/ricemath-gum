@@ -1196,6 +1196,12 @@ package Welch is new Ricemath_Gum.Welch (N);
 --  Then test the failure kind of the result, or its value.
 ```
 
+### Conformity and comparison
+
+Ada has all the functions of the conformity and comparison notes, in the child packages `Ricemath_Gum.Conformity` and `Ricemath_Gum.Comparison`: `Conformity_Probability`, `Nonconformance_Probability`, `Acceptance_Limits`, `Guard_Band_Simple`, `Acceptance_Limits_Guarded`, `Decision`, `Measurement_Capability_Index`, `Test_Uncertainty_Ratio`, `Consumer_Risk`, `Producer_Risk`, `En_Number`, the score functions, the degree of equivalence functions, the consistency check, `Consensus_Dersimonian_Laird` and `Consensus_Mandel_Paule`.
+They are ports of the Rust code. A result with several values is an Ada record. Errors come back in the result type, never as an exception.
+Plain call: En number of the value 1 with expanded uncertainty 2 and the reference 0 with expanded uncertainty 2 is 0.35355339. The tests replay the common reference files and check one invalid input (a negative uncertainty gives `invalid_input` with the argument name).
+
 ## Example
 
 `ada/examples/gum_example.adb` holds the example. An AUnit test builds its text and compares it to this page, line by line. Combined and expanded uncertainty, and one error:

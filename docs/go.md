@@ -91,6 +91,12 @@ names. `GumValidation` is `Validation`, as the package name is not repeated.
 `ModelFunc` makes a model from a function. Error variants are in the next
 section.
 
+## Conformity and comparison
+
+Go has all the functions of the conformity and comparison notes: `ConformityProbability`, `NonconformanceProbability`, `AcceptanceLimits`, `GuardBandSimple`, `AcceptanceLimitsGuarded`, `ConformityDecision`, `MeasurementCapabilityIndex`, `TestUncertaintyRatio`, `ConsumerRisk`, `ProducerRisk`, `EnNumber`, `ZetaScore`, `ZScore`, `ZPrimeScore`, `ClassifyScore`, `DegreeOfEquivalence`, `PairwiseDegreeOfEquivalence`, `DegreeOfEquivalenceToWeightedMean`, `ConsistencyChiSquare`, `ConsensusDerSimonianLaird` and `ConsensusMandelPaule`.
+They are ports of the Rust code. Each returns a value and an `error`. A result with several values is a struct (`DecisionResult`, `Equivalence`, `Consensus`). Functions are generic over `float32` and `float64`.
+Plain call: En number of the value 1 with expanded uncertainty 2 and the reference 0 with expanded uncertainty 2 is 0.35355339. The tests replay the common reference files and check one invalid input (a negative uncertainty gives `invalid_input` with the argument name).
+
 ## Errors
 
 Every function that can fail returns an `error` as its second result. There

@@ -315,6 +315,12 @@ assert.equal(m.f64.uniformOpen(0xffffffffffffffffn),
 console.log('wrapper values, errors, declarations, input forms and memory growth: passed');
 ```
 
+## Conformity and comparison
+
+The module and the JavaScript wrapper have all the functions of the conformity and comparison notes: `conformityProbability`, `conformityDecision`, `enNumber`, `consensusDersimonianLaird`, `consensusMandelPaule` and the others of the notes, with the same names in camel case.
+A result with several values is a frozen object, for example `{ mean, standard_uncertainty, tau_squared }`. An absent limit is `null`. An error is a thrown `GumError`; an error never crosses the module call.
+Plain call: En number of the value 1 with expanded uncertainty 2 and the reference 0 with expanded uncertainty 2 is 0.35355339. The tests replay the common reference files and check one invalid input (a negative uncertainty gives `invalid_input` with the argument name).
+
 ## Tests and proof of equal bits
 
 The gate builds the module when Node and `wasm32-unknown-unknown` are installed,
