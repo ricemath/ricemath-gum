@@ -100,7 +100,7 @@ await test("each function example of the page gives the printed result", async (
   const pattern =
     /- \*\*Example:\*\*\n\n {2}```text\n {2}(=GUM\.\w+\(.*\))\n {2}```\n\n {2}```text\n([\s\S]*?)```/g;
   const pairs = [...document.matchAll(pattern)];
-  assert.ok(pairs.length >= 43, "Every function needs an example");
+  assert.ok(pairs.length >= 64, "Every function needs an example");
   for (const [, formula, shown] of pairs) {
     const call = /^=GUM\.(\w+)\((.*)\)$/.exec(formula ?? "");
     assert.ok(call?.[1] && call[2] !== undefined, `Bad formula: ${String(formula)}`);

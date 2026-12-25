@@ -1132,6 +1132,717 @@
         "type": "number",
         "dimensionality": "scalar"
       }
+    },
+    {
+      "id": "CONFORMITY_PROBABILITY",
+      "name": "CONFORMITY_PROBABILITY",
+      "description": "Probability from 0 to 1 that the true value is inside the tolerance.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Measured value, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "Standard uncertainty > 0, same unit as y.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Degrees of freedom > 0; use a large value such as 1E300 for the normal distribution.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lower",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "upper",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NONCONFORMANCE_PROBABILITY",
+      "name": "NONCONFORMANCE_PROBABILITY",
+      "description": "Probability from 0 to 1 that the true value is outside the tolerance.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Measured value, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "Standard uncertainty > 0, same unit as y.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "nu",
+          "description": "Degrees of freedom > 0; use a large value such as 1E300 for the normal distribution.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lower",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "upper",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ACCEPTANCE_LIMITS",
+      "name": "ACCEPTANCE_LIMITS",
+      "description": "One row: lower and upper acceptance limit.",
+      "parameters": [
+        {
+          "name": "lower",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "upper",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u",
+          "description": "Standard uncertainty > 0, same unit as the limits.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "min_probability",
+          "description": "Minimum conformity probability, strictly between 0 and 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "GUARD_BAND_SIMPLE",
+      "name": "GUARD_BAND_SIMPLE",
+      "description": "Guard band width in the unit of the uncertainty.",
+      "parameters": [
+        {
+          "name": "expanded_uncertainty",
+          "description": "Expanded uncertainty >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "multiplier",
+          "description": "Finite unitless multiplier.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ACCEPTANCE_LIMITS_GUARDED",
+      "name": "ACCEPTANCE_LIMITS_GUARDED",
+      "description": "One row: lower and upper acceptance limit.",
+      "parameters": [
+        {
+          "name": "lower",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "upper",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "w",
+          "description": "Finite guard band width, same unit as the limits.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONFORMITY_DECISION",
+      "name": "CONFORMITY_DECISION",
+      "description": "One row: decision (0 accept, 1 reject) and conformity probability.",
+      "parameters": [
+        {
+          "name": "y",
+          "description": "Measured value, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "Standard uncertainty > 0, same unit as y.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lower",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "upper",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rule",
+          "description": "Rule 0 simple acceptance, 1 guard band, 2 minimum probability.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "parameter",
+          "description": "Guard band width for rule 1, minimum probability for rule 2, unused for rule 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MEASUREMENT_CAPABILITY_INDEX",
+      "name": "MEASUREMENT_CAPABILITY_INDEX",
+      "description": "Capability index, no unit.",
+      "parameters": [
+        {
+          "name": "lower",
+          "description": "Finite lower limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Finite upper limit above the lower limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u",
+          "description": "Standard uncertainty > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TEST_UNCERTAINTY_RATIO",
+      "name": "TEST_UNCERTAINTY_RATIO",
+      "description": "Test uncertainty ratio, no unit.",
+      "parameters": [
+        {
+          "name": "lower",
+          "description": "Finite lower limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Finite upper limit above the lower limit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "expanded_uncertainty",
+          "description": "Expanded uncertainty > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CONSUMER_RISK",
+      "name": "CONSUMER_RISK",
+      "description": "Probability that an accepted item is out of tolerance.",
+      "parameters": [
+        {
+          "name": "y0",
+          "description": "Mean of the production process, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u0",
+          "description": "Standard deviation of the process > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lower",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "upper",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a_lower",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a_upper",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u_m",
+          "description": "Measurement standard uncertainty > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PRODUCER_RISK",
+      "name": "PRODUCER_RISK",
+      "description": "Probability that a conforming item is rejected.",
+      "parameters": [
+        {
+          "name": "y0",
+          "description": "Mean of the production process, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u0",
+          "description": "Standard deviation of the process > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "lower",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "upper",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a_lower",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "a_upper",
+          "description": "One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "u_m",
+          "description": "Measurement standard uncertainty > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EN_NUMBER",
+      "name": "EN_NUMBER",
+      "description": "En number, no unit.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Laboratory value, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "expanded_u_x",
+          "description": "Expanded uncertainty of x >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_ref",
+          "description": "Reference value, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "expanded_u_ref",
+          "description": "Expanded uncertainty of the reference >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ZETA_SCORE",
+      "name": "ZETA_SCORE",
+      "description": "Zeta score, no unit.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Laboratory value, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_x",
+          "description": "Standard uncertainty of x >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_ref",
+          "description": "Reference value, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ref",
+          "description": "Standard uncertainty of the reference >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "Z_SCORE",
+      "name": "Z_SCORE",
+      "description": "Z score, no unit.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Laboratory value, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "assigned",
+          "description": "Assigned value, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_pt",
+          "description": "Standard deviation for proficiency assessment > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "Z_PRIME_SCORE",
+      "name": "Z_PRIME_SCORE",
+      "description": "Z prime score, no unit.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Laboratory value, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "assigned",
+          "description": "Assigned value, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_pt",
+          "description": "Standard deviation for proficiency assessment > 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_assigned",
+          "description": "Standard uncertainty of the assigned value >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SCORE_CLASS",
+      "name": "SCORE_CLASS",
+      "description": "Class: 0 satisfactory, 1 questionable, 2 unsatisfactory.",
+      "parameters": [
+        {
+          "name": "score",
+          "description": "Finite score.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kind",
+          "description": "Score kind: 0 En, 1 zeta, 2 z, 3 z prime.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DEGREE_OF_EQUIVALENCE",
+      "name": "DEGREE_OF_EQUIVALENCE",
+      "description": "One row: difference, its standard uncertainty and its expanded uncertainty with k = 2.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "Laboratory value, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_x",
+          "description": "Standard uncertainty of x >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_ref",
+          "description": "Reference value, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_ref",
+          "description": "Standard uncertainty of the reference >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "covariance",
+          "description": "Covariance of x and the reference, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PAIRWISE_DEGREE_OF_EQUIVALENCE",
+      "name": "PAIRWISE_DEGREE_OF_EQUIVALENCE",
+      "description": "One row: difference, its standard uncertainty and its expanded uncertainty with k = 2.",
+      "parameters": [
+        {
+          "name": "x_i",
+          "description": "Value of laboratory i, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_i",
+          "description": "Standard uncertainty of x_i >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x_j",
+          "description": "Value of laboratory j, finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "u_j",
+          "description": "Standard uncertainty of x_j >= 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DEGREE_OF_EQUIVALENCE_TO_WEIGHTED_MEAN",
+      "name": "DEGREE_OF_EQUIVALENCE_TO_WEIGHTED_MEAN",
+      "description": "One row: difference to the weighted mean, its standard uncertainty and its expanded uncertainty with k = 2.",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "At least two finite values, one range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "uncertainties",
+          "description": "Standard uncertainties > 0, same length as values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "i",
+          "description": "Whole number index of the laboratory, counted from 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONSISTENCY_CHI_SQUARE",
+      "name": "CONSISTENCY_CHI_SQUARE",
+      "description": "One row: chi square, degrees of freedom and upper tail probability.",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "At least two finite values, one range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "uncertainties",
+          "description": "Standard uncertainties > 0, same length as values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONSENSUS_DERSIMONIAN_LAIRD",
+      "name": "CONSENSUS_DERSIMONIAN_LAIRD",
+      "description": "One row: mean, its standard uncertainty and tau squared.",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "At least two finite values, one range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "uncertainties",
+          "description": "Standard uncertainties > 0, same length as values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONSENSUS_MANDEL_PAULE",
+      "name": "CONSENSUS_MANDEL_PAULE",
+      "description": "One row: mean, its standard uncertainty and tau squared.",
+      "parameters": [
+        {
+          "name": "values",
+          "description": "At least two finite values, one range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "uncertainties",
+          "description": "Standard uncertainties > 0, same length as values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
