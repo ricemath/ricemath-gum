@@ -1,3 +1,4 @@
+with Comparison_Tests;
 with Coverage_Tests;
 with Engine_Tests;
 with Summary_Tests;
@@ -369,6 +370,8 @@ package body Run_Tests is
    end Distributions;
    package Distribution_Caller is new
      AUnit.Test_Caller (Distributions.Fixture);
+   package Comparison_Caller is new
+     AUnit.Test_Caller (Comparison_Tests.Fixture);
    package Coverage_Caller is new
      AUnit.Test_Caller (Coverage_Tests.Fixture);
    package Summary_Caller is new AUnit.Test_Caller (Summary_Tests.Fixture);
@@ -404,6 +407,10 @@ package body Run_Tests is
       Result.Add_Test
         (Distribution_Caller.Create
            ("normal, sampling, second order", Distributions.Check'Access));
+      Result.Add_Test
+        (Comparison_Caller.Create
+           ("conformity and comparison replay",
+            Comparison_Tests.Check'Access));
       Result.Add_Test
         (Coverage_Caller.Create
            ("student t and coverage", Coverage_Tests.Check'Access));
