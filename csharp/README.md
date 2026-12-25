@@ -963,6 +963,397 @@ Each function below shows its C# signature, what its inputs mean, the unit and w
 - **Result:** The largest difference between the two pairs of range ends, in the unit of the result.
 - **Errors:** a `GumException`. Read `Kind`, `Field` and `Reason`.
 
+### `ConformityProbability`
+
+**In plain words:** Tells you how likely it is that the true value is inside a tolerance, given a measured value and its standard uncertainty.
+
+```csharp
+double ConformityProbability(double y, double u, double nu, double? lower, double? upper)
+```
+
+**Inputs:**
+- `y`: the measured value.
+- `u`: the standard uncertainty, in the unit of `y`. It must be finite and greater than 0.
+- `nu`: the degrees of freedom, with no unit. It must be greater than 0. Use infinity for the normal distribution.
+- `lower`, `upper`: the tolerance limits, in the unit of `y`. `lower` must be below `upper`. A limit of minus or plus infinity is one-sided.
+
+Each method has a `double` form and a `float` form. A limit of type `double?` or `float?` that is `null` is absent.
+
+**Result:** The probability, from 0 to 1.
+
+**Errors:** `y` or `u` is not finite, `u` is 0 or negative, `nu` is NaN or not above 0, or `lower` is NaN or not below `upper`. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `NonconformanceProbability`
+
+**In plain words:** Tells you how likely it is that the true value is outside a tolerance.
+
+```csharp
+double NonconformanceProbability(double y, double u, double nu, double? lower, double? upper)
+```
+
+**Inputs:**
+- `y`: the measured value.
+- `u`: the standard uncertainty, in the unit of `y`. It must be finite and greater than 0.
+- `nu`: the degrees of freedom, with no unit. It must be greater than 0. Use infinity for the normal distribution.
+- `lower`, `upper`: the tolerance limits, in the unit of `y`. `lower` must be below `upper`. A limit of minus or plus infinity is one-sided.
+
+Each method has a `double` form and a `float` form. A limit of type `double?` or `float?` that is `null` is absent.
+
+**Result:** The probability, from 0 to 1.
+
+**Errors:** The same as for `ConformityProbability`: `y` or `u` is not finite, `u` is 0 or negative, `nu` is NaN or not above 0, or `lower` is NaN or not below `upper`. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `AcceptanceLimits`
+
+**In plain words:** Gives the range of measured values for which the conformity probability is at least a chosen value.
+
+```csharp
+(double, double) AcceptanceLimits(double lower, double upper, double u, double minProbability)
+```
+
+**Inputs:**
+- `lower`, `upper`: the tolerance limits. A limit of minus or plus infinity is one-sided.
+- `u`: the standard uncertainty, in the unit of the limits. It must be finite and greater than 0.
+- `minProbability`: with no unit, strictly between 0 and 1.
+
+Each method has a `double` form and a `float` form. A limit of type `double?` or `float?` that is `null` is absent.
+
+**Result:** The two acceptance limits, `(A_L, A_U)`. It is a tuple.
+
+**Errors:** `lower` is NaN or not below `upper`, `u` is not valid, `minProbability` is outside 0 to 1, or no measured value reaches the probability. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `GuardBandSimple`
+
+**In plain words:** Gives the width of a guard band as a multiple of the expanded uncertainty.
+
+```csharp
+double GuardBandSimple(double expandedUncertainty, double multiplier)
+```
+
+**Inputs:**
+- `ExpandedUncertainty`: finite and at least 0, in the unit of the measurand.
+- `multiplier`: finite, with no unit. A negative value relaxes the acceptance.
+
+Each method has a `double` form and a `float` form.
+
+**Result:** The width `w = multiplier * expandedUncertainty`.
+
+**Errors:** `ExpandedUncertainty` is negative or not finite, or `multiplier` is not finite. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `AcceptanceLimitsGuarded`
+
+**In plain words:** Moves each tolerance limit inward by a guard band width.
+
+```csharp
+(double, double) AcceptanceLimitsGuarded(double lower, double upper, double w)
+```
+
+**Inputs:**
+- `lower`, `upper`: the tolerance limits.
+- `w`: the guard band width, finite, in the unit of the limits. Negative widens the interval.
+
+Each method has a `double` form and a `float` form. A limit of type `double?` or `float?` that is `null` is absent.
+
+**Result:** The pair `(lower + w, upper - w)`. It is a tuple.
+
+**Errors:** `lower` is NaN or not below `upper`, `w` is not finite, or `w` is so large that no interval is left. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `ConformityDecision`
+
+**In plain words:** Says accept or reject for a measured value by a chosen rule, and gives the conformity probability.
+
+```csharp
+(Decision Decision, double Probability) ConformityDecision(double y, double u, double? lower, double? upper, ConformityRule rule, double parameter)
+```
+
+**Inputs:**
+- `y`, `u`, `lower`, `upper`: as in `ConformityProbability`, with the normal distribution.
+- `rule`: `ConformityRule.SimpleAcceptance`, `ConformityRule.GuardBand` or `ConformityRule.MinProbability`.
+- `parameter`: the width `w` for the guard band, or the probability `p` for the minimum probability. The simple rule does not use it.
+
+Each method has a `double` form and a `float` form. A limit of type `double?` or `float?` that is `null` is absent.
+
+**Result:** A tuple of `Decision` (`Decision.Accept` or `Decision.Reject`) and `Probability`.
+
+**Errors:** An input of `ConformityProbability` is not valid, `w` is not finite, or `p` is outside 0 to 1. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `MeasurementCapabilityIndex`
+
+**In plain words:** Gives the tolerance width divided by four standard uncertainties.
+
+```csharp
+double MeasurementCapabilityIndex(double lower, double upper, double u)
+```
+
+**Inputs:**
+- `lower`, `upper`: finite tolerance limits, `lower` below `upper`.
+- `u`: the standard uncertainty. It must be finite and greater than 0.
+
+Each method has a `double` form and a `float` form. A limit of type `double?` or `float?` that is `null` is absent.
+
+**Result:** `(upper - lower) / (4 u)`, with no unit.
+
+**Errors:** A limit is not finite, `lower` is not below `upper`, or `u` is not valid. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `TestUncertaintyRatio`
+
+**In plain words:** Gives the tolerance width divided by two expanded uncertainties.
+
+```csharp
+double TestUncertaintyRatio(double lower, double upper, double expandedUncertainty)
+```
+
+**Inputs:**
+- `lower`, `upper`: finite tolerance limits, `lower` below `upper`.
+- `ExpandedUncertainty`: finite and greater than 0.
+
+Each method has a `double` form and a `float` form. A limit of type `double?` or `float?` that is `null` is absent.
+
+**Result:** `(upper - lower) / (2 U)`, with no unit.
+
+**Errors:** A limit is not finite, `lower` is not below `upper`, or `ExpandedUncertainty` is not valid. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `ConsumerRisk`
+
+**In plain words:** Gives the chance that an item is out of tolerance and still accepted.
+
+```csharp
+double ConsumerRisk(double y0, double u0, double? lower, double? upper, double? aLower, double? aUpper, double uM)
+```
+
+**Inputs:**
+- `y0`, `u0`: the mean and standard deviation of the true values of the items (the prior). `u0` must be greater than 0.
+- `lower`, `upper`: the tolerance limits.
+- `aLower`, `aUpper`: the acceptance limits, `aLower` not above `aUpper`.
+- `uM`: the standard uncertainty of the measurement. It must be greater than 0.
+
+Each method has a `double` form and a `float` form. A limit of type `double?` or `float?` that is `null` is absent.
+
+**Result:** The probability, from 0 to 1.
+
+**Errors:** An input is not valid, or `uM` is so small against `u0` that more than two million panels are needed. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `ProducerRisk`
+
+**In plain words:** Gives the chance that an item is in tolerance and still rejected.
+
+```csharp
+double ProducerRisk(double y0, double u0, double? lower, double? upper, double? aLower, double? aUpper, double uM)
+```
+
+**Inputs:**
+- `y0`, `u0`: the mean and standard deviation of the true values of the items (the prior). `u0` must be greater than 0.
+- `lower`, `upper`: the tolerance limits.
+- `aLower`, `aUpper`: the acceptance limits, `aLower` not above `aUpper`.
+- `uM`: the standard uncertainty of the measurement. It must be greater than 0.
+
+Each method has a `double` form and a `float` form. A limit of type `double?` or `float?` that is `null` is absent.
+
+**Result:** The probability, from 0 to 1.
+
+**Errors:** The same as for `ConsumerRisk`: An input is not valid, or `uM` is so small against `u0` that more than two million panels are needed. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `EnNumber`
+
+**In plain words:** Tells you how far a laboratory result is from a reference, in units of their combined expanded uncertainty.
+
+```csharp
+double EnNumber(double x, double expandedUX, double xRef, double expandedURef)
+```
+
+**Inputs:**
+- `x`, `xRef`: the result and the reference, in one unit. Finite.
+- `expandedUX`, `expandedURef`: their expanded uncertainties, in the same unit. Each must be finite and not negative.
+
+Each method has a `double` form and a `float` form.
+
+**Result:** The En number, with no unit.
+
+**Errors:** an input is not finite, an uncertainty is negative, or both uncertainties are 0. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `ZetaScore`
+
+**In plain words:** Tells you how far a result is from a reference, in units of their combined standard uncertainty.
+
+```csharp
+double ZetaScore(double x, double uX, double xRef, double uRef)
+```
+
+**Inputs:**
+- `x`, `xRef`: the result and the reference, in one unit.
+- `uX`, `uRef`: their standard uncertainties, in the same unit. Each must be finite and not negative.
+
+Each method has a `double` form and a `float` form.
+
+**Result:** The zeta score, with no unit.
+
+**Errors:** an input is not finite, an uncertainty is negative, or both are 0. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `ZScore`
+
+**In plain words:** Tells you how far a result is from the assigned value, in units of the standard deviation for proficiency assessment.
+
+```csharp
+double ZScore(double x, double assigned, double sigmaPt)
+```
+
+**Inputs:**
+- `x`, `assigned`: the result and the assigned value, in one unit.
+- `sigmaPt`: the standard deviation for proficiency assessment, in the same unit. It must be greater than 0.
+
+Each method has a `double` form and a `float` form.
+
+**Result:** The z score, with no unit.
+
+**Errors:** an input is not finite or `sigmaPt` is not greater than 0. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `ZPrimeScore`
+
+**In plain words:** Tells you how far a result is from the assigned value, when the assigned value has its own uncertainty.
+
+```csharp
+double ZPrimeScore(double x, double assigned, double sigmaPt, double uAssigned)
+```
+
+**Inputs:**
+- `x`, `assigned`: the result and the assigned value, in one unit.
+- `sigmaPt`: greater than 0, in the same unit.
+- `uAssigned`: the standard uncertainty of the assigned value. Each must be finite and not negative.
+
+Each method has a `double` form and a `float` form.
+
+**Result:** The z' score, with no unit.
+
+**Errors:** an input is not finite, `sigmaPt` is not greater than 0, or `uAssigned` is negative. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `ScoreClass`
+
+**In plain words:** Tells you if a score is satisfactory, questionable or unsatisfactory.
+
+```csharp
+ScoreRating ScoreClass(double score, ScoreKind kind)
+```
+
+**Inputs:**
+- `score`: the score, with no unit.
+- `kind`: `ScoreKind.En`, `ScoreKind.Zeta`, `ScoreKind.Z` or `ScoreKind.ZPrime`.
+
+Each method has a `double` form and a `float` form.
+
+**Result:** `ScoreRating.Satisfactory`, `ScoreRating.Questionable` or `ScoreRating.Unsatisfactory`.
+
+**Errors:** the score is not finite. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `DegreeOfEquivalence`
+
+**In plain words:** Tells you the difference between a result and a reference, with its uncertainty.
+
+```csharp
+(double, double, double) DegreeOfEquivalence(double x, double uX, double xRef, double uRef, double covariance)
+```
+
+**Inputs:**
+- `x`, `xRef`: in one unit.
+- `uX`, `uRef`: standard uncertainties. Each must be finite and not negative.
+- `covariance`: in the square of that unit. Finite.
+
+Each method has a `double` form and a `float` form.
+
+**Result:** The difference, its standard uncertainty and its expanded uncertainty (k = 2). It is a tuple.
+
+**Errors:** an input is not finite, an uncertainty is negative, or the variance of the difference is negative. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `PairwiseDegreeOfEquivalence`
+
+**In plain words:** Tells you the difference between two independent results, with its uncertainty.
+
+```csharp
+(double, double, double) PairwiseDegreeOfEquivalence(double xI, double uI, double xJ, double uJ)
+```
+
+**Inputs:**
+- `xI`, `xJ`: in one unit.
+- `uI`, `uJ`: standard uncertainties. Each must be finite and not negative.
+
+Each method has a `double` form and a `float` form.
+
+**Result:** The difference, its standard uncertainty and its expanded uncertainty (k = 2). It is a tuple.
+
+**Errors:** an input is not finite or an uncertainty is negative. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `DegreeOfEquivalenceToWeightedMean`
+
+**In plain words:** Tells you how far result number `i` is from the weighted mean of all results.
+
+```csharp
+(double, double, double) DegreeOfEquivalenceToWeightedMean(ReadOnlySpan<double> values, ReadOnlySpan<double> uncertainties, int i)
+```
+
+**Inputs:**
+- `values`: at least two results, in one unit. Finite.
+- `uncertainties`: standard uncertainties, one for each result. Finite and greater than 0.
+- `i`: the zero-based index of the result.
+
+Each method has a `double` form and a `float` form.
+
+**Result:** The difference, its standard uncertainty and its expanded uncertainty (k = 2). It is a tuple.
+
+**Errors:** a list is too short or has the wrong length, a value is not valid, or `i` is out of range. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `ConsistencyChiSquare`
+
+**In plain words:** Tells you if several results agree within their uncertainties.
+
+```csharp
+(double, double, double) ConsistencyChiSquare(ReadOnlySpan<double> values, ReadOnlySpan<double> uncertainties)
+```
+
+**Inputs:**
+- `values`: at least two results, in one unit. Finite.
+- `uncertainties`: standard uncertainties, one for each result. Finite and greater than 0.
+
+Each method has a `double` form and a `float` form.
+
+**Result:** The chi-square value, the degrees of freedom (n - 1) and the upper tail probability. It is a tuple.
+
+**Errors:** a list is too short or has the wrong length, or a value is not valid. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `ConsensusDersimonianLaird`
+
+**In plain words:** Gives a consensus value of several results that disagree, with a dark uncertainty that covers the disagreement.
+
+```csharp
+(double, double, double) ConsensusDersimonianLaird(ReadOnlySpan<double> values, ReadOnlySpan<double> uncertainties)
+```
+
+**Inputs:**
+- `values`: at least two results, in one unit. Finite.
+- `uncertainties`: standard uncertainties, one for each result. Finite and greater than 0.
+
+Each method has a `double` form and a `float` form.
+
+**Result:** The mean, its standard uncertainty and the dark variance `tau2` (the square of the unit). It is a tuple.
+
+**Errors:** a list is too short or has the wrong length, or a value is not valid. The method throws a `GumException` with the kind `InvalidInput`.
+
+### `ConsensusMandelPaule`
+
+**In plain words:** Gives a consensus value of several results that disagree, with a dark uncertainty found by the Mandel-Paule method.
+
+```csharp
+(double, double, double) ConsensusMandelPaule(ReadOnlySpan<double> values, ReadOnlySpan<double> uncertainties)
+```
+
+**Inputs:**
+- `values`: at least two results, in one unit. Finite.
+- `uncertainties`: standard uncertainties, one for each result. Finite and greater than 0.
+
+Each method has a `double` form and a `float` form.
+
+**Result:** The mean, its standard uncertainty and the dark variance `tau2` (the square of the unit). It is a tuple.
+
+**Errors:** a list is too short or has the wrong length, a value is not valid, or no bracket of the root is found. The method throws a `GumException` with the kind `InvalidInput`.
+
 ## Functions of the C library with no method
 
 - `rm_gum_error_kind`: the C# exception carries the error kind as an `ErrorKind` value, so no call is needed.
@@ -991,3 +1382,30 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 An absent limit is `null`. The rule is `Gum.ConformityRule`, the score kind is `Gum.ScoreKind`, the class is `Gum.ScoreRating`.
 A function with several results returns a tuple. Example: `Gum.EnNumber(1.0, 2.0, 0.0, 2.0)` is 0.35355339.
 A rejected input throws `GumException` with the kind `InvalidInput`.
+
+Example for the groups of limits, capability, scores and consensus (the values come from the examples of the function list):
+
+```csharp
+using RiceMath.Gum;
+
+double w = Gum.GuardBandSimple(0.5, 1.0);
+var (lo, up) = Gum.AcceptanceLimitsGuarded(-2.0, 2.0, 0.5);
+Console.WriteLine($"{w} {lo} {up}");
+Console.WriteLine(Gum.MeasurementCapabilityIndex(-2.0, 2.0, 0.5));
+Console.WriteLine(Gum.TestUncertaintyRatio(-2.0, 2.0, 0.5));
+Console.WriteLine(Gum.ZScore(12.0, 10.0, 0.5));
+Console.WriteLine(Gum.ScoreClass(2.5, Gum.ScoreKind.Zeta));
+var (mean, u, tau2) = Gum.ConsensusDersimonianLaird(new[] { 10.0, 12.0, 11.0 }, new[] { 0.5, 0.5, 0.5 });
+Console.WriteLine($"{mean:F4} {u:F4} {tau2:F4}");
+```
+
+Output:
+
+```text
+0.5 -1.5 1.5
+2
+4
+4
+Questionable
+11.0000 0.5774 0.7500
+```
