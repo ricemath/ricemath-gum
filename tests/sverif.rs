@@ -671,7 +671,7 @@ fn infinite_degrees_of_freedom_is_exact() {
 }
 
 /// C exports of the conformity and comparison tasks. Their reference rows are replayed in
-/// capi/tests/conformity_comparison.rs, so the fresh-replay and route-matrix scans skip them.
+/// `capi/tests/conformity_comparison.rs`, so the fresh-replay and route-matrix scans skip them.
 const OWN_REPLAY: [&str; 21] = [
     "acceptance_limits",
     "acceptance_limits_guarded",
