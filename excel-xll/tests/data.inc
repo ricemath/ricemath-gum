@@ -118,9 +118,9 @@ static unsigned data_conformity(HMODULE dll, unsigned *rows_seen) {
 }
 /* Rows of f[6] hold the f64 tolerance in the conformity file; the f32 column is not replayed. */
 static unsigned data_replay(HMODULE dll) {
-    unsigned rows = 0; unsigned bad = data_comparison(dll, &rows) + data_conformity(dll, &rows);
+    unsigned total = 0; unsigned bad = data_comparison(dll, &total) + data_conformity(dll, &total);
     for (size_t i = 0; i < DATA_ROWS; ++i) {
         if (data_rows[i].valid == 0 || data_rows[i].invalid == 0) { fprintf(stderr, "data replay: %s needs a valid and an invalid row\n", data_rows[i].name); ++bad; }
     }
-    printf("XLL data replay: %u rows, %u differences\n", rows, bad); return bad;
+    printf("XLL data replay: %u total, %u differences\n", total, bad); return bad;
 }
