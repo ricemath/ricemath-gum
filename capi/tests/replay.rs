@@ -676,8 +676,17 @@ fn numerical_exports(single: bool) -> BTreeSet<&'static str> {
         .filter_map(|line| line.split_once('(').map(|p| p.0))
         .filter(|name| *name != "error_kind" && name.ends_with("_f32") == single)
         .map(|name| name.strip_suffix("_f32").unwrap_or(name))
+        .filter(|name| !CONFORMITY_COMPARISON.contains(name))
         .collect()
 }
+/// Exports replayed by `conformity_comparison.rs` against `tests/data/conformity.tsv` and the comparison tables.
+const CONFORMITY_COMPARISON: [&str; 21] = [
+    "conformity_probability", "nonconformance_probability", "acceptance_limits", "guard_band_simple",
+    "acceptance_limits_guarded", "conformity_decision", "measurement_capability_index", "test_uncertainty_ratio",
+    "consumer_risk", "producer_risk", "en_number", "zeta_score", "z_score", "z_prime_score", "score_class",
+    "degree_of_equivalence", "pairwise_degree_of_equivalence", "degree_of_equivalence_to_weighted_mean",
+    "consistency_chi_square", "consensus_dersimonian_laird", "consensus_mandel_paule",
+];
 fn base_fixture_functions() -> BTreeSet<&'static str> {
     include_str!("../../tests/fixtures/values.tsv")
         .lines()
