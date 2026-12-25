@@ -45,13 +45,11 @@ package body Comparison_Tests is
 
       --  Whether the failure of Got has the name or kind that Want gives.
       function Matches
-        (Want : String;
-         Kind : Ricemath_Gum.Status_Kind;
-         Name : String) return Boolean;
+        (Want : String; Kind : Ricemath_Gum.Status_Kind; Name : String)
+         return Boolean;
       function Matches
-        (Want : String;
-         Kind : Ricemath_Gum.Status_Kind;
-         Name : String) return Boolean
+        (Want : String; Kind : Ricemath_Gum.Status_Kind; Name : String)
+         return Boolean
       is
          Prefix : constant String := "InvalidInput:";
       begin
@@ -63,7 +61,8 @@ package body Comparison_Tests is
          then
             return
               Kind = Invalid_Input
-              and then Name = Want (Want'First + Prefix'Length .. Want'Last);
+              and then Name
+                       = Want (Want'First + Prefix'Length .. Want'Last);
          end if;
          return Kind = Invalid_Input and then Name = Want;
       end Matches;
