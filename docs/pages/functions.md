@@ -510,6 +510,277 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It adds batches of at least 10,000 trials and stops when the results agree to the digits you asked for.
 
+## Laboratory comparisons
+
+These functions are in the module `ricemath_gum::comparison`. The limits of the scores (1; 2 and 3) are the usual limits, not read from the standards.
+
+### en_number
+
+**In plain words:** Tells you how far a laboratory result is from a reference, in units of their combined expanded uncertainty.
+
+**More detail:** A value from -1 to 1 is the usual pass limit. The formulas of the standards ISO 13528 and ISO/IEC 17043 were not read; this is the form in common use.
+
+**How it fits:** It is in the module `ricemath_gum::comparison`. It is not in the other languages yet.
+
+**Inputs:**
+- `x`, `x_ref`: the result and the reference, in one unit. Finite.
+- `expanded_u_x`, `expanded_u_ref`: their expanded uncertainties, in the same unit. Each must be finite and not negative.
+
+**Result:** The En number, with no unit.
+
+**It fails when:** an input is not finite, an uncertainty is negative, or both uncertainties are 0.
+
+**Method:** It divides `x - x_ref` by the root of the sum of the squared expanded uncertainties.
+
+**Example:**
+```rust
+use ricemath_gum::comparison::en_number;
+let en = en_number(10.3_f64, 0.2, 10.0, 0.1).unwrap(); // 1.3416407864998738
+```
+
+### zeta_score
+
+**In plain words:** Tells you how far a result is from a reference, in units of their combined standard uncertainty.
+
+**More detail:** The usual limits are 2 and 3. It is like the En number, with standard uncertainties.
+
+**How it fits:** It is in the module `ricemath_gum::comparison`. It is not in the other languages yet.
+
+**Inputs:**
+- `x`, `x_ref`: the result and the reference, in one unit.
+- `u_x`, `u_ref`: their standard uncertainties, in the same unit. Each must be finite and not negative.
+
+**Result:** The zeta score, with no unit.
+
+**It fails when:** an input is not finite, an uncertainty is negative, or both are 0.
+
+**Method:** It divides `x - x_ref` by the root of the sum of the squared standard uncertainties.
+
+**Example:**
+```rust
+use ricemath_gum::comparison::zeta_score;
+let z = zeta_score(10.3_f64, 0.1, 10.0, 0.1).unwrap();
+```
+
+### z_score
+
+**In plain words:** Tells you how far a result is from the assigned value, in units of the standard deviation for proficiency assessment.
+
+**More detail:** The usual limits are 2 and 3.
+
+**How it fits:** It is in the module `ricemath_gum::comparison`. It is not in the other languages yet.
+
+**Inputs:**
+- `x`, `assigned`: the result and the assigned value, in one unit.
+- `sigma_pt`: the standard deviation for proficiency assessment, in the same unit. It must be greater than 0.
+
+**Result:** The z score, with no unit.
+
+**It fails when:** an input is not finite or `sigma_pt` is not greater than 0.
+
+**Method:** It divides `x - assigned` by `sigma_pt`.
+
+**Example:**
+```rust
+use ricemath_gum::comparison::z_score;
+let z = z_score(12.0_f64, 10.0, 0.5).unwrap(); // 4.0
+```
+
+### z_prime_score
+
+**In plain words:** Tells you how far a result is from the assigned value, when the assigned value has its own uncertainty.
+
+**More detail:** It adds the standard uncertainty of the assigned value to `sigma_pt`, as squares.
+
+**How it fits:** It is in the module `ricemath_gum::comparison`. It is not in the other languages yet.
+
+**Inputs:**
+- `x`, `assigned`: the result and the assigned value, in one unit.
+- `sigma_pt`: greater than 0, in the same unit.
+- `u_assigned`: the standard uncertainty of the assigned value. Each must be finite and not negative.
+
+**Result:** The z' score, with no unit.
+
+**It fails when:** an input is not finite, `sigma_pt` is not greater than 0, or `u_assigned` is negative.
+
+**Method:** It divides `x - assigned` by the root of `sigma_pt^2 + u_assigned^2`.
+
+**Example:**
+```rust
+use ricemath_gum::comparison::z_prime_score;
+let z = z_prime_score(12.0_f64, 10.0, 0.3, 0.4).unwrap(); // 4.0
+```
+
+### score_class
+
+**In plain words:** Tells you if a score is satisfactory, questionable or unsatisfactory.
+
+**More detail:** For En the limit is 1. For the other kinds the limits are 2 and 3.
+
+**How it fits:** It is in the module `ricemath_gum::comparison`. It is not in the other languages yet.
+
+**Inputs:**
+- `score`: the score. Finite.
+- `kind`: `ScoreKind::En`, `Zeta`, `Z` or `ZPrime`.
+
+**Result:** `ScoreClass::Satisfactory`, `Questionable` or `Unsatisfactory`.
+
+**It fails when:** the score is not finite.
+
+**Method:** It compares the absolute score with the limits.
+
+**Example:**
+```rust
+use ricemath_gum::comparison::{ScoreKind, score_class};
+let class = score_class(2.5_f64, ScoreKind::Zeta).unwrap(); // Questionable
+```
+
+### degree_of_equivalence
+
+**In plain words:** Tells you the difference between a result and a reference, with its uncertainty.
+
+**More detail:** The uncertainty of the difference can use the covariance of the two values.
+
+**How it fits:** It is in the module `ricemath_gum::comparison`. It is not in the other languages yet.
+
+**Inputs:**
+- `x`, `x_ref`: in one unit.
+- `u_x`, `u_ref`: standard uncertainties. Each must be finite and not negative.
+- `covariance`: in the square of that unit. Finite.
+
+**Result:** The difference, its standard uncertainty and its expanded uncertainty (k = 2).
+
+**It fails when:** an input is not finite, an uncertainty is negative, or the variance of the difference is negative.
+
+**Method:** The variance is `u_x^2 + u_ref^2 - 2 covariance`.
+
+**Example:**
+```rust
+use ricemath_gum::comparison::degree_of_equivalence;
+let (d, u, big_u) = degree_of_equivalence(10.3_f64, 0.3, 10.0, 0.4, 0.0).unwrap();
+```
+
+### pairwise_degree_of_equivalence
+
+**In plain words:** Tells you the difference between two independent results, with its uncertainty.
+
+**More detail:** It is `degree_of_equivalence` with covariance 0.
+
+**How it fits:** It is in the module `ricemath_gum::comparison`. It is not in the other languages yet.
+
+**Inputs:**
+- `x_i`, `x_j`: in one unit.
+- `u_i`, `u_j`: standard uncertainties. Each must be finite and not negative.
+
+**Result:** The difference, its standard uncertainty and its expanded uncertainty (k = 2).
+
+**It fails when:** an input is not finite or an uncertainty is negative.
+
+**Method:** The variance is `u_i^2 + u_j^2`.
+
+**Example:**
+```rust
+use ricemath_gum::comparison::pairwise_degree_of_equivalence;
+let (d, u, big_u) = pairwise_degree_of_equivalence(1.0_f64, 0.3, 0.0, 0.4).unwrap();
+```
+
+### degree_of_equivalence_to_weighted_mean
+
+**In plain words:** Tells you how far result number `i` is from the weighted mean of all results.
+
+**More detail:** The weighted mean uses the weights `1 / u^2`. The mean contains result `i`, so the variance of the difference is `u_i^2 - u_ref^2`. This was derived for this library.
+
+**How it fits:** It is in the module `ricemath_gum::comparison`. It is not in the other languages yet.
+
+**Inputs:**
+- `values`: at least two results, in one unit. Finite.
+- `uncertainties`: standard uncertainties, one for each result. Finite and greater than 0.
+- `i`: the zero-based index of the result.
+
+**Result:** The difference, its standard uncertainty and its expanded uncertainty (k = 2).
+
+**It fails when:** a list is too short or has the wrong length, a value is not valid, or `i` is out of range.
+
+**Method:** It computes the weighted mean and the difference of result `i` to it.
+
+**Example:**
+```rust
+use ricemath_gum::comparison::degree_of_equivalence_to_weighted_mean;
+let (d, u, big_u) = degree_of_equivalence_to_weighted_mean(&[10.0_f64, 12.0, 11.0], &[0.5; 3], 0).unwrap();
+```
+
+### consistency_chi_square
+
+**In plain words:** Tells you if several results agree within their uncertainties.
+
+**More detail:** A small probability says that the results differ more than their uncertainties allow.
+
+**How it fits:** It is in the module `ricemath_gum::comparison`. It is not in the other languages yet.
+
+**Inputs:**
+- `values`: at least two results, in one unit. Finite.
+- `uncertainties`: standard uncertainties, one for each result. Finite and greater than 0.
+
+**Result:** The chi-square value, the degrees of freedom (n - 1) and the upper tail probability.
+
+**It fails when:** a list is too short or has the wrong length, or a value is not valid.
+
+**Method:** It sums the weighted squares of the differences to the weighted mean and sums the finite series of the chi-square tail.
+
+**Example:**
+```rust
+use ricemath_gum::comparison::consistency_chi_square;
+let (chi2, dof, p) = consistency_chi_square(&[10.0_f64, 12.0, 11.0], &[0.5; 3]).unwrap();
+```
+
+### consensus_dersimonian_laird
+
+**In plain words:** Gives a consensus value of several results that disagree, with a dark uncertainty that covers the disagreement.
+
+**More detail:** The model is `x_j = mu + lambda_j + e_j` with `var(lambda_j) = tau^2`. The standard uncertainty of the mean does not include the uncertainty of the dark variance. It is too small for few laboratories (under about 6).
+
+**How it fits:** It is in the module `ricemath_gum::comparison`. It is not in the other languages yet.
+
+**Inputs:**
+- `values`: at least two results, in one unit. Finite.
+- `uncertainties`: standard uncertainties, one for each result. Finite and greater than 0.
+
+**Result:** The mean, its standard uncertainty and the dark variance `tau2` (the square of the unit).
+
+**It fails when:** a list is too short or has the wrong length, or a value is not valid.
+
+**Method:** It estimates `tau2` by the moment equation `Q = (n - 1) + tau2 (S1 - S2 / S1)`, then takes the mean with the weights `1 / (u^2 + tau2)`.
+
+**Example:**
+```rust
+use ricemath_gum::comparison::consensus_dersimonian_laird;
+let (mean, u, tau2) = consensus_dersimonian_laird(&[10.0_f64, 12.0, 11.0], &[0.5; 3]).unwrap(); // 11, 0.577.., 0.75
+```
+
+### consensus_mandel_paule
+
+**In plain words:** Gives a consensus value of several results that disagree, with a dark uncertainty found by the Mandel-Paule method.
+
+**More detail:** It solves for the dark variance that makes the weighted chi-square equal to n - 1. The standard uncertainty of the mean does not include the uncertainty of the dark variance. It is too small for few laboratories (under about 6).
+
+**How it fits:** It is in the module `ricemath_gum::comparison`. It is not in the other languages yet.
+
+**Inputs:**
+- `values`: at least two results, in one unit. Finite.
+- `uncertainties`: standard uncertainties, one for each result. Finite and greater than 0.
+
+**Result:** The mean, its standard uncertainty and the dark variance `tau2` (the square of the unit).
+
+**It fails when:** a list is too short or has the wrong length, a value is not valid, or no bracket of the root is found.
+
+**Method:** It brackets the root of `F(tau2) = sum (x_j - m)^2 / (u_j^2 + tau2) - (n - 1)` and bisects. It gives 0 when `F(0)` is not positive.
+
+**Example:**
+```rust
+use ricemath_gum::comparison::consensus_mandel_paule;
+let (mean, u, tau2) = consensus_mandel_paule(&[10.0_f64, 12.0, 11.0], &[0.5; 3]).unwrap(); // 11, 0.577.., 0.75
+```
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
