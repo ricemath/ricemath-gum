@@ -9,9 +9,9 @@ use core::cell::RefCell;
 use core::fmt::Write;
 use models::TestModel;
 use ricemath_gum::comparison::{
-    ScoreKind, consensus_dersimonian_laird, consensus_mandel_paule, consistency_chi_square,
+    consensus_dersimonian_laird, consensus_mandel_paule, consistency_chi_square,
     degree_of_equivalence, degree_of_equivalence_to_weighted_mean, en_number,
-    pairwise_degree_of_equivalence, score_class, z_prime_score, z_score, zeta_score,
+    pairwise_degree_of_equivalence, z_prime_score, z_score, zeta_score,
 };
 use ricemath_gum::conformity::{
     Decision, DecisionRule, acceptance_limits, acceptance_limits_guarded, conformity_probability,
@@ -378,7 +378,6 @@ const COMPARISON_FUNCTIONS: &[&str] = &[
     "zeta_score",
     "z_score",
     "z_prime_score",
-    "score_class",
     "degree_of_equivalence",
     "pairwise_degree_of_equivalence",
     "degree_of_equivalence_to_weighted_mean",
@@ -496,7 +495,7 @@ fn parse_csv<T: Float>(s: &str) -> Vec<T> {
 }
 fn run_comparison<T: Float>(
     f: &str,
-    variant: &str,
+    _variant: &str,
     p: &[T],
     q: &[T],
     i: usize,
@@ -515,15 +514,6 @@ fn run_comparison<T: Float>(
         }
         "degree_of_equivalence_to_weighted_mean" => {
             t(degree_of_equivalence_to_weighted_mean(p, q, i))
-        }
-        "score_class" => {
-            let kind = match variant {
-                "En" => ScoreKind::En,
-                "Zeta" => ScoreKind::Zeta,
-                "Z" => ScoreKind::Z,
-                _ => ScoreKind::ZPrime,
-            };
-            score_class(p[0], kind).map(|c| vec![f64::from(c as u8)])
         }
         "consistency_chi_square" => consistency_chi_square(p, q).map(|(c, d, pv)| {
             vec![
