@@ -115,8 +115,8 @@ isa_ok(
 );
 isa_ok(
     dies { callfn( 'score_class', 1, 9 ) },
-    ['Math::RiceMath::Gum::Error::InvalidInput'],
-    'score_class: kind 9'
+    ['Math::RiceMath::Gum::Error::NoValue'],
+    'score_class: withdrawn, also for a wrong input'
 );
 check_exports();
 check_conformity();

@@ -88,16 +88,9 @@ sub z_prime_score {
     return _ratio( $R->( $x - $assigned ), _rss( $sigma, $ua ) );
 }
 
-# kind: 0 En, 1 zeta, 2 z, 3 z prime. Class: 0 satisfactory, 1 questionable, 2 unsatisfactory.
+# Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 sub score_class {
-    my ( $score, $kind ) = @_;
-    $score = $R->($score);
-    _finite_arg( 'score', $score );
-    $BAD->( 'kind', 'must be 0, 1, 2 or 3' )
-        if $kind != 0 && $kind != 1 && $kind != 2 && $kind != 3;
-    my $a = abs $score;
-    my ( $first, $limit ) = $kind == 0 ? ( 1, 1 ) : ( 2, 3 );
-    return $a <= $first ? 0 : $a <= $limit ? 1 : 2;
+    Math::RiceMath::Gum::Error::NoValue->throw('withdrawn: no clear free source, see docs/WITHDRAWN.md');
 }
 
 sub degree_of_equivalence {

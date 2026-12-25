@@ -2119,7 +2119,7 @@ print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } producer_risk(0, 1,
 
 ### `score_class`
 
-**In plain words:** Puts a score in a class.
+**In plain words:** Withdrawn: no clear free source. Every call returns an error. See docs/WITHDRAWN.md.
 
 - **Call:** `my $result = score_class($score, $kind);` Import it with `use Math::RiceMath::Gum qw(score_class);`.
 - **Single precision:** put `local $Math::RiceMath::Gum::Combine::PRECISION = 32;` before the call. The port then rounds each step to 32 bits.
@@ -2141,11 +2141,11 @@ use strict;
 use warnings;
 use Math::RiceMath::Gum qw(score_class);
 
-print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } score_class(2.5, 2) ), "\n";
+eval { score_class(2.5, 2); 1 } or print ref($@), "\n";
 ```
 
 ```text
-1
+Math::RiceMath::Gum::Error::NoValue
 ```
 
 - **Method:** It follows the Rust function of the same name.
