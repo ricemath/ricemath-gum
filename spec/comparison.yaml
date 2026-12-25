@@ -26,12 +26,12 @@ citations:
   - source: "DerSimonian and Laird (1986), Controlled Clinical Trials 7, 177; not open, not read; the estimator is defined by the equation Q = (n - 1) + tau2 (S1 - S2/S1), which the tests check"
     locator: "missing"
     read: via
-    via: "task GUM-COMPARISON-SCORES-AND-CONSENSUS-RS (equations given in the task text)"
+    via: "the text that asked for this function; the source was not read"
   - source: "Paule and Mandel (1982), J. Res. Natl. Bur. Stand. 87, 377; not read; the estimator is defined by the equation F(tau2) = 0, which the tests check"
     locator: "missing"
     read: via
-    via: "task GUM-COMPARISON-SCORES-AND-CONSENSUS-RS (equations given in the task text)"
-  - source: "mpmath and exact fractions (tools/oracle/gen_comparison.py); the weighted-mean degree of equivalence is derived for the task text (cov(x_i, x_ref) = u_ref^2)"
+    via: "the text that asked for this function; the source was not read"
+  - source: "mpmath and exact fractions (tools/oracle/gen_comparison.py); the weighted-mean degree of equivalence is derived for the text that asked for this function (cov(x_i, x_ref) = u_ref^2)"
     locator: "missing"
     read: none
 validation:

@@ -1,9 +1,8 @@
 //! The law of propagation of uncertainty with the second-order terms, for uncorrelated inputs
 //! with symmetric (normal) distributions.
 //!
-//! Status: implemented. Row `SECOND-ORDER`; replay and property tests are in
-//! `tests/second_order.rs`, with the specification in `spec/second_order.yaml`.
-//! The derivatives come from `crate::jet::mixed_derivatives` (row `JET-DERIVATIVES`).
+//! The specification is in `spec/second_order.yaml` and the tests are in `tests/second_order.rs`.
+//! The derivatives come from `crate::jet::mixed_derivatives`.
 //!
 //! ```text
 //! pub fn second_order_standard_uncertainty<T: Float, M: Model<T>>(model: &M, x: &[T], u: &[T], work: &mut [Jet<T>]) -> Result<T, Error>

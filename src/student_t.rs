@@ -1,9 +1,7 @@
 //! The t distribution (Student): the distribution function and the quantile, for any finite
 //! number of degrees of freedom `nu > 0` (not only integers).
 //!
-//! Status: planned. Row `STUDENT-T-DISTRIBUTION` writes this module and its test file
-//! `tests/student_t.rs`, and sets `status: implemented` in `spec/student_t.yaml`. Nothing else
-//! is in this file yet.
+//! The specification is in `spec/student_t.yaml` and the tests are in `tests/student_t.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):

@@ -2,7 +2,7 @@
 //! partial derivatives of a measurement model up to the third order in two inputs. They give
 //! the second-order terms of the law of propagation of uncertainty (`crate::second_order`).
 //!
-//! Row `JET-DERIVATIVES`; validated by `tests/jet.rs` and specified in `spec/jet.yaml`.
+//! The specification is in `spec/jet.yaml` and the tests are in `tests/jet.rs`.
 //!
 //! A jet holds the Taylor coefficients of `f(x + s e_i + t e_j)` in the order
 //! `1, s, t, s^2, s t, t^2, s^3, s^2 t, s t^2, t^3` (the coefficient of `s^a t^b` is the

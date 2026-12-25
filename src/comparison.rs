@@ -1,8 +1,7 @@
 //! Scores for laboratory comparisons, degrees of equivalence and consensus values with dark
 //! uncertainty.
 //!
-//! Status: implemented. Row `GUM-COMPARISON-SCORES-AND-CONSENSUS-RS`; tests are in
-//! `tests/comparison.rs`, the specification in `spec/comparison.yaml`.
+//! The specification is in `spec/comparison.yaml` and the tests are in `tests/comparison.rs`.
 //!
 //! Public signatures (the spec file holds the formulas, the input rules and the citations):
 //!

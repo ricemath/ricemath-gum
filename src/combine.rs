@@ -2,7 +2,7 @@
 //! from the sensitivity coefficients and the standard uncertainties of the inputs, for
 //! uncorrelated inputs, for inputs with a correlation matrix and from a covariance matrix.
 //!
-//! Status: implemented in the seed (`spec/combine.yaml`). Design point G6 of `PLAN.md`.
+//! The specification is in `spec/combine.yaml`.
 //!
 //! The textbook sums `sum (c_i u_i)^2` and `sum_i sum_j c_i c_j u(x_i, x_j)` overflow or
 //! underflow when a term is near the square root of the largest or the smallest value of
