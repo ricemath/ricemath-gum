@@ -54,7 +54,7 @@ See [the measured batch benchmarks](docs/benchmarks.md) for timings and the repe
 - Supported Rust: version 1.85 or newer, edition 2024.
 - Supported platforms: every platform that Rust 1.85 supports, with or without the standard library. The only dependency is `libm`.
 - Import line: `use ricemath_gum::{combined_standard_uncertainty, expanded_uncertainty};`. Every function, struct, enum and trait is at the crate root.
-- Ada: the native Ada 2022 port is in `ada/`. Install it with `alr with ricemath_gum`; see [the Ada page](docs/ada.md).
+- Ada: the native Ada 2022 port is in `ada/`. The package is not on the Alire index yet. The Ada page has the steps to build it from the source: [the Ada page](docs/ada.md#install).
 
 ## Quick start
 

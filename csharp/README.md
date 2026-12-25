@@ -15,13 +15,24 @@ It follows the GUM, the Guide to the Expression of Uncertainty in Measurement, a
 
 ## Install
 
-Add the package. It has no package dependency and holds the C library, so you install nothing else:
+Until then, build it from the source. Use a copy of this repository:
+
+```text
+cargo build --release -p ricemath-gum-capi
+dotnet build csharp/src/RiceMath.Gum.csproj
+dotnet add reference csharp/src/RiceMath.Gum.csproj
+```
+
+Run `dotnet add reference` in the folder of your own project. Then set the environment variable `RICEMATH_GUM_LIB` to the path of the C library that `cargo build` made, in `target/release/`. The library file is `libricemath_gum_capi.so` on Linux, `libricemath_gum_capi.dylib` on macOS and `ricemath_gum_capi.dll` on Windows.
+You can also add a reference to the built `RiceMath.Gum.dll`.
+
+When the package is on NuGet, this command installs it:
 
 ```text
 dotnet add package RiceMath.Gum
 ```
 
-The package targets `net10.0`. It holds the C library in `runtimes/<rid>/native/` for these platforms:
+The package will target `net10.0`. It will hold the C library in `runtimes/<rid>/native/` for these platforms:
 
 | Platform | RID |
 | --- | --- |
@@ -35,14 +46,6 @@ The package targets `net10.0`. It holds the C library in `runtimes/<rid>/native/
 Every one of these platforms is built by `.github/workflows/c-release.yml` or `.github/workflows/release-ci.yml`, so none is missing.
 On any other platform (for example 32-bit or Linux with musl) the package has no library: build it yourself (below) and set `RICEMATH_GUM_LIB`.
 
-To build from source instead:
-
-```text
-cargo build --release -p ricemath-gum-capi
-dotnet build csharp/src/RiceMath.Gum.csproj
-```
-
-Add a reference to the project or to the built `RiceMath.Gum.dll`. The library file is `libricemath_gum_capi.so` on Linux, `libricemath_gum_capi.dylib` on macOS and `ricemath_gum_capi.dll` on Windows.
 The assembly looks for it in this order:
 
 1. The file that the environment variable `RICEMATH_GUM_LIB` names.

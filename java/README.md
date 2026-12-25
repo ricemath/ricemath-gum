@@ -9,6 +9,19 @@ the C header with the suffix `_f32` is the overload of the same method that take
 
 ## Dependency
 
+Until the package is on Maven Central, build it from the source. Use a copy of this repository (Java 22 or later):
+
+```text
+cargo build --release -p ricemath-gum-capi
+mkdir -p out/classes
+javac --release 22 -d out/classes $(find java/src/main/java -name '*.java')
+jar --create --file out/ricemath-gum.jar -C out/classes .
+```
+
+Put `out/ricemath-gum.jar` on the class path of your program. Set the system property `ricemath.gum.lib` to the path of the C library, for example `-Dricemath.gum.lib=target/release/libricemath_gum_capi.so`.
+The environment variable `RICEMATH_GUM_LIB` also works.
+
+When the package is on Maven Central, this command installs it:
 Maven (Java 22 or later):
 
 ```xml
@@ -25,7 +38,7 @@ Gradle:
 implementation 'com.ricemath:ricemath-gum:0.1.2'
 ```
 
-The jar includes the C library for Linux x86_64 and aarch64, macOS x86_64 and aarch64,
+The jar from Maven Central will include the C library for Linux x86_64 and aarch64, macOS x86_64 and aarch64,
 and Windows x86_64. No separate C library installation is needed on these platforms.
 Windows aarch64 is not bundled. The Java binding has no Java dependencies.
 
