@@ -12,8 +12,8 @@ import math
 import pathlib
 import platform
 import random
-from typing import cast
 from fractions import Fraction
+from typing import cast
 
 mp = importlib.import_module("mpmath")
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
