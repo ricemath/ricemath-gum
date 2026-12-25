@@ -76,6 +76,27 @@ The block above gives a result and then shows an error: a probability of -1 is n
 
 Each section below has the call, the inputs, the result, the errors and a checked example.
 
+- [`acceptance_limits`](#acceptance_limits)
+- [`acceptance_limits_guarded`](#acceptance_limits_guarded)
+- [`conformity_decision`](#conformity_decision)
+- [`conformity_probability`](#conformity_probability)
+- [`consensus_dersimonian_laird`](#consensus_dersimonian_laird)
+- [`consensus_mandel_paule`](#consensus_mandel_paule)
+- [`consistency_chi_square`](#consistency_chi_square)
+- [`consumer_risk`](#consumer_risk)
+- [`degree_of_equivalence`](#degree_of_equivalence)
+- [`degree_of_equivalence_to_weighted_mean`](#degree_of_equivalence_to_weighted_mean)
+- [`en_number`](#en_number)
+- [`guard_band_simple`](#guard_band_simple)
+- [`measurement_capability_index`](#measurement_capability_index)
+- [`nonconformance_probability`](#nonconformance_probability)
+- [`pairwise_degree_of_equivalence`](#pairwise_degree_of_equivalence)
+- [`producer_risk`](#producer_risk)
+- [`score_class`](#score_class)
+- [`test_uncertainty_ratio`](#test_uncertainty_ratio)
+- [`z_prime_score`](#z_prime_score)
+- [`z_score`](#z_score)
+- [`zeta_score`](#zeta_score)
 - [`combined_standard_uncertainty`](#combined_standard_uncertainty)
 - [`combined_standard_uncertainty_correlated`](#combined_standard_uncertainty_correlated)
 - [`combined_standard_uncertainty_covariance`](#combined_standard_uncertainty_covariance)
@@ -1242,6 +1263,569 @@ Each section below has the call, the inputs, the result, the errors and a checke
 - **Errors:** none.
 - **Method:** It reads the version text of the library.
 
+### `acceptance_limits`
+
+**In plain words:** Gives the acceptance interval for a chosen minimum probability of conformity.
+
+- **Call:** `result = ricemath.gum.acceptance_limits(lower, upper, u, min_probability)` or `[result, err] = ricemath.gum.acceptance_limits(lower, upper, u, min_probability)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `lower` | `double` or `single` | see text | Lower tolerance limit, in the unit of the measurand; -Inf allowed. |
+| `upper` | `double` or `single` | see text | Upper tolerance limit, above lower; +Inf allowed. |
+| `u` | `double` or `single` | see text | Standard uncertainty, greater than 0. |
+| `min_probability` | `double` or `single` | see text | Minimum probability of conformity, strictly between 0 and 1. |
+
+- **Result:** Column vector `[lower; upper]` of acceptance limits. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.acceptance_limits(-2, 2, 0.5, 0.95)); fprintf('\n');
+  ```
+
+  ```text
+  -1.177573186 1.177573186
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `acceptance_limits_guarded`
+
+**In plain words:** Gives the acceptance interval that a guard band makes.
+
+- **Call:** `result = ricemath.gum.acceptance_limits_guarded(lower, upper, w)` or `[result, err] = ricemath.gum.acceptance_limits_guarded(lower, upper, w)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `lower` | `double` or `single` | see text | Lower tolerance limit. |
+| `upper` | `double` or `single` | see text | Upper tolerance limit, above lower. |
+| `w` | `double` or `single` | see text | Guard band width, finite; the band must leave an interval. |
+
+- **Result:** Column vector `[lower; upper]` of acceptance limits. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.acceptance_limits_guarded(-2, 2, 0.5)); fprintf('\n');
+  ```
+
+  ```text
+  -1.5 1.5
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `conformity_decision`
+
+**In plain words:** Decides whether a measured value conforms, with a rule you choose.
+
+- **Call:** `result = ricemath.gum.conformity_decision(y, u, lower, upper, rule, parameter)` or `[result, err] = ricemath.gum.conformity_decision(y, u, lower, upper, rule, parameter)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `y` | `double` or `single` | see text | Measured value, finite. |
+| `u` | `double` or `single` | see text | Standard uncertainty, greater than 0. |
+| `lower` | `double` or `single` | see text | Lower tolerance limit. |
+| `upper` | `double` or `single` | see text | Upper tolerance limit, above lower. |
+| `rule` | `double` or `single` | see text | Integer: 0 simple acceptance, 1 guard band, 2 minimum probability. |
+| `parameter` | `double` or `single` | see text | Guard band width for rule 1, minimum probability for rule 2; not used for rule 0. |
+
+- **Result:** Column vector `[decision; probability]`. Decision 0 means accept, 1 means reject. The probability is the probability of conformity. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.conformity_decision(0, 0.5, -2, 2, 0, 0)); fprintf('\n');
+  ```
+
+  ```text
+  0 0.9999366575
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `conformity_probability`
+
+**In plain words:** Gives the probability that the true value is inside the tolerance limits.
+
+- **Call:** `result = ricemath.gum.conformity_probability(y, u, nu, lower, upper)` or `[result, err] = ricemath.gum.conformity_probability(y, u, nu, lower, upper)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `y` | `double` or `single` | see text | Measured value, finite. |
+| `u` | `double` or `single` | see text | Standard uncertainty, greater than 0. |
+| `nu` | `double` or `single` | see text | Degrees of freedom, greater than 0; Inf gives the normal distribution. |
+| `lower` | `double` or `single` | see text | Lower tolerance limit. |
+| `upper` | `double` or `single` | see text | Upper tolerance limit, above lower. |
+
+- **Result:** Probability in [0, 1]. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.conformity_probability(0, 1, Inf, -2, 2)); fprintf('\n');
+  ```
+
+  ```text
+  0.9544997361
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `consensus_dersimonian_laird`
+
+**In plain words:** Finds a consensus value of several results with the DerSimonian-Laird method.
+
+- **Call:** `result = ricemath.gum.consensus_dersimonian_laird(values, uncertainties)` or `[result, err] = ricemath.gum.consensus_dersimonian_laird(values, uncertainties)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `values` | `double` or `single` | see text | Real vector of at least two finite values. |
+| `uncertainties` | `double` or `single` | see text | Real vector of standard uncertainties, same length, each greater than 0. |
+
+- **Result:** Column vector `[mean; uncertainty of the mean; tau squared]`. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.consensus_dersimonian_laird([10 12 11], [0.5 0.5 0.5])); fprintf('\n');
+  ```
+
+  ```text
+  11 0.5773502692 0.75
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `consensus_mandel_paule`
+
+**In plain words:** Finds a consensus value of several results with the Mandel-Paule method.
+
+- **Call:** `result = ricemath.gum.consensus_mandel_paule(values, uncertainties)` or `[result, err] = ricemath.gum.consensus_mandel_paule(values, uncertainties)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `values` | `double` or `single` | see text | Real vector of at least two finite values. |
+| `uncertainties` | `double` or `single` | see text | Real vector of standard uncertainties, same length, each greater than 0. |
+
+- **Result:** Column vector `[mean; uncertainty of the mean; tau squared]`. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.consensus_mandel_paule([10 12 11], [0.5 0.5 0.5])); fprintf('\n');
+  ```
+
+  ```text
+  11 0.5773502692 0.75
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `consistency_chi_square`
+
+**In plain words:** Tests whether several results agree with each other.
+
+- **Call:** `result = ricemath.gum.consistency_chi_square(values, uncertainties)` or `[result, err] = ricemath.gum.consistency_chi_square(values, uncertainties)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `values` | `double` or `single` | see text | Real vector of at least two finite values. |
+| `uncertainties` | `double` or `single` | see text | Real vector of standard uncertainties, same length, each greater than 0. |
+
+- **Result:** Column vector `[chi square; degrees of freedom; p value]`. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.consistency_chi_square([10 12 11], [0.5 0.5 0.5])); fprintf('\n');
+  ```
+
+  ```text
+  8 2 0.01831563889
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `consumer_risk`
+
+**In plain words:** Gives the consumer risk of a measurement process.
+
+- **Call:** `result = ricemath.gum.consumer_risk(y0, u0, lower, upper, a_lower, a_upper, u_m)` or `[result, err] = ricemath.gum.consumer_risk(y0, u0, lower, upper, a_lower, a_upper, u_m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `y0` | `double` or `single` | see text | Prior estimate of the value, finite. |
+| `u0` | `double` or `single` | see text | Prior standard uncertainty, greater than 0. |
+| `lower` | `double` or `single` | see text | Lower tolerance limit. |
+| `upper` | `double` or `single` | see text | Upper tolerance limit, above lower. |
+| `a_lower` | `double` or `single` | see text | Lower acceptance limit; NaN means no limit. |
+| `a_upper` | `double` or `single` | see text | Upper acceptance limit; NaN means no limit. |
+| `u_m` | `double` or `single` | see text | Standard uncertainty of the measurement, greater than 0. |
+
+- **Result:** Risk in [0, 1]. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.consumer_risk(0, 1, -2, 2, -2, 2, 0.5)); fprintf('\n');
+  ```
+
+  ```text
+  0.01238874931
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `degree_of_equivalence`
+
+**In plain words:** Gives the degree of equivalence of a result to a reference value.
+
+- **Call:** `result = ricemath.gum.degree_of_equivalence(x, u_x, x_ref, u_ref, covariance)` or `[result, err] = ricemath.gum.degree_of_equivalence(x, u_x, x_ref, u_ref, covariance)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | `double` or `single` | see text | Result, finite. |
+| `u_x` | `double` or `single` | see text | Standard uncertainty of the result, at least 0. |
+| `x_ref` | `double` or `single` | see text | Reference value, finite. |
+| `u_ref` | `double` or `single` | see text | Standard uncertainty of the reference, at least 0. |
+| `covariance` | `double` or `single` | see text | Covariance of the result and the reference, finite. |
+
+- **Result:** Column vector `[d; u_d; 2 u_d]`. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.degree_of_equivalence(1.514, 1.745, 4.742, 1.778, 0.088582)); fprintf('\n');
+  ```
+
+  ```text
+  -3.228 2.455431734 4.910863468
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `degree_of_equivalence_to_weighted_mean`
+
+**In plain words:** Gives the degree of equivalence of one result to the weighted mean of all results.
+
+- **Call:** `result = ricemath.gum.degree_of_equivalence_to_weighted_mean(values, uncertainties, i)` or `[result, err] = ricemath.gum.degree_of_equivalence_to_weighted_mean(values, uncertainties, i)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `values` | `double` or `single` | see text | Real vector of at least two finite values. |
+| `uncertainties` | `double` or `single` | see text | Real vector of standard uncertainties, same length, each greater than 0. |
+| `i` | `double` or `single` | see text | Integer index of the result, from 0 (zero), less than the number of values. |
+
+- **Result:** Column vector `[d; u_d; 2 u_d]`. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.degree_of_equivalence_to_weighted_mean([10 12 11], [0.5 0.5 0.5], 0)); fprintf('\n');
+  ```
+
+  ```text
+  -1 0.4082482905 0.8164965809
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `en_number`
+
+**In plain words:** Gives the En number from expanded uncertainties.
+
+- **Call:** `result = ricemath.gum.en_number(x, expanded_u_x, x_ref, expanded_u_ref)` or `[result, err] = ricemath.gum.en_number(x, expanded_u_x, x_ref, expanded_u_ref)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | `double` or `single` | see text | Result, finite. |
+| `expanded_u_x` | `double` or `single` | see text | Expanded uncertainty of the result, at least 0. |
+| `x_ref` | `double` or `single` | see text | Reference value, finite. |
+| `expanded_u_ref` | `double` or `single` | see text | Expanded uncertainty of the reference, at least 0. |
+
+- **Result:** Unitless score. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.en_number(10.3, 0.2, 10, 0.1)); fprintf('\n');
+  ```
+
+  ```text
+  1.341640786
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `guard_band_simple`
+
+**In plain words:** Gives a guard band width as a multiple of the expanded uncertainty.
+
+- **Call:** `result = ricemath.gum.guard_band_simple(expanded_uncertainty, multiplier)` or `[result, err] = ricemath.gum.guard_band_simple(expanded_uncertainty, multiplier)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `expanded_uncertainty` | `double` or `single` | see text | Expanded uncertainty, at least 0. |
+| `multiplier` | `double` or `single` | see text | Multiplier, finite. |
+
+- **Result:** Guard band width. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.guard_band_simple(0.5, 1)); fprintf('\n');
+  ```
+
+  ```text
+  0.5
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `measurement_capability_index`
+
+**In plain words:** Gives the measurement capability index of a tolerance.
+
+- **Call:** `result = ricemath.gum.measurement_capability_index(lower, upper, u)` or `[result, err] = ricemath.gum.measurement_capability_index(lower, upper, u)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `lower` | `double` or `single` | see text | Lower tolerance limit, finite. |
+| `upper` | `double` or `single` | see text | Upper tolerance limit, finite, above lower. |
+| `u` | `double` or `single` | see text | Standard uncertainty, greater than 0. |
+
+- **Result:** Unitless index. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.measurement_capability_index(-2, 2, 0.5)); fprintf('\n');
+  ```
+
+  ```text
+  2
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `nonconformance_probability`
+
+**In plain words:** Gives the probability that the true value is outside the tolerance limits.
+
+- **Call:** `result = ricemath.gum.nonconformance_probability(y, u, nu, lower, upper)` or `[result, err] = ricemath.gum.nonconformance_probability(y, u, nu, lower, upper)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `y` | `double` or `single` | see text | Measured value, finite. |
+| `u` | `double` or `single` | see text | Standard uncertainty, greater than 0. |
+| `nu` | `double` or `single` | see text | Degrees of freedom, greater than 0; Inf gives the normal distribution. |
+| `lower` | `double` or `single` | see text | Lower tolerance limit. |
+| `upper` | `double` or `single` | see text | Upper tolerance limit, above lower. |
+
+- **Result:** Probability in [0, 1]. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.nonconformance_probability(13.4, 1, Inf, -2, 2)); fprintf('\n');
+  ```
+
+  ```text
+  1
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `pairwise_degree_of_equivalence`
+
+**In plain words:** Gives the degree of equivalence of two independent results.
+
+- **Call:** `result = ricemath.gum.pairwise_degree_of_equivalence(x_i, u_i, x_j, u_j)` or `[result, err] = ricemath.gum.pairwise_degree_of_equivalence(x_i, u_i, x_j, u_j)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `x_i` | `double` or `single` | see text | First result, finite. |
+| `u_i` | `double` or `single` | see text | Standard uncertainty of the first result, at least 0. |
+| `x_j` | `double` or `single` | see text | Second result, finite. |
+| `u_j` | `double` or `single` | see text | Standard uncertainty of the second result, at least 0. |
+
+- **Result:** Column vector `[d; u_d; 2 u_d]`. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.pairwise_degree_of_equivalence(1.514, 1.745, 4.742, 1.778)); fprintf('\n');
+  ```
+
+  ```text
+  -3.228 2.491246475 4.98249295
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `producer_risk`
+
+**In plain words:** Gives the producer risk of a measurement process.
+
+- **Call:** `result = ricemath.gum.producer_risk(y0, u0, lower, upper, a_lower, a_upper, u_m)` or `[result, err] = ricemath.gum.producer_risk(y0, u0, lower, upper, a_lower, a_upper, u_m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `y0` | `double` or `single` | see text | Prior estimate of the value, finite. |
+| `u0` | `double` or `single` | see text | Prior standard uncertainty, greater than 0. |
+| `lower` | `double` or `single` | see text | Lower tolerance limit. |
+| `upper` | `double` or `single` | see text | Upper tolerance limit, above lower. |
+| `a_lower` | `double` or `single` | see text | Lower acceptance limit; NaN means no limit. |
+| `a_upper` | `double` or `single` | see text | Upper acceptance limit; NaN means no limit. |
+| `u_m` | `double` or `single` | see text | Standard uncertainty of the measurement, greater than 0. |
+
+- **Result:** Risk in [0, 1]. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.producer_risk(0, 1, -2, 2, -2, 2, 0.5)); fprintf('\n');
+  ```
+
+  ```text
+  0.04052675553
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `score_class`
+
+**In plain words:** Puts a score in a class.
+
+- **Call:** `result = ricemath.gum.score_class(score, kind)` or `[result, err] = ricemath.gum.score_class(score, kind)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `score` | `double` or `single` | see text | Score, finite. |
+| `kind` | `double` or `single` | see text | Integer: 0 En, 1 zeta, 2 z, 3 z prime. |
+
+- **Result:** Class: 0 satisfactory, 1 questionable, 2 unsatisfactory. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.score_class(2.5, 2)); fprintf('\n');
+  ```
+
+  ```text
+  1
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `test_uncertainty_ratio`
+
+**In plain words:** Gives the test uncertainty ratio of a tolerance.
+
+- **Call:** `result = ricemath.gum.test_uncertainty_ratio(lower, upper, expanded_uncertainty)` or `[result, err] = ricemath.gum.test_uncertainty_ratio(lower, upper, expanded_uncertainty)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `lower` | `double` or `single` | see text | Lower tolerance limit, finite. |
+| `upper` | `double` or `single` | see text | Upper tolerance limit, finite, above lower. |
+| `expanded_uncertainty` | `double` or `single` | see text | Expanded uncertainty, greater than 0. |
+
+- **Result:** Unitless ratio. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.test_uncertainty_ratio(-2, 2, 0.5)); fprintf('\n');
+  ```
+
+  ```text
+  4
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `z_prime_score`
+
+**In plain words:** Gives the z prime score of a result.
+
+- **Call:** `result = ricemath.gum.z_prime_score(x, assigned, sigma_pt, u_assigned)` or `[result, err] = ricemath.gum.z_prime_score(x, assigned, sigma_pt, u_assigned)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | `double` or `single` | see text | Result, finite. |
+| `assigned` | `double` or `single` | see text | Assigned value, finite. |
+| `sigma_pt` | `double` or `single` | see text | Standard deviation for proficiency assessment, greater than 0. |
+| `u_assigned` | `double` or `single` | see text | Standard uncertainty of the assigned value, at least 0. |
+
+- **Result:** Unitless score. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.z_prime_score(1.514, 4.742, 1.745, 1.778)); fprintf('\n');
+  ```
+
+  ```text
+  -1.295736906
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `z_score`
+
+**In plain words:** Gives the z score of a result.
+
+- **Call:** `result = ricemath.gum.z_score(x, assigned, sigma_pt)` or `[result, err] = ricemath.gum.z_score(x, assigned, sigma_pt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | `double` or `single` | see text | Result, finite. |
+| `assigned` | `double` or `single` | see text | Assigned value, finite. |
+| `sigma_pt` | `double` or `single` | see text | Standard deviation for proficiency assessment, greater than 0. |
+
+- **Result:** Unitless score. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.z_score(1.514, 4.742, 1.745)); fprintf('\n');
+  ```
+
+  ```text
+  -1.849856734
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `zeta_score`
+
+**In plain words:** Gives the zeta score of a result.
+
+- **Call:** `result = ricemath.gum.zeta_score(x, u_x, x_ref, u_ref)` or `[result, err] = ricemath.gum.zeta_score(x, u_x, x_ref, u_ref)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | `double` or `single` | see text | Result, finite. |
+| `u_x` | `double` or `single` | see text | Standard uncertainty of the result, at least 0. |
+| `x_ref` | `double` or `single` | see text | Reference value, finite. |
+| `u_ref` | `double` or `single` | see text | Standard uncertainty of the reference, at least 0. |
+
+- **Result:** Unitless score. Precision follows the inputs: `double` gives `double`, a `single` input gives `single`.
+- **Errors:** `ricemath:gum:invalid_input` when an input is outside the limits in the Inputs table; `ricemath:gum:no_value` when the inputs are valid but the result does not exist. Correct the input, or use the two-output form `[result, err] = ...` to read `err.kind_name`, `err.field` and `err.reason`.
+- **Example:**
+
+  ```matlab
+  fprintf('%.10g ', ricemath.gum.zeta_score(1.514, 1.745, 4.742, 1.778)); fprintf('\n');
+  ```
+
+  ```text
+  -1.295736906
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
 ## Errors
 
 - Each C failure throws an error with one of these identifiers: `ricemath:gum:invalid_input`, `ricemath:gum:no_value`, `ricemath:gum:no_convergence`, `ricemath:gum:null_pointer`, `ricemath:gum:panic`, `ricemath:gum:unknown_error`.
@@ -1470,5 +2054,4 @@ builder is for Octave; MATLAB uses the source paths and its own MEX binary.
 
 ## Conformity and comparison
 
-MATLAB and Octave does not have the conformity and comparison functions yet. The C library has them. The next row adds them to MATLAB and Octave.
-Use the C library, Python, R, C#, Java or Fortran for these functions now.
+MATLAB and Octave have all conformity and comparison functions of the C library: the acceptance, guard band, decision, risk and capability functions, the scores, the degrees of equivalence and the consensus functions. Each one has a section in the list above. A function with a short result (for example `acceptance_limits`) returns a column vector; the section names the order. Pass the rule of `conformity_decision` and the kind of `score_class` as integers.
