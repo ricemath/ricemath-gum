@@ -23,11 +23,7 @@ DECLARATION = re.compile(r"^[A-Za-z_][\w \*]*?\b(rm_gum_\w+)\(", re.MULTILINE)
 
 def names() -> list[str]:
     """Return the exported function names of the header, in header order."""
-    found: list[str] = []
-    for name in DECLARATION.findall(HEADER.read_text(encoding="utf-8")):
-        if name not in found:
-            found.append(name)
-    return found
+    return list(dict.fromkeys(DECLARATION.findall(HEADER.read_text(encoding="utf-8"))))
 
 
 def render(functions: list[str]) -> str:

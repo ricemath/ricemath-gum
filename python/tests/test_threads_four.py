@@ -38,7 +38,7 @@ def test_four_threads_equal_one_thread_bits() -> None:
 
 def test_import_keeps_gil_off() -> None:
     """Given the GIL is off before the import, when pyrmathgum loads, then it is still off."""
-    run = subprocess.run(  # noqa: S603
+    run = subprocess.run(
         [sys.executable, "-c", CHECK],
         capture_output=True,
         text=True,

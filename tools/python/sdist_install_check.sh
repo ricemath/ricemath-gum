@@ -64,8 +64,8 @@ site = sys.argv[1]
 module = _native.module_file()
 if module is None or not str(module).startswith(site):
     sys.exit(f"the pyo3 module file is not in the install: {module}")
-if _native.LOADED_FROM != str(module):
-    sys.exit(f"the ctypes layer loaded {_native.LOADED_FROM!r}, not the module file {module}")
+if _native.LIB._name != str(module):
+    sys.exit(f"the ctypes layer loaded {_native.LIB._name!r}, not the module file {module}")
 if not str(pyrmathgum.__file__).startswith(site):
     sys.exit(f"pyrmathgum is not from the install: {pyrmathgum.__file__}")
 PYTHON

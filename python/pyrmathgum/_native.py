@@ -166,4 +166,3 @@ def load() -> ctypes.CDLL:
 
 
 LIB = load()
-LOADED_FROM = getattr(LIB, "_name", "")
