@@ -12,6 +12,8 @@ import datetime as dt
 import itertools
 import pathlib
 import platform
+from itertools import starmap
+from typing import Any
 
 import mpmath as mp  # pyright: ignore[reportMissingImports]
 import numpy as np
@@ -22,7 +24,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 INF = float("inf")
 NAN = float("nan")
 N_GL = 16
-Num = float | mp.mpf
+type MPF = Any
+type Num = float | MPF
 Tol = tuple[str, str, str]
 DIGITS = 80
 RISK_DIGITS = 30
@@ -33,7 +36,7 @@ def num(v: Num) -> str:
     return repr(float(v))
 
 
-def tcdf(x: Num, nu: Num) -> mp.mpf:
+def tcdf(x: Num, nu: Num) -> MPF:
     """Student t distribution function (normal for nu = inf), from the lower tail."""
     if nu == mp.inf:
         return mp.ncdf(x)
@@ -45,19 +48,19 @@ def tcdf(x: Num, nu: Num) -> mp.mpf:
     return tail if x <= 0 else 1 - tail
 
 
-def conf(args: tuple[Num, ...]) -> mp.mpf:
+def conf(args: tuple[Num, ...]) -> MPF:
     """Probability of the true value inside the tolerance: args y, u, nu, lower, upper."""
     y, u, nu, lo, hi = (mp.mpf(v) for v in args)
     return tcdf((hi - y) / u, nu) - tcdf((lo - y) / u, nu)
 
 
-def nonconf(args: tuple[Num, ...]) -> mp.mpf:
+def nonconf(args: tuple[Num, ...]) -> MPF:
     """Probability of the true value outside the tolerance, from the two tails."""
     y, u, nu, lo, hi = (mp.mpf(v) for v in args)
     return tcdf((lo - y) / u, nu) + tcdf(-(hi - y) / u, nu)
 
 
-def accept_limits(lo: Num, hi: Num, u: Num, p: Num) -> tuple[mp.mpf, mp.mpf]:
+def accept_limits(lo: Num, hi: Num, u: Num, p: Num) -> tuple[MPF, MPF]:
     """Return the acceptance limits (A_L, A_U) for a minimum probability p (normal)."""
     lo, hi, u, p = (mp.mpf(v) for v in (lo, hi, u, p))
     z = mp.sqrt(2) * mp.erfinv(2 * p - 1)
@@ -68,7 +71,7 @@ def accept_limits(lo: Num, hi: Num, u: Num, p: Num) -> tuple[mp.mpf, mp.mpf]:
     if lo == -mp.inf:
         return -mp.inf, hi - z * u
 
-    def gap(y: mp.mpf) -> mp.mpf:
+    def gap(y: MPF) -> MPF:
         return conf((y, u, mp.inf, lo, hi)) - p
 
     a_hi = mp.findroot(
@@ -77,20 +80,20 @@ def accept_limits(lo: Num, hi: Num, u: Num, p: Num) -> tuple[mp.mpf, mp.mpf]:
     return lo + hi - a_hi, a_hi
 
 
-def risks(args: tuple[Num, ...]) -> tuple[mp.mpf, mp.mpf]:
+def risks(args: tuple[Num, ...]) -> tuple[MPF, MPF]:
     """Consumer and producer risk by quadrature: y0 u0 lower upper a_lower a_upper u_m."""
     y0, u0, lo, hi, al, ah, um = (mp.mpf(v) for v in args)
 
-    def accepted(e: mp.mpf) -> mp.mpf:
+    def accepted(e: MPF) -> MPF:
         return mp.ncdf((ah - e) / um) - mp.ncdf((al - e) / um)
 
-    def rejected(e: mp.mpf) -> mp.mpf:
+    def rejected(e: MPF) -> MPF:
         return 1 - accepted(e)
 
     pts = sorted({p for p in (lo, hi, al, ah, y0) if abs(p) != mp.inf})
     ends = [-mp.inf, *pts, mp.inf]
 
-    def integral(fn: object, *, inside: bool) -> mp.mpf:
+    def integral(fn: object, *, inside: bool) -> MPF:
         total = mp.mpf(0)
         for a, b in itertools.pairwise(ends):
             if b == mp.inf:
@@ -100,7 +103,7 @@ def risks(args: tuple[Num, ...]) -> tuple[mp.mpf, mp.mpf]:
             else:
                 mid = (a + b) / 2
             if (lo <= mid <= hi) == inside:
-                knots = [a, b] if abs(a) == mp.inf or abs(b) == mp.inf else [a, (a + b) / 2, b]
+                knots = [a, b] if mp.inf in (abs(a), abs(b)) else [a, (a + b) / 2, b]
                 total += mp.quad(lambda e: mp.npdf(e, y0, u0) * fn(e), knots)  # type: ignore[operator]
         return total
 
@@ -110,7 +113,7 @@ def risks(args: tuple[Num, ...]) -> tuple[mp.mpf, mp.mpf]:
 def fmt(vals: list[Num]) -> str:
     """Comma separated outputs, 40 digits."""
     return ",".join(
-        mp.nstr(v, 40) if abs(v) != mp.inf else ("inf" if v > 0 else "-inf") for v in vals
+        str(mp.nstr(v, 40)) if abs(v) != mp.inf else ("inf" if v > 0 else "-inf") for v in vals
     )
 
 
@@ -219,24 +222,28 @@ def limit_rows() -> list[str]:
         )
     for lo, hi, u in ((-2.0, 2.0, 0.5), (0.0, 1.0, 0.01), (-5.0, 5.0, 1.0)):
         width = mp.mpf(hi) - lo
-        out.append(
-            row(
-                "measurement_capability_index",
-                (lo, hi, u),
-                (fmt([width / (4 * mp.mpf(u))]), "-"),
-                ("rel", "1e-14", "1e-5"),
+        out.extend(
+            (
+                row(
+                    "measurement_capability_index",
+                    (lo, hi, u),
+                    (fmt([width / (4 * mp.mpf(u))]), "-"),
+                    ("rel", "1e-14", "1e-5"),
+                ),
+                row(
+                    "test_uncertainty_ratio",
+                    (lo, hi, u),
+                    (fmt([width / (2 * mp.mpf(u))]), "-"),
+                    ("rel", "1e-14", "1e-5"),
+                ),
             )
         )
-        out.append(
-            row(
-                "test_uncertainty_ratio",
-                (lo, hi, u),
-                (fmt([width / (2 * mp.mpf(u))]), "-"),
-                ("rel", "1e-14", "1e-5"),
-            )
+    out.extend(
+        (
+            bad_row("acceptance_limits", (-0.1, 0.1, 1.0, 0.95), "NoValue"),
+            bad_row("acceptance_limits_guarded", (-1.0, 1.0, 1.5), "w"),
         )
-    out.append(bad_row("acceptance_limits", (-0.1, 0.1, 1.0, 0.95), "NoValue"))
-    out.append(bad_row("acceptance_limits_guarded", (-1.0, 1.0, 1.5), "w"))
+    )
     return out
 
 
@@ -267,7 +274,7 @@ def decision_rows() -> list[str]:
             row(
                 "decision",
                 (y, u, lo, hi, rule, par),
-                (letter + mp.nstr(pr, 40), "-"),
+                (letter + str(mp.nstr(pr, 40)), "-"),
                 ("abs", "4e-14", "4e-6"),
             )
         )
@@ -296,8 +303,12 @@ def risk_rows() -> list[str]:
         for raw in cases:
             args = tuple(float(a) for a in raw)
             consumer, producer = risks(args)
-            out.append(row("consumer_risk", args, (fmt([consumer]), "-"), tol))
-            out.append(row("producer_risk", args, (fmt([producer]), "-"), tol))
+            out.extend(
+                (
+                    row("consumer_risk", args, (fmt([consumer]), "-"), tol),
+                    row("producer_risk", args, (fmt([producer]), "-"), tol),
+                )
+            )
     return out
 
 
@@ -354,7 +365,7 @@ def nodes() -> str:
         f"pub(crate) const GL_NODES: [f64; {N_GL // 2}] = [",
     ]
 
-    def leg(t: mp.mpf) -> mp.mpf:
+    def leg(t: MPF) -> MPF:
         return mp.legendre(N_GL, t)
 
     with mp.workdps(50):
@@ -379,7 +390,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
     args = parser.parse_args()
-    mp.mp.dps = DIGITS
+    mp.workdps(DIGITS).__enter__()
     head = [
         (
             f"# gen_conformity.py v1; Python {platform.python_version()}; mpmath {mp.__version__}; "
@@ -389,7 +400,7 @@ def main() -> None:
         "# fn, args, error, O, X, mode, tol f64, tol f32",
     ]
     data = [*prob_rows(), *limit_rows(), *decision_rows(), *risk_rows()]
-    data += [bad_row(f, a, e) for f, a, e in BAD]
+    data += starmap(bad_row, BAD)
     table = "\n".join([*head, *data]) + "\n"
     (ROOT / "tests" / "data" / "conformity.tsv").write_text(table, encoding="utf-8")
     (ROOT / "src" / "conformity_nodes.rs").write_text(nodes(), encoding="utf-8")
