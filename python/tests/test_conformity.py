@@ -57,16 +57,15 @@ def test_conformity_rows() -> None:
 def test_comparison_rows() -> None:
     """Each comparison row agrees within 1e-12 relative; error rows raise."""
     ok = errs = 0
-    for line in (DATA / "comparison.tsv").read_text().splitlines()[1:]:
-        if line.startswith("#"):
-            continue
+    rows = [r for r in (DATA / "comparison.tsv").read_text().splitlines() if not r.startswith("#")]
+    for line in rows[1:]:
         f = line.split("\t")
         p, q, i = nums(f[2]), nums(f[3]), int(f[4])
         fn = getattr(g, f[0])
         call = {
             "score_class": lambda: fn(p[0], f[1]),
             "degree_of_equivalence_to_weighted_mean": lambda: fn(p, q, i),
-        }.get(f[0], lambda: fn(p, q) if q else fn(*p))
+        }.get(f[0], (lambda: fn(p, q)) if f[0].startswith("cons") else (lambda: fn(*p)))
         if f[5] != "-":
             errs += 1
             with pytest.raises(g.NoValueError if f[5] == "NoValue" else g.InvalidInputError):
