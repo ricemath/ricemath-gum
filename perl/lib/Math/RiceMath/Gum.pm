@@ -18,6 +18,8 @@ use Math::RiceMath::Gum::Coverage;
 use Math::RiceMath::Gum::Summary;
 use Math::RiceMath::Gum::Welch;
 use Math::RiceMath::Gum::Budget;
+use Math::RiceMath::Gum::Conformity;
+use Math::RiceMath::Gum::Comparison;
 use Exporter 'import';
 our @EXPORT_OK = qw(
     effective_degrees_of_freedom type_b_degrees_of_freedom type_b_rectangular type_b_triangular type_b_arcsine type_b_trapezoidal type_b_curvilinear_trapezoidal
@@ -32,6 +34,8 @@ our @EXPORT_OK = qw(
     coverage_region_probability coverage_region_factor
     type_a_evaluation type_a_covariance_of_means type_a_correlation mc_summary
     gum_validation mc_multivariate_summary mc_coverage_region_factor
+    acceptance_limits acceptance_limits_guarded conformity_decision conformity_probability consumer_risk guard_band_simple measurement_capability_index nonconformance_probability producer_risk test_uncertainty_ratio
+    consensus_dersimonian_laird consensus_mandel_paule consistency_chi_square degree_of_equivalence degree_of_equivalence_to_weighted_mean en_number pairwise_degree_of_equivalence score_class z_prime_score z_score zeta_score
 );
 
 {
@@ -66,6 +70,8 @@ our @EXPORT_OK = qw(
         student_t_quantile                => 'StudentT',
         ( map { $_ => 'Summary' } @summary_names ),
         ( map { $_ => 'Coverage' } @coverage_names ),
+        ( map { $_ => 'Conformity' } qw(acceptance_limits acceptance_limits_guarded conformity_decision conformity_probability consumer_risk guard_band_simple measurement_capability_index nonconformance_probability producer_risk test_uncertainty_ratio) ),
+        ( map { $_ => 'Comparison' } qw(consensus_dersimonian_laird consensus_mandel_paule consistency_chi_square degree_of_equivalence degree_of_equivalence_to_weighted_mean en_number pairwise_degree_of_equivalence score_class z_prime_score z_score zeta_score) ),
     );
 
     for my $name (@EXPORT_OK) {
