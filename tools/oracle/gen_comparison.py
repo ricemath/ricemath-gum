@@ -12,6 +12,7 @@ import math
 import pathlib
 import platform
 import random
+from typing import cast
 from fractions import Fraction
 
 mp = importlib.import_module("mpmath")
@@ -43,8 +44,9 @@ def sqrt_frac(f: Fraction) -> object:
 def row(fn: str, variant: str, p: list[float], q: list[float], *tail: object) -> str:
     """One tab separated row; tail is (index, error, outputs)."""
     i, error, o = tail
-    return "\t".join([fn, variant, fl(p), fl(q), str(i), error,
-                      ",".join(num(v) for v in o) or "-"])
+    outputs = cast("list[object]", o)
+    return "\t".join([fn, variant, fl(p), fl(q), str(i), str(error),
+                      ",".join(num(v) for v in outputs) or "-"])
 
 
 def scores(rng: random.Random) -> list[str]:
