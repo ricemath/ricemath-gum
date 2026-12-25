@@ -19,7 +19,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 
 
 def fr(v: float) -> Fraction:
-    """The exact value of a float."""
+    """Return the exact value of a float."""
     return Fraction(v)
 
 
@@ -40,8 +40,9 @@ def sqrt_frac(f: Fraction) -> object:
     return mp.sqrt(mp.mpf(f.numerator) / f.denominator)
 
 
-def row(fn: str, variant: str, p: list[float], q: list[float], i: int, error: str,
-        o: list[object]) -> str:
+def row(
+    fn: str, variant: str, p: list[float], q: list[float], i: int, error: str, o: list[object],
+) -> str:
     """One tab separated row."""
     return "\t".join([fn, variant, fl(p), fl(q), str(i), error,
                       ",".join(num(v) for v in o) or "-"])
@@ -127,7 +128,8 @@ def consensus(x: list[float], u: list[float], label: str) -> list[str]:
 
     def big_f(t: object) -> object:
         wt = [1 / ((mp.mpf(a.numerator) / a.denominator) ** 2 + t) for a in fu]
-        m = sum(a * (mp.mpf(b.numerator) / b.denominator) for a, b in zip(wt, fx, strict=True)) / sum(wt)
+        m = sum(a * (mp.mpf(b.numerator) / b.denominator)
+                for a, b in zip(wt, fx, strict=True)) / sum(wt)
         return sum(a * (mp.mpf(b.numerator) / b.denominator - m) ** 2
                    for a, b in zip(wt, fx, strict=True)) - (n - 1)
 
@@ -139,7 +141,8 @@ def consensus(x: list[float], u: list[float], label: str) -> list[str]:
         t = mp.findroot(big_f, (mp.mpf(0), hi), solver="anderson", tol=mp.mpf(10) ** -50,
                         maxsteps=500)
     wt = [1 / ((mp.mpf(a.numerator) / a.denominator) ** 2 + t) for a in fu]
-    m = sum(a * (mp.mpf(b.numerator) / b.denominator) for a, b in zip(wt, fx, strict=True)) / sum(wt)
+    m = sum(a * (mp.mpf(b.numerator) / b.denominator)
+                for a, b in zip(wt, fx, strict=True)) / sum(wt)
     rows.append(row("consensus_mandel_paule", label, x, u, 0, "-",
                     [m, mp.sqrt(1 / sum(wt)), t]))
     # degree of equivalence to the weighted mean, for every index of the first 3 cases
@@ -156,7 +159,7 @@ def main(date: str) -> None:
     """Write tests/data/comparison.tsv."""
     rng = random.Random(1262026)
     lines = [f"# gen_comparison.py v1; date {date}; Python {platform.python_version()}",
-             f"# mpmath {importlib.metadata.version('mpmath')}; precision 60 digits; exact fractions",
+             f"# mpmath {importlib.metadata.version('mpmath')}; precision 60 digits; fractions",
              "# tolerance: 1e-12 relative (f64), 1e-4 relative (f32, scores only); tau2 = 0 exact",
              "function\tvariant\tp\tq\ti\terror\to"]
     lines += scores(rng)
