@@ -220,13 +220,13 @@ def self_test() -> int:
     assert function_headers("## A\n### a_b\nx\n### decision\n") == ["a_b", "decision"]
     ref2 = {"ab": PLAIN + " Ab.", "decision": PLAIN + " Decides."}
     page = "### ab\n" + ref2["ab"] + "\n### conformity_decision\n" + ref2["decision"] + "\n"
-    assert check_coverage("j.md", page, ["a_b", "decision"], ref2) == []
+    assert not check_coverage("j.md", page, ["a_b", "decision"], ref2)
     assert check_coverage("j.md", page.replace("### ab\n", "### cd\n"), ["a_b", "decision"], ref2)
     assert check_coverage("j.md", page.replace("Decides", "Chooses"), ["a_b", "decision"], ref2)
     assert check_coverage("j.md", page + "Not in this language: a_b\n", ["a_b", "decision"], ref2)
     gone = page.replace("### ab\n" + ref2["ab"] + "\n", "")
     assert check_coverage("j.md", gone, ["a_b", "decision"], ref2)
-    assert check_coverage("j.md", gone + "Not in this language: `a_b`.\n", ["a_b", "decision"], ref2) == []
+    assert not check_coverage("j.md", gone + "Not in this language: `a_b`.\n", ["a_b", "decision"], ref2)
     assert public_functions("pub use a::{x_y, Foo, sample};") == ["sample", "x_y"]
     print("check_pages self-test: OK")
     return 0
