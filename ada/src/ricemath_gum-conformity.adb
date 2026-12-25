@@ -18,6 +18,8 @@ package body Ricemath_Gum.Conformity is
        then St.Student_T_Cdf (X, Nu)
        else Nm.Normal_Cdf (X));
 
+   function Phi (X : Real) return Real;
+
    function Phi (X : Real) return Real is
       Got : constant Real_Result := Nm.Normal_Cdf (X);
    begin
@@ -49,6 +51,9 @@ package body Ricemath_Gum.Conformity is
        then R.Fail ("lower", "limits must be finite and lower below upper")
        else Ok);
 
+   function Check_Inputs
+     (Y, U, Nu, Lower, Upper : Real) return Real_Result;
+
    function Check_Inputs (Y, U, Nu, Lower, Upper : Real) return Real_Result
    is
       Got : Real_Result;
@@ -69,6 +74,8 @@ package body Ricemath_Gum.Conformity is
 
    --  The probability between the standardised limits A < B, in the
    --  nearer tail.
+   function Between (A, B, Nu : Real) return Real_Result;
+
    function Between (A, B, Nu : Real) return Real_Result is
       X, Y : Real_Result;
    begin
@@ -121,6 +128,8 @@ package body Ricemath_Gum.Conformity is
 
    --  The largest Y above the midpoint with normal probability P, by
    --  bisection.
+   function Upper_Root (Lower, Upper, U, P : Real) return Real;
+
    function Upper_Root (Lower, Upper, U, P : Real) return Real is
       Lo  : Real := (Lower + Upper) * 0.5;
       Hi  : Real := Upper + 50.0 * U;
@@ -294,27 +303,29 @@ package body Ricemath_Gum.Conformity is
    --  The 16-point Gauss-Legendre rule on [-1, 1]: the positive nodes and
    --  the weights of their pairs.
    Nodes   : constant array (1 .. 8) of Long_Float :=
-     (0.095_012_509_837_637_44,
+     [0.095_012_509_837_637_44,
       0.281_603_550_779_258_9,
       0.458_016_777_657_227_37,
       0.617_876_244_402_643_8,
       0.755_404_408_355_003,
       0.865_631_202_387_831_8,
       0.944_575_023_073_232_6,
-      0.989_400_934_991_649_9);
+      0.989_400_934_991_649_9];
    Weights : constant array (1 .. 8) of Long_Float :=
-     (0.189_450_610_455_068_5,
+     [0.189_450_610_455_068_5,
       0.182_603_415_044_923_58,
       0.169_156_519_395_002_54,
       0.149_595_988_816_576_74,
       0.124_628_971_255_533_88,
       0.095_158_511_682_492_79,
       0.062_253_523_938_647_894,
-      0.027_152_459_411_754_096);
+      0.027_152_459_411_754_096];
 
    type Risk_Setup is record
       Y0, U0, A_Lower, A_Upper, U_M : Real;
    end record;
+
+   function Density (S : Risk_Setup; Eta : Real) return Real;
 
    function Density (S : Risk_Setup; Eta : Real) return Real is
       Z : constant Real := (Eta - S.Y0) / S.U0;
@@ -324,6 +335,8 @@ package body Ricemath_Gum.Conformity is
 
    function Rejected (S : Risk_Setup; Eta : Real) return Real
    is (Phi ((S.A_Lower - Eta) / S.U_M) + Phi (-(S.A_Upper - Eta) / S.U_M));
+
+   function Accepted (S : Risk_Setup; Eta : Real) return Real;
 
    function Accepted (S : Risk_Setup; Eta : Real) return Real is
       P : constant Real_Result :=
@@ -335,6 +348,10 @@ package body Ricemath_Gum.Conformity is
 
    --  The integral of g0 times the probability of rejection (Inside) or
    --  of acceptance from From to To in panels of width at most H_Max.
+   function Panels
+     (S : Risk_Setup; From, To, H_Max : Real; Inside : Boolean)
+      return Real_Result;
+
    function Panels
      (S : Risk_Setup; From, To, H_Max : Real; Inside : Boolean)
       return Real_Result
@@ -387,6 +404,10 @@ package body Ricemath_Gum.Conformity is
       end loop;
       return R.Success_Of (Total);
    end Panels;
+
+   function Risk
+     (Y0, U0, Lower, Upper, A_Lower, A_Upper, U_M : Real; Inside : Boolean)
+      return Real_Result;
 
    function Risk
      (Y0, U0, Lower, Upper, A_Lower, A_Upper, U_M : Real; Inside : Boolean)
