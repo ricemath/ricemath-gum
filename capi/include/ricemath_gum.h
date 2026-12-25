@@ -224,13 +224,13 @@ int32_t rm_gum_z_prime_score_f32(float x, float assigned, float sigma_pt, float 
 /* Score class; kind 0 En, 1 zeta, 2 z, 3 z prime; out 0 satisfactory, 1 questionable, 2 unsatisfactory. */
 int32_t rm_gum_score_class(double score, int32_t kind, int32_t *out, rm_gum_error_detail *detail);
 int32_t rm_gum_score_class_f32(float score, int32_t kind, int32_t *out, rm_gum_error_detail *detail);
-/* Degree of equivalence; out holds d, u_d and 2 u_d. */
+/* Degree of equivalence; out holds d, `u_d` and 2 `u_d`. */
 int32_t rm_gum_degree_of_equivalence(double x, double u_x, double x_ref, double u_ref, double covariance, double *out, rm_gum_error_detail *detail);
 int32_t rm_gum_degree_of_equivalence_f32(float x, float u_x, float x_ref, float u_ref, float covariance, float *out, rm_gum_error_detail *detail);
-/* Pairwise degree of equivalence; out holds d, u_d and 2 u_d. */
+/* Pairwise degree of equivalence; out holds d, `u_d` and 2 `u_d`. */
 int32_t rm_gum_pairwise_degree_of_equivalence(double x_i, double u_i, double x_j, double u_j, double *out, rm_gum_error_detail *detail);
 int32_t rm_gum_pairwise_degree_of_equivalence_f32(float x_i, float u_i, float x_j, float u_j, float *out, rm_gum_error_detail *detail);
-/* Degree of equivalence to the weighted mean; out holds d, u_d and 2 u_d. */
+/* Degree of equivalence to the weighted mean; out holds d, `u_d` and 2 `u_d`. */
 int32_t rm_gum_degree_of_equivalence_to_weighted_mean(const double *values, size_t values_len, const double *uncertainties, size_t uncertainties_len, size_t i, double *out, rm_gum_error_detail *detail);
 int32_t rm_gum_degree_of_equivalence_to_weighted_mean_f32(const float *values, size_t values_len, const float *uncertainties, size_t uncertainties_len, size_t i, float *out, rm_gum_error_detail *detail);
 /* Consistency chi square; out holds chi square, degrees of freedom and p. */
