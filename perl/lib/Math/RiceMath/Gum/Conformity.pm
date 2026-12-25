@@ -61,7 +61,8 @@ sub _between {
 }
 
 sub conformity_probability {
-    my ( $y, $u, $nu, $lower, $upper ) = map { $R->($_) } @_;
+    my ( $y, $u, $nu, $lower, $upper ) = @_;
+    ( $y, $u, $nu, $lower, $upper ) = map { $R->($_) } ( $y, $u, $nu, $lower, $upper );
     $BAD->( 'y', 'must be finite' ) if !$FINITE->($y);
     _positive( 'u', $u );
     _check_dof($nu);
@@ -70,7 +71,8 @@ sub conformity_probability {
 }
 
 sub nonconformance_probability {
-    my ( $y, $u, $nu, $lower, $upper ) = map { $R->($_) } @_;
+    my ( $y, $u, $nu, $lower, $upper ) = @_;
+    ( $y, $u, $nu, $lower, $upper ) = map { $R->($_) } ( $y, $u, $nu, $lower, $upper );
     $BAD->( 'y', 'must be finite' ) if !$FINITE->($y);
     _positive( 'u', $u );
     _check_dof($nu);
@@ -93,7 +95,8 @@ sub _upper_root {
 }
 
 sub acceptance_limits {
-    my ( $lower, $upper, $u, $p ) = map { $R->($_) } @_;
+    my ( $lower, $upper, $u, $p ) = @_;
+    ( $lower, $upper, $u, $p ) = map { $R->($_) } ( $lower, $upper, $u, $p );
     _limits( $lower, $upper );
     _positive( 'u', $u );
     _check_probability( 'min_probability', $p );
@@ -109,7 +112,8 @@ sub acceptance_limits {
 }
 
 sub guard_band_simple {
-    my ( $expanded_uncertainty, $multiplier ) = map { $R->($_) } @_;
+    my ( $expanded_uncertainty, $multiplier ) = @_;
+    ( $expanded_uncertainty, $multiplier ) = map { $R->($_) } ( $expanded_uncertainty, $multiplier );
     $BAD->( 'expanded_uncertainty', 'must be finite and at least 0' )
         if !$FINITE->($expanded_uncertainty) || $expanded_uncertainty < 0;
     $BAD->( 'multiplier', 'must be finite' ) if !$FINITE->($multiplier);
@@ -117,7 +121,8 @@ sub guard_band_simple {
 }
 
 sub acceptance_limits_guarded {
-    my ( $lower, $upper, $w ) = map { $R->($_) } @_;
+    my ( $lower, $upper, $w ) = @_;
+    ( $lower, $upper, $w ) = map { $R->($_) } ( $lower, $upper, $w );
     _limits( $lower, $upper );
     $BAD->( 'w', 'must be finite' ) if !$FINITE->($w);
     my ( $a_lower, $a_upper ) = ( $R->( $lower + $w ), $R->( $upper - $w ) );
@@ -127,7 +132,7 @@ sub acceptance_limits_guarded {
 
 # Returns ( decision, probability ); decision is 'accept' or 'reject'.
 # rule: 0 simple acceptance, 1 guard band (parameter w), 2 minimum probability (parameter p).
-sub conformity_decision {
+sub conformity_decision {    ## no critic (Subroutines::ProhibitManyArgs) -- C signature
     my ( $y, $u, $lower, $upper, $rule, $parameter ) = @_;
     ( $y, $u, $lower, $upper, $parameter ) = map { $R->($_) } ( $y, $u, $lower, $upper, $parameter );
     my $probability = conformity_probability( $y, $u, $INF, $lower, $upper );
@@ -153,14 +158,16 @@ sub _finite_limits {
 }
 
 sub measurement_capability_index {
-    my ( $lower, $upper, $u ) = map { $R->($_) } @_;
+    my ( $lower, $upper, $u ) = @_;
+    ( $lower, $upper, $u ) = map { $R->($_) } ( $lower, $upper, $u );
     _finite_limits( $lower, $upper );
     _positive( 'u', $u );
     return $VALUE->( $R->( $upper - $lower ) / $R->( 4 * $u ) );
 }
 
 sub test_uncertainty_ratio {
-    my ( $lower, $upper, $expanded_uncertainty ) = map { $R->($_) } @_;
+    my ( $lower, $upper, $expanded_uncertainty ) = @_;
+    ( $lower, $upper, $expanded_uncertainty ) = map { $R->($_) } ( $lower, $upper, $expanded_uncertainty );
     _finite_limits( $lower, $upper );
     _positive( 'expanded_uncertainty', $expanded_uncertainty );
     return $VALUE->( $R->( $upper - $lower ) / $R->( 2 * $expanded_uncertainty ) );
@@ -206,7 +213,7 @@ sub _panels {
     return $total;
 }
 
-sub _risk {
+sub _risk {    ## no critic (Subroutines::ProhibitManyArgs) -- Rust signature
     my ( $inside, $y0, $u0, $lower, $upper, $a_lower, $a_upper, $u_m ) = @_;
     ( $y0, $u0, $lower, $upper, $a_lower, $a_upper, $u_m )
         = map { $R->($_) } ( $y0, $u0, $lower, $upper, $a_lower, $a_upper, $u_m );
@@ -217,7 +224,7 @@ sub _risk {
         if $a_lower != $a_lower || $a_upper != $a_upper || $a_lower > $a_upper;
     _positive( 'u_m', $u_m );
     my $norm = 1 / ( $u0 * sqrt( 2 * 3.14159265358979323846 ) );
-    my $g0 = sub { my $z = ( $_[0] - $y0 ) / $u0; return $norm * exp( -( $z * $z ) * 0.5 ) };
+    my $g0 = sub { my ($t) = @_; my $z = ( $t - $y0 ) / $u0; return $norm * exp( -( $z * $z ) * 0.5 ) };
     my $h    = $u0 < $u_m ? $u0 : $u_m;
     my $span = 10 * $u0;
     my ( $r_lo, $r_hi ) = ( $y0 - $span, $y0 + $span );
@@ -234,8 +241,15 @@ sub _risk {
     return $VALUE->($total);
 }
 
-sub consumer_risk { return _risk( 0, @_ ) }
-sub producer_risk { return _risk( 1, @_ ) }
+sub consumer_risk {
+    my @args = @_;
+    return _risk( 0, @args );
+}
+
+sub producer_risk {
+    my @args = @_;
+    return _risk( 1, @args );
+}
 
 1;
 

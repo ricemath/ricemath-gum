@@ -10,8 +10,8 @@ our @EXPORT_OK = qw(
     consistency_chi_square consensus_dersimonian_laird consensus_mandel_paule
 );
 our $VERSION = 'v0.1.2';
-my ( $R, $BAD, $VALUE, $FINITE )
-    = map { Math::RiceMath::Gum::Combine->can($_) } qw(_round _bad _value _finite);
+my ( $R, $BAD, $VALUE, $FINITE, $ALL_FINITE )
+    = map { Math::RiceMath::Gum::Combine->can($_) } qw(_round _bad _value _finite _all_finite);
 my $INF            = 9**9**9;
 my $BRACKET_STEPS  = 2000;
 my $BISECT_STEPS   = 4000;
@@ -35,7 +35,8 @@ sub _positive {
 }
 
 sub _rss {
-    my ( $a, $b ) = ( abs $_[0], abs $_[1] );
+    my ( $p0, $p1 ) = @_;
+    my ( $a, $b ) = ( abs $p0, abs $p1 );
     my $m = $a > $b ? $a : $b;
     return 0 if $m == 0;
     my ( $p, $q ) = ( $R->( $a / $m ), $R->( $b / $m ) );
@@ -49,7 +50,8 @@ sub _ratio {
 }
 
 sub en_number {
-    my ( $x, $eux, $xr, $eur ) = map { $R->($_) } @_;
+    my ( $x, $eux, $xr, $eur ) = @_;
+    ( $x, $eux, $xr, $eur ) = map { $R->($_) } ( $x, $eux, $xr, $eur );
     _finite_arg( 'x', $x );
     _non_negative( 'expanded_u_x', $eux );
     _finite_arg( 'x_ref', $xr );
@@ -58,7 +60,8 @@ sub en_number {
 }
 
 sub zeta_score {
-    my ( $x, $ux, $xr, $ur ) = map { $R->($_) } @_;
+    my ( $x, $ux, $xr, $ur ) = @_;
+    ( $x, $ux, $xr, $ur ) = map { $R->($_) } ( $x, $ux, $xr, $ur );
     _finite_arg( 'x', $x );
     _non_negative( 'u_x', $ux );
     _finite_arg( 'x_ref', $xr );
@@ -67,7 +70,8 @@ sub zeta_score {
 }
 
 sub z_score {
-    my ( $x, $assigned, $sigma ) = map { $R->($_) } @_;
+    my ( $x, $assigned, $sigma ) = @_;
+    ( $x, $assigned, $sigma ) = map { $R->($_) } ( $x, $assigned, $sigma );
     _finite_arg( 'x', $x );
     _finite_arg( 'assigned', $assigned );
     _positive( 'sigma_pt', $sigma );
@@ -75,7 +79,8 @@ sub z_score {
 }
 
 sub z_prime_score {
-    my ( $x, $assigned, $sigma, $ua ) = map { $R->($_) } @_;
+    my ( $x, $assigned, $sigma, $ua ) = @_;
+    ( $x, $assigned, $sigma, $ua ) = map { $R->($_) } ( $x, $assigned, $sigma, $ua );
     _finite_arg( 'x', $x );
     _finite_arg( 'assigned', $assigned );
     _positive( 'sigma_pt', $sigma );
@@ -90,12 +95,13 @@ sub score_class {
     _finite_arg( 'score', $score );
     $BAD->( 'kind', 'must be 0, 1, 2 or 3' ) if $kind != 0 && $kind != 1 && $kind != 2 && $kind != 3;
     my $a = abs $score;
-    my ( $first, $second ) = $kind == 0 ? ( 1, 1 ) : ( 2, 3 );
-    return $a <= $first ? 0 : $a <= $second ? 1 : 2;
+    my ( $first, $limit ) = $kind == 0 ? ( 1, 1 ) : ( 2, 3 );
+    return $a <= $first ? 0 : $a <= $limit ? 1 : 2;
 }
 
 sub degree_of_equivalence {
-    my ( $x, $ux, $xr, $ur, $cov ) = map { $R->($_) } @_;
+    my ( $x, $ux, $xr, $ur, $cov ) = @_;
+    ( $x, $ux, $xr, $ur, $cov ) = map { $R->($_) } ( $x, $ux, $xr, $ur, $cov );
     _finite_arg( 'x', $x );
     _non_negative( 'u_x', $ux );
     _finite_arg( 'x_ref', $xr );
@@ -115,7 +121,7 @@ sub pairwise_degree_of_equivalence {
 sub _check_lists {
     my ( $values, $unc ) = @_;
     $BAD->( 'values', 'must hold at least two values' ) if @{$values} < 2;
-    Math::RiceMath::Gum::Combine::_all_finite( 'values', $values );
+    $ALL_FINITE->( 'values', $values );
     $BAD->( 'uncertainties', 'has the wrong length' ) if @{$unc} != @{$values};
     for my $u ( @{$unc} ) {
         $BAD->( 'uncertainties', 'each value must be finite and greater than 0' ) if !$FINITE->($u) || $u <= 0;
