@@ -7,7 +7,7 @@
 //! Public signatures (the spec file holds the formulas, the input rules and the citations):
 //!
 //! ```text
-//! pub fn en_score<T: Float>(x: T, expanded_u_x: T, x_ref: T, expanded_u_ref: T) -> Result<T, Error>
+//! pub fn en_number<T: Float>(x: T, expanded_u_x: T, x_ref: T, expanded_u_ref: T) -> Result<T, Error>
 //! pub fn zeta_score<T: Float>(x: T, u_x: T, x_ref: T, u_ref: T) -> Result<T, Error>
 //! pub fn z_score<T: Float>(x: T, assigned: T, sigma_pt: T) -> Result<T, Error>
 //! pub fn z_prime_score<T: Float>(x: T, assigned: T, sigma_pt: T, u_assigned: T) -> Result<T, Error>
@@ -44,7 +44,7 @@ const BISECTION_STEPS: u32 = 4000;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ScoreKind {
-    /// The `En` score (limit 1).
+    /// The `En` number (limit 1).
     En,
     /// The zeta score (limits 2 and 3).
     Zeta,
@@ -158,7 +158,7 @@ fn count<T: Float>(n: usize) -> Result<T, Error> {
         .map_err(|_| invalid("values", "has too many values"))
 }
 
-/// The En score: the difference to a reference over the root of the sum of the squared
+/// The En number: the difference to a reference over the root of the sum of the squared
 /// expanded uncertainties.
 ///
 /// `En = (x - x_ref) / sqrt(U_x^2 + U_ref^2)`.
@@ -177,15 +177,15 @@ fn count<T: Float>(n: usize) -> Result<T, Error> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_gum::comparison::en_score;
-/// let en = en_score(10.3_f64, 0.2, 10.0, 0.1).unwrap();
+/// use ricemath_gum::comparison::en_number;
+/// let en = en_number(10.3_f64, 0.2, 10.0, 0.1).unwrap();
 /// assert!((en - 1.3416407864998738).abs() < 1e-14);
 /// ```
 ///
 /// # See also
 ///
 /// [`zeta_score`] for standard uncertainties; [`score_class`] for the class.
-pub fn en_score<T: Float>(
+pub fn en_number<T: Float>(
     x: T,
     expanded_u_x: T,
     x_ref: T,
@@ -211,7 +211,7 @@ pub fn en_score<T: Float>(
 ///
 /// # Errors
 ///
-/// As [`en_score`], with the names `"u_x"` and `"u_ref"`.
+/// As [`en_number`], with the names `"u_x"` and `"u_ref"`.
 ///
 /// # Examples
 ///
@@ -223,7 +223,7 @@ pub fn en_score<T: Float>(
 ///
 /// # See also
 ///
-/// [`en_score`]; [`score_class`].
+/// [`en_number`]; [`score_class`].
 pub fn zeta_score<T: Float>(x: T, u_x: T, x_ref: T, u_ref: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_non_negative("u_x", u_x)?;
@@ -321,7 +321,7 @@ pub fn z_prime_score<T: Float>(
 ///
 /// # See also
 ///
-/// [`en_score`], [`zeta_score`], [`z_score`], [`z_prime_score`].
+/// [`en_number`], [`zeta_score`], [`z_score`], [`z_prime_score`].
 pub fn score_class<T: Float>(score: T, kind: ScoreKind) -> Result<ScoreClass, Error> {
     check_finite("score", score)?;
     let a = score.abs();
@@ -688,11 +688,11 @@ pub fn consensus_mandel_paule<T: Float>(
 
 #[cfg(test)]
 mod tests {
-    use super::{consensus_dersimonian_laird, consensus_mandel_paule, en_score};
+    use super::{consensus_dersimonian_laird, consensus_mandel_paule, en_number};
 
     #[test]
     fn hand_cases() {
-        let en = en_score(10.3_f64, 0.2, 10.0, 0.1).unwrap();
+        let en = en_number(10.3_f64, 0.2, 10.0, 0.1).unwrap();
         assert!((en - 1.341_640_786_499_873_8).abs() < 1e-13);
         let v = [10.0_f64, 12.0, 11.0];
         let (_, _, t1) = consensus_dersimonian_laird(&v, &[0.5; 3]).unwrap();
