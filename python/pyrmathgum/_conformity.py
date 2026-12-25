@@ -219,6 +219,9 @@ _NAMES = {
 
 
 def _named(name: str, function: Callable[..., object]) -> Callable[..., object]:
+    explicit = {"decision": _DECISION, "consumer_risk": _RISK, "producer_risk": _RISK}
+    if name in explicit:
+        function.__dict__["__signature__"] = explicit[name]
     if name in _NAMES:
         kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
         signature = inspect.Signature([inspect.Parameter(n, kind) for n in _NAMES[name]])
