@@ -86,7 +86,8 @@ def declare(params: list[str], fn: str = "") -> tuple[list[str], list[str]]:
         const, ty, ptr, nm = re.match(r"(const )?(\w+) (\* )?(\w+)$", text).groups()
         nxt = params[i + 1] if i + 1 < len(params) else ""
         is_array = bool(ptr) and re.search(rf"\b{nm}_len$", nxt) is not None
-        if nm == "out" and ty in KINDS and fn.removeprefix("rm_gum_").removesuffix("_f32") in ARRAY_OUT:
+        short = fn.removeprefix("rm_gum_").removesuffix("_f32")
+        if nm == "out" and ty in KINDS and short in ARRAY_OUT:
             is_array = True
         names.append(nm)
         try:

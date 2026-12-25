@@ -73,8 +73,11 @@ def test_comparison_rows() -> None:
             continue
         ok += 1
         r = call()
-        got = [float(["satisfactory", "questionable", "unsatisfactory"].index(r))] if f[0] == "score_class" else (
-            list(r) if isinstance(r, tuple) else [r])
+        got = (
+            [float(["satisfactory", "questionable", "unsatisfactory"].index(r))]
+            if f[0] == "score_class"
+            else (list(r) if isinstance(r, tuple) else [r])
+        )
         want = nums(f[6])
         for x, w in zip(got, want, strict=True):
             if w == 0.0:
@@ -94,4 +97,6 @@ def test_absent_limit_and_invalid_input() -> None:
         g.guard_band_simple(-1.0, 1.0)
     with pytest.raises(ValueError, match="rule"):
         g.decision(0.0, 0.5, -2.0, 2.0, "nope")
-    assert g.conformity_probability_f32(0.0, 1.0, float("inf"), -2.0, 2.0) == pytest.approx(0.9545, abs=1e-5)
+    assert g.conformity_probability_f32(0.0, 1.0, float("inf"), -2.0, 2.0) == pytest.approx(
+        0.9545, abs=1e-5,
+    )

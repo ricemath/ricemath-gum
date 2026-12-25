@@ -52,7 +52,9 @@ def _slices(name: str, f32: bool, *, index: bool = False) -> Callable[..., tuple
     args = [_P(real), _SIZE, _P(real), _SIZE] + ([_SIZE] if index else [])
     function = _bind(f"rm_gum_{name}{'_f32' if f32 else ''}", real, args, real)
 
-    def call(values: Sequence[float], uncertainties: Sequence[float], *rest: int) -> tuple[float, ...]:
+    def call(
+        values: Sequence[float], uncertainties: Sequence[float], *rest: int,
+    ) -> tuple[float, ...]:
         a, b = (real * len(values))(*values), (real * len(uncertainties))(*uncertainties)
         out, detail = (real * 3)(), _native.Detail()
         status = function(a, len(a), b, len(b), *rest, out, detail)
@@ -65,36 +67,76 @@ def _slices(name: str, f32: bool, *, index: bool = False) -> Callable[..., tuple
 def _make(f32: bool) -> dict[str, Callable[..., object]]:
     sfx = "_f32" if f32 else ""
     real = ctypes.c_float if f32 else ctypes.c_double
-    one = {n: _scalars(n, c, 1, f32) for n, c in (
-        ("conformity_probability", 5), ("nonconformance_probability", 5), ("guard_band_simple", 2),
-        ("measurement_capability_index", 3), ("test_uncertainty_ratio", 3), ("consumer_risk", 7),
-        ("producer_risk", 7), ("en_number", 4), ("zeta_score", 4), ("z_score", 3),
-        ("z_prime_score", 4))}
-    two = {n: _scalars(n, c, 2, f32) for n, c in (("acceptance_limits", 4), ("acceptance_limits_guarded", 3))}
-    three = {n: _scalars(n, c, 3, f32) for n, c in (
-        ("degree_of_equivalence", 5), ("pairwise_degree_of_equivalence", 4))}
-    decide = _bind(f"rm_gum_conformity_decision{sfx}", real,
-                   [real] * 4 + [ctypes.c_int32, real, _P(ctypes.c_int32)], real)
+    one = {
+        n: _scalars(n, c, 1, f32)
+        for n, c in (
+            ("conformity_probability", 5),
+            ("nonconformance_probability", 5),
+            ("guard_band_simple", 2),
+            ("measurement_capability_index", 3),
+            ("test_uncertainty_ratio", 3),
+            ("consumer_risk", 7),
+            ("producer_risk", 7),
+            ("en_number", 4),
+            ("zeta_score", 4),
+            ("z_score", 3),
+            ("z_prime_score", 4),
+        )
+    }
+    two = {
+        n: _scalars(n, c, 2, f32)
+        for n, c in (("acceptance_limits", 4), ("acceptance_limits_guarded", 3))
+    }
+    three = {
+        n: _scalars(n, c, 3, f32)
+        for n, c in (("degree_of_equivalence", 5), ("pairwise_degree_of_equivalence", 4))
+    }
+    decide = _bind(
+        f"rm_gum_conformity_decision{sfx}",
+        real,
+        [real] * 4 + [ctypes.c_int32, real, _P(ctypes.c_int32)],
+        real,
+    )
     classify = _bind(f"rm_gum_score_class{sfx}", real, [real, ctypes.c_int32], ctypes.c_int32)
-    chi, dl, mp = (_slices(n, f32) for n in (
-        "consistency_chi_square", "consensus_dersimonian_laird", "consensus_mandel_paule"))
+    chi, dl, mp = (
+        _slices(n, f32)
+        for n in ("consistency_chi_square", "consensus_dersimonian_laird", "consensus_mandel_paule")
+    )
     to_mean = _slices("degree_of_equivalence_to_weighted_mean", f32, index=True)
 
-    def conformity_probability(y: float, u: float, nu: float, lower: float | None, upper: float | None) -> float:
+    def conformity_probability(
+        y: float, u: float, nu: float, lower: float | None, upper: float | None,
+    ) -> float:
         return one["conformity_probability"](y, u, nu, _limit(lower), _limit(upper))[0]
 
-    def nonconformance_probability(y: float, u: float, nu: float, lower: float | None, upper: float | None) -> float:
+    def nonconformance_probability(
+        y: float, u: float, nu: float, lower: float | None, upper: float | None,
+    ) -> float:
         return one["nonconformance_probability"](y, u, nu, _limit(lower), _limit(upper))[0]
 
     def risk(name: str) -> Callable[..., float]:
-        def call(y0: float, u0: float, lower: float | None, upper: float | None,
-                 a_lower: float | None, a_upper: float | None, u_m: float) -> float:
+        def call(
+            y0: float,
+            u0: float,
+            lower: float | None,
+            upper: float | None,
+            a_lower: float | None,
+            a_upper: float | None,
+            u_m: float,
+        ) -> float:
             args = (y0, u0, _limit(lower), _limit(upper), _limit(a_lower), _limit(a_upper), u_m)
             return one[name](*args)[0]
+
         return call
 
-    def decision(y: float, u: float, lower: float | None, upper: float | None,
-                 rule: str = "simple", parameter: float = 0.0) -> tuple[str, float]:
+    def decision(
+        y: float,
+        u: float,
+        lower: float | None,
+        upper: float | None,
+        rule: str = "simple",
+        parameter: float = 0.0,
+    ) -> tuple[str, float]:
         """Return ("accept" or "reject", the conformity probability)."""
         if rule not in RULES:
             msg = f"rule must be one of {sorted(RULES)}"
@@ -103,7 +145,9 @@ def _make(f32: bool) -> dict[str, Callable[..., object]]:
         # The C function has two outputs; call it through the generic pointer types.
         fn = getattr(_native.LIB, f"rm_gum_conformity_decision{sfx}")
         fn.argtypes = [real] * 4 + [ctypes.c_int32, real, _P(ctypes.c_int32), _P(real), _DETAIL]
-        status = fn(y, u, _limit(lower), _limit(upper), RULES[rule], parameter, verdict, out, detail)
+        status = fn(
+            y, u, _limit(lower), _limit(upper), RULES[rule], parameter, verdict, out, detail,
+        )
         _errors.check(status, detail)
         return ("accept" if verdict.value == 0 else "reject"), out.value
 
@@ -117,7 +161,9 @@ def _make(f32: bool) -> dict[str, Callable[..., object]]:
         _errors.check(fn(score, KINDS[kind], out, detail), detail)
         return CLASSES[out.value]
 
-    def chi_square(values: Sequence[float], uncertainties: Sequence[float]) -> tuple[float, int, float]:
+    def chi_square(
+        values: Sequence[float], uncertainties: Sequence[float],
+    ) -> tuple[float, int, float]:
         q, dof, p = chi(values, uncertainties)
         return q, round(dof), p
 
@@ -126,15 +172,19 @@ def _make(f32: bool) -> dict[str, Callable[..., object]]:
         "conformity_probability": conformity_probability,
         "nonconformance_probability": nonconformance_probability,
         "acceptance_limits": lambda lower, upper, u, min_probability: two["acceptance_limits"](
-            lower, upper, u, min_probability),
+            lower, upper, u, min_probability,
+        ),
         "guard_band_simple": lambda expanded_uncertainty, multiplier: one["guard_band_simple"](
-            expanded_uncertainty, multiplier)[0],
+            expanded_uncertainty, multiplier,
+        )[0],
         "acceptance_limits_guarded": two["acceptance_limits_guarded"],
         "decision": decision,
         "measurement_capability_index": lambda lower, upper, u: one["measurement_capability_index"](
-            lower, upper, u)[0],
-        "test_uncertainty_ratio": lambda lower, upper, expanded_uncertainty: one["test_uncertainty_ratio"](
-            lower, upper, expanded_uncertainty)[0],
+            lower, upper, u,
+        )[0],
+        "test_uncertainty_ratio": lambda lower, upper, expanded_uncertainty: one[
+            "test_uncertainty_ratio"
+        ](lower, upper, expanded_uncertainty)[0],
         "consumer_risk": risk("consumer_risk"),
         "producer_risk": risk("producer_risk"),
         "en_number": lambda *a: one["en_number"](*a)[0],
