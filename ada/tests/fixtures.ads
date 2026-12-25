@@ -20,6 +20,7 @@ is
    end record;
    function Split (Text : String; Sep : Character) return Strings.Vector;
    function Read_Matrix (Path : String) return Table;
+   function Read_Region (Path : String) return Table;
    function Parse (Text : String) return Table;
    function Read (Path : String) return Table;
    function Field
@@ -38,6 +39,7 @@ is
            not null access function
              (Variant : String; Size : Natural; Args : N.Real_Array)
               return N.Real_Result;
-         Matrix     : Boolean := False) return Report;
+         Matrix     : Boolean := False;
+         Region     : Boolean := False) return Report;
    end Replay;
 end Fixtures;

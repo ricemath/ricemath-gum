@@ -137,4 +137,45 @@ package body Ricemath_Gum.Coverage is
       end if;
       return R.Value_Of (One - Two * Tail.Value);
    end Coverage_Probability;
+
+   --  Tail of chi2 with m degrees: finite sum of Poisson terms, plus an
+   --  erfc term for odd m. Summed from the smallest term, in Long_Float.
+   function Region_Tail (H : Long_Float; M : Natural) return Long_Float is
+      package L is new
+        Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+      Ln_H : constant Long_Float := L.Log (H);
+      Sum  : Long_Float := 0.0;
+      Jf   : Long_Float;
+   begin
+      if M mod 2 = 0 then
+         for J in reverse 0 .. M / 2 - 1 loop
+            Jf := Long_Float (J);
+            Sum := Sum + L.Exp (-H + Jf * Ln_H - S.Ln_Gamma (Jf + 1.0));
+         end loop;
+      else
+         for J in reverse 1 .. (M - 1) / 2 loop
+            Jf := Long_Float (J) - 0.5;
+            Sum := Sum + L.Exp (-H + Jf * Ln_H - S.Ln_Gamma (Jf + 1.0));
+         end loop;
+         Sum := Sum + Nm.Erfc (L.Sqrt (H));
+      end if;
+      return Sum;
+   end Region_Tail;
+
+   function Coverage_Region_Probability
+     (K : Real; M : Natural) return Real_Result is
+   begin
+      if K /= K or else K < Zero then
+         return K_Error;
+      elsif M < 1 or else M > 100 then
+         return R.Fail ("m", "must be in 1..=100");
+      elsif K = Zero then
+         return R.Success_Of (Zero);
+      elsif not R.Finite (K) then
+         return R.Success_Of (One);
+      end if;
+      return
+        R.Value_Of
+          (One - Real (Region_Tail (Long_Float (K * K * Half), M)));
+   end Coverage_Region_Probability;
 end Ricemath_Gum.Coverage;
