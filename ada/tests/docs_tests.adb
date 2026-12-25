@@ -141,23 +141,23 @@ package body Docs_Tests is
          if Header (I .. I + Prefix'Length - 1) = Prefix then
             J := I + Prefix'Length;
             while J <= Header'Last
-              and then
-                (Header (J) in 'a' .. 'z'
-                 or else Header (J) in '0' .. '9'
-                 or else Header (J) = '_')
+              and then (Header (J) in 'a' .. 'z'
+                        or else Header (J) in '0' .. '9'
+                        or else Header (J) = '_')
             loop
                J := J + 1;
             end loop;
             declare
-               Name  : constant String := Header (I + Prefix'Length .. J - 1);
+               Name  : constant String :=
+                 Header (I + Prefix'Length .. J - 1);
                Title : String := Name;
                Up    : Boolean := True;
             begin
                if J <= Header'Last
                  and then Header (J) = '('
-                 and then not
-                   (Name'Length > 4
-                    and then Name (Name'Last - 3 .. Name'Last) = "_f32")
+                 and then not (Name'Length > 4
+                               and then Name (Name'Last - 3 .. Name'Last)
+                                        = "_f32")
                  and then not Is_Exception (Name)
                then
                   for C of Title loop
