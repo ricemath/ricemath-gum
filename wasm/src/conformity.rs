@@ -220,15 +220,10 @@ fn decision<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault>
 fn score_class<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let names: &[&str] = &["score", "kind"];
     let score = a.float::<T>()?;
-    let kind = a.small()?;
+    // The kind does not matter: the function is withdrawn and refuses every input.
+    let _kind = a.small()?;
     a.end()?;
-    let kind = match kind {
-        0 => ScoreKind::En,
-        1 => ScoreKind::Zeta,
-        2 => ScoreKind::Z,
-        3 => ScoreKind::ZPrime,
-        _ => ScoreKind::En,
-    };
+    let kind = ScoreKind::En;
     let c = comparison::score_class(score, kind).map_err(|e| fail(&e, names))?;
     out.push(match c {
         ScoreClass::Satisfactory => 0.0,
