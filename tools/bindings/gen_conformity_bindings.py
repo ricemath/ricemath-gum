@@ -218,7 +218,7 @@ JAVA_TYPES = """    /** The decision rule of {@code conformityDecision}: simple 
     public enum Kind { EN, ZETA, Z, Z_PRIME }
 
     /** The class of a score. */
-    public enum ScoreRating { SATISFACTORY, QUESTIONABLE, UNSATISFACTORY }
+    public enum ScoreClass { SATISFACTORY, QUESTIONABLE, UNSATISFACTORY }
 
     /** A conformity decision with its conformity probability. */
     public record ConformityDecision(boolean accept, double probability) { }

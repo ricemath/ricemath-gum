@@ -25,8 +25,8 @@ internal static partial class Program
             case "acceptance_limits_guarded": var g = Gum.AcceptanceLimitsGuarded(a[0], a[1], a[2]); return new[] { g.Item1, g.Item2 };
             case "guard_band_simple": return new[] { Gum.GuardBandSimple(a[0], a[1]) };
             case "decision":
-                var d = Gum.ConformityDecision(a[0], a[1], Limit(a[2]), Limit(a[3]), (ConformityRule)(int)a[4], a[5]);
-                return new[] { d.Decision == Decision.Accept ? 0.0 : 1.0, d.Probability };
+                var d = Gum.ConformityDecision(a[0], a[1], Limit(a[2]), Limit(a[3]), (Gum.ConformityRule)(int)a[4], a[5]);
+                return new[] { d.Decision == Gum.Decision.Accept ? 0.0 : 1.0, d.Probability };
             case "measurement_capability_index": return new[] { Gum.MeasurementCapabilityIndex(a[0], a[1], a[2]) };
             case "test_uncertainty_ratio": return new[] { Gum.TestUncertaintyRatio(a[0], a[1], a[2]) };
             case "consumer_risk": return new[] { Gum.ConsumerRisk(a[0], a[1], Limit(a[2]), Limit(a[3]), Limit(a[4]), Limit(a[5]), a[6]) };
@@ -44,7 +44,7 @@ internal static partial class Program
             case "z_score": return new[] { Gum.ZScore(p[0], p[1], p[2]) };
             case "z_prime_score": return new[] { Gum.ZPrimeScore(p[0], p[1], p[2], p[3]) };
             case "score_class":
-                ScoreKind kind = variant switch { "En" => ScoreKind.En, "Zeta" or "zeta" => ScoreKind.Zeta, "Z" or "z" => ScoreKind.Z, _ => ScoreKind.ZPrime };
+                Gum.ScoreKind kind = variant switch { "En" => Gum.ScoreKind.En, "Zeta" or "zeta" => Gum.ScoreKind.Zeta, "Z" or "z" => Gum.ScoreKind.Z, _ => Gum.ScoreKind.ZPrime };
                 return new[] { (double)(int)Gum.ScoreClass(p[0], kind) };
             case "degree_of_equivalence": return Triple(Gum.DegreeOfEquivalence(p[0], p[1], p[2], p[3], p[4]));
             case "pairwise_degree_of_equivalence": return Triple(Gum.PairwiseDegreeOfEquivalence(p[0], p[1], p[2], p[3]));
