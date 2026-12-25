@@ -489,7 +489,9 @@ fn parse_csv<T: Float>(s: &str) -> Vec<T> {
     if s == "-" {
         Vec::new()
     } else {
-        s.split(',').map(|v| T::from_f64(v.parse().unwrap())).collect()
+        s.split(',')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect()
     }
 }
 fn run_comparison<T: Float>(
@@ -500,7 +502,8 @@ fn run_comparison<T: Float>(
     i: usize,
 ) -> Result<Vec<f64>, Error> {
     let v = |x: Result<T, Error>| x.map(|a| vec![a.to_f64()]);
-    let t = |x: Result<(T, T, T), Error>| x.map(|(a, b, c)| vec![a.to_f64(), b.to_f64(), c.to_f64()]);
+    let t =
+        |x: Result<(T, T, T), Error>| x.map(|(a, b, c)| vec![a.to_f64(), b.to_f64(), c.to_f64()]);
     match f {
         "en_number" => v(en_number(p[0], p[1], p[2], p[3])),
         "zeta_score" => v(zeta_score(p[0], p[1], p[2], p[3])),
@@ -522,8 +525,13 @@ fn run_comparison<T: Float>(
             };
             score_class(p[0], kind).map(|c| vec![f64::from(c as u8)])
         }
-        "consistency_chi_square" => consistency_chi_square(p, q)
-            .map(|(c, d, pv)| vec![c.to_f64(), f64::from(u32::try_from(d).unwrap()), pv.to_f64()]),
+        "consistency_chi_square" => consistency_chi_square(p, q).map(|(c, d, pv)| {
+            vec![
+                c.to_f64(),
+                f64::from(u32::try_from(d).unwrap()),
+                pv.to_f64(),
+            ]
+        }),
         "consensus_dersimonian_laird" => t(consensus_dersimonian_laird(p, q)),
         "consensus_mandel_paule" => t(consensus_mandel_paule(p, q)),
         _ => panic!("unknown comparison function {f}"),
@@ -535,7 +543,11 @@ fn replay_comparison<T: Float>(function: &str) -> common::Report {
     let rel = if is_f64 { 1e-12 } else { 1e-4 };
     let zero_tol = if is_f64 { 1e-14 } else { 1e-4 };
     let eps = T::EPSILON.to_f64();
-    for line in COMPARISON_DATA.lines().filter(|s| !s.starts_with('#')).skip(1) {
+    for line in COMPARISON_DATA
+        .lines()
+        .filter(|s| !s.starts_with('#'))
+        .skip(1)
+    {
         let f: Vec<&str> = line.split('\t').collect();
         if f[0] != function {
             continue;
