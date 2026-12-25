@@ -52,7 +52,6 @@ bindings = "pyo3"
 module-name = "pyrmathgum._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-features = ["pyo3/abi3-py311"]
 locked = true
 include = [{ path = "pyrmathgum/_lib/*", format = "wheel" }]
 exclude = ["tests/**", "examples/**"]

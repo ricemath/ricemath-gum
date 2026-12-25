@@ -12,6 +12,7 @@ use pyo3::types::{PyBytes, PyDict, PyTuple};
 use ricemath_gum::Error;
 
 mod functions;
+mod keep;
 
 /// The status of success.
 const OK: i32 = 0;
@@ -295,8 +296,8 @@ fn raise_error(module: &Bound<'_, PyModule>, kind: i32, position: Option<usize>)
 }
 
 /// The module `pyrmathgum._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     module.add("POSITION_BASE", POSITION_BASE)?;
