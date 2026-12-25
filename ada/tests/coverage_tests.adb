@@ -120,12 +120,69 @@ package body Coverage_Tests is
          "rectangular k");
    end Check_Real;
 
+   generic
+      type Real is digits <>;
+   procedure Check_Region (Path : String);
+
+   procedure Check_Region (Path : String) is
+      package F is new Fixtures.Replay (Real);
+      package C is new Ricemath_Gum.Coverage (F.N);
+      use F.N;
+      Report : F.Report;
+      Got    : Real_Result;
+
+      function Region
+        (V : String; Size : Natural; A : Real_Array) return Real_Result;
+      function Region
+        (V : String; Size : Natural; A : Real_Array) return Real_Result
+      is
+         pragma Unreferenced (V, Size);
+      begin
+         return
+           C.Coverage_Region_Probability
+             (A (A'First), Natural (A (A'First + 1)));
+      end Region;
+   begin
+      --  Given the reference rows, when replayed, then the values agree
+      --  within the bound of the row and the error rows name the input.
+      Report :=
+        F.Run
+          (Path,
+           "coverage_region_probability",
+           Region'Access,
+           Region => True);
+      Assert
+        (Report.Rows > 0 and Report.Failures = 0 and Report.Error_Rows = 4,
+         "region replay");
+      --  Given m = 2, when k = 1, then p = 1 - exp (-1/2).
+      Got := C.Coverage_Region_Probability (1.0, 2);
+      Assert
+        (Got.Kind = Success and then abs (Got.Value - 0.3934693) <= 1.0E-5,
+         "region m 2");
+      Got := C.Coverage_Region_Probability (0.0, 3);
+      Assert (Got.Kind = Success and then Got.Value = 0.0, "region k 0");
+      Got := C.Coverage_Region_Probability (Infinity, 3);
+      Assert (Got.Kind = Success and then Got.Value = 1.0, "region k inf");
+      Got := C.Coverage_Region_Probability (NaN, 2);
+      Assert
+        (Got.Kind = Invalid_Input and then Got.Failure.Name = "k",
+         "region k NaN");
+      Got := C.Coverage_Region_Probability (1.0, 101);
+      Assert
+        (Got.Kind = Invalid_Input and then Got.Failure.Name = "m",
+         "region m 101");
+   end Check_Region;
+
    procedure Check (Object : in out Fixture) is
       pragma Unreferenced (Object);
       procedure Check_Double is new Check_Real (Long_Float);
       procedure Check_Single is new Check_Real (Float);
+      procedure Region_Double is new Check_Region (Long_Float);
+      procedure Region_Single is new Check_Region (Float);
    begin
       Check_Double ("tests/fixtures/values.tsv");
       Check_Single ("tests/fixtures/values_f32.tsv");
+      Region_Double ("tests/data/coverage_region.tsv");
+      Region_Single ("tests/data/coverage_region_f32.tsv");
    end Check;
 end Coverage_Tests;

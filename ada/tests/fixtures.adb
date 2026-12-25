@@ -119,30 +119,27 @@ package body Fixtures is
       for Line of Split (Load (Path), ASCII.LF) loop
          if Line /= "" and then Line (Line'First) /= '#' then
             declare
-               F : constant Strings.Vector := Split (Line, ASCII.HT);
+               F   : constant Strings.Vector := Split (Line, ASCII.HT);
+               Row : Strings.Vector;
             begin
-               if F.Length /= 8 then
+               if Natural (F.Length) /= 8 then
                   raise Format_Error with "wrong field count";
                end if;
-               Result.Rows.Append
-                 (Split
-                    (F (1)
-                     & ",-,"
-                     & F (2)
-                     & ","
-                     & F (3)
-                     & ","
-                     & (if F (4) = "-" then "-" else "InvalidInput:" & F (4))
-                     & ","
-                     & F (5)
-                     & ","
-                     & F (6)
-                     & ","
-                     & F (7)
-                     & ","
-                     & F (8)
-                     & ",-,eps",
-                     ','));
+               Row.Append (F (1));
+               Row.Append ("-");
+               Row.Append (F (2) & "," & F (3));
+               Row.Append
+                 (String'
+                    (if F (4) = "-"
+                     then "-"
+                     else "InvalidInput:" & F (4)));
+               Row.Append (F (5));
+               Row.Append (F (6));
+               Row.Append (F (7));
+               Row.Append (F (8));
+               Row.Append ("-");
+               Row.Append ("eps");
+               Result.Rows.Append (Row);
             end;
          end if;
       end loop;
