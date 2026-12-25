@@ -73,6 +73,14 @@ fn two_lists<T: Float>(
 
 /// Runs function `f` (43 to 63) with the arguments `a`.
 pub(crate) fn run<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    if f <= 52 {
+        run_conformity::<T>(f, a, out)
+    } else {
+        run_comparison::<T>(f, a, out)
+    }
+}
+
+fn run_conformity<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     macro_rules! one {
         ($pat:pat => $core:expr, $n:literal, [$($name:literal),+]) => {{
             let v = floats::<T, $n>(a)?;
@@ -80,16 +88,6 @@ pub(crate) fn run<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Res
             let names: &[&str] = &[$($name),+];
             let $pat = v;
             let r = $core.map(|x| [x]);
-            put(out, r, names)
-        }};
-    }
-    macro_rules! triple {
-        ($pat:pat => $core:expr, $n:literal, [$($name:literal),+]) => {{
-            let v = floats::<T, $n>(a)?;
-            a.end()?;
-            let names: &[&str] = &[$($name),+];
-            let $pat = v;
-            let r = $core.map(|(d, u, e)| [d, u, e]);
             put(out, r, names)
         }};
     }
@@ -132,6 +130,32 @@ pub(crate) fn run<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Res
         52 => {
             one!([y, u, l, h, al, ah, um] => conformity::producer_risk(y, u, lo(l), hi(h), lo(al), hi(ah), um), 7, ["y0", "u0", "lower", "upper", "a_lower", "a_upper", "u_m"])
         }
+        _ => Err(Fault::BadCall("unknown function")),
+    }
+}
+
+fn run_comparison<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+    macro_rules! one {
+        ($pat:pat => $core:expr, $n:literal, [$($name:literal),+]) => {{
+            let v = floats::<T, $n>(a)?;
+            a.end()?;
+            let names: &[&str] = &[$($name),+];
+            let $pat = v;
+            let r = $core.map(|x| [x]);
+            put(out, r, names)
+        }};
+    }
+    macro_rules! triple {
+        ($pat:pat => $core:expr, $n:literal, [$($name:literal),+]) => {{
+            let v = floats::<T, $n>(a)?;
+            a.end()?;
+            let names: &[&str] = &[$($name),+];
+            let $pat = v;
+            let r = $core.map(|(d, u, e)| [d, u, e]);
+            put(out, r, names)
+        }};
+    }
+    match f {
         53 => {
             one!([x, ux, r, ur] => comparison::en_number(x, ux, r, ur), 4, ["x", "expanded_u_x", "x_ref", "expanded_u_ref"])
         }
