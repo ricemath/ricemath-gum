@@ -96,6 +96,27 @@ The namespace is `GUM`. Each section has the formula, the inputs, the result, th
 - [`GUM.UNCERTAINTY_CONTRIBUTIONS`](#uncertainty_contributions)
 - [`GUM.CONTRIBUTION_SHARES`](#contribution_shares)
 - [`GUM.RELATIVE_UNCERTAINTY_POWER_MODEL`](#relative_uncertainty_power_model)
+- [`GUM.CONFORMITY_PROBABILITY`](#conformity_probability)
+- [`GUM.NONCONFORMANCE_PROBABILITY`](#nonconformance_probability)
+- [`GUM.ACCEPTANCE_LIMITS`](#acceptance_limits)
+- [`GUM.GUARD_BAND_SIMPLE`](#guard_band_simple)
+- [`GUM.ACCEPTANCE_LIMITS_GUARDED`](#acceptance_limits_guarded)
+- [`GUM.CONFORMITY_DECISION`](#conformity_decision)
+- [`GUM.MEASUREMENT_CAPABILITY_INDEX`](#measurement_capability_index)
+- [`GUM.TEST_UNCERTAINTY_RATIO`](#test_uncertainty_ratio)
+- [`GUM.CONSUMER_RISK`](#consumer_risk)
+- [`GUM.PRODUCER_RISK`](#producer_risk)
+- [`GUM.EN_NUMBER`](#en_number)
+- [`GUM.ZETA_SCORE`](#zeta_score)
+- [`GUM.Z_SCORE`](#z_score)
+- [`GUM.Z_PRIME_SCORE`](#z_prime_score)
+- [`GUM.SCORE_CLASS`](#score_class)
+- [`GUM.DEGREE_OF_EQUIVALENCE`](#degree_of_equivalence)
+- [`GUM.PAIRWISE_DEGREE_OF_EQUIVALENCE`](#pairwise_degree_of_equivalence)
+- [`GUM.DEGREE_OF_EQUIVALENCE_TO_WEIGHTED_MEAN`](#degree_of_equivalence_to_weighted_mean)
+- [`GUM.CONSISTENCY_CHI_SQUARE`](#consistency_chi_square)
+- [`GUM.CONSENSUS_DERSIMONIAN_LAIRD`](#consensus_dersimonian_laird)
+- [`GUM.CONSENSUS_MANDEL_PAULE`](#consensus_mandel_paule)
 
 ### `COMBINED_STANDARD_UNCERTAINTY`
 
@@ -1202,6 +1223,569 @@ The namespace is `GUM`. Each section has the formula, the inputs, the result, th
   ```
 - **Method:** It calls the same tested core routine as the Rust function of the same name.
 
+### `CONFORMITY_PROBABILITY`
+
+**In plain words:** Tells you how likely it is that the true value lies inside the tolerance.
+
+- **Call:** `=GUM.CONFORMITY_PROBABILITY(y, u, nu, lower, upper)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `y` | number | see meaning | Measured value, finite. |
+| `u` | number | see meaning | Standard uncertainty > 0, same unit as y. |
+| `nu` | number | see meaning | Degrees of freedom > 0; use a large value such as 1E300 for the normal distribution. |
+| `lower` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `upper` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+
+- **Result:** Probability from 0 to 1 that the true value is inside the tolerance. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.CONFORMITY_PROBABILITY(10, 0.5, 1E300, {9}, {11})
+  ```
+
+  ```text
+  0.954499736104
+  ```
+- **Method:** It uses the normal or Student t distribution centred on the measured value.
+
+### `NONCONFORMANCE_PROBABILITY`
+
+**In plain words:** Tells you how likely it is that the true value lies outside the tolerance.
+
+- **Call:** `=GUM.NONCONFORMANCE_PROBABILITY(y, u, nu, lower, upper)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `y` | number | see meaning | Measured value, finite. |
+| `u` | number | see meaning | Standard uncertainty > 0, same unit as y. |
+| `nu` | number | see meaning | Degrees of freedom > 0; use a large value such as 1E300 for the normal distribution. |
+| `lower` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `upper` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+
+- **Result:** Probability from 0 to 1 that the true value is outside the tolerance. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.NONCONFORMANCE_PROBABILITY(10, 0.5, 1E300, {9}, {11})
+  ```
+
+  ```text
+  0.0455002638963
+  ```
+- **Method:** It is one minus the conformity probability.
+
+### `ACCEPTANCE_LIMITS`
+
+**In plain words:** Gives the acceptance limits that keep the conformity probability at or above a minimum.
+
+- **Call:** `=GUM.ACCEPTANCE_LIMITS(lower, upper, u, min_probability)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `lower` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `upper` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `u` | number | see meaning | Standard uncertainty > 0, same unit as the limits. |
+| `min_probability` | number | see meaning | Minimum conformity probability, strictly between 0 and 1. |
+
+- **Result:** One row: lower and upper acceptance limit. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.ACCEPTANCE_LIMITS({9}, {11}, 0.5, 0.95)
+  ```
+
+  ```text
+  9.89810636030 10.1018936397
+  ```
+- **Method:** It moves each limit inward by the quantile of the distribution times the uncertainty.
+
+### `GUARD_BAND_SIMPLE`
+
+**In plain words:** Gives a guard band width from an expanded uncertainty and a multiplier.
+
+- **Call:** `=GUM.GUARD_BAND_SIMPLE(expanded_uncertainty, multiplier)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `expanded_uncertainty` | number | see meaning | Expanded uncertainty >= 0. |
+| `multiplier` | number | see meaning | Finite unitless multiplier. |
+
+- **Result:** Guard band width in the unit of the uncertainty. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.GUARD_BAND_SIMPLE(1, 0.5)
+  ```
+
+  ```text
+  0.500000000000
+  ```
+- **Method:** It multiplies the expanded uncertainty by the multiplier.
+
+### `ACCEPTANCE_LIMITS_GUARDED`
+
+**In plain words:** Gives the acceptance limits after the tolerance shrinks by a guard band.
+
+- **Call:** `=GUM.ACCEPTANCE_LIMITS_GUARDED(lower, upper, w)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `lower` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `upper` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `w` | number | see meaning | Finite guard band width, same unit as the limits. |
+
+- **Result:** One row: lower and upper acceptance limit. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.ACCEPTANCE_LIMITS_GUARDED({9}, {11}, 0.5)
+  ```
+
+  ```text
+  9.50000000000 10.5000000000
+  ```
+- **Method:** It adds the guard band to the lower limit and subtracts it from the upper limit.
+
+### `CONFORMITY_DECISION`
+
+**In plain words:** Decides accept or reject for a measured value under one of three rules.
+
+- **Call:** `=GUM.CONFORMITY_DECISION(y, u, lower, upper, rule, parameter)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `y` | number | see meaning | Measured value, finite. |
+| `u` | number | see meaning | Standard uncertainty > 0, same unit as y. |
+| `lower` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `upper` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `rule` | number | see meaning | Rule 0 simple acceptance, 1 guard band, 2 minimum probability. |
+| `parameter` | number | see meaning | Guard band width for rule 1, minimum probability for rule 2, unused for rule 0. |
+
+- **Result:** One row: decision (0 accept, 1 reject) and conformity probability. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.CONFORMITY_DECISION(10, 0.5, {9}, {11}, 2, 0.95)
+  ```
+
+  ```text
+  0.00000000000 0.954499736104
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `MEASUREMENT_CAPABILITY_INDEX`
+
+**In plain words:** Compares the tolerance width with the measurement uncertainty.
+
+- **Call:** `=GUM.MEASUREMENT_CAPABILITY_INDEX(lower, upper, u)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `lower` | number | see meaning | Finite lower limit. |
+| `upper` | number | see meaning | Finite upper limit above the lower limit. |
+| `u` | number | see meaning | Standard uncertainty > 0. |
+
+- **Result:** Capability index, no unit. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.MEASUREMENT_CAPABILITY_INDEX(9, 11, 0.25)
+  ```
+
+  ```text
+  2.00000000000
+  ```
+- **Method:** It divides the tolerance width by four times the standard uncertainty.
+
+### `TEST_UNCERTAINTY_RATIO`
+
+**In plain words:** Compares the tolerance width with the expanded uncertainty.
+
+- **Call:** `=GUM.TEST_UNCERTAINTY_RATIO(lower, upper, expanded_uncertainty)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `lower` | number | see meaning | Finite lower limit. |
+| `upper` | number | see meaning | Finite upper limit above the lower limit. |
+| `expanded_uncertainty` | number | see meaning | Expanded uncertainty > 0. |
+
+- **Result:** Test uncertainty ratio, no unit. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.TEST_UNCERTAINTY_RATIO(9, 11, 0.5)
+  ```
+
+  ```text
+  2.00000000000
+  ```
+- **Method:** It divides the tolerance width by twice the expanded uncertainty.
+
+### `CONSUMER_RISK`
+
+**In plain words:** Gives the probability that an accepted item is out of tolerance.
+
+- **Call:** `=GUM.CONSUMER_RISK(y0, u0, lower, upper, a_lower, a_upper, u_m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `y0` | number | see meaning | Mean of the production process, finite. |
+| `u0` | number | see meaning | Standard deviation of the process > 0. |
+| `lower` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `upper` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `a_lower` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `a_upper` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `u_m` | number | see meaning | Measurement standard uncertainty > 0. |
+
+- **Result:** Probability that an accepted item is out of tolerance. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.CONSUMER_RISK(10, 0.5, {9}, {11}, {9.2}, {10.8}, 0.2)
+  ```
+
+  ```text
+  0.00257508320949
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `PRODUCER_RISK`
+
+**In plain words:** Gives the probability that a conforming item is rejected.
+
+- **Call:** `=GUM.PRODUCER_RISK(y0, u0, lower, upper, a_lower, a_upper, u_m)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `y0` | number | see meaning | Mean of the production process, finite. |
+| `u0` | number | see meaning | Standard deviation of the process > 0. |
+| `lower` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `upper` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `a_lower` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `a_upper` | range | see meaning | One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. |
+| `u_m` | number | see meaning | Measurement standard uncertainty > 0. |
+
+- **Result:** Probability that a conforming item is rejected. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.PRODUCER_RISK(10, 0.5, {9}, {11}, {9.2}, {10.8}, 0.2)
+  ```
+
+  ```text
+  0.0944696451689
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `EN_NUMBER`
+
+**In plain words:** Scores a laboratory value against a reference with expanded uncertainties.
+
+- **Call:** `=GUM.EN_NUMBER(x, expanded_u_x, x_ref, expanded_u_ref)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | number | see meaning | Laboratory value, finite. |
+| `expanded_u_x` | number | see meaning | Expanded uncertainty of x >= 0. |
+| `x_ref` | number | see meaning | Reference value, finite. |
+| `expanded_u_ref` | number | see meaning | Expanded uncertainty of the reference >= 0. |
+
+- **Result:** En number, no unit. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.EN_NUMBER(1, 2, 0, 2)
+  ```
+
+  ```text
+  0.353553390593
+  ```
+- **Method:** It divides the difference by the root of the sum of the squared expanded uncertainties.
+
+### `ZETA_SCORE`
+
+**In plain words:** Scores a laboratory value against a reference with standard uncertainties.
+
+- **Call:** `=GUM.ZETA_SCORE(x, u_x, x_ref, u_ref)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | number | see meaning | Laboratory value, finite. |
+| `u_x` | number | see meaning | Standard uncertainty of x >= 0. |
+| `x_ref` | number | see meaning | Reference value, finite. |
+| `u_ref` | number | see meaning | Standard uncertainty of the reference >= 0. |
+
+- **Result:** Zeta score, no unit. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.ZETA_SCORE(1, 1, 0, 1)
+  ```
+
+  ```text
+  0.707106781187
+  ```
+- **Method:** It divides the difference by the root of the sum of the squared standard uncertainties.
+
+### `Z_SCORE`
+
+**In plain words:** Scores a laboratory value against an assigned value.
+
+- **Call:** `=GUM.Z_SCORE(x, assigned, sigma_pt)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | number | see meaning | Laboratory value, finite. |
+| `assigned` | number | see meaning | Assigned value, finite. |
+| `sigma_pt` | number | see meaning | Standard deviation for proficiency assessment > 0. |
+
+- **Result:** Z score, no unit. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.Z_SCORE(10.4, 10, 0.2)
+  ```
+
+  ```text
+  2.00000000000
+  ```
+- **Method:** It divides the difference by the proficiency standard deviation.
+
+### `Z_PRIME_SCORE`
+
+**In plain words:** Scores a value against an assigned value that has its own uncertainty.
+
+- **Call:** `=GUM.Z_PRIME_SCORE(x, assigned, sigma_pt, u_assigned)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | number | see meaning | Laboratory value, finite. |
+| `assigned` | number | see meaning | Assigned value, finite. |
+| `sigma_pt` | number | see meaning | Standard deviation for proficiency assessment > 0. |
+| `u_assigned` | number | see meaning | Standard uncertainty of the assigned value >= 0. |
+
+- **Result:** Z prime score, no unit. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.Z_PRIME_SCORE(10.4, 10, 0.2, 0.1)
+  ```
+
+  ```text
+  1.78885438200
+  ```
+- **Method:** It divides the difference by the root of sigma squared plus the assigned uncertainty squared.
+
+### `SCORE_CLASS`
+
+**In plain words:** Turns a score into a class number.
+
+- **Call:** `=GUM.SCORE_CLASS(score, kind)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `score` | number | see meaning | Finite score. |
+| `kind` | number | see meaning | Score kind: 0 En, 1 zeta, 2 z, 3 z prime. |
+
+- **Result:** Class: 0 satisfactory, 1 questionable, 2 unsatisfactory. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.SCORE_CLASS(2.5, 2)
+  ```
+
+  ```text
+  1.00000000000
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `DEGREE_OF_EQUIVALENCE`
+
+**In plain words:** Gives the difference between a value and a reference with its uncertainty.
+
+- **Call:** `=GUM.DEGREE_OF_EQUIVALENCE(x, u_x, x_ref, u_ref, covariance)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `x` | number | see meaning | Laboratory value, finite. |
+| `u_x` | number | see meaning | Standard uncertainty of x >= 0. |
+| `x_ref` | number | see meaning | Reference value, finite. |
+| `u_ref` | number | see meaning | Standard uncertainty of the reference >= 0. |
+| `covariance` | number | see meaning | Covariance of x and the reference, finite. |
+
+- **Result:** One row: difference, its standard uncertainty and its expanded uncertainty with k = 2. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.DEGREE_OF_EQUIVALENCE(10.2, 0.1, 10, 0.1, 0)
+  ```
+
+  ```text
+  0.200000000000 0.141421356237 0.282842712475
+  ```
+- **Method:** It subtracts the reference and combines the uncertainties with the covariance.
+
+### `PAIRWISE_DEGREE_OF_EQUIVALENCE`
+
+**In plain words:** Gives the difference between two laboratories with its uncertainty.
+
+- **Call:** `=GUM.PAIRWISE_DEGREE_OF_EQUIVALENCE(x_i, u_i, x_j, u_j)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `x_i` | number | see meaning | Value of laboratory i, finite. |
+| `u_i` | number | see meaning | Standard uncertainty of x_i >= 0. |
+| `x_j` | number | see meaning | Value of laboratory j, finite. |
+| `u_j` | number | see meaning | Standard uncertainty of x_j >= 0. |
+
+- **Result:** One row: difference, its standard uncertainty and its expanded uncertainty with k = 2. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.PAIRWISE_DEGREE_OF_EQUIVALENCE(10.2, 0.1, 10, 0.1)
+  ```
+
+  ```text
+  0.200000000000 0.141421356237 0.282842712475
+  ```
+- **Method:** It subtracts the values and combines the uncertainties as independent.
+
+### `DEGREE_OF_EQUIVALENCE_TO_WEIGHTED_MEAN`
+
+**In plain words:** Gives the difference between one laboratory and the weighted mean of all.
+
+- **Call:** `=GUM.DEGREE_OF_EQUIVALENCE_TO_WEIGHTED_MEAN(values, uncertainties, i)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `values` | range | see meaning | At least two finite values, one range. |
+| `uncertainties` | range | see meaning | Standard uncertainties > 0, same length as values. |
+| `i` | number | see meaning | Whole number index of the laboratory, counted from 0. |
+
+- **Result:** One row: difference to the weighted mean, its standard uncertainty and its expanded uncertainty with k = 2. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.DEGREE_OF_EQUIVALENCE_TO_WEIGHTED_MEAN({10;10.2;9.9}, {0.1;0.1;0.2}, 0)
+  ```
+
+  ```text
+  -0.0777777777778 0.0745355992500 0.149071198500
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `CONSISTENCY_CHI_SQUARE`
+
+**In plain words:** Tests whether the values agree within their uncertainties.
+
+- **Call:** `=GUM.CONSISTENCY_CHI_SQUARE(values, uncertainties)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `values` | range | see meaning | At least two finite values, one range. |
+| `uncertainties` | range | see meaning | Standard uncertainties > 0, same length as values. |
+
+- **Result:** One row: chi square, degrees of freedom and upper tail probability. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.CONSISTENCY_CHI_SQUARE({10;10.2;9.9}, {0.1;0.1;0.2})
+  ```
+
+  ```text
+  2.88888888889 2.00000000000 0.235877082986
+  ```
+- **Method:** It sums the weighted squared differences from the weighted mean.
+
+### `CONSENSUS_DERSIMONIAN_LAIRD`
+
+**In plain words:** Gives a consensus value when the laboratories differ more than their uncertainties allow.
+
+- **Call:** `=GUM.CONSENSUS_DERSIMONIAN_LAIRD(values, uncertainties)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `values` | range | see meaning | At least two finite values, one range. |
+| `uncertainties` | range | see meaning | Standard uncertainties > 0, same length as values. |
+
+- **Result:** One row: mean, its standard uncertainty and tau squared. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.CONSENSUS_DERSIMONIAN_LAIRD({10;10.2;9.9}, {0.1;0.1;0.2})
+  ```
+
+  ```text
+  10.0696969697 0.0840874965183 0.00666666666667
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
+### `CONSENSUS_MANDEL_PAULE`
+
+**In plain words:** Gives a consensus value when the laboratories differ more than their uncertainties allow.
+
+- **Call:** `=GUM.CONSENSUS_MANDEL_PAULE(values, uncertainties)`
+- **Inputs:**
+
+| Name | Type | Unit | Meaning and limits |
+|---|---|---|---|
+| `values` | range | see meaning | At least two finite values, one range. |
+| `uncertainties` | range | see meaning | Standard uncertainties > 0, same length as values. |
+
+- **Result:** One row: mean, its standard uncertainty and tau squared. An empty cell in a limit is an absent limit. Excel uses double precision only: there is no single-precision call.
+- **Errors:** `#NUM!` when an input is outside the limits in the Inputs table or no valid result exists. `#VALUE!` when a cell is not a number. Hover over the cell to read the reason, then correct the input.
+- **Example:**
+
+  ```text
+  =GUM.CONSENSUS_MANDEL_PAULE({10;10.2;9.9}, {0.1;0.1;0.2})
+  ```
+
+  ```text
+  10.0704666355 0.0823340302073 0.00590667290886
+  ```
+- **Method:** It calls the same tested core routine as the Rust function of the same name.
+
 ## Conformity and comparison functions
 
 The add-in has all the functions of the conformity and comparison notes, for example `=CONFORMITY_DECISION(...)`, `=EN_NUMBER(...)`, `=CONSENSUS_DERSIMONIAN_LAIRD(values, uncertainties)` and `=CONSENSUS_MANDEL_PAULE(values, uncertainties)`.
@@ -1264,7 +1848,7 @@ See [WebAssembly](wasm.md) for the underlying module and JavaScript wrapper.
 `excel/src/functions.html` is the shared runtime page. It loads Office.js and
 `register.js`; after `Office.onReady`, the registration module fetches the wasm
 bytes, calls `setEngine`, installs the Excel error factory and associates all
-43 IDs with their functions. The manifest selects namespace `GUM` and a
+64 IDs with their functions. The manifest selects namespace `GUM` and a
 long-lived shared runtime.
 
 `excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json`
@@ -1470,3 +2054,24 @@ The table includes every ID in `excel/generated/functions.json`. Rust function
 | `GUM.UNCERTAINTY_CONTRIBUTIONS` | `c`: Nonempty finite sensitivities in output unit per input unit, row by row; `u`: Finite standard uncertainties >= 0 in input units, same length as c. | `uncertainty_contributions` | One row: combined_standard_uncertainty in output units, then contributions in output units. |
 | `GUM.CONTRIBUTION_SHARES` | `c`: Nonempty finite sensitivities in output unit per input unit, row by row; `u`: Finite standard uncertainties >= 0 in input units, same length as c. | `contribution_shares` | One row: combined_standard_uncertainty in output units, then shares as unitless variance fractions; zero total is invalid. |
 | `GUM.RELATIVE_UNCERTAINTY_POWER_MODEL` | `p`: Nonempty finite unitless exponents; `x`: Finite nonzero estimates in input units, same length as p; `u`: Finite uncertainties >= 0 in input units, same length as p. | `relative_uncertainty_power_model` | Unitless relative standard uncertainty. |
+| `GUM.CONFORMITY_PROBABILITY` | `y`: Measured value, finite; `u`: Standard uncertainty > 0, same unit as y; `nu`: Degrees of freedom > 0; use a large value such as 1E300 for the normal distribution; `lower`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `upper`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. | `conformity_probability` | Probability from 0 to 1 that the true value is inside the tolerance. |
+| `GUM.NONCONFORMANCE_PROBABILITY` | `y`: Measured value, finite; `u`: Standard uncertainty > 0, same unit as y; `nu`: Degrees of freedom > 0; use a large value such as 1E300 for the normal distribution; `lower`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `upper`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit. | `nonconformance_probability` | Probability from 0 to 1 that the true value is outside the tolerance. |
+| `GUM.ACCEPTANCE_LIMITS` | `lower`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `upper`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `u`: Standard uncertainty > 0, same unit as the limits; `min_probability`: Minimum conformity probability, strictly between 0 and 1. | `acceptance_limits` | One row: lower and upper acceptance limit. |
+| `GUM.GUARD_BAND_SIMPLE` | `expanded_uncertainty`: Expanded uncertainty >= 0; `multiplier`: Finite unitless multiplier. | `guard_band_simple` | Guard band width in the unit of the uncertainty. |
+| `GUM.ACCEPTANCE_LIMITS_GUARDED` | `lower`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `upper`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `w`: Finite guard band width, same unit as the limits. | `acceptance_limits_guarded` | One row: lower and upper acceptance limit. |
+| `GUM.CONFORMITY_DECISION` | `y`: Measured value, finite; `u`: Standard uncertainty > 0, same unit as y; `lower`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `upper`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `rule`: Rule 0 simple acceptance, 1 guard band, 2 minimum probability; `parameter`: Guard band width for rule 1, minimum probability for rule 2, unused for rule 0. | `conformity_decision` | One row: decision (0 accept, 1 reject) and conformity probability. |
+| `GUM.MEASUREMENT_CAPABILITY_INDEX` | `lower`: Finite lower limit; `upper`: Finite upper limit above the lower limit; `u`: Standard uncertainty > 0. | `measurement_capability_index` | Capability index, no unit. |
+| `GUM.TEST_UNCERTAINTY_RATIO` | `lower`: Finite lower limit; `upper`: Finite upper limit above the lower limit; `expanded_uncertainty`: Expanded uncertainty > 0. | `test_uncertainty_ratio` | Test uncertainty ratio, no unit. |
+| `GUM.CONSUMER_RISK` | `y0`: Mean of the production process, finite; `u0`: Standard deviation of the process > 0; `lower`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `upper`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `a_lower`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `a_upper`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `u_m`: Measurement standard uncertainty > 0. | `consumer_risk` | Probability that an accepted item is out of tolerance. |
+| `GUM.PRODUCER_RISK` | `y0`: Mean of the production process, finite; `u0`: Standard deviation of the process > 0; `lower`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `upper`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `a_lower`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `a_upper`: One cell or a 1 by 1 range in the unit of the measurand; an empty cell is an absent limit; `u_m`: Measurement standard uncertainty > 0. | `producer_risk` | Probability that a conforming item is rejected. |
+| `GUM.EN_NUMBER` | `x`: Laboratory value, finite; `expanded_u_x`: Expanded uncertainty of x >= 0; `x_ref`: Reference value, finite; `expanded_u_ref`: Expanded uncertainty of the reference >= 0. | `en_number` | En number, no unit. |
+| `GUM.ZETA_SCORE` | `x`: Laboratory value, finite; `u_x`: Standard uncertainty of x >= 0; `x_ref`: Reference value, finite; `u_ref`: Standard uncertainty of the reference >= 0. | `zeta_score` | Zeta score, no unit. |
+| `GUM.Z_SCORE` | `x`: Laboratory value, finite; `assigned`: Assigned value, finite; `sigma_pt`: Standard deviation for proficiency assessment > 0. | `z_score` | Z score, no unit. |
+| `GUM.Z_PRIME_SCORE` | `x`: Laboratory value, finite; `assigned`: Assigned value, finite; `sigma_pt`: Standard deviation for proficiency assessment > 0; `u_assigned`: Standard uncertainty of the assigned value >= 0. | `z_prime_score` | Z prime score, no unit. |
+| `GUM.SCORE_CLASS` | `score`: Finite score; `kind`: Score kind: 0 En, 1 zeta, 2 z, 3 z prime. | `score_class` | Class: 0 satisfactory, 1 questionable, 2 unsatisfactory. |
+| `GUM.DEGREE_OF_EQUIVALENCE` | `x`: Laboratory value, finite; `u_x`: Standard uncertainty of x >= 0; `x_ref`: Reference value, finite; `u_ref`: Standard uncertainty of the reference >= 0; `covariance`: Covariance of x and the reference, finite. | `degree_of_equivalence` | One row: difference, its standard uncertainty and its expanded uncertainty with k = 2. |
+| `GUM.PAIRWISE_DEGREE_OF_EQUIVALENCE` | `x_i`: Value of laboratory i, finite; `u_i`: Standard uncertainty of x_i >= 0; `x_j`: Value of laboratory j, finite; `u_j`: Standard uncertainty of x_j >= 0. | `pairwise_degree_of_equivalence` | One row: difference, its standard uncertainty and its expanded uncertainty with k = 2. |
+| `GUM.DEGREE_OF_EQUIVALENCE_TO_WEIGHTED_MEAN` | `values`: At least two finite values, one range; `uncertainties`: Standard uncertainties > 0, same length as values; `i`: Whole number index of the laboratory, counted from 0. | `degree_of_equivalence_to_weighted_mean` | One row: difference to the weighted mean, its standard uncertainty and its expanded uncertainty with k = 2. |
+| `GUM.CONSISTENCY_CHI_SQUARE` | `values`: At least two finite values, one range; `uncertainties`: Standard uncertainties > 0, same length as values. | `consistency_chi_square` | One row: chi square, degrees of freedom and upper tail probability. |
+| `GUM.CONSENSUS_DERSIMONIAN_LAIRD` | `values`: At least two finite values, one range; `uncertainties`: Standard uncertainties > 0, same length as values. | `consensus_dersimonian_laird` | One row: mean, its standard uncertainty and tau squared. |
+| `GUM.CONSENSUS_MANDEL_PAULE` | `values`: At least two finite values, one range; `uncertainties`: Standard uncertainties > 0, same length as values. | `consensus_mandel_paule` | One row: mean, its standard uncertainty and tau squared. |

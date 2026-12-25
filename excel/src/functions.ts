@@ -677,7 +677,14 @@ export function conformity_decision(
   parameter: number,
 ): number[][] {
   return call(() => {
-    const r = engine().f64.conformityDecision(y, u, limit(lower), limit(upper), rule as 0 | 1 | 2, parameter);
+    const r = engine().f64.conformityDecision(
+      y,
+      u,
+      limit(lower),
+      limit(upper),
+      rule as 0 | 1 | 2,
+      parameter,
+    );
     return [[r.decision === "accept" ? 0 : 1, r.probability]];
   });
 }
