@@ -1,7 +1,6 @@
 //! Comparison scores and consensus replays (route O from `tests/data/comparison.tsv`), the hand
 //! cases of the task text (route X), and the defining equations and properties (route P).
 #![cfg(test)]
-mod common;
 use ricemath_gum::Error;
 use ricemath_gum::comparison::{
     ScoreClass, ScoreKind, consensus_dersimonian_laird, consensus_mandel_paule,
@@ -145,7 +144,11 @@ fn defining_equations() {
         if tau2 > 0.0 {
             let w: Vec<f64> = u.iter().map(|a| 1.0 / (a * a + tau2)).collect();
             let m = w.iter().zip(&x).map(|(a, b)| a * b).sum::<f64>() / w.iter().sum::<f64>();
-            let f: f64 = w.iter().zip(&x).map(|(a, b)| a * (b - m) * (b - m)).sum::<f64>()
+            let f: f64 = w
+                .iter()
+                .zip(&x)
+                .map(|(a, b)| a * (b - m) * (b - m))
+                .sum::<f64>()
                 - (n as f64 - 1.0);
             assert!(f.abs() < 1e-10 * (n as f64 - 1.0), "n {n}: F {f}");
         }
@@ -174,11 +177,26 @@ fn equal_uncertainties_agree_and_consistent_data_gives_zero() {
 
 #[test]
 fn classes_and_properties() {
-    assert_eq!(score_class(1.0_f64, ScoreKind::En), Ok(ScoreClass::Satisfactory));
-    assert_eq!(score_class(-1.1_f64, ScoreKind::En), Ok(ScoreClass::Unsatisfactory));
-    assert_eq!(score_class(-2.0_f64, ScoreKind::Z), Ok(ScoreClass::Satisfactory));
-    assert_eq!(score_class(2.5_f64, ScoreKind::ZPrime), Ok(ScoreClass::Questionable));
-    assert_eq!(score_class(3.5_f64, ScoreKind::Zeta), Ok(ScoreClass::Unsatisfactory));
+    assert_eq!(
+        score_class(1.0_f64, ScoreKind::En),
+        Ok(ScoreClass::Satisfactory)
+    );
+    assert_eq!(
+        score_class(-1.1_f64, ScoreKind::En),
+        Ok(ScoreClass::Unsatisfactory)
+    );
+    assert_eq!(
+        score_class(-2.0_f64, ScoreKind::Z),
+        Ok(ScoreClass::Satisfactory)
+    );
+    assert_eq!(
+        score_class(2.5_f64, ScoreKind::ZPrime),
+        Ok(ScoreClass::Questionable)
+    );
+    assert_eq!(
+        score_class(3.5_f64, ScoreKind::Zeta),
+        Ok(ScoreClass::Unsatisfactory)
+    );
     assert!(score_class(f64::NAN, ScoreKind::Zeta).is_err());
     assert_eq!(en_number(2.0_f64, 1.0, 2.0, 1.0), Ok(0.0));
     let a = en_number(3.0_f64, 0.5, 1.0, 0.25).unwrap();

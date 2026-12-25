@@ -185,12 +185,7 @@ fn count<T: Float>(n: usize) -> Result<T, Error> {
 /// # See also
 ///
 /// [`zeta_score`] for standard uncertainties; [`score_class`] for the class.
-pub fn en_number<T: Float>(
-    x: T,
-    expanded_u_x: T,
-    x_ref: T,
-    expanded_u_ref: T,
-) -> Result<T, Error> {
+pub fn en_number<T: Float>(x: T, expanded_u_x: T, x_ref: T, expanded_u_ref: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_non_negative("expanded_u_x", expanded_u_x)?;
     check_finite("x_ref", x_ref)?;
@@ -287,12 +282,7 @@ pub fn z_score<T: Float>(x: T, assigned: T, sigma_pt: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`z_score`]; [`score_class`].
-pub fn z_prime_score<T: Float>(
-    x: T,
-    assigned: T,
-    sigma_pt: T,
-    u_assigned: T,
-) -> Result<T, Error> {
+pub fn z_prime_score<T: Float>(x: T, assigned: T, sigma_pt: T, u_assigned: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_finite("assigned", assigned)?;
     check_positive("sigma_pt", sigma_pt)?;
