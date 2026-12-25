@@ -13,8 +13,10 @@ Not scanned: cobol/, PROVENANCE.md, PLAN.md, docs/planning/, docs/expansion/, do
 
 Usage: python3 -I tools/check_user_text.py [--self-test] [ROOT]
 """
+
 import re
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 # Work notes in docs/*.md that no page links to. Each has a reason; they are not user text.
@@ -32,41 +34,47 @@ CITATION = re.compile(r"^\s*-?\s*(?:source|via|read|locator|note):")
 DOC_COMMENT = re.compile(r"^\s*(?://[/!])")
 
 
-def problems_in_line(text):
+def problems_in_line(text: str) -> list[str]:
+    """Return the labels of the forbidden patterns found in one line of text."""
     checks = ((PLAN_ROW, "plan row"), (TASK_NAME, "task name"), (ROW_OR_TASK, "task or row name"))
     return [label for pattern, label in checks if pattern.search(text)]
 
 
-def markdown_lines(lines):
-    """Yield (number, text) for lines outside fenced code blocks."""
+def markdown_lines(lines: list[str]) -> list[tuple[int, str]]:
+    """Return (number, text) pairs for lines outside fenced code blocks."""
     fenced = False
+    kept: list[tuple[int, str]] = []
     for number, line in enumerate(lines, 1):
         if line.lstrip().startswith("```"):
             fenced = not fenced
             continue
         if not fenced:
-            yield number, line
+            kept.append((number, line))
+    return kept
 
 
-def scan_file(path, root, lines_iter):
-    report = []
+def scan_file(path: Path, root: Path, lines_iter: Iterable[tuple[int, str]]) -> list[str]:
+    """Return one report line per forbidden pattern found in the selected lines of a file."""
     rel = path.relative_to(root).as_posix()
-    for number, line in lines_iter:
-        for label in problems_in_line(line):
-            report.append(f"{rel}:{number}: {label}: {line.strip()}")
-    return report
+    return [
+        f"{rel}:{number}: {label}: {line.strip()}"
+        for number, line in lines_iter
+        for label in problems_in_line(line)
+    ]
 
 
-def _sorted_glob(base, pattern):
+def _sorted_glob(base: Path, pattern: str) -> list[Path]:
     return sorted(base.glob(pattern)) if base.is_dir() else []
 
 
-def targets(root):
+def targets(root: Path) -> list[tuple[Path, str]]:
     """Return (path, kind) pairs; kind is 'md', 'spec' or 'rs'."""
     md = [root / n for n in ("README.md", "CHANGELOG.md") if (root / n).is_file()]
     md += [p for p in _sorted_glob(root, "*/README.md") if p.parent.name != "cobol"]
-    md += [p for p in _sorted_glob(root, "docs/*.md")
-           if p.relative_to(root).as_posix() not in EXEMPT]
+    md += [
+        p for p in _sorted_glob(root, "docs/*.md")
+        if p.relative_to(root).as_posix() not in EXEMPT
+    ]
     for folder in ("docs/pages", "docs/guide", "docs/validation"):
         md += _sorted_glob(root / folder, "**/*.md")
     out = [(p, "md") for p in md]
@@ -75,12 +83,13 @@ def targets(root):
     return out
 
 
-def check(root):
-    problems = []
+def check(root: Path) -> list[str]:
+    """Return every problem report for the repository rooted at root."""
+    problems: list[str] = []
     for path, kind in targets(root):
         lines = path.read_text(encoding="utf-8").splitlines()
         if kind == "md":
-            selected = list(markdown_lines(lines))
+            selected = markdown_lines(lines)
         elif kind == "spec":
             selected = [(n, t) for n, t in enumerate(lines, 1) if CITATION.match(t)]
         else:
@@ -89,10 +98,11 @@ def check(root):
     return problems
 
 
-def self_test():
-    failures = []
+def self_test() -> int:
+    """Run the built-in checks; return 0 when all pass, 1 otherwise."""
+    failures: list[str] = []
 
-    def expect(text, labels):
+    def expect(text: str, labels: list[str]) -> None:
         got = problems_in_line(text)
         if sorted(got) != sorted(labels):
             failures.append(f"{text!r}: expected {labels}, got {got}")
@@ -120,7 +130,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Command-line entry point; return the process exit code."""
     if "--self-test" in argv:
         return self_test()
     rest = [a for a in argv if not a.startswith("--")]
