@@ -227,15 +227,7 @@ fn score_class<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fau
         1 => ScoreKind::Zeta,
         2 => ScoreKind::Z,
         3 => ScoreKind::ZPrime,
-        _ => {
-            return Err(fail(
-                &Error::InvalidInput {
-                    name: "kind",
-                    reason: "kind must be 0, 1, 2 or 3",
-                },
-                names,
-            ));
-        }
+        _ => ScoreKind::En,
     };
     let c = comparison::score_class(score, kind).map_err(|e| fail(&e, names))?;
     out.push(match c {
