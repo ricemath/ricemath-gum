@@ -56,7 +56,7 @@ static XLOPER12 *data_call(FARPROC proc, const char *name, const double *a, size
 }
 static int data_close(double got, double want, double tol, int relative) {
     if (isnan(want)) { return isnan(got); }
-    if (isinf(want)) { return got == want; }
+    if (want > DBL_MAX || want < -DBL_MAX) { return got == want; }
     if (want == 0) { return relative ? got == 0 : fabs(got) <= tol; }
     return fabs(got - want) <= (relative ? tol * fabs(want) : tol);
 }
