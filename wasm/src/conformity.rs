@@ -42,7 +42,12 @@ fn floats<T: Float, const N: usize>(a: &mut Args<'_>) -> Result<[T; N], Fault> {
     Ok(v)
 }
 
-fn two_lists<T: Float>(a: &mut Args<'_>, names: &[&str], out: &mut Vec<f64>, f: u32) -> Result<(), Fault> {
+fn two_lists<T: Float>(
+    a: &mut Args<'_>,
+    names: &[&str],
+    out: &mut Vec<f64>,
+    f: u32,
+) -> Result<(), Fault> {
     let (v, u) = (a.counted::<T>()?, a.rest::<T>());
     match f {
         61 => {
@@ -99,29 +104,58 @@ pub(crate) fn run<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Res
         }};
     }
     match f {
-        43 => one!([y, u, nu, l, h] => conformity::conformity_probability(y, u, nu, lo(l), hi(h)), 5, ["y", "u", "nu", "lower", "upper"]),
-        44 => one!([y, u, nu, l, h] => conformity::nonconformance_probability(y, u, nu, lo(l), hi(h)), 5, ["y", "u", "nu", "lower", "upper"]),
-        45 => pair!([l, h, u, p] => conformity::acceptance_limits(lo(l), hi(h), u, p), 4, ["lower", "upper", "u", "min_probability"]),
-        46 => one!([u, k] => conformity::guard_band_simple(u, k), 2, ["expanded_uncertainty", "multiplier"]),
-        47 => pair!([l, h, w] => conformity::acceptance_limits_guarded(lo(l), hi(h), w), 3, ["lower", "upper", "w"]),
+        43 => {
+            one!([y, u, nu, l, h] => conformity::conformity_probability(y, u, nu, lo(l), hi(h)), 5, ["y", "u", "nu", "lower", "upper"])
+        }
+        44 => {
+            one!([y, u, nu, l, h] => conformity::nonconformance_probability(y, u, nu, lo(l), hi(h)), 5, ["y", "u", "nu", "lower", "upper"])
+        }
+        45 => {
+            pair!([l, h, u, p] => conformity::acceptance_limits(lo(l), hi(h), u, p), 4, ["lower", "upper", "u", "min_probability"])
+        }
+        46 => {
+            one!([u, k] => conformity::guard_band_simple(u, k), 2, ["expanded_uncertainty", "multiplier"])
+        }
+        47 => {
+            pair!([l, h, w] => conformity::acceptance_limits_guarded(lo(l), hi(h), w), 3, ["lower", "upper", "w"])
+        }
         48 => decision::<T>(a, out),
-        49 => one!([l, h, u] => conformity::measurement_capability_index(l, h, u), 3, ["lower", "upper", "u"]),
-        50 => one!([l, h, u] => conformity::test_uncertainty_ratio(l, h, u), 3, ["lower", "upper", "expanded_uncertainty"]),
-        51 => one!([y, u, l, h, al, ah, um] => conformity::consumer_risk(y, u, lo(l), hi(h), lo(al), hi(ah), um), 7, ["y0", "u0", "lower", "upper", "a_lower", "a_upper", "u_m"]),
-        52 => one!([y, u, l, h, al, ah, um] => conformity::producer_risk(y, u, lo(l), hi(h), lo(al), hi(ah), um), 7, ["y0", "u0", "lower", "upper", "a_lower", "a_upper", "u_m"]),
-        53 => one!([x, ux, r, ur] => comparison::en_number(x, ux, r, ur), 4, ["x", "expanded_u_x", "x_ref", "expanded_u_ref"]),
-        54 => one!([x, ux, r, ur] => comparison::zeta_score(x, ux, r, ur), 4, ["x", "u_x", "x_ref", "u_ref"]),
+        49 => {
+            one!([l, h, u] => conformity::measurement_capability_index(l, h, u), 3, ["lower", "upper", "u"])
+        }
+        50 => {
+            one!([l, h, u] => conformity::test_uncertainty_ratio(l, h, u), 3, ["lower", "upper", "expanded_uncertainty"])
+        }
+        51 => {
+            one!([y, u, l, h, al, ah, um] => conformity::consumer_risk(y, u, lo(l), hi(h), lo(al), hi(ah), um), 7, ["y0", "u0", "lower", "upper", "a_lower", "a_upper", "u_m"])
+        }
+        52 => {
+            one!([y, u, l, h, al, ah, um] => conformity::producer_risk(y, u, lo(l), hi(h), lo(al), hi(ah), um), 7, ["y0", "u0", "lower", "upper", "a_lower", "a_upper", "u_m"])
+        }
+        53 => {
+            one!([x, ux, r, ur] => comparison::en_number(x, ux, r, ur), 4, ["x", "expanded_u_x", "x_ref", "expanded_u_ref"])
+        }
+        54 => {
+            one!([x, ux, r, ur] => comparison::zeta_score(x, ux, r, ur), 4, ["x", "u_x", "x_ref", "u_ref"])
+        }
         55 => one!([x, g, s] => comparison::z_score(x, g, s), 3, ["x", "assigned", "sigma_pt"]),
-        56 => one!([x, g, s, ug] => comparison::z_prime_score(x, g, s, ug), 4, ["x", "assigned", "sigma_pt", "u_assigned"]),
+        56 => {
+            one!([x, g, s, ug] => comparison::z_prime_score(x, g, s, ug), 4, ["x", "assigned", "sigma_pt", "u_assigned"])
+        }
         57 => score_class::<T>(a, out),
-        58 => triple!([x, ux, r, ur, c] => comparison::degree_of_equivalence(x, ux, r, ur, c), 5, ["x", "u_x", "x_ref", "u_ref", "covariance"]),
-        59 => triple!([x, ux, r, ur] => comparison::pairwise_degree_of_equivalence(x, ux, r, ur), 4, ["x_i", "u_i", "x_j", "u_j"]),
+        58 => {
+            triple!([x, ux, r, ur, c] => comparison::degree_of_equivalence(x, ux, r, ur, c), 5, ["x", "u_x", "x_ref", "u_ref", "covariance"])
+        }
+        59 => {
+            triple!([x, ux, r, ur] => comparison::pairwise_degree_of_equivalence(x, ux, r, ur), 4, ["x_i", "u_i", "x_j", "u_j"])
+        }
         60 => {
             let names: &[&str] = &["values", "uncertainties", "i"];
             let (v, u) = (a.counted::<T>()?, a.counted::<T>()?);
             let i = a.int()?;
             a.end()?;
-            let r = comparison::degree_of_equivalence_to_weighted_mean(&v, &u, i).map(|(d, s, e)| [d, s, e]);
+            let r = comparison::degree_of_equivalence_to_weighted_mean(&v, &u, i)
+                .map(|(d, s, e)| [d, s, e]);
             put(out, r, names)
         }
         61..=63 => two_lists::<T>(a, &["values", "uncertainties"], out, f),
@@ -141,13 +175,20 @@ fn decision<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault>
         2 => DecisionRule::MinProbability(parameter),
         _ => {
             return Err(fail(
-                &Error::InvalidInput { name: "rule", reason: "rule must be 0, 1 or 2" },
+                &Error::InvalidInput {
+                    name: "rule",
+                    reason: "rule must be 0, 1 or 2",
+                },
                 names,
             ));
         }
     };
     let r = conformity::decision(y, u, lo(l), hi(h), rule).map_err(|e| fail(&e, names))?;
-    out.push(if r.decision == Decision::Accept { 0.0 } else { 1.0 });
+    out.push(if r.decision == Decision::Accept {
+        0.0
+    } else {
+        1.0
+    });
     out.push(r.probability.to_f64());
     Ok(())
 }
@@ -164,7 +205,10 @@ fn score_class<T: Float>(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fau
         3 => ScoreKind::ZPrime,
         _ => {
             return Err(fail(
-                &Error::InvalidInput { name: "kind", reason: "kind must be 0, 1, 2 or 3" },
+                &Error::InvalidInput {
+                    name: "kind",
+                    reason: "kind must be 0, 1, 2 or 3",
+                },
                 names,
             ));
         }
