@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HEADER = ROOT / "capi/include/ricemath_gum.h"
 OUTPUT = ROOT / "python/pyo3/src/keep.rs"
 CRATE = "ricemath_gum_capi"
+RUSTFMT_WIDTH = 100
 DECLARATION = re.compile(r"^[A-Za-z_][\w \*]*?\b(rm_gum_\w+)\(", re.MULTILINE)
 
 
@@ -43,7 +44,11 @@ def render(functions: list[str]) -> str:
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(functions)}] = [",
     ]
-    lines += [f"    AtomicPtr::new({CRATE}::{name} as *mut ())," for name in functions]
+    for name in functions:
+        line = f"    AtomicPtr::new({CRATE}::{name} as *mut ()),"
+        if len(line) > RUSTFMT_WIDTH:
+            line = f"    AtomicPtr::new(\n        {CRATE}::{name} as *mut (),\n    ),"
+        lines.append(line)
     lines += ["];", ""]
     return "\n".join(lines)
 

@@ -30,9 +30,13 @@ pub(crate) static KEEP: [AtomicPtr<()>; 89] = [
     AtomicPtr::new(ricemath_gum_capi::rm_gum_combined_standard_uncertainty as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_combined_standard_uncertainty_f32 as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_combined_standard_uncertainty_correlated as *mut ()),
-    AtomicPtr::new(ricemath_gum_capi::rm_gum_combined_standard_uncertainty_correlated_f32 as *mut ()),
+    AtomicPtr::new(
+        ricemath_gum_capi::rm_gum_combined_standard_uncertainty_correlated_f32 as *mut (),
+    ),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_combined_standard_uncertainty_covariance as *mut ()),
-    AtomicPtr::new(ricemath_gum_capi::rm_gum_combined_standard_uncertainty_covariance_f32 as *mut ()),
+    AtomicPtr::new(
+        ricemath_gum_capi::rm_gum_combined_standard_uncertainty_covariance_f32 as *mut (),
+    ),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_effective_degrees_of_freedom as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_effective_degrees_of_freedom_f32 as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_uniform_open as *mut ()),
