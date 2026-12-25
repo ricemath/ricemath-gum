@@ -119,7 +119,7 @@ jobs:
           path: wheelhouse/*.whl
           if-no-files-found: error
 
-  # The source package and the free-threaded wheels are artifacts named extra-*: the publish job
+  # The source package and the free-threaded wheels are artifacts named extra-*: the last job
   # takes only wheels-* and does not need these jobs. The owner decides later about PyPI.
   sdist:
     name: sdist
