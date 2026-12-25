@@ -938,11 +938,43 @@ fn conf_probability<T: Float>(y: T, u: T, nu: T, lower: T, upper: T) -> Result<T
 fn nonconf_probability<T: Float>(y: T, u: T, nu: T, lower: T, upper: T) -> Result<T, Error> {
     ricemath_gum::conformity::nonconformance_probability(y, u, nu, lo(lower), hi(upper))
 }
-fn consumer<T: Float>(y0: T, u0: T, lower: T, upper: T, a_lower: T, a_upper: T, u_m: T) -> Result<T, Error> {
-    ricemath_gum::conformity::consumer_risk(y0, u0, lo(lower), hi(upper), lo(a_lower), hi(a_upper), u_m)
+fn consumer<T: Float>(
+    y0: T,
+    u0: T,
+    lower: T,
+    upper: T,
+    a_lower: T,
+    a_upper: T,
+    u_m: T,
+) -> Result<T, Error> {
+    ricemath_gum::conformity::consumer_risk(
+        y0,
+        u0,
+        lo(lower),
+        hi(upper),
+        lo(a_lower),
+        hi(a_upper),
+        u_m,
+    )
 }
-fn producer<T: Float>(y0: T, u0: T, lower: T, upper: T, a_lower: T, a_upper: T, u_m: T) -> Result<T, Error> {
-    ricemath_gum::conformity::producer_risk(y0, u0, lo(lower), hi(upper), lo(a_lower), hi(a_upper), u_m)
+fn producer<T: Float>(
+    y0: T,
+    u0: T,
+    lower: T,
+    upper: T,
+    a_lower: T,
+    a_upper: T,
+    u_m: T,
+) -> Result<T, Error> {
+    ricemath_gum::conformity::producer_risk(
+        y0,
+        u0,
+        lo(lower),
+        hi(upper),
+        lo(a_lower),
+        hi(a_upper),
+        u_m,
+    )
 }
 macro_rules! scalar_pair {
     ($doc:literal, $f:ident, $f32:ident, $core:path, $($arg:ident),+) => {
@@ -990,13 +1022,16 @@ fn chi_square<T: Float>(v: &[T], u: &[T]) -> Result<[T; 3], Error> {
     let (q, dof, p) = ricemath_gum::comparison::consistency_chi_square(v, u)?;
     let d = u32::try_from(dof).map_or(T::NAN, |d| {
         let mut x = T::ZERO;
-        for _ in 0..d { x = x + T::ONE; }
+        for _ in 0..d {
+            x = x + T::ONE;
+        }
         x
     });
     Ok([q, d, p])
 }
 fn weighted_mean_equivalence<T: Float>(v: &[T], u: &[T], i: usize) -> Result<[T; 3], Error> {
-    ricemath_gum::comparison::degree_of_equivalence_to_weighted_mean(v, u, i).map(|(a, b, c)| [a, b, c])
+    ricemath_gum::comparison::degree_of_equivalence_to_weighted_mean(v, u, i)
+        .map(|(a, b, c)| [a, b, c])
 }
 macro_rules! slices_triple {
     ($doc:literal, $f:ident, $f32:ident, $core:path, $($arg:ident, $len:ident),+) => {
@@ -1116,7 +1151,10 @@ scalar! { "Z prime score.", rm_gum_z_prime_score, rm_gum_z_prime_score_f32, rice
 extra_score_class!(rm_gum_score_class, rm_gum_score_class_f32);
 scalar_triple! { "Degree of equivalence; out holds d, u_d and 2 u_d.", rm_gum_degree_of_equivalence, rm_gum_degree_of_equivalence_f32, ricemath_gum::comparison::degree_of_equivalence, x, u_x, x_ref, u_ref, covariance }
 scalar_triple! { "Pairwise degree of equivalence; out holds d, u_d and 2 u_d.", rm_gum_pairwise_degree_of_equivalence, rm_gum_pairwise_degree_of_equivalence_f32, ricemath_gum::comparison::pairwise_degree_of_equivalence, x_i, u_i, x_j, u_j }
-extra_degree_to_mean!(rm_gum_degree_of_equivalence_to_weighted_mean, rm_gum_degree_of_equivalence_to_weighted_mean_f32);
+extra_degree_to_mean!(
+    rm_gum_degree_of_equivalence_to_weighted_mean,
+    rm_gum_degree_of_equivalence_to_weighted_mean_f32
+);
 slices_triple! { "Consistency chi square; out holds chi square, degrees of freedom and p.", rm_gum_consistency_chi_square, rm_gum_consistency_chi_square_f32, chi_square, values, values_len, uncertainties, uncertainties_len }
 slices_triple! { "DerSimonian-Laird consensus; out holds mean, its uncertainty and tau squared.", rm_gum_consensus_dersimonian_laird, rm_gum_consensus_dersimonian_laird_f32, dl_consensus, values, values_len, uncertainties, uncertainties_len }
 slices_triple! { "Mandel-Paule consensus; out holds mean, its uncertainty and tau squared.", rm_gum_consensus_mandel_paule, rm_gum_consensus_mandel_paule_f32, mp_consensus, values, values_len, uncertainties, uncertainties_len }
