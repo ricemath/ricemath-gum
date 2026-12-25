@@ -454,7 +454,7 @@ contains
     character(len=*), intent(in) :: path
     character(len=:), allocatable :: line, name, want
     real(dp), allocatable :: a(:), w(:)
-    real(dp) :: got(3), bound
+    real(dp) :: got(3), bound, padded(8)
     integer :: u, ios, k, m
     integer(c_int32_t) :: status
     type(rm_gum_error_detail) :: detail
@@ -470,8 +470,10 @@ contains
       if (line(1:1) == '#') cycle
       name = field(trim(line), 1)
       call numbers(field(trim(line), 2), a)
+      padded = 0.0_dp
+      padded(1:min(size(a), 8)) = a(1:min(size(a), 8))
       detail%set = 0
-      call call_conformity(name, a, got, status, detail)
+      call call_conformity(name, padded, got, status, detail)
       if (field(trim(line), 3) /= '-') then
         n_error = n_error + 1
         if (status == 0) call fail('conformity error row succeeded: ' // name)
@@ -479,7 +481,7 @@ contains
       end if
       n_conformity = n_conformity + 1
       if (status /= 0) then
-        call fail('conformity status: ' // name)
+        call fail('conformity status: ' // name // ' ' // gum_detail_text(detail%field) // ' ' // gum_detail_text(detail%reason) // trim(line(1:60)))
         cycle
       end if
       want = field(trim(line), 4)
