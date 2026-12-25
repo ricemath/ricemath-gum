@@ -6,6 +6,7 @@ This file lists what is new for a user of each release.
 
 These changes are in the repository after the last release:
 
+- Python: the workflow builds a source package (no built C library) and wheels for free-threaded Python 3.14t. Both are artifacts named `extra-...`; they are not on PyPI yet.
 - Conformity assessment (Rust): the module `conformity` gives the conformity probability, acceptance limits, guard bands, decision rules, capability indices and the consumer and producer risk. See [docs/expansion/conformity-assessment-rs.md](docs/expansion/conformity-assessment-rs.md).
 - Comparisons: new module `comparison` with the scores En, zeta, z and z', degrees of equivalence, the chi-square consistency test, and consensus values with dark uncertainty (DerSimonian-Laird and Mandel-Paule). Rust only for now.
 - Conformity and comparison functions in C, Python, Fortran, C#, Java and R, with tests on the common reference files. Perl, MATLAB and Octave, COBOL and the Excel XLL follow.

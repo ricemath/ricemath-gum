@@ -23,6 +23,14 @@ pip install pyrmathgum
 - Python versions: 3.11 and later. One `cp311-abi3` wheel for each platform serves all these versions.
 - Platforms: Linux x86_64 and aarch64 (manylinux and musllinux), macOS x86_64 and arm64, and Windows x64.
 - The wheel has no runtime dependency.
+- Other packages:
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows (Python 3.11 and later) | abi3 wheels | On PyPI |
+| Every other platform with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | Not on PyPI yet |
+| Free-threaded Python 3.14t (Linux, macOS, Windows) | wheel for 3.14t | Built by the workflow, not on PyPI yet |
+
 - Import line:
 
 ```python

@@ -691,6 +691,42 @@ PYTHON
     "$VENV_PY" -m pytest -q -p no:cacheprovider --import-mode=importlib --rootdir="$OLDPWD/python" "$OLDPWD/python/tests/test_replay.py"
 )
 
+step "Python: keep.rs lists every exported C function (gen_keep.py --check)"
+python3 -I tools/gen_keep.py --check
+
+step "Python: free-threaded feature of python/pyo3 compiles (cargo check, normal Python)"
+cargo check --offline --locked $J --quiet --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 \
+  --no-default-features --features free-threaded
+
+step "Python: source package contents, install with no built C library, replay"
+rm -rf target/sdist-out
+mkdir -p target/sdist-out
+(cd python && PYTHONDONTWRITEBYTECODE=1 maturin sdist --out "$OLDPWD/target/sdist-out")
+python3 -I - target/sdist-out <<'PYTHON'
+import pathlib
+import sys
+import tarfile
+
+archives = sorted(pathlib.Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    sys.exit(f"expected one source package in {sys.argv[1]}: {archives}")
+with tarfile.open(archives[0]) as tar:
+    names = [name.split("/", 1)[1] for name in tar.getnames() if "/" in name]
+need = {
+    "the Rust sources of the root crate": lambda n: n.startswith("src/") and n.endswith(".rs"),
+    "the Rust sources of capi/": lambda n: n.startswith("capi/src/") and n.endswith(".rs"),
+    "the Rust sources of python/pyo3/": lambda n: n.startswith("python/pyo3/src/") and n.endswith(".rs"),
+    "the lock file": lambda n: n == "python/pyo3/Cargo.lock",
+    "LICENSE-MIT": lambda n: n == "LICENSE-MIT",
+    "LICENSE-APACHE": lambda n: n == "LICENSE-APACHE",
+}
+missing = [what for what, test in need.items() if not any(test(n) for n in names)]
+built = [n for n in names if n.lower().endswith((".so", ".dylib", ".dll", ".a", ".lib", ".pyd"))]
+if missing or built:
+    sys.exit(f"source package: misses {missing}; holds built files {built}")
+PYTHON
+CARGO_NET_OFFLINE=true bash tools/python/sdist_install_check.sh target/sdist-out "$PWD/target/python/fixture_results.tsv"
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 

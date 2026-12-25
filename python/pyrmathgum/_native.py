@@ -4,13 +4,14 @@
 from __future__ import annotations
 
 import ctypes
+import importlib.util
 import os
 import sys
 from pathlib import Path
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in none of the three searched places."""
+    """The C library is in none of the four searched places."""
 
 
 class Detail(ctypes.Structure):
@@ -108,23 +109,50 @@ def argtypes(kinds: str, result: str, real: type) -> list[type]:
     return [*flat, out, ctypes.POINTER(Detail)]
 
 
-def candidates() -> tuple[str | None, Path, Path]:
-    """Return `RICEMATH_GUM_LIB`, the `_lib` file of an installed wheel and the checkout file."""
+MODULE = "_native_pyo3"
+
+
+def module_file() -> Path | None:
+    """Return the file of the pyo3 module, found without importing it, or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}.{MODULE}")
+    except (ImportError, ValueError):
+        return None
+    return Path(spec.origin) if spec is not None and spec.origin else None
+
+
+def candidates() -> tuple[str | None, Path, Path, Path | None]:
+    """Return `RICEMATH_GUM_LIB`, the `_lib` file, the checkout file and the pyo3 module file."""
     here = Path(__file__).resolve().parent
-    return os.environ.get(ENV), here / "_lib" / FILE, here.parents[1] / "target" / "release" / FILE
+    return (
+        os.environ.get(ENV),
+        here / "_lib" / FILE,
+        here.parents[1] / "target" / "release" / FILE,
+        module_file(),
+    )
 
 
 def load() -> ctypes.CDLL:
-    """Load the library from `RICEMATH_GUM_LIB`, the wheel `_lib` folder or `target/release`."""
-    given, bundled, checkout = candidates()
+    """Load the library from `RICEMATH_GUM_LIB`, `_lib`, `target/release` or the pyo3 module file.
+
+    The module file of a source package holds the C exports (no built C library is installed).
+    """
+    given, bundled, checkout, module = candidates()
     if given:
         path = Path(given)
     elif bundled.is_file():
         path = bundled
+    elif checkout.is_file():
+        path = checkout
+    elif module is not None and module.is_file():
+        path = module
     else:
         path = checkout
     if not path.is_file():
-        msg = f"C library not found: {ENV}={given!r}; wheel {bundled}; checkout {checkout}"
+        msg = (
+            f"C library not found: {ENV}={given!r}; wheel {bundled}; checkout {checkout}; "
+            f"pyo3 module file {module}"
+        )
         raise LibraryNotFoundError(msg)
     lib = ctypes.CDLL(str(path))
     for name, args, result in FIXED:
