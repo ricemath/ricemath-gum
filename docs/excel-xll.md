@@ -82,6 +82,27 @@ one row. Other record results are one row in the field order below.
 | `GUM.TYPE_A_CORRELATION` | paired `x[], y[]` (input units) | `rm_gum_type_a_correlation` |
 | `GUM.EFFECTIVE_DEGREES_OF_FREEDOM` | `c[], u[], nu[]` | `rm_gum_effective_degrees_of_freedom` |
 | `GUM.RELATIVE_UNCERTAINTY_POWER_MODEL` | powers[] (unitless), `x[], u[]` | `rm_gum_relative_uncertainty_power_model` |
+| `GUM.CONFORMITY_PROBABILITY` | `y, u, nu, lower, upper` | `rm_gum_conformity_probability` |
+| `GUM.NONCONFORMANCE_PROBABILITY` | `y, u, nu, lower, upper` | `rm_gum_nonconformance_probability` |
+| `GUM.ACCEPTANCE_LIMITS` | `lower, upper, u, min_probability`; returns lower and upper | `rm_gum_acceptance_limits` |
+| `GUM.GUARD_BAND_SIMPLE` | `expanded_uncertainty, multiplier` | `rm_gum_guard_band_simple` |
+| `GUM.ACCEPTANCE_LIMITS_GUARDED` | `lower, upper, w`; returns lower and upper | `rm_gum_acceptance_limits_guarded` |
+| `GUM.CONFORMITY_DECISION` | `y, u, lower, upper, rule, parameter`; returns decision (0 accept, 1 reject) and probability | `rm_gum_conformity_decision` |
+| `GUM.MEASUREMENT_CAPABILITY_INDEX` | `lower, upper, u` | `rm_gum_measurement_capability_index` |
+| `GUM.TEST_UNCERTAINTY_RATIO` | `lower, upper, expanded_uncertainty` | `rm_gum_test_uncertainty_ratio` |
+| `GUM.CONSUMER_RISK` | `y0, u0, lower, upper, a_lower, a_upper, u_m` | `rm_gum_consumer_risk` |
+| `GUM.PRODUCER_RISK` | `y0, u0, lower, upper, a_lower, a_upper, u_m` | `rm_gum_producer_risk` |
+| `GUM.EN_NUMBER` | `x, expanded_u_x, x_ref, expanded_u_ref` | `rm_gum_en_number` |
+| `GUM.ZETA_SCORE` | `x, u_x, x_ref, u_ref` | `rm_gum_zeta_score` |
+| `GUM.Z_SCORE` | `x, assigned, sigma_pt` | `rm_gum_z_score` |
+| `GUM.Z_PRIME_SCORE` | `x, assigned, sigma_pt, u_assigned` | `rm_gum_z_prime_score` |
+| `GUM.SCORE_CLASS` | `score, kind` (0 En, 1 zeta, 2 z, 3 z prime); returns 0, 1 or 2 | `rm_gum_score_class` |
+| `GUM.DEGREE_OF_EQUIVALENCE` | `x, u_x, x_ref, u_ref, covariance`; returns d, u_d, 2 u_d | `rm_gum_degree_of_equivalence` |
+| `GUM.PAIRWISE_DEGREE_OF_EQUIVALENCE` | `x_i, u_i, x_j, u_j`; returns d, u_d, 2 u_d | `rm_gum_pairwise_degree_of_equivalence` |
+| `GUM.DEGREE_OF_EQUIVALENCE_TO_WEIGHTED_MEAN` | `i` (zero-based), `values[], uncertainties[]`; returns d, u_d, 2 u_d | `rm_gum_degree_of_equivalence_to_weighted_mean` |
+| `GUM.CONSISTENCY_CHI_SQUARE` | `values[], uncertainties[]`; returns chi square, degrees of freedom, p | `rm_gum_consistency_chi_square` |
+| `GUM.CONSENSUS_DERSIMONIAN_LAIRD` | `values[], uncertainties[]`; returns mean, uncertainty, tau squared | `rm_gum_consensus_dersimonian_laird` |
+| `GUM.CONSENSUS_MANDEL_PAULE` | `values[], uncertainties[]`; returns mean, uncertainty, tau squared | `rm_gum_consensus_mandel_paule` |
 
 Model enum numbers are **0 sum**, **1 product**, **2 sum of squares**.
 Derivatives use the corresponding output units divided by the differentiated
@@ -248,8 +269,8 @@ GUM.NORMAL_QUANTILE(0) = #NUM!
 ```
 
 ## Conformity and comparison
-
-The Excel XLL does not have the conformity and comparison functions. The C library has them.
-The reason: the replay of the XLL checks each function against fixture records with an id from 0 to 42. The 21 new functions have no such id, so a UDF for them would have no test.
-The harness lists the 21 names in `not_offered` (`excel-xll/tests/replay.inc`).
-Use the C library, Python, R, C#, Java or Fortran for these functions now.
+The Excel XLL has the 21 conformity and comparison functions. Each one has a UDF in the table above.
+A function that returns a record (for example `GUM.ACCEPTANCE_LIMITS`) gives one row of numbers. `GUM.CONFORMITY_DECISION` returns the decision and the probability. `GUM.SCORE_CLASS` returns the class as a number.
+An invalid input gives `#NUM!`, as for the other UDFs. A limit that is absent is not available in Excel: give a number or use the C library.
+The harness replays `tests/data/comparison.tsv` and `tests/data/conformity.tsv` (read in place) through the UDFs, with one invalid row for each function.
+The coverage test reads `capi/include/ricemath_gum.h` and fails when a function has no UDF. It has no exception list.
