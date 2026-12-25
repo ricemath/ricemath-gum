@@ -823,7 +823,9 @@ CALL STATIC "rm_gum_conformity_probability" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Tells you how likely it is that the true value is inside the tolerance. `y` is the measured value, `u` its standard uncertainty and `nu` its degrees of freedom.
+**In plain words:** Tells you how likely it is that the true value is inside a tolerance, given a measured value and its standard uncertainty.
+
+`y` is the measured value, `u` its standard uncertainty and `nu` its degrees of freedom.
 
 **Inputs:** `y`, `u`, `lower`, `upper`: in the unit of the quantity. `u` must be finite and not negative. A limit of NaN means that the limit is absent. `nu`: degrees of freedom, with no unit. Infinity is allowed.
 
@@ -840,7 +842,9 @@ CALL STATIC "rm_gum_nonconformance_probability" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Tells you how likely it is that the true value is outside the tolerance. It is 1 minus the conformity probability.
+**In plain words:** Tells you how likely it is that the true value is outside a tolerance.
+
+It is 1 minus the conformity probability.
 
 **Inputs:** `y`, `u`, `lower`, `upper`: in the unit of the quantity. `nu`: degrees of freedom, with no unit.
 
@@ -857,7 +861,9 @@ CALL STATIC "rm_gum_acceptance_limits" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Finds the acceptance limits that give at least a chosen probability of conformity. The result holds the lower limit and then the upper limit.
+**In plain words:** Gives the range of measured values for which the conformity probability is at least a chosen value.
+
+The result holds the lower limit and then the upper limit.
 
 **Inputs:** `lower`, `upper`, `u`: in the unit of the quantity. `min_probability`: the least probability, with no unit, strictly between 0 and 1.
 
@@ -874,7 +880,7 @@ CALL STATIC "rm_gum_guard_band_simple" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives the width of a simple guard band: the expanded uncertainty times a multiplier.
+**In plain words:** Gives the width of a guard band as a multiple of the expanded uncertainty.
 
 **Inputs:** `expanded_uncertainty` and `multiplier`: finite and not negative.
 
@@ -891,7 +897,7 @@ CALL STATIC "rm_gum_acceptance_limits_guarded" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives the acceptance limits that you get when you move each tolerance limit inwards by the guard band `w`.
+**In plain words:** Moves each tolerance limit inward by a guard band width.
 
 **Inputs:** `lower`, `upper`: the tolerance limits. `w`: the guard band width.
 
@@ -908,7 +914,9 @@ CALL STATIC "rm_gum_conformity_decision" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Decides to accept or to reject a measured value. The rule is `RM-GUM-RULE-SIMPLE` (0, simple acceptance), `RM-GUM-RULE-GUARD-BAND` (1, parameter `w`) or `RM-GUM-RULE-MIN-PROBABILITY` (2, parameter `p`).
+**In plain words:** Says accept or reject for a measured value by a chosen rule, and gives the conformity probability.
+
+The rule is `RM-GUM-RULE-SIMPLE` (0, simple acceptance), `RM-GUM-RULE-GUARD-BAND` (1, parameter `w`) or `RM-GUM-RULE-MIN-PROBABILITY` (2, parameter `p`).
 
 **Inputs:** `y`, `u`, `lower`, `upper`: in the unit of the quantity. `rule`: a `BINARY-LONG`, 0 to 2. `parameter`: the guard band or the least probability.
 
@@ -925,7 +933,7 @@ CALL STATIC "rm_gum_measurement_capability_index" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives the measurement capability index of a tolerance and a standard uncertainty `u`.
+**In plain words:** Gives the tolerance width divided by four standard uncertainties.
 
 **Inputs:** `lower`, `upper`, `u`: in the unit of the quantity.
 
@@ -942,7 +950,7 @@ CALL STATIC "rm_gum_test_uncertainty_ratio" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives the test uncertainty ratio of a tolerance and an expanded uncertainty.
+**In plain words:** Gives the tolerance width divided by two expanded uncertainties.
 
 **Inputs:** `lower`, `upper`, `expanded_uncertainty`: in the unit of the quantity.
 
@@ -959,7 +967,9 @@ CALL STATIC "rm_gum_consumer_risk" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives the risk that an accepted item is out of tolerance. `y0` and `u0` describe what you know before the test.
+**In plain words:** Gives the chance that an item is out of tolerance and still accepted.
+
+`y0` and `u0` describe what you know before the test.
 
 **Inputs:** `y0`, `u0`, `lower`, `upper`, `a_lower`, `a_upper` (the acceptance limits) and `u_m` (the uncertainty of the test): in the unit of the quantity. A limit of NaN means that the limit is absent.
 
@@ -976,7 +986,9 @@ CALL STATIC "rm_gum_producer_risk" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives the risk that an item in tolerance is rejected. The inputs are the same as for `consumer_risk`.
+**In plain words:** Gives the chance that an item is in tolerance and still rejected.
+
+The inputs are the same as for `consumer_risk`.
 
 **Inputs:** The same as for `consumer_risk`.
 
@@ -993,7 +1005,7 @@ CALL STATIC "rm_gum_en_number" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives the En number: the difference between a value and its reference divided by the root of the sum of the squares of the expanded uncertainties.
+**In plain words:** Tells you how far a laboratory result is from a reference, in units of their combined expanded uncertainty.
 
 **Inputs:** `x`, `x_ref`: the values. `expanded_u_x`, `expanded_u_ref`: the expanded uncertainties, in the same unit.
 
@@ -1010,7 +1022,7 @@ CALL STATIC "rm_gum_zeta_score" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives the zeta score: the difference between a value and its reference divided by the root of the sum of the squares of the standard uncertainties.
+**In plain words:** Tells you how far a result is from a reference, in units of their combined standard uncertainty.
 
 **Inputs:** `x`, `x_ref`: the values. `u_x`, `u_ref`: the standard uncertainties.
 
@@ -1027,7 +1039,7 @@ CALL STATIC "rm_gum_z_score" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives the z score of a proficiency test: the difference to the assigned value divided by `sigma_pt`.
+**In plain words:** Tells you how far a result is from the assigned value, in units of the standard deviation for proficiency assessment.
 
 **Inputs:** `x`, `assigned`: the values. `sigma_pt`: the standard deviation for the test, greater than 0.
 
@@ -1044,7 +1056,7 @@ CALL STATIC "rm_gum_z_prime_score" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives the z prime score: like the z score, but the uncertainty of the assigned value is in the divisor.
+**In plain words:** Tells you how far a result is from the assigned value, when the assigned value has its own uncertainty.
 
 **Inputs:** `x`, `assigned`, `sigma_pt`, `u_assigned`: in one unit.
 
@@ -1061,7 +1073,9 @@ CALL STATIC "rm_gum_score_class" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives the class of a score: 0 satisfactory, 1 questionable, 2 unsatisfactory. The kind is 0 for En, 1 for zeta, 2 for z and 3 for z prime (`RM-GUM-SCORE-EN`, `RM-GUM-SCORE-ZETA`, `RM-GUM-SCORE-Z`, `RM-GUM-SCORE-ZPRIME`).
+**In plain words:** Tells you if a score is satisfactory, questionable or unsatisfactory.
+
+The kind is 0 for En, 1 for zeta, 2 for z and 3 for z prime (`RM-GUM-SCORE-EN`, `RM-GUM-SCORE-ZETA`, `RM-GUM-SCORE-Z`, `RM-GUM-SCORE-ZPRIME`).
 
 **Inputs:** `score`: the score. `kind`: a `BINARY-LONG`, 0 to 3.
 
@@ -1078,7 +1092,7 @@ CALL STATIC "rm_gum_degree_of_equivalence" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives the degree of equivalence of a value to a reference value.
+**In plain words:** Tells you the difference between a result and a reference, with its uncertainty.
 
 **Inputs:** `x`, `x_ref`: the values. `u_x`, `u_ref`: the standard uncertainties. `covariance`: the covariance of the two values.
 
@@ -1095,7 +1109,7 @@ CALL STATIC "rm_gum_pairwise_degree_of_equivalence" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives the degree of equivalence of two independent values.
+**In plain words:** Tells you the difference between two independent results, with its uncertainty.
 
 **Inputs:** `x_i`, `x_j`: the values. `u_i`, `u_j`: the standard uncertainties.
 
@@ -1115,7 +1129,7 @@ CALL STATIC "rm_gum_degree_of_equivalence_to_weighted_mean" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives the degree of equivalence of the value at index `i` to the weighted mean of all values.
+**In plain words:** Tells you how far result number `i` is from the weighted mean of all results.
 
 **Inputs:** `values`, `uncertainties`: lists of the same length, each with at least 2 entries. `i`: the zero-based index, a `BINARY-DOUBLE UNSIGNED`.
 
@@ -1135,7 +1149,7 @@ CALL STATIC "rm_gum_consistency_chi_square" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Tests if the values agree with each other within their uncertainties.
+**In plain words:** Tells you if several results agree within their uncertainties.
 
 **Inputs:** `values`, `uncertainties`: lists of the same length.
 
@@ -1155,7 +1169,7 @@ CALL STATIC "rm_gum_consensus_dersimonian_laird" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives a consensus value with the DerSimonian-Laird estimate of the dark uncertainty.
+**In plain words:** Gives a consensus value of several results that disagree, with a dark uncertainty that covers the disagreement.
 
 **Inputs:** `values`, `uncertainties`: lists of the same length.
 
@@ -1175,7 +1189,7 @@ CALL STATIC "rm_gum_consensus_mandel_paule" USING
     RETURNING STATUS-CODE
 ```
 
-**In plain words:** Gives a consensus value with the Mandel-Paule estimate of the dark uncertainty.
+**In plain words:** Gives a consensus value of several results that disagree, with a dark uncertainty found by the Mandel-Paule method.
 
 **Inputs:** `values`, `uncertainties`: lists of the same length.
 
