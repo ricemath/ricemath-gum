@@ -9,9 +9,9 @@ use ricemath_gum::{Error, Float};
 use ricemath_gum_capi::fault_of;
 
 /// The first function number of this module.
-pub const FIRST: u32 = 43;
+pub(crate) const FIRST: u32 = 43;
 /// The number of functions of this module.
-pub const COUNT: u32 = 21;
+pub(crate) const COUNT: u32 = 21;
 
 fn lo<T: Float>(x: T) -> T {
     if x.is_nan() { -T::INFINITY } else { x }
@@ -67,7 +67,7 @@ fn two_lists<T: Float>(a: &mut Args<'_>, names: &[&str], out: &mut Vec<f64>, f: 
 }
 
 /// Runs function `f` (43 to 63) with the arguments `a`.
-pub fn run<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
+pub(crate) fn run<T: Float>(f: u32, a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     macro_rules! one {
         ($pat:pat => $core:expr, $n:literal, [$($name:literal),+]) => {{
             let v = floats::<T, $n>(a)?;
