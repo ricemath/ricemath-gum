@@ -29,7 +29,7 @@ static double data_number(const char *text) {
 /* Split a list of numbers; "-" is an empty list. */
 static size_t data_list(char *text, double *values) {
     size_t n = 0; if (strcmp(text, "-") == 0) { return 0; }
-    for (char *token = strtok(text, ", "); token != NULL && n < DATA_MAX; token = strtok(NULL, ", ")) { values[n++] = data_number(token); }
+    for (const char *token = strtok(text, ", "); token != NULL && n < DATA_MAX; token = strtok(NULL, ", ")) { values[n++] = data_number(token); }
     return n;
 }
 static void data_range(XLOPER12 *q, XLOPER12 *cells, const double *values, size_t n) {
