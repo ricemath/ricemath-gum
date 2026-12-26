@@ -111,6 +111,13 @@
     `Exempt_Off` at the smallest scope. Do not weaken the rules. Use generic
     elementary functions for math. Replay the unchanged fixture tolerances.
 
+13. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
+    `docs/methods/<module>.md` (or a `same-as` entry). A function whose source or derivation is not complete goes
+    into `docs/missing-citations.txt` with a reason, never into `docs/bibliography/first-gaps.txt`, which only gets
+    shorter. A function whose only named source is a paid standard stays in the gap list with the reason "only a
+    paid standard; closed by the owner's decision of 2026-12-25" and is not extended. `tools/bibliography.py --check`
+    (in the gate) checks this; `--write` writes the generated files. See `docs/bibliography/README.md`.
+
 ## 7. Where things are
 
 | Path | Content |
