@@ -1,4 +1,0 @@
-- Plan: add .github/cross.toml, wire CROSS_CONFIG in release-ci.yml job emulated, add check test, fix wasm/src/lib.rs:1026 char literal, run focused checks only.
-- Start: 11:42:53Z
-- 11:43:06Z cross.toml, workflow, capi test already match spec; fixed wasm lib.rs clippy byte_char_slices; running checks
-- 11:43:12Z checks green: cross_config 3/3, aarch64 check exit 0, wasm clippy clean. Committing. Last line.
