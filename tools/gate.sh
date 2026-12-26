@@ -612,7 +612,7 @@ fi
 step "Ada: gnatcheck"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
   gc_rc=0
-  nice -n 10 gnatcheck -P ada/ricemath_gum.gpr -U -rules -from=ada/gnatcheck.rules >/tmp/gum-gnatcheck.$$ 2>&1 || gc_rc=$?
+  nice -n 10 gnatcheck -P ada/ricemath_gum.gpr -U -rules -from="$PWD/ada/gnatcheck.rules" >/tmp/gum-gnatcheck.$$ 2>&1 || gc_rc=$?
   cat /tmp/gum-gnatcheck.$$
   if [ "$gc_rc" -ne 0 ]; then
     echo "gnatcheck failed with exit code $gc_rc" >&2
