@@ -380,8 +380,10 @@ class Register:
         out = [
             "# Bibliography",
             "",
-            "Each work, the functions that use it and what was read. "
-            "Written by `tools/bibliography.py --write`.",
+            (
+                "Each work, the functions that use it and what was read. "
+                "Written by `tools/bibliography.py --write`."
+            ),
             "",
         ]
         for key, uses in self.users().items():
