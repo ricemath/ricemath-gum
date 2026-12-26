@@ -11,9 +11,12 @@ package body Ricemath_Gum.Sampling is
      (Next : not null access function return Interfaces.Unsigned_64)
       return Real;
    --  Recursion is part of the method: one boost step for Alpha < 1.
-   pragma Annotate
-     (gnatcheck, Exempt_On, "Recursive_Subprograms",
-      "one bounded boost step for alpha below 1");
+   pragma
+     Annotate
+       (gnatcheck,
+        Exempt_On,
+        "Recursive_Subprograms",
+        "one bounded boost step for alpha below 1");
    function Gamma
      (Alpha : Real;
       Next  : not null access function return Interfaces.Unsigned_64)
@@ -116,7 +119,8 @@ package body Ricemath_Gum.Sampling is
       Check : Real_Result := Finite_Check ("mean", D.Mean);
    begin
       if Check.Kind = Success then
-         Check := Non_Negative ("standard_deviation", D.Standard_Deviation);
+         Check :=
+           Non_Negative ("standard_deviation", D.Standard_Deviation);
       end if;
       return Check;
    end Check_Normal;
@@ -160,7 +164,8 @@ package body Ricemath_Gum.Sampling is
          Check := Non_Negative ("scale", D.Scale);
       end if;
       if Check.Kind = Success then
-         Check := Finite_Check ("degrees_of_freedom", D.Degrees_Of_Freedom);
+         Check :=
+           Finite_Check ("degrees_of_freedom", D.Degrees_Of_Freedom);
       end if;
       if Check.Kind = Success and then D.Degrees_Of_Freedom <= Zero then
          Check := R.Fail ("degrees_of_freedom", "must be positive");

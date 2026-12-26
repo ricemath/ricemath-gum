@@ -5,9 +5,12 @@ generic
 package Ricemath_Gum.Normal with SPARK_Mode => Off is
    --  erfc(x) in Long_Float, for the region probability; no checks.
    --  The recursion is part of the method: one step, erfc(-x) = 2 - erfc(x).
-   pragma Annotate
-     (gnatcheck, Exempt_On, "Recursive_Subprograms",
-      "one bounded reflection step for negative x");
+   pragma
+     Annotate
+       (gnatcheck,
+        Exempt_On,
+        "Recursive_Subprograms",
+        "one bounded reflection step for negative x");
    function Erfc (X : Long_Float) return Long_Float;
    pragma Annotate (gnatcheck, Exempt_Off, "Recursive_Subprograms");
 
