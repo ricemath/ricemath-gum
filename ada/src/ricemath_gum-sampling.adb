@@ -10,10 +10,15 @@ package body Ricemath_Gum.Sampling is
    function Normal_Draw
      (Next : not null access function return Interfaces.Unsigned_64)
       return Real;
+   --  Recursion is part of the method: one boost step for Alpha < 1.
+   pragma Annotate
+     (gnatcheck, Exempt_On, "Recursive_Subprograms",
+      "one bounded boost step for alpha below 1");
    function Gamma
      (Alpha : Real;
       Next  : not null access function return Interfaces.Unsigned_64)
       return Real_Result;
+   pragma Annotate (gnatcheck, Exempt_Off, "Recursive_Subprograms");
    function Bounds (Lower, Upper : Real) return Real_Result;
 
    function Uniform_Open (Bits : Interfaces.Unsigned_64) return Real is
@@ -105,6 +110,56 @@ package body Ricemath_Gum.Sampling is
        then R.Success_Of (Zero)
        else R.Fail (Name, "each value must be finite and at least 0"));
 
+   function Check_Normal (D : Distribution) return Real_Result is
+      Check : Real_Result := Finite_Check ("mean", D.Mean);
+   begin
+      if Check.Kind = Success then
+         Check := Non_Negative ("standard_deviation", D.Standard_Deviation);
+      end if;
+      return Check;
+   end Check_Normal;
+
+   function Check_Bounded (D : Distribution) return Real_Result is
+      Check : Real_Result := Finite_Check ("lower", D.Lower);
+   begin
+      if Check.Kind = Success then
+         Check := Bounds (D.Lower, D.Upper);
+      end if;
+      return Check;
+   end Check_Bounded;
+
+   function Check_Triangular (D : Distribution) return Real_Result is
+      Check : Real_Result := Finite_Check ("lower", D.Lower);
+   begin
+      if Check.Kind = Success then
+         Check := Finite_Check ("mode", D.Mode);
+      end if;
+      if Check.Kind = Success
+        and then (D.Mode < D.Lower or else D.Mode > D.Upper)
+      then
+         Check := R.Fail ("mode", "must lie between lower and upper");
+      end if;
+      if Check.Kind = Success then
+         Check := Bounds (D.Lower, D.Upper);
+      end if;
+      return Check;
+   end Check_Triangular;
+
+   function Check_Student (D : Distribution) return Real_Result is
+      Check : Real_Result := Finite_Check ("mean", D.Mean);
+   begin
+      if Check.Kind = Success then
+         Check := Non_Negative ("scale", D.Scale);
+      end if;
+      if Check.Kind = Success then
+         Check := Finite_Check ("degrees_of_freedom", D.Degrees_Of_Freedom);
+      end if;
+      if Check.Kind = Success and then D.Degrees_Of_Freedom <= Zero then
+         Check := R.Fail ("degrees_of_freedom", "must be positive");
+      end if;
+      return Check;
+   end Check_Student;
+
    function Sample
      (D    : Distribution;
       Next : not null access function return Interfaces.Unsigned_64)
@@ -116,11 +171,7 @@ package body Ricemath_Gum.Sampling is
    begin
       case D.Kind is
          when Normal                =>
-            Check := Finite_Check ("mean", D.Mean);
-            if Check.Kind = Success then
-               Check :=
-                 Non_Negative ("standard_deviation", D.Standard_Deviation);
-            end if;
+            Check := Check_Normal (D);
             if Check.Kind /= Success then
                return Check;
             end if;
@@ -129,10 +180,7 @@ package body Ricemath_Gum.Sampling is
                 (D.Mean + D.Standard_Deviation * Normal_Draw (Next));
 
          when Rectangular | Arcsine =>
-            Check := Finite_Check ("lower", D.Lower);
-            if Check.Kind = Success then
-               Check := Bounds (D.Lower, D.Upper);
-            end if;
+            Check := Check_Bounded (D);
             if Check.Kind /= Success then
                return Check;
             end if;
@@ -147,19 +195,7 @@ package body Ricemath_Gum.Sampling is
                  + Half * (D.Upper - D.Lower) * H.Sin (Pi * (U - Half)));
 
          when Triangular            =>
-            Check := Finite_Check ("lower", D.Lower);
-            if Check.Kind = Success then
-               Check := Finite_Check ("mode", D.Mode);
-            end if;
-            if Check.Kind = Success
-              and then (D.Mode < D.Lower or else D.Mode > D.Upper)
-            then
-               Check :=
-                 R.Fail ("mode", "must lie between lower and upper");
-            end if;
-            if Check.Kind = Success then
-               Check := Bounds (D.Lower, D.Upper);
-            end if;
+            Check := Check_Triangular (D);
             if Check.Kind /= Success then
                return Check;
             end if;
@@ -179,18 +215,7 @@ package body Ricemath_Gum.Sampling is
                       * (D.Upper - D.Mode)));
 
          when Student_T             =>
-            Check := Finite_Check ("mean", D.Mean);
-            if Check.Kind = Success then
-               Check := Non_Negative ("scale", D.Scale);
-            end if;
-            if Check.Kind = Success then
-               Check :=
-                 Finite_Check ("degrees_of_freedom", D.Degrees_Of_Freedom);
-            end if;
-            if Check.Kind = Success and then D.Degrees_Of_Freedom <= Zero
-            then
-               Check := R.Fail ("degrees_of_freedom", "must be positive");
-            end if;
+            Check := Check_Student (D);
             if Check.Kind /= Success then
                return Check;
             end if;
