@@ -616,8 +616,8 @@ if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; 
   cat /tmp/gum-gnatcheck.$$
   if [ "$gc_rc" -ne 0 ]; then
     echo "gnatcheck failed with exit code $gc_rc" >&2
-    gc_out=$(find . -name gnatcheck.out -path '*obj*' 2>/dev/null | head -n 1)
-    [ -z "$gc_out" ] || [ ! -f "$gc_out" ] || cat "$gc_out" >&2
+    gc_out="${ADA_BUILD_ROOT:-target/ada}/obj/gnatcheck.out"
+    [ ! -f "$gc_out" ] || cat "$gc_out" >&2
     rm -f /tmp/gum-gnatcheck.$$
     exit 1
   fi
