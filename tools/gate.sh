@@ -260,6 +260,65 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PYTHON
 
+step "crates.io package: tests run in the unpacked package (no python3, node or git)"
+python3 -I - <<'PYTHON'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+root = os.getcwd()
+for old in glob.glob("target/package/ricemath-gum-*.crate"):
+    os.unlink(old)
+result = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+if result.returncode != 0:
+    sys.exit(f"gate: ERROR: package test: cargo package failed: {result.stderr.strip()}")
+crates = glob.glob("target/package/ricemath-gum-*.crate")
+if len(crates) != 1:
+    sys.exit(f"gate: ERROR: package test: expected exactly one .crate file, found {len(crates)}")
+# A test binary keeps the folder of its package in it: a fresh target folder avoids a binary of an older unpack.
+shutil.rmtree(os.path.join(root, "target", "package-test"), ignore_errors=True)
+work = tempfile.mkdtemp(prefix="gum-package-test-")
+try:
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(os.path.join(work, "unpacked"))
+    (package_dir,) = glob.glob(os.path.join(work, "unpacked", "ricemath-gum-*"))
+    bin_dir = os.path.join(work, "bin")
+    os.mkdir(bin_dir)
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, os.path.join(bin_dir, tool))
+    for tool in ("python3", "node", "git"):
+        path = os.path.join(bin_dir, tool)
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(f"#!/bin/sh\necho '{tool} is not available in the package test' >&2\nexit 127\n")
+        os.chmod(path, 0o755)
+    env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=os.path.join(root, "target", "package-test"))
+    env.setdefault("HOME", os.path.expanduser("~"))
+    run = subprocess.run(
+        ["cargo", "test", "--offline"], cwd=package_dir, env=env,
+        capture_output=True, text=True, check=False,
+    )
+    if run.returncode != 0:
+        print(run.stdout)
+        print(run.stderr, file=sys.stderr)
+        sys.exit(f"gate: ERROR: package test: cargo test failed (exit {run.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", run.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        sys.exit("gate: ERROR: package test: no test ran")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PYTHON
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 

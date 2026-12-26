@@ -19,7 +19,7 @@ include = [
     # Tests of the repository itself (they start python3 or read files outside the package) and
     # the files that only they use stay out of the package; tools/gate.sh runs them.
     "!/tests/check_fn_docs.rs", "!/tests/sverif.rs", "!/tests/sverif/**",
-    "!/tests/validation_report_coverage.rs",
+    "!/tests/validation_report_coverage.rs", "!/tests/doc_links.rs", "!/tests/bibliography/**",
 ]
 
 [lib]
