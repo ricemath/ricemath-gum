@@ -27,12 +27,17 @@ fn run(root: &Path, arg: &str) -> io::Result<(bool, String)> {
         .arg("--root")
         .arg(root)
         .output()?;
-    Ok((out.status.success(), String::from_utf8_lossy(&out.stdout).into_owned()))
+    Ok((
+        out.status.success(),
+        String::from_utf8_lossy(&out.stdout).into_owned(),
+    ))
 }
 
 /// Makes the good sample, with the written files, in a folder named `name`.
 fn sample(name: &str) -> io::Result<PathBuf> {
-    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("bibliography").join(name);
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join("bibliography")
+        .join(name);
     if root.exists() {
         fs::remove_dir_all(&root)?;
     }
@@ -41,7 +46,11 @@ fn sample(name: &str) -> io::Result<PathBuf> {
     put(&root, "docs/bibliography/functions.toml", FUNCS)?;
     put(&root, "docs/bibliography/first-gaps.txt", "g\n")?;
     put(&root, "docs/missing-citations.txt", "g\tno source read\n")?;
-    put(&root, "docs/methods/a.md", "# a\n\n## f\n\nText.\n\n## g\n\nText.\n")?;
+    put(
+        &root,
+        "docs/methods/a.md",
+        "# a\n\n## f\n\nText.\n\n## g\n\nText.\n",
+    )?;
     run(&root, "--write")?;
     Ok(root)
 }
@@ -75,7 +84,12 @@ fn function_with_no_entry_fails_and_is_named() -> io::Result<()> {
 
 #[test]
 fn incomplete_function_must_be_in_the_gap_list() -> io::Result<()> {
-    let out = broken("notgap", "docs/missing-citations.txt", "g\tno source read\n", "")?;
+    let out = broken(
+        "notgap",
+        "docs/missing-citations.txt",
+        "g\tno source read\n",
+        "",
+    )?;
     assert!(out.contains("g: incomplete"), "{out}");
     Ok(())
 }
@@ -101,21 +115,36 @@ fn complete_function_in_gap_list_fails() -> io::Result<()> {
 
 #[test]
 fn name_that_is_not_in_src_fails() -> io::Result<()> {
-    let out = broken("nosrc", "docs/bibliography/functions.toml", "[\"f\"]", "[\"zz\"]")?;
+    let out = broken(
+        "nosrc",
+        "docs/bibliography/functions.toml",
+        "[\"f\"]",
+        "[\"zz\"]",
+    )?;
     assert!(out.contains("zz"), "{out}");
     Ok(())
 }
 
 #[test]
 fn ref_that_names_no_work_fails() -> io::Result<()> {
-    let out = broken("nowork", "docs/bibliography/functions.toml", "work = \"w1\"", "work = \"nope\"")?;
+    let out = broken(
+        "nowork",
+        "docs/bibliography/functions.toml",
+        "work = \"w1\"",
+        "work = \"nope\"",
+    )?;
     assert!(out.contains("names no work"), "{out}");
     Ok(())
 }
 
 #[test]
 fn via_without_a_work_fails() -> io::Result<()> {
-    let out = broken("novia", "docs/bibliography/functions.toml", "read = \"direct\"", "read = \"via\"")?;
+    let out = broken(
+        "novia",
+        "docs/bibliography/functions.toml",
+        "read = \"direct\"",
+        "read = \"via\"",
+    )?;
     assert!(out.contains("via"), "{out}");
     Ok(())
 }
@@ -129,14 +158,24 @@ fn missing_heading_fails() -> io::Result<()> {
 
 #[test]
 fn direct_ref_without_locator_fails() -> io::Result<()> {
-    let out = broken("nolocator", "docs/bibliography/functions.toml", "locator = \"eq. 1\"", "locator = \"missing\"")?;
+    let out = broken(
+        "nolocator",
+        "docs/bibliography/functions.toml",
+        "locator = \"eq. 1\"",
+        "locator = \"missing\"",
+    )?;
     assert!(out.contains("needs a locator"), "{out}");
     Ok(())
 }
 
 #[test]
 fn written_file_that_differs_fails() -> io::Result<()> {
-    let out = broken("differs", "docs/pages/bibliography.md", "# Bibliography", "# Old")?;
+    let out = broken(
+        "differs",
+        "docs/pages/bibliography.md",
+        "# Bibliography",
+        "# Old",
+    )?;
     assert!(out.contains("differs from what --write gives"), "{out}");
     Ok(())
 }
@@ -144,7 +183,11 @@ fn written_file_that_differs_fails() -> io::Result<()> {
 #[test]
 fn spec_citation_may_not_claim_more_than_the_register() -> io::Result<()> {
     let root = sample("spec")?;
-    put(&root, "spec/a.yaml", "citations:\n  - source: \"U\"\n    work: w2\n    locator: \"missing\"\n    read: direct\nvalidation:\n")?;
+    put(
+        &root,
+        "spec/a.yaml",
+        "citations:\n  - source: \"U\"\n    work: w2\n    locator: \"missing\"\n    read: direct\nvalidation:\n",
+    )?;
     let (ok, out) = run(&root, "--check")?;
     assert!(!ok && out.contains("says read direct"), "{out}");
     Ok(())
