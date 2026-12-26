@@ -41,6 +41,7 @@ The replay test is `python/tests/test_replay.py`.
 - No C library: delete `c-release.yml` and the C steps of `release-ci.yml`.
 - No wasm crate: remove `LIB_WASM_PACKAGE` and the replay steps that use it in `wheels.yml`.
 - No Python package: delete `wheels.yml`.
+- `release-ci.yml` tests the core crate from the unpacked `cargo package` file on each system. A test that reads a file outside the package or starts another program goes out of `include` in `Cargo.toml`.
 
 ## Fixed rules
 
