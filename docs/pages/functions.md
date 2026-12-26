@@ -119,6 +119,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It adds the squares of each coefficient times its uncertainty and takes the square root.
 
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/combine.md#combined_standard_uncertainty. <!-- bib:end -->
+
 ### combined_standard_uncertainty_correlated
 
 **In plain words:** Tells you how uncertain a result is when some inputs are linked to each other. You give the strength of each link as a correlation number.
@@ -138,6 +140,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It adds the products of two coefficients, two uncertainties and their correlation for every pair of inputs, then takes the square root.
 
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/combine.md#combined_standard_uncertainty_correlated. <!-- bib:end -->
+
 ### combined_standard_uncertainty_covariance
 
 **In plain words:** Tells you how uncertain a result is when you know the covariance table of the inputs. Use it when you have covariances and not correlations.
@@ -155,6 +159,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 **It fails when:** an input is not finite, a list is empty or has the wrong length, the matrix is not symmetric, a diagonal value is negative, or the matrix gives a negative variance.
 
 **Method:** It adds the products of two coefficients and their covariance for every pair of inputs, then takes the square root.
+
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/combine.md#combined_standard_uncertainty_covariance. <!-- bib:end -->
 
 ## Find sensitivities
 
@@ -177,6 +183,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 **It fails when:** an input is not finite, `x` is empty, a buffer has the wrong length, or the model gives a value that is not finite.
 
 **Method:** It runs the model once for each input with dual numbers, which gives exact derivatives and needs no step size.
+
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/dual.md#sensitivity_coefficients. <!-- bib:end -->
 
 ### mixed_derivatives
 
@@ -218,6 +226,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 **It fails when:** an input is not finite, a list is empty or has the wrong length, a standard uncertainty is negative, or the result is not a real number.
 
 **Method:** It adds the second derivatives of the model to the first-order sum, using jets.
+
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/second_order.md#second_order_standard_uncertainty. <!-- bib:end -->
 
 ## Degrees of freedom
 
@@ -276,6 +286,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It evaluates the normal distribution function with the error function.
 
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/normal.md#normal_cdf. <!-- bib:end -->
+
 ### normal_quantile
 
 **In plain words:** Tells you which value has a given share of the normal values below it. It is the opposite of `normal_cdf`.
@@ -292,6 +304,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 **It fails when:** `p` is not finite, or is 0 or 1 or outside that range.
 
 **Method:** It inverts the normal distribution function with Newton steps in the smaller tail, and it uses bisection when a step leaves the safe bracket.
+
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/normal.md#normal_quantile. <!-- bib:end -->
 
 ### student_t_cdf
 
@@ -349,6 +363,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It takes the quantile of the Student t distribution, or of the normal distribution for infinite `nu`, for a symmetric range.
 
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/coverage.md#coverage_factor. <!-- bib:end -->
+
 ### expanded_uncertainty
 
 **In plain words:** Tells you the wide range around your result that holds the true value with the chance you want. It is the number that you report with a result.
@@ -368,6 +384,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It multiplies `u_c` by the coverage factor.
 
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/coverage.md#expanded_uncertainty. <!-- bib:end -->
+
 ### coverage_probability
 
 **In plain words:** Tells you how likely it is that the true value is inside a range of a given width. It is the opposite of `coverage_factor`.
@@ -385,6 +403,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 **It fails when:** `k` is negative or NaN, or `nu` is NaN or not positive.
 
 **Method:** It takes the probability that a Student t value, or a normal value, lies between minus `k` and `k`.
+
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/coverage.md#coverage_probability. <!-- bib:end -->
 
 ### uncertainty_budget
 
@@ -409,6 +429,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 **It fails when:** any step below it fails, or when you give a correlation matrix and a finite degrees-of-freedom value.
 
 **Method:** It runs the sensitivity, combination, degrees-of-freedom and coverage steps in this order.
+
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/budget.md#uncertainty_budget. <!-- bib:end -->
 
 ## Random numbers and Monte Carlo
 
@@ -537,6 +559,8 @@ use ricemath_gum::conformity::*;
 let p = conformity_probability(0.0_f64, 1.0, f64::INFINITY, -2.0, 2.0)?; // about 0.9545
 ```
 
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#conformity_probability. <!-- bib:end -->
+
 ### nonconformance_probability
 
 **In plain words:** Tells you how likely it is that the true value is outside a tolerance.
@@ -560,6 +584,8 @@ let p = conformity_probability(0.0_f64, 1.0, f64::INFINITY, -2.0, 2.0)?; // abou
 use ricemath_gum::conformity::*;
 let p = nonconformance_probability(0.0_f64, 1.0, f64::INFINITY, -2.0, 2.0)?; // about 0.0455
 ```
+
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#nonconformance_probability. <!-- bib:end -->
 
 ### acceptance_limits
 
@@ -587,6 +613,8 @@ use ricemath_gum::conformity::*;
 let (a_lo, a_up) = acceptance_limits(-2.0_f64, 2.0, 0.5, 0.95)?; // about (-1.18, 1.18)
 ```
 
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#acceptance_limits. <!-- bib:end -->
+
 ### guard_band_simple
 
 **In plain words:** Gives the width of a guard band as a multiple of the expanded uncertainty.
@@ -611,6 +639,8 @@ let (a_lo, a_up) = acceptance_limits(-2.0_f64, 2.0, 0.5, 0.95)?; // about (-1.18
 use ricemath_gum::conformity::*;
 let w = guard_band_simple(0.5_f64, 1.0)?; // 0.5
 ```
+
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#guard_band_simple. <!-- bib:end -->
 
 ### acceptance_limits_guarded
 
@@ -637,6 +667,8 @@ use ricemath_gum::conformity::*;
 let (a_lo, a_up) = acceptance_limits_guarded(-2.0_f64, 2.0, 0.5)?; // (-1.5, 1.5)
 ```
 
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#acceptance_limits_guarded. <!-- bib:end -->
+
 ### decision
 
 **In plain words:** Says accept or reject for a measured value by a chosen rule, and gives the conformity probability.
@@ -661,6 +693,8 @@ let (a_lo, a_up) = acceptance_limits_guarded(-2.0_f64, 2.0, 0.5)?; // (-1.5, 1.5
 use ricemath_gum::conformity::*;
 let r = decision(1.9_f64, 0.5, -2.0, 2.0, DecisionRule::GuardBand(0.5))?; // Reject
 ```
+
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#decision. <!-- bib:end -->
 
 ### measurement_capability_index
 
@@ -687,6 +721,8 @@ use ricemath_gum::conformity::*;
 let c = measurement_capability_index(-2.0_f64, 2.0, 0.5)?; // 2.0
 ```
 
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#measurement_capability_index. <!-- bib:end -->
+
 ### test_uncertainty_ratio
 
 **In plain words:** Gives the tolerance width divided by two expanded uncertainties.
@@ -711,6 +747,8 @@ let c = measurement_capability_index(-2.0_f64, 2.0, 0.5)?; // 2.0
 use ricemath_gum::conformity::*;
 let r = test_uncertainty_ratio(-2.0_f64, 2.0, 0.5)?; // 4.0
 ```
+
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#test_uncertainty_ratio. <!-- bib:end -->
 
 ### consumer_risk
 
@@ -791,6 +829,8 @@ use ricemath_gum::comparison::en_number;
 let en = en_number(10.3_f64, 0.2, 10.0, 0.1).unwrap(); // 1.3416407864998738
 ```
 
+**Sources:** <!-- bib:start --> Selection, Use and Interpretation of Proficiency Testing Schemes, 7.2.4 a) to d), pp. 16-17 (read directly). Method: docs/methods/comparison.md#en_number. <!-- bib:end -->
+
 ### zeta_score
 
 **In plain words:** Tells you how far a result is from a reference, in units of their combined standard uncertainty.
@@ -814,6 +854,8 @@ let en = en_number(10.3_f64, 0.2, 10.0, 0.1).unwrap(); // 1.3416407864998738
 use ricemath_gum::comparison::zeta_score;
 let z = zeta_score(10.3_f64, 0.1, 10.0, 0.1).unwrap();
 ```
+
+**Sources:** <!-- bib:start --> Selection, Use and Interpretation of Proficiency Testing Schemes, 7.2.4 a) to d), pp. 16-17 (read directly). Method: docs/methods/comparison.md#zeta_score. <!-- bib:end -->
 
 ### z_score
 
@@ -839,6 +881,8 @@ use ricemath_gum::comparison::z_score;
 let z = z_score(12.0_f64, 10.0, 0.5).unwrap(); // 4.0
 ```
 
+**Sources:** <!-- bib:start --> Selection, Use and Interpretation of Proficiency Testing Schemes, 7.2.4 a) to d), pp. 16-17 (read directly). Method: docs/methods/comparison.md#z_score. <!-- bib:end -->
+
 ### z_prime_score
 
 **In plain words:** Tells you how far a result is from the assigned value, when the assigned value has its own uncertainty.
@@ -863,6 +907,8 @@ let z = z_score(12.0_f64, 10.0, 0.5).unwrap(); // 4.0
 use ricemath_gum::comparison::z_prime_score;
 let z = z_prime_score(12.0_f64, 10.0, 0.3, 0.4).unwrap(); // 4.0
 ```
+
+**Sources:** <!-- bib:start --> Selection, Use and Interpretation of Proficiency Testing Schemes, 7.2.4 a) to d), pp. 16-17 (read directly). Method: docs/methods/comparison.md#z_prime_score. <!-- bib:end -->
 
 ### score_class
 
@@ -899,6 +945,8 @@ use ricemath_gum::comparison::degree_of_equivalence;
 let (d, u, big_u) = degree_of_equivalence(10.3_f64, 0.3, 10.0, 0.4, 0.0).unwrap();
 ```
 
+**Sources:** <!-- bib:start --> Proposed guidelines for the evaluation of key comparison data, eq. 3 and 4 (read directly); JCGM 100:2008, eq. 13 (read directly). Method: docs/methods/comparison.md#degree_of_equivalence. <!-- bib:end -->
+
 ### pairwise_degree_of_equivalence
 
 **In plain words:** Tells you the difference between two independent results, with its uncertainty.
@@ -922,6 +970,8 @@ let (d, u, big_u) = degree_of_equivalence(10.3_f64, 0.3, 10.0, 0.4, 0.0).unwrap(
 use ricemath_gum::comparison::pairwise_degree_of_equivalence;
 let (d, u, big_u) = pairwise_degree_of_equivalence(1.0_f64, 0.3, 0.0, 0.4).unwrap();
 ```
+
+**Sources:** <!-- bib:start --> Proposed guidelines for the evaluation of key comparison data, section 5, step 4(c)ii (read directly). Method: docs/methods/comparison.md#pairwise_degree_of_equivalence. <!-- bib:end -->
 
 ### degree_of_equivalence_to_weighted_mean
 
@@ -948,6 +998,8 @@ use ricemath_gum::comparison::degree_of_equivalence_to_weighted_mean;
 let (d, u, big_u) = degree_of_equivalence_to_weighted_mean(&[10.0_f64, 12.0, 11.0], &[0.5; 3], 0).unwrap();
 ```
 
+**Sources:** <!-- bib:start --> Proposed guidelines for the evaluation of key comparison data, eq. 1 to 5, Appendix C (read directly). Method: docs/methods/comparison.md#degree_of_equivalence_to_weighted_mean. <!-- bib:end -->
+
 ### consistency_chi_square
 
 **In plain words:** Tells you if several results agree within their uncertainties.
@@ -972,6 +1024,8 @@ use ricemath_gum::comparison::consistency_chi_square;
 let (chi2, dof, p) = consistency_chi_square(&[10.0_f64, 12.0, 11.0], &[0.5; 3]).unwrap();
 ```
 
+**Sources:** <!-- bib:start --> Proposed guidelines for the evaluation of key comparison data, section 5, step 3 (read directly). Method: docs/methods/comparison.md#consistency_chi_square. <!-- bib:end -->
+
 ### consensus_dersimonian_laird
 
 **In plain words:** Gives a consensus value of several results that disagree, with a dark uncertainty that covers the disagreement.
@@ -995,6 +1049,8 @@ let (chi2, dof, p) = consistency_chi_square(&[10.0_f64, 12.0, 11.0], &[0.5; 3]).
 use ricemath_gum::comparison::consensus_dersimonian_laird;
 let (mean, u, tau2) = consensus_dersimonian_laird(&[10.0_f64, 12.0, 11.0], &[0.5; 3]).unwrap(); // 11, 0.577.., 0.75
 ```
+
+**Sources:** <!-- bib:start --> arXiv:2109.12526 (title not recorded), eq. 1 and 2, p. 9 (read directly); Consensus Values and Weighting Factors, section 6, p. 381 (read directly); Meta-analysis in clinical trials, missing (not read). Method: docs/methods/comparison.md#consensus_dersimonian_laird. <!-- bib:end -->
 
 ### consensus_mandel_paule
 
@@ -1026,6 +1082,8 @@ let (mean, u, tau2) = consensus_mandel_paule(&[10.0_f64, 12.0, 11.0], &[0.5; 3])
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Sources:** <!-- bib:start --> Consensus Values and Weighting Factors, eq. 1, 3, 5, 6 (read directly). Method: docs/methods/comparison.md#consensus_mandel_paule. <!-- bib:end -->
 
 ## Conformity and comparison functions in each language
 

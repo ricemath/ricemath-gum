@@ -167,6 +167,14 @@ fn between<T: Float>(a: T, b: T, nu: T) -> Result<T, Error> {
 /// - [`nonconformance_probability`]: the complement, from the tails.
 /// - [`decision`]: a decision rule on this probability.
 /// - [`acceptance_limits`]: the limits of `y` for a given probability.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/conformity.md#conformity_probability`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
+/// <!-- bib:end -->
 pub fn conformity_probability<T: Float>(y: T, u: T, nu: T, lower: T, upper: T) -> Result<T, Error> {
     if !y.is_finite() {
         return Err(invalid("y", "must be finite"));
@@ -208,6 +216,14 @@ pub fn conformity_probability<T: Float>(y: T, u: T, nu: T, lower: T, upper: T) -
 /// # See also
 ///
 /// - [`conformity_probability`]: the probability inside the tolerance.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/conformity.md#nonconformance_probability`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
+/// <!-- bib:end -->
 pub fn nonconformance_probability<T: Float>(
     y: T,
     u: T,
@@ -280,6 +296,14 @@ fn upper_root<T: Float>(lower: T, upper: T, u: T, p: T) -> Result<T, Error> {
 ///
 /// - [`acceptance_limits_guarded`]: limits from a guard band width.
 /// - [`conformity_probability`]: the function that is inverted.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/conformity.md#acceptance_limits`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
+/// <!-- bib:end -->
 pub fn acceptance_limits<T: Float>(
     lower: T,
     upper: T,
@@ -336,6 +360,14 @@ pub fn acceptance_limits<T: Float>(
 /// # See also
 ///
 /// - [`acceptance_limits_guarded`]: the limits that use `w`.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/conformity.md#guard_band_simple`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
+/// <!-- bib:end -->
 pub fn guard_band_simple<T: Float>(expanded_uncertainty: T, multiplier: T) -> Result<T, Error> {
     if !expanded_uncertainty.is_finite() || expanded_uncertainty < T::ZERO {
         return Err(invalid(
@@ -378,6 +410,14 @@ pub fn guard_band_simple<T: Float>(expanded_uncertainty: T, multiplier: T) -> Re
 ///
 /// - [`guard_band_simple`]: the width from an expanded uncertainty.
 /// - [`decision`]: the rule `GuardBand`.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/conformity.md#acceptance_limits_guarded`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
+/// <!-- bib:end -->
 pub fn acceptance_limits_guarded<T: Float>(lower: T, upper: T, w: T) -> Result<(T, T), Error> {
     limits(lower, upper)?;
     if !w.is_finite() {
@@ -421,6 +461,14 @@ pub fn acceptance_limits_guarded<T: Float>(lower: T, upper: T, w: T) -> Result<(
 ///
 /// - [`acceptance_limits`]: the limits of the `MinProbability` rule.
 /// - [`acceptance_limits_guarded`]: the limits of the `GuardBand` rule.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/conformity.md#decision`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
+/// <!-- bib:end -->
 pub fn decision<T: Float>(
     y: T,
     u: T,
@@ -480,6 +528,14 @@ pub fn decision<T: Float>(
 /// # See also
 ///
 /// - [`test_uncertainty_ratio`]: the same idea with an expanded uncertainty.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/conformity.md#measurement_capability_index`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
+/// <!-- bib:end -->
 pub fn measurement_capability_index<T: Float>(lower: T, upper: T, u: T) -> Result<T, Error> {
     if !lower.is_finite() || !upper.is_finite() || lower >= upper {
         return Err(invalid(
@@ -518,6 +574,14 @@ pub fn measurement_capability_index<T: Float>(lower: T, upper: T, u: T) -> Resul
 /// # See also
 ///
 /// - [`measurement_capability_index`]: the version with a standard uncertainty.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/conformity.md#test_uncertainty_ratio`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
+/// <!-- bib:end -->
 pub fn test_uncertainty_ratio<T: Float>(
     lower: T,
     upper: T,

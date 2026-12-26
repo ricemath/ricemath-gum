@@ -1,0 +1,193 @@
+# One table for each public function. The form is explained in README.md of this folder.
+
+["en_number"]
+kind = "published"
+method = "docs/methods/comparison.md#en_number"
+refs = [{work = "eurachem2021", locator = "7.2.4 a) to d), pp. 16-17", read = "direct", role = "formula"}]
+note = "Both expanded uncertainties need the same coverage factor; the code does not check it."
+
+["zeta_score"]
+kind = "published"
+method = "docs/methods/comparison.md#zeta_score"
+refs = [{work = "eurachem2021", locator = "7.2.4 a) to d), pp. 16-17", read = "direct", role = "formula"}]
+
+["z_score"]
+kind = "published"
+method = "docs/methods/comparison.md#z_score"
+refs = [{work = "eurachem2021", locator = "7.2.4 a) to d), pp. 16-17", read = "direct", role = "formula"}]
+
+["z_prime_score"]
+kind = "published"
+method = "docs/methods/comparison.md#z_prime_score"
+refs = [{work = "eurachem2021", locator = "7.2.4 a) to d), pp. 16-17", read = "direct", role = "formula"}]
+
+["degree_of_equivalence"]
+kind = "published"
+method = "docs/methods/comparison.md#degree_of_equivalence"
+refs = [
+  {work = "bich2002", locator = "eq. 3 and 4", read = "direct", role = "formula"},
+  {work = "jcgm100_2008", locator = "eq. 13", read = "direct", role = "formula"},
+]
+note = "The covariance term follows JCGM 100:2008 eq. 13 (read directly)."
+
+["pairwise_degree_of_equivalence"]
+kind = "published"
+method = "docs/methods/comparison.md#pairwise_degree_of_equivalence"
+refs = [{work = "bich2002", locator = "section 5, step 4(c)ii", read = "direct", role = "formula"}]
+
+["degree_of_equivalence_to_weighted_mean"]
+kind = "published"
+method = "docs/methods/comparison.md#degree_of_equivalence_to_weighted_mean"
+refs = [{work = "bich2002", locator = "eq. 1 to 5, Appendix C", read = "direct", role = "formula"}]
+note = "The code uses u_d^2 = u_i^2 - u_ref^2, derived in the method section from the covariance term."
+
+["consistency_chi_square"]
+kind = "published"
+method = "docs/methods/comparison.md#consistency_chi_square"
+refs = [{work = "bich2002", locator = "section 5, step 3", read = "direct", role = "formula"}]
+note = "The finite sums of the chi-square tail are derived in the method section."
+
+["consensus_mandel_paule"]
+kind = "published"
+method = "docs/methods/comparison.md#consensus_mandel_paule"
+refs = [{work = "paule1982", locator = "eq. 1, 3, 5, 6", read = "direct", role = "formula"}]
+note = "The paper uses Newton steps; the code uses bisection."
+
+["consensus_dersimonian_laird"]
+kind = "published"
+method = "docs/methods/comparison.md#consensus_dersimonian_laird"
+refs = [
+  {work = "huang2021", locator = "eq. 1 and 2, p. 9", read = "direct", role = "formula"},
+  {work = "paule1982", locator = "section 6, p. 381", read = "direct", role = "formula"},
+  {work = "dersimonian1986", locator = "missing", read = "none", role = "see-also"},
+]
+note = "The uncertainty of the mean is 1/sum of the weights; the source of that step is Paule and Mandel 1982, section 6."
+
+["score_class"]
+kind = "definition"
+note = "withdrawn"
+
+["combined_standard_uncertainty"]
+kind = "published"
+method = "docs/methods/combine.md#combined_standard_uncertainty"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+
+["combined_standard_uncertainty_correlated"]
+kind = "published"
+method = "docs/methods/combine.md#combined_standard_uncertainty_correlated"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+
+["combined_standard_uncertainty_covariance"]
+kind = "published"
+method = "docs/methods/combine.md#combined_standard_uncertainty_covariance"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+
+["output_covariance"]
+kind = "published"
+method = "docs/methods/combine.md#output_covariance"
+refs = [{work = "jcgm102_2011", locator = "missing", read = "none", role = "formula"}]
+
+["output_correlation"]
+kind = "definition"
+method = "docs/methods/combine.md#output_correlation"
+refs = [{work = "jcgm102_2011", locator = "missing", read = "none", role = "formula"}]
+
+["uncertainty_budget"]
+kind = "published"
+method = "docs/methods/budget.md#uncertainty_budget"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+
+["uncertainty_contributions"]
+kind = "definition"
+method = "docs/methods/budget.md#uncertainty_contributions"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+
+["contribution_shares"]
+kind = "derived"
+method = "docs/methods/budget.md#contribution_shares"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+
+["relative_uncertainty_power_model"]
+kind = "derived"
+method = "docs/methods/budget.md#relative_uncertainty_power_model"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+
+["conformity_probability"]
+kind = "derived"
+method = "docs/methods/conformity.md#conformity_probability"
+refs = [{work = "jcgm106_2012", locator = "missing", read = "none", role = "see-also"}]
+
+["nonconformance_probability"]
+kind = "derived"
+method = "docs/methods/conformity.md#nonconformance_probability"
+refs = [{work = "jcgm106_2012", locator = "missing", read = "none", role = "see-also"}]
+
+["acceptance_limits"]
+kind = "derived"
+method = "docs/methods/conformity.md#acceptance_limits"
+refs = [{work = "jcgm106_2012", locator = "missing", read = "none", role = "see-also"}]
+
+["guard_band_simple"]
+kind = "definition"
+method = "docs/methods/conformity.md#guard_band_simple"
+refs = [{work = "jcgm106_2012", locator = "missing", read = "none", role = "see-also"}]
+
+["acceptance_limits_guarded"]
+kind = "definition"
+method = "docs/methods/conformity.md#acceptance_limits_guarded"
+refs = [{work = "jcgm106_2012", locator = "missing", read = "none", role = "see-also"}]
+
+["decision"]
+kind = "definition"
+method = "docs/methods/conformity.md#decision"
+refs = [{work = "jcgm106_2012", locator = "missing", read = "none", role = "see-also"}]
+
+["measurement_capability_index"]
+kind = "definition"
+method = "docs/methods/conformity.md#measurement_capability_index"
+refs = [{work = "jcgm106_2012", locator = "missing", read = "none", role = "see-also"}]
+
+["test_uncertainty_ratio"]
+kind = "definition"
+method = "docs/methods/conformity.md#test_uncertainty_ratio"
+refs = [{work = "jcgm106_2012", locator = "missing", read = "none", role = "see-also"}]
+
+["coverage_factor_arcsine"]
+kind = "derived"
+method = "docs/methods/coverage.md#coverage_factor_arcsine"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
+
+["coverage_factor"]
+kind = "derived"
+method = "docs/methods/coverage.md#coverage_factor"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
+
+["expanded_uncertainty"]
+kind = "definition"
+method = "docs/methods/coverage.md#expanded_uncertainty"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
+
+["coverage_probability"]
+kind = "derived"
+method = "docs/methods/coverage.md#coverage_probability"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
+
+["normal_cdf"]
+kind = "derived"
+method = "docs/methods/normal.md#normal_cdf"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
+
+["normal_quantile"]
+kind = "derived"
+method = "docs/methods/normal.md#normal_quantile"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
+
+["sensitivity_coefficients"]
+kind = "derived"
+method = "docs/methods/dual.md#sensitivity_coefficients"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
+
+["second_order_standard_uncertainty"]
+kind = "published"
+method = "docs/methods/second_order.md#second_order_standard_uncertainty"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]

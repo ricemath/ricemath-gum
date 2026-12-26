@@ -267,6 +267,9 @@ PYTHON
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "bibliography register: sources and methods of the public functions (standard-library check)"
+python3 -I tools/bibliography.py --check
+
 step "withdrawn functions: rustdoc, link and error (standard-library check)"
 python3 -I tools/check_withdrawn.py --self-test
 python3 -I tools/check_withdrawn.py

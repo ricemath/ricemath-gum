@@ -125,6 +125,16 @@ pub struct Budget<T> {
 /// - [`effective_degrees_of_freedom`]: only `nu_eff`.
 /// - [`expanded_uncertainty`](crate::expanded_uncertainty): `U` from a known `u_c` and `nu`.
 /// - [`monte_carlo_adaptive`](crate::monte_carlo_adaptive): propagates distributions instead of first-order terms.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/budget.md#uncertainty_budget`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
+///
+/// Source gap: `source not read: locator missing, read none`.
+/// <!-- bib:end -->
 pub fn uncertainty_budget<T: Float, M: Model<T>>(
     model: &M,
     x: &[T],
@@ -194,6 +204,14 @@ pub fn uncertainty_budget<T: Float, M: Model<T>>(
 /// No published f64-coefficient formula is used.
 /// # See also
 /// [`contribution_shares`], [`combined_standard_uncertainty`].
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/budget.md#uncertainty_contributions`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
+/// <!-- bib:end -->
 pub fn uncertainty_contributions<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> Result<T, Error> {
     check_contributions(c, u, out)?;
     let uc = combined_standard_uncertainty(c, u)?;
@@ -222,6 +240,14 @@ pub fn uncertainty_contributions<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> R
 /// No published f64-coefficient formula is used.
 /// # See also
 /// [`uncertainty_contributions`].
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/budget.md#contribution_shares`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
+/// <!-- bib:end -->
 pub fn contribution_shares<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> Result<T, Error> {
     check_contributions(c, u, out)?;
     let uc = combined_standard_uncertainty(c, u)?;
@@ -274,6 +300,14 @@ fn check_contributions<T: Float>(c: &[T], u: &[T], out: &[T]) -> Result<(), Erro
 /// No published f64-coefficient formula is used.
 /// # See also
 /// [`combined_standard_uncertainty`], [`uncertainty_contributions`].
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/budget.md#relative_uncertainty_power_model`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
+/// <!-- bib:end -->
 pub fn relative_uncertainty_power_model<T: Float>(p: &[T], x: &[T], u: &[T]) -> Result<T, Error> {
     crate::error::check_not_empty("p", p)?;
     crate::error::check_all_finite("p", p)?;

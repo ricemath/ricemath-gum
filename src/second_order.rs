@@ -89,6 +89,16 @@ use crate::{Float, Model};
 /// - [`combined_standard_uncertainty`](crate::combined_standard_uncertainty): first order, from coefficients.
 /// - [`mixed_derivatives`]: the derivatives used here.
 /// - [`monte_carlo_adaptive`](crate::monte_carlo_adaptive): propagates full distributions.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/second_order.md#second_order_standard_uncertainty`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
+///
+/// Source gap: `source not read: locator missing, read none`.
+/// <!-- bib:end -->
 pub fn second_order_standard_uncertainty<T: Float, M: Model<T>>(
     model: &M,
     x: &[T],

@@ -222,6 +222,14 @@ impl<T: Float> Scalar<T> for Dual<T> {
 ///
 /// - [`mixed_derivatives`](crate::mixed_derivatives): derivatives up to third order in two inputs.
 /// - [`uncertainty_budget`](crate::uncertainty_budget): uses these coefficients for a whole budget.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/dual.md#sensitivity_coefficients`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// <!-- bib:end -->
 pub fn sensitivity_coefficients<T: Float, M: Model<T>>(
     model: &M,
     x: &[T],
