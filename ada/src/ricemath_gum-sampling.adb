@@ -110,6 +110,8 @@ package body Ricemath_Gum.Sampling is
        then R.Success_Of (Zero)
        else R.Fail (Name, "each value must be finite and at least 0"));
 
+   function Check_Normal (D : Distribution) return Real_Result;
+
    function Check_Normal (D : Distribution) return Real_Result is
       Check : Real_Result := Finite_Check ("mean", D.Mean);
    begin
@@ -119,6 +121,8 @@ package body Ricemath_Gum.Sampling is
       return Check;
    end Check_Normal;
 
+   function Check_Bounded (D : Distribution) return Real_Result;
+
    function Check_Bounded (D : Distribution) return Real_Result is
       Check : Real_Result := Finite_Check ("lower", D.Lower);
    begin
@@ -127,6 +131,8 @@ package body Ricemath_Gum.Sampling is
       end if;
       return Check;
    end Check_Bounded;
+
+   function Check_Triangular (D : Distribution) return Real_Result;
 
    function Check_Triangular (D : Distribution) return Real_Result is
       Check : Real_Result := Finite_Check ("lower", D.Lower);
@@ -144,6 +150,8 @@ package body Ricemath_Gum.Sampling is
       end if;
       return Check;
    end Check_Triangular;
+
+   function Check_Student (D : Distribution) return Real_Result;
 
    function Check_Student (D : Distribution) return Real_Result is
       Check : Real_Result := Finite_Check ("mean", D.Mean);
