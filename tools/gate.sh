@@ -604,7 +604,10 @@ fi
 
 step "Ada: gnatformat --check"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
-  gnatformat --check --width 75 $(find ada -type f \( -name '*.ads' -o -name '*.adb' \))
+  shopt -s globstar nullglob
+  ada_src=(ada/**/*.ads ada/**/*.adb)
+  shopt -u globstar nullglob
+  gnatformat --check --width 75 "${ada_src[@]}"
 else
   echo "SKIPPED: gnatformat"
 fi
@@ -612,16 +615,16 @@ fi
 step "Ada: gnatcheck"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
   gc_rc=0
-  nice -n 10 gnatcheck -P ada/ricemath_gum.gpr -U -rules -from="$PWD/ada/gnatcheck.rules" >/tmp/gum-gnatcheck.$$ 2>&1 || gc_rc=$?
-  cat /tmp/gum-gnatcheck.$$
+  gc_text=$(nice -n 10 gnatcheck -P ada/ricemath_gum.gpr -U -rules -from="$PWD/ada/gnatcheck.rules" 2>&1) || gc_rc=$?
+  printf '%s\n' "$gc_text"
   if [ "$gc_rc" -ne 0 ]; then
     echo "gnatcheck failed with exit code $gc_rc" >&2
     gc_out="${ADA_BUILD_ROOT:-target/ada}/obj/gnatcheck.out"
-    [ ! -f "$gc_out" ] || cat "$gc_out" >&2
-    rm -f /tmp/gum-gnatcheck.$$
-    exit 1
+    if [ -f "$gc_out" ]; then
+      while IFS= read -r gc_line || [ -n "$gc_line" ]; do printf '%s\n' "$gc_line" >&2; done <"$gc_out"
+    fi
+    exit "$gc_rc"
   fi
-  rm -f /tmp/gum-gnatcheck.$$
 else
   echo "SKIPPED: gnatcheck"
 fi
