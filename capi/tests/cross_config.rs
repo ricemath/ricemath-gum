@@ -3,9 +3,12 @@
 
 use std::fs;
 
+/// Reads a repository file. A missing file fails the assertion; the text is then empty.
 fn read(rel: &str) -> String {
     let path = format!("{}/../{rel}", env!("CARGO_MANIFEST_DIR"));
-    fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
+    let text = fs::read_to_string(&path);
+    assert!(text.is_ok(), "{path}: {:?}", text.as_ref().err());
+    text.unwrap_or_default()
 }
 
 /// Returns the text of the table `[target.<target>]` up to the next table header.
@@ -13,12 +16,15 @@ fn table<'a>(config: &'a str, target: &str) -> Option<&'a str> {
     let header = format!("[target.{target}]");
     let start = config.find(&header)? + header.len();
     let rest = &config[start..];
-    let end = rest.find("\n[").map(|i| i + 1).unwrap_or(rest.len());
+    let end = rest.find("\n[").map_or(rest.len(), |i| i + 1);
     Some(&rest[..end])
 }
 
+/// Returns the text of job `emulated`, or an empty string when the job is absent.
 fn emulated_job(workflow: &str) -> &str {
-    let start = workflow.find("\n  emulated:\n").expect("job emulated");
+    let Some(start) = workflow.find("\n  emulated:\n") else {
+        return "";
+    };
     let rest = &workflow[start + 1..];
     // The next job starts with a line of exactly two spaces and a name.
     let end = rest
@@ -52,7 +58,7 @@ fn every_target_of_the_emulated_job_has_a_table() {
 fn s390x_and_powerpc64le_run_natively() {
     let config = read(".github/cross.toml");
     for target in ["s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
-        let body = table(&config, target).expect("table");
+        let body = table(&config, target).unwrap_or_default();
         assert!(
             body.lines().any(|l| l.trim() == r#"runner = "native""#),
             "{target} lost runner = \"native\""
@@ -64,14 +70,23 @@ fn s390x_and_powerpc64le_run_natively() {
 fn the_emulated_job_sets_cross_config_after_the_qemu_install() {
     let workflow = read(".github/workflows/release-ci.yml");
     let job = emulated_job(&workflow);
+    assert!(!job.is_empty(), "job emulated is missing");
     assert!(
         job.contains("CROSS_CONFIG"),
         "job emulated does not set CROSS_CONFIG"
     );
+    assert!(
+        job.contains("Install QEMU handlers and cross"),
+        "job emulated has no QEMU install step"
+    );
+    assert!(
+        job.contains("cross test"),
+        "job emulated has no cross test step"
+    );
     let install = job
         .find("Install QEMU handlers and cross")
-        .expect("QEMU step");
-    let test = job.find("cross test").expect("cross test step");
+        .unwrap_or(usize::MAX);
+    let test = job.find("cross test").unwrap_or(0);
     assert!(
         install < test,
         "QEMU handlers must be installed before cross test"

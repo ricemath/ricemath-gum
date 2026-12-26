@@ -1,0 +1,3 @@
+- Task: fix clippy errors in capi/tests/cross_config.rs (panic, map_unwrap_or, expect) that red the gate; keep the three tests and their assertions.
+- Plan: read() asserts ok then unwrap_or_default; table() uses map_or; emulated_job returns empty str when absent; test bodies use assert instead of expect.
+- Next: run cargo clippy on the capi test target and cargo test for cross_config, then commit.
