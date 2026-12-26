@@ -635,7 +635,7 @@ Numbers are `numeric`.
 
 ### score_class
 
-**In plain words:** Tells you if a score is satisfactory, questionable or unsatisfactory.
+**In plain words:** It was meant to tell you if a score is satisfactory, questionable or unsatisfactory. Compare the score with your own limits.
 
 ```r
 score_class(score, kind, single = FALSE)
@@ -818,7 +818,6 @@ acceptance_limits_guarded(-2, 2, 0.5)
 measurement_capability_index(-2, 2, 0.5)
 test_uncertainty_ratio(-2, 2, 0.5)
 z_score(12, 10, 0.5)
-score_class(2.5, "Zeta")
 round(consensus_dersimonian_laird(c(10, 12, 11), c(0.5, 0.5, 0.5)), 4)
 ```
 
@@ -831,7 +830,6 @@ lower upper
 [1] 2
 [1] 4
 [1] 4
-[1] "questionable"
    mean  u_mean    tau2 
 11.0000  0.5774  0.7500 
 ```

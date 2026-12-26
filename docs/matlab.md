@@ -1697,7 +1697,7 @@ Each section below has the call, the inputs, the result, the errors and a checke
 
 ### `score_class`
 
-**In plain words:** Puts a score in a class.
+**In plain words:** Withdrawn: no clear free source. Every call returns an error. See docs/WITHDRAWN.md.
 
 - **Call:** `result = ricemath.gum.score_class(score, kind)` or `[result, err] = ricemath.gum.score_class(score, kind)`
 - **Inputs:**
@@ -1712,11 +1712,11 @@ Each section below has the call, the inputs, the result, the errors and a checke
 - **Example:**
 
   ```matlab
-  fprintf('%.10g ', ricemath.gum.score_class(2.5, 2)); fprintf('\n');
+  try, ricemath.gum.score_class(2.5, 2); catch caught, disp(caught.identifier); end
   ```
 
   ```text
-  1
+  ricemath:gum:no_value
   ```
 - **Method:** It calls the same tested core routine as the Rust function of the same name.
 

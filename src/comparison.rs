@@ -20,18 +20,11 @@
 //! ```
 //!
 //! The functions allocate nothing: the sums are recomputed where a second pass needs them.
-//! The usual limits of the scores are the constants below; they are the limits in common use,
-//! not read from the standards.
+//! `score_class` is withdrawn (see `docs/WITHDRAWN.md`); users compare a score with their own limits.
 
 use crate::error::{Error, check_all_finite, invalid, value};
 use crate::float::Float;
 
-/// The usual limit of `|En|` (not read from the standard): at most 1 is satisfactory.
-pub const EN_LIMIT: f64 = 1.0;
-/// The usual warning limit of `|zeta|`, `|z|` and `|z'|` (not read from the standard).
-pub const SCORE_WARNING_LIMIT: f64 = 2.0;
-/// The usual action limit of `|zeta|`, `|z|` and `|z'|` (not read from the standard).
-pub const SCORE_ACTION_LIMIT: f64 = 3.0;
 /// The coverage factor of the expanded uncertainty of a degree of equivalence.
 const K_EXPANDED: f64 = 2.0;
 /// The most doublings that bracket the Mandel-Paule root.
@@ -43,13 +36,13 @@ const BISECTION_STEPS: u32 = 4000;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ScoreKind {
-    /// The `En` number (limit 1).
+    /// The `En` number.
     En,
-    /// The zeta score (limits 2 and 3).
+    /// The zeta score.
     Zeta,
-    /// The z score (limits 2 and 3).
+    /// The z score.
     Z,
-    /// The z' score (limits 2 and 3).
+    /// The z' score.
     ZPrime,
 }
 
@@ -166,8 +159,8 @@ fn count<T: Float>(n: usize) -> Result<T, Error> {
 /// # Usage
 ///
 /// `x` and `x_ref` are in one unit; `expanded_u_x` and `expanded_u_ref` are expanded
-/// uncertainties in the same unit, finite and at least 0. `|En| <= 1` is the usual pass
-/// limit (see [`EN_LIMIT`]; not read from the standard). Accuracy: a few `eps`.
+/// uncertainties in the same unit, finite and at least 0. Users compare the number with their own limits.
+/// Accuracy: a few `eps`.
 ///
 /// # Errors
 ///
@@ -201,8 +194,7 @@ pub fn en_number<T: Float>(x: T, expanded_u_x: T, x_ref: T, expanded_u_ref: T) -
 /// # Usage
 ///
 /// Same unit for the four arguments; `u_x` and `u_ref` are standard uncertainties, finite and
-/// at least 0. The usual limits are 2 and 3 (see [`SCORE_WARNING_LIMIT`]; not read from the
-/// standard).
+/// at least 0. Users compare the score with their own limits.
 ///
 /// # Errors
 ///
@@ -235,7 +227,7 @@ pub fn zeta_score<T: Float>(x: T, u_x: T, x_ref: T, u_ref: T) -> Result<T, Error
 /// # Usage
 ///
 /// `x` and `assigned` in one unit, finite; `sigma_pt` in the same unit, finite and greater
-/// than 0. The usual limits are 2 and 3 (not read from the standard).
+/// than 0. Users compare the score with their own limits.
 ///
 /// # Errors
 ///
@@ -290,44 +282,33 @@ pub fn z_prime_score<T: Float>(x: T, assigned: T, sigma_pt: T, u_assigned: T) ->
     ratio(x - assigned, root_sum_squares(sigma_pt, u_assigned))
 }
 
-/// The class of a score by the usual limits.
+/// Withdrawn: the class limits have no clear free source, see `docs/WITHDRAWN.md`.
+///
+/// Every call returns [`Error::NoValue`] with the reason
+/// `withdrawn: no clear free source, see docs/WITHDRAWN.md`, for every input.
 ///
 /// # Usage
 ///
-/// `En`: `|score| <= 1` is satisfactory, else unsatisfactory. Other kinds: `|score| <= 2`
-/// satisfactory, `<= 3` questionable, else unsatisfactory. The limits are the usual ones, not
-/// read from the standards.
+/// Do not call this function. Compare the score with your own limits.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] named `"score"` when the score is not finite.
+/// [`Error::NoValue`] always.
 ///
 /// # Examples
 ///
 /// ```
-/// use ricemath_gum::comparison::{ScoreClass, ScoreKind, score_class};
-/// assert_eq!(score_class(2.5_f64, ScoreKind::Zeta).unwrap(), ScoreClass::Questionable);
+/// use ricemath_gum::comparison::{ScoreKind, score_class};
+/// assert!(score_class(2.5_f64, ScoreKind::Zeta).is_err());
 /// ```
 ///
 /// # See also
 ///
 /// [`en_number`], [`zeta_score`], [`z_score`], [`z_prime_score`].
-pub fn score_class<T: Float>(score: T, kind: ScoreKind) -> Result<ScoreClass, Error> {
-    check_finite("score", score)?;
-    let a = score.abs();
-    let (first, second) = match kind {
-        ScoreKind::En => (T::from_f64(EN_LIMIT), T::from_f64(EN_LIMIT)),
-        _ => (
-            T::from_f64(SCORE_WARNING_LIMIT),
-            T::from_f64(SCORE_ACTION_LIMIT),
-        ),
-    };
-    Ok(if a <= first {
-        ScoreClass::Satisfactory
-    } else if a <= second {
-        ScoreClass::Questionable
-    } else {
-        ScoreClass::Unsatisfactory
+pub fn score_class<T: Float>(_score: T, _kind: ScoreKind) -> Result<ScoreClass, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
+    Err(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
     })
 }
 

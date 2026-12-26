@@ -1228,7 +1228,7 @@ Each method has a `double` form and a `float` form.
 
 ### `ScoreClass`
 
-**In plain words:** Tells you if a score is satisfactory, questionable or unsatisfactory.
+**In plain words:** It was meant to tell you if a score is satisfactory, questionable or unsatisfactory. Compare the score with your own limits.
 
 ```csharp
 ScoreRating ScoreClass(double score, ScoreKind kind)
@@ -1394,7 +1394,6 @@ Console.WriteLine($"{w} {lo} {up}");
 Console.WriteLine(Gum.MeasurementCapabilityIndex(-2.0, 2.0, 0.5));
 Console.WriteLine(Gum.TestUncertaintyRatio(-2.0, 2.0, 0.5));
 Console.WriteLine(Gum.ZScore(12.0, 10.0, 0.5));
-Console.WriteLine(Gum.ScoreClass(2.5, Gum.ScoreKind.Zeta));
 var (mean, u, tau2) = Gum.ConsensusDersimonianLaird(new[] { 10.0, 12.0, 11.0 }, new[] { 0.5, 0.5, 0.5 });
 Console.WriteLine($"{mean:F4} {u:F4} {tau2:F4}");
 ```
@@ -1406,6 +1405,5 @@ Output:
 2
 4
 4
-Questionable
 11.0000 0.5774 0.7500
 ```

@@ -1822,7 +1822,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 The header has `rm_gum_conformity_probability`, `rm_gum_nonconformance_probability`, `rm_gum_acceptance_limits`,
 `rm_gum_guard_band_simple`, `rm_gum_acceptance_limits_guarded`, `rm_gum_conformity_decision`,
 `rm_gum_measurement_capability_index`, `rm_gum_test_uncertainty_ratio`, `rm_gum_consumer_risk`, `rm_gum_producer_risk`,
-`rm_gum_en_number`, `rm_gum_zeta_score`, `rm_gum_z_score`, `rm_gum_z_prime_score`, `rm_gum_score_class`,
+`rm_gum_en_number`, `rm_gum_zeta_score`, `rm_gum_z_score`, `rm_gum_z_prime_score`, `rm_gum_score_class` (withdrawn: it always returns the status `no value`, see docs/WITHDRAWN.md),
 `rm_gum_degree_of_equivalence`, `rm_gum_pairwise_degree_of_equivalence`, `rm_gum_degree_of_equivalence_to_weighted_mean`,
 `rm_gum_consistency_chi_square`, `rm_gum_consensus_dersimonian_laird` and `rm_gum_consensus_mandel_paule`,
 each with a `_f32` form. An absent tolerance limit is NaN. Rules (0 simple, 1 guard band, 2 minimum probability) and score kinds

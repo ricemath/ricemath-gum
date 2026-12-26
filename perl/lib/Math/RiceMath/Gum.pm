@@ -1711,7 +1711,7 @@ Method: It follows the Rust function of the same name.
 
 =head2 score_class
 
-Puts a score in a class.
+Withdrawn: no clear free source. Every call returns an error. See docs/WITHDRAWN.md.
 
 Call: C<< my $result = score_class($score, $kind); >> Import it with C<< use Math::RiceMath::Gum qw(score_class); >>.
 
@@ -1733,9 +1733,9 @@ Example:
     use warnings;
     use Math::RiceMath::Gum qw(score_class);
 
-    print join( ' ', map { /^[a-z]/ ? $_ : sprintf '%.10g', $_ } score_class(2.5, 2) ), "\n";
+    eval { score_class(2.5, 2); 1 } or print ref($@), "\n";
 
-Output: C<< 1 >>
+Output: C<< Math::RiceMath::Gum::Error::NoValue >>
 
 Method: It follows the Rust function of the same name.
 

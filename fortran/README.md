@@ -1045,7 +1045,7 @@ Real arguments are `real(c_double)` or `real(c_float)`; the kind picks the funct
 
 ### score_class
 
-**In plain words:** Tells you if a score is satisfactory, questionable or unsatisfactory.
+**In plain words:** It was meant to tell you if a score is satisfactory, questionable or unsatisfactory. Compare the score with your own limits.
 
 ```fortran
 status = gum_score_class(score, kind, out, detail)
@@ -1201,7 +1201,7 @@ program conformity_example
   use ricemath_gum
   implicit none
   real(c_double) :: w, lim(2), cap, tur, z, cons(3)
-  integer(c_int32_t) :: cls, status
+  integer(c_int32_t) :: status
   type(rm_gum_error_detail) :: detail
 
   status = gum_guard_band_simple(0.5_c_double, 1.0_c_double, w, detail)
@@ -1211,8 +1211,7 @@ program conformity_example
   status = gum_test_uncertainty_ratio(-2.0_c_double, 2.0_c_double, 0.5_c_double, tur, detail)
   print '(a,f3.1,f4.1)', 'capability, ratio: ', cap, tur
   status = gum_z_score(12.0_c_double, 10.0_c_double, 0.5_c_double, z, detail)
-  status = gum_score_class(2.5_c_double, 1_c_int32_t, cls, detail)
-  print '(a,f3.1,i2)', 'z, class: ', z, cls
+  print '(a,f3.1)', 'z: ', z
   status = gum_consensus_dersimonian_laird([10.0_c_double, 12.0_c_double, 11.0_c_double], 3_c_size_t, &
     [0.5_c_double, 0.5_c_double, 0.5_c_double], 3_c_size_t, cons, detail)
   print '(a,f7.4,f7.4,f7.4)', 'mean, u, tau2:', cons
@@ -1224,6 +1223,6 @@ Output:
 ```text
 w, limits:  0.5 -1.5  1.5
 capability, ratio: 2.0 4.0
-z, class: 4.0 1
+z: 4.0
 mean, u, tau2:11.0000 0.5774 0.7500
 ```

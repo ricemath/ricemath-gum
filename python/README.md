@@ -2330,7 +2330,7 @@ Output:
 
 ### `score_class`
 
-**In plain words:** Names the class of a score: satisfactory, questionable or unsatisfactory.
+**In plain words:** Withdrawn: no clear free source. Every call returns `NoValueError`. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-gum/blob/main/docs/WITHDRAWN.md).
 
 - **Call:** `score_class(score: float, kind: str) -> str`. The form `score_class_f32` has the same arguments and calculates in f32.
 
@@ -2353,14 +2353,16 @@ Output:
 import math
 import pyrmathgum as g
 
-result = g.score_class(2.5, 'Z')
-print(result)
+try:
+    g.score_class(2.5, 'Z')
+except g.NoValueError as error:
+    print(error)
 ```
 
 Output:
 
 ```text
-questionable
+no_value: : withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** It compares the magnitude with 1 and 1 (En), or with 2 and 3 (the other kinds).

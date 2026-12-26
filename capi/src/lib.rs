@@ -1080,7 +1080,7 @@ macro_rules! extra_degree_to_mean {
 macro_rules! extra_score_class {
     ($f:ident, $f32:ident) => { extra_score_class!(@one $f, f64); extra_score_class!(@one $f32, f32); };
     (@one $f:ident, $ty:ty) => {
-        /// Score class; kind 0 En, 1 zeta, 2 z, 3 z prime; out 0 satisfactory, 1 questionable, 2 unsatisfactory.
+        /// Withdrawn: no clear free source, see docs/WITHDRAWN.md; every call returns the error `no value`. Score class; kind 0 En, 1 zeta, 2 z, 3 z prime; out 0 satisfactory, 1 questionable, 2 unsatisfactory.
         /// # Safety
         /// A non-null out must be aligned and writable.
         #[unsafe(no_mangle)]
@@ -1093,7 +1093,8 @@ macro_rules! extra_score_class {
                         1 => ScoreKind::Zeta,
                         2 => ScoreKind::Z,
                         3 => ScoreKind::ZPrime,
-                        _ => return Err(Error::InvalidInput { name: "kind", reason: "kind must be 0, 1, 2 or 3" }),
+                        // Withdrawn: every kind, also a wrong one, gives the withdrawn error.
+                        _ => ScoreKind::En,
                     };
                     ricemath_gum::comparison::score_class(score, kind).map(|c| match c {
                         ScoreClass::Satisfactory => 0,

@@ -136,6 +136,6 @@ end
 %! assert(isempty(missing), ['Missing in matlab/: ' strjoin(missing, ', ')]);
 
 %!test
-%! % Given an invalid score kind, When called, Then the error names the field.
+%! % Given the withdrawn score_class, When called, Then it returns an error and no value.
 %! [value, err] = ricemath.gum.score_class(1, 9);
-%! assert(isempty(value) && strcmp(err.field, 'kind'));
+%! assert(isempty(value) && ~isempty(err));

@@ -108,7 +108,9 @@
            PERFORM REPLAY-FILE
            PERFORM CHECK-INVALID-PAIRWISE
            PERFORM VARYING FN-IX FROM 1 BY 1 UNTIL FN-IX > N-FN
-               IF FN-VALID(FN-IX) = 0 OR FN-INVALID(FN-IX) = 0
+      *        score_class is withdrawn (docs/WITHDRAWN.md): no rows.
+               IF FN-IX NOT = 15 AND
+                  (FN-VALID(FN-IX) = 0 OR FN-INVALID(FN-IX) = 0)
                    STRING FUNCTION TRIM(FN-NAME(FN-IX))
                        ": needs a valid row and an invalid row"
                        DELIMITED BY SIZE INTO LABEL-TEXT

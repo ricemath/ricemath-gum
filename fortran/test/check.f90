@@ -626,7 +626,7 @@ contains
     status = gum_conformity_decision(0.0_dp, 0.5_dp, -2.0_dp, 2.0_dp, 9_c_int32_t, 0.0_dp, d, y, detail)
     call expect_error('conformity_decision rule', status, RM_GUM_INVALID_INPUT, detail, 'rule')
     status = gum_score_class(1.0_dp, 7_c_int32_t, d, detail)
-    call expect_error('score_class kind', status, RM_GUM_INVALID_INPUT, detail, 'kind')
+    call expect_error('score_class withdrawn', status, RM_GUM_NO_VALUE, detail, '')
     status = gum_acceptance_limits(-2.0_dp, 2.0_dp, 0.5_dp, 0.95_dp, o, detail)
     if (status /= 0) call fail('acceptance_limits')
     status = gum_en_number(1.0_c_float, 2.0_c_float, 0.0_c_float, 2.0_c_float, f, detail)

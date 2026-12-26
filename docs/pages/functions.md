@@ -866,27 +866,13 @@ let z = z_prime_score(12.0_f64, 10.0, 0.3, 0.4).unwrap(); // 4.0
 
 ### score_class
 
-**In plain words:** Tells you if a score is satisfactory, questionable or unsatisfactory.
+**Withdrawn.** This function has no clear free source. Every call returns an error. See [WITHDRAWN.md](../WITHDRAWN.md).
 
-**More detail:** For En the limit is 1. For the other kinds the limits are 2 and 3.
+**In plain words:** It was meant to tell you if a score is satisfactory, questionable or unsatisfactory. Compare the score with your own limits.
 
-**How it fits:** It is in the module `ricemath_gum::comparison`. It is not in the other languages yet.
+**How it fits:** It is in the module `ricemath_gum::comparison`. The type `ScoreClass` stays.
 
-**Inputs:**
-- `score`: the score. Finite.
-- `kind`: `ScoreKind::En`, `Zeta`, `Z` or `ZPrime`.
-
-**Result:** `ScoreClass::Satisfactory`, `Questionable` or `Unsatisfactory`.
-
-**It fails when:** the score is not finite.
-
-**Method:** It compares the absolute score with the limits.
-
-**Example:**
-```rust
-use ricemath_gum::comparison::{ScoreKind, score_class};
-let class = score_class(2.5_f64, ScoreKind::Zeta).unwrap(); // Questionable
-```
+**Result:** An error: `Error::NoValue` with the reason "withdrawn: no clear free source, see docs/WITHDRAWN.md".
 
 ### degree_of_equivalence
 
