@@ -98,6 +98,13 @@ title = "JCGM 101:2008, Supplement 1 to the GUM: Propagation of distributions us
 year = 2008
 checked = "no"
 
+[jcgm102_2011]
+kind = "standard"
+authors = ["JCGM"]
+title = "JCGM 102:2011, Supplement 2 to the GUM: Extension to any number of output quantities"
+year = 2011
+checked = "no"
+
 [jcgm106_2012]
 kind = "standard"
 authors = ["JCGM"]

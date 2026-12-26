@@ -93,6 +93,15 @@ Publication data checked: no.
 No function uses this work yet.
 
 
+## jcgm102_2011
+
+JCGM (2011). JCGM 102:2011, Supplement 2 to the GUM: Extension to any number of output quantities.
+
+Publication data checked: no.
+
+No function uses this work yet.
+
+
 ## jcgm106_2012
 
 JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.
