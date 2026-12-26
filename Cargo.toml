@@ -15,9 +15,11 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    "/capi/include/ricemath_gum.h", "/docs/guide/**", "/docs/metadata.toml",
-    "/docs/sverif/report.md", "/docs/validation-report.json", "/tools/lint/check_fn_docs.py",
-    "/wasm/js/gum.d.ts",
+    "/docs/guide/**", "/docs/metadata.toml", "/docs/validation-report.json",
+    # Tests of the repository itself (they start python3 or read files outside the package) and
+    # the files that only they use stay out of the package; tools/gate.sh runs them.
+    "!/tests/check_fn_docs.rs", "!/tests/sverif.rs", "!/tests/sverif/**",
+    "!/tests/validation_report_coverage.rs",
 ]
 
 [lib]

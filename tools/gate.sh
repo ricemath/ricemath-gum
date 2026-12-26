@@ -214,13 +214,9 @@ import tempfile
 # Files and folders (ending in /) outside src/ and tests/ that a test reads: the extra
 # paths of the include list of Cargo.toml.
 EXTRA = (
-    "capi/include/ricemath_gum.h",
     "docs/guide/",
     "docs/metadata.toml",
-    "docs/sverif/report.md",
     "docs/validation-report.json",
-    "tools/lint/check_fn_docs.py",
-    "wasm/js/gum.d.ts",
 )
 ALLOWED = {
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
