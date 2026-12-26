@@ -13,6 +13,7 @@ import pathlib
 import platform
 import random
 from fractions import Fraction
+from typing import cast
 
 mp = importlib.import_module("mpmath")
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
@@ -40,12 +41,12 @@ def sqrt_frac(f: Fraction) -> object:
     return mp.sqrt(mp.mpf(f.numerator) / f.denominator)
 
 
-def row(
-    fn: str, variant: str, p: list[float], q: list[float], i: int, error: str, o: list[object],
-) -> str:
-    """One tab separated row."""
-    return "\t".join([fn, variant, fl(p), fl(q), str(i), error,
-                      ",".join(num(v) for v in o) or "-"])
+def row(fn: str, variant: str, p: list[float], q: list[float], *tail: object) -> str:
+    """One tab separated row; tail is (index, error, outputs)."""
+    i, error, o = tail
+    outputs = cast("list[object]", o)
+    return "\t".join([fn, variant, fl(p), fl(q), str(i), str(error),
+                      ",".join(num(v) for v in outputs) or "-"])
 
 
 def scores(rng: random.Random) -> list[str]:

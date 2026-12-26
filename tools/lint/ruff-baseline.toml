@@ -1,4 +1,5 @@
 extend = "ruff.toml"
 
+
 [lint.extend-per-file-ignores]
-"tools/oracle/gen_comparison.py" = ["PLR0913", "PLR0917", "S311"]
+"tools/oracle/gen_comparison.py" = ["S311"]
