@@ -41,7 +41,10 @@ const TARGETS: [&str; 5] = [
 fn every_target_of_the_emulated_job_has_a_table() {
     let config = read(".github/cross.toml");
     for target in TARGETS {
-        assert!(table(&config, target).is_some(), "missing table for {target}");
+        assert!(
+            table(&config, target).is_some(),
+            "missing table for {target}"
+        );
     }
 }
 
@@ -61,8 +64,16 @@ fn s390x_and_powerpc64le_run_natively() {
 fn the_emulated_job_sets_cross_config_after_the_qemu_install() {
     let workflow = read(".github/workflows/release-ci.yml");
     let job = emulated_job(&workflow);
-    assert!(job.contains("CROSS_CONFIG"), "job emulated does not set CROSS_CONFIG");
-    let install = job.find("Install QEMU handlers and cross").expect("QEMU step");
+    assert!(
+        job.contains("CROSS_CONFIG"),
+        "job emulated does not set CROSS_CONFIG"
+    );
+    let install = job
+        .find("Install QEMU handlers and cross")
+        .expect("QEMU step");
     let test = job.find("cross test").expect("cross test step");
-    assert!(install < test, "QEMU handlers must be installed before cross test");
+    assert!(
+        install < test,
+        "QEMU handlers must be installed before cross test"
+    );
 }
