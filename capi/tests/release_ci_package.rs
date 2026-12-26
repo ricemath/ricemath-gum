@@ -3,9 +3,9 @@
 use std::fs;
 
 fn job<'a>(workflow: &'a str, name: &str) -> &'a str {
-    let start = workflow
-        .find(&format!("\n  {name}:\n"))
-        .unwrap_or_else(|| panic!("no job {name}"));
+    let Some(start) = workflow.find(&format!("\n  {name}:\n")) else {
+        return "";
+    };
     let rest = &workflow[start + 1..];
     // The next line with two spaces and a name starts the next job.
     let end = rest
@@ -21,13 +21,14 @@ fn workflow() -> String {
         "{}/../.github/workflows/release-ci.yml",
         env!("CARGO_MANIFEST_DIR")
     );
-    fs::read_to_string(path).expect("release-ci.yml")
+    fs::read_to_string(path).unwrap_or_default()
 }
 
 #[test]
 fn each_job_tests_the_unpacked_package() {
     // Given release-ci.yml, when each job is read, then it packages, unpacks and tests from the unpacked folder.
     let w = workflow();
+    assert!(!w.is_empty(), "release-ci.yml not read");
     for name in ["native", "musl", "emulated"] {
         let j = job(&w, name);
         assert!(
