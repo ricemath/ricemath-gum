@@ -76,6 +76,13 @@ use crate::{Error, Float};
 /// - [`normal_quantile`]: the inverse.
 /// - [`student_t_cdf`](crate::student_t_cdf): t distribution.
 /// - [`coverage_probability`](crate::coverage_probability): two-sided probability of `k`.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/normal.md#normal_cdf
+/// - JCGM (2008). JCGM 100:2008. missing: see-also; not read.
+/// <!-- bib:end -->
 pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
     if z.is_nan() {
         return Err(invalid("z", "must not be NaN"));
@@ -127,6 +134,13 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
 /// - [`normal_cdf`]: the inverse.
 /// - [`student_t_quantile`](crate::student_t_quantile): t distribution.
 /// - [`coverage_factor`](crate::coverage_factor): two-sided factor from a coverage probability.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/normal.md#normal_quantile
+/// - JCGM (2008). JCGM 100:2008. missing: see-also; not read.
+/// <!-- bib:end -->
 pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
         return Err(invalid("p", "must be finite and strictly between 0 and 1"));

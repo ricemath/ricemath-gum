@@ -34,7 +34,13 @@ Publication data checked: no.
 - `combined_standard_uncertainty_correlated`: formula, missing; not read.
 - `combined_standard_uncertainty_covariance`: formula, missing; not read.
 - `contribution_shares`: formula, missing; not read.
+- `coverage_factor`: see-also, missing; not read.
+- `coverage_factor_arcsine`: see-also, missing; not read.
+- `coverage_probability`: see-also, missing; not read.
 - `degree_of_equivalence`: formula, eq. 13; read directly.
+- `expanded_uncertainty`: see-also, missing; not read.
+- `normal_cdf`: see-also, missing; not read.
+- `normal_quantile`: see-also, missing; not read.
 - `relative_uncertainty_power_model`: formula, missing; not read.
 - `uncertainty_budget`: formula, missing; not read.
 - `uncertainty_contributions`: formula, missing; not read.
@@ -115,4 +121,11 @@ JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity as
 
 Publication data checked: no.
 
-No function uses this work yet.
+- `acceptance_limits`: see-also, missing; not read.
+- `acceptance_limits_guarded`: see-also, missing; not read.
+- `conformity_probability`: see-also, missing; not read.
+- `decision`: see-also, missing; not read.
+- `guard_band_simple`: see-also, missing; not read.
+- `measurement_capability_index`: see-also, missing; not read.
+- `nonconformance_probability`: see-also, missing; not read.
+- `test_uncertainty_ratio`: see-also, missing; not read.

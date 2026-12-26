@@ -282,6 +282,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It evaluates the normal distribution function with the error function.
 
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/normal.md#normal_cdf. <!-- bib:end -->
+
 ### normal_quantile
 
 **In plain words:** Tells you which value has a given share of the normal values below it. It is the opposite of `normal_cdf`.
@@ -298,6 +300,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 **It fails when:** `p` is not finite, or is 0 or 1 or outside that range.
 
 **Method:** It inverts the normal distribution function with Newton steps in the smaller tail, and it uses bisection when a step leaves the safe bracket.
+
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/normal.md#normal_quantile. <!-- bib:end -->
 
 ### student_t_cdf
 
@@ -355,6 +359,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It takes the quantile of the Student t distribution, or of the normal distribution for infinite `nu`, for a symmetric range.
 
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/coverage.md#coverage_factor. <!-- bib:end -->
+
 ### expanded_uncertainty
 
 **In plain words:** Tells you the wide range around your result that holds the true value with the chance you want. It is the number that you report with a result.
@@ -374,6 +380,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It multiplies `u_c` by the coverage factor.
 
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/coverage.md#expanded_uncertainty. <!-- bib:end -->
+
 ### coverage_probability
 
 **In plain words:** Tells you how likely it is that the true value is inside a range of a given width. It is the opposite of `coverage_factor`.
@@ -391,6 +399,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 **It fails when:** `k` is negative or NaN, or `nu` is NaN or not positive.
 
 **Method:** It takes the probability that a Student t value, or a normal value, lies between minus `k` and `k`.
+
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/coverage.md#coverage_probability. <!-- bib:end -->
 
 ### uncertainty_budget
 
@@ -545,6 +555,8 @@ use ricemath_gum::conformity::*;
 let p = conformity_probability(0.0_f64, 1.0, f64::INFINITY, -2.0, 2.0)?; // about 0.9545
 ```
 
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#conformity_probability. <!-- bib:end -->
+
 ### nonconformance_probability
 
 **In plain words:** Tells you how likely it is that the true value is outside a tolerance.
@@ -568,6 +580,8 @@ let p = conformity_probability(0.0_f64, 1.0, f64::INFINITY, -2.0, 2.0)?; // abou
 use ricemath_gum::conformity::*;
 let p = nonconformance_probability(0.0_f64, 1.0, f64::INFINITY, -2.0, 2.0)?; // about 0.0455
 ```
+
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#nonconformance_probability. <!-- bib:end -->
 
 ### acceptance_limits
 
@@ -595,6 +609,8 @@ use ricemath_gum::conformity::*;
 let (a_lo, a_up) = acceptance_limits(-2.0_f64, 2.0, 0.5, 0.95)?; // about (-1.18, 1.18)
 ```
 
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#acceptance_limits. <!-- bib:end -->
+
 ### guard_band_simple
 
 **In plain words:** Gives the width of a guard band as a multiple of the expanded uncertainty.
@@ -619,6 +635,8 @@ let (a_lo, a_up) = acceptance_limits(-2.0_f64, 2.0, 0.5, 0.95)?; // about (-1.18
 use ricemath_gum::conformity::*;
 let w = guard_band_simple(0.5_f64, 1.0)?; // 0.5
 ```
+
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#guard_band_simple. <!-- bib:end -->
 
 ### acceptance_limits_guarded
 
@@ -645,6 +663,8 @@ use ricemath_gum::conformity::*;
 let (a_lo, a_up) = acceptance_limits_guarded(-2.0_f64, 2.0, 0.5)?; // (-1.5, 1.5)
 ```
 
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#acceptance_limits_guarded. <!-- bib:end -->
+
 ### decision
 
 **In plain words:** Says accept or reject for a measured value by a chosen rule, and gives the conformity probability.
@@ -669,6 +689,8 @@ let (a_lo, a_up) = acceptance_limits_guarded(-2.0_f64, 2.0, 0.5)?; // (-1.5, 1.5
 use ricemath_gum::conformity::*;
 let r = decision(1.9_f64, 0.5, -2.0, 2.0, DecisionRule::GuardBand(0.5))?; // Reject
 ```
+
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#decision. <!-- bib:end -->
 
 ### measurement_capability_index
 
@@ -695,6 +717,8 @@ use ricemath_gum::conformity::*;
 let c = measurement_capability_index(-2.0_f64, 2.0, 0.5)?; // 2.0
 ```
 
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#measurement_capability_index. <!-- bib:end -->
+
 ### test_uncertainty_ratio
 
 **In plain words:** Gives the tolerance width divided by two expanded uncertainties.
@@ -719,6 +743,8 @@ let c = measurement_capability_index(-2.0_f64, 2.0, 0.5)?; // 2.0
 use ricemath_gum::conformity::*;
 let r = test_uncertainty_ratio(-2.0_f64, 2.0, 0.5)?; // 4.0
 ```
+
+**Sources:** <!-- bib:start --> JCGM 106:2012, The role of measurement uncertainty in conformity assessment, missing (not read). Method: docs/methods/conformity.md#test_uncertainty_ratio. <!-- bib:end -->
 
 ### consumer_risk
 
