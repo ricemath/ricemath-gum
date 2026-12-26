@@ -16,7 +16,15 @@ import re
 import sys
 import tomllib
 
-KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
+KINDS = {
+    "published",
+    "textbook",
+    "derived",
+    "definition",
+    "algorithm",
+    "constants",
+    "same-as",
+}
 WORK_KINDS = {"paper", "book", "standard", "report", "dataset", "web", "code"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 READS = {"direct": 2, "via": 1, "none": 0}
@@ -56,7 +64,12 @@ def anchors(path: pathlib.Path) -> set[str]:
     """Return the anchors of the headings of a markdown file."""
     if not path.exists():
         return set()
-    return {slug(m.group(1)) for m in re.finditer(r"^#+\s+(.*)$", path.read_text(encoding="utf-8"), re.M)}
+    return {
+        slug(m.group(1))
+        for m in re.finditer(
+            r"^#+\s+(.*)$", path.read_text(encoding="utf-8"), re.MULTILINE
+        )
+    }
 
 
 class Register:
@@ -98,7 +111,8 @@ class Register:
         if kind in ("definition", "derived"):
             return True
         return any(
-            r.get("read") in ("direct", "via") and r.get("locator", "") not in NO_LOCATOR
+            r.get("read") in ("direct", "via")
+            and r.get("locator", "") not in NO_LOCATOR
             and r.get("role") != "see-also"
             for r in e.get("refs", [])
         )
@@ -108,7 +122,9 @@ class Register:
         bad: list[str] = []
         for key, w in self.works.items():
             if w.get("kind") not in WORK_KINDS:
-                bad.append(f"works.toml [{key}]: kind must be one of {sorted(WORK_KINDS)}")
+                bad.append(
+                    f"works.toml [{key}]: kind must be one of {sorted(WORK_KINDS)}"
+                )
             for f in ("authors", "title", "year", "checked"):
                 if f not in w:
                     bad.append(f"works.toml [{key}]: write `{f}`")
@@ -118,43 +134,72 @@ class Register:
                 continue
             kind = e.get("kind")
             if kind not in KINDS:
-                bad.append(f"functions.toml [{name}]: kind must be one of {sorted(KINDS)}")
+                bad.append(
+                    f"functions.toml [{name}]: kind must be one of {sorted(KINDS)}"
+                )
             if kind == "same-as":
                 if e.get("of") not in self.public:
-                    bad.append(f"functions.toml [{name}]: `of` must name a public function")
+                    bad.append(
+                        f"functions.toml [{name}]: `of` must name a public function"
+                    )
                 continue
             if name in self.withdrawn:
                 continue
             method = e.get("method", "")
             m = re.fullmatch(r"(docs/methods/[\w.-]+\.md)#(.+)", method)
             if not m:
-                bad.append(f"functions.toml [{name}]: write method = \"docs/methods/<module>.md#<heading>\"")
+                bad.append(
+                    f'functions.toml [{name}]: write method = "docs/methods/<module>.md#<heading>"'
+                )
             elif slug(m.group(2)) not in anchors(self.root / m.group(1)):
-                bad.append(f"functions.toml [{name}]: heading #{m.group(2)} is missing in {m.group(1)}")
+                bad.append(
+                    f"functions.toml [{name}]: heading #{m.group(2)} is missing in {m.group(1)}"
+                )
             for r in e.get("refs", []):
                 bad += self.check_ref(name, r)
         for name in self.withdrawn:
             e = self.funcs.get(name)
             if name not in self.public:
                 bad.append(f"withdrawn.txt: {name} is not a public function of src/")
-            if e is None or e.get("kind") != "definition" or e.get("note") != "withdrawn" or e.get("refs"):
-                bad.append(f"functions.toml [{name}]: write kind = \"definition\", note = \"withdrawn\", no refs")
+            if (
+                e is None
+                or e.get("kind") != "definition"
+                or e.get("note") != "withdrawn"
+                or e.get("refs")
+            ):
+                bad.append(
+                    f'functions.toml [{name}]: write kind = "definition", note = "withdrawn", no refs'
+                )
             if name in self.gaps:
-                bad.append(f"missing-citations.txt: {name} is withdrawn: remove it from the gap list")
+                bad.append(
+                    f"missing-citations.txt: {name} is withdrawn: remove it from the gap list"
+                )
         for name in sorted(self.public):
             if name in self.withdrawn:
                 continue
             if name not in self.funcs and name not in self.gaps:
-                bad.append(f"{name}: no entry in functions.toml and not in docs/missing-citations.txt; write an entry")
-            elif name in self.funcs and not self.complete(name) and name not in self.gaps:
-                bad.append(f"{name}: incomplete; add `{name}<TAB>reason` to docs/missing-citations.txt")
+                bad.append(
+                    f"{name}: no entry in functions.toml and not in docs/missing-citations.txt; write an entry"
+                )
+            elif (
+                name in self.funcs and not self.complete(name) and name not in self.gaps
+            ):
+                bad.append(
+                    f"{name}: incomplete; add `{name}<TAB>reason` to docs/missing-citations.txt"
+                )
             elif name in self.gaps and self.complete(name):
-                bad.append(f"{name}: complete; remove it from docs/missing-citations.txt")
+                bad.append(
+                    f"{name}: complete; remove it from docs/missing-citations.txt"
+                )
         for name in self.gaps:
             if name not in self.public:
-                bad.append(f"missing-citations.txt: {name} is not a public function of src/")
+                bad.append(
+                    f"missing-citations.txt: {name} is not a public function of src/"
+                )
             if name not in self.first:
-                bad.append(f"missing-citations.txt: {name} is not in first-gaps.txt; the gap list only gets shorter")
+                bad.append(
+                    f"missing-citations.txt: {name} is not in first-gaps.txt; the gap list only gets shorter"
+                )
         for name in self.first:
             if name not in self.public:
                 bad.append(f"first-gaps.txt: {name} is not a public function of src/")
@@ -173,15 +218,26 @@ class Register:
         if read not in READS:
             bad.append(f"{where}: read must be direct, via or none")
         if read == "via" and r.get("via") not in self.works:
-            bad.append(f"{where}: read = via needs `via` = the key of the work that was read")
+            bad.append(
+                f"{where}: read = via needs `via` = the key of the work that was read"
+            )
         if read in ("direct", "via") and r.get("locator", "") in NO_LOCATOR:
-            bad.append(f"{where}: a {read} ref to {r.get('work')} needs a locator that was read")
+            bad.append(
+                f"{where}: a {read} ref to {r.get('work')} needs a locator that was read"
+            )
         return bad
 
     def best_read(self, work: str) -> int:
         """Return the strongest read state of a work in the register."""
-        return max((READS.get(r.get("read"), 0) for e in self.funcs.values()
-                    for r in e.get("refs", []) if r.get("work") == work), default=0)
+        return max(
+            (
+                READS.get(r.get("read"), 0)
+                for e in self.funcs.values()
+                for r in e.get("refs", [])
+                if r.get("work") == work
+            ),
+            default=0,
+        )
 
     def check_specs(self) -> list[str]:
         """A spec citation with `work:` names a work and says no more than the register."""
@@ -190,15 +246,17 @@ class Register:
             text = p.read_text(encoding="utf-8")
             for block in re.split(r"\n  - source:", text)[1:]:
                 block = block.split("\nvalidation:")[0]
-                w = re.search(r"^\s+work:\s*(\S+)", block, re.M)
+                w = re.search(r"^\s+work:\s*(\S+)", block, re.MULTILINE)
                 if not w:
                     continue
                 key = w.group(1).strip("\"'")
-                rd = re.search(r"^\s+read:\s*(\w+)", block, re.M)
+                rd = re.search(r"^\s+read:\s*(\w+)", block, re.MULTILINE)
                 if key not in self.works:
                     bad.append(f"{p.name}: citation names no work: {key}")
                 elif rd and READS.get(rd.group(1), 0) > self.best_read(key):
-                    bad.append(f"{p.name}: citation of {key} says read {rd.group(1)}; the register says less")
+                    bad.append(
+                        f"{p.name}: citation of {key} says read {rd.group(1)}; the register says less"
+                    )
         return bad
 
     # ----- written files -----
@@ -248,11 +306,24 @@ class Register:
         """Return works.bib."""
         out = []
         for key, w in self.works.items():
-            typ = {"paper": "article", "book": "book", "report": "techreport"}.get(w["kind"], "misc")
-            fields = {"author": " and ".join(w["authors"]), "title": w["title"], "year": w["year"]}
-            for k, b in (("container", "journal" if typ == "article" else "howpublished"), ("volume", "volume"),
-                         ("issue", "number"), ("pages", "pages"), ("publisher", "publisher"),
-                         ("edition", "edition"), ("doi", "doi"), ("url", "url")):
+            typ = {"paper": "article", "book": "book", "report": "techreport"}.get(
+                w["kind"], "misc"
+            )
+            fields = {
+                "author": " and ".join(w["authors"]),
+                "title": w["title"],
+                "year": w["year"],
+            }
+            for k, b in (
+                ("container", "journal" if typ == "article" else "howpublished"),
+                ("volume", "volume"),
+                ("issue", "number"),
+                ("pages", "pages"),
+                ("publisher", "publisher"),
+                ("edition", "edition"),
+                ("doi", "doi"),
+                ("url", "url"),
+            ):
                 if w.get(k):
                     fields[b] = w[k]
             body = ",\n".join(f"  {k} = {{{v}}}" for k, v in fields.items())
@@ -261,15 +332,28 @@ class Register:
 
     def page_text(self) -> str:
         """Return docs/pages/bibliography.md."""
-        out = ["# Bibliography", "",
-               "Each work, the functions that use it and what was read. Written by `tools/bibliography.py --write`.", ""]
+        out = [
+            "# Bibliography",
+            "",
+            "Each work, the functions that use it and what was read. Written by `tools/bibliography.py --write`.",
+            "",
+        ]
         for key, uses in self.users().items():
             w = self.works[key]
-            out += [f"## {key}", "", self.cite(key), "", f"Publication data checked: {w['checked']}.", ""]
+            out += [
+                f"## {key}",
+                "",
+                self.cite(key),
+                "",
+                f"Publication data checked: {w['checked']}.",
+                "",
+            ]
             if not uses:
                 out += ["No function uses this work yet.", ""]
             for name, r in uses:
-                out.append(f"- `{name}`: {r.get('role')}, {r.get('locator')}; {self.words(r)}.")
+                out.append(
+                    f"- `{name}`: {r.get('role')}, {r.get('locator')}; {self.words(r)}."
+                )
             out.append("")
         return "\n".join(out).rstrip("\n") + "\n"
 
@@ -278,7 +362,9 @@ class Register:
         e = self.funcs[name]
         lines = ["", "# References", "", B0, f"Method: {e['method']}"]
         for r in e.get("refs", []):
-            lines.append(f"- {self.cite(r['work'])} {r.get('locator')}: {r.get('role')}; {self.words(r)}.")
+            lines.append(
+                f"- {self.cite(r['work'])} {r.get('locator')}: {r.get('role')}; {self.words(r)}."
+            )
         if name in self.gaps:
             lines.append(f"Source gap: {self.gaps[name]}.")
         lines.append(B1)
@@ -309,7 +395,11 @@ class Register:
                 cur = None
             m = re.match(r"^(\s*)pub (?:const )?(?:unsafe )?fn (\w+)", ln)
             if m:
-                name = m.group(2) if not m.group(1) else (f"{cur}::{m.group(2)}" if cur else None)
+                name = (
+                    m.group(2)
+                    if not m.group(1)
+                    else (f"{cur}::{m.group(2)}" if cur else None)
+                )
                 e = self.funcs.get(name or "")
                 if e and e.get("kind") != "same-as" and name not in self.withdrawn:
                     k = len(out)
@@ -325,13 +415,20 @@ class Register:
         e = self.funcs[name]
         if e.get("kind") == "same-as":
             return f"**Sources:** {B0} same as `{e.get('of')}`. {B1}"
-        refs = "; ".join(f"{self.works[r['work']]['title']}, {r.get('locator')} ({self.words(r)})"
-                         for r in e.get("refs", [])) or "no source"
+        refs = (
+            "; ".join(
+                f"{self.works[r['work']]['title']}, {r.get('locator')} ({self.words(r)})"
+                for r in e.get("refs", [])
+            )
+            or "no source"
+        )
         return f"**Sources:** {B0} {refs}. Method: {e['method']}. {B1}"
 
     def page_functions(self, text: str) -> str:
         """Return docs/pages/functions.md with the Sources lines."""
-        text = re.sub(r"\n\n\*\*Sources:\*\* " + re.escape(B0) + r".*?" + re.escape(B1), "", text)
+        text = re.sub(
+            r"\n\n\*\*Sources:\*\* " + re.escape(B0) + r".*?" + re.escape(B1), "", text
+        )
         out: list[str] = []
         sec = None
 
@@ -353,14 +450,21 @@ class Register:
         """Return the README line with the true counts."""
         total = len(self.public)
         done = sum(1 for n in self.public if self.complete(n))
-        return (f"{B0}\nSources: {done} of {total} public functions show a complete source and method; "
-                f"the others are in the gap list. See [docs/pages/bibliography.md](docs/pages/bibliography.md).\n{B1}")
+        return (
+            f"{B0}\nSources: {done} of {total} public functions show a complete source and method; "
+            f"the others are in the gap list. See [docs/pages/bibliography.md](docs/pages/bibliography.md).\n{B1}"
+        )
 
     def readme_text(self, text: str) -> str:
         """Return README.md with the line."""
         block = self.readme_line()
         if B0 in text:
-            return re.sub(re.escape(B0) + r".*?" + re.escape(B1), lambda _: block, text, flags=re.S)
+            return re.sub(
+                re.escape(B0) + r".*?" + re.escape(B1),
+                lambda _: block,
+                text,
+                flags=re.DOTALL,
+            )
         head, sep, rest = text.partition("\n\n")
         return head + sep + block + "\n\n" + rest
 
@@ -398,10 +502,12 @@ def main(argv: list[str]) -> int:
     if "--check" in argv:
         bad = reg.check()
         # the written files are compared only when the register itself is right
-        for p, t in (reg.outputs().items() if not bad else []):
+        for p, t in reg.outputs().items() if not bad else []:
             old = p.read_text(encoding="utf-8") if p.exists() else None
             if old != t:
-                bad.append(f"{p.relative_to(root)}: differs from what --write gives; run tools/bibliography.py --write")
+                bad.append(
+                    f"{p.relative_to(root)}: differs from what --write gives; run tools/bibliography.py --write"
+                )
         for b in bad:
             print(f"bibliography: {b}")
         if not bad:
