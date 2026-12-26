@@ -590,8 +590,9 @@ fn consensus_from<T: Float>(
 /// At least two values, finite, in one unit; uncertainties of the same length, finite and
 /// greater than 0. `tau2` is in the square of that unit. `u_mean` does not include the
 /// uncertainty of `tau2`; it is too small for few laboratories (under about 6). The formulas
-/// are written from memory of the paper (`DerSimonian` and Laird 1986, not read) and checked by
-/// the defining equation `Q = (n - 1) + tau2 (S1 - S2 / S1)` when `tau2 > 0`.
+/// are those of Huang et al., arXiv:2109.12526, eq. 1 and 2, and the uncertainty of the mean is
+/// the one of Paule and Mandel (1982), section 6 (both read); `DerSimonian` and Laird (1986) was
+/// not read. The tests check the defining equation `Q = (n - 1) + tau2 (S1 - S2 / S1)` when `tau2 > 0`.
 ///
 /// # Errors
 ///
@@ -653,8 +654,8 @@ fn mandel_paule_f<T: Float>(values: &[T], uncertainties: &[T], tau2: T, dof: T) 
 ///
 /// As [`consensus_dersimonian_laird`], with the same limit: `u_mean` does not include the
 /// uncertainty of `tau2` and is too small for few laboratories (under about 6). The formulas
-/// are written from memory of the paper (Paule and Mandel 1982, not read) and checked by the
-/// defining equation `F(tau2) = 0` when `tau2 > 0`.
+/// are those of Paule and Mandel (1982), eq. 1, 3, 5 and 6 (read; the paper uses Newton steps,
+/// the code uses bisection). The tests check the defining equation `F(tau2) = 0` when `tau2 > 0`.
 ///
 /// # Errors
 ///
