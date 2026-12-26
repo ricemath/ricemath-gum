@@ -22,14 +22,22 @@ citations:
   - source: "ISO 13528 and ISO/IEC 17043 (standards, paid); not read: the score formulas and the usual limits (1; 2 and 3) are the forms in common use, written from memory"
     locator: "missing"
     read: none
-  - source: "DerSimonian and Laird (1986), Controlled Clinical Trials 7, 177; not open, not read; the estimator is defined by the equation Q = (n - 1) + tau2 (S1 - S2/S1), which the tests check"
-    locator: "missing"
-    read: via
-    via: "the text that asked for this function; the source was not read"
-  - source: "Paule and Mandel (1982), J. Res. Natl. Bur. Stand. 87, 377; not read; the estimator is defined by the equation F(tau2) = 0, which the tests check"
-    locator: "missing"
-    read: via
-    via: "the text that asked for this function; the source was not read"
+  - source: "Eurachem, Selection, Use and Interpretation of Proficiency Testing Schemes, 3rd ed., 2021: the score formulas (z, z', zeta, En); both expanded uncertainties of En need the same coverage factor"
+    work: eurachem2021
+    locator: "7.2.4 a) to d), pp. 16-17"
+    read: direct
+  - source: "Bich, Cox, Estler, Nielsen, Woeger (2002), BIPM working document CCAUV/02-36 (a draft): degree of equivalence and the chi-square consistency test; JCGM 100:2008, eq. 13 for the covariance term"
+    work: bich2002
+    locator: "eq. 3 and 4; section 5, step 3 and step 4(c)ii; eq. 1 to 5, Appendix C"
+    read: direct
+  - source: "Huang, Morikawa, Friede, Hattori, arXiv:2109.12526 (CC BY 4.0): the DerSimonian-Laird estimator; DerSimonian and Laird (1986) was not read"
+    work: huang2021
+    locator: "eq. 1 and 2, p. 9"
+    read: direct
+  - source: "Paule and Mandel (1982), J. Res. Natl. Bur. Stand. 87(5), 377-385: the Mandel-Paule estimator (the paper uses Newton steps; the code uses bisection) and the uncertainty of the mean"
+    work: paule1982
+    locator: "eq. 1, 3, 5, 6; section 6, p. 381"
+    read: direct
   - source: "mpmath and exact fractions (tools/oracle/gen_comparison.py); the weighted-mean degree of equivalence is derived for the text that asked for this function (cov(x_i, x_ref) = u_ref^2)"
     locator: "missing"
     read: none
