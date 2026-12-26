@@ -181,3 +181,13 @@ refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-
 kind = "derived"
 method = "docs/methods/normal.md#normal_quantile"
 refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
+
+["sensitivity_coefficients"]
+kind = "derived"
+method = "docs/methods/dual.md#sensitivity_coefficients"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
+
+["second_order_standard_uncertainty"]
+kind = "published"
+method = "docs/methods/second_order.md#second_order_standard_uncertainty"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]

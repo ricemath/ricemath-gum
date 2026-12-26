@@ -20,8 +20,7 @@ monte_carlo_fixed_correlated	part 1 not finished: method section and sources not
 output_covariance	source not read: locator missing, read none
 producer_risk	part 1 not finished: method section and sources not written yet
 sample	part 1 not finished: method section and sources not written yet
-second_order_standard_uncertainty	part 1 not finished: method section and sources not written yet
-sensitivity_coefficients	part 1 not finished: method section and sources not written yet
+second_order_standard_uncertainty	source not read: locator missing, read none
 student_t_cdf	part 1 not finished: method section and sources not written yet
 student_t_quantile	part 1 not finished: method section and sources not written yet
 type_a_correlation	part 1 not finished: method section and sources not written yet

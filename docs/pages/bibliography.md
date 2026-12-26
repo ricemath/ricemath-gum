@@ -42,6 +42,8 @@ Publication data checked: no.
 - `normal_cdf`: see-also, missing; not read.
 - `normal_quantile`: see-also, missing; not read.
 - `relative_uncertainty_power_model`: formula, missing; not read.
+- `second_order_standard_uncertainty`: formula, missing; not read.
+- `sensitivity_coefficients`: see-also, missing; not read.
 - `uncertainty_budget`: formula, missing; not read.
 - `uncertainty_contributions`: formula, missing; not read.
 

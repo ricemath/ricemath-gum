@@ -184,6 +184,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It runs the model once for each input with dual numbers, which gives exact derivatives and needs no step size.
 
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/dual.md#sensitivity_coefficients. <!-- bib:end -->
+
 ### mixed_derivatives
 
 **In plain words:** Tells you how the result changes when you change two inputs together. You need it when the first-order sensitivities are not enough.
@@ -224,6 +226,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 **It fails when:** an input is not finite, a list is empty or has the wrong length, a standard uncertainty is negative, or the result is not a real number.
 
 **Method:** It adds the second derivatives of the model to the first-order sum, using jets.
+
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/second_order.md#second_order_standard_uncertainty. <!-- bib:end -->
 
 ## Degrees of freedom
 
