@@ -6,6 +6,7 @@ This file lists what is new for a user of each release.
 
 These changes are in the repository after the last release:
 
+- CI: the `gate` workflow runs on pushes to `main`, `dev-*` and `release/**`, on tags and on pull requests, not on each `task/...` branch push.
 - Withdrawn: `score_class` (no clear free source for the class limits). Each call returns an error. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
 - Python: the workflow builds a source package (no built C library) and wheels for free-threaded Python 3.14t. Both are artifacts named `extra-...`; they are not on PyPI yet.
 - Conformity assessment (Rust): the module `conformity` gives the conformity probability, acceptance limits, guard bands, decision rules, capability indices and the consumer and producer risk. See [docs/expansion/conformity-assessment-rs.md](docs/expansion/conformity-assessment-rs.md).
