@@ -30,7 +30,14 @@ JCGM (2008). JCGM 100:2008.
 
 Publication data checked: no.
 
+- `combined_standard_uncertainty`: formula, missing; not read.
+- `combined_standard_uncertainty_correlated`: formula, missing; not read.
+- `combined_standard_uncertainty_covariance`: formula, missing; not read.
+- `contribution_shares`: formula, missing; not read.
 - `degree_of_equivalence`: formula, eq. 13; read directly.
+- `relative_uncertainty_power_model`: formula, missing; not read.
+- `uncertainty_budget`: formula, missing; not read.
+- `uncertainty_contributions`: formula, missing; not read.
 
 ## paule1982
 
@@ -99,8 +106,8 @@ JCGM (2011). JCGM 102:2011, Supplement 2 to the GUM: Extension to any number of 
 
 Publication data checked: no.
 
-No function uses this work yet.
-
+- `output_correlation`: formula, missing; not read.
+- `output_covariance`: formula, missing; not read.
 
 ## jcgm106_2012
 

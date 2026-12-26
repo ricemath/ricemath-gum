@@ -135,6 +135,14 @@ fn quadratic_form<T: Float>(
 /// - [`combined_standard_uncertainty_correlated`]: takes a correlation matrix.
 /// - [`combined_standard_uncertainty_covariance`]: takes a covariance matrix.
 /// - [`second_order_standard_uncertainty`](crate::second_order_standard_uncertainty): adds second-order terms for a model.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/combine.md#combined_standard_uncertainty
+/// - JCGM (2008). JCGM 100:2008. missing: formula; not read.
+/// Source gap: source not read: locator missing, read none.
+/// <!-- bib:end -->
 pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Error> {
     check_c_u(c, u)?;
     let m = c
@@ -202,6 +210,14 @@ pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Er
 ///
 /// - [`combined_standard_uncertainty`]: independent inputs, no matrix.
 /// - [`combined_standard_uncertainty_covariance`]: takes covariances, not correlations.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/combine.md#combined_standard_uncertainty_correlated
+/// - JCGM (2008). JCGM 100:2008. missing: formula; not read.
+/// Source gap: source not read: locator missing, read none.
+/// <!-- bib:end -->
 pub fn combined_standard_uncertainty_correlated<T: Float>(
     c: &[T],
     u: &[T],
@@ -286,6 +302,14 @@ pub fn combined_standard_uncertainty_correlated<T: Float>(
 ///
 /// - [`combined_standard_uncertainty_correlated`]: takes `u` and correlations.
 /// - [`output_covariance`]: covariance matrix of several outputs.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/combine.md#combined_standard_uncertainty_covariance
+/// - JCGM (2008). JCGM 100:2008. missing: formula; not read.
+/// Source gap: source not read: locator missing, read none.
+/// <!-- bib:end -->
 pub fn combined_standard_uncertainty_covariance<T: Float>(c: &[T], v: &[T]) -> Result<T, Error> {
     check_not_empty("c", c)?;
     check_all_finite("c", c)?;
@@ -353,6 +377,14 @@ fn covariance_product<T: Float>(factors: [T; 4]) -> Result<T, Error> {
 /// ```
 /// ricemath_gum::combine::output_covariance(&[1.0_f64], 1, &[3.0], &mut [0.0]).unwrap();
 /// ```
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/combine.md#output_covariance
+/// - JCGM (2011). JCGM 102:2011, Supplement 2 to the GUM: Extension to any number of output quantities. missing: formula; not read.
+/// Source gap: source not read: locator missing, read none.
+/// <!-- bib:end -->
 pub fn output_covariance<T: Float>(c: &[T], m: usize, v: &[T], out: &mut [T]) -> Result<(), Error> {
     if m == 0 {
         return Err(invalid("m", "must be at least 1"));
@@ -426,6 +458,13 @@ pub fn output_covariance<T: Float>(c: &[T], m: usize, v: &[T], out: &mut [T]) ->
 /// ```
 /// ricemath_gum::combine::output_correlation(&[4.0_f64], 1, &mut [0.0]).unwrap();
 /// ```
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/combine.md#output_correlation
+/// - JCGM (2011). JCGM 102:2011, Supplement 2 to the GUM: Extension to any number of output quantities. missing: formula; not read.
+/// <!-- bib:end -->
 pub fn output_correlation<T: Float>(u_y: &[T], m: usize, out: &mut [T]) -> Result<(), Error> {
     if m == 0 {
         return Err(invalid("m", "must be at least 1"));

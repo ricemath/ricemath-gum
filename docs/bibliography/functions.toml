@@ -66,3 +66,48 @@ note = "The uncertainty of the mean is 1/sum of the weights; the source of that 
 ["score_class"]
 kind = "definition"
 note = "withdrawn"
+
+["combined_standard_uncertainty"]
+kind = "published"
+method = "docs/methods/combine.md#combined_standard_uncertainty"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+
+["combined_standard_uncertainty_correlated"]
+kind = "published"
+method = "docs/methods/combine.md#combined_standard_uncertainty_correlated"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+
+["combined_standard_uncertainty_covariance"]
+kind = "published"
+method = "docs/methods/combine.md#combined_standard_uncertainty_covariance"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+
+["output_covariance"]
+kind = "published"
+method = "docs/methods/combine.md#output_covariance"
+refs = [{work = "jcgm102_2011", locator = "missing", read = "none", role = "formula"}]
+
+["output_correlation"]
+kind = "definition"
+method = "docs/methods/combine.md#output_correlation"
+refs = [{work = "jcgm102_2011", locator = "missing", read = "none", role = "formula"}]
+
+["uncertainty_budget"]
+kind = "published"
+method = "docs/methods/budget.md#uncertainty_budget"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+
+["uncertainty_contributions"]
+kind = "definition"
+method = "docs/methods/budget.md#uncertainty_contributions"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+
+["contribution_shares"]
+kind = "derived"
+method = "docs/methods/budget.md#contribution_shares"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+
+["relative_uncertainty_power_model"]
+kind = "derived"
+method = "docs/methods/budget.md#relative_uncertainty_power_model"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]

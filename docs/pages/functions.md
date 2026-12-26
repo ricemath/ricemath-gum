@@ -119,6 +119,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It adds the squares of each coefficient times its uncertainty and takes the square root.
 
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/combine.md#combined_standard_uncertainty. <!-- bib:end -->
+
 ### combined_standard_uncertainty_correlated
 
 **In plain words:** Tells you how uncertain a result is when some inputs are linked to each other. You give the strength of each link as a correlation number.
@@ -138,6 +140,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It adds the products of two coefficients, two uncertainties and their correlation for every pair of inputs, then takes the square root.
 
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/combine.md#combined_standard_uncertainty_correlated. <!-- bib:end -->
+
 ### combined_standard_uncertainty_covariance
 
 **In plain words:** Tells you how uncertain a result is when you know the covariance table of the inputs. Use it when you have covariances and not correlations.
@@ -155,6 +159,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 **It fails when:** an input is not finite, a list is empty or has the wrong length, the matrix is not symmetric, a diagonal value is negative, or the matrix gives a negative variance.
 
 **Method:** It adds the products of two coefficients and their covariance for every pair of inputs, then takes the square root.
+
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/combine.md#combined_standard_uncertainty_covariance. <!-- bib:end -->
 
 ## Find sensitivities
 
@@ -409,6 +415,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 **It fails when:** any step below it fails, or when you give a correlation matrix and a finite degrees-of-freedom value.
 
 **Method:** It runs the sensitivity, combination, degrees-of-freedom and coverage steps in this order.
+
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/budget.md#uncertainty_budget. <!-- bib:end -->
 
 ## Random numbers and Monte Carlo
 
