@@ -17,7 +17,10 @@ fn job<'a>(workflow: &'a str, name: &str) -> &'a str {
 }
 
 fn workflow() -> String {
-    let path = format!("{}/../.github/workflows/release-ci.yml", env!("CARGO_MANIFEST_DIR"));
+    let path = format!(
+        "{}/../.github/workflows/release-ci.yml",
+        env!("CARGO_MANIFEST_DIR")
+    );
     fs::read_to_string(path).expect("release-ci.yml")
 }
 
@@ -27,12 +30,21 @@ fn each_job_tests_the_unpacked_package() {
     let w = workflow();
     for name in ["native", "musl", "emulated"] {
         let j = job(&w, name);
-        assert!(j.contains("cargo package --no-verify --allow-dirty --locked"), "{name}: no package step");
+        assert!(
+            j.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}: no package step"
+        );
         assert!(j.contains("tar -xzf"), "{name}: no unpack");
         assert!(j.contains("package-test"), "{name}: no test target folder");
-        assert!(j.contains("${LIB_CRATE}-*"), "{name}: crate name not from LIB_CRATE");
+        assert!(
+            j.contains("${LIB_CRATE}-*"),
+            "{name}: crate name not from LIB_CRATE"
+        );
     }
-    assert!(job(&w, "emulated").contains("cross test --release --target"), "emulated: no cross test");
+    assert!(
+        job(&w, "emulated").contains("cross test --release --target"),
+        "emulated: no cross test"
+    );
 }
 
 #[test]
@@ -40,7 +52,10 @@ fn native_and_alpine_check_for_exactly_one_crate_file() {
     // Given release-ci.yml, when the native and Alpine jobs are read, then each checks for one .crate file.
     let w = workflow();
     for name in ["native", "musl"] {
-        assert!(job(&w, name).contains("expected exactly one .crate file"), "{name}: no single-file check");
+        assert!(
+            job(&w, name).contains("expected exactly one .crate file"),
+            "{name}: no single-file check"
+        );
     }
 }
 
