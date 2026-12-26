@@ -38,12 +38,19 @@ Publication data checked: no.
 - `coverage_factor_arcsine`: see-also, missing; not read.
 - `coverage_probability`: see-also, missing; not read.
 - `degree_of_equivalence`: formula, eq. 13; read directly.
+- `effective_degrees_of_freedom`: formula, missing; not read.
 - `expanded_uncertainty`: see-also, missing; not read.
 - `normal_cdf`: see-also, missing; not read.
 - `normal_quantile`: see-also, missing; not read.
 - `relative_uncertainty_power_model`: formula, missing; not read.
 - `second_order_standard_uncertainty`: formula, missing; not read.
 - `sensitivity_coefficients`: see-also, missing; not read.
+- `type_b_arcsine`: see-also, missing; not read.
+- `type_b_curvilinear_trapezoidal`: see-also, missing; not read.
+- `type_b_degrees_of_freedom`: formula, missing; not read.
+- `type_b_rectangular`: see-also, missing; not read.
+- `type_b_trapezoidal`: see-also, missing; not read.
+- `type_b_triangular`: see-also, missing; not read.
 - `uncertainty_budget`: formula, missing; not read.
 - `uncertainty_contributions`: formula, missing; not read.
 
@@ -131,3 +138,19 @@ Publication data checked: no.
 - `measurement_capability_index`: see-also, missing; not read.
 - `nonconformance_probability`: see-also, missing; not read.
 - `test_uncertainty_ratio`: see-also, missing; not read.
+
+## welch1947
+
+Welch, B. L. (1947). The Generalization of `Student's' Problem when Several Different Population Variances are Involved. Biometrika 34(1/2), 28. doi:10.2307/2332510
+
+Publication data checked: the Crossref register (publication data only; the work was not read), 2026-12-25.
+
+- `effective_degrees_of_freedom`: formula, missing; not read.
+
+## satterthwaite1946
+
+Satterthwaite, F. E. (1946). An Approximate Distribution of Estimates of Variance Components. Biometrics Bulletin 2(6), 110. doi:10.2307/3002019
+
+Publication data checked: the Crossref register (publication data only; the work was not read), 2026-12-25.
+
+- `effective_degrees_of_freedom`: formula, missing; not read.

@@ -250,6 +250,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It uses the Welch-Satterthwaite formula, which divides the fourth power of the combined uncertainty by the sum of each contribution to the fourth power over its degrees of freedom.
 
+**Sources:** <!-- bib:start --> The Generalization of `Student's' Problem when Several Different Population Variances are Involved, missing (not read); An Approximate Distribution of Estimates of Variance Components, missing (not read); JCGM 100:2008, missing (not read). Method: docs/methods/welch.md#effective_degrees_of_freedom. <!-- bib:end -->
+
 ### type_b_degrees_of_freedom
 
 **In plain words:** Tells you how many degrees of freedom to use for an uncertainty that does not come from repeated measurements. You say how sure you are of that uncertainty.
@@ -266,6 +268,8 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 **It fails when:** the input is not finite or is negative, or the result is too large to store.
 
 **Method:** It divides 1 by two times the square of the relative uncertainty.
+
+**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/welch.md#type_b_degrees_of_freedom. <!-- bib:end -->
 
 ## Normal and Student t distributions
 

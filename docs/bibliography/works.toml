@@ -111,3 +111,27 @@ authors = ["JCGM"]
 title = "JCGM 106:2012, The role of measurement uncertainty in conformity assessment"
 year = 2012
 checked = "no"
+
+[welch1947]
+kind = "paper"
+authors = ["Welch, B. L."]
+title = "The Generalization of `Student's' Problem when Several Different Population Variances are Involved"
+year = 1947
+container = "Biometrika"
+volume = "34"
+issue = "1/2"
+pages = "28"
+doi = "10.2307/2332510"
+checked = "the Crossref register (publication data only; the work was not read), 2026-12-25"
+
+[satterthwaite1946]
+kind = "paper"
+authors = ["Satterthwaite, F. E."]
+title = "An Approximate Distribution of Estimates of Variance Components"
+year = 1946
+container = "Biometrics Bulletin"
+volume = "2"
+issue = "6"
+pages = "110"
+doi = "10.2307/3002019"
+checked = "the Crossref register (publication data only; the work was not read), 2026-12-25"

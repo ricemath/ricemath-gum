@@ -7,7 +7,7 @@ coverage_factor_trapezoidal	part 1 not finished: method section and sources not 
 coverage_probability_trapezoidal	part 1 not finished: method section and sources not written yet
 coverage_region_factor	part 1 not finished: method section and sources not written yet
 coverage_region_probability	part 1 not finished: method section and sources not written yet
-effective_degrees_of_freedom	next part
+effective_degrees_of_freedom	source not read: locator missing, read none
 force_scalar_kernel	part 1 not finished: method section and sources not written yet
 gum_validation	part 1 not finished: method section and sources not written yet
 mc_coverage_region_factor	part 1 not finished: method section and sources not written yet
@@ -26,15 +26,10 @@ student_t_quantile	part 1 not finished: method section and sources not written y
 type_a_correlation	part 1 not finished: method section and sources not written yet
 type_a_covariance_of_means	part 1 not finished: method section and sources not written yet
 type_a_evaluation	part 1 not finished: method section and sources not written yet
-type_b_arcsine	next part
 type_b_arcsine_batch	part 1 not finished: method section and sources not written yet
-type_b_curvilinear_trapezoidal	next part
-type_b_degrees_of_freedom	next part
+type_b_degrees_of_freedom	source not read: locator missing, read none
 type_b_degrees_of_freedom_batch	part 1 not finished: method section and sources not written yet
-type_b_rectangular	next part
 type_b_rectangular_batch	part 1 not finished: method section and sources not written yet
-type_b_trapezoidal	next part
-type_b_triangular	next part
 type_b_triangular_batch	part 1 not finished: method section and sources not written yet
 uncertainty_budget	source not read: locator missing, read none
 uniform_open	part 1 not finished: method section and sources not written yet

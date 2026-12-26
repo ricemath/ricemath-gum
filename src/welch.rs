@@ -92,6 +92,18 @@ use crate::float::Float;
 /// - [`type_b_degrees_of_freedom`] estimates an input's degrees of freedom from relative uncertainty.
 /// - [`combined_standard_uncertainty`](crate::combined_standard_uncertainty) combines independent uncertainties.
 /// - [`coverage_factor`](crate::coverage_factor) uses effective degrees of freedom to obtain a coverage factor.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/welch.md#effective_degrees_of_freedom`
+///
+/// - `Welch, B. L. (1947). The Generalization of `Student's' Problem when Several Different Population Variances are Involved. Biometrika 34(1/2), 28. doi:10.2307/2332510` `missing`: formula; not read.
+/// - `Satterthwaite, F. E. (1946). An Approximate Distribution of Estimates of Variance Components. Biometrics Bulletin 2(6), 110. doi:10.2307/3002019` `missing`: formula; not read.
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
+///
+/// Source gap: `source not read: locator missing, read none`.
+/// <!-- bib:end -->
 pub fn effective_degrees_of_freedom<T: Float>(c: &[T], u: &[T], nu: &[T]) -> Result<T, Error> {
     check_not_empty("c", c)?;
     check_all_finite("c", c)?;
@@ -174,6 +186,16 @@ pub fn effective_degrees_of_freedom<T: Float>(c: &[T], u: &[T], nu: &[T]) -> Res
 ///
 /// - [`effective_degrees_of_freedom`] combines degrees of freedom for independent inputs.
 /// - [`uncertainty_budget`](crate::uncertainty_budget) computes a model budget using input degrees of freedom.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/welch.md#type_b_degrees_of_freedom`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
+///
+/// Source gap: `source not read: locator missing, read none`.
+/// <!-- bib:end -->
 pub fn type_b_degrees_of_freedom<T: Float>(relative_uncertainty: T) -> Result<T, Error> {
     check_all_non_negative("relative_uncertainty", &[relative_uncertainty])?;
     if relative_uncertainty <= T::ZERO {
@@ -201,6 +223,14 @@ pub fn type_b_degrees_of_freedom<T: Float>(relative_uncertainty: T) -> Result<T,
 /// No published f64-coefficient formula is used.
 /// # See also
 /// [`type_b_trapezoidal`] includes rectangular bounds at `beta = 1`.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/welch.md#type_b_rectangular`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// <!-- bib:end -->
 pub fn type_b_rectangular<T: Float>(half_width: T) -> Result<T, Error> {
     check_all_non_negative("half_width", &[half_width])?;
     Ok(half_width / T::from_u32(3).sqrt())
@@ -225,6 +255,14 @@ pub fn type_b_rectangular<T: Float>(half_width: T) -> Result<T, Error> {
 /// No published f64-coefficient formula is used.
 /// # See also
 /// [`type_b_trapezoidal`] includes triangular bounds at `beta = 0`.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/welch.md#type_b_triangular`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// <!-- bib:end -->
 pub fn type_b_triangular<T: Float>(half_width: T) -> Result<T, Error> {
     check_all_non_negative("half_width", &[half_width])?;
     Ok(half_width / T::from_u32(6).sqrt())
@@ -249,6 +287,14 @@ pub fn type_b_triangular<T: Float>(half_width: T) -> Result<T, Error> {
 /// No published f64-coefficient formula is used.
 /// # See also
 /// [`type_b_rectangular`] uses a uniform density within the bounds.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/welch.md#type_b_arcsine`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// <!-- bib:end -->
 pub fn type_b_arcsine<T: Float>(half_width: T) -> Result<T, Error> {
     check_all_non_negative("half_width", &[half_width])?;
     Ok(half_width / T::TWO.sqrt())
@@ -275,6 +321,14 @@ pub fn type_b_arcsine<T: Float>(half_width: T) -> Result<T, Error> {
 /// No published f64-coefficient formula is used.
 /// # See also
 /// [`type_b_triangular`] and [`type_b_rectangular`] are the endpoint shapes.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/welch.md#type_b_trapezoidal`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// <!-- bib:end -->
 pub fn type_b_trapezoidal<T: Float>(half_width: T, beta: T) -> Result<T, Error> {
     check_all_non_negative("half_width", &[half_width])?;
     if !beta.is_finite() || beta < T::ZERO || beta > T::ONE {
@@ -306,6 +360,14 @@ pub fn type_b_trapezoidal<T: Float>(half_width: T, beta: T) -> Result<T, Error> 
 /// No published f64-coefficient formula is used.
 /// # See also
 /// [`type_b_rectangular`] is the limiting case `d = 0`.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: `docs/methods/welch.md#type_b_curvilinear_trapezoidal`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// <!-- bib:end -->
 pub fn type_b_curvilinear_trapezoidal<T: Float>(half_width: T, d: T) -> Result<T, Error> {
     check_all_non_negative("half_width", &[half_width])?;
     if !d.is_finite() || d < T::ZERO || d > half_width {
