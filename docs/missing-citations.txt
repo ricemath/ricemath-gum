@@ -1,41 +1,41 @@
-batch_kernel	next part
+batch_kernel	part 1 not finished: method section and sources not written yet
 combined_standard_uncertainty	source not read: locator missing, read none
 combined_standard_uncertainty_correlated	source not read: locator missing, read none
 combined_standard_uncertainty_covariance	source not read: locator missing, read none
-consumer_risk	next part
-coverage_factor_trapezoidal	next part
-coverage_probability_trapezoidal	next part
-coverage_region_factor	next part
-coverage_region_probability	next part
+consumer_risk	part 1 not finished: method section and sources not written yet
+coverage_factor_trapezoidal	part 1 not finished: method section and sources not written yet
+coverage_probability_trapezoidal	part 1 not finished: method section and sources not written yet
+coverage_region_factor	part 1 not finished: method section and sources not written yet
+coverage_region_probability	part 1 not finished: method section and sources not written yet
 effective_degrees_of_freedom	next part
-force_scalar_kernel	next part
-gum_validation	next part
-mc_coverage_region_factor	next part
-mc_multivariate_summary	next part
-mc_summary	next part
-mixed_derivatives	next part
-monte_carlo_adaptive	next part
-monte_carlo_fixed	next part
-monte_carlo_fixed_correlated	next part
+force_scalar_kernel	part 1 not finished: method section and sources not written yet
+gum_validation	part 1 not finished: method section and sources not written yet
+mc_coverage_region_factor	part 1 not finished: method section and sources not written yet
+mc_multivariate_summary	part 1 not finished: method section and sources not written yet
+mc_summary	part 1 not finished: method section and sources not written yet
+mixed_derivatives	part 1 not finished: method section and sources not written yet
+monte_carlo_adaptive	part 1 not finished: method section and sources not written yet
+monte_carlo_fixed	part 1 not finished: method section and sources not written yet
+monte_carlo_fixed_correlated	part 1 not finished: method section and sources not written yet
 output_covariance	source not read: locator missing, read none
-producer_risk	next part
-sample	next part
-second_order_standard_uncertainty	next part
-sensitivity_coefficients	next part
-student_t_cdf	next part
-student_t_quantile	next part
-type_a_correlation	next part
-type_a_covariance_of_means	next part
-type_a_evaluation	next part
+producer_risk	part 1 not finished: method section and sources not written yet
+sample	part 1 not finished: method section and sources not written yet
+second_order_standard_uncertainty	part 1 not finished: method section and sources not written yet
+sensitivity_coefficients	part 1 not finished: method section and sources not written yet
+student_t_cdf	part 1 not finished: method section and sources not written yet
+student_t_quantile	part 1 not finished: method section and sources not written yet
+type_a_correlation	part 1 not finished: method section and sources not written yet
+type_a_covariance_of_means	part 1 not finished: method section and sources not written yet
+type_a_evaluation	part 1 not finished: method section and sources not written yet
 type_b_arcsine	next part
-type_b_arcsine_batch	next part
+type_b_arcsine_batch	part 1 not finished: method section and sources not written yet
 type_b_curvilinear_trapezoidal	next part
 type_b_degrees_of_freedom	next part
-type_b_degrees_of_freedom_batch	next part
+type_b_degrees_of_freedom_batch	part 1 not finished: method section and sources not written yet
 type_b_rectangular	next part
-type_b_rectangular_batch	next part
+type_b_rectangular_batch	part 1 not finished: method section and sources not written yet
 type_b_trapezoidal	next part
 type_b_triangular	next part
-type_b_triangular_batch	next part
+type_b_triangular_batch	part 1 not finished: method section and sources not written yet
 uncertainty_budget	source not read: locator missing, read none
-uniform_open	next part
+uniform_open	part 1 not finished: method section and sources not written yet
