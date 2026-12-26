@@ -588,6 +588,13 @@ PYADA
 }
 ada_before=$(ada_tree)
 
+# The gnatcheck tool lives in a folder that is not on the default PATH.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+fi
+# The installed AUnit (/usr/share/gpr/aunit.gpr) needs no other folder.
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+
 step "Ada: build with warnings as errors"
 if command -v gprbuild >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -u -P ada/ricemath_gum.gpr
@@ -604,7 +611,17 @@ fi
 
 step "Ada: gnatcheck"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
-  nice -n 10 gnatcheck -P ada/ricemath_gum.gpr -U -rules -from=ada/gnatcheck.rules
+  gc_rc=0
+  nice -n 10 gnatcheck -P ada/ricemath_gum.gpr -U -rules -from=ada/gnatcheck.rules >/tmp/gum-gnatcheck.$$ 2>&1 || gc_rc=$?
+  cat /tmp/gum-gnatcheck.$$
+  if [ "$gc_rc" -ne 0 ]; then
+    echo "gnatcheck failed with exit code $gc_rc" >&2
+    gc_out=$(find . -name gnatcheck.out -path '*obj*' 2>/dev/null | head -n 1)
+    [ -z "$gc_out" ] || [ ! -f "$gc_out" ] || cat "$gc_out" >&2
+    rm -f /tmp/gum-gnatcheck.$$
+    exit 1
+  fi
+  rm -f /tmp/gum-gnatcheck.$$
 else
   echo "SKIPPED: gnatcheck"
 fi
@@ -618,7 +635,11 @@ else
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1 && gprls -aP "$(dirname "$(command -v gprbuild)")/../share/gpr" -P aunit >/dev/null 2>&1; then
+if command -v gprbuild >/dev/null 2>&1; then
+  if ! gprls -aP "$(dirname "$(command -v gprbuild)")/../share/gpr" -P aunit >/dev/null 2>&1; then
+    echo "ERROR: gprbuild is installed but AUnit (aunit.gpr) is missing" >&2
+    exit 1
+  fi
   nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
   timeout 60 target/ada/bin/run_tests
 else
