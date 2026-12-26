@@ -191,3 +191,49 @@ refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-
 kind = "published"
 method = "docs/methods/second_order.md#second_order_standard_uncertainty"
 refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+
+["effective_degrees_of_freedom"]
+kind = "published"
+method = "docs/methods/welch.md#effective_degrees_of_freedom"
+refs = [
+  {work = "welch1947", locator = "missing", read = "none", role = "formula"},
+  {work = "satterthwaite1946", locator = "missing", read = "none", role = "formula"},
+  {work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"},
+]
+note = "Nobody read the three works. The code uses the scaled form of the formula (largest term divided out); the textbook form is in the method section."
+
+["type_b_degrees_of_freedom"]
+kind = "published"
+method = "docs/methods/welch.md#type_b_degrees_of_freedom"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+note = "Nobody read the work. The relation nu = 1/(2 r^2) is written in the spec; it is not derived here."
+
+["type_b_rectangular"]
+kind = "derived"
+method = "docs/methods/welch.md#type_b_rectangular"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
+note = "The variance is derived in the method section from the density; the work is not needed for the result."
+
+["type_b_triangular"]
+kind = "derived"
+method = "docs/methods/welch.md#type_b_triangular"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
+note = "The variance is derived in the method section from the density; the work is not needed for the result."
+
+["type_b_arcsine"]
+kind = "derived"
+method = "docs/methods/welch.md#type_b_arcsine"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
+note = "The variance is derived in the method section from the density; the work is not needed for the result."
+
+["type_b_trapezoidal"]
+kind = "derived"
+method = "docs/methods/welch.md#type_b_trapezoidal"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
+note = "The variance is derived in the method section from the density; the work is not needed for the result."
+
+["type_b_curvilinear_trapezoidal"]
+kind = "derived"
+method = "docs/methods/welch.md#type_b_curvilinear_trapezoidal"
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
+note = "The variance is derived in the method section from the density; the work is not needed for the result."

@@ -405,12 +405,17 @@ class Register:
             out.append("")
         return "\n".join(out).rstrip("\n") + "\n"
 
+    @staticmethod
+    def span(text: str) -> str:
+        """Return a markdown code span; double fence when the text has a backtick."""
+        return f"`` {text} ``" if "`" in text else f"`{text}`"
+
     def rustdoc_block(self, name: str, indent: str) -> list[str]:
         """Return the `# References` lines of one function."""
         e = self.funcs[name]
         lines = ["", "# References", "", B0, f"Method: `{e['method']}`", ""]
         lines.extend(
-            f"- `{self.cite(r['work'])}` `{r.get('locator')}`: "
+            f"- {self.span(self.cite(r['work']))} `{r.get('locator')}`: "
             f"{r.get('role')}; {self.words(r)}."
             for r in e.get("refs", [])
         )
