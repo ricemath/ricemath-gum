@@ -98,7 +98,7 @@ use crate::float::Float;
 /// <!-- bib:start -->
 /// Method: `docs/methods/welch.md#effective_degrees_of_freedom`
 ///
-/// - `Welch, B. L. (1947). The Generalization of `Student's' Problem when Several Different Population Variances are Involved. Biometrika 34(1/2), 28. doi:10.2307/2332510` `missing`: formula; not read.
+/// - `` Welch, B. L. (1947). The Generalization of `Student's' Problem when Several Different Population Variances are Involved. Biometrika 34(1/2), 28. doi:10.2307/2332510 `` `missing`: formula; not read.
 /// - `Satterthwaite, F. E. (1946). An Approximate Distribution of Estimates of Variance Components. Biometrics Bulletin 2(6), 110. doi:10.2307/3002019` `missing`: formula; not read.
 /// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
 ///
