@@ -473,7 +473,13 @@ test('Given no gprbuild, when Ada steps run, then every Ada skip precedes green'
     ...optionalAdaTools.map((tool) => `SKIPPED: ${tool}`), 'GATE GREEN',
   ]);
 });
-for (const tool of optionalAdaTools.slice(1)) {
+test('Given gprbuild and no AUnit, when Ada steps run, then the gate fails and names AUnit', () => {
+  const result = adaCase('AUnit');
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /AUnit/);
+  assert.doesNotMatch(result.stdout, /GATE GREEN/);
+});
+for (const tool of optionalAdaTools.slice(1).filter((name) => name !== 'AUnit')) {
   test(`Given missing ${tool}, when Ada steps run, then only that step skips`, () => {
     const result = adaCase(tool);
     assert.equal(result.status, 0, result.stdout + result.stderr);

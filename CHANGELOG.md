@@ -6,6 +6,8 @@ This file lists what is new for a user of each release.
 
 These changes are in the repository after the last release:
 
+
+- The gate now runs the Ada coding rules check (gnatcheck) where the tool is installed, and a missing AUnit is an error when gprbuild is found. Two long Ada procedures were split into helpers; no result changed.
 - CI: the gate and `release-ci.yml` test the unpacked crate package, as a user gets it. Tests of the repository itself (documents, lint, bibliography, sverif, links) are left out of the package.
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*` and `release/**`, on tags and on pull requests, not on each `task/...` branch push.
 - Withdrawn: `score_class` (no clear free source for the class limits). Each call returns an error. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
