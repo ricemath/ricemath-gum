@@ -20,7 +20,12 @@ fn table<'a>(config: &'a str, target: &str) -> Option<&'a str> {
 fn emulated_job(workflow: &str) -> &str {
     let start = workflow.find("\n  emulated:\n").expect("job emulated");
     let rest = &workflow[start + 1..];
-    let end = rest[1..].find("\n  ").map(|i| i + 1).unwrap_or(rest.len());
+    // The next job starts with a line of exactly two spaces and a name.
+    let end = rest
+        .match_indices("\n  ")
+        .map(|(i, _)| i + 1)
+        .find(|&i| rest[i + 2..].starts_with(|c: char| c.is_ascii_lowercase()))
+        .unwrap_or(rest.len());
     &rest[..end]
 }
 

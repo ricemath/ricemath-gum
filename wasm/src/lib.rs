@@ -1023,7 +1023,7 @@ mod tests {
         };
         assert_eq!(
             (fault.detail().code, fault.detail().field[0]),
-            (257, core::ffi::c_char::from_ne_bytes([b'p']))
+            (257, c_char::from_ne_bytes([b'p']))
         );
     }
     #[test]
