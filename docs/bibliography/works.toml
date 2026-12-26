@@ -1,0 +1,106 @@
+# Works that the functions cite. The form is explained in README.md of this folder.
+# `checked` says where the publication data were checked; "no" means they were not.
+
+[eurachem2021]
+kind = "report"
+authors = ["Eurachem"]
+title = "Selection, Use and Interpretation of Proficiency Testing Schemes"
+year = 2021
+edition = "3rd"
+checked = "the document itself, 2026-12-25"
+
+[bich2002]
+kind = "report"
+authors = ["Bich, W.", "Cox, M. G.", "Estler, W. T.", "Nielsen, L.", "Woeger, W."]
+title = "Proposed guidelines for the evaluation of key comparison data"
+year = 2002
+container = "BIPM working document CCAUV/02-36 (a draft)"
+checked = "the document itself, 2026-12-25"
+
+[jcgm100_2008]
+kind = "standard"
+authors = ["JCGM"]
+title = "JCGM 100:2008"
+year = 2008
+checked = "no"
+
+[paule1982]
+kind = "paper"
+authors = ["Paule, R. C.", "Mandel, J."]
+title = "Consensus Values and Weighting Factors"
+year = 1982
+container = "Journal of Research of the National Bureau of Standards"
+volume = "87"
+issue = "5"
+pages = "377-385"
+doi = "10.6028/jres.087.022"
+checked = "Crossref register 2026-12-25 and the paper itself, 2026-12-25"
+
+[dersimonian1986]
+kind = "paper"
+authors = ["DerSimonian, R.", "Laird, N."]
+title = "Meta-analysis in clinical trials"
+year = 1986
+container = "Controlled Clinical Trials"
+volume = "7"
+issue = "3"
+pages = "177-188"
+doi = "10.1016/0197-2456(86)90046-2"
+checked = "Crossref register 2026-12-25"
+
+[huang2021]
+kind = "paper"
+authors = ["Huang", "Morikawa", "Friede", "Hattori"]
+title = "arXiv:2109.12526 (title not recorded)"
+year = 2021
+url = "https://arxiv.org/abs/2109.12526"
+checked = "no"
+
+[box1958]
+kind = "paper"
+authors = ["Box, G. E. P.", "Muller, M. E."]
+title = "A Note on the Generation of Random Normal Deviates"
+year = 1958
+container = "The Annals of Mathematical Statistics"
+volume = "29"
+issue = "2"
+pages = "610-611"
+doi = "10.1214/aoms/1177706645"
+checked = "Crossref register 2026-12-25"
+
+[marsaglia2000]
+kind = "paper"
+authors = ["Marsaglia, G.", "Tsang, W. W."]
+title = "A simple method for generating gamma variables"
+year = 2000
+container = "ACM Transactions on Mathematical Software"
+volume = "26"
+issue = "3"
+pages = "363-372"
+doi = "10.1145/358407.358414"
+checked = "Crossref register 2026-12-25"
+
+[marsaglia2000b]
+kind = "paper"
+authors = ["Marsaglia, G.", "Tsang, W. W."]
+title = "The Ziggurat Method for Generating Random Variables"
+year = 2000
+container = "Journal of Statistical Software"
+volume = "5"
+issue = "8"
+doi = "10.18637/jss.v005.i08"
+checked = "Crossref register 2026-12-25"
+
+[jcgm101_2008]
+kind = "standard"
+authors = ["JCGM"]
+title = "JCGM 101:2008, Supplement 1 to the GUM: Propagation of distributions using a Monte Carlo method"
+year = 2008
+checked = "no"
+
+[jcgm106_2012]
+kind = "standard"
+authors = ["JCGM"]
+title = "JCGM 106:2012, The role of measurement uncertainty in conformity assessment"
+year = 2012
+checked = "no"
