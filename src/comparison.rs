@@ -178,6 +178,13 @@ fn count<T: Float>(n: usize) -> Result<T, Error> {
 /// # See also
 ///
 /// [`zeta_score`] for standard uncertainties; [`score_class`] for the class.
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/comparison.md#en_number
+/// - Eurachem (2021). Selection, Use and Interpretation of Proficiency Testing Schemes. 3rd edition. 7.2.4 a) to d), pp. 16-17: formula; read directly.
+/// <!-- bib:end -->
 pub fn en_number<T: Float>(x: T, expanded_u_x: T, x_ref: T, expanded_u_ref: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_non_negative("expanded_u_x", expanded_u_x)?;
@@ -211,6 +218,13 @@ pub fn en_number<T: Float>(x: T, expanded_u_x: T, x_ref: T, expanded_u_ref: T) -
 /// # See also
 ///
 /// [`en_number`]; [`score_class`].
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/comparison.md#zeta_score
+/// - Eurachem (2021). Selection, Use and Interpretation of Proficiency Testing Schemes. 3rd edition. 7.2.4 a) to d), pp. 16-17: formula; read directly.
+/// <!-- bib:end -->
 pub fn zeta_score<T: Float>(x: T, u_x: T, x_ref: T, u_ref: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_non_negative("u_x", u_x)?;
@@ -244,6 +258,13 @@ pub fn zeta_score<T: Float>(x: T, u_x: T, x_ref: T, u_ref: T) -> Result<T, Error
 /// # See also
 ///
 /// [`z_prime_score`]; [`score_class`].
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/comparison.md#z_score
+/// - Eurachem (2021). Selection, Use and Interpretation of Proficiency Testing Schemes. 3rd edition. 7.2.4 a) to d), pp. 16-17: formula; read directly.
+/// <!-- bib:end -->
 pub fn z_score<T: Float>(x: T, assigned: T, sigma_pt: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_finite("assigned", assigned)?;
@@ -274,6 +295,13 @@ pub fn z_score<T: Float>(x: T, assigned: T, sigma_pt: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`z_score`]; [`score_class`].
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/comparison.md#z_prime_score
+/// - Eurachem (2021). Selection, Use and Interpretation of Proficiency Testing Schemes. 3rd edition. 7.2.4 a) to d), pp. 16-17: formula; read directly.
+/// <!-- bib:end -->
 pub fn z_prime_score<T: Float>(x: T, assigned: T, sigma_pt: T, u_assigned: T) -> Result<T, Error> {
     check_finite("x", x)?;
     check_finite("assigned", assigned)?;
@@ -338,6 +366,14 @@ pub fn score_class<T: Float>(_score: T, _kind: ScoreKind) -> Result<ScoreClass, 
 /// # See also
 ///
 /// [`pairwise_degree_of_equivalence`]; [`degree_of_equivalence_to_weighted_mean`].
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/comparison.md#degree_of_equivalence
+/// - Bich, W.; Cox, M. G.; Estler, W. T.; Nielsen, L.; Woeger, W. (2002). Proposed guidelines for the evaluation of key comparison data. BIPM working document CCAUV/02-36 (a draft). eq. 3 and 4: formula; read directly.
+/// - JCGM (2008). JCGM 100:2008. eq. 13: formula; read directly.
+/// <!-- bib:end -->
 pub fn degree_of_equivalence<T: Float>(
     x: T,
     u_x: T,
@@ -387,6 +423,13 @@ pub fn degree_of_equivalence<T: Float>(
 /// # See also
 ///
 /// [`degree_of_equivalence`].
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/comparison.md#pairwise_degree_of_equivalence
+/// - Bich, W.; Cox, M. G.; Estler, W. T.; Nielsen, L.; Woeger, W. (2002). Proposed guidelines for the evaluation of key comparison data. BIPM working document CCAUV/02-36 (a draft). section 5, step 4(c)ii: formula; read directly.
+/// <!-- bib:end -->
 pub fn pairwise_degree_of_equivalence<T: Float>(
     x_i: T,
     u_i: T,
@@ -423,6 +466,13 @@ pub fn pairwise_degree_of_equivalence<T: Float>(
 /// # See also
 ///
 /// [`consistency_chi_square`]; [`consensus_dersimonian_laird`].
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/comparison.md#degree_of_equivalence_to_weighted_mean
+/// - Bich, W.; Cox, M. G.; Estler, W. T.; Nielsen, L.; Woeger, W. (2002). Proposed guidelines for the evaluation of key comparison data. BIPM working document CCAUV/02-36 (a draft). eq. 1 to 5, Appendix C: formula; read directly.
+/// <!-- bib:end -->
 pub fn degree_of_equivalence_to_weighted_mean<T: Float>(
     values: &[T],
     uncertainties: &[T],
@@ -498,6 +548,13 @@ fn chi_square_upper<T: Float>(chi2: T, dof: u32) -> T {
 /// # See also
 ///
 /// [`consensus_dersimonian_laird`]; [`consensus_mandel_paule`].
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/comparison.md#consistency_chi_square
+/// - Bich, W.; Cox, M. G.; Estler, W. T.; Nielsen, L.; Woeger, W. (2002). Proposed guidelines for the evaluation of key comparison data. BIPM working document CCAUV/02-36 (a draft). section 5, step 3: formula; read directly.
+/// <!-- bib:end -->
 pub fn consistency_chi_square<T: Float>(
     values: &[T],
     uncertainties: &[T],
@@ -552,6 +609,15 @@ fn consensus_from<T: Float>(
 /// # See also
 ///
 /// [`consensus_mandel_paule`]; [`consistency_chi_square`].
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/comparison.md#consensus_dersimonian_laird
+/// - Huang; Morikawa; Friede; Hattori (2021). arXiv:2109.12526 (title not recorded). https://arxiv.org/abs/2109.12526 eq. 1 and 2, p. 9: formula; read directly.
+/// - Paule, R. C.; Mandel, J. (1982). Consensus Values and Weighting Factors. Journal of Research of the National Bureau of Standards 87(5), 377-385. doi:10.6028/jres.087.022 section 6, p. 381: formula; read directly.
+/// - DerSimonian, R.; Laird, N. (1986). Meta-analysis in clinical trials. Controlled Clinical Trials 7(3), 177-188. doi:10.1016/0197-2456(86)90046-2 missing: see-also; not read.
+/// <!-- bib:end -->
 pub fn consensus_dersimonian_laird<T: Float>(
     values: &[T],
     uncertainties: &[T],
@@ -606,6 +672,13 @@ fn mandel_paule_f<T: Float>(values: &[T], uncertainties: &[T], tau2: T, dof: T) 
 /// # See also
 ///
 /// [`consensus_dersimonian_laird`]; [`consistency_chi_square`].
+///
+/// # References
+///
+/// <!-- bib:start -->
+/// Method: docs/methods/comparison.md#consensus_mandel_paule
+/// - Paule, R. C.; Mandel, J. (1982). Consensus Values and Weighting Factors. Journal of Research of the National Bureau of Standards 87(5), 377-385. doi:10.6028/jres.087.022 eq. 1, 3, 5, 6: formula; read directly.
+/// <!-- bib:end -->
 pub fn consensus_mandel_paule<T: Float>(
     values: &[T],
     uncertainties: &[T],

@@ -1,0 +1,102 @@
+# Bibliography
+
+Each work, the functions that use it and what was read. Written by `tools/bibliography.py --write`.
+
+## eurachem2021
+
+Eurachem (2021). Selection, Use and Interpretation of Proficiency Testing Schemes. 3rd edition.
+
+Publication data checked: the document itself, 2026-12-25.
+
+- `en_number`: formula, 7.2.4 a) to d), pp. 16-17; read directly.
+- `z_prime_score`: formula, 7.2.4 a) to d), pp. 16-17; read directly.
+- `z_score`: formula, 7.2.4 a) to d), pp. 16-17; read directly.
+- `zeta_score`: formula, 7.2.4 a) to d), pp. 16-17; read directly.
+
+## bich2002
+
+Bich, W.; Cox, M. G.; Estler, W. T.; Nielsen, L.; Woeger, W. (2002). Proposed guidelines for the evaluation of key comparison data. BIPM working document CCAUV/02-36 (a draft).
+
+Publication data checked: the document itself, 2026-12-25.
+
+- `consistency_chi_square`: formula, section 5, step 3; read directly.
+- `degree_of_equivalence`: formula, eq. 3 and 4; read directly.
+- `degree_of_equivalence_to_weighted_mean`: formula, eq. 1 to 5, Appendix C; read directly.
+- `pairwise_degree_of_equivalence`: formula, section 5, step 4(c)ii; read directly.
+
+## jcgm100_2008
+
+JCGM (2008). JCGM 100:2008.
+
+Publication data checked: no.
+
+- `degree_of_equivalence`: formula, eq. 13; read directly.
+
+## paule1982
+
+Paule, R. C.; Mandel, J. (1982). Consensus Values and Weighting Factors. Journal of Research of the National Bureau of Standards 87(5), 377-385. doi:10.6028/jres.087.022
+
+Publication data checked: Crossref register 2026-12-25 and the paper itself, 2026-12-25.
+
+- `consensus_dersimonian_laird`: formula, section 6, p. 381; read directly.
+- `consensus_mandel_paule`: formula, eq. 1, 3, 5, 6; read directly.
+
+## dersimonian1986
+
+DerSimonian, R.; Laird, N. (1986). Meta-analysis in clinical trials. Controlled Clinical Trials 7(3), 177-188. doi:10.1016/0197-2456(86)90046-2
+
+Publication data checked: Crossref register 2026-12-25.
+
+- `consensus_dersimonian_laird`: see-also, missing; not read.
+
+## huang2021
+
+Huang; Morikawa; Friede; Hattori (2021). arXiv:2109.12526 (title not recorded). https://arxiv.org/abs/2109.12526
+
+Publication data checked: no.
+
+- `consensus_dersimonian_laird`: formula, eq. 1 and 2, p. 9; read directly.
+
+## box1958
+
+Box, G. E. P.; Muller, M. E. (1958). A Note on the Generation of Random Normal Deviates. The Annals of Mathematical Statistics 29(2), 610-611. doi:10.1214/aoms/1177706645
+
+Publication data checked: Crossref register 2026-12-25.
+
+No function uses this work yet.
+
+
+## marsaglia2000
+
+Marsaglia, G.; Tsang, W. W. (2000). A simple method for generating gamma variables. ACM Transactions on Mathematical Software 26(3), 363-372. doi:10.1145/358407.358414
+
+Publication data checked: Crossref register 2026-12-25.
+
+No function uses this work yet.
+
+
+## marsaglia2000b
+
+Marsaglia, G.; Tsang, W. W. (2000). The Ziggurat Method for Generating Random Variables. Journal of Statistical Software 5(8). doi:10.18637/jss.v005.i08
+
+Publication data checked: Crossref register 2026-12-25.
+
+No function uses this work yet.
+
+
+## jcgm101_2008
+
+JCGM (2008). JCGM 101:2008, Supplement 1 to the GUM: Propagation of distributions using a Monte Carlo method.
+
+Publication data checked: no.
+
+No function uses this work yet.
+
+
+## jcgm106_2012
+
+JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.
+
+Publication data checked: no.
+
+No function uses this work yet.

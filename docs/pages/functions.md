@@ -791,6 +791,8 @@ use ricemath_gum::comparison::en_number;
 let en = en_number(10.3_f64, 0.2, 10.0, 0.1).unwrap(); // 1.3416407864998738
 ```
 
+**Sources:** <!-- bib:start --> Selection, Use and Interpretation of Proficiency Testing Schemes, 7.2.4 a) to d), pp. 16-17 (read directly). Method: docs/methods/comparison.md#en_number. <!-- bib:end -->
+
 ### zeta_score
 
 **In plain words:** Tells you how far a result is from a reference, in units of their combined standard uncertainty.
@@ -814,6 +816,8 @@ let en = en_number(10.3_f64, 0.2, 10.0, 0.1).unwrap(); // 1.3416407864998738
 use ricemath_gum::comparison::zeta_score;
 let z = zeta_score(10.3_f64, 0.1, 10.0, 0.1).unwrap();
 ```
+
+**Sources:** <!-- bib:start --> Selection, Use and Interpretation of Proficiency Testing Schemes, 7.2.4 a) to d), pp. 16-17 (read directly). Method: docs/methods/comparison.md#zeta_score. <!-- bib:end -->
 
 ### z_score
 
@@ -839,6 +843,8 @@ use ricemath_gum::comparison::z_score;
 let z = z_score(12.0_f64, 10.0, 0.5).unwrap(); // 4.0
 ```
 
+**Sources:** <!-- bib:start --> Selection, Use and Interpretation of Proficiency Testing Schemes, 7.2.4 a) to d), pp. 16-17 (read directly). Method: docs/methods/comparison.md#z_score. <!-- bib:end -->
+
 ### z_prime_score
 
 **In plain words:** Tells you how far a result is from the assigned value, when the assigned value has its own uncertainty.
@@ -863,6 +869,8 @@ let z = z_score(12.0_f64, 10.0, 0.5).unwrap(); // 4.0
 use ricemath_gum::comparison::z_prime_score;
 let z = z_prime_score(12.0_f64, 10.0, 0.3, 0.4).unwrap(); // 4.0
 ```
+
+**Sources:** <!-- bib:start --> Selection, Use and Interpretation of Proficiency Testing Schemes, 7.2.4 a) to d), pp. 16-17 (read directly). Method: docs/methods/comparison.md#z_prime_score. <!-- bib:end -->
 
 ### score_class
 
@@ -899,6 +907,8 @@ use ricemath_gum::comparison::degree_of_equivalence;
 let (d, u, big_u) = degree_of_equivalence(10.3_f64, 0.3, 10.0, 0.4, 0.0).unwrap();
 ```
 
+**Sources:** <!-- bib:start --> Proposed guidelines for the evaluation of key comparison data, eq. 3 and 4 (read directly); JCGM 100:2008, eq. 13 (read directly). Method: docs/methods/comparison.md#degree_of_equivalence. <!-- bib:end -->
+
 ### pairwise_degree_of_equivalence
 
 **In plain words:** Tells you the difference between two independent results, with its uncertainty.
@@ -922,6 +932,8 @@ let (d, u, big_u) = degree_of_equivalence(10.3_f64, 0.3, 10.0, 0.4, 0.0).unwrap(
 use ricemath_gum::comparison::pairwise_degree_of_equivalence;
 let (d, u, big_u) = pairwise_degree_of_equivalence(1.0_f64, 0.3, 0.0, 0.4).unwrap();
 ```
+
+**Sources:** <!-- bib:start --> Proposed guidelines for the evaluation of key comparison data, section 5, step 4(c)ii (read directly). Method: docs/methods/comparison.md#pairwise_degree_of_equivalence. <!-- bib:end -->
 
 ### degree_of_equivalence_to_weighted_mean
 
@@ -948,6 +960,8 @@ use ricemath_gum::comparison::degree_of_equivalence_to_weighted_mean;
 let (d, u, big_u) = degree_of_equivalence_to_weighted_mean(&[10.0_f64, 12.0, 11.0], &[0.5; 3], 0).unwrap();
 ```
 
+**Sources:** <!-- bib:start --> Proposed guidelines for the evaluation of key comparison data, eq. 1 to 5, Appendix C (read directly). Method: docs/methods/comparison.md#degree_of_equivalence_to_weighted_mean. <!-- bib:end -->
+
 ### consistency_chi_square
 
 **In plain words:** Tells you if several results agree within their uncertainties.
@@ -972,6 +986,8 @@ use ricemath_gum::comparison::consistency_chi_square;
 let (chi2, dof, p) = consistency_chi_square(&[10.0_f64, 12.0, 11.0], &[0.5; 3]).unwrap();
 ```
 
+**Sources:** <!-- bib:start --> Proposed guidelines for the evaluation of key comparison data, section 5, step 3 (read directly). Method: docs/methods/comparison.md#consistency_chi_square. <!-- bib:end -->
+
 ### consensus_dersimonian_laird
 
 **In plain words:** Gives a consensus value of several results that disagree, with a dark uncertainty that covers the disagreement.
@@ -995,6 +1011,8 @@ let (chi2, dof, p) = consistency_chi_square(&[10.0_f64, 12.0, 11.0], &[0.5; 3]).
 use ricemath_gum::comparison::consensus_dersimonian_laird;
 let (mean, u, tau2) = consensus_dersimonian_laird(&[10.0_f64, 12.0, 11.0], &[0.5; 3]).unwrap(); // 11, 0.577.., 0.75
 ```
+
+**Sources:** <!-- bib:start --> arXiv:2109.12526 (title not recorded), eq. 1 and 2, p. 9 (read directly); Consensus Values and Weighting Factors, section 6, p. 381 (read directly); Meta-analysis in clinical trials, missing (not read). Method: docs/methods/comparison.md#consensus_dersimonian_laird. <!-- bib:end -->
 
 ### consensus_mandel_paule
 
@@ -1026,6 +1044,8 @@ let (mean, u, tau2) = consensus_mandel_paule(&[10.0_f64, 12.0, 11.0], &[0.5; 3])
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+**Sources:** <!-- bib:start --> Consensus Values and Weighting Factors, eq. 1, 3, 5, 6 (read directly). Method: docs/methods/comparison.md#consensus_mandel_paule. <!-- bib:end -->
 
 ## Conformity and comparison functions in each language
 

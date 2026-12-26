@@ -336,7 +336,7 @@ class Register:
         sec = None
 
         def flush() -> None:
-            if sec and sec in self.funcs:
+            if sec and sec in self.funcs and sec not in self.withdrawn:
                 while out and out[-1] == "":
                     out.pop()
                 out.extend(["", self.sources_line(sec), ""])
