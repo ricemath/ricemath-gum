@@ -3,7 +3,8 @@
 Reads docs/bibliography/works.toml, functions.toml, first-gaps.txt, docs/missing-citations.txt,
 docs/withdrawn.txt, docs/methods/*.md and the public functions of src/*.rs.
 
-  --check  fail, with the name and what to write, when the register is wrong or a written file is old
+  --check  fail, with the name and what to write, when the register is wrong
+           or a written file is old
   --write  write works.bib, docs/pages/bibliography.md, the `# References` part of the rustdoc,
            the Sources line of docs/pages/functions.md and the line of README.md
   --root D use the folder D, not the repository (the tests use this)
@@ -79,6 +80,7 @@ class Register:
     """The data of one repository folder."""
 
     def __init__(self, root: pathlib.Path) -> None:
+        """Load the register under `root`."""
         self.root = root
         self.bib = root / "docs" / "bibliography"
 
@@ -104,13 +106,13 @@ class Register:
         return out
 
     def complete(self, name: str, seen: tuple = ()) -> bool:
-        """True when the function is complete by the rule of the README."""
+        """Return True when the function is complete by the rule of the README."""
         e = self.funcs.get(name)
         if e is None or name in seen:
             return False
         kind = e.get("kind")
         if kind == "same-as":
-            return self.complete(e.get("of", ""), seen + (name,))
+            return self.complete(e.get("of", ""), (*seen, name))
         if kind in ("definition", "derived"):
             return True
         return any(
@@ -198,7 +200,8 @@ class Register:
                 or e.get("refs")
             ):
                 bad.append(
-                    f'functions.toml [{name}]: write kind = "definition", note = "withdrawn", no refs'
+                    f"functions.toml [{name}]: write kind = "
+                    '"definition", note = "withdrawn", no refs'
                 )
             if name in self.gaps:
                 bad.append(
@@ -212,7 +215,8 @@ class Register:
         for name in sorted(set(self.public) - set(self.withdrawn)):
             if name not in self.funcs and name not in self.gaps:
                 bad.append(
-                    f"{name}: no entry in functions.toml and not in docs/missing-citations.txt; write an entry"
+                    f"{name}: no entry in functions.toml and not in "
+                    "docs/missing-citations.txt; write an entry"
                 )
             elif (
                 name in self.funcs and not self.complete(name) and name not in self.gaps
@@ -236,7 +240,8 @@ class Register:
                 )
             if name not in self.first:
                 bad.append(
-                    f"missing-citations.txt: {name} is not in first-gaps.txt; the gap list only gets shorter"
+                    f"missing-citations.txt: {name} is not in first-gaps.txt; "
+                    "the gap list only gets shorter"
                 )
         bad += [
             f"first-gaps.txt: {name} is not a public function of src/"
@@ -279,12 +284,12 @@ class Register:
         )
 
     def check_specs(self) -> list[str]:
-        """A spec citation with `work:` names a work and says no more than the register."""
+        """Check that a spec citation with `work:` says no more than the register."""
         bad = []
         for p in sorted((self.root / "spec").glob("*.yaml")):
             text = p.read_text(encoding="utf-8")
-            for block in re.split(r"\n  - source:", text)[1:]:
-                block = block.split("\nvalidation:")[0]
+            for raw in re.split(r"\n  - source:", text)[1:]:
+                block = raw.split("\nvalidation:")[0]
                 w = re.search(r"^\s+work:\s*(\S+)", block, re.MULTILINE)
                 if not w:
                     continue
@@ -294,7 +299,8 @@ class Register:
                     bad.append(f"{p.name}: citation names no work: {key}")
                 elif rd and READS.get(rd.group(1), 0) > self.best_read(key):
                     bad.append(
-                        f"{p.name}: citation of {key} says read {rd.group(1)}; the register says less"
+                        f"{p.name}: citation of {key} says read {rd.group(1)}; "
+                        "the register says less"
                     )
         return bad
 
@@ -374,7 +380,8 @@ class Register:
         out = [
             "# Bibliography",
             "",
-            "Each work, the functions that use it and what was read. Written by `tools/bibliography.py --write`.",
+            "Each work, the functions that use it and what was read. "
+            "Written by `tools/bibliography.py --write`.",
             "",
         ]
         for key, uses in self.users().items():
@@ -400,10 +407,11 @@ class Register:
         """Return the `# References` lines of one function."""
         e = self.funcs[name]
         lines = ["", "# References", "", B0, f"Method: `{e['method']}`", ""]
-        for r in e.get("refs", []):
-            lines.append(
-                f"- `{self.cite(r['work'])}` `{r.get('locator')}`: {r.get('role')}; {self.words(r)}."
-            )
+        lines.extend(
+            f"- `{self.cite(r['work'])}` `{r.get('locator')}`: "
+            f"{r.get('role')}; {self.words(r)}."
+            for r in e.get("refs", [])
+        )
         if name in self.gaps:
             lines += ["", f"Source gap: `{self.gaps[name]}`."]
         lines.append(B1)
@@ -491,7 +499,8 @@ class Register:
         done = sum(1 for n in self.public if self.complete(n))
         return (
             f"{B0}\nSources: {done} of {total} public functions show a complete source and method; "
-            f"the others are in the gap list. See [docs/pages/bibliography.md](docs/pages/bibliography.md).\n{B1}"
+            "the others are in the gap list. "
+            f"See [docs/pages/bibliography.md](docs/pages/bibliography.md).\n{B1}"
         )
 
     def readme_text(self, text: str) -> str:
@@ -545,7 +554,8 @@ def main(argv: list[str]) -> int:
             old = p.read_text(encoding="utf-8") if p.exists() else None
             if old != t:
                 bad.append(
-                    f"{p.relative_to(root)}: differs from what --write gives; run tools/bibliography.py --write"
+                    f"{p.relative_to(root)}: differs from what --write gives; "
+                    "run tools/bibliography.py --write"
                 )
         for b in bad:
             print(f"bibliography: {b}")
