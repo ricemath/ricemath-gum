@@ -171,8 +171,9 @@ fn between<T: Float>(a: T, b: T, nu: T) -> Result<T, Error> {
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/conformity.md#conformity_probability
-/// - JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment. missing: see-also; not read.
+/// Method: `docs/methods/conformity.md#conformity_probability`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn conformity_probability<T: Float>(y: T, u: T, nu: T, lower: T, upper: T) -> Result<T, Error> {
     if !y.is_finite() {
@@ -219,8 +220,9 @@ pub fn conformity_probability<T: Float>(y: T, u: T, nu: T, lower: T, upper: T) -
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/conformity.md#nonconformance_probability
-/// - JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment. missing: see-also; not read.
+/// Method: `docs/methods/conformity.md#nonconformance_probability`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn nonconformance_probability<T: Float>(
     y: T,
@@ -298,8 +300,9 @@ fn upper_root<T: Float>(lower: T, upper: T, u: T, p: T) -> Result<T, Error> {
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/conformity.md#acceptance_limits
-/// - JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment. missing: see-also; not read.
+/// Method: `docs/methods/conformity.md#acceptance_limits`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn acceptance_limits<T: Float>(
     lower: T,
@@ -361,8 +364,9 @@ pub fn acceptance_limits<T: Float>(
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/conformity.md#guard_band_simple
-/// - JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment. missing: see-also; not read.
+/// Method: `docs/methods/conformity.md#guard_band_simple`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn guard_band_simple<T: Float>(expanded_uncertainty: T, multiplier: T) -> Result<T, Error> {
     if !expanded_uncertainty.is_finite() || expanded_uncertainty < T::ZERO {
@@ -410,8 +414,9 @@ pub fn guard_band_simple<T: Float>(expanded_uncertainty: T, multiplier: T) -> Re
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/conformity.md#acceptance_limits_guarded
-/// - JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment. missing: see-also; not read.
+/// Method: `docs/methods/conformity.md#acceptance_limits_guarded`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn acceptance_limits_guarded<T: Float>(lower: T, upper: T, w: T) -> Result<(T, T), Error> {
     limits(lower, upper)?;
@@ -460,8 +465,9 @@ pub fn acceptance_limits_guarded<T: Float>(lower: T, upper: T, w: T) -> Result<(
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/conformity.md#decision
-/// - JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment. missing: see-also; not read.
+/// Method: `docs/methods/conformity.md#decision`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn decision<T: Float>(
     y: T,
@@ -526,8 +532,9 @@ pub fn decision<T: Float>(
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/conformity.md#measurement_capability_index
-/// - JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment. missing: see-also; not read.
+/// Method: `docs/methods/conformity.md#measurement_capability_index`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn measurement_capability_index<T: Float>(lower: T, upper: T, u: T) -> Result<T, Error> {
     if !lower.is_finite() || !upper.is_finite() || lower >= upper {
@@ -571,8 +578,9 @@ pub fn measurement_capability_index<T: Float>(lower: T, upper: T, u: T) -> Resul
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/conformity.md#test_uncertainty_ratio
-/// - JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment. missing: see-also; not read.
+/// Method: `docs/methods/conformity.md#test_uncertainty_ratio`
+///
+/// - `JCGM (2012). JCGM 106:2012, The role of measurement uncertainty in conformity assessment.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn test_uncertainty_ratio<T: Float>(
     lower: T,

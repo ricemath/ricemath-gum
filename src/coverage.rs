@@ -171,8 +171,9 @@ pub fn coverage_probability_trapezoidal<T: Float>(k: T, beta: T) -> Result<T, Er
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/coverage.md#coverage_factor_arcsine
-/// - JCGM (2008). JCGM 100:2008. missing: see-also; not read.
+/// Method: `docs/methods/coverage.md#coverage_factor_arcsine`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn coverage_factor_arcsine<T: Float>(p: T) -> Result<T, Error> {
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
@@ -241,8 +242,9 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/coverage.md#coverage_factor
-/// - JCGM (2008). JCGM 100:2008. missing: see-also; not read.
+/// Method: `docs/methods/coverage.md#coverage_factor`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error> {
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
@@ -306,8 +308,9 @@ pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error> {
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/coverage.md#expanded_uncertainty
-/// - JCGM (2008). JCGM 100:2008. missing: see-also; not read.
+/// Method: `docs/methods/coverage.md#expanded_uncertainty`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error> {
     if !u_c.is_finite() || u_c < T::ZERO {
@@ -365,8 +368,9 @@ pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error> {
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/coverage.md#coverage_probability
-/// - JCGM (2008). JCGM 100:2008. missing: see-also; not read.
+/// Method: `docs/methods/coverage.md#coverage_probability`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn coverage_probability<T: Float>(k: T, nu: T) -> Result<T, Error> {
     if k.is_nan() || k < T::ZERO {

@@ -129,9 +129,11 @@ pub struct Budget<T> {
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/budget.md#uncertainty_budget
-/// - JCGM (2008). JCGM 100:2008. missing: formula; not read.
-/// Source gap: source not read: locator missing, read none.
+/// Method: `docs/methods/budget.md#uncertainty_budget`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
+///
+/// Source gap: `source not read: locator missing, read none`.
 /// <!-- bib:end -->
 pub fn uncertainty_budget<T: Float, M: Model<T>>(
     model: &M,
@@ -206,8 +208,9 @@ pub fn uncertainty_budget<T: Float, M: Model<T>>(
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/budget.md#uncertainty_contributions
-/// - JCGM (2008). JCGM 100:2008. missing: formula; not read.
+/// Method: `docs/methods/budget.md#uncertainty_contributions`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
 /// <!-- bib:end -->
 pub fn uncertainty_contributions<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> Result<T, Error> {
     check_contributions(c, u, out)?;
@@ -241,8 +244,9 @@ pub fn uncertainty_contributions<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> R
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/budget.md#contribution_shares
-/// - JCGM (2008). JCGM 100:2008. missing: formula; not read.
+/// Method: `docs/methods/budget.md#contribution_shares`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
 /// <!-- bib:end -->
 pub fn contribution_shares<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> Result<T, Error> {
     check_contributions(c, u, out)?;
@@ -300,8 +304,9 @@ fn check_contributions<T: Float>(c: &[T], u: &[T], out: &[T]) -> Result<(), Erro
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/budget.md#relative_uncertainty_power_model
-/// - JCGM (2008). JCGM 100:2008. missing: formula; not read.
+/// Method: `docs/methods/budget.md#relative_uncertainty_power_model`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
 /// <!-- bib:end -->
 pub fn relative_uncertainty_power_model<T: Float>(p: &[T], x: &[T], u: &[T]) -> Result<T, Error> {
     crate::error::check_not_empty("p", p)?;

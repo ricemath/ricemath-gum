@@ -80,8 +80,9 @@ use crate::{Error, Float};
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/normal.md#normal_cdf
-/// - JCGM (2008). JCGM 100:2008. missing: see-also; not read.
+/// Method: `docs/methods/normal.md#normal_cdf`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
     if z.is_nan() {
@@ -138,8 +139,9 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/normal.md#normal_quantile
-/// - JCGM (2008). JCGM 100:2008. missing: see-also; not read.
+/// Method: `docs/methods/normal.md#normal_quantile`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {

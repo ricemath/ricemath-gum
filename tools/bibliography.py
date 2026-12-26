@@ -56,8 +56,11 @@ def public_functions(src: pathlib.Path) -> dict[str, str]:
 
 def slug(heading: str) -> str:
     """Return the anchor of a heading text."""
-    s = re.sub(r"[^a-z0-9 _-]", "", heading.lower().replace("`", ""))
-    return s.strip().replace(" ", "-")
+    return (
+        re.sub(r"[^a-z0-9 _-]", "", heading.lower().replace("`", ""))
+        .strip()
+        .replace(" ", "-")
+    )
 
 
 def anchors(path: pathlib.Path) -> set[str]:
@@ -119,15 +122,46 @@ class Register:
 
     def check(self) -> list[str]:
         """Return the faults of the register."""
+        return (
+            self.check_works()
+            + self.check_funcs()
+            + self.check_withdrawn()
+            + self.check_coverage()
+            + self.check_lists()
+            + self.check_specs()
+        )
+
+    def check_works(self) -> list[str]:
+        """Return the faults of works.toml."""
         bad: list[str] = []
         for key, w in self.works.items():
             if w.get("kind") not in WORK_KINDS:
                 bad.append(
                     f"works.toml [{key}]: kind must be one of {sorted(WORK_KINDS)}"
                 )
-            for f in ("authors", "title", "year", "checked"):
-                if f not in w:
-                    bad.append(f"works.toml [{key}]: write `{f}`")
+            bad += [
+                f"works.toml [{key}]: write `{f}`"
+                for f in ("authors", "title", "year", "checked")
+                if f not in w
+            ]
+        return bad
+
+    def check_method(self, name: str, e: dict) -> list[str]:
+        """Return the faults of the method link of one entry."""
+        m = re.fullmatch(r"(docs/methods/[\w.-]+\.md)#(.+)", e.get("method", ""))
+        if not m:
+            return [
+                f'functions.toml [{name}]: write method = "docs/methods/<module>.md#<heading>"'
+            ]
+        if slug(m.group(2)) not in anchors(self.root / m.group(1)):
+            return [
+                f"functions.toml [{name}]: heading #{m.group(2)} is missing in {m.group(1)}"
+            ]
+        return []
+
+    def check_funcs(self) -> list[str]:
+        """Return the faults of each entry of functions.toml."""
+        bad: list[str] = []
         for name, e in self.funcs.items():
             if name not in self.public:
                 bad.append(f"functions.toml [{name}]: no such public function in src/")
@@ -145,18 +179,14 @@ class Register:
                 continue
             if name in self.withdrawn:
                 continue
-            method = e.get("method", "")
-            m = re.fullmatch(r"(docs/methods/[\w.-]+\.md)#(.+)", method)
-            if not m:
-                bad.append(
-                    f'functions.toml [{name}]: write method = "docs/methods/<module>.md#<heading>"'
-                )
-            elif slug(m.group(2)) not in anchors(self.root / m.group(1)):
-                bad.append(
-                    f"functions.toml [{name}]: heading #{m.group(2)} is missing in {m.group(1)}"
-                )
+            bad += self.check_method(name, e)
             for r in e.get("refs", []):
                 bad += self.check_ref(name, r)
+        return bad
+
+    def check_withdrawn(self) -> list[str]:
+        """Return the faults of the withdrawn names."""
+        bad: list[str] = []
         for name in self.withdrawn:
             e = self.funcs.get(name)
             if name not in self.public:
@@ -174,9 +204,12 @@ class Register:
                 bad.append(
                     f"missing-citations.txt: {name} is withdrawn: remove it from the gap list"
                 )
-        for name in sorted(self.public):
-            if name in self.withdrawn:
-                continue
+        return bad
+
+    def check_coverage(self) -> list[str]:
+        """Return the faults of entries against the gap list."""
+        bad: list[str] = []
+        for name in sorted(set(self.public) - set(self.withdrawn)):
             if name not in self.funcs and name not in self.gaps:
                 bad.append(
                     f"{name}: no entry in functions.toml and not in docs/missing-citations.txt; write an entry"
@@ -191,6 +224,11 @@ class Register:
                 bad.append(
                     f"{name}: complete; remove it from docs/missing-citations.txt"
                 )
+        return bad
+
+    def check_lists(self) -> list[str]:
+        """Return the faults of the gap list and first-gaps.txt."""
+        bad: list[str] = []
         for name in self.gaps:
             if name not in self.public:
                 bad.append(
@@ -200,10 +238,11 @@ class Register:
                 bad.append(
                     f"missing-citations.txt: {name} is not in first-gaps.txt; the gap list only gets shorter"
                 )
-        for name in self.first:
-            if name not in self.public:
-                bad.append(f"first-gaps.txt: {name} is not a public function of src/")
-        bad += self.check_specs()
+        bad += [
+            f"first-gaps.txt: {name} is not a public function of src/"
+            for name in self.first
+            if name not in self.public
+        ]
         return bad
 
     def check_ref(self, name: str, r: dict) -> list[str]:
@@ -360,13 +399,13 @@ class Register:
     def rustdoc_block(self, name: str, indent: str) -> list[str]:
         """Return the `# References` lines of one function."""
         e = self.funcs[name]
-        lines = ["", "# References", "", B0, f"Method: {e['method']}"]
+        lines = ["", "# References", "", B0, f"Method: `{e['method']}`", ""]
         for r in e.get("refs", []):
             lines.append(
-                f"- {self.cite(r['work'])} {r.get('locator')}: {r.get('role')}; {self.words(r)}."
+                f"- `{self.cite(r['work'])}` `{r.get('locator')}`: {r.get('role')}; {self.words(r)}."
             )
         if name in self.gaps:
-            lines.append(f"Source gap: {self.gaps[name]}.")
+            lines += ["", f"Source gap: `{self.gaps[name]}`."]
         lines.append(B1)
         return [(indent + "///" + (" " + ln if ln else "")) for ln in lines]
 
@@ -398,9 +437,9 @@ class Register:
                 name = (
                     m.group(2)
                     if not m.group(1)
-                    else (f"{cur}::{m.group(2)}" if cur else None)
+                    else (f"{cur}::{m.group(2)}" if cur else "")
                 )
-                e = self.funcs.get(name or "")
+                e = self.funcs.get(name)
                 if e and e.get("kind") != "same-as" and name not in self.withdrawn:
                     k = len(out)
                     while k > 0 and out[k - 1].lstrip().startswith("#["):

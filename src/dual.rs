@@ -226,8 +226,9 @@ impl<T: Float> Scalar<T> for Dual<T> {
 /// # References
 ///
 /// <!-- bib:start -->
-/// Method: docs/methods/dual.md#sensitivity_coefficients
-/// - JCGM (2008). JCGM 100:2008. missing: see-also; not read.
+/// Method: `docs/methods/dual.md#sensitivity_coefficients`
+///
+/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn sensitivity_coefficients<T: Float, M: Model<T>>(
     model: &M,
