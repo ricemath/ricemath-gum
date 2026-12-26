@@ -36,7 +36,7 @@ func cvErrorMatches(want string, err error) bool {
 	return false
 }
 
-func cvRun(name string, a []float64) ([]float64, string, error) {
+func cvRun(name string, a []float64) (values []float64, text string, err error) {
 	one := func(v float64, err error) ([]float64, string, error) { return []float64{v}, "", err }
 	two := func(x, y float64, err error) ([]float64, string, error) { return []float64{x, y}, "", err }
 	switch name {
@@ -174,7 +174,10 @@ func TestComparisonReplay(t *testing.T) {
 			continue
 		}
 		f := strings.Split(line, "\t")
-		idx, _ := strconv.Atoi(f[4])
+		idx, convErr := strconv.Atoi(f[4])
+		if convErr != nil {
+			t.Fatalf("bad index %q: %v", f[4], convErr)
+		}
 		got, err := cvCompare(f[0], f[1], cvNums(t, f[2], ","), cvNums(t, f[3], ","), idx)
 		if f[5] != "-" {
 			errs++
@@ -223,13 +226,21 @@ func TestConformityComparisonInvalidInput(t *testing.T) {
 }
 
 func ExampleEnNumber() {
-	en, _ := EnNumber(10.3, 0.2, 10.0, 0.1)
+	en, err := EnNumber(10.3, 0.2, 10.0, 0.1)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 	fmt.Printf("%.6f\n", en)
 	// Output: 1.341641
 }
 
 func ExampleConformityProbability() {
-	p, _ := ConformityProbability(0.0, 1.0, math.Inf(1), -2.0, 2.0)
+	p, err := ConformityProbability(0.0, 1.0, math.Inf(1), -2.0, 2.0)
+	if err != nil {
+		fmt.Println(err)
+		return
+	}
 	fmt.Printf("%.6f\n", p)
 	// Output: 0.954500
 }

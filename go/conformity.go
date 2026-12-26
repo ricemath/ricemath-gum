@@ -314,13 +314,19 @@ var (
 )
 
 func confRejected[T Float](eta, aLower, aUpper, uM T) T {
-	a, _ := NormalCdf((aLower - eta) / uM)
-	b, _ := NormalCdf(-(aUpper - eta) / uM)
+	a, errA := NormalCdf((aLower - eta) / uM)
+	b, errB := NormalCdf(-(aUpper - eta) / uM)
+	if errA != nil || errB != nil {
+		return T(math.NaN())
+	}
 	return a + b
 }
 
 func confAccepted[T Float](eta, aLower, aUpper, uM T) T {
-	p, _ := confBetween((aLower-eta)/uM, (aUpper-eta)/uM, T(math.Inf(1)))
+	p, err := confBetween((aLower-eta)/uM, (aUpper-eta)/uM, T(math.Inf(1)))
+	if err != nil {
+		return T(math.NaN())
+	}
 	return p
 }
 
@@ -336,12 +342,12 @@ func confPanels[T Float](from, to, h T, g0, f func(T) T) (T, error) {
 	width := (to - from) / n
 	var total T
 	for k := T(0); k < n; k++ {
-		centre := from + (k+0.5)*width
+		center := from + (k+0.5)*width
 		half := width * 0.5
 		var sum T
 		for i, x := range confNodes {
 			d := half * T(x)
-			p, m := centre+d, centre-d
+			p, m := center+d, center-d
 			sum += T(confWeights[i]) * (g0(p)*f(p) + g0(m)*f(m))
 		}
 		total += sum * half

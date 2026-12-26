@@ -30,15 +30,38 @@ def _limit(value: float | None) -> float:
     return math.nan if value is None else value
 
 
-def _bind(name: str, real: type, args: list[type], out: type) -> Callable[..., int]:
+def _bind(name: str, args: list[type], out: type) -> Callable[..., int]:
     function = getattr(_native.LIB, name)
     function.argtypes, function.restype = [*args, _P(out), _DETAIL], ctypes.c_int32
     return function
 
 
-def _scalars(name: str, count: int, width: int, f32: bool) -> Callable[..., tuple[float, ...]]:
+_POS = inspect.Parameter.POSITIONAL_OR_KEYWORD
+_RISK = inspect.Signature(
+    [
+        inspect.Parameter(n, _POS)
+        for n in ("y0", "u0", "lower", "upper", "a_lower", "a_upper", "u_m")
+    ]
+)
+_DECISION = inspect.Signature(
+    [
+        *(inspect.Parameter(n, _POS) for n in ("y", "u", "lower", "upper")),
+        inspect.Parameter("rule", _POS, default="simple"),
+        inspect.Parameter("parameter", _POS, default=0.0),
+    ]
+)
+
+
+def _bound(signature: inspect.Signature, args: tuple, kwargs: dict) -> tuple:
+    """Bind a call to a signature (positional or keyword) and return all values in order."""
+    bound = signature.bind(*args, **kwargs)
+    bound.apply_defaults()
+    return tuple(bound.arguments.values())
+
+
+def _scalars(name: str, count: int, width: int, *, f32: bool) -> Callable[..., tuple[float, ...]]:
     real = ctypes.c_float if f32 else ctypes.c_double
-    function = _bind(f"rm_gum_{name}{'_f32' if f32 else ''}", real, [real] * count, real)
+    function = _bind(f"rm_gum_{name}{'_f32' if f32 else ''}", [real] * count, real)
 
     def call(*args: float) -> tuple[float, ...]:
         out, detail = (real * width)(), _native.Detail()
@@ -48,10 +71,10 @@ def _scalars(name: str, count: int, width: int, f32: bool) -> Callable[..., tupl
     return call
 
 
-def _slices(name: str, f32: bool, *, index: bool = False) -> Callable[..., tuple[float, ...]]:
+def _slices(name: str, *, f32: bool, index: bool = False) -> Callable[..., tuple[float, ...]]:
     real = ctypes.c_float if f32 else ctypes.c_double
     args = [_P(real), _SIZE, _P(real), _SIZE] + ([_SIZE] if index else [])
-    function = _bind(f"rm_gum_{name}{'_f32' if f32 else ''}", real, args, real)
+    function = _bind(f"rm_gum_{name}{'_f32' if f32 else ''}", args, real)
 
     def call(
         values: Sequence[float], uncertainties: Sequence[float], *rest: int,
@@ -65,11 +88,11 @@ def _slices(name: str, f32: bool, *, index: bool = False) -> Callable[..., tuple
     return call
 
 
-def _make(f32: bool) -> dict[str, Callable[..., object]]:
+def _make(*, f32: bool) -> dict[str, Callable[..., object]]:
     sfx = "_f32" if f32 else ""
     real = ctypes.c_float if f32 else ctypes.c_double
     one = {
-        n: _scalars(n, c, 1, f32)
+        n: _scalars(n, c, 1, f32=f32)
         for n, c in (
             ("conformity_probability", 5),
             ("nonconformance_probability", 5),
@@ -85,25 +108,18 @@ def _make(f32: bool) -> dict[str, Callable[..., object]]:
         )
     }
     two = {
-        n: _scalars(n, c, 2, f32)
+        n: _scalars(n, c, 2, f32=f32)
         for n, c in (("acceptance_limits", 4), ("acceptance_limits_guarded", 3))
     }
     three = {
-        n: _scalars(n, c, 3, f32)
+        n: _scalars(n, c, 3, f32=f32)
         for n, c in (("degree_of_equivalence", 5), ("pairwise_degree_of_equivalence", 4))
     }
-    decide = _bind(
-        f"rm_gum_conformity_decision{sfx}",
-        real,
-        [real] * 4 + [ctypes.c_int32, real, _P(ctypes.c_int32)],
-        real,
-    )
-    classify = _bind(f"rm_gum_score_class{sfx}", real, [real, ctypes.c_int32], ctypes.c_int32)
     chi, dl, mp = (
-        _slices(n, f32)
+        _slices(n, f32=f32)
         for n in ("consistency_chi_square", "consensus_dersimonian_laird", "consensus_mandel_paule")
     )
-    to_mean = _slices("degree_of_equivalence_to_weighted_mean", f32, index=True)
+    to_mean = _slices("degree_of_equivalence_to_weighted_mean", f32=f32, index=True)
 
     def conformity_probability(
         y: float, u: float, nu: float, lower: float | None, upper: float | None,
@@ -116,29 +132,16 @@ def _make(f32: bool) -> dict[str, Callable[..., object]]:
         return one["nonconformance_probability"](y, u, nu, _limit(lower), _limit(upper))[0]
 
     def risk(name: str) -> Callable[..., float]:
-        def call(
-            y0: float,
-            u0: float,
-            lower: float | None,
-            upper: float | None,
-            a_lower: float | None,
-            a_upper: float | None,
-            u_m: float,
-        ) -> float:
-            args = (y0, u0, _limit(lower), _limit(upper), _limit(a_lower), _limit(a_upper), u_m)
-            return one[name](*args)[0]
+        def call(*args: float | None, **kwargs: float | None) -> float:
+            y0, u0, lower, upper, a_lower, a_upper, u_m = _bound(_RISK, args, kwargs)
+            values = (y0, u0, _limit(lower), _limit(upper), _limit(a_lower), _limit(a_upper), u_m)
+            return one[name](*values)[0]
 
         return call
 
-    def decision(
-        y: float,
-        u: float,
-        lower: float | None,
-        upper: float | None,
-        rule: str = "simple",
-        parameter: float = 0.0,
-    ) -> tuple[str, float]:
+    def decision(*args: object, **kwargs: object) -> tuple[str, float]:
         """Return ("accept" or "reject", the conformity probability)."""
+        y, u, lower, upper, rule, parameter = _bound(_DECISION, args, kwargs)
         if rule not in RULES:
             msg = f"rule must be one of {sorted(RULES)}"
             raise ValueError(msg)
@@ -168,13 +171,10 @@ def _make(f32: bool) -> dict[str, Callable[..., object]]:
         q, dof, p = chi(values, uncertainties)
         return q, round(dof), p
 
-    del decide, classify
     return {
         "conformity_probability": conformity_probability,
         "nonconformance_probability": nonconformance_probability,
-        "acceptance_limits": lambda lower, upper, u, min_probability: two["acceptance_limits"](
-            lower, upper, u, min_probability,
-        ),
+        "acceptance_limits": two["acceptance_limits"],
         "guard_band_simple": lambda expanded_uncertainty, multiplier: one["guard_band_simple"](
             expanded_uncertainty, multiplier,
         )[0],
@@ -204,6 +204,7 @@ def _make(f32: bool) -> dict[str, Callable[..., object]]:
 
 # Parameter names of the wrappers that take positional arguments, for `help` and `inspect`.
 _NAMES = {
+    "acceptance_limits": ("lower", "upper", "u", "min_probability"),
     "acceptance_limits_guarded": ("lower", "upper", "w"),
     "en_number": ("x", "expanded_u_x", "x_ref", "expanded_u_ref"),
     "zeta_score": ("x", "u_x", "x_ref", "u_ref"),
@@ -218,6 +219,9 @@ _NAMES = {
 
 
 def _named(name: str, function: Callable[..., object]) -> Callable[..., object]:
+    explicit = {"decision": _DECISION, "consumer_risk": _RISK, "producer_risk": _RISK}
+    if name in explicit:
+        function.__dict__["__signature__"] = explicit[name]
     if name in _NAMES:
         kind = inspect.Parameter.POSITIONAL_OR_KEYWORD
         signature = inspect.Signature([inspect.Parameter(n, kind) for n in _NAMES[name]])
