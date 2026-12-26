@@ -184,6 +184,9 @@ package body Ricemath_Gum.Budget is
    end Contribution_Shares;
 
    function Power_Model_Inputs
+     (P, X, U : N.Real_Array) return N.Real_Result;
+
+   function Power_Model_Inputs
      (P, X, U : N.Real_Array) return N.Real_Result is
    begin
       if P'Length = 0 then
