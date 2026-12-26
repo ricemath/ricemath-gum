@@ -397,7 +397,8 @@ def main(argv: list[str]) -> int:
         return 0
     if "--check" in argv:
         bad = reg.check()
-        for p, t in reg.outputs().items():
+        # the written files are compared only when the register itself is right
+        for p, t in (reg.outputs().items() if not bad else []):
             old = p.read_text(encoding="utf-8") if p.exists() else None
             if old != t:
                 bad.append(f"{p.relative_to(root)}: differs from what --write gives; run tools/bibliography.py --write")
