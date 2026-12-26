@@ -47,3 +47,4 @@ source text was read, so no page or equation is named.
 | mpmath 1.3.0, sympy 1.14.0, numpy 2.3.5, scipy 1.16.3 | test values and symbolic derivatives; no package source code was read | missing in the specs | none |
 
 See `NOTICE` for third-party notices.
+| https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf | 2026-12-26 | 41bbf068fbc0d7986c98691b2d1af6680cb3044f6a1a89b3560933ed9ef9626c | not kept: docs/sources/jcgm/JCGM_100_2008_E.pdf |
