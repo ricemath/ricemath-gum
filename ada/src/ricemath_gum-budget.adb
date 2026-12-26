@@ -183,13 +183,8 @@ package body Ricemath_Gum.Budget is
       return Uc;
    end Contribution_Shares;
 
-   function Relative_Uncertainty_Power_Model
-     (P, X, U : N.Real_Array) return N.Real_Result
-   is
-      function Term (I : Natural) return Real
-      is (abs (P (P'First + I) * U (U'First + I) / X (X'First + I)));
-      M, Sum, T : Real := 0.0;
-      Check     : Real_Result;
+   function Power_Model_Inputs
+     (P, X, U : N.Real_Array) return N.Real_Result is
    begin
       if P'Length = 0 then
          return R_Of.Fail ("p", "must hold at least one value");
@@ -206,6 +201,21 @@ package body Ricemath_Gum.Budget is
       elsif not (for all V of U => R_Of.Finite (V) and then V >= 0.0) then
          return
            R_Of.Fail ("u", "each value must be finite and at least 0");
+      end if;
+      return R_Of.Success_Of (0.0);
+   end Power_Model_Inputs;
+
+   function Relative_Uncertainty_Power_Model
+     (P, X, U : N.Real_Array) return N.Real_Result
+   is
+      function Term (I : Natural) return Real
+      is (abs (P (P'First + I) * U (U'First + I) / X (X'First + I)));
+      M, Sum, T : Real := 0.0;
+      Check     : Real_Result;
+   begin
+      Check := Power_Model_Inputs (P, X, U);
+      if Check.Kind /= Success then
+         return Check;
       end if;
       for I in 0 .. P'Length - 1 loop
          Check := R_Of.Value_Of (Term (I));
