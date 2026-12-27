@@ -11,9 +11,9 @@ fixture: values.tsv second_order_standard_uncertainty
 formula: "u_c^2 = sum_i c_i^2 u_i^2 + sum_i sum_j (f_ij^2 / 2 + c_i f_ijj) u_i^2 u_j^2"
 range_note: "x non-empty, finite (InvalidInput x); u length n, finite >= 0 (InvalidInput u); work length n (InvalidInput work); NoValue for a negative total"
 citations:
-  - source: "JCGM 100:2008, Evaluation of measurement data - Guide to the expression of uncertainty in measurement (GUM); free from the BIPM; not read in the seed session"
-    locator: "missing"
-    read: none
+  - source: "JCGM 100:2008, GUM; free from the BIPM; read directly on 2026-12-27"
+    locator: "5.1.2, note following eq. (10), p. 19"
+    read: direct
 validation:
   - route: O
     what: "sympy derivatives at 60 digits (route S: mpmath.diff derivatives); the error rows"

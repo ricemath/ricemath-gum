@@ -95,9 +95,7 @@ use crate::{Float, Model};
 /// <!-- bib:start -->
 /// Method: `docs/methods/second_order.md#second_order_standard_uncertainty`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
-///
-/// Source gap: `source not read: locator missing, read none`.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `5.1.2, note following eq. (10), p. 19`: formula; read directly.
 /// <!-- bib:end -->
 pub fn second_order_standard_uncertainty<T: Float, M: Model<T>>(
     model: &M,

@@ -82,7 +82,7 @@ use crate::{Error, Float};
 /// <!-- bib:start -->
 /// Method: `docs/methods/normal.md#normal_cdf`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
     if z.is_nan() {
@@ -141,7 +141,7 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
 /// <!-- bib:start -->
 /// Method: `docs/methods/normal.md#normal_quantile`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {

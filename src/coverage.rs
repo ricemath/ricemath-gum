@@ -173,7 +173,7 @@ pub fn coverage_probability_trapezoidal<T: Float>(k: T, beta: T) -> Result<T, Er
 /// <!-- bib:start -->
 /// Method: `docs/methods/coverage.md#coverage_factor_arcsine`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn coverage_factor_arcsine<T: Float>(p: T) -> Result<T, Error> {
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
@@ -244,7 +244,7 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
 /// <!-- bib:start -->
 /// Method: `docs/methods/coverage.md#coverage_factor`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `G.3.2, eqs. (G.1a)-(G.1d), p. 72; G.3.4 and note, p. 73`: see-also; read directly.
 /// <!-- bib:end -->
 pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error> {
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
@@ -310,7 +310,7 @@ pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error> {
 /// <!-- bib:start -->
 /// Method: `docs/methods/coverage.md#expanded_uncertainty`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `6.2.1, eq. (18), p. 23; G.3.2, eq. (G.1d), p. 72`: see-also; read directly.
 /// <!-- bib:end -->
 pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error> {
     if !u_c.is_finite() || u_c < T::ZERO {
@@ -370,7 +370,7 @@ pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error> {
 /// <!-- bib:start -->
 /// Method: `docs/methods/coverage.md#coverage_probability`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `G.3.2, eq. (G.1a), p. 72; G.3.4 note, p. 73`: see-also; read directly.
 /// <!-- bib:end -->
 pub fn coverage_probability<T: Float>(k: T, nu: T) -> Result<T, Error> {
     if k.is_nan() || k < T::ZERO {

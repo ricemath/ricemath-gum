@@ -16,20 +16,25 @@ Steps of the code:
 4. `d = 0` (every `nu_i` infinite): `+inf`. Otherwise `(s * s) / d`; an overflow gives `NoValue`.
 The scaled form equals the equation above because the factor `m^4` cancels in the ratio. It avoids overflow of
 `t_i^4`. Errors: `InvalidInput` (names `c`, `u`, `nu`), `NoValue`.
-Source: the formula is the Welch-Satterthwaite formula. Nobody read the papers or the GUM, so the gap stays.
+
+Source: JCGM 100:2008, G.4.1, eq. (G.2b), p. 73 (read directly). JCGM 100 was read directly. The Welch and Satterthwaite papers remain unread; their individual references retain missing locators. Equivalent scaled form of eq. (G.2b): dividing each |c_i| u_i by its maximum cancels the fourth power of that maximum from numerator and denominator.
 
 ## type_b_degrees_of_freedom
 
 Calculates `nu = 1 / (2 r^2)` for the relative uncertainty `r = Delta u / u` of a standard uncertainty `u` (`r` is
 dimensionless). Steps: check `r` is finite and `>= 0` (else `InvalidInput`, name `relative_uncertainty`); `r = 0`
 gives `+inf` (an exactly known `u`); otherwise `1 / (2 * (r * r))`; a result above the largest value of the type
-gives `NoValue`. Source: the relation is taken from the spec; nobody read the GUM, so the gap stays.
+gives `NoValue`.
+
+Source: JCGM 100:2008, G.4.2, eq. (G.3), p. 74; G.4.3, p. 74 (read directly). Equation (G.3) is an approximate assignment based on the judged relative uncertainty of the standard uncertainty, not an exact statistical identity. The code evaluates 1/(2 r^2) directly, with infinity at r = 0. Equation (G.3) presents the relation as an approximation; G.4.3 gives the infinite-degrees-of-freedom limit.
 
 ## type_b_rectangular
 
 Calculates `u = a / sqrt(3)` for the half-width `a >= 0` (the unit of the quantity). Derivation: the uniform density
 on `[-a, a]` is `1/(2a)`, so `Var(X) = (1/(2a)) * integral from -a to a of x^2 dx = a^2/3` and `u = sqrt(Var(X))`.
 Steps: check `a` finite and `>= 0` (`InvalidInput`, name `half_width`); `a / sqrt(3)`. `a = 0` gives 0.
+
+Source: JCGM 100:2008, 4.3.7, eq. (7), p. 13 (read directly). The variance is derived in the method section from the density; the work is not needed for the result.
 
 ## type_b_triangular
 
@@ -38,11 +43,15 @@ Calculates `u = a / sqrt(6)` for the symmetric triangular density on `[-a, a]`. 
 `integral from 0 to a of x^2 (a - x) dx = a^4/3 - a^4/4 = a^4/12`, giving `Var(X) = 2 a^4 / (12 a^2) = a^2/6`. Steps: check
 `half_width`; `a / sqrt(6)`. Error: `InvalidInput`.
 
+Source: JCGM 100:2008, 4.3.9, eq. (9b), p. 14 (read directly). The variance is derived in the method section from the density; the work is not needed for the result.
+
 ## type_b_arcsine
 
 Calculates `u = a / sqrt(2)` for the arcsine density `1/(pi sqrt(a^2 - x^2))` on `(-a, a)`. Derivation: with
 `x = a sin(theta)`, `theta` uniform on `(-pi/2, pi/2)`, `Var(X) = a^2 * mean of sin^2(theta) = a^2/2`. Steps: check
 `half_width`; `a / sqrt(2)`. Error: `InvalidInput`.
+
+Source: JCGM 100:2008, H.1.3.4, unnumbered equation for u(Delta), p. 82 (read directly). H.1.3.4 gives a numerical amplitude divided by sqrt(2); the code applies that relation to any nonnegative half-width. The general variance is derived in the method section.
 
 ## type_b_trapezoidal
 
@@ -53,6 +62,8 @@ a^2 (1 + beta^2)/6`. Checks: `beta = 0` gives `a^2/6` (triangular), `beta = 1` g
 Steps: check `half_width`, then `beta` finite in `[0, 1]`; `a * sqrt((1 + beta*beta)/6)`. Errors: `InvalidInput`
 (names `half_width`, `beta`).
 
+Source: JCGM 100:2008, 4.3.9, eq. (9a) and note 2, p. 14 (read directly). The variance is derived in the method section from the density; the work is not needed for the result.
+
 ## type_b_curvilinear_trapezoidal
 
 Calculates `u = a sqrt(1/3 + (d/a)^2/9)` for a rectangular density whose half-width `A` is uniform on
@@ -60,3 +71,5 @@ Calculates `u = a sqrt(1/3 + (d/a)^2/9)` for a rectangular density whose half-wi
 `[a - d, a + d]`. So `Var(X) = a^2/3 + d^2/9`. Steps: check `half_width`, then `d` finite in `[0, a]`; `a = 0` gives 0;
 otherwise `r = d/a` and `a * sqrt(1/3 + r*r/9)`. The scaled form avoids squaring large or tiny widths.
 Errors: `InvalidInput` (names `half_width`, `d`).
+
+JCGM 100 does not provide the variance a^2/3 + d^2/9 for a uniformly uncertain rectangular half-width. The fixed trapezoid and its convolution in 4.3.9, p. 14 are a different model. The required mixture variance is derived in the method section.

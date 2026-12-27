@@ -11,3 +11,5 @@ one evaluation of the model on duals gives the derivative exactly (no step size,
 empty, finite), `work` and `c` (length of `x`); for each input `i` set the slot `j` to the dual `(x_j, 1)` when `j = i` and
 `(x_j, 0)` otherwise, evaluate the model, store the derivative in `c[i]`, and keep the value `y` (checked finite). One model
 evaluation for each input. Errors: `InvalidInput` (names `x`, `work`, `c`); `NoValue` when a value or coefficient is not finite.
+
+Source: JCGM 100:2008, 5.1.3, eq. (11b) and note 1, p. 19 (read directly). Equation (11b) defines partial derivatives. The code evaluates them with dual numbers, rather than the finite changes of note 2; this preserves the same derivative definition.

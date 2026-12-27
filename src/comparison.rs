@@ -377,7 +377,7 @@ pub fn score_class<T: Float>(_score: T, _kind: ScoreKind) -> Result<ScoreClass, 
 /// Method: `docs/methods/comparison.md#degree_of_equivalence`
 ///
 /// - `Bich, W.; Cox, M. G.; Estler, W. T.; Nielsen, L.; Woeger, W. (2002). Proposed guidelines for the evaluation of key comparison data. BIPM working document CCAUV/02-36 (a draft).` `eq. 3 and 4`: formula; read directly.
-/// - `JCGM (2008). JCGM 100:2008.` `eq. 13`: formula; read directly.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `5.2.2, eq. (13), p. 21`: formula; read directly.
 /// <!-- bib:end -->
 pub fn degree_of_equivalence<T: Float>(
     x: T,
