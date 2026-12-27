@@ -91,9 +91,19 @@ python3 -I tools/check_wheels_before_script.py .github/workflows
 
 step "third-party notices: NOTICE holds the licence text of each compiled crate (tools/third_party_notices.py)"
 python3 -I tools/third_party_notices.py --check
-grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/' wasm/build-npm.sh || fail "wasm/build-npm.sh must copy NOTICE into the npm package"
-grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"' .github/workflows/c-release.yml || fail "c-release.yml must copy NOTICE into the C archive"
-grep -q 'cp -f LICENSE-MIT LICENSE-APACHE NOTICE python/' .github/workflows/wheels.yml || fail "wheels.yml must copy NOTICE into python/ with the licence files"
+python3 -I - <<'PYTHON'
+import pathlib
+import sys
+
+checks = [
+    ("wasm/build-npm.sh", "cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/", "npm package"),
+    (".github/workflows/c-release.yml", 'cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"', "C archive"),
+    (".github/workflows/wheels.yml", "cp -f LICENSE-MIT LICENSE-APACHE NOTICE python/", "wheel"),
+]
+for path, text, what in checks:
+    if text not in pathlib.Path(path).read_text(encoding="utf-8"):
+        sys.exit(f"gate: ERROR: {path} must copy NOTICE into the {what}")
+PYTHON
 
 step "wheels.yml: py-v* tag trigger, publish job to PyPI pyrmathgum, id-token only in publish"
 python3 -I - <<'PYTHON'

@@ -2,3 +2,4 @@
 - Scope: small; run only the focused checks, not the full gate.
 - wrote tools/third_party_notices.py; trying --write
 - gate.sh: notice step, wheel licence copy and check added; next wheels.yml, .gitignore, CHANGELOG, focused tests
+- focused checks run: notice --check ok, grep asserts ok; next: final commit
