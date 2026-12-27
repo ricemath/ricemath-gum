@@ -9,16 +9,26 @@ use std::process::Command;
 
 const SHORT_NAME: &str = "libricemath_gum_capi.so";
 
-/// The target folder that holds this test binary: target/<profile>/deps/<test> -> target/<profile>.
-fn profile_dir() -> PathBuf {
-    let exe = std::env::current_exe().expect("test binary path");
-    exe.parent()
-        .and_then(|deps| deps.parent())
-        .expect("target profile folder")
-        .to_path_buf()
+/// The target folder of the workspace, from CARGO_TARGET_DIR or the default <repo>/target.
+fn target_dir() -> PathBuf {
+    match std::env::var_os("CARGO_TARGET_DIR") {
+        Some(dir) => PathBuf::from(dir),
+        None => PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+    }
 }
 
+/// The debug folder, where the test profile puts the cdylib.
+fn profile_dir() -> PathBuf {
+    target_dir().join("debug")
+}
+
+/// Builds the cdylib of this package with the offline build and returns its path.
 fn shared_library() -> PathBuf {
+    let status = Command::new(env!("CARGO"))
+        .args(["build", "--offline", "--locked", "-p", "ricemath-gum-capi"])
+        .status()
+        .expect("cargo runs");
+    assert!(status.success(), "building the shared library failed");
     let path = profile_dir().join(SHORT_NAME);
     assert!(path.is_file(), "shared library not built: {}", path.display());
     path
