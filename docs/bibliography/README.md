@@ -13,6 +13,10 @@ statement must be true, so a gap stays visible until it is closed. The website r
   `method` = `docs/methods/<module>.md#<heading>`; `refs` = list of `{work, locator, read, via, role}`; `note`.
   `read` is `direct`, `via` (then `via` is the key of the work that was read) or `none`. `role` is formula,
   algorithm, constants, range or see-also. `same-as` entries have `of` = the plain function and no refs.
+  Optional `differs` records how the implementation differs from the cited formula or procedure,
+  including equivalent numerical forms. Use `note` to explain a formula absent from a work; keep that
+  ref's locator `missing` and read value `none` rather than claiming a nearby formula as its source.
+  Page numbers are the printed page numbers unless explicitly labelled as PDF page numbers.
 - `kind`: published (a correlation or standard), textbook, derived (this repository derives it), definition
   (a definition or simple helper), algorithm, constants, same-as (a bulk, `_u`, `_into` or typed form).
 - `docs/methods/<module>.md`: a section for each function that is not same-as: what it calculates, the

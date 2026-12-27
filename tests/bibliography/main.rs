@@ -7,6 +7,40 @@ use std::process::Command;
 use std::{fs, io};
 
 const SRC: &str = "pub fn f(x: f64) -> f64 {\n    x\n}\n\npub fn g(x: f64) -> f64 {\n    x\n}\n";
+
+#[test]
+fn gum_references_have_read_places_or_explicit_absence_notes() -> io::Result<()> {
+    // Given the register, when GUM references are checked, then each has a page or an absence note.
+    let out = Command::new("python3")
+        .args(["-I", "-c", r#"
+import pathlib, tomllib
+root = pathlib.Path.cwd()
+funcs = tomllib.loads((root / 'docs/bibliography/functions.toml').read_text())
+count = 0
+for name, entry in funcs.items():
+    for ref in entry.get('refs', []):
+        if ref['work'] != 'jcgm100_2008':
+            continue
+        count += 1
+        if ref['locator'] == 'missing':
+            assert ref['read'] == 'none', name
+            assert 'does not provide' in entry.get('note', ''), name
+        else:
+            assert ref['read'] == 'direct' and 'p.' in ref['locator'], name
+assert count >= 24
+works = tomllib.loads((root / 'docs/bibliography/works.toml').read_text())
+assert works['jcgm100_2008']['url'].endswith('/JCGM_100_2008_E.pdf')
+provenance = (root / 'PROVENANCE.md').read_text()
+assert 'Read directly on 2026-12-27' in provenance
+assert '41bbf068fbc0d7986c98691b2d1af6680cb3044f6a1a89b3560933ed9ef9626c' in provenance
+assert 'differs' in funcs['uncertainty_budget']
+print('GUM citation audit: ok')
+"#])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()?;
+    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    Ok(())
+}
 const WORKS: &str = "[w1]\nkind = \"paper\"\nauthors = [\"A, B.\"]\ntitle = \"T\"\nyear = 2000\nchecked = \"no\"\n\n[w2]\nkind = \"paper\"\nauthors = [\"C, D.\"]\ntitle = \"U\"\nyear = 2001\nchecked = \"no\"\n";
 const FUNCS: &str = "[\"f\"]\nkind = \"published\"\nmethod = \"docs/methods/a.md#f\"\nrefs = [{work = \"w1\", locator = \"eq. 1\", read = \"direct\", role = \"formula\"}]\n\n[\"g\"]\nkind = \"published\"\nmethod = \"docs/methods/a.md#g\"\nrefs = [{work = \"w2\", locator = \"missing\", read = \"none\", role = \"formula\"}]\n";
 
