@@ -303,23 +303,17 @@ test('Given a release check job that runs tools/gate.sh, when inspected, then th
   assert.throws(() => checkReleaseWorkflow(gated));
 });
 
-test('Given the CI workflow, when inspected, then push and pull requests run setup, prerequisites and the gate', () => {
+test('Given the CI workflow, when inspected, then the gate job runs in the pinned shared image with a full checkout', () => {
   const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
   assert.match(workflow, /^name: gate$/m);
   assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:\nconcurrency:\n  group: gate-\$\{\{ github\.ref \}\}\n  cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
-  assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04$/m);
-  const actions = [...workflow.matchAll(/uses: (.+)/g)].map((match) => match[1]);
-  assert.deepEqual(actions, [
+  assert.match(workflow, /^jobs:\n  gate:\n    runs-on: ubuntu-24\.04\n    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}\n    steps:$/m);
+  assert.deepEqual([...workflow.matchAll(/uses: (.+)/g)].map((match) => match[1]), [
     'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1',
-    'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0',
-    'actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0',
   ]);
-  assert.match(workflow, /node-version: 22\.22\.1/);
-  assert.match(workflow, /go-version: '1\.26\.11'\n          cache: false/);
   assert.deepEqual([...workflow.matchAll(/^\s+- run: (.+)$/gm)].map((match) => match[1]), [
-    'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
-    'rustup default 1.100.1',
+    'git config --global --add safe.directory "$GITHUB_WORKSPACE"',
     'bash .github/workflows/gate-setup.sh',
     'node --test .github/workflows/gate-prerequisites.mjs',
     'nice -n 10 tools/gate.sh',
@@ -329,111 +323,64 @@ test('Given the CI workflow, when inspected, then push and pull requests run set
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
-const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
-
-function checkSetup(text) {
-  const required = [
-    ['perltidy', /Perl::Tidy@20260826/],
-    ['maturin', /maturin==1\.16\.0/],
-    ['setuptools', /setuptools==78\.1\.1/],
-    ['wheel', /wheel==0\.46\.3/],
-    ['venv', /python3-venv/],
-    ['python/pyo3/Cargo.lock', /cargo fetch --locked --manifest-path python\/pyo3\/Cargo\.toml/],
-  ];
-  for (const [name, pattern] of required) {
-    assert.match(text, pattern, `setup must provide ${name}`);
-  }
-}
-
-test('Given gate dependencies, when setup is checked, then fixed formatter and wheel prerequisites exist', () => {
-  checkSetup(setup);
+test('Given the CI workflow, when inspected, then the image is used by its sha256 digest and not by tag', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046$/m);
+  assert.doesNotMatch(workflow, /ricemath-gate:/);
 });
 
-for (const name of ['Perl::Tidy', 'maturin', 'setuptools', 'wheel', 'python3-venv', 'python/pyo3/Cargo.toml']) {
-  test(`Given setup without ${name}, when checked, then the missing prerequisite is named`, () => {
-    assert.throws(() => checkSetup(setup.replaceAll(name, 'removed')), /setup must provide/);
-  });
+test('Given the CI workflow, when inspected, then the checkout keeps full history', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.match(workflow, /uses: actions\/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7\.0\.1\n        with:\n          fetch-depth: 0\n/);
+});
+
+test('Given the CI workflow, when inspected, then the safe.directory line runs before the gate', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  const safe = workflow.indexOf('git config --global --add safe.directory "$GITHUB_WORKSPACE"');
+  const gateStep = workflow.indexOf('run: nice -n 10 tools/gate.sh');
+  assert.ok(safe > 0 && gateStep > safe, 'safe.directory runs before the gate');
+});
+
+test('Given a CI workflow without fetch-depth 0, when inspected, then the check fails', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  const shallow = workflow.replace('          fetch-depth: 0\n', '');
+  assert.notEqual(shallow, workflow);
+  assert.doesNotMatch(shallow, /fetch-depth: 0/);
+});
+
+test('Given a CI workflow without the safe.directory line, when inspected, then the check fails', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  const unsafe = workflow.replace('      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"\n', '');
+  assert.notEqual(unsafe, workflow);
+  assert.doesNotMatch(unsafe, /safe\.directory/);
+});
+
+const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+// Commands that install or change a tool. The gate image already provides every tool.
+const toolInstall = /\b(?:install|add)\b|\b(?:apt|apt-get|npm|pip|pip3|cpanm|rustup|curl|wget|gem|brew)\b/;
+
+function assertNoInstall(text) {
+  for (const line of text.split('\n').filter((item) => !item.trimStart().startsWith('#'))) {
+    assert.doesNotMatch(line, toolInstall, `setup line installs a tool: ${line}`);
+  }
 }
 
-// These commands come with ubuntu-24.04 or its Rust bootstrap.
-const runnerTools = new Set(`awk basename bash cat cmp cp cut diff dirname find git
-  grep head mkdir mktemp nice printf rm sed sh sort tar test tr wc xargs`.split(/\s+/));
-const providers = new Map([
-  ...['c++', 'cc', 'g++', 'gcc'].map((tool) => [tool, 'build-essential']),
-  ...['cargo', 'rustup'].map((tool) => [tool, 'rustup toolchain install 1.100.1']),
-  ['clang-tidy', 'clang-tidy'], ['cppcheck', 'cppcheck'],
-  ['cobc', 'gnucobol'],
-  ['x86_64-w64-mingw32-gcc', 'gcc-mingw-w64-x86-64'],
-  ['gfortran', 'build-essential gfortran'], ['fpm', 'fpm-0.10.1-linux-x86_64'],
-  ['mkoctfile', 'octave-dev'], ['octave', 'octave'], ['wine', 'wine'],
-  ['go', "go-version: '1.26.11'"], ['node', 'node-version: 22.22.1'],
-  ['gofumpt', 'mvdan.cc/gofumpt@v0.8.0'],
-  ['goimports', 'golang.org/x/tools/cmd/goimports@v0.31.0'],
-  ['staticcheck', 'honnef.co/go/tools/cmd/staticcheck@v0.8.2'],
-  ['golangci-lint', 'github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0'],
-  ...['mh_lint', 'mh_metric', 'mh_style'].map((tool) => [tool, 'miss_hit==0.9.44']),
-  ['perlcritic', 'Perl::Critic@1.156'], ['perltidy', 'Perl::Tidy@20260826'],
-  ['ruff', 'ruff==0.17.6'], ['maturin', 'maturin==1.16.0'],
-  ['tsc', 'typescript@5.9.3'], ['eslint', 'eslint@9.39.5'], ['prettier', 'prettier@3.10.2'],
-]);
-for (const tool of ['perl', 'podchecker', 'prove', 'python3']) runnerTools.add(tool);
+test('Given gate-setup.sh, when inspected, then it installs no tool', () => {
+  assertNoInstall(setup);
+});
 
-function checkCoverage(text, workflow, script = gate) {
-  // Read required commands from the gate so new requirements cannot escape this test.
-  const commandLoop = script.match(/for tool in ([\s\S]*?); do\s+require_tool "\$tool"/);
-  assert.ok(commandLoop, 'gate command prerequisites exist');
-  const commands = commandLoop[1].replaceAll('\\', '').trim().split(/\s+/);
-  commands.push(...[...script.matchAll(/command -v ([\w+-]+)/g)]
-    .map((match) => match[1]).filter((tool) => !optionalAdaTools.includes(tool)));
-  const missing = [];
-  for (const tool of commands) {
-    if (runnerTools.has(tool)) continue;
-    const provider = providers.get(tool);
-    assert.ok(provider, `setup has no provider for ${tool}`);
-    if (!`${text}\n${workflow}`.includes(provider)) missing.push(`${tool} through ${provider}`);
-  }
-  assert.equal(missing.length, 0, `setup must provide ${missing.join(', ')}`);
-  for (const match of script.matchAll(/python3 -c 'import (\w+)'/g)) {
-    assert.match(text, new RegExp(`${match[1]}==\\d+\\.\\d+\\.\\d+`), `setup must provide Python module ${match[1]}`);
-  }
-  assert.ok(text.includes('Test2::Suite@0.000162'), 'setup must provide Test2::V0');
-  for (const name of ['@types/node', 'typescript-eslint']) {
-    assert.match(text, new RegExp(`${name}@\\d+\\.\\d+\\.\\d+`), `setup must provide ${name}`);
-  }
-  const targetLoop = script.match(/for target in ([^;]+); do/);
-  assert.ok(targetLoop, 'gate target prerequisites exist');
-  for (const target of targetLoop[1].split(/\s+/)) {
-    assert.ok(text.includes(target), `setup must provide Rust target ${target}`);
-  }
-  for (const component of ['rustfmt', 'clippy']) {
-    assert.ok(workflow.includes(component), `workflow must provide Rust component ${component}`);
-  }
-  // capi and wasm share the root lockfile. PyO3 has a separate workspace.
-  assert.match(text, /^nice -n 10 cargo fetch --locked$/m, 'setup must fetch Cargo.lock');
-  for (const match of script.matchAll(/--manifest-path ([\w/]+Cargo\.toml)/g)) {
-    assert.ok(text.includes(`cargo fetch --locked --manifest-path ${match[1]}`),
-      `setup must fetch the lockfile for ${match[1]}`);
-  }
-  assert.ok(text.includes('python3-venv'), 'setup must provide Python venv and pip');
-}
+test('Given gate-setup.sh, when inspected, then it fetches the crates of each tracked Cargo.lock', () => {
+  assert.match(setup, /^for lock in \$\(git ls-files '\*Cargo\.lock'\); do$/m);
+  assert.match(setup, /cargo fetch --locked --manifest-path "\$folder\/Cargo\.toml"/);
+});
 
-// release.yml no longer runs tools/gate.sh, so only the gate workflow must cover every prerequisite.
-for (const file of ['ci.yml']) {
-  const workflow = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8');
-  test(`Given ${file}, when gate requirements are inspected, then setup covers every prerequisite`, () => {
-    checkCoverage(setup, workflow);
-  });
-  for (const [tool, provider] of providers) {
-    test(`Given ${file} without ${tool}, when setup is checked, then it fails and names ${tool}`, () => {
-      assert.throws(() => checkCoverage(setup.replaceAll(provider, 'removed'), workflow.replaceAll(provider, 'removed')),
-        (error) => error.message.includes(tool));
-    });
-  }
-  test(`Given a new required tool in ${file}, when setup is checked, then the tool is named`, () => {
-    assert.throws(() => checkCoverage(setup, workflow, gate.replace('for tool in c++', 'for tool in new-tool c++')),
-      /setup has no provider for new-tool/);
-  });
-}
+test('Given a gate-setup.sh that installs apt packages, when inspected, then the check fails', () => {
+  assert.throws(() => assertNoInstall(`${setup}sudo apt-get install -y gfortran\n`), /installs a tool/);
+});
+
+test('Given a gate-setup.sh that runs npm install, when inspected, then the check fails', () => {
+  assert.throws(() => assertNoInstall(`${setup}npm install --global typescript@5.9.3\n`), /installs a tool/);
+});
 
 test('Given the formatter step, when inspected, then its version equals the setup pin', () => {
   assert.match(gate, /step "Perl: perltidy 20260826 -st shows no change"/);
