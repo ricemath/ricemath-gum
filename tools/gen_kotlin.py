@@ -91,15 +91,13 @@ def render_method(method: Method, nested: set[str]) -> str:
         params.append(f"{shown}: {kotlin_type(kind, nested)}{default}")
     args = ", ".join(f"`{i}`" if i in KEYWORDS else i for i, _ in method.params)
     ret = kotlin_type(method.ret, nested)
-    head = f"    fun {method.name}({', '.join(params)}): {ret} ="
     call = f"JavaGum.{method.name}({args})"
-    if len(head) + len(call) + 1 <= 100:
-        body = f"{head} {call}\n"
-    else:
-        body = f"{head}\n        {call}\n"
-    if len(params) > 3:
-        body = body.replace("(" + ", ".join(params) + ")", "(\n        " + ",\n        ".join(params) + ",\n    )")
-    return kdoc(method) + body
+    one = f"    fun {method.name}({', '.join(params)}): {ret} = {call}\n"
+    if len(one) <= 100:
+        return kdoc(method) + one
+    inner = "".join(f"        {p},\n" for p in params)
+    head = f"    fun {method.name}(\n{inner}    ): {ret} =\n"
+    return kdoc(method) + head + f"        {call}\n"
 
 
 def render_gum(methods: list[Method], nested: set[str]) -> str:
@@ -200,7 +198,7 @@ def function_sections(by_name: dict[str, list[Method]], docs: dict[str, list[str
     missing = []
     wanted = {norm(n): n for n in by_name}
     for key, lines in docs.items():
-        name = wanted.get(key) or wanted.get(key.removeprefix("conformity"))
+        name = wanted.get(key) or wanted.get("conformity" + key)
         if name is None:
             missing.append(lines[0])
             continue
