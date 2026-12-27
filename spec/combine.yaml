@@ -13,9 +13,9 @@ fixture: values.tsv combined_standard_uncertainty
 formula: "u_c^2 = sum_i sum_j c_i c_j u(x_i, x_j); u(x_i, x_j) = u_i u_j r_ij; computed as m^2 sum (w_i w_j e_ij) with each term divided by the largest term m first"
 range_note: "c finite, non-empty (InvalidInput c); u finite >= 0, length n (u); r n x n, symmetric, diagonal 1, entries in [-1, 1] (r); v n x n, symmetric, diagonal >= 0 (v); NoValue for a negative variance or an overflow"
 citations:
-  - source: "JCGM 100:2008, Evaluation of measurement data - Guide to the expression of uncertainty in measurement (GUM); free from the BIPM; not read in the seed session"
-    locator: "missing"
-    read: none
+  - source: "JCGM 100:2008, GUM; free from the BIPM; read directly on 2026-12-27"
+    locator: "5.1.2, eq. (10), p. 19; 5.2.2, eqs. (13)-(16), p. 21"
+    read: direct
   - source: "numpy (BSD-3-Clause), numpy 2.3.5"
     locator: "route X values only (numpy float64 of the textbook sums); source not read"
     read: none

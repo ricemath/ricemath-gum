@@ -11,9 +11,9 @@ fixture: values.tsv uncertainty_budget
 formula: "y = f(x); c by dual numbers; u_c by the law of propagation (with r when given); nu_eff by Welch-Satterthwaite; k = t quantile at (1 + p) / 2; U = k u_c"
 range_note: "as the called functions; with r and a finite nu: InvalidInput nu (Welch-Satterthwaite needs independent inputs)"
 citations:
-  - source: "JCGM 100:2008, Evaluation of measurement data - Guide to the expression of uncertainty in measurement (GUM); free from the BIPM; not read in the seed session"
-    locator: "missing"
-    read: none
+  - source: "JCGM 100:2008, GUM; free from the BIPM; read directly on 2026-12-27"
+    locator: "G.6.4, steps 1-4, p. 76; 6.2.1, eq. (18), p. 23"
+    read: direct
 validation:
   - route: O
     what: "the chain of the oracles at 60 digits with sympy derivatives; the error rows"
