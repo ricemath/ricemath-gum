@@ -825,8 +825,9 @@ cargo check --offline --locked $J --quiet --manifest-path python/pyo3/Cargo.toml
 
 step "Python: source package contents, install with no built C library, replay"
 rm -rf target/sdist-out
-mkdir -p target/sdist-out
-(cd python && PYTHONDONTWRITEBYTECODE=1 maturin sdist --out "$OLDPWD/target/sdist-out")
+python3 -I tools/python/check_sdist.py workflows
+python3 -I tools/python/check_sdist.py build
+bash tools/python/build_sdist.sh target/sdist-out
 python3 -I - target/sdist-out <<'PYTHON'
 import pathlib
 import sys

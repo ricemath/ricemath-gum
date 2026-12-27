@@ -63,6 +63,7 @@ jobs:
           "$py/python" -m pip install "maturin>=1.7,<2" pytest
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           "$py/python" tools/python/stage_lib.py
+          cp -f LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -97,6 +98,7 @@ jobs:
           python -m pip install "maturin>=1.7,<2" pytest
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           python tools/python/stage_lib.py
+          cp -f LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
@@ -138,8 +140,7 @@ jobs:
           RUSTUP_TOOLCHAIN: stable
         run: |
           python -m pip install "maturin>=1.7,<2" pytest
-          cp -f LICENSE-MIT LICENSE-APACHE NOTICE python/
-          (cd python && python -m maturin sdist --out ../sdist-out)
+          bash tools/python/build_sdist.sh sdist-out
       - name: Install the source package with no built C library and replay
         shell: bash
         env:
@@ -178,6 +179,7 @@ jobs:
           python -m pip install "maturin>=1.7,<2" pytest
           cargo build --locked --release -p "$LIB_CAPI_PACKAGE"
           python tools/python/stage_lib.py
+          cp -f LICENSE-MIT LICENSE-APACHE NOTICE python/
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
       - name: Test the wheel with the replay and four threads
         shell: bash
