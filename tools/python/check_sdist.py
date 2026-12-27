@@ -24,17 +24,24 @@ DIRECT_SDIST = re.compile(r"\bmaturin\s+sdist\b")
 
 
 def check_build() -> None:
-    """The script builds with the copies present, the archive has each file once, copies are back."""
+    """Build with the copies present, then check the archive and that the copies are back."""
     before = {name: (ROOT / "python" / name).exists() for name in LICENCES}
     for name in LICENCES:
         shutil.copyfile(ROOT / name, ROOT / "python" / name)
     try:
         out = pathlib.Path(tempfile.mkdtemp(prefix="sdist-check-", dir=ROOT / "target"))
         result = subprocess.run(
-            ["bash", str(BUILD), str(out)], cwd=ROOT, capture_output=True, text=True, check=False
+            ["/usr/bin/env", "bash", str(BUILD), str(out)],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
         )
         if result.returncode != 0:
-            sys.exit(f"build_sdist.sh failed with the copies present:\n{result.stdout}{result.stderr}")
+            sys.exit(
+                "build_sdist.sh failed with the copies present:\n"
+                f"{result.stdout}{result.stderr}"
+            )
         archives = sorted(out.glob("*.tar.gz"))
         if len(archives) != 1:
             sys.exit(f"expected one source package in {out}: {archives}")
