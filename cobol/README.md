@@ -1203,7 +1203,7 @@ These functions take a model or a random source as a callback. The model must be
 
 ## Release notes
 
-- **Unreleased, in the repository:** COBOL binding with a test of every function that it offers, run in the gate.
+- **Unreleased, in the repository:** COBOL binding with a test of every function that it offers.
 
 ## Source
 

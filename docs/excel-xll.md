@@ -2,11 +2,53 @@
 
 This page holds the install steps and the technical text of the XLL add-in. The main Excel page, with every function, its inputs, errors and examples, is [docs/excel.md](https://github.com/ricemath/ricemath-gum/blob/main/docs/excel.md). That page also tells you which add-in to choose: the Office add-in works on the web, Mac and Windows; the XLL works in 64-bit Excel for Windows only and needs no web server.
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows only**. It is not signed and not
-published. Owner decision D55: the add-in is never code-signed. There is no
+published. The add-in is never code-signed. There is no
 signing step or certificate placeholder in the build.
+
+### Build
+
+Run from the repository root. Install mingw-w64 (`x86_64-w64-mingw32-gcc`), the
+Rust `x86_64-pc-windows-gnu` target, and Wine for the complete XLL checks.
+Build the C static library and link the add-in and harness:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-gum-capi
+cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-gum-capi --lib --crate-type staticlib -- --print native-static-libs
+```
+
+Get the native link libraries from the second command. With
+`XLL_FLAGS` as listed in the technical notes and `NATIVE` as that library list, run:
+
+```sh
+x86_64-w64-mingw32-gcc $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c target/x86_64-pc-windows-gnu/release/libricemath_gum_capi.a $NATIVE -o target/xll/ricemath_gum.xll
+x86_64-w64-mingw32-gcc $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c target/x86_64-pc-windows-gnu/release/libricemath_gum_capi.a $NATIVE -o target/xll/harness.exe
+```
+
+The output is `target/xll/ricemath_gum.xll`. The GCC runtime is linked inside the
+binaries. No Microsoft SDK or signing certificate is needed. A complete XLL
+validation needs all the prerequisites above.
+
+### Install in Excel and unblock the file
+
+Do these steps by hand on your Windows desktop:
+
+1. Obtain the built `ricemath_gum.xll` and copy it to a trusted folder you control.
+2. Before adding a downloaded file, right-click that XLL, select **Properties**,
+   tick **Unblock** on the General tab, then select **Apply** and **OK**. If there
+   is no Unblock box, Windows has not marked that copy as downloaded.
+3. In 64-bit Excel for Windows, select **File > Options > Add-ins**. Set Manage
+   to **Excel Add-ins**, select **Go**, then **Browse**, and select the copied XLL.
+   Enable its checkbox. Load only this add-in or the Office.js route, not both.
+4. Enter `=GUM.NORMAL_CDF(1)` in a cell to check that the add-in loads.
+
+The add-in is never signed. Windows SmartScreen or Excel may warn about
+an unsigned add-in. Unblock removes the downloaded-file mark; it does not sign
+the file or override organization policy. If policy blocks unsigned add-ins,
+ask your administrator to resolve that policy before installation.
+Do not disable security controls globally.
 
 ## Which route
 
@@ -152,55 +194,6 @@ coercion. Other failures, including iteration limits and internal failures,
 map to `#VALUE!` (Excel error 15). The XLL returns Excel errors rather than C
 status records. Non-numeric cells in a range are rejected; use numeric ranges.
 
-## Build
-
-Run from the repository root. Install mingw-w64 (`x86_64-w64-mingw32-gcc`), the
-Rust `x86_64-pc-windows-gnu` target, and Wine for the complete XLL checks.
-The project gate is:
-
-```sh
-nice -n 10 bash tools/gate.sh
-```
-
-The XLL gate steps build the C static library and link the add-in and harness:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-gum-capi
-cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-gum-capi --lib --crate-type staticlib -- --print native-static-libs
-```
-
-The gate obtains native link libraries from the second command. With
-`XLL_FLAGS` as listed below and `NATIVE` as that library list, it runs:
-
-```sh
-x86_64-w64-mingw32-gcc $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c target/x86_64-pc-windows-gnu/release/libricemath_gum_capi.a $NATIVE -o target/xll/ricemath_gum.xll
-x86_64-w64-mingw32-gcc $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c target/x86_64-pc-windows-gnu/release/libricemath_gum_capi.a $NATIVE -o target/xll/harness.exe
-```
-
-The output is `target/xll/ricemath_gum.xll`. The GCC runtime is linked inside the
-binaries. No Microsoft SDK or signing certificate is needed. Missing optional
-tools produce explicit skipped steps; a complete XLL validation needs all the
-prerequisites above. A successful gate ends with `GATE GREEN`.
-
-## Install and unblock (owner steps)
-
-These are manual owner steps on the Windows desktop:
-
-1. Obtain the built `ricemath_gum.xll` and copy it to a trusted folder you control.
-2. Before adding a downloaded file, right-click that XLL, select **Properties**,
-   tick **Unblock** on the General tab, then select **Apply** and **OK**. If there
-   is no Unblock box, Windows has not marked that copy as downloaded.
-3. In 64-bit Excel for Windows, select **File > Options > Add-ins**. Set Manage
-   to **Excel Add-ins**, select **Go**, then **Browse**, and select the copied XLL.
-   Enable its checkbox. Load only this add-in or the Office.js route, not both.
-4. Enter `=GUM.NORMAL_CDF(1)` in a cell to check that the add-in loads.
-
-The add-in is never signed (D55). Windows SmartScreen or Excel may warn about
-an unsigned add-in. Unblock removes the downloaded-file mark; it does not sign
-the file or override organization policy. If policy blocks unsigned add-ins,
-ask the owner or administrator to resolve that policy before installation.
-Do not disable security controls globally.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` contains this project’s own small declarations of the
@@ -215,7 +208,7 @@ Compile-time size checks pin a UTF-16 code unit to 2 bytes, the operand type tag
 to offset 24 and `XLOPER12` to 32 bytes. The unused union space preserves the
 64-bit ABI layout. These checks prevent an incompatible layout from compiling;
 the Wine harness exercises registration and callbacks without Excel. It does
-not substitute for an owner load check in real Excel. No new source citation
+not substitute for a load check that you run in real Excel. No new source citation
 or claim of having read a Microsoft reference is made here.
 
 ## Example
@@ -241,6 +234,14 @@ The harness replays `tests/data/comparison.tsv` and `tests/data/conformity.tsv` 
 The coverage test reads `capi/include/ricemath_gum.h` and fails when a function has no UDF. It has no exception list.
 
 ## Technical notes
+
+The project gate is:
+
+```sh
+nice -n 10 bash tools/gate.sh
+```
+
+Missing optional tools produce explicit skipped steps. A successful gate ends with `GATE GREEN`.
 
 ### Lint and tests
 
