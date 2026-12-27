@@ -243,7 +243,7 @@ def self_test() -> int:
     assert public_functions("pub use a::{x_y, Foo, sample};") == ["sample", "x_y"]
     # A page that is in preparation needs no functions; without the line it is a fault.
     prep = f"{IN_PREPARATION}\n{LANGUAGES_LINE}\n## Release notes\nx\n{FOOTER}"
-    assert check_user_page("k.md", prep, fns, ref, coverage=False) == []
+    assert not check_user_page("k.md", prep, fns, ref, coverage=False)
     assert check_user_page("k.md", prep.replace(IN_PREPARATION + "\n", ""), fns, ref)
     print("check_pages self-test: OK")
     return 0
