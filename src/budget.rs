@@ -244,7 +244,7 @@ pub fn uncertainty_contributions<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> R
 /// <!-- bib:start -->
 /// Method: `docs/methods/budget.md#contribution_shares`
 ///
-/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `5.1.3, eq. (11a), p. 19`: formula; read directly.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `missing`: formula; not read.
 /// <!-- bib:end -->
 pub fn contribution_shares<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> Result<T, Error> {
     check_contributions(c, u, out)?;

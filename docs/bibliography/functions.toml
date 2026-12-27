@@ -29,6 +29,7 @@ refs = [
   {work = "jcgm100_2008", locator = "5.2.2, eq. (13), p. 21", read = "direct", role = "formula"},
 ]
 note = "The covariance term follows JCGM 100:2008 eq. 13 (read directly)."
+differs = "Equation (13) with coefficients +1 and -1 gives the same difference variance. The function also returns expanded uncertainty with a fixed coverage factor 2; that choice is not specified by eq. (13)."
 
 ["pairwise_degree_of_equivalence"]
 kind = "published"
@@ -110,8 +111,8 @@ differs = "Equation (11b) defines signed c_i u(x_i); the code returns magnitudes
 ["contribution_shares"]
 kind = "derived"
 method = "docs/methods/budget.md#contribution_shares"
-refs = [{work = "jcgm100_2008", locator = "5.1.3, eq. (11a), p. 19", read = "direct", role = "formula"}]
-note = "The document supplies the variance components in eq. (11a), not the normalized shares. The division by their sum is derived in the method section."
+refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "formula"}]
+note = "JCGM 100 does not provide the normalized variance-share formula. Equation (11a), p. 19 supplies its variance-component starting point; division by their sum is derived in the method section."
 differs = "The code normalizes the eq. (11a) squared components and divides out the largest magnitude before squaring. This is a derived ratio, not an additional formula stated in the document."
 
 ["relative_uncertainty_power_model"]
@@ -254,4 +255,3 @@ kind = "derived"
 method = "docs/methods/welch.md#type_b_curvilinear_trapezoidal"
 refs = [{work = "jcgm100_2008", locator = "missing", read = "none", role = "see-also"}]
 note = "JCGM 100 does not provide the variance a^2/3 + d^2/9 for a uniformly uncertain rectangular half-width. The fixed trapezoid and its convolution in 4.3.9, p. 14 are a different model. The required mixture variance is derived in the method section."
-

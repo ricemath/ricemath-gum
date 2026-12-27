@@ -32,7 +32,7 @@ variance is `u_c^2 = sum a_j^2` (law of propagation, independent inputs); the sh
 the code forms so that no square overflows. The shares add to 1. Returns the combined standard uncertainty.
 Errors: as `uncertainty_contributions`, and `NoValue` when the combined uncertainty is 0.
 
-Source: JCGM 100:2008, 5.1.3, eq. (11a), p. 19 (read directly). The document supplies the variance components in eq. (11a), not the normalized shares. The division by their sum is derived in the method section. The code normalizes the eq. (11a) squared components and divides out the largest magnitude before squaring. This is a derived ratio, not an additional formula stated in the document.
+JCGM 100 does not provide the normalized variance-share formula. Equation (11a), p. 19 supplies its variance-component starting point; division by their sum is derived above. The code normalizes the eq. (11a) squared components and divides out the largest magnitude before squaring. This is a derived ratio, not an additional formula stated in the document.
 
 ## relative_uncertainty_power_model
 

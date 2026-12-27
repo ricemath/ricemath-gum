@@ -33,7 +33,7 @@ Publication data checked: the document itself, 2026-12-27.
 - `combined_standard_uncertainty`: formula, 5.1.2, eq. (10), p. 19; read directly.
 - `combined_standard_uncertainty_correlated`: formula, 5.2.2, eqs. (14)-(16), p. 21; read directly.
 - `combined_standard_uncertainty_covariance`: formula, 5.2.2, eq. (13), p. 21; read directly.
-- `contribution_shares`: formula, 5.1.3, eq. (11a), p. 19; read directly.
+- `contribution_shares`: formula, missing; not read.
 - `coverage_factor`: see-also, G.3.2, eqs. (G.1a)-(G.1d), p. 72; G.3.4 and note, p. 73; read directly.
 - `coverage_factor_arcsine`: see-also, missing; not read.
 - `coverage_probability`: see-also, G.3.2, eq. (G.1a), p. 72; G.3.4 note, p. 73; read directly.
