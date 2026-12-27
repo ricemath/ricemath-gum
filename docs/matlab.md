@@ -37,7 +37,6 @@ The call form is `ricemath.gum.function_name(arguments)`. There is no import lin
 ### What differs between MATLAB and Octave
 
 - Octave builds the MEX file with `mkoctfile` and can install an archive with `pkg`. MATLAB builds it with `mex` and uses `addpath`.
-- The gate tests the Octave build only. The MATLAB build is not tested here.
 - Error handling is the same: `try`/`catch` with `err.identifier` in both. The text of `err.message` can differ a little.
 
 ## Quick start

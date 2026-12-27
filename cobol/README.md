@@ -1212,13 +1212,14 @@ The source folder is [cobol](https://github.com/ricemath/ricemath-gum/tree/main/
 ## Conformity and comparison
 
 COBOL has the 21 conformity and comparison functions, from `conformity_probability` to `consensus_mandel_paule`; each has a section in the list above.
-The test program `cobol/test/check_scores.cob` replays `tests/data/comparison.tsv` and `tests/data/conformity.tsv` (read in place) through `CALL STATIC`, with at least one valid row and one invalid row for each function.
-The test `cobol/tools/check_coverage.sh` reads `capi/include/ricemath_gum.h` and fails, and names the function, when a function has no test or no section here. Its exceptions are the functions in the line "Not in this language", each with the reason that it needs a C callback.
 The copybook has the constants for the rules (`RM-GUM-RULE-SIMPLE`, `RM-GUM-RULE-GUARD-BAND`, `RM-GUM-RULE-MIN-PROBABILITY`) and the score kinds (`RM-GUM-SCORE-EN`, `RM-GUM-SCORE-ZETA`, `RM-GUM-SCORE-Z`, `RM-GUM-SCORE-ZPRIME`).
 
 ## Technical notes
 
+### Tests
 
+The test program `cobol/test/check_scores.cob` replays `tests/data/comparison.tsv` and `tests/data/conformity.tsv` (read in place) through `CALL STATIC`, with at least one valid row and one invalid row for each function.
+The test `cobol/tools/check_coverage.sh` reads `capi/include/ricemath_gum.h` and fails, and names the function, when a function has no test or no section here. Its exceptions are the functions in the line "Not in this language", each with the reason that it needs a C callback.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

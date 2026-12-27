@@ -1220,10 +1220,6 @@ z: 4.0
 mean, u, tau2:11.0000 0.5774 0.7500
 ```
 
-## Technical notes
-
-
-
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
