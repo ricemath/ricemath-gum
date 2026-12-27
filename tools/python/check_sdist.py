@@ -9,7 +9,6 @@ Exit 0 when the check passes.
 """
 
 import filecmp
-import os
 import pathlib
 import re
 import shutil
@@ -39,12 +38,7 @@ def check_build() -> None:
         archives = sorted(out.glob("*.tar.gz"))
         if len(archives) != 1:
             sys.exit(f"expected one source package in {out}: {archives}")
-        with tarfile.open(archives[0]) as tar:
-            roots = [name.split("/", 1)[1] for name in tar.getnames() if name.count("/") == 1]
-        for name in LICENCES:
-            count = roots.count(name)
-            if count != 1:
-                sys.exit(f"source package has {count} copies of {name} at its root, expected 1")
+        check_archive(archives[0])
         for name in LICENCES:
             copy = ROOT / "python" / name
             if not copy.is_file() or not filecmp.cmp(copy, ROOT / name, shallow=False):
@@ -55,6 +49,16 @@ def check_build() -> None:
             if not before[name]:
                 (ROOT / "python" / name).unlink(missing_ok=True)
     print("sdist: build with licence copies in python/ passed; copies restored")
+
+
+def check_archive(archive: pathlib.Path) -> None:
+    """Each licence file appears exactly once at the root of the source package."""
+    with tarfile.open(archive) as tar:
+        roots = [name.split("/", 1)[1] for name in tar.getnames() if name.count("/") == 1]
+    for name in LICENCES:
+        count = roots.count(name)
+        if count != 1:
+            sys.exit(f"source package has {count} copies of {name} at its root, expected 1")
 
 
 def check_workflows() -> None:
