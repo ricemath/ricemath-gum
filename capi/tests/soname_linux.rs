@@ -4,12 +4,12 @@
 #![cfg(target_os = "linux")]
 
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const SHORT_NAME: &str = "libricemath_gum_capi.so";
 
-/// The target folder of the workspace, from CARGO_TARGET_DIR or the default <repo>/target.
+/// The target folder of the workspace, from `CARGO_TARGET_DIR` or the default `<repo>/target`.
 fn target_dir() -> PathBuf {
     match std::env::var_os("CARGO_TARGET_DIR") {
         Some(dir) => PathBuf::from(dir),
@@ -25,11 +25,11 @@ fn profile_dir() -> PathBuf {
 }
 
 /// Builds the cdylib of this package with the offline build and returns its path.
-fn shared_library() -> PathBuf {
+fn shared_library() -> Result<PathBuf, String> {
     let status = Command::new(env!("CARGO"))
         .args(["build", "--offline", "--locked", "-p", "ricemath-gum-capi"])
         .status()
-        .expect("cargo runs");
+        .map_err(|e| format!("cargo runs: {e}"))?;
     assert!(status.success(), "building the shared library failed");
     let path = profile_dir().join(SHORT_NAME);
     assert!(
@@ -37,18 +37,18 @@ fn shared_library() -> PathBuf {
         "shared library not built: {}",
         path.display()
     );
-    path
+    Ok(path)
 }
 
 /// Runs readelf -d and returns its output.
-fn dynamic_section(path: &PathBuf) -> String {
+fn dynamic_section(path: &Path) -> Result<String, String> {
     let out = Command::new("readelf")
         .arg("-d")
         .arg(path)
         .output()
-        .expect("readelf runs");
+        .map_err(|e| format!("readelf runs: {e}"))?;
     assert!(out.status.success(), "readelf failed on {}", path.display());
-    String::from_utf8(out.stdout).expect("readelf output is UTF-8")
+    String::from_utf8(out.stdout).map_err(|e| format!("readelf output is UTF-8: {e}"))
 }
 
 /// The bracketed names of the lines that match a tag, e.g. "Library soname" or "Shared library".
@@ -65,21 +65,22 @@ fn bracketed(section: &str, label: &str) -> Vec<String> {
 }
 
 #[test]
-fn shared_library_has_soname_short_name() {
-    let section = dynamic_section(&shared_library());
+fn shared_library_has_soname_short_name() -> Result<(), String> {
+    let section = dynamic_section(&shared_library()?)?;
     let sonames = bracketed(&section, "Library soname");
     assert_eq!(
         sonames,
         vec![SHORT_NAME.to_string()],
         "readelf -d:\n{section}"
     );
+    Ok(())
 }
 
 #[test]
-fn program_linked_by_full_path_needs_only_short_name() {
-    let lib = shared_library();
+fn program_linked_by_full_path_needs_only_short_name() -> Result<(), String> {
+    let lib = shared_library()?;
     let dir = profile_dir().join("soname-test");
-    fs::create_dir_all(&dir).expect("scratch folder");
+    fs::create_dir_all(&dir).map_err(|e| format!("scratch folder: {e}"))?;
     let program = dir.join("smoke-linked");
 
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -92,10 +93,10 @@ fn program_linked_by_full_path_needs_only_short_name() {
         .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&program)
         .status()
-        .expect("cc runs");
+        .map_err(|e| format!("cc runs: {e}"))?;
     assert!(status.success(), "linking with the full path failed");
 
-    let section = dynamic_section(&program);
+    let section = dynamic_section(&program)?;
     let needed = bracketed(&section, "Shared library");
     assert!(
         needed.iter().any(|name| name == SHORT_NAME),
@@ -105,4 +106,5 @@ fn program_linked_by_full_path_needs_only_short_name() {
         needed.iter().all(|name| !name.contains('/')),
         "NEEDED holds a path: {needed:?}"
     );
+    Ok(())
 }
