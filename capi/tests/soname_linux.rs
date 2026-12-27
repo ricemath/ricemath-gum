@@ -13,7 +13,9 @@ const SHORT_NAME: &str = "libricemath_gum_capi.so";
 fn target_dir() -> PathBuf {
     match std::env::var_os("CARGO_TARGET_DIR") {
         Some(dir) => PathBuf::from(dir),
-        None => PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+        None => PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("target"),
     }
 }
 
@@ -30,7 +32,11 @@ fn shared_library() -> PathBuf {
         .expect("cargo runs");
     assert!(status.success(), "building the shared library failed");
     let path = profile_dir().join(SHORT_NAME);
-    assert!(path.is_file(), "shared library not built: {}", path.display());
+    assert!(
+        path.is_file(),
+        "shared library not built: {}",
+        path.display()
+    );
     path
 }
 
@@ -62,7 +68,11 @@ fn bracketed(section: &str, label: &str) -> Vec<String> {
 fn shared_library_has_soname_short_name() {
     let section = dynamic_section(&shared_library());
     let sonames = bracketed(&section, "Library soname");
-    assert_eq!(sonames, vec![SHORT_NAME.to_string()], "readelf -d:\n{section}");
+    assert_eq!(
+        sonames,
+        vec![SHORT_NAME.to_string()],
+        "readelf -d:\n{section}"
+    );
 }
 
 #[test]
