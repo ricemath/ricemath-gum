@@ -59,5 +59,6 @@ Read directly on 2026-12-27: the JCGM 100:2008 working copy named above, SHA-256
 `41bbf068fbc0d7986c98691b2d1af6680cb3044f6a1a89b3560933ed9ef9626c`.
 The source URL and supply date are in the row above; the PDF is not committed.
 Locators use printed pages (PDF page = printed page + 12 for the cited body pages).
-Read sections 4.3.7-4.3.9, 5.1-5.2, 6.2, C.2.14, F.2.3.3, G.1-G.4, G.6.4 and H.1.3.4
+Read sections 4.3.7-4.3.9, 5.1.2-5.2.2, 6.2, C.2.14, F.2.3.3,
+G.1.4-G.3.4, G.4.1-G.4.3, G.6.4 and H.1.3.4
 for the formulas and limitations recorded in `docs/bibliography/functions.toml`.
