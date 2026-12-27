@@ -89,6 +89,12 @@ step "workflows: before-script-linux changes the directory only in a subshell (s
 python3 -I tools/check_wheels_before_script.py --self-test
 python3 -I tools/check_wheels_before_script.py .github/workflows
 
+step "third-party notices: NOTICE holds the licence text of each compiled crate (tools/third_party_notices.py)"
+python3 -I tools/third_party_notices.py --check
+grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/' wasm/build-npm.sh || fail "wasm/build-npm.sh must copy NOTICE into the npm package"
+grep -q 'cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"' .github/workflows/c-release.yml || fail "c-release.yml must copy NOTICE into the C archive"
+grep -q 'cp -f LICENSE-MIT LICENSE-APACHE NOTICE python/' .github/workflows/wheels.yml || fail "wheels.yml must copy NOTICE into python/ with the licence files"
+
 step "wheels.yml: py-v* tag trigger, publish job to PyPI pyrmathgum, id-token only in publish"
 python3 -I - <<'PYTHON'
 import pathlib
@@ -735,6 +741,7 @@ rm -rf target/wheels target/wheel-venv target/wheel-run
 mkdir -p target/wheels target/wheel-run
 python3 -I tools/python/stage_lib.py
 (
+  cp -f LICENSE-MIT LICENSE-APACHE NOTICE python/
   cd python
   PYTHONDONTWRITEBYTECODE=1 maturin build --quiet --release --locked --offline --compatibility linux \
     --target-dir "$OLDPWD/target/pyo3" --out "$OLDPWD/target/wheels"
@@ -746,6 +753,20 @@ case "${WHEELS[0]}" in
   *) fail "unexpected wheel name ${WHEELS[0]} (expected an abi3 platform wheel)" ;;
 esac
 WHEEL="$PWD/${WHEELS[0]}"
+for f in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  python3 -I - "$WHEEL" "$f" <<'PYTHON'
+import sys
+import zipfile
+
+wheel, name = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(wheel) as z:
+    found = [n for n in z.namelist() if n.endswith(".dist-info/licenses/" + name)]
+    if len(found) != 1:
+        sys.exit(f"wheel: expected one {name} in .dist-info/licenses, found {found}")
+    if z.read(found[0]) != open(name, "rb").read():
+        sys.exit(f"wheel: {name} differs from the root file")
+PYTHON
+done
 python3 -I - "$WHEEL" <<'PYTHON'
 import sys
 import zipfile

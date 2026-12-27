@@ -1,3 +1,4 @@
 - Plan: add tools/third_party_notices.py from the row text, run --write, fix libm licence in NOTICE, add gate step --check, copy NOTICE+licences into python/ for wheels, add npm/C NOTICE copy.
 - Scope: small; run only the focused checks, not the full gate.
 - wrote tools/third_party_notices.py; trying --write
+- gate.sh: notice step, wheel licence copy and check added; next wheels.yml, .gitignore, CHANGELOG, focused tests
