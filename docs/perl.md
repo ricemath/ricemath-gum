@@ -2333,12 +2333,9 @@ Newest first. Only what a user of Perl can see. The full list is in [CHANGELOG.m
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-gum/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+## Conformity and comparison
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
+Perl has all conformity and comparison functions of the C library. Each one has a section in the list above. A function with a short result returns a list; the section names the order. Pass the rule of `conformity_decision` and the kind of `score_class` as integers.
 
 ## Technical notes
 
@@ -2365,6 +2362,9 @@ checks MANIFEST completeness, runs `perl Makefile.PL`, `make distcheck`, and
 It skips with a reason if `make` is absent, has a 50-second limit, and removes its
 temporary copy on exit. No archive or Makefile is created in the checkout.
 
-## Conformity and comparison
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Perl has all conformity and comparison functions of the C library. Each one has a section in the list above. A function with a short result returns a list; the section names the order. Pass the rule of `conformity_decision` and the kind of `score_class` as integers.
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
