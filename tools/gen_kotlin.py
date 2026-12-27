@@ -108,8 +108,7 @@ def render_gum(methods: list[Method], nested: set[str]) -> str:
         "/** The functions of the library. Each one calls the Java package. */\n",
         "object Gum {\n",
     ]
-    out.append("\n".join(render_method(m, nested) for m in methods))
-    out.append("}\n")
+    out.extend(("\n".join(render_method(m, nested) for m in methods), "}\n"))
     return "".join(out)
 
 
@@ -120,11 +119,15 @@ def render_types(text: str) -> str:
     names += ["RandomSource", "TaylorModel", "TaylorModelF32"]
     out = [HEADER, "package com.ricemath.gum.kotlin\n\n"]
     for name in names:
-        out.append(f"/** The Java type `{name}`, with the same fields and methods. */\n")
-        out.append(f"typealias {name} = com.ricemath.gum.{name}\n\n")
+        out.extend((
+            f"/** The Java type `{name}`, with the same fields and methods. */\n",
+            f"typealias {name} = com.ricemath.gum.{name}\n\n",
+        ))
     for name in re.findall(r"public (?:enum|record) (\w+)", text):
-        out.append(f"/** The Java type `{name}` of the class Gum. */\n")
-        out.append(f"typealias {name} = com.ricemath.gum.Gum.{name}\n\n")
+        out.extend((
+            f"/** The Java type `{name}` of the class Gum. */\n",
+            f"typealias {name} = com.ricemath.gum.Gum.{name}\n\n",
+        ))
     return "".join(out)
 
 
