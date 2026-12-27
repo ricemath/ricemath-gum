@@ -1179,13 +1179,6 @@ Real arguments are `real(c_double)` or `real(c_float)`; the kind picks the funct
 
 The source folder is [fortran](https://github.com/ricemath/ricemath-gum/tree/main/fortran). Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-gum/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Conformity and comparison
 
 The generic names `gum_conformity_probability`, `gum_conformity_decision`, `gum_en_number`, `gum_degree_of_equivalence`,
@@ -1226,3 +1219,14 @@ capability, ratio: 2.0 4.0
 z: 4.0
 mean, u, tau2:11.0000 0.5774 0.7500
 ```
+
+## Technical notes
+
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

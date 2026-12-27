@@ -2016,16 +2016,16 @@ Newest first. Only what a user of Go can see. The full list is in [CHANGELOG.md]
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-gum/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 - The version of the module is the version of the Rust crate. A release is a git tag of the form `go/vX.Y.Z`, for example `go/v0.1.2`. Version v0 makes no stability promise.
 - The optional package `ricemath.com/gum/cgo` calls the C library of this repository. It needs cgo, a C compiler and a build of the C library (`cargo build --release -p ricemath-gum-capi`). It is not needed for the pure Go functions.
 - Documents for the maintainers: [docs/go.md](https://github.com/ricemath/ricemath-gum/blob/main/docs/go.md) holds the table of Rust and Go names and the checks that keep the documents equal to the code.
 - The tests `TestDocsGoExamplesRun` and `TestReadmeHoldsTheExample` run every program of this page and compare its output with the block after it.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

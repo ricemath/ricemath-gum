@@ -218,7 +218,31 @@ the Wine harness exercises registration and callbacks without Excel. It does
 not substitute for an owner load check in real Excel. No new source citation
 or claim of having read a Microsoft reference is made here.
 
-## Lint and tests
+## Example
+
+Enter these four formulas in separate worksheet cells. The harness calls their
+exported UDFs and prints numeric results with 12 significant digits (`%.12g`),
+followed by one invalid-probability result. Normal, Type B and coverage modules
+are represented. This block is checked by the harness:
+
+<!-- expected output of the XLL harness example -->
+```text
+GUM.NORMAL_CDF(1) = 0.841344746069
+GUM.TYPE_B_RECTANGULAR(2) = 1.15470053838
+GUM.EXPANDED_UNCERTAINTY(0.2,0.95,10) = 0.445627770397
+GUM.NORMAL_QUANTILE(0) = #NUM!
+```
+
+## Conformity and comparison
+The Excel XLL has the 21 conformity and comparison functions. Each one has a UDF in the table above.
+A function that returns a record (for example `GUM.ACCEPTANCE_LIMITS`) gives one row of numbers. `GUM.CONFORMITY_DECISION` returns the decision and the probability. `GUM.SCORE_CLASS` returns the class as a number.
+An invalid input gives `#NUM!`, as for the other UDFs. A limit that is absent is not available in Excel: give a number or use the C library.
+The harness replays `tests/data/comparison.tsv` and `tests/data/conformity.tsv` (read in place) through the UDFs, with one invalid row for each function.
+The coverage test reads `capi/include/ricemath_gum.h` and fails when a function has no UDF. It has no exception list.
+
+## Technical notes
+
+### Lint and tests
 
 The gate uses these GCC flags, with every warning treated as an error:
 
@@ -252,25 +276,3 @@ Excel id and compares the marked example block line by line. Given a changed
 example line, it fails and prints the first difference. Given a missing guide,
 it fails with the path. The guide itself is the expected output, not a second
 hand-maintained numerical fixture.
-
-## Example
-
-Enter these four formulas in separate worksheet cells. The harness calls their
-exported UDFs and prints numeric results with 12 significant digits (`%.12g`),
-followed by one invalid-probability result. Normal, Type B and coverage modules
-are represented. This block is checked by the harness:
-
-<!-- expected output of the XLL harness example -->
-```text
-GUM.NORMAL_CDF(1) = 0.841344746069
-GUM.TYPE_B_RECTANGULAR(2) = 1.15470053838
-GUM.EXPANDED_UNCERTAINTY(0.2,0.95,10) = 0.445627770397
-GUM.NORMAL_QUANTILE(0) = #NUM!
-```
-
-## Conformity and comparison
-The Excel XLL has the 21 conformity and comparison functions. Each one has a UDF in the table above.
-A function that returns a record (for example `GUM.ACCEPTANCE_LIMITS`) gives one row of numbers. `GUM.CONFORMITY_DECISION` returns the decision and the probability. `GUM.SCORE_CLASS` returns the class as a number.
-An invalid input gives `#NUM!`, as for the other UDFs. A limit that is absent is not available in Excel: give a number or use the C library.
-The harness replays `tests/data/comparison.tsv` and `tests/data/conformity.tsv` (read in place) through the UDFs, with one invalid row for each function.
-The coverage test reads `capi/include/ricemath_gum.h` and fails when a function has no UDF. It has no exception list.

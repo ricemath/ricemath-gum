@@ -793,13 +793,6 @@ First version of the R package.
 
 [The source folder](https://github.com/ricemath/ricemath-gum/tree/main/r)
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Conformity and comparison
 
 `conformity_probability()`, `conformity_decision()`, `en_number()`, `zeta_score()`, `degree_of_equivalence()`,
@@ -833,3 +826,14 @@ lower upper
    mean  u_mean    tau2 
 11.0000  0.5774  0.7500 
 ```
+
+## Technical notes
+
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -1368,13 +1368,6 @@ Each method has a `double` form and a `float` form.
 
 The source is at <https://github.com/ricemath/ricemath-gum/tree/main/csharp> . Report a problem at <https://github.com/ricemath/ricemath-gum/issues>.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Conformity and comparison
 
 `Gum.ConformityProbability`, `Gum.ConformityDecision`, `Gum.EnNumber`, `Gum.ZetaScore`, `Gum.DegreeOfEquivalence`,
@@ -1407,3 +1400,14 @@ Output:
 4
 11.0000 0.5774 0.7500
 ```
+
+## Technical notes
+
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

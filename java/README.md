@@ -876,35 +876,6 @@ Each function of the C header has a Java method. `CoverageTest` compares the hea
 `Gum` and fails if a function has no method. `errorKind(code)` returns the numeric C error
 kind and `errorKindName(code)` returns its C name, including `"ok"` for a successful status.
 
-## Tests and the gate
-
-`tools/gate.sh` runs `tools/java_check.sh`. It compiles the Java code with `javac -Xlint:all
--Werror` (a warning is an error) and runs four tests from the repository root:
-
-| Test | What it proves |
-| --- | --- |
-| `CoverageTest` | each function of the C header has a Java method |
-| `ReplayTest` | the rows of `tests/fixtures/values.tsv` and `values_f32.tsv` give the same values as the other bindings |
-| `ErrorsTest` | the named errors: kind, input name, message, and the codes of `ErrorKind` |
-| `ThreadsTest` | 4 threads get exact results and their own errors |
-
-The fixtures are made by `tools/oracle`, not typed by hand. The foreign function calls are
-"restricted" methods of Java; the check turns that one lint off and the tests run with
-`--enable-native-access`.
-
-The gate also checks Maven metadata against `Cargo.toml`, builds a jar with the `jar` tool,
-and runs all four tests using that jar with no library override or library search path.
-It checks an unsupported platform error and verifies that extraction files are removed at shutdown.
-The gate downloads nothing and needs no Maven plugins.
-
-`.github/workflows/maven.yml` builds the native libraries on the same five runners as
-`c-release.yml`, packages them with Maven, and replays the assembled jar on each runner.
-A manual run builds and tests only. A matching `v<version>` tag can publish from the
-`maven-central` environment after every replay passes. It requires the environment secrets
-`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` (Central user token credentials),
-`MAVEN_GPG_PRIVATE_KEY` (an armored signing key) and `MAVEN_GPG_PASSPHRASE`.
-An existing version on Maven Central is skipped. No credentials are needed for manual runs.
-
 ## Conformity and comparison
 
 `Gum.conformityProbability`, `Gum.conformityDecision`, `Gum.enNumber`, `Gum.zetaScore`, `Gum.degreeOfEquivalence`,
@@ -939,3 +910,34 @@ Output:
 QUESTIONABLE
 11.0000 0.5774 0.7500
 ```
+
+## Technical notes
+
+### Tests and the gate
+
+`tools/gate.sh` runs `tools/java_check.sh`. It compiles the Java code with `javac -Xlint:all
+-Werror` (a warning is an error) and runs four tests from the repository root:
+
+| Test | What it proves |
+| --- | --- |
+| `CoverageTest` | each function of the C header has a Java method |
+| `ReplayTest` | the rows of `tests/fixtures/values.tsv` and `values_f32.tsv` give the same values as the other bindings |
+| `ErrorsTest` | the named errors: kind, input name, message, and the codes of `ErrorKind` |
+| `ThreadsTest` | 4 threads get exact results and their own errors |
+
+The fixtures are made by `tools/oracle`, not typed by hand. The foreign function calls are
+"restricted" methods of Java; the check turns that one lint off and the tests run with
+`--enable-native-access`.
+
+The gate also checks Maven metadata against `Cargo.toml`, builds a jar with the `jar` tool,
+and runs all four tests using that jar with no library override or library search path.
+It checks an unsupported platform error and verifies that extraction files are removed at shutdown.
+The gate downloads nothing and needs no Maven plugins.
+
+`.github/workflows/maven.yml` builds the native libraries on the same five runners as
+`c-release.yml`, packages them with Maven, and replays the assembled jar on each runner.
+A manual run builds and tests only. A matching `v<version>` tag can publish from the
+`maven-central` environment after every replay passes. It requires the environment secrets
+`MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` (Central user token credentials),
+`MAVEN_GPG_PRIVATE_KEY` (an armored signing key) and `MAVEN_GPG_PASSPHRASE`.
+An existing version on Maven Central is skipped. No credentials are needed for manual runs.
