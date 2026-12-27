@@ -34,6 +34,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_gum_capi -lm -o 
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library names itself by its install name (`@rpath/libricemath_gum_capi.dylib` on macOS) or its SONAME (`libricemath_gum_capi.so` on Linux), so a program finds it through the path set at link time or a standard folder, not through the build folder.
+
 Include the header in your program:
 
 ```c

@@ -7,6 +7,7 @@ This file lists what is new for a user of each release.
 These changes are in the repository after the last release:
 
 
+- The C shared library no longer records the build folder. A program that links with it finds it where it is installed, on macOS and Linux, and the release archives are checked for this.
 - The source package is built by `tools/python/build_sdist.sh`, which moves LICENSE-MIT, LICENSE-APACHE and NOTICE out of python/ for the build and puts them back. The workflow no longer copies them first, so the source package build no longer stops with "already added". The gate checks it (`tools/python/check_sdist.py`).
 - NOTICE now holds the licence text of each crate that a compiled package contains (`tools/third_party_notices.py`, checked by the gate). The wheel carries NOTICE with the licence files. libm is listed as MIT only, as its Cargo.toml says.
 - The gate now runs the Ada coding rules check (gnatcheck) where the tool is installed, and a missing AUnit is an error when gprbuild is found. Two long Ada procedures were split into helpers; no result changed.
