@@ -30,7 +30,8 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library or of
 Numerical Recipes, and did not read the source of scipy or of the Python package `uncertainties`, while
-writing this repository. No package source code was downloaded for the seed. The JCGM working copy recorded below was supplied later.
+writing this repository. No package source code was downloaded for the seed.
+The JCGM working copy recorded below was supplied later.
 
 ## Citations
 
@@ -47,6 +48,11 @@ source text was read, so no page or equation is named.
 | mpmath 1.3.0, sympy 1.14.0, numpy 2.3.5, scipy 1.16.3 | test values and symbolic derivatives; no package source code was read | missing in the specs | none |
 
 See `NOTICE` for third-party notices.
+
+## Local working copy
+
+| Address | Supplied | SHA-256 | Working path |
+|---|---|---|---|
 | https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf | 2026-12-26 | 41bbf068fbc0d7986c98691b2d1af6680cb3044f6a1a89b3560933ed9ef9626c | not kept: docs/sources/jcgm/JCGM_100_2008_E.pdf |
 
 Read directly on 2026-12-27: the JCGM 100:2008 working copy named above, SHA-256

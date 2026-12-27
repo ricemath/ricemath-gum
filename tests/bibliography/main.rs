@@ -15,7 +15,7 @@ fn gum_references_have_read_places_or_explicit_absence_notes() -> io::Result<()>
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import pathlib, tomllib
 root = pathlib.Path.cwd()
 funcs = tomllib.loads((root / 'docs/bibliography/functions.toml').read_text())
@@ -38,7 +38,7 @@ assert 'Read directly on 2026-12-27' in provenance
 assert '41bbf068fbc0d7986c98691b2d1af6680cb3044f6a1a89b3560933ed9ef9626c' in provenance
 assert 'differs' in funcs['uncertainty_budget']
 print('GUM citation audit: ok')
-"#,
+",
         ])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()?;
