@@ -141,9 +141,7 @@ fn quadratic_form<T: Float>(
 /// <!-- bib:start -->
 /// Method: `docs/methods/combine.md#combined_standard_uncertainty`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
-///
-/// Source gap: `source not read: locator missing, read none`.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `5.1.2, eq. (10), p. 19`: formula; read directly.
 /// <!-- bib:end -->
 pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Error> {
     check_c_u(c, u)?;
@@ -218,9 +216,7 @@ pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Er
 /// <!-- bib:start -->
 /// Method: `docs/methods/combine.md#combined_standard_uncertainty_correlated`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
-///
-/// Source gap: `source not read: locator missing, read none`.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `5.2.2, eqs. (14)-(16), p. 21`: formula; read directly.
 /// <!-- bib:end -->
 pub fn combined_standard_uncertainty_correlated<T: Float>(
     c: &[T],
@@ -312,9 +308,7 @@ pub fn combined_standard_uncertainty_correlated<T: Float>(
 /// <!-- bib:start -->
 /// Method: `docs/methods/combine.md#combined_standard_uncertainty_covariance`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
-///
-/// Source gap: `source not read: locator missing, read none`.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `5.2.2, eq. (13), p. 21`: formula; read directly.
 /// <!-- bib:end -->
 pub fn combined_standard_uncertainty_covariance<T: Float>(c: &[T], v: &[T]) -> Result<T, Error> {
     check_not_empty("c", c)?;

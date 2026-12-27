@@ -100,9 +100,7 @@ use crate::float::Float;
 ///
 /// - `` Welch, B. L. (1947). The Generalization of `Student's' Problem when Several Different Population Variances are Involved. Biometrika 34(1/2), 28. doi:10.2307/2332510 `` `missing`: formula; not read.
 /// - `Satterthwaite, F. E. (1946). An Approximate Distribution of Estimates of Variance Components. Biometrics Bulletin 2(6), 110. doi:10.2307/3002019` `missing`: formula; not read.
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
-///
-/// Source gap: `source not read: locator missing, read none`.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `G.4.1, eq. (G.2b), p. 73`: formula; read directly.
 /// <!-- bib:end -->
 pub fn effective_degrees_of_freedom<T: Float>(c: &[T], u: &[T], nu: &[T]) -> Result<T, Error> {
     check_not_empty("c", c)?;
@@ -192,9 +190,7 @@ pub fn effective_degrees_of_freedom<T: Float>(c: &[T], u: &[T], nu: &[T]) -> Res
 /// <!-- bib:start -->
 /// Method: `docs/methods/welch.md#type_b_degrees_of_freedom`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
-///
-/// Source gap: `source not read: locator missing, read none`.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `G.4.2, eq. (G.3), p. 74; G.4.3, p. 74`: formula; read directly.
 /// <!-- bib:end -->
 pub fn type_b_degrees_of_freedom<T: Float>(relative_uncertainty: T) -> Result<T, Error> {
     check_all_non_negative("relative_uncertainty", &[relative_uncertainty])?;
@@ -229,7 +225,7 @@ pub fn type_b_degrees_of_freedom<T: Float>(relative_uncertainty: T) -> Result<T,
 /// <!-- bib:start -->
 /// Method: `docs/methods/welch.md#type_b_rectangular`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `4.3.7, eq. (7), p. 13`: see-also; read directly.
 /// <!-- bib:end -->
 pub fn type_b_rectangular<T: Float>(half_width: T) -> Result<T, Error> {
     check_all_non_negative("half_width", &[half_width])?;
@@ -261,7 +257,7 @@ pub fn type_b_rectangular<T: Float>(half_width: T) -> Result<T, Error> {
 /// <!-- bib:start -->
 /// Method: `docs/methods/welch.md#type_b_triangular`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `4.3.9, eq. (9b), p. 14`: see-also; read directly.
 /// <!-- bib:end -->
 pub fn type_b_triangular<T: Float>(half_width: T) -> Result<T, Error> {
     check_all_non_negative("half_width", &[half_width])?;
@@ -293,7 +289,7 @@ pub fn type_b_triangular<T: Float>(half_width: T) -> Result<T, Error> {
 /// <!-- bib:start -->
 /// Method: `docs/methods/welch.md#type_b_arcsine`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `H.1.3.4, unnumbered equation for u(Delta), p. 82`: see-also; read directly.
 /// <!-- bib:end -->
 pub fn type_b_arcsine<T: Float>(half_width: T) -> Result<T, Error> {
     check_all_non_negative("half_width", &[half_width])?;
@@ -327,7 +323,7 @@ pub fn type_b_arcsine<T: Float>(half_width: T) -> Result<T, Error> {
 /// <!-- bib:start -->
 /// Method: `docs/methods/welch.md#type_b_trapezoidal`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `4.3.9, eq. (9a) and note 2, p. 14`: see-also; read directly.
 /// <!-- bib:end -->
 pub fn type_b_trapezoidal<T: Float>(half_width: T, beta: T) -> Result<T, Error> {
     check_all_non_negative("half_width", &[half_width])?;
@@ -366,7 +362,7 @@ pub fn type_b_trapezoidal<T: Float>(half_width: T, beta: T) -> Result<T, Error> 
 /// <!-- bib:start -->
 /// Method: `docs/methods/welch.md#type_b_curvilinear_trapezoidal`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: see-also; not read.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `missing`: see-also; not read.
 /// <!-- bib:end -->
 pub fn type_b_curvilinear_trapezoidal<T: Float>(half_width: T, d: T) -> Result<T, Error> {
     check_all_non_negative("half_width", &[half_width])?;

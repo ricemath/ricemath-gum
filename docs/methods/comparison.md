@@ -38,6 +38,8 @@ The covariance term is the one of the law of propagation for two inputs with the
 coefficients +1 and -1 (JCGM 100:2008, eq. 13). Steps: check, form `u_d^2`, return `NoValue` when it
 is below 0, take the root, return `(d, u_d, 2 u_d)`. Source: Bich et al. 2002, eq. 3 and 4.
 
+Source: JCGM 100:2008, 5.2.2, eq. (13), p. 21 (read directly). The covariance term follows JCGM 100:2008 eq. 13 (read directly).
+
 ## pairwise_degree_of_equivalence
 
 The degree of equivalence of two results `i` and `j` with no covariance: it calls

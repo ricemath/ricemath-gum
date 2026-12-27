@@ -26,33 +26,33 @@ Publication data checked: the document itself, 2026-12-25.
 
 ## jcgm100_2008
 
-JCGM (2008). JCGM 100:2008.
+JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf
 
-Publication data checked: no.
+Publication data checked: the document itself, 2026-12-27.
 
-- `combined_standard_uncertainty`: formula, missing; not read.
-- `combined_standard_uncertainty_correlated`: formula, missing; not read.
-- `combined_standard_uncertainty_covariance`: formula, missing; not read.
-- `contribution_shares`: formula, missing; not read.
-- `coverage_factor`: see-also, missing; not read.
+- `combined_standard_uncertainty`: formula, 5.1.2, eq. (10), p. 19; read directly.
+- `combined_standard_uncertainty_correlated`: formula, 5.2.2, eqs. (14)-(16), p. 21; read directly.
+- `combined_standard_uncertainty_covariance`: formula, 5.2.2, eq. (13), p. 21; read directly.
+- `contribution_shares`: formula, 5.1.3, eq. (11a), p. 19; read directly.
+- `coverage_factor`: see-also, G.3.2, eqs. (G.1a)-(G.1d), p. 72; G.3.4 and note, p. 73; read directly.
 - `coverage_factor_arcsine`: see-also, missing; not read.
-- `coverage_probability`: see-also, missing; not read.
-- `degree_of_equivalence`: formula, eq. 13; read directly.
-- `effective_degrees_of_freedom`: formula, missing; not read.
-- `expanded_uncertainty`: see-also, missing; not read.
+- `coverage_probability`: see-also, G.3.2, eq. (G.1a), p. 72; G.3.4 note, p. 73; read directly.
+- `degree_of_equivalence`: formula, 5.2.2, eq. (13), p. 21; read directly.
+- `effective_degrees_of_freedom`: formula, G.4.1, eq. (G.2b), p. 73; read directly.
+- `expanded_uncertainty`: see-also, 6.2.1, eq. (18), p. 23; G.3.2, eq. (G.1d), p. 72; read directly.
 - `normal_cdf`: see-also, missing; not read.
 - `normal_quantile`: see-also, missing; not read.
-- `relative_uncertainty_power_model`: formula, missing; not read.
-- `second_order_standard_uncertainty`: formula, missing; not read.
-- `sensitivity_coefficients`: see-also, missing; not read.
-- `type_b_arcsine`: see-also, missing; not read.
+- `relative_uncertainty_power_model`: formula, 5.1.6, eq. (12), p. 20; read directly.
+- `second_order_standard_uncertainty`: formula, 5.1.2, note following eq. (10), p. 19; read directly.
+- `sensitivity_coefficients`: see-also, 5.1.3, eq. (11b) and note 1, p. 19; read directly.
+- `type_b_arcsine`: see-also, H.1.3.4, unnumbered equation for u(Delta), p. 82; read directly.
 - `type_b_curvilinear_trapezoidal`: see-also, missing; not read.
-- `type_b_degrees_of_freedom`: formula, missing; not read.
-- `type_b_rectangular`: see-also, missing; not read.
-- `type_b_trapezoidal`: see-also, missing; not read.
-- `type_b_triangular`: see-also, missing; not read.
-- `uncertainty_budget`: formula, missing; not read.
-- `uncertainty_contributions`: formula, missing; not read.
+- `type_b_degrees_of_freedom`: formula, G.4.2, eq. (G.3), p. 74; G.4.3, p. 74; read directly.
+- `type_b_rectangular`: see-also, 4.3.7, eq. (7), p. 13; read directly.
+- `type_b_trapezoidal`: see-also, 4.3.9, eq. (9a) and note 2, p. 14; read directly.
+- `type_b_triangular`: see-also, 4.3.9, eq. (9b), p. 14; read directly.
+- `uncertainty_budget`: formula, G.6.4, steps 1-4, p. 76; 6.2.1, eq. (18), p. 23; read directly.
+- `uncertainty_contributions`: formula, 5.1.3, eqs. (11a)-(11b), p. 19; Table H.1, p. 82; read directly.
 
 ## paule1982
 

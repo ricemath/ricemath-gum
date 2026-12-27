@@ -30,7 +30,7 @@ GPL or LGPL code. Their existence may be named; their text and code may not be r
 
 Statement: the authors did not read, translate or run the source or tests of any LGPL or GPL library or of
 Numerical Recipes, and did not read the source of scipy or of the Python package `uncertainties`, while
-writing this repository. Nothing was downloaded.
+writing this repository. No package source code was downloaded for the seed. The JCGM working copy recorded below was supplied later.
 
 ## Citations
 
@@ -39,7 +39,7 @@ source text was read, so no page or equation is named.
 
 | Source | What it gives | Locator | Read |
 |---|---|---|---|
-| JCGM 100:2008, *Evaluation of measurement data: Guide to the expression of uncertainty in measurement (GUM)* | propagation, budgets and coverage | missing | none |
+| JCGM 100:2008, *Evaluation of measurement data: Guide to the expression of uncertainty in measurement (GUM)* | propagation, budgets and coverage | 5.1.2-5.2.2, pp. 19-21; 6.2.1, p. 23; G.3.2-G.4.3, pp. 72-74; G.6.4, p. 76 | direct |
 | JCGM 101:2008, *Supplement 1 to the GUM: Propagation of distributions using a Monte Carlo method* | distributions, intervals and the stated adaptive procedure | missing | none |
 | Welch (1947) and Satterthwaite (1946) | effective degrees of freedom | missing | none |
 | Box and Muller (1958), Marsaglia and Tsang (2000) | normal and gamma sampling methods | missing | none |
@@ -48,3 +48,10 @@ source text was read, so no page or equation is named.
 
 See `NOTICE` for third-party notices.
 | https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf | 2026-12-26 | 41bbf068fbc0d7986c98691b2d1af6680cb3044f6a1a89b3560933ed9ef9626c | not kept: docs/sources/jcgm/JCGM_100_2008_E.pdf |
+
+Read directly on 2026-12-27: the JCGM 100:2008 working copy named above, SHA-256
+`41bbf068fbc0d7986c98691b2d1af6680cb3044f6a1a89b3560933ed9ef9626c`.
+The source URL and supply date are in the row above; the PDF is not committed.
+Locators use printed pages (PDF page = printed page + 12 for the cited body pages).
+Read sections 4.3.7-4.3.9, 5.1-5.2, 6.2, C.2.14, F.2.3.3, G.1-G.4, G.6.4 and H.1.3.4
+for the formulas and limitations recorded in `docs/bibliography/functions.toml`.

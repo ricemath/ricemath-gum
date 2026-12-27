@@ -119,7 +119,7 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It adds the squares of each coefficient times its uncertainty and takes the square root.
 
-**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/combine.md#combined_standard_uncertainty. <!-- bib:end -->
+**Sources:** <!-- bib:start --> JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement, 5.1.2, eq. (10), p. 19 (read directly). Method: docs/methods/combine.md#combined_standard_uncertainty. <!-- bib:end -->
 
 ### combined_standard_uncertainty_correlated
 
@@ -140,7 +140,7 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It adds the products of two coefficients, two uncertainties and their correlation for every pair of inputs, then takes the square root.
 
-**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/combine.md#combined_standard_uncertainty_correlated. <!-- bib:end -->
+**Sources:** <!-- bib:start --> JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement, 5.2.2, eqs. (14)-(16), p. 21 (read directly). Method: docs/methods/combine.md#combined_standard_uncertainty_correlated. <!-- bib:end -->
 
 ### combined_standard_uncertainty_covariance
 
@@ -160,7 +160,7 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It adds the products of two coefficients and their covariance for every pair of inputs, then takes the square root.
 
-**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/combine.md#combined_standard_uncertainty_covariance. <!-- bib:end -->
+**Sources:** <!-- bib:start --> JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement, 5.2.2, eq. (13), p. 21 (read directly). Method: docs/methods/combine.md#combined_standard_uncertainty_covariance. <!-- bib:end -->
 
 ## Find sensitivities
 
@@ -184,7 +184,7 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It runs the model once for each input with dual numbers, which gives exact derivatives and needs no step size.
 
-**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/dual.md#sensitivity_coefficients. <!-- bib:end -->
+**Sources:** <!-- bib:start --> JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement, 5.1.3, eq. (11b) and note 1, p. 19 (read directly). Method: docs/methods/dual.md#sensitivity_coefficients. <!-- bib:end -->
 
 ### mixed_derivatives
 
@@ -227,7 +227,7 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It adds the second derivatives of the model to the first-order sum, using jets.
 
-**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/second_order.md#second_order_standard_uncertainty. <!-- bib:end -->
+**Sources:** <!-- bib:start --> JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement, 5.1.2, note following eq. (10), p. 19 (read directly). Method: docs/methods/second_order.md#second_order_standard_uncertainty. <!-- bib:end -->
 
 ## Degrees of freedom
 
@@ -250,7 +250,7 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It uses the Welch-Satterthwaite formula, which divides the fourth power of the combined uncertainty by the sum of each contribution to the fourth power over its degrees of freedom.
 
-**Sources:** <!-- bib:start --> The Generalization of `Student's' Problem when Several Different Population Variances are Involved, missing (not read); An Approximate Distribution of Estimates of Variance Components, missing (not read); JCGM 100:2008, missing (not read). Method: docs/methods/welch.md#effective_degrees_of_freedom. <!-- bib:end -->
+**Sources:** <!-- bib:start --> The Generalization of `Student's' Problem when Several Different Population Variances are Involved, missing (not read); An Approximate Distribution of Estimates of Variance Components, missing (not read); JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement, G.4.1, eq. (G.2b), p. 73 (read directly). Method: docs/methods/welch.md#effective_degrees_of_freedom. <!-- bib:end -->
 
 ### type_b_degrees_of_freedom
 
@@ -269,7 +269,7 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It divides 1 by two times the square of the relative uncertainty.
 
-**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/welch.md#type_b_degrees_of_freedom. <!-- bib:end -->
+**Sources:** <!-- bib:start --> JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement, G.4.2, eq. (G.3), p. 74; G.4.3, p. 74 (read directly). Method: docs/methods/welch.md#type_b_degrees_of_freedom. <!-- bib:end -->
 
 ## Normal and Student t distributions
 
@@ -290,7 +290,7 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It evaluates the normal distribution function with the error function.
 
-**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/normal.md#normal_cdf. <!-- bib:end -->
+**Sources:** <!-- bib:start --> JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement, missing (not read). Method: docs/methods/normal.md#normal_cdf. <!-- bib:end -->
 
 ### normal_quantile
 
@@ -309,7 +309,7 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It inverts the normal distribution function with Newton steps in the smaller tail, and it uses bisection when a step leaves the safe bracket.
 
-**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/normal.md#normal_quantile. <!-- bib:end -->
+**Sources:** <!-- bib:start --> JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement, missing (not read). Method: docs/methods/normal.md#normal_quantile. <!-- bib:end -->
 
 ### student_t_cdf
 
@@ -367,7 +367,7 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It takes the quantile of the Student t distribution, or of the normal distribution for infinite `nu`, for a symmetric range.
 
-**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/coverage.md#coverage_factor. <!-- bib:end -->
+**Sources:** <!-- bib:start --> JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement, G.3.2, eqs. (G.1a)-(G.1d), p. 72; G.3.4 and note, p. 73 (read directly). Method: docs/methods/coverage.md#coverage_factor. <!-- bib:end -->
 
 ### expanded_uncertainty
 
@@ -388,7 +388,7 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It multiplies `u_c` by the coverage factor.
 
-**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/coverage.md#expanded_uncertainty. <!-- bib:end -->
+**Sources:** <!-- bib:start --> JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement, 6.2.1, eq. (18), p. 23; G.3.2, eq. (G.1d), p. 72 (read directly). Method: docs/methods/coverage.md#expanded_uncertainty. <!-- bib:end -->
 
 ### coverage_probability
 
@@ -408,7 +408,7 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It takes the probability that a Student t value, or a normal value, lies between minus `k` and `k`.
 
-**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/coverage.md#coverage_probability. <!-- bib:end -->
+**Sources:** <!-- bib:start --> JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement, G.3.2, eq. (G.1a), p. 72; G.3.4 note, p. 73 (read directly). Method: docs/methods/coverage.md#coverage_probability. <!-- bib:end -->
 
 ### uncertainty_budget
 
@@ -434,7 +434,7 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 **Method:** It runs the sensitivity, combination, degrees-of-freedom and coverage steps in this order.
 
-**Sources:** <!-- bib:start --> JCGM 100:2008, missing (not read). Method: docs/methods/budget.md#uncertainty_budget. <!-- bib:end -->
+**Sources:** <!-- bib:start --> JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement, G.6.4, steps 1-4, p. 76; 6.2.1, eq. (18), p. 23 (read directly). Method: docs/methods/budget.md#uncertainty_budget. <!-- bib:end -->
 
 ## Random numbers and Monte Carlo
 
@@ -949,7 +949,7 @@ use ricemath_gum::comparison::degree_of_equivalence;
 let (d, u, big_u) = degree_of_equivalence(10.3_f64, 0.3, 10.0, 0.4, 0.0).unwrap();
 ```
 
-**Sources:** <!-- bib:start --> Proposed guidelines for the evaluation of key comparison data, eq. 3 and 4 (read directly); JCGM 100:2008, eq. 13 (read directly). Method: docs/methods/comparison.md#degree_of_equivalence. <!-- bib:end -->
+**Sources:** <!-- bib:start --> Proposed guidelines for the evaluation of key comparison data, eq. 3 and 4 (read directly); JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement, 5.2.2, eq. (13), p. 21 (read directly). Method: docs/methods/comparison.md#degree_of_equivalence. <!-- bib:end -->
 
 ### pairwise_degree_of_equivalence
 

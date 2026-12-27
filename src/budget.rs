@@ -131,9 +131,7 @@ pub struct Budget<T> {
 /// <!-- bib:start -->
 /// Method: `docs/methods/budget.md#uncertainty_budget`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
-///
-/// Source gap: `source not read: locator missing, read none`.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `G.6.4, steps 1-4, p. 76; 6.2.1, eq. (18), p. 23`: formula; read directly.
 /// <!-- bib:end -->
 pub fn uncertainty_budget<T: Float, M: Model<T>>(
     model: &M,
@@ -210,7 +208,7 @@ pub fn uncertainty_budget<T: Float, M: Model<T>>(
 /// <!-- bib:start -->
 /// Method: `docs/methods/budget.md#uncertainty_contributions`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `5.1.3, eqs. (11a)-(11b), p. 19; Table H.1, p. 82`: formula; read directly.
 /// <!-- bib:end -->
 pub fn uncertainty_contributions<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> Result<T, Error> {
     check_contributions(c, u, out)?;
@@ -246,7 +244,7 @@ pub fn uncertainty_contributions<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> R
 /// <!-- bib:start -->
 /// Method: `docs/methods/budget.md#contribution_shares`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `5.1.3, eq. (11a), p. 19`: formula; read directly.
 /// <!-- bib:end -->
 pub fn contribution_shares<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> Result<T, Error> {
     check_contributions(c, u, out)?;
@@ -306,7 +304,7 @@ fn check_contributions<T: Float>(c: &[T], u: &[T], out: &[T]) -> Result<(), Erro
 /// <!-- bib:start -->
 /// Method: `docs/methods/budget.md#relative_uncertainty_power_model`
 ///
-/// - `JCGM (2008). JCGM 100:2008.` `missing`: formula; not read.
+/// - `JCGM (2008). JCGM 100:2008, Evaluation of measurement data: Guide to the expression of uncertainty in measurement. https://www.bipm.org/documents/20126/2071204/JCGM_100_2008_E.pdf` `5.1.6, eq. (12), p. 20`: formula; read directly.
 /// <!-- bib:end -->
 pub fn relative_uncertainty_power_model<T: Float>(p: &[T], x: &[T], u: &[T]) -> Result<T, Error> {
     crate::error::check_not_empty("p", p)?;
