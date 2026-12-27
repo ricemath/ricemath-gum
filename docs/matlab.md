@@ -37,7 +37,6 @@ The call form is `ricemath.gum.function_name(arguments)`. There is no import lin
 ### What differs between MATLAB and Octave
 
 - Octave builds the MEX file with `mkoctfile` and can install an archive with `pkg`. MATLAB builds it with `mex` and uses `addpath`.
-- The gate tests the Octave build only. The MATLAB build is not tested here.
 - Error handling is the same: `try`/`catch` with `err.identifier` in both. The text of `err.message` can differ a little.
 
 ## Quick start
@@ -1871,12 +1870,9 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/C
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-gum/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+## Conformity and comparison
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
+MATLAB and Octave have all conformity and comparison functions of the C library: the acceptance, guard band, decision, risk and capability functions, the scores, the degrees of equivalence and the consensus functions. Each one has a section in the list above. A function with a short result (for example `acceptance_limits`) returns a column vector; the section names the order. Pass the rule of `conformity_decision` and the kind of `score_class` as integers.
 
 ## Technical notes
 
@@ -2052,6 +2048,9 @@ MATLAB and its licence are not available to the gate; this build is not
 gate-tested. MATLAB `checkcode` is an owner step (D54). The Octave package
 builder is for Octave; MATLAB uses the source paths and its own MEX binary.
 
-## Conformity and comparison
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-MATLAB and Octave have all conformity and comparison functions of the C library: the acceptance, guard band, decision, risk and capability functions, the scores, the degrees of equivalence and the consensus functions. Each one has a section in the list above. A function with a short result (for example `acceptance_limits`) returns a column vector; the section names the order. Pass the rule of `conformity_decision` and the kind of `score_class` as integers.
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

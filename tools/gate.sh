@@ -89,6 +89,22 @@ step "workflows: before-script-linux changes the directory only in a subshell (s
 python3 -I tools/check_wheels_before_script.py --self-test
 python3 -I tools/check_wheels_before_script.py .github/workflows
 
+step "third-party notices: NOTICE holds the licence text of each compiled crate (tools/third_party_notices.py)"
+python3 -I tools/third_party_notices.py --check
+python3 -I - <<'PYTHON'
+import pathlib
+import sys
+
+checks = [
+    ("wasm/build-npm.sh", "cp LICENSE-MIT LICENSE-APACHE NOTICE wasm/js/", "npm package"),
+    (".github/workflows/c-release.yml", 'cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"', "C archive"),
+    (".github/workflows/wheels.yml", "cp -f LICENSE-MIT LICENSE-APACHE NOTICE python/", "wheel"),
+]
+for path, text, what in checks:
+    if text not in pathlib.Path(path).read_text(encoding="utf-8"):
+        sys.exit(f"gate: ERROR: {path} must copy NOTICE into the {what}")
+PYTHON
+
 step "wheels.yml: py-v* tag trigger, publish job to PyPI pyrmathgum, id-token only in publish"
 python3 -I - <<'PYTHON'
 import pathlib
@@ -735,6 +751,7 @@ rm -rf target/wheels target/wheel-venv target/wheel-run
 mkdir -p target/wheels target/wheel-run
 python3 -I tools/python/stage_lib.py
 (
+  cp -f LICENSE-MIT LICENSE-APACHE NOTICE python/
   cd python
   PYTHONDONTWRITEBYTECODE=1 maturin build --quiet --release --locked --offline --compatibility linux \
     --target-dir "$OLDPWD/target/pyo3" --out "$OLDPWD/target/wheels"
@@ -746,6 +763,20 @@ case "${WHEELS[0]}" in
   *) fail "unexpected wheel name ${WHEELS[0]} (expected an abi3 platform wheel)" ;;
 esac
 WHEEL="$PWD/${WHEELS[0]}"
+for f in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  python3 -I - "$WHEEL" "$f" <<'PYTHON'
+import sys
+import zipfile
+
+wheel, name = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(wheel) as z:
+    found = [n for n in z.namelist() if n.endswith(".dist-info/licenses/" + name)]
+    if len(found) != 1:
+        sys.exit(f"wheel: expected one {name} in .dist-info/licenses, found {found}")
+    if z.read(found[0]) != open(name, "rb").read():
+        sys.exit(f"wheel: {name} differs from the root file")
+PYTHON
+done
 python3 -I - "$WHEEL" <<'PYTHON'
 import sys
 import zipfile
@@ -794,8 +825,9 @@ cargo check --offline --locked $J --quiet --manifest-path python/pyo3/Cargo.toml
 
 step "Python: source package contents, install with no built C library, replay"
 rm -rf target/sdist-out
-mkdir -p target/sdist-out
-(cd python && PYTHONDONTWRITEBYTECODE=1 maturin sdist --out "$OLDPWD/target/sdist-out")
+python3 -I tools/python/check_sdist.py workflows
+python3 -I tools/python/check_sdist.py build
+bash tools/python/build_sdist.sh target/sdist-out
 python3 -I - target/sdist-out <<'PYTHON'
 import pathlib
 import sys

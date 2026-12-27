@@ -15,3 +15,8 @@ __pycache__/
 /wasm/js/NOTICE
 # Run logs and build output; never committed.
 /docs/logs/
+
+# Copies of the root licence files and NOTICE, made by the wheel and sdist builds (tools/gate.sh).
+python/LICENSE-MIT
+python/LICENSE-APACHE
+python/NOTICE

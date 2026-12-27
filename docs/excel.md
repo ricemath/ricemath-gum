@@ -1817,13 +1817,6 @@ See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/C
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-gum/issues).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Technical notes
 
 This part is for people who maintain the add-in.
@@ -2067,3 +2060,10 @@ The table includes every ID in `excel/generated/functions.json`. Rust function
 | `GUM.CONSISTENCY_CHI_SQUARE` | `values`: At least two finite values, one range; `uncertainties`: Standard uncertainties > 0, same length as values. | `consistency_chi_square` | One row: chi square, degrees of freedom and upper tail probability. |
 | `GUM.CONSENSUS_DERSIMONIAN_LAIRD` | `values`: At least two finite values, one range; `uncertainties`: Standard uncertainties > 0, same length as values. | `consensus_dersimonian_laird` | One row: mean, its standard uncertainty and tau squared. |
 | `GUM.CONSENSUS_MANDEL_PAULE` | `values`: At least two finite values, one range; `uncertainties`: Standard uncertainties > 0, same length as values. | `consensus_mandel_paule` | One row: mean, its standard uncertainty and tau squared. |
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
