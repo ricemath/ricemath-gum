@@ -8,29 +8,7 @@
 
 The Java package is finished: see the [Java page](https://github.com/ricemath/ricemath-gum/blob/main/java/README.md).
 
-<a id="kotlin"></a>
-
-## Kotlin
-
-Under construction. The Kotlin package will give Kotlin programs the same uncertainty functions as the Rust crate. Use the [C page](https://github.com/ricemath/ricemath-gum/blob/main/docs/c-api.md) now, or the [JavaScript page](https://github.com/ricemath/ricemath-gum/blob/main/wasm/js/README.md) if you can run JavaScript.
-
-<a id="php"></a>
-
-## PHP
-
-Under construction. The PHP package will give PHP programs the same uncertainty functions as the Rust crate. Use the [Python page](https://github.com/ricemath/ricemath-gum/blob/main/python/README.md) or the [C page](https://github.com/ricemath/ricemath-gum/blob/main/docs/c-api.md) now.
-
-<a id="swift"></a>
-
-## Swift
-
-Under construction. The Swift package will give Swift programs the same uncertainty functions as the Rust crate. Use the [C page](https://github.com/ricemath/ricemath-gum/blob/main/docs/c-api.md) now, because Swift can call C code.
-
-<a id="vb"></a>
-
-## Visual Basic
-
-Under construction. The Visual Basic package will give Visual Basic programs the same uncertainty functions as the Rust crate. Use the [Excel page](https://github.com/ricemath/ricemath-gum/blob/main/docs/excel.md) now if you work in Excel, or the [C page](https://github.com/ricemath/ricemath-gum/blob/main/docs/c-api.md).
+Each language has its own page.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
