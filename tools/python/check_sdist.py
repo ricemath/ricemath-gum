@@ -15,7 +15,6 @@ import shutil
 import subprocess
 import sys
 import tarfile
-import tempfile
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LICENCES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
@@ -29,18 +28,20 @@ def check_build() -> None:
     for name in LICENCES:
         shutil.copyfile(ROOT / name, ROOT / "python" / name)
     try:
-        out = pathlib.Path(tempfile.mkdtemp(prefix="sdist-check-", dir=ROOT / "target"))
+        # Literal arguments only: the script runs from target/ with a fixed output folder.
+        out = ROOT / "target" / "sdist-check"
+        shutil.rmtree(out, ignore_errors=True)
+        out.parent.mkdir(parents=True, exist_ok=True)
         result = subprocess.run(
-            ["/usr/bin/env", "bash", str(BUILD), str(out)],
-            cwd=ROOT,
+            ["/usr/bin/env", "bash", "../tools/python/build_sdist.sh", "sdist-check"],
+            cwd=ROOT / "target",
             capture_output=True,
             text=True,
             check=False,
         )
         if result.returncode != 0:
             sys.exit(
-                "build_sdist.sh failed with the copies present:\n"
-                f"{result.stdout}{result.stderr}"
+                f"build_sdist.sh failed with the copies present:\n{result.stdout}{result.stderr}"
             )
         archives = sorted(out.glob("*.tar.gz"))
         if len(archives) != 1:
