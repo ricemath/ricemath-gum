@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the Kotlin wrapper files and the function table of kotlin/README.md.
 
 The input is java/src/main/java/com/ricemath/gum/Gum.java and docs/pages/functions.md.
