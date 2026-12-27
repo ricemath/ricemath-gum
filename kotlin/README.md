@@ -36,7 +36,8 @@ fun main() {
 Output:
 
 ```text
-EXAMPLE_OUTPUT
+combined standard uncertainty: 0.5
+coverage factor: 2.228138851986275
 ```
 
 ## Errors

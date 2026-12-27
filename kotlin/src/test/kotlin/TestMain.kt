@@ -29,7 +29,7 @@ private fun coverage() {
         val core = name.removePrefix("rm_gum_")
         val f32 = core.endsWith("_f32")
         val base = lowerCamel(if (f32) core.removeSuffix("_f32") else core)
-        val method = if (f32) "$base(" else "$base("
+        val method = "$base("
         val found = wrapper.contains("JavaGum.$method") || wrapper.contains("JavaGum.${base}F32(")
         !found && name !in skipped
     }
@@ -200,7 +200,7 @@ private fun replay() {
     }
     val covered = calls.keys.map(::lowerCamel).toSet() + setOf("uniformOpenF32")
     val without = Gum::class.java.declaredMethods.map { it.name }.toSortedSet()
-        .filter { it !in covered && it != "uniformOpenF32" }
+        .filter { it !in covered && !it.contains('$') }
     println("replay ok: $a f64 rows, $b f32 rows")
     println("no replay data (the replay data holds numbers and slices only): ${without.joinToString(", ")}")
 }
