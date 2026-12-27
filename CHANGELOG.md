@@ -6,6 +6,7 @@ This file lists what is new for a user of each release.
 
 These changes are in the repository after the last release:
 
+- Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation and name the page to use now.
 
 - The C shared library no longer records the build folder. A program that links with it finds it where it is installed, on macOS and Linux, and the release archives are checked for this.
 - The source package is built by `tools/python/build_sdist.sh`, which moves LICENSE-MIT, LICENSE-APACHE and NOTICE out of python/ for the build and puts them back. The workflow no longer copies them first, so the source package build no longer stops with "already added". The gate checks it (`tools/python/check_sdist.py`).

@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-gum/blob/main/"
-UC = BASE + "docs/pages/under-construction.md#"
 _LANGS = [
     ("Rust", BASE + "README.md"),
     ("Go", BASE + "go/README.md"),
@@ -16,15 +15,15 @@ _LANGS = [
     ("Perl", BASE + "docs/perl.md"),
     ("Java", BASE + "java/README.md"),
     ("Ada", BASE + "docs/ada.md"),
-    ("Kotlin (under construction)", UC + "kotlin"),
+    ("Kotlin", BASE + "kotlin/README.md"),
     ("Fortran", BASE + "fortran/README.md"),
     ("COBOL", BASE + "cobol/README.md"),
     ("MATLAB and Octave", BASE + "docs/matlab.md"),
     ("C# and .NET", BASE + "csharp/README.md"),
     ("Excel", BASE + "docs/excel.md"),
-    ("PHP (under construction)", UC + "php"),
-    ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"),
+    ("PHP", BASE + "php/README.md"),
+    ("Swift", BASE + "swift/README.md"),
+    ("Visual Basic", BASE + "vb/README.md"),
 ]
 LANGUAGES_LINE = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
 _HOME = "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes"
@@ -52,13 +51,18 @@ BANNED = [
 PAGES = [
     "README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md",
     "fortran/README.md", "csharp/README.md", "cobol/README.md",
+    "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
 ]
 # Pages that must have a section for every function of docs/pages/functions.md, or its name
 # on the line "Not in this language". The Java page has no user-page line, so it is checked
 # for its functions only.
 STRICT_PAGES = [
     "r/README.md", "java/README.md", "csharp/README.md", "fortran/README.md", "cobol/README.md",
+    "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
 ]
+# A page with this line is checked for the Languages line, footer, release notes and banned
+# words, but not for functions. Without the line, all checks of a language page apply.
+IN_PREPARATION = "<!-- package: in preparation -->"
 # A function that a language knows under another name: the header of functions.md -> the name here.
 ALIASES = {"decision": "conformitydecision"}
 NO_RELEASE_NOTES = ("functions.md", "under-construction.md")
@@ -147,7 +151,9 @@ def check_coverage(name: str, text: str, functions: list[str], reference: dict) 
     return faults
 
 
-def check_user_page(name: str, text: str, functions: list[str], reference: dict) -> list[str]:
+def check_user_page(
+    name: str, text: str, functions: list[str], reference: dict, *, coverage: bool = True
+) -> list[str]:
     """Return the faults of one page that has the user-page line."""
     faults = []
     if LANGUAGES_LINE not in text:
@@ -158,7 +164,8 @@ def check_user_page(name: str, text: str, functions: list[str], reference: dict)
         faults.append("## Release notes missing")
     body = text.split("\n## Technical notes", 1)[0]
     faults.extend(f"banned text: {word}" for word in BANNED if word in body)
-    faults.extend(check_coverage(name, text, functions, reference))
+    if coverage:
+        faults.extend(check_coverage(name, text, functions, reference))
     return faults
 
 
@@ -178,7 +185,9 @@ def run(root: Path) -> int:
         if page in STRICT_PAGES:
             every = list(dict.fromkeys([*functions, *function_headers(fpage)]))
             if MARKER in text.split("\n"):
-                problems.extend((page, m) for m in check_user_page(page, text, every, reference))
+                prep = IN_PREPARATION in text.split("\n")
+                found_faults = check_user_page(page, text, every, reference, coverage=not prep)
+                problems.extend((page, m) for m in found_faults)
             else:
                 problems.extend((page, m) for m in check_coverage(page, text, every, reference))
             continue
@@ -232,6 +241,10 @@ def self_test() -> int:
     listed = gone + "Not in this language: `a_b`.\n"
     assert not check_coverage("j.md", listed, ["a_b", "decision"], ref2)
     assert public_functions("pub use a::{x_y, Foo, sample};") == ["sample", "x_y"]
+    # A page that is in preparation needs no functions; without the line it is a fault.
+    prep = f"{IN_PREPARATION}\n{LANGUAGES_LINE}\n## Release notes\nx\n{FOOTER}"
+    assert not check_user_page("k.md", prep, fns, ref, coverage=False)
+    assert check_user_page("k.md", prep.replace(IN_PREPARATION + "\n", ""), fns, ref)
     print("check_pages self-test: OK")
     return 0
 

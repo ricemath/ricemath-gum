@@ -141,3 +141,7 @@ Use compact `Fault` errors and call `finish` last, after panic handling.
 Check nulls, call the core, write outputs on success, write details, then return the code.
 The code gives the C argument position; `field` gives the core input name.
 Keep no stored error state; each call in progress uses its own detail struct.
+
+## Language folders
+
+- `kotlin/`, `php/`, `swift/` and `vb/` each hold a package, its tests, its page and its own `gate.sh`. A task of one language changes only its folder and its generator in `tools/`.
