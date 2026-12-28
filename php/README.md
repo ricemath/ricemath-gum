@@ -53,7 +53,9 @@ try {
 Output:
 
 ```text
-OUTPUT_HERE
+u = 5
+k = 2.2281
+InvalidInput u
 ```
 
 The first call finds the combined standard uncertainty of two inputs: the square root of
@@ -92,7 +94,7 @@ A function that fails throws a `RiceMath\Gum\GumException`. Read these fields:
 
 - `kind`: a value of the enum `ErrorKind` (`InvalidInput`, `NoValue`, `NoConvergence`,
   `NullPointer`, `Panic`, `UnknownError`, `Loader`).
-- `position`: the zero-based position of the argument that caused the error, or `null`.
+- `position`: the zero-based position of the argument in the C function (a list counts as two: the list and its length), or `null`.
 - `field`: the name of the input that was not valid, or an empty text.
 - `reason`: a short text that tells why.
 - `expected`, `found`, `index`, `expectedValue`, `foundValue`: more facts of the C error detail.

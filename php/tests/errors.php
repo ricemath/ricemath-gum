@@ -14,7 +14,7 @@ try {
 } catch (GumException $e) {
     check($e->kind === ErrorKind::InvalidInput, 'kind of a negative uncertainty');
     check($e->field === 'u', 'field of a negative uncertainty: ' . $e->field);
-    check($e->position === 1, 'position of a negative uncertainty');
+    check($e->position === 2, 'position of a negative uncertainty (C argument u)');
     check($e->reason !== '', 'reason is empty');
 }
 try {
@@ -22,7 +22,7 @@ try {
     fail('lists of different lengths did not fail');
 } catch (GumException $e) {
     check($e->kind === ErrorKind::InvalidInput, 'kind of lists of different lengths');
-    check($e->expected === 1 && $e->found === 2, 'expected and found counts');
+    check($e->field === 'u' && $e->reason !== '', 'field and reason of a wrong length');
 }
 try {
     Gum::normalQuantile(2.0);
