@@ -2,7 +2,67 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-gum/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-gum/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-gum/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-gum/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-gum/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-gum/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-gum/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-gum/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-gum/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-gum/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-gum/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-gum/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-gum/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-gum/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-gum/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-gum/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-gum/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-gum/blob/main/vb/README.md)
 
-PAGE_BODY
+The Swift package is a thin layer over the C library of this project. It gives each function of the library a Swift name, makes an error a thrown `GumError`, and has a `Double` form and a `Float` form of each function. It does no calculation: each call goes to the C library. This release is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.
+
+## Install
+
+The package is not on a package index. Build the C library with `cargo`, then use the `swift/` folder as a path dependency. You need `cargo` and Swift 6 or later.
+
+```text
+cargo build --release -p ricemath-gum-capi
+```
+
+In the `Package.swift` of your program, add the path dependency and the product:
+
+```text
+dependencies: [.package(path: "../ricemath-gum/swift")],
+targets: [.executableTarget(name: "MyProgram", dependencies: [.product(name: "RiceMathGum", package: "swift")])]
+```
+
+Tell the linker where the C library is, for example `swift build -Xlinker -L../ricemath-gum/target/release -Xlinker -rpath -Xlinker ../ricemath-gum/target/release`.
+
+## Example
+
+```swift
+import RiceMathGum
+
+do {
+    let u = try Gum.combinedStandardUncertainty(c: [3.0, 2.0], u: [0.1, 0.2])
+    print("combined standard uncertainty: \(u)")
+    let k = try Gum.coverageFactor(p: 0.95, nu: 10.0)
+    print("coverage factor: \(k)")
+} catch let error as GumError {
+    print("error: \(error.kind) \(error.field)")
+}
+```
+
+Output:
+
+```text
+combined standard uncertainty: 0.5
+coverage factor: 2.228138851986275
+```
+
+## Errors
+
+A call that the library rejects throws `GumError`. Its property `kind` is a `GumErrorKind`: `invalidInput`, `noValue`, `noConvergence`, `nullPointer`, `panic` or `unknownError`. For `invalidInput`, `field` names the input that is wrong, `reason` says what is wrong, and `position` is the place of the input in the argument list, counted from 0. A detail that the library does not give is an empty text, or -1 for the position.
+
+```swift
+do {
+    _ = try Gum.combinedStandardUncertainty(c: [1.0], u: [-1.0])
+} catch let error as GumError {
+    print("\(error.kind) \(error.field)")
+}
+```
+
+## Read a result with a standard deviation
+
+A Monte Carlo summary call, `mcSummary`, gives a `McSummaryValues`. Its properties are `mean`, `standardUncertainty` (the standard deviation of the result, in the unit of the result), `symmetricLow` and `symmetricHigh` (the probabilistically symmetric interval for the coverage probability `p`), and `shortestLow` and `shortestHigh` (the shortest interval for `p`). The call sorts the array that you give it, in place. The `Float` form gives a `McSummaryValuesFloat` with the same properties. The calls that run a whole Monte Carlo trial give a `numericalTolerance` as a note; they need a callback and are not in this release.
+
+## Functions
+
+The table has one line for each function. The `Float` form of a function and its `Double` form share the line. The unit is yours: an uncertainty has the unit of its quantity. A limit that is `nan` means that the limit is absent, where the library says so.
+
 <!-- swift-functions:begin -->
 | Function | Inputs, with units | Result, with unit |
 | --- | --- | --- |
