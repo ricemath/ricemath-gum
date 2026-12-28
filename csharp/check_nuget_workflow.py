@@ -47,7 +47,7 @@ def check(text: str, name: str) -> list[str]:
     for number, line in enumerate(lines, 1):
         if line.lstrip().startswith("#"):
             continue
-        if PUBLISH_RE.search(line) or re.search(r"secrets\.|api[-_]key|environment:", line, re.I):
+        if PUBLISH_RE.search(line) or re.search(r"secrets\.|api[-_]key|environment:", line, re.IGNORECASE):
             errors.append(f"{name}:{number}: a publish step, a key or an environment is not allowed")
     if not re.search(r"^\s+name:\s*nuget-package\s*$", text, re.MULTILINE):
         errors.append(f"{name}:1: the workflow must upload the artifact nuget-package")
