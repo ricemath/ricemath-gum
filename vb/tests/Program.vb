@@ -119,8 +119,8 @@ Module Program
     End Function
 
     ' Replays the rows of one fixture file for the named functions; returns the number of rows that were compared.
-    Private Function Replay(file As String, single As Boolean, names As String()) As Integer
-        Dim eps As Double = Math.ScaleB(1.0, If(single, -23, -52))
+    Private Function Replay(file As String, isSingle As Boolean, names As String()) As Integer
+        Dim eps As Double = Math.ScaleB(1.0, If(isSingle, -23, -52))
         Dim col As New Dictionary(Of String, Integer)()
         Dim seen As New HashSet(Of String)()
         Dim rows As Integer = 0
@@ -146,7 +146,7 @@ Module Program
             Dim a As Double() = Numbers(f(col("args")))
             Dim y As Double? = Nothing
             Try
-                y = If(single, Call32(name, n, a), Call64(name, n, a))
+                y = If(isSingle, Call32(name, n, a), Call64(name, n, a))
             Catch e As GumException
                 If want = "-" Then
                     Failures.Add(id & ": unexpected " & e.Message)
