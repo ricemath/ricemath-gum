@@ -2,7 +2,9 @@
 # Gate of the PHP package: generated files, syntax, tests and the example of the page.
 # Run from anywhere; works alone in a new clone. Offline.
 set -euo pipefail
-cd "$(dirname "$0")/.."
+here=${BASH_SOURCE[0]}
+case "$here" in */*) here=${here%/*} ;; *) here=. ;; esac
+cd "$here/.."
 command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
 php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || { echo "php: PHP 8.2 or later is needed, found $(php -r 'echo PHP_VERSION;')" >&2; exit 1; }
 php -d ffi.enable=1 -r 'exit(extension_loaded("ffi") ? 0 : 1);' || { echo "php: the extension ffi is not loaded" >&2; exit 1; }
