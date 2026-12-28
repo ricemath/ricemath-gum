@@ -121,7 +121,8 @@ def check_page(page: str, text: str, names: list[str]) -> list[str]:
         for ln in code:
             m = pattern.search(ln)
             if m:
-                faults.append(f"{page}: code block under '{heading}' calls '{m.group(0).rstrip('( ')}' "
+                called = m.group(0).rstrip("( ")
+                faults.append(f"{page}: code block under '{heading}' calls '{called}' "
                               "without saying it is withdrawn")
     return faults
 
@@ -184,7 +185,7 @@ status = gum_score_class(score, kind, out, detail)
 
 
 def self_test() -> int:
-    """Run the checker on a good text and on bad texts, and the page check on one bad and one good page."""
+    """Run the checker on good and bad texts, and the page check on one bad and one good page."""
     bad = [GOOD.replace("Withdrawn:", "Old:"), GOOD.replace("docs/WITHDRAWN.md`", "x`"),
            GOOD.replace("Err(Error::NoValue", "Ok(Error::NoValue"), GOOD.replace(CLOSED, "x"),
            "fn g() {}"]
