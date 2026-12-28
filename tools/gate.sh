@@ -460,6 +460,7 @@ step "C# package: nuget.yml check, dotnet pack into target/, replay against the 
 python3 -I csharp/check_nuget_workflow.py --self-test
 python3 -I csharp/check_nuget_workflow.py .github/workflows/nuget.yml
 bash csharp/pack-check.sh
+bash csharp/pack.sh
 
 step "Java jar: Maven metadata and Cargo version (offline)"
 python3 -I - <<'PYTHON'

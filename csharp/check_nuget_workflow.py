@@ -1,6 +1,6 @@
 """Check .github/workflows/nuget.yml.
 
-Only a v* tag publishes, from environment nuget; every action is pinned.
+The workflow publishes nothing, holds no key and uploads the artifact nuget-package; every action is pinned.
 
 Standard library only. Usage: python3 -I csharp/check_nuget_workflow.py FILE | --self-test
 Each failure prints FILE:LINE: rule. Exit 0 when the file passes.
@@ -38,52 +38,21 @@ def _check_uses(lines: list[str], name: str) -> list[str]:
     return errors
 
 
-def _check_push(lines: list[str], name: str) -> list[str]:
-    """Return the errors for a nuget push outside the publish job."""
-    errors: list[str] = []
-    in_publish = False
-    for number, line in enumerate(lines, 1):
-        if re.match(r"^  [A-Za-z0-9_-]+:\s*$", line):
-            in_publish = line.strip() == "publish:"
-        if PUBLISH_RE.search(line) and not in_publish and not line.lstrip().startswith("#"):
-            errors.append(f"{name}:{number}: nuget push outside the publish job")
-    return errors
-
-
-def _check_publish_body(body: str, name: str) -> list[str]:
-    """Return the errors for the body of the publish job."""
-    errors: list[str] = []
-    if "github.ref_type == 'tag'" not in body or "startsWith(github.ref_name, 'v')" not in body:
-        errors.append(f"{name}:1: the publish job must run only for a v* tag")
-    if not re.search(r"^    environment:\s*nuget\s*$", body, re.MULTILINE):
-        errors.append(f"{name}:1: the publish job must use environment nuget")
-    if "NUGET_API_KEY" not in body or "is not set" not in body:
-        errors.append(
-            f"{name}:1: the publish job must stop with a message when the secret is not set"
-        )
-    if "already on NuGet" not in body:
-        errors.append(
-            f"{name}:1: the publish job must do nothing when the version is already on NuGet"
-        )
-    return errors
-
-
 def check(text: str, name: str) -> list[str]:
     """Return the list of failures of the workflow text."""
     lines = text.splitlines()
     errors = _check_uses(lines, name)
     if not re.search(r"^    tags:\s*\['v\*'\]\s*$", text, re.MULTILINE):
-        errors.append(f"{name}:1: the push trigger must be tags: ['v*'] only")
-    if re.search(r"^    branches:", text, re.MULTILINE):
-        errors.append(f"{name}:1: no branch trigger is allowed")
-    errors += _check_push(lines, name)
-    publish = re.search(
-        r"^  publish:\n(.*?)(?=^  [A-Za-z0-9_-]+:\s*$|\Z)", text, re.MULTILINE | re.DOTALL
-    )
-    if not publish:
-        errors.append(f"{name}:1: no publish job")
-    else:
-        errors += _check_publish_body(publish[1], name)
+        errors.append(f"{name}:1: the push trigger must name tags: ['v*']")
+    for number, line in enumerate(lines, 1):
+        if line.lstrip().startswith("#"):
+            continue
+        if PUBLISH_RE.search(line) or re.search(r"secrets\.|api[-_]key|environment:", line, re.IGNORECASE):
+            errors.append(f"{name}:{number}: a publish step, a key or an environment is not allowed")
+    if not re.search(r"^\s+name:\s*nuget-package\s*$", text, re.MULTILINE):
+        errors.append(f"{name}:1: the workflow must upload the artifact nuget-package")
+    if "bash csharp/pack.sh" not in text:
+        errors.append(f"{name}:1: the workflow must run bash csharp/pack.sh")
     return errors
 
 
@@ -101,11 +70,9 @@ def self_test() -> int:
             "      - uses: actions/checkout@",
             1,
         ),
-        "no tag guard": text.replace("github.ref_type == 'tag'", "true"),
-        "no environment": text.replace("environment: nuget", "environment: other"),
-        "branch trigger": text.replace(
-            "    tags: ['v*']", "    tags: ['v*']\n    branches: [main]"
-        ),
+        "publish step": text + "      - run: dotnet nuget push x.nupkg\n",
+        "key": text + "        env:\n          K: ${{ secrets.NUGET_API_KEY }}\n",
+        "no artifact": text.replace("name: nuget-package", "name: other"),
     }
     for label, bad in cases.items():
         if not check(bad, label):
