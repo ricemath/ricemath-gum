@@ -1,0 +1,13 @@
+{
+  "name": "ricemath/gum",
+  "description": "Measurement uncertainty (GUM) for PHP over the C library of ricemath-gum, with FFI.",
+  "type": "library",
+  "license": "MIT OR Apache-2.0",
+  "require": {
+    "php": ">=8.2",
+    "ext-ffi": "*"
+  },
+  "autoload": {
+    "psr-4": { "RiceMath\\Gum\\": "src/" }
+  }
+}
