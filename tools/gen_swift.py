@@ -250,7 +250,7 @@ def out_value(func: Func, param: Param) -> str:
     if base.startswith("rm_gum_mc_summary_values"):
         return f"{out_type(func, param)}({name})"
     if param.name == "out_decision":
-        return f"{name} != 0"
+        return f"{name} == 0"
     if func.base == "score_class":
         return f"ScoreClass(rawValue: {name}) ?? .unsatisfactory"
     return name

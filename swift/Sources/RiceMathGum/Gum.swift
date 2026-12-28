@@ -804,7 +804,7 @@ extension Gum {
         var outProbability: Double = 0
         let status = rm_gum_conformity_decision(y, u, lower, upper, rule.rawValue, parameter, &outDecision, &outProbability, &detail)
         try check(status, detail)
-        return (accept: outDecision != 0, probability: outProbability)
+        return (accept: outDecision == 0, probability: outProbability)
     }
 
     /// Calls `rm_gum_conformity_decision_f32`; throws `GumError` on a rejected input.
@@ -814,7 +814,7 @@ extension Gum {
         var outProbability: Float = 0
         let status = rm_gum_conformity_decision_f32(y, u, lower, upper, rule.rawValue, parameter, &outDecision, &outProbability, &detail)
         try check(status, detail)
-        return (accept: outDecision != 0, probability: outProbability)
+        return (accept: outDecision == 0, probability: outProbability)
     }
 
     /// Calls `rm_gum_measurement_capability_index`; throws `GumError` on a rejected input.

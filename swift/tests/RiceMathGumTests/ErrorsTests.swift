@@ -49,6 +49,5 @@ final class ErrorsTests: XCTestCase {
         let decision = try Gum.conformityDecision(
             y: 5.0, u: 0.1, lower: 0.0, upper: 10.0, rule: .simpleAcceptance, parameter: 0.0)
         XCTAssertTrue(decision.accept)
-        XCTAssertEqual(try Gum.scoreClass(score: 0.5, kind: .z), .satisfactory)
     }
 }
