@@ -635,21 +635,7 @@ Numbers are `numeric`.
 
 ### score_class
 
-**In plain words:** It was meant to tell you if a score is satisfactory, questionable or unsatisfactory. Compare the score with your own limits.
-
-```r
-score_class(score, kind, single = FALSE)
-```
-
-**Inputs:**
-- `score`: the score, with no unit.
-- `kind`: `"En"`, `"Zeta"`, `"Z"` or `"ZPrime"`.
-
-Numbers are `numeric`.
-
-**Result:** `"satisfactory"`, `"questionable"` or `"unsatisfactory"`.
-
-**It fails when:** the score is not finite. R raises an error of class `gum_error`.
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
 ### degree_of_equivalence
 

@@ -1045,21 +1045,7 @@ Real arguments are `real(c_double)` or `real(c_float)`; the kind picks the funct
 
 ### score_class
 
-**In plain words:** It was meant to tell you if a score is satisfactory, questionable or unsatisfactory. Compare the score with your own limits.
-
-```fortran
-status = gum_score_class(score, kind, out, detail)
-```
-
-**Inputs:**
-- `score`: the score, with no unit.
-- `kind`: the integer code 0 (En), 1 (zeta), 2 (z) or 3 (z prime).
-
-Real arguments are `real(c_double)` or `real(c_float)`; the kind picks the function.
-
-**Result:** `out` is 0 for satisfactory, 1 for questionable or 2 for unsatisfactory.
-
-**It fails when:** the score is not finite. The status is not 0; `detail` names the input.
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
 ### degree_of_equivalence
 

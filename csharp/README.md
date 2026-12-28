@@ -1228,21 +1228,7 @@ Each method has a `double` form and a `float` form.
 
 ### `ScoreClass`
 
-**In plain words:** It was meant to tell you if a score is satisfactory, questionable or unsatisfactory. Compare the score with your own limits.
-
-```csharp
-ScoreRating ScoreClass(double score, ScoreKind kind)
-```
-
-**Inputs:**
-- `score`: the score, with no unit.
-- `kind`: `ScoreKind.En`, `ScoreKind.Zeta`, `ScoreKind.Z` or `ScoreKind.ZPrime`.
-
-Each method has a `double` form and a `float` form.
-
-**Result:** `ScoreRating.Satisfactory`, `ScoreRating.Questionable` or `ScoreRating.Unsatisfactory`.
-
-**Errors:** the score is not finite. The method throws a `GumException` with the kind `InvalidInput`.
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
 ### `DegreeOfEquivalence`
 
