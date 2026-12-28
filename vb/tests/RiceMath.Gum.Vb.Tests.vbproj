@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>VbTests</RootNamespace>
+    <AssemblyName>RiceMath.Gum.Vb.Tests</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../csharp/src/RiceMath.Gum.csproj" />
+  </ItemGroup>
+</Project>
