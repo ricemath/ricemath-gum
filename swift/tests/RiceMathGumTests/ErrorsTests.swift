@@ -18,7 +18,7 @@ final class ErrorsTests: XCTestCase {
     }
 
     func testEmptyListIsAnError() {
-        XCTAssertThrowsError(try Gum.combinedStandardUncertainty(c: [], u: [])) { error in
+        XCTAssertThrowsError(try Gum.combinedStandardUncertainty(c: [Double](), u: [Double]())) { error in
             XCTAssertNotNil(error as? GumError)
         }
     }
