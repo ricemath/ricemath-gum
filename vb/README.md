@@ -43,7 +43,7 @@ Module Program
             Gum.CoverageFactor(1.5, 10)
         Catch e As GumException
             Console.WriteLine(e.Message)
-            Console.WriteLine(e.Kind)
+            Console.WriteLine(e.Kind.ToString())
         End Try
     End Sub
 End Module
