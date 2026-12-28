@@ -119,12 +119,12 @@ Module Program
     End Function
 
     ' Replays the rows of one fixture file for the named functions; returns the number of rows that were compared.
-    Private Function Replay(file As String, isSingle As Boolean, names As String()) As Integer
+    Private Function Replay(fixture As String, isSingle As Boolean, names As String()) As Integer
         Dim eps As Double = Math.ScaleB(1.0, If(isSingle, -23, -52))
         Dim col As New Dictionary(Of String, Integer)()
         Dim seen As New HashSet(Of String)()
         Dim rows As Integer = 0
-        For Each line As String In File.ReadAllLines(RepoFile(file))
+        For Each line As String In File.ReadAllLines(RepoFile(fixture))
             If line.StartsWith("#", StringComparison.Ordinal) OrElse line.Length = 0 Then
                 Continue For
             End If
@@ -139,7 +139,7 @@ Module Program
             If Not names.Contains(name) Then
                 Continue For
             End If
-            Dim id As String = file & " " & f(0) & " " & f(1) & " args=" & f(col("args"))
+            Dim id As String = fixture & " " & f(0) & " " & f(1) & " args=" & f(col("args"))
             Dim nText As String = f(col("n"))
             Dim n As Integer = If(nText = "-", 0, Integer.Parse(nText, CultureInfo.InvariantCulture))
             Dim want As String = f(col("error"))
@@ -177,7 +177,7 @@ Module Program
             Check(Math.Abs(y.Value - o) <= bound, id & ": got " & y.Value & " oracle " & o & " bound " & bound)
         Next
         For Each name As String In names
-            Check(seen.Contains(name), file & ": no rows of " & name)
+            Check(seen.Contains(name), fixture & ": no rows of " & name)
         Next
         Return rows
     End Function
