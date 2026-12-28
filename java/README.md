@@ -744,21 +744,9 @@ Each method has a `double` form and a `float` form.
 
 ### `scoreClass`
 
-**In plain words:** Tells you if a score is satisfactory, questionable or unsatisfactory.
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
-```java
-ScoreClass scoreClass(double score, Kind kind)
-```
-
-**Inputs:**
-- `score`: the score, with no unit.
-- `kind`: `Gum.Kind.EN`, `Gum.Kind.ZETA`, `Gum.Kind.Z` or `Gum.Kind.Z_PRIME`.
-
-Each method has a `double` form and a `float` form.
-
-**Result:** `Gum.ScoreClass.SATISFACTORY`, `Gum.ScoreClass.QUESTIONABLE` or `Gum.ScoreClass.UNSATISFACTORY`.
-
-**Errors:** the score is not finite. The method throws a `GumException`.
+**In plain words:** It was meant to tell you if a score is satisfactory, questionable or unsatisfactory. Compare the score with your own limits.
 
 ### `degreeOfEquivalence`
 
@@ -895,7 +883,6 @@ System.out.println(w + " " + a[0] + " " + a[1]);
 System.out.println(Gum.measurementCapabilityIndex(-2.0, 2.0, 0.5));
 System.out.println(Gum.testUncertaintyRatio(-2.0, 2.0, 0.5));
 System.out.println(Gum.zScore(12.0, 10.0, 0.5));
-System.out.println(Gum.scoreClass(2.5, Gum.Kind.ZETA));
 double[] c = Gum.consensusDersimonianLaird(new double[] {10, 12, 11}, new double[] {0.5, 0.5, 0.5});
 System.out.printf("%.4f %.4f %.4f%n", c[0], c[1], c[2]);
 ```
@@ -907,7 +894,6 @@ Output:
 2.0
 4.0
 4.0
-QUESTIONABLE
 11.0000 0.5774 0.7500
 ```
 
