@@ -25,6 +25,20 @@ function numbers(string $s): array
     return ($s === '-' || $s === '') ? [] : array_map('num', explode(',', $s));
 }
 
+/** Parse an unsigned 64-bit decimal text into the bits of a PHP int. */
+function unsigned(string $text): int
+{
+    $hi = 0;
+    $lo = 0;
+    foreach (str_split($text) as $digit) {
+        $lo = $lo * 10 + (int) $digit;
+        $carry = $lo >> 32;
+        $lo &= 0xffffffff;
+        $hi = ($hi * 10 + $carry) & 0xffffffff;
+    }
+    return ($hi << 32) | $lo;
+}
+
 /** Return the calls: each takes the variant, n, the numbers and the precision. */
 function calls(): array
 {
@@ -41,7 +55,7 @@ function calls(): array
                 : (isset($one[$fn]) ? 1 : 2)));
     }
     $c['uniform_open'] = static function (string $v, int $n, array $a, bool $s): float {
-        $bits = (int) gmp_intval(gmp_init(substr($v, 1)));
+        $bits = unsigned(substr($v, 1));
         return $s ? Gum::uniformOpenF32($bits) : Gum::uniformOpen($bits);
     };
     foreach ($lists as $fn => $m) {
