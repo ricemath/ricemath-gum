@@ -20,9 +20,12 @@
     <PackageTags>uncertainty;gum;metrology;monte-carlo;measurement</PackageTags>
     <!-- Folder with <rid>/native/<file> for each platform; the files go to runtimes/<rid>/native/. -->
     <NativeDir Condition="'$(NativeDir)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native</NativeDir>
+    <!-- Used by pack-check.sh only: a folder with runtimes/<rid>/native/ files. Empty by default. -->
+    <GumRuntimes Condition="'$(GumRuntimes)' == ''"></GumRuntimes>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
     <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes/" Visible="false" />
+    <None Include="$(GumRuntimes)**/*" Condition="'$(GumRuntimes)' != ''" Pack="true" PackagePath="/" Visible="false" />
   </ItemGroup>
 </Project>
