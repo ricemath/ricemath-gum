@@ -53,6 +53,9 @@ RESULT_CLASSES = {
 }
 
 
+Params = list[tuple[str, str]]
+
+
 @dataclass
 class Func:
     """One C function: its name, its parameters and the comment before it."""
@@ -91,7 +94,8 @@ def split_param(text: str) -> tuple[str, str]:
     if not match:
         message = f"cannot read the parameter: {text}"
         raise ValueError(message)
-    return match.group(1).replace(" *", "*").strip().replace("*", " *").replace("  ", " "), match.group(2)
+    ctype = match.group(1).replace(" *", "*").strip().replace("*", " *")
+    return ctype.replace("  ", " "), match.group(2)
 
 
 def parse(text: str) -> tuple[list[str], list[Func]]:
@@ -144,7 +148,7 @@ def elem_type(ctype: str) -> str:
     return ctype.replace("const ", "").replace("*", "").strip()
 
 
-def array_arg(ctype: str, name: str, var: str) -> Arg:
+def array_arg(ctype: str, var: str) -> Arg:
     """Return the Arg of a slice parameter with its length."""
     elem = elem_type(ctype)
     arg = Arg(call=[f"${var}_c", f"count(${var})"])
@@ -157,44 +161,48 @@ def array_arg(ctype: str, name: str, var: str) -> Arg:
     return arg
 
 
-def one_arg(fn: Func, params: list[tuple[str, str]], i: int) -> tuple[Arg, int]:
+def dist_arg(ctype: str, var: str, *, many: bool) -> Arg:
+    """Return the Arg of a distribution parameter or a list of them."""
+    elem = elem_type(ctype)
+    value = f"${var}" if many else f"[${var}]"
+    pre = [f"${var}_c = Native::distributions($ffi, '{elem}', {value});"]
+    if many:
+        return Arg(f"array ${var}", pre, [f"${var}_c", f"count(${var})"], [])
+    return Arg(f"Distribution ${var}", pre, [f"${var}_c"], [])
+
+
+def one_arg(fn: Func, params: Params, i: int) -> tuple[Arg, int]:
     """Return the Arg for the parameter at index i and how many parameters it used."""
     ctype, name = params[i]
     var = camel(name)
     nxt = params[i + 1] if i + 1 < len(params) else ("", "")
     if ctype in CALLBACKS:
         kind = CALLBACKS[ctype]
-        hint = "callable" if kind != "random" else "callable"
-        return Arg(f"{hint} ${var}", [], [f"Native::{kind}(${var})", "null"], []), 2
+        return Arg(f"callable ${var}", [], [f"Native::{kind}(${var})", "null"], []), 2
     if ctype.endswith("*") and nxt[1] == f"{name}_len":
         if "rm_gum_distribution" in ctype:
-            elem = elem_type(ctype)
-            pre = [f"${var}_c = Native::distributions($ffi, '{elem}', ${var});"]
-            return Arg(f"array ${var}", pre, [f"${var}_c", f"count(${var})"], []), 2
-        return array_arg(ctype, name, var), 2
+            return dist_arg(ctype, var, many=True), 2
+        return array_arg(ctype, var), 2
     if "rm_gum_distribution" in ctype:
-        elem = elem_type(ctype)
-        pre = [f"${var}_c = Native::distributions($ffi, '{elem}', [${var}]);"]
-        return Arg(f"Distribution ${var}", pre, [f"${var}_c"], []), 1
+        return dist_arg(ctype, var, many=False), 1
     if ctype in SCALARS and name in NULLABLE_NAMES and base_name(fn) in NULLABLE_FUNCS:
         return Arg(f"?float ${var}", [], [f"Native::absent(${var})"], []), 1
-    if ctype in SCALARS:
-        return Arg(f"float ${var}", [], [f"${var}"], []), 1
-    return Arg(f"int ${var}", [], [f"${var}"], []), 1
+    hint = "float" if ctype in SCALARS else "int"
+    return Arg(f"{hint} ${var}", [], [f"${var}"], []), 1
 
 
-def split_outputs(params: list[tuple[str, str]]) -> tuple[list[tuple[str, str]], list[tuple[str, str]]]:
+def split_outputs(params: Params) -> tuple[Params, Params]:
     """Return the input parameters and the output parameters (`out*`, not `detail`)."""
     body = [p for p in params if p[1] != "detail"]
     outs = [p for p in body if p[1].startswith("out")]
     return [p for p in body if not p[1].startswith("out")], outs
 
 
-def result_of(fn: Func, outs: list[tuple[str, str]]) -> tuple[str, str, str]:
+def result_of(fn: Func, outs: Params) -> tuple[str, str, str]:
     """Return the PHP type, the allocation and the return expression of the outputs."""
     base = base_name(fn)
     if base == "conformity_decision":
-        elem = "double" if fn.name.endswith("_f32") is False else "float"
+        elem = "float" if fn.name.endswith("_f32") else "double"
         alloc = f"$out = $ffi->new('int32_t[1]'); $prob = $ffi->new('{elem}[1]');"
         return "array", alloc, "['decision' => $out[0], 'probability' => $prob[0]]"
     ctype, _ = outs[0]
@@ -251,29 +259,23 @@ def declarations(typedefs: list[str], funcs: list[Func]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def special_methods() -> str:
-    """Return the methods of the three functions that have no result slot."""
-    return "\n".join(
-        [
-            "    /** Return the version text of the C library. */",
-            "    public static function version(): string",
-            "    {",
-            "        return Native::ffi()->rm_gum_version();",
-            "    }",
-            "",
-            "    /** Return the error kind (0 to 6) of a status code. */",
-            "    public static function errorKind(int $code): int",
-            "    {",
-            "        return Native::ffi()->rm_gum_error_kind($code);",
-            "    }",
-            "",
-            "    /** Return the name of the error kind of a status code. */",
-            "    public static function errorKindName(int $code): string",
-            "    {",
-            "        return Native::ffi()->rm_gum_error_kind_name($code);",
-            "    }",
-        ]
-    )
+SPECIAL = """    /** Return the version text of the C library. */
+    public static function version(): string
+    {
+        return Native::ffi()->rm_gum_version();
+    }
+
+    /** Return the error kind (0 to 6) of a status code. */
+    public static function errorKind(int $code): int
+    {
+        return Native::ffi()->rm_gum_error_kind($code);
+    }
+
+    /** Return the name of the error kind of a status code. */
+    public static function errorKindName(int $code): string
+    {
+        return Native::ffi()->rm_gum_error_kind_name($code);
+    }"""
 
 
 def wrapped(funcs: list[Func]) -> list[Func]:
@@ -295,7 +297,7 @@ def gum_source(funcs: list[Func]) -> str:
         "/** One static method for each function of the C library. */",
         "final class Gum",
         "{",
-        special_methods(),
+        SPECIAL,
     ]
     body = [f"\n{method(f)}" for f in wrapped(funcs)]
     return "\n".join(head) + "\n" + "\n".join(body) + "\n}\n"
@@ -309,7 +311,7 @@ def md_sections() -> dict[str, dict[str, str]]:
     for line in FUNCS_MD.read_text(encoding="utf-8").split("\n"):
         if line.startswith("### "):
             name = norm(line[4:])
-            current = found.setdefault(ALIASES.get(name, name) and norm(ALIASES.get(line[4:], line[4:])), {})
+            current = found.setdefault(norm(ALIASES.get(line[4:].strip(), name)), {})
             continue
         if line.startswith("#"):
             current = None
@@ -344,7 +346,7 @@ def generic_inputs(fn: Func) -> str:
     inputs, _ = split_outputs(fn.params)
     lines = []
     for ctype, name in inputs:
-        if name.endswith("_ctx") or name.endswith("_len"):
+        if name.endswith(("_ctx", "_len")):
             continue
         what = "a list of numbers" if ctype.endswith("*") else "a number"
         lines.append(f"- `{camel(name)}`: {what}, in the unit of your quantity.")
@@ -373,7 +375,8 @@ def table_row(fn: Func, parts: dict[str, str]) -> str:
         name, _, text = line[2:].partition(": ")
         cells.append(f"{name} ({text.split('. ')[0].rstrip('.')})")
     result = parts.get("**Result:**", "**Result:** A number.").replace("**Result:** ", "")
-    return f"| `{php_name(fn)}` | {'; '.join(cells)} | {result.split('. ')[0].rstrip('.')} |"
+    first = result.split(". ")[0].rstrip(".")
+    return f"| `{php_name(fn)}` | {'; '.join(cells)} | {first} |"
 
 
 def page_block(funcs: list[Func]) -> str:
@@ -383,7 +386,8 @@ def page_block(funcs: list[Func]) -> str:
     known = {norm(base_name(f)) for f in double}
     lines = ["## Functions", ""]
     lines += ["Each function is a static method of `RiceMath\\Gum\\Gum`. The method with the"]
-    lines += ["suffix `F32` is the same function in `float`. An uncertain value is a number with its"]
+    lines += ["suffix `F32` is the same function in `float`. An uncertain value is a number"]
+    lines += ["with its"]
     lines += ["standard uncertainty: you give both as two inputs.", ""]
     lines += ["| Function | Inputs | Result |", "| --- | --- | --- |"]
     lines += [table_row(f, sections.get(norm(base_name(f)), {})) for f in double]
