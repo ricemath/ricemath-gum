@@ -44,7 +44,6 @@ NULLABLE_FUNCS = {
 NULLABLE_NAMES = {"lower", "upper", "a_lower", "a_upper"}
 ALIASES = {"decision": "conformity_decision"}
 SCALARS = {"double": "float", "float": "float"}
-INTS = {"size_t", "uint32_t", "int32_t", "uint64_t"}
 RESULT_CLASSES = {
     "rm_gum_mc_summary_values": "McSummaryValues",
     "rm_gum_mc_summary_values_f32": "McSummaryValues",
@@ -234,17 +233,29 @@ def method(fn: Func) -> str:
     call.append("$detail")
     lines = [f"    /** Call {fn.name}. {fn.doc} */"]
     decl = ", ".join(a.decl for a in args)
-    lines.append(f"    public static function {php_name(fn)}({decl}): {rtype}")
-    lines.append("    {")
-    lines.append("        $ffi = Native::ffi();")
+    lines.extend(
+        (
+            f"    public static function {php_name(fn)}({decl}): {rtype}",
+            "    {",
+            "        $ffi = Native::ffi();",
+        )
+    )
     lines.extend(f"        {p}" for a in args for p in a.pre)
-    lines.append(f"        {alloc}")
-    lines.append("        $detail = $ffi->new('rm_gum_error_detail[1]');")
-    lines.append(f"        $status = $ffi->{fn.name}({', '.join(call)});")
+    lines.extend(
+        (
+            f"        {alloc}",
+            "        $detail = $ffi->new('rm_gum_error_detail[1]');",
+            f"        $status = $ffi->{fn.name}({', '.join(call)});",
+        )
+    )
     lines.extend(f"        {p}" for a in args for p in a.post)
-    lines.append("        Native::check($status, $detail);")
-    lines.append(f"        return {expr};")
-    lines.append("    }")
+    lines.extend(
+        (
+            "        Native::check($status, $detail);",
+            f"        return {expr};",
+            "    }",
+        )
+    )
     return "\n".join(lines)
 
 
