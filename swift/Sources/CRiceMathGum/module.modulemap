@@ -1,0 +1,5 @@
+module CRiceMathGum [system] {
+    header "../../../capi/include/ricemath_gum.h"
+    link "ricemath_gum_capi"
+    export *
+}
