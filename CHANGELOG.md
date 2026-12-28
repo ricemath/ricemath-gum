@@ -6,6 +6,7 @@ This file lists what is new for a user of each release.
 
 These changes are in the repository after the last release:
 
+- Pages for C#, Fortran, Java and R: the reference part of the withdrawn `score_class` (`scoreClass`, `ScoreClass`) now says that it is withdrawn, and the example that called `scoreClass` is removed from the Java page. The gate checks that no user-page code block calls a withdrawn function, with a self-test (`tools/check_withdrawn_pages.py`). Not changed: the function names listed in the Python, Perl, MATLAB and Excel pages, which are outside this change.
 - Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation and name the page to use now.
 
 - The C shared library no longer records the build folder. A program that links with it finds it where it is installed, on macOS and Linux, and the release archives are checked for this.

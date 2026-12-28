@@ -1047,6 +1047,8 @@ Real arguments are `real(c_double)` or `real(c_float)`; the kind picks the funct
 
 Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 
+**In plain words:** It was meant to tell you if a score is satisfactory, questionable or unsatisfactory. Compare the score with your own limits.
+
 ### degree_of_equivalence
 
 **In plain words:** Tells you the difference between a result and a reference, with its uncertainty.

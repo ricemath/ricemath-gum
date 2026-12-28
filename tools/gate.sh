@@ -349,6 +349,10 @@ step "withdrawn functions: rustdoc, link and error (standard-library check)"
 python3 -I tools/check_withdrawn.py --self-test
 python3 -I tools/check_withdrawn.py
 
+step "withdrawn functions: no user-page code block calls one (standard-library check)"
+python3 -I tools/check_withdrawn_pages.py --self-test
+python3 -I tools/check_withdrawn_pages.py
+
 step "user pages: plain words, Languages line, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
