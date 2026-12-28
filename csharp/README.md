@@ -41,9 +41,8 @@ The package will target `net10.0`. It will hold the C library in `runtimes/<rid>
 | macOS, Intel | `osx-x64` |
 | macOS, Apple silicon | `osx-arm64` |
 | Windows, x86-64 | `win-x64` |
-| Windows, Arm64 | `win-arm64` |
 
-Every one of these platforms is built by `.github/workflows/c-release.yml` or `.github/workflows/release-ci.yml`, so none is missing.
+`.github/workflows/nuget.yml` builds and tests this package on each of these platforms. It publishes nothing.
 On any other platform (for example 32-bit or Linux with musl) the package has no library: build it yourself (below) and set `RICEMATH_GUM_LIB`.
 
 The assembly looks for it in this order:
