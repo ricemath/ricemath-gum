@@ -43,7 +43,7 @@ final class ErrorsTests: XCTestCase {
         let limits = try Gum.acceptanceLimitsGuarded(lower: 0.0, upper: 10.0, w: 1.0)
         XCTAssertEqual(limits, [1.0, 9.0])
         var values: [Double] = [3.0, 1.0, 2.0, 5.0, 4.0]
-        let summary = try Gum.mcSummary(values: &values, p: 0.95)
+        let summary = try Gum.mcSummary(values: &values, p: 0.5)
         XCTAssertEqual(summary.mean, 3.0, accuracy: 1e-12)
         XCTAssertEqual(values, [1.0, 2.0, 3.0, 4.0, 5.0])
         let decision = try Gum.conformityDecision(
