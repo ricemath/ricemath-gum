@@ -1,0 +1,17 @@
+# function	reason (a C function that this package does not wrap)
+rm_gum_sample	the function takes a C callback or a distribution list; not in this release
+rm_gum_sample_f32	the function takes a C callback or a distribution list; not in this release
+rm_gum_monte_carlo_fixed	the function takes a C callback or a distribution list; not in this release
+rm_gum_monte_carlo_fixed_f32	the function takes a C callback or a distribution list; not in this release
+rm_gum_monte_carlo_adaptive	the function takes a C callback or a distribution list; not in this release
+rm_gum_monte_carlo_adaptive_f32	the function takes a C callback or a distribution list; not in this release
+rm_gum_sensitivity_coefficients	the function takes a C callback or a distribution list; not in this release
+rm_gum_sensitivity_coefficients_f32	the function takes a C callback or a distribution list; not in this release
+rm_gum_mixed_derivatives	the function takes a C callback or a distribution list; not in this release
+rm_gum_mixed_derivatives_f32	the function takes a C callback or a distribution list; not in this release
+rm_gum_second_order_standard_uncertainty	the function takes a C callback or a distribution list; not in this release
+rm_gum_second_order_standard_uncertainty_f32	the function takes a C callback or a distribution list; not in this release
+rm_gum_uncertainty_budget	the function takes a C callback or a distribution list; not in this release
+rm_gum_uncertainty_budget_f32	the function takes a C callback or a distribution list; not in this release
+rm_gum_monte_carlo_fixed_correlated	the function takes a C callback or a distribution list; not in this release
+rm_gum_monte_carlo_fixed_correlated_f32	the function takes a C callback or a distribution list; not in this release
