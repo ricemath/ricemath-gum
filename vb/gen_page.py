@@ -44,8 +44,10 @@ def build(csharp_text: str) -> str:
             "",
             line,
             "",
-            f"Call: `Gum.{name}(...)`. The inputs, the unit and the result are those of the same function on the page "
-            f"[C# and .NET]({BASE}csharp/README.md).",
+            (
+                f"Call: `Gum.{name}(...)`. The inputs, the unit and the result are those of the same function on the page "
+                f"[C# and .NET]({BASE}csharp/README.md)."
+            ),
             "",
         ]
     out.append(END)
