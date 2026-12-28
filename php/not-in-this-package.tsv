@@ -1,0 +1,3 @@
+# function	reason (one line each)
+rm_gum_score_class	the function is withdrawn (see docs/withdrawn.txt); every call returns the error no value
+rm_gum_score_class_f32	the function is withdrawn (see docs/withdrawn.txt); every call returns the error no value
