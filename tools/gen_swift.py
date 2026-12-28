@@ -11,6 +11,10 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from gen_kotlin import norm, part_of, sections
+
 HEADER_FILE = Path("capi/include/ricemath_gum.h")
 FUNCTIONS = Path("docs/pages/functions.md")
 OUT = Path("swift/Sources/RiceMathGum")
@@ -42,7 +46,6 @@ OUT_COUNT = {
 }
 KEYWORDS = {"in", "is", "as", "func", "let", "var", "init", "repeat", "default", "operator"}
 PROTOTYPE = re.compile(r"^int32_t (rm_gum_\w+)\((.*)\);$")
-NAME_LINE = re.compile(r"^(?:int32_t|const char \*)\s*(rm_gum_\w+)\(")
 
 
 @dataclass
@@ -52,7 +55,6 @@ class Param:
     name: str
     ctype: str
     mode: str = "scalar"
-    length: str = ""
 
 
 @dataclass
@@ -103,7 +105,6 @@ def classify(raw: list[tuple[str, str]], base: str) -> list[Param]:
             param.mode = "out"
         elif ctype.endswith("*") and f"{name}_len" in names:
             param.mode = "in" if ctype.startswith("const") else "inout"
-            param.length = f"{name}_len"
         elif name.endswith("_len") and name[:-4] in names:
             param.mode = "length"
         params.append(param)
@@ -264,14 +265,20 @@ def length_line(param: Param) -> str:
 
 def render_method(func: Func, name: str) -> str:
     """Return the Swift source of one wrapper method."""
-    lines = [f"    /// Calls `{func.cname}`; throws `GumError` on a rejected input.\n"]
-    lines.append(f"    public static func {signature(func, name)} {{\n")
+    lines = [
+        f"    /// Calls `{func.cname}`; throws `GumError` on a rejected input.\n",
+        f"    public static func {signature(func, name)} {{\n",
+    ]
     lines.extend(length_line(p) for p in func.params if p.mode == "length")
     lines.append("        var detail = rm_gum_error_detail()\n")
     outs = out_params(func)
     lines.extend(f"        {out_declaration(func, p)}\n" for p in outs)
-    lines.append(f"        let status = {func.cname}({call_args(func)})\n")
-    lines.append("        try check(status, detail)\n")
+    lines.extend(
+        (
+            f"        let status = {func.cname}({call_args(func)})\n",
+            "        try check(status, detail)\n",
+        )
+    )
     values = [out_value(func, p) for p in outs]
     if len(values) == 1:
         lines.append(f"        return {values[0]}\n")
@@ -422,42 +429,9 @@ public enum Gum {
 """
 
 
-def norm(name: str) -> str:
-    """Return the name in lower case without a sign that is not a letter or digit."""
-    return re.sub(r"[^a-z0-9]", "", name.lower())
-
-
-def sections(text: str) -> dict[str, list[str]]:
-    """Map the normalised name of each ### header of functions.md to its lines."""
-    found: dict[str, list[str]] = {}
-    current: list[str] | None = None
-    for line in text.split("\n"):
-        if line.startswith("### "):
-            current = found.setdefault(norm(line[4:]), [line[4:].strip()])
-        elif line.startswith("#"):
-            current = None
-        elif current is not None:
-            current.append(line)
-    return found
-
-
 def first_sentence(text: str) -> str:
     """Return the first sentence of a text, without a table bar."""
     return re.split(r"(?<=[.])\s", text.strip(), maxsplit=1)[0].replace("|", "/")
-
-
-def part_of(lines: list[str], label: str) -> list[str]:
-    """Return the lines after a bold label up to the next bold label."""
-    out: list[str] = []
-    active = False
-    for line in lines:
-        if line.startswith("**"):
-            active = line.startswith(label)
-            if active and line[len(label) :].strip():
-                out.append(line[len(label) :].strip())
-        elif active and line.strip():
-            out.append(line)
-    return out
 
 
 def table_row(name: str, group: list[Func], docs: dict[str, list[str]]) -> str:
@@ -525,12 +499,12 @@ def render_tsv(funcs: list[Func]) -> str:
 
 def update_readme(text: str, table: str) -> str:
     """Return the page text with the generated block replaced."""
-    start = text.find(BEGIN)
-    stop = text.find(END)
-    if start < 0 or stop < start:
+    head, found, rest = text.partition(BEGIN)
+    _, closed, tail = rest.partition(END)
+    if not found or not closed:
         message = "swift/README.md has no pair of generator marker comments"
         raise SystemExit(message)
-    return text[:start] + table + text[stop + len(END) :]
+    return head + table + tail
 
 
 def main(argv: list[str]) -> int:
