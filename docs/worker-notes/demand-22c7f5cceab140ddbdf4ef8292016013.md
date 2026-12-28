@@ -1,2 +1,3 @@
 - Plan: fix 5 reference parts (csharp, fortran, java x2, r) to say withdrawn; check other examples; add check to tools/ with self-test.
 - Pages already fixed in earlier commits; gate red = E501 in tools/check_withdrawn.py lines 124,187. Wrapping them, then running check_withdrawn + check_lints.
+- 01:54 committing E501 wrap fix; checks green (self-test, check_withdrawn, ruff, check_lints).
