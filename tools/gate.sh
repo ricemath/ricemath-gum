@@ -617,7 +617,8 @@ step "Ada: build with warnings as errors"
 if command -v gprbuild >/dev/null 2>&1; then
   nice -n 10 gprbuild -p -j2 -u -P ada/ricemath_gum.gpr
 else
-  echo "SKIPPED: gprbuild"
+  echo "ERROR: the tool gprbuild is not installed; install the package gprbuild" >&2
+  exit 1
 fi
 
 step "Ada: gnatformat --check"
@@ -656,16 +657,16 @@ else
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
-if command -v gprbuild >/dev/null 2>&1; then
-  if ! gprls -aP "$(dirname "$(command -v gprbuild)")/../share/gpr" -P aunit >/dev/null 2>&1; then
-    echo "ERROR: gprbuild is installed but AUnit (aunit.gpr) is missing" >&2
-    exit 1
-  fi
-  nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
-  timeout 60 target/ada/bin/run_tests
-else
-  echo "SKIPPED: AUnit"
+if ! command -v gprbuild >/dev/null 2>&1; then
+  echo "ERROR: the tool gprbuild is not installed; install the package gprbuild" >&2
+  exit 1
 fi
+if ! gprls -aP "$(dirname "$(command -v gprbuild)")/../share/gpr" -P aunit >/dev/null 2>&1; then
+  echo "ERROR: gprbuild is installed but AUnit (aunit.gpr) is missing" >&2
+  exit 1
+fi
+nice -n 10 gprbuild -p -j2 -P ada/tests/tests.gpr
+timeout 60 target/ada/bin/run_tests
 
 [ "$(ada_tree)" = "$ada_before" ] || { echo "Ada build changed ada/" >&2; exit 1; }
 
