@@ -6,6 +6,8 @@ This file lists what is new for a user of each release.
 
 These changes are in the repository after the last release:
 
+- GitHub check: the gate runs with corrected tool versions in the updated shared image.
+
 - Pages for C#, Fortran, Java and R: the reference part of the withdrawn `score_class` (`scoreClass`, `ScoreClass`) now says that it is withdrawn, and the example that called `scoreClass` is removed from the Java page. The gate checks that  <<cut 219 chars by kit>>
 - Pages for Kotlin, PHP, Swift and Visual Basic say that each package is in preparation and name the page to use now.
 
