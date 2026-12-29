@@ -10,8 +10,8 @@ const tools = `c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimport
   golangci-lint gfortran fpm mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic
   perltidy podchecker prove python3 ruff rustup staticcheck tsc wine
   x86_64-w64-mingw32-gcc eslint prettier`.split(/\s+/);
-// D69: only these Ada tools are optional; all existing prerequisites stay required.
-const optionalAdaTools = ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'AUnit'];
+// D69: only these Ada tools are optional; gprbuild and AUnit are required (a missing one fails the gate).
+const optionalAdaTools = ['gnatformat', 'gnatcheck', 'gnatprove'];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function sandbox(run) {
@@ -130,7 +130,7 @@ test('Given gate steps, when optional paths are inspected, then only repository 
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
   assert.equal(skips.length, 5 + optionalAdaTools.length);
   for (const line of skips) {
-    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|(?:gprbuild|gnatformat|gnatcheck|gnatprove|AUnit)"$)/);
+    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|(?:gnatformat|gnatcheck|gnatprove)"$)/);
   }
   assert.doesNotMatch(gate, /\b(?:have|have_go|xll_ready)\b|rustup target list.*grep|CGO_ENABLED=0 go test/);
 });
@@ -413,12 +413,11 @@ function adaCase(missing, failure, treeChanged = false) {
   });
 }
 
-test('Given no gprbuild, when Ada steps run, then every Ada skip precedes green', () => {
+test('Given a PATH without gprbuild, when the Ada part of the gate runs, then it exits with an error and names gprbuild', () => {
   const result = adaCase('gprbuild');
-  assert.equal(result.status, 0, result.stdout + result.stderr);
-  assert.deepEqual(result.stdout.trim().split('\n'), [
-    ...optionalAdaTools.map((tool) => `SKIPPED: ${tool}`), 'GATE GREEN',
-  ]);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /gprbuild/);
+  assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
 });
 test('Given gprbuild and no AUnit, when Ada steps run, then the gate fails and names AUnit', () => {
   const result = adaCase('AUnit');
@@ -426,7 +425,7 @@ test('Given gprbuild and no AUnit, when Ada steps run, then the gate fails and n
   assert.match(result.stderr, /AUnit/);
   assert.doesNotMatch(result.stdout, /GATE GREEN/);
 });
-for (const tool of optionalAdaTools.slice(1).filter((name) => name !== 'AUnit')) {
+for (const tool of optionalAdaTools) {
   test(`Given missing ${tool}, when Ada steps run, then only that step skips`, () => {
     const result = adaCase(tool);
     assert.equal(result.status, 0, result.stdout + result.stderr);
