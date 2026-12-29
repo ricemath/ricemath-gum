@@ -1,6 +1,7 @@
 """Check .github/workflows/nuget.yml.
 
-The workflow publishes nothing, holds no key and uploads the artifact nuget-package; every action is pinned.
+The workflow publishes nothing, holds no key and uploads the artifact nuget-package; \
+every action is pinned.
 
 Standard library only. Usage: python3 -I csharp/check_nuget_workflow.py FILE | --self-test
 Each failure prints FILE:LINE: rule. Exit 0 when the file passes.
@@ -47,8 +48,12 @@ def check(text: str, name: str) -> list[str]:
     for number, line in enumerate(lines, 1):
         if line.lstrip().startswith("#"):
             continue
-        if PUBLISH_RE.search(line) or re.search(r"secrets\.|api[-_]key|environment:", line, re.IGNORECASE):
-            errors.append(f"{name}:{number}: a publish step, a key or an environment is not allowed")
+        if PUBLISH_RE.search(line) or re.search(
+            r"secrets\.|api[-_]key|environment:", line, re.IGNORECASE
+        ):
+            errors.append(
+                f"{name}:{number}: a publish step, a key or an environment is not allowed"
+            )
     if not re.search(r"^\s+name:\s*nuget-package\s*$", text, re.MULTILINE):
         errors.append(f"{name}:1: the workflow must upload the artifact nuget-package")
     if "bash csharp/pack.sh" not in text:

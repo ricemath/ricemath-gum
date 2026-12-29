@@ -2,7 +2,8 @@
 
 Run: python3 -I vb/gen_page.py          (rewrites vb/README.md)
      python3 -I vb/gen_page.py --check  (fails when vb/README.md is not what this script writes)
-Visual Basic calls the same assembly, so the names and the "In plain words" lines are those of the C# page.
+Visual Basic calls the same assembly, so the names and the "In plain words" lines \
+are those of the C# page.
 """
 import re
 import sys
@@ -36,7 +37,10 @@ def build(csharp_text: str) -> str:
     funcs = sections(csharp_text)
     out = [START, "", "| Function | What it does |", "|---|---|"]
     for name, line in funcs:
-        out.append(f"| [`{name}`](#{name.lower()}) | {line[len(PLAIN):].strip().split('. ')[0].rstrip('.')}. |")
+        out.append(
+            f"| [`{name}`](#{name.lower()}) | "
+            f"{line[len(PLAIN):].strip().split('. ')[0].rstrip('.')}. |"
+        )
     out.append("")
     for name, line in funcs:
         out += [
@@ -45,7 +49,8 @@ def build(csharp_text: str) -> str:
             line,
             "",
             (
-                f"Call: `Gum.{name}(...)`. The inputs, the unit and the result are those of the same function on the page "
+                f"Call: `Gum.{name}(...)`. The inputs, the unit and the result "
+                "are those of the same function on the page "
                 f"[C# and .NET]({BASE}csharp/README.md)."
             ),
             "",
