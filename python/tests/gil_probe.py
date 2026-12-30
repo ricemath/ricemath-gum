@@ -19,7 +19,7 @@ def agree(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
 def main() -> None:
     """Read the state, import the package, read it again and print both."""
     before = gil_enabled()
-    import pyrmathgum  # noqa: F401, PLC0415
+    import pyrmathgum  # noqa: F401
 
     print(json.dumps({"before": before, "after": gil_enabled()}))
 
