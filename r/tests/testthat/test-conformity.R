@@ -40,6 +40,7 @@ call_comparison <- function(name, variant, p, q, i) {
 within <- function(got, want, bound) all(got == want | abs(got - want) <= bound)
 
 test_that("conformity rows agree with the reference file", {
+  skip_if(!nzchar(root) || !dir.exists(file.path(root, "tests")), "the repository files are not available")
   lines <- readLines(file.path(root, "tests/data/conformity.tsv"))
   rows <- strsplit(lines[!startsWith(lines, "#") & nzchar(lines)], "\t")
   values <- 0
@@ -70,6 +71,7 @@ test_that("conformity rows agree with the reference file", {
 })
 
 test_that("comparison rows agree with the reference file", {
+  skip_if(!nzchar(root) || !dir.exists(file.path(root, "tests")), "the repository files are not available")
   lines <- readLines(file.path(root, "tests/data/comparison.tsv"))
   rows <- strsplit(lines[!startsWith(lines, "#") & !startsWith(lines, "function\t") & nzchar(lines)], "\t")
   values <- 0
