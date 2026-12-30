@@ -420,6 +420,26 @@ else
   clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC
   cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES
 fi
+step "repository basics: self-test, then the check (tools/check_basics.py)"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+step "parts list and pkg-config file of the C library (tools/make_sbom.py, tools/c_pkg_config.py)"
+if [ -f capi/tests/smoke.c ] && ls target/release/libricemath_gum_capi.so > /dev/null 2>&1; then
+  PKG_DIR=$(mktemp -d)
+  ROOT_DIR=$PWD
+  (cd "$PKG_DIR" && python3 -I "$ROOT_DIR/tools/make_sbom.py" ricemath-gum-capi sbom.cdx.json && test -s sbom.cdx.json)
+  mkdir -p "$PKG_DIR/pkg/include" "$PKG_DIR/pkg/lib"
+  cp capi/include/*.h "$PKG_DIR/pkg/include/"
+  cp target/release/libricemath_gum_capi.so "$PKG_DIR/pkg/lib/"
+  python3 -I tools/c_pkg_config.py "$PKG_DIR/pkg" ricemath_gum_capi
+  PKG_CONFIG_PATH="$PKG_DIR/pkg/lib/pkgconfig" pkg-config --cflags --libs ricemath_gum_capi
+  # shellcheck disable=SC2046
+  gcc -std=c99 $(PKG_CONFIG_PATH="$PKG_DIR/pkg/lib/pkgconfig" pkg-config --cflags ricemath_gum_capi) capi/tests/smoke.c \
+    $(PKG_CONFIG_PATH="$PKG_DIR/pkg/lib/pkgconfig" pkg-config --libs ricemath_gum_capi) -Wl,-rpath,"$PKG_DIR/pkg/lib" -o "$PKG_DIR/smoke"
+  "$PKG_DIR/smoke" > /dev/null
+else
+  echo "SKIPPED: no C smoke test or no C shared library"
+fi
 step "COBOL tests: build and run all tests of cobol/ against the C library"
 sh cobol/tools/run_tests.sh
 
