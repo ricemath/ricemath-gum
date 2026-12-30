@@ -12,6 +12,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | JCGM 101:2008 (GUM Supplement 1) | as published | free from the BIPM (cite, no text copied) | text | the propagation of distributions, coverage intervals, the adaptive procedure; not read for the seed (`read: none`) |
 | Welch (1947); Satterthwaite (1946) | as published | papers (cite) | text | the effective degrees of freedom; not read for the seed (`read: none`) |
 | Box and Muller (1958); Marsaglia and Tsang (2000) | as published | papers (cite) | text | the normal and gamma sampling methods; not read for the seed (`read: none`) |
+<!-- parts -->
 
 The Rust code is written new from the mathematics. The stable forms of the methods (each term divided by
 the largest term before it is squared, the rule for a slightly negative quadratic form, the scaled
