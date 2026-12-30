@@ -35,7 +35,7 @@ simd = []
 # results are bit-identical on every platform). No dev-dependency. No other ricemath crate
 # (PLAN.md, design point G1).
 [dependencies]
-libm = "0.2"
+libm = "=0.2.16"
 
 # Numerical replay tests need optimized arithmetic under target emulation.
 # Keep the test profile's debug assertions and overflow checks enabled.
