@@ -202,3 +202,9 @@ distribution(kind, a, b, c = 0)
 \item{z}{See the README of the package.}
 }
 \value{A number, a vector, a matrix or a list. A rejected input raises an error of class gum_error.}
+\examples{
+version()
+normal_cdf(1.96)
+coverage_factor(0.95, 10)
+expanded_uncertainty(0.02, 0.95, 10)
+}

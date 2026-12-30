@@ -1,0 +1,24 @@
+Package: ricemathgum
+Title: Measurement Uncertainty by the Methods of the GUM
+Version: 0.1.1
+Authors@R: c(
+    person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "kevin@justanyone.com"),
+    person("Alex", "Crichton", role = c("ctb", "cph"), comment = "Author of the Rust crate libm, included in src/rust"),
+    person("Amanieu", "d'Antras", role = c("ctb", "cph"), comment = "Author of the Rust crate libm, included in src/rust"),
+    person("Jorge", "Aparicio", role = c("ctb", "cph"), comment = "Author of the Rust crate libm, included in src/rust"),
+    person("Trevor", "Gross", role = c("ctb", "cph"), comment = "Author of the Rust crate libm, included in src/rust"))
+Description: Computes the combined and expanded uncertainty of a measurement
+    by the methods of the Guide to the Expression of Uncertainty in
+    Measurement (GUM). The package gives coverage factors, degrees of
+    freedom, sensitivity coefficients and conformity decisions. It also
+    propagates uncertainty by Monte Carlo simulation. The calculations are
+    done by a library written in Rust, which is included in the source
+    package.
+License: MIT + file LICENSE | Apache License 2.0
+URL: https://github.com/ricemath/ricemath-gum/tree/main/r
+BugReports: https://github.com/ricemath/ricemath-gum/issues
+Encoding: UTF-8
+NeedsCompilation: yes
+SystemRequirements: Cargo (Rust's package manager), rustc (>= 1.85)
+Suggests: testthat
+Config/testthat/edition: 3

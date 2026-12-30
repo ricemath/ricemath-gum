@@ -1,0 +1,11 @@
+Authors and licences of the Rust code in this package (src/rust)
+================================================================
+
+ricemath-gum 0.1.2 and ricemath-gum-capi 0.1.2 (the library of this package)
+  Copyright (c) 2026 Kevin J. Rice
+  Licence: MIT OR Apache-2.0
+
+libm 0.2.16 (src/rust/vendor.tar.xz, the only dependency)
+  Authors: Alex Crichton, Amanieu d'Antras, Jorge Aparicio, Trevor Gross
+  Licence: MIT
+  Source: https://github.com/rust-lang/compiler-builtins (libm)
