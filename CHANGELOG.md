@@ -6,6 +6,8 @@ This file lists what is new for a user of each release.
 
 These changes are in the repository after the last release:
 
+- The R source package has no compiled-code warning in `R CMD check --as-cran`: the library is linked with hidden symbols and removed after the link, and `tools/check_cran.sh` fails when a compiled-code warning comes back or the shared library calls `exit` or `_exit`. The package date is the time of the last commit, so two builds give the same bytes. The maintainer address in `r/DESCRIPTION` is `kevin@justanyone.com`.
+
 - The R package can be built as a self-contained source package for CRAN (`tools/build_cran.sh`). It holds the Rust source of the library and of its dependency and builds with no network.
 
 - GitHub check: the gate runs with corrected tool versions in the updated shared image.

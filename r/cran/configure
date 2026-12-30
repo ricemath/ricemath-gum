@@ -1,6 +1,7 @@
 #!/bin/sh
 # CRAN build: find cargo and rustc, compare the version, stop with a clear text when they are absent.
-# Writes nothing. The build itself is in src/Makevars.
+# Writes src/Makevars only, from src/Makevars.in, with the link options that the linker takes.
+# The build itself is in src/Makevars.
 MIN_RUSTC="1.85"
 PATH="$HOME/.cargo/bin:$PATH"
 export PATH
@@ -27,4 +28,21 @@ if [ "$MAJOR" -lt "$MIN_MAJOR" ] || { [ "$MAJOR" -eq "$MIN_MAJOR" ] && [ "$MINOR
   echo "ERROR: rustc $MIN_RUSTC or newer is needed; found: $RUSTC_VERSION" >&2
   exit 1
 fi
+# Link options that hide the symbols of the library: try each with a small link test, keep the first
+# that links. GNU ld and lld take the first; macOS takes the second; otherwise none.
+CC_BIN=`"${R_HOME}/bin/R" CMD config CC 2>/dev/null`
+[ -n "$CC_BIN" ] || CC_BIN=cc
+LINK_HIDE=""
+TESTDIR=`mktemp -d 2>/dev/null || mktemp -d -t gumlink`
+printf 'int gum_probe(void) { return 0; }\n' >"$TESTDIR/probe.c"
+for opt in "-Wl,--gc-sections -Wl,--exclude-libs,ALL" "-Wl,-dead_strip"; do
+  if $CC_BIN -shared -fPIC -o "$TESTDIR/probe.so" "$TESTDIR/probe.c" $opt >/dev/null 2>&1; then
+    LINK_HIDE="$opt"
+    break
+  fi
+done
+rm -rf "$TESTDIR"
+echo "configure: link options: ${LINK_HIDE:-none}"
+# Write src/Makevars from src/Makevars.in; the template is copied to src/ by tools/build_cran.sh.
+sed "s|@LINK_HIDE@|$LINK_HIDE|" src/Makevars.in >src/Makevars || { echo "ERROR: cannot write src/Makevars" >&2; exit 1; }
 exit 0

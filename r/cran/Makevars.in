@@ -1,0 +1,23 @@
+# CRAN build: unpack the vendored Rust source, build the static library offline, link it with hidden
+# symbols, then remove the library. Written from this file by r/cran/configure, which sets @LINK_HIDE@
+# to the linker options that it found to work (GNU ld or lld: -Wl,--gc-sections -Wl,--exclude-libs,ALL;
+# macOS: -Wl,-dead_strip; none when neither works).
+PKG_CPPFLAGS = -I./rust/capi/include
+PKG_LIBS = ./libgumcapi.a @LINK_HIDE@ -ldl -lpthread -lm
+
+all: $(SHLIB) cleanlib
+
+$(SHLIB): libgumcapi.a
+
+libgumcapi.a:
+	PATH="$$HOME/.cargo/bin:$$PATH"; export PATH; \
+	rm -Rf rtarget; \
+	cd rust && tar -xJf vendor.tar.xz && \
+	CARGO_TARGET_DIR=../rtarget cargo rustc --offline --locked --release -j 2 \
+	  -p ricemath-gum-capi --lib --crate-type staticlib && \
+	cd .. && cp rtarget/release/libricemath_gum_capi.a libgumcapi.a; \
+	status=$$?; rm -Rf rtarget rust/vendor rust/.cargo; exit $$status
+
+# The library is needed only for the link: remove it after $(SHLIB) is built.
+cleanlib: $(SHLIB)
+	rm -f libgumcapi.a
