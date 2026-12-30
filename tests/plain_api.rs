@@ -42,6 +42,11 @@ impl RandomSource for Counter {
     }
 }
 
+/// Two hundred numbers that are not round.
+fn series() -> Vec<f64> {
+    (0..200).map(|i| f64::from((i * 37) % 101) * 0.0173 + 0.31).collect()
+}
+
 fn normal(mean: f64, standard_deviation: f64) -> Distribution<f64> {
     Distribution::Normal {
         mean,
@@ -118,7 +123,7 @@ fn welch_calls() -> Calls {
         combined_standard_uncertainty_correlated(&[1.37, -0.83], &[0.113, 0.0731], &[1.0, 0.31, 0.31, 1.0]);
         combined_standard_uncertainty_covariance(&[1.37, -0.83], &[0.0127, 0.0013, 0.0013, 0.0053]);
         with(&[0.0; 4], |out| output_covariance(&[1.37, -0.83, 0.29, 0.71], 2, &[0.0127, 0.0013, 0.0013, 0.0053], out));
-        with(&[0.0; 4], |out| output_correlation(&[0.113, 0.0731], 2, out));
+        with(&[0.0; 4], |out| output_correlation(&[0.0127, 0.0013, 0.0013, 0.0053], 2, out));
         with(&[0.0; 3], |out| uncertainty_contributions(&[1.37, -0.83, 0.291], &[0.113, 0.0731, 0.0517], out));
         with(&[0.0; 3], |out| contribution_shares(&[1.37, -0.83, 0.291], &[0.113, 0.0731, 0.0517], out));
         relative_uncertainty_power_model(&[2.0, -1.5], &[3.17, 0.713], &[0.0317, 0.0113]);
@@ -126,7 +131,7 @@ fn welch_calls() -> Calls {
         mixed_derivatives(&Mixed, &[1.37, 0.83], 0, 1, &mut [Jet::constant(0.0); 2]);
         second_order_standard_uncertainty(&Mixed, &[1.37, 0.83], &[0.0731, 0.0317], &mut [Jet::constant(0.0); 2]);
         with(&[0.0; 2], |c| uncertainty_budget(&Mixed, &[1.37, 0.83], &[0.0731, 0.0317], &[9.0, 12.0], None, 0.95, &mut [Dual::constant(0.0); 2], c));
-        with(&[0.0; 2], |c| uncertainty_budget(&Mixed, &[1.37, 0.83], &[0.0731, 0.0317], &[9.0, 12.0], Some(&[1.0, 0.21, 0.21, 1.0]), 0.99, &mut [Dual::constant(0.0); 2], c));
+        with(&[0.0; 2], |c| uncertainty_budget(&Mixed, &[1.37, 0.83], &[0.0731, 0.0317], &[f64::INFINITY; 2], Some(&[1.0, 0.21, 0.21, 1.0]), 0.99, &mut [Dual::constant(0.0); 2], c));
     }
     .to_vec()
 }
@@ -138,15 +143,15 @@ fn summary_calls() -> Calls {
         type_a_evaluation(&data);
         type_a_covariance_of_means(&data, &other);
         type_a_correlation(&data, &other);
-        with(&data, |v| mc_summary(v, 0.95));
-        with(&data, |v| mc_summary(v, 0.683));
+        with(&series(), |v| mc_summary(v, 0.95));
+        with(&series(), |v| mc_summary(v, 0.683));
         gum_validation(1.0731, 0.0517, 1.0231, 1.1213, 0.0261, 2);
         with(&[0.0; 2], |e| with(&[0.0; 4], |c| mc_multivariate_summary(&[1.1, 2.3, 0.9, 2.1, 1.3, 2.7, 1.0, 2.2, 1.2, 2.4, 0.8, 2.0], 2, e, c)));
         mc_coverage_region_factor(&[1.1, 2.3, 0.9, 2.1, 1.3, 2.7, 1.0, 2.2, 1.2, 2.4, 0.8, 2.0], 2, &[1.05, 2.28], &[0.0331, 0.0273, 0.0273, 0.0931], 0.9, &mut [0.0; 10]);
         with(&[0.0; 2], |x| with(&[0.0; 400], |v| monte_carlo_fixed(&Mixed, &[normal(1.37, 0.0731), normal(0.83, 0.0317)], &mut Counter(11), 0.95, x, v)));
         with(&[0.0; 2], |x| with(&[0.0; 400], |v| monte_carlo_fixed(&Mixed, &[Distribution::Rectangular { lower: 1.0, upper: 1.7 }, Distribution::Triangular { lower: 0.5, mode: 0.8, upper: 1.1 }], &mut Counter(12), 0.9, x, v)));
-        with(&[0.0; 2], |x| with(&[0.0; 400], |v| monte_carlo_adaptive(&Mixed, &[normal(1.37, 0.0731), normal(0.83, 0.0317)], &mut Counter(13), 0.95, 1, x, v)));
-        with(&[0.0; 2], |w| with(&[0.0; 400], |v| monte_carlo_fixed_correlated(&Mixed, &[1.37, 0.83], &[0.0053, 0.0011, 0.0011, 0.0017], &mut Counter(14), 0.95, w, v)));
+        with(&[0.0; 2], |x| with(&vec![0.0; 40_000], |v| monte_carlo_adaptive(&Mixed, &[normal(1.37, 0.0731), normal(0.83, 0.0317)], &mut Counter(13), 0.95, 1, x, v)));
+        with(&[0.0; 8], |w| with(&[0.0; 400], |v| monte_carlo_fixed_correlated(&Mixed, &[1.37, 0.83], &[0.0053, 0.0011, 0.0011, 0.0017], &mut Counter(14), 0.95, w, v)));
     }
     .to_vec()
 }
