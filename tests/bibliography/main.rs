@@ -16,9 +16,11 @@ fn gum_references_have_read_places_or_explicit_absence_notes() -> io::Result<()>
             "-I",
             "-c",
             r"
-import pathlib, tomllib
-root = pathlib.Path.cwd()
-funcs = tomllib.loads((root / 'docs/bibliography/functions.toml').read_text())
+import subprocess, sys, tomllib
+def joined(name):
+    return subprocess.run([sys.executable, '-I', 'tools/parts.py', '--show', name],
+                          check=True, capture_output=True, text=True).stdout
+funcs = tomllib.loads(joined('docs/bibliography/functions.toml'))
 count = 0
 for name, entry in funcs.items():
     for ref in entry.get('refs', []):
@@ -31,9 +33,9 @@ for name, entry in funcs.items():
         else:
             assert ref['read'] == 'direct' and 'p.' in ref['locator'], name
 assert count == 23
-works = tomllib.loads((root / 'docs/bibliography/works.toml').read_text())
+works = tomllib.loads(joined('docs/bibliography/works.toml'))
 assert works['jcgm100_2008']['url'].endswith('/JCGM_100_2008_E.pdf')
-provenance = (root / 'PROVENANCE.md').read_text()
+provenance = joined('PROVENANCE.md')
 assert 'Read directly on 2026-12-27' in provenance
 assert '41bbf068fbc0d7986c98691b2d1af6680cb3044f6a1a89b3560933ed9ef9626c' in provenance
 assert 'differs' in funcs['uncertainty_budget']
