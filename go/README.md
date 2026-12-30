@@ -2007,7 +2007,7 @@ The Go functions take the steps of the Rust code of this library. The Go `math` 
 
 ## Release notes
 
-Newest first. Only what a user of Go can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.d/_frame.md).
+Newest first. Only what a user of Go can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.md).
 
 - **0.1.2 (`ricemath.com/gum` on proxy.golang.org):** the Go module has all 43 functions of the Rust crate. Install it with `go get ricemath.com/gum@v0.1.2`, or build it from a checkout as Install shows. The version of the module is the version of the Rust crate. Version 0 makes no promise that calls stay the same.
 - **Rust crate 0.1.1 and 0.1.0 (2026-12-08):** the results that the Go functions follow. The functions and results of the two are the same.

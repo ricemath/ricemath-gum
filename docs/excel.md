@@ -1811,7 +1811,7 @@ Newest first. Only changes that an Excel user can see.
 
 - **Unreleased:** an Office add-in and an XLL add-in for Windows, each with every function in this page. They are in this repository and in no registry.
 
-See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.d/_frame.md).
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.md).
 
 ## Help
 
