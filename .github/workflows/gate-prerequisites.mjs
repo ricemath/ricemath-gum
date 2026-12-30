@@ -128,9 +128,9 @@ test('Given all prerequisites, when gate runs, then it reaches cargo checks', ()
 
 test('Given gate steps, when optional paths are inspected, then only repository files and Ada tools permit skips', () => {
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 5 + optionalAdaTools.length);
+  assert.equal(skips.length, 6 + optionalAdaTools.length);
   for (const line of skips) {
-    assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|(?:gnatformat|gnatcheck|gnatprove)"$)/);
+    assert.match(line, /SKIPPED: (?:no C files|no C smoke test or no C shared library|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|(?:gnatformat|gnatcheck|gnatprove)"$)/);
   }
   assert.doesNotMatch(gate, /\b(?:have|have_go|xll_ready)\b|rustup target list.*grep|CGO_ENABLED=0 go test/);
 });
@@ -278,7 +278,7 @@ function checkReleaseWorkflow(workflow) {
   assert.doesNotMatch(check, /tools\/gate\.sh/);
   assert.match(check, /- run: cargo test --workspace --locked --release\n/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
-  assert.match(publish, /^    needs: check\n    if: startsWith\(github\.ref, 'refs\/tags\/v'\)\n    runs-on: ubuntu-24\.04\n    environment: crates-io\n    permissions:\n      contents: read\n      id-token: write\n    steps:/m);
+  assert.match(publish, /^    needs: check\n    if: startsWith\(github\.ref, 'refs\/tags\/v'\)\n    runs-on: ubuntu-24\.04\n    environment: crates-io\n    permissions:\n      contents: read\n      id-token: write\n      attestations: write\n    steps:/m);
   assert.match(publish, /id: exists/);
   assert.match(publish, /curl -sf "https:\/\/index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}"/);
   assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
