@@ -38,7 +38,9 @@ fn lib_uses(text: &str) -> BTreeSet<String> {
         let word_start = i == 0 || !(bytes[i - 1].is_ascii_alphanumeric() || bytes[i - 1] == '_');
         if word_start && bytes[i..i + 4] == ['L', 'I', 'B', '_'] {
             let mut j = i;
-            while j < bytes.len() && (bytes[j].is_ascii_uppercase() || bytes[j] == '_' || bytes[j].is_ascii_digit()) {
+            while j < bytes.len()
+                && (bytes[j].is_ascii_uppercase() || bytes[j] == '_' || bytes[j].is_ascii_digit())
+            {
                 j += 1;
             }
             set.insert(bytes[i..j].iter().collect());
@@ -51,7 +53,8 @@ fn lib_uses(text: &str) -> BTreeSet<String> {
 }
 
 fn defined(text: &str, name: &str) -> bool {
-    text.lines().any(|l| l.trim_start().starts_with(&format!("{name}:")))
+    text.lines()
+        .any(|l| l.trim_start().starts_with(&format!("{name}:")))
 }
 
 fn first_use(job: &str, pat: &str) -> Option<usize> {
@@ -70,17 +73,25 @@ fn faults(file: &str, text: &str) -> Vec<String> {
     for (job, body) in jobs(text) {
         if let Some(use_at) = first_use(&body, "cpanm ") {
             let install = body.lines().position(|l| l.contains("name: Install cpanm"));
-            if install.map_or(true, |p| p >= use_at) {
-                bad.push(format!("{file}: job {job} calls cpanm with no earlier Install cpanm step"));
+            if install.is_none_or(|p| p >= use_at) {
+                bad.push(format!(
+                    "{file}: job {job} calls cpanm with no earlier Install cpanm step"
+                ));
             }
             if !(body.contains("PERL5LIB=") && body.contains("GITHUB_ENV")) {
-                bad.push(format!("{file}: job {job} does not set PERL5LIB in GITHUB_ENV"));
+                bad.push(format!(
+                    "{file}: job {job} does not set PERL5LIB in GITHUB_ENV"
+                ));
             }
         }
         if let Some(use_at) = first_use(&body, "-m pytest") {
-            let install = body.lines().position(|l| l.contains("pip install") && l.contains("pytest"));
-            if install.map_or(true, |p| p >= use_at) {
-                bad.push(format!("{file}: job {job} runs pytest with no earlier install"));
+            let install = body
+                .lines()
+                .position(|l| l.contains("pip install") && l.contains("pytest"));
+            if install.is_none_or(|p| p >= use_at) {
+                bad.push(format!(
+                    "{file}: job {job} runs pytest with no earlier install"
+                ));
             }
         }
         let uses_java = ["javac ", "java --", "java -", "mvn "]
@@ -89,8 +100,10 @@ fn faults(file: &str, text: &str) -> Vec<String> {
             .min();
         if let Some(use_at) = uses_java {
             let setup = body.lines().position(|l| l.contains("actions/setup-java@"));
-            if setup.map_or(true, |p| p >= use_at) {
-                bad.push(format!("{file}: job {job} uses Java with no earlier setup-java step"));
+            if setup.is_none_or(|p| p >= use_at) {
+                bad.push(format!(
+                    "{file}: job {job} uses Java with no earlier setup-java step"
+                ));
             }
         }
     }
