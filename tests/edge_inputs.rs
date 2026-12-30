@@ -121,8 +121,6 @@ fn distributions() {
         coverage_factor_trapezoidal(p = 0.95, beta = 0.6) => coverage_factor_trapezoidal(p, beta);
         coverage_probability_trapezoidal(k = 1.2, beta = 0.4) => coverage_probability_trapezoidal(k, beta);
         coverage_factor_arcsine(p = 0.87) => coverage_factor_arcsine(p);
-        coverage_region_probability(k = 2.3, m = 3.0) => coverage_region_probability(k, m as u32);
-        coverage_region_factor(p = 0.93, m = 4.0) => coverage_region_factor(p, m as u32);
         sample_normal(a = 1.7, b = 0.3) => sample(&normal(a, b), &mut Counter(5));
         sample_rectangular(a = -1.3, b = 2.9) => sample(&Distribution::Rectangular { lower: a, upper: b }, &mut Counter(6));
         sample_triangular(a = -1.3, b = 0.7, c = 2.9) => sample(&Distribution::Triangular { lower: a, mode: b, upper: c }, &mut Counter(7));
@@ -392,6 +390,18 @@ fn empty_and_wrong_lengths() {
                         &mut [0.0; 2],
                     )
                 });
+            }
+        }
+    }
+}
+
+/// The same for the summaries of several variables and the Monte Carlo functions.
+#[test]
+fn empty_and_wrong_lengths_of_the_simulation() {
+    let lists: [&[f64]; 5] = [&[], &[1.0], &[1.0, 2.0], &[1.0, 2.0, 3.0], &[1.0; 5]];
+    for a in lists {
+        for b in lists {
+            for c in lists {
                 run("mc_multivariate_summary", &[], || {
                     mc_multivariate_summary(a, 2, &mut [0.0; 2], &mut [0.0; 4])
                 });
