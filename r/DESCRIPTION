@@ -1,6 +1,6 @@
 Package: ricemathgum
 Title: Measurement Uncertainty by the Methods of the GUM
-Version: 0.1.1
+Version: 0.1.2
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "kevin@justanyone.com")
 Description: Combined and expanded uncertainty, coverage factors, degrees of
     freedom, sensitivity coefficients and Monte Carlo propagation, from the
