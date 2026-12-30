@@ -516,6 +516,30 @@ class Register:
         return out
 
 
+def write_file(p: pathlib.Path, text: str) -> bool:
+    """Write a file when its text is old; return True when it was old."""
+    old = p.read_text(encoding="utf-8") if p.exists() else None
+    if old == text:
+        return False
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+    return True
+
+
+def check_outputs(reg: Register) -> list[str]:
+    """Write works.bib and bibliography.md (not in git); return the other old files."""
+    bad = []
+    for p, t in reg.outputs().items():
+        if p.name in ("works.bib", "bibliography.md"):
+            write_file(p, t)
+        elif (p.read_text(encoding="utf-8") if p.exists() else None) != t:
+            bad.append(
+                f"{p.relative_to(reg.root)}: differs from what --write gives; "
+                "run tools/bibliography.py --write"
+            )
+    return bad
+
+
 def main(argv: list[str]) -> int:
     """Run --check or --write; return the exit code."""
     root = pathlib.Path(__file__).resolve().parent.parent
@@ -524,25 +548,12 @@ def main(argv: list[str]) -> int:
     reg = Register(root)
     if "--write" in argv:
         for p, t in reg.outputs().items():
-            old = p.read_text(encoding="utf-8") if p.exists() else None
-            if old != t:
-                p.parent.mkdir(parents=True, exist_ok=True)
-                p.write_text(t, encoding="utf-8")
+            write_file(p, t)
         return 0
     if "--check" in argv:
+        # the written files are compared only when the register itself is right
         bad = reg.check()
-        # the written files are compared only when the register itself is right;
-        # works.bib and bibliography.md are not in git: they are written, not compared
-        for p, t in reg.outputs().items() if not bad else []:
-            old = p.read_text(encoding="utf-8") if p.exists() else None
-            if p.name in ("works.bib", "bibliography.md"):
-                if old != t:
-                    p.write_text(t, encoding="utf-8")
-            elif old != t:
-                bad.append(
-                    f"{p.relative_to(root)}: differs from what --write gives; "
-                    "run tools/bibliography.py --write"
-                )
+        bad += [] if bad else check_outputs(reg)
         for b in bad:
             print(f"bibliography: {b}")
         if not bad:
