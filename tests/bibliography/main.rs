@@ -16,9 +16,11 @@ fn gum_references_have_read_places_or_explicit_absence_notes() -> io::Result<()>
             "-I",
             "-c",
             r"
-import pathlib, tomllib
-root = pathlib.Path.cwd()
-funcs = tomllib.loads((root / 'docs/bibliography/functions.toml').read_text())
+import subprocess, sys, tomllib
+def joined(name):
+    return subprocess.run([sys.executable, '-I', 'tools/parts.py', '--show', name],
+                          check=True, capture_output=True, text=True).stdout
+funcs = tomllib.loads(joined('docs/bibliography/functions.toml'))
 count = 0
 for name, entry in funcs.items():
     for ref in entry.get('refs', []):
@@ -31,9 +33,9 @@ for name, entry in funcs.items():
         else:
             assert ref['read'] == 'direct' and 'p.' in ref['locator'], name
 assert count == 23
-works = tomllib.loads((root / 'docs/bibliography/works.toml').read_text())
+works = tomllib.loads(joined('docs/bibliography/works.toml'))
 assert works['jcgm100_2008']['url'].endswith('/JCGM_100_2008_E.pdf')
-provenance = (root / 'PROVENANCE.md').read_text()
+provenance = joined('PROVENANCE.md')
 assert 'Read directly on 2026-12-27' in provenance
 assert '41bbf068fbc0d7986c98691b2d1af6680cb3044f6a1a89b3560933ed9ef9626c' in provenance
 assert 'differs' in funcs['uncertainty_budget']
@@ -212,13 +214,21 @@ fn direct_ref_without_locator_fails() -> io::Result<()> {
 
 #[test]
 fn written_file_that_differs_fails() -> io::Result<()> {
-    let out = broken(
-        "differs",
-        "docs/pages/bibliography.md",
-        "# Bibliography",
-        "# Old",
-    )?;
+    let out = broken("differs", "src/a.rs", "# References", "# Old")?;
     assert!(out.contains("differs from what --write gives"), "{out}");
+    Ok(())
+}
+
+#[test]
+fn check_writes_the_files_that_are_not_in_git() -> io::Result<()> {
+    let root = sample("made")?;
+    let page = root.join("docs/pages/bibliography.md");
+    fs::write(&page, "# Old\n")?;
+    fs::remove_file(root.join("docs/bibliography/works.bib"))?;
+    let (ok, out) = run(&root, "--check")?;
+    assert!(ok, "{out}");
+    assert!(fs::read_to_string(&page)?.starts_with("# Bibliography"));
+    assert!(root.join("docs/bibliography/works.bib").is_file());
     Ok(())
 }
 

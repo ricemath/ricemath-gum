@@ -42,6 +42,9 @@ done
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs
 
@@ -349,6 +352,12 @@ step "withdrawn functions: rustdoc, link and error (standard-library check)"
 python3 -I tools/check_withdrawn.py --self-test
 python3 -I tools/check_withdrawn.py
 
+
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
 
 step "user pages: plain words, Languages line, footer, banned text (standard-library check)"
 python3 -I tools/check_pages.py --self-test

@@ -4,6 +4,8 @@ This file lists what is new for a user of each release.
 
 ## Unreleased
 
+<!-- parts -->
+
 These changes are in the repository after the last release:
 
 - The R source package has no compiled-code warning in `R CMD check --as-cran`: the library is linked with hidden symbols and removed after the link, and `tools/check_cran.sh` fails when a compiled-code warning comes back or the shared library calls `exit` or `_exit`. The package date is the time of the last commit, so two builds give the same bytes. The maintainer address in `r/DESCRIPTION` is `kevin@justanyone.com`.
