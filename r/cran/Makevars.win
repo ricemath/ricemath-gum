@@ -1,8 +1,8 @@
 # CRAN build on Windows (not run on this machine): same steps as src/Makevars, GNU target.
 PKG_CPPFLAGS = -I./rust/capi/include
-PKG_LIBS = ./libgumcapi.a -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll
+PKG_LIBS = ./libgumcapi.a -Wl,--gc-sections -Wl,--exclude-libs,ALL -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll
 
-all: $(SHLIB)
+all: $(SHLIB) cleanlib
 
 $(SHLIB): libgumcapi.a
 
@@ -14,3 +14,7 @@ libgumcapi.a:
 	  -p ricemath-gum-capi --lib --crate-type staticlib --target x86_64-pc-windows-gnu && \
 	cd .. && cp rtarget/x86_64-pc-windows-gnu/release/libricemath_gum_capi.a libgumcapi.a; \
 	status=$$?; rm -Rf rtarget rust/vendor rust/.cargo; exit $$status
+
+# The library is needed only for the link: remove it after $(SHLIB) is built.
+cleanlib: $(SHLIB)
+	rm -f libgumcapi.a

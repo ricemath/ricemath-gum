@@ -9,7 +9,9 @@ cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH:$HOME/.local/rlang/bin"
 export CARGO_NET_OFFLINE=true
 OUT="${1:-target/cran}"
-STAMP=946684800 # 2000-01-01T00:00:00Z, the time of each file in the archives
+# The time of the last commit (SOURCE_DATE_EPOCH when it is set): the time of each file and the Packaged field.
+STAMP="${SOURCE_DATE_EPOCH:-$(git log -1 --format=%ct)}"
+PACKAGED="$(date -u -d "@$STAMP" '+%Y-%m-%d %H:%M:%S UTC')"
 MAX_BYTES=$((10 * 1024 * 1024))
 STAGE="$PWD/target/cran-stage"
 OUT="$(mkdir -p "$OUT" && cd "$OUT" && pwd)"
@@ -25,7 +27,7 @@ cp r/src/gum.c r/src/gum_impl.h "$PKG/src/"
 cp r/cran/DESCRIPTION r/cran/LICENSE r/cran/configure "$PKG/"
 cp r/cran/configure "$PKG/configure.win"
 cp r/cran/AUTHORS "$PKG/inst/AUTHORS"
-cp r/cran/Makevars "$PKG/src/Makevars"
+cp r/cran/Makevars.in "$PKG/src/Makevars.in"
 cp r/cran/Makevars.win "$PKG/src/Makevars.win"
 printf '#!/bin/sh\nrm -Rf src/rtarget src/rust/vendor src/rust/.cargo src/libgumcapi.a src/*.o src/*.so src/*.dll\n' >"$PKG/cleanup"
 chmod +x "$PKG/configure" "$PKG/configure.win" "$PKG/cleanup"
@@ -57,7 +59,7 @@ cp -r capi/src capi/include capi/Cargo.toml capi/build.rs "$RUST/capi/"
 NAME="$(cd "$STAGE/build" && ls ricemathgum_*.tar.gz)"
 mkdir -p "$STAGE/unpack"
 tar -xzf "$STAGE/build/$NAME" -C "$STAGE/unpack"
-sed -i 's|^Packaged: .*|Packaged: 2000-01-01 00:00:00 UTC; builder|' "$STAGE/unpack/ricemathgum/DESCRIPTION"
+sed -i "s|^Packaged: .*|Packaged: $PACKAGED; builder|" "$STAGE/unpack/ricemathgum/DESCRIPTION"
 (
   cd "$STAGE/unpack"
   find . -exec touch -h -d "@$STAMP" {} +
