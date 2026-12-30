@@ -1,0 +1,3 @@
+- Plan: add tools/gate_scope.py (given text), hook 6 lines into tools/gate.sh after cd line, add tests/ Rust test for --self-test, changelog line. Do not run whole gate.
+- Lint crash: tools/lint/baseline.txt missing on head; check_lints.py fails. Noted, not invented.
+- Found work already on branch (commits a4951235..). Checks: self-test ok, bash -n ok, perl shorten leaves 55. Running cargo test gate_scope + fmt.
