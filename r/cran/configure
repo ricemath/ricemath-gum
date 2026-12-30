@@ -1,0 +1,30 @@
+#!/bin/sh
+# CRAN build: find cargo and rustc, compare the version, stop with a clear text when they are absent.
+# Writes nothing. The build itself is in src/Makevars.
+MIN_RUSTC="1.85"
+PATH="$HOME/.cargo/bin:$PATH"
+export PATH
+for tool in cargo rustc; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "ERROR: '$tool' was not found on the PATH or in ~/.cargo/bin." >&2
+    echo "ricemathgum needs Cargo and rustc (version $MIN_RUSTC or newer) to build its Rust code." >&2
+    echo "Install Rust from https://www.rust-lang.org/tools/install and try again." >&2
+    exit 1
+  fi
+done
+RUSTC_VERSION=`rustc --version 2>/dev/null`
+echo "configure: using $RUSTC_VERSION"
+VER=`echo "$RUSTC_VERSION" | sed -n 's/^rustc \([0-9][0-9]*\)\.\([0-9][0-9]*\).*/\1 \2/p'`
+if [ -z "$VER" ]; then
+  echo "ERROR: cannot read the version of rustc from: $RUSTC_VERSION" >&2
+  exit 1
+fi
+MAJOR=`echo "$VER" | cut -d' ' -f1`
+MINOR=`echo "$VER" | cut -d' ' -f2`
+MIN_MAJOR=`echo "$MIN_RUSTC" | cut -d. -f1`
+MIN_MINOR=`echo "$MIN_RUSTC" | cut -d. -f2`
+if [ "$MAJOR" -lt "$MIN_MAJOR" ] || { [ "$MAJOR" -eq "$MIN_MAJOR" ] && [ "$MINOR" -lt "$MIN_MINOR" ]; }; then
+  echo "ERROR: rustc $MIN_RUSTC or newer is needed; found: $RUSTC_VERSION" >&2
+  exit 1
+fi
+exit 0

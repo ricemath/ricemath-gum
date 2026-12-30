@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# CRAN check of the R package (gate step). Nothing is uploaded.
+#  1. tools/build_cran.sh twice: same bytes, at most 10 MB.
+#  2. configure with no cargo on the PATH stops with a clear text.
+#  3. Install in an empty library with HOME and CARGO_HOME empty folders and no network for the
+#     build (the cargo and rustc of the box stay on the PATH).
+#  4. R CMD check --as-cran --no-manual: no error and no warning.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PATH="$HOME/.cargo/bin:$PATH:$HOME/.local/rlang/bin"
+ROOT="$PWD"
+W="$ROOT/target/cran-check"
+rm -rf "$W"
+mkdir -p "$W/a" "$W/b" "$W/home" "$W/cargo" "$W/lib" "$W/check"
+
+bash tools/build_cran.sh "$W/a" >/dev/null
+bash tools/build_cran.sh "$W/b" >/dev/null
+PKGFILE="$(cd "$W/a" && ls ricemathgum_*.tar.gz)"
+cmp "$W/a/$PKGFILE" "$W/b/$PKGFILE" || { echo "CRAN package differs between two runs" >&2; exit 1; }
+[ "$(stat -c %s "$W/a/$PKGFILE")" -le $((10 * 1024 * 1024)) ] || { echo "CRAN package is over 10 MB" >&2; exit 1; }
+
+# 2. No cargo: configure stops with a clear text.
+if OUT="$(env -i PATH=/usr/bin:/bin HOME="$W/home" sh r/cran/configure 2>&1)"; then
+  echo "configure did not stop without cargo" >&2; exit 1
+fi
+case "$OUT" in *"'cargo' was not found"*) ;; *) echo "configure text is not clear: $OUT" >&2; exit 1 ;; esac
+
+# 3 and 4. The rustc and cargo of the box, not the rustup proxies (they need HOME).
+SYSROOT="$(rustc --print sysroot)"
+BOXPATH="$SYSROOT/bin:/usr/local/bin:/usr/bin:/bin:$HOME/.local/rlang/bin"
+NONET=()
+if command -v unshare >/dev/null 2>&1 && unshare -rn true 2>/dev/null; then NONET=(unshare -rn); fi
+ISOLATED=(env HOME="$W/home" CARGO_HOME="$W/cargo" PATH="$BOXPATH" CARGO_NET_OFFLINE=true
+  RUSTUP_TOOLCHAIN= _R_CHECK_CRAN_INCOMING_REMOTE_=false _R_CHECK_CRAN_INCOMING_=false
+  _R_CHECK_FORCE_SUGGESTS_=false _R_CHECK_SYSTEM_CLOCK_=false)
+
+"${ISOLATED[@]}" "${NONET[@]}" R CMD INSTALL --library="$W/lib" "$W/a/$PKGFILE" >"$W/install.log" 2>&1 \
+  || { cat "$W/install.log" >&2; exit 1; }
+grep -q "configure: using rustc" "$W/install.log" || { echo "configure did not print the rustc version" >&2; exit 1; }
+
+(cd "$W/check" && "${ISOLATED[@]}" "${NONET[@]}" R CMD check --as-cran --no-manual "$W/a/$PKGFILE") >"$W/check.log" 2>&1 \
+  || { cat "$W/check.log" >&2; exit 1; }
+# No error. A warning is allowed only for the two causes named in cran-comments.md:
+#  - top-level files: the box has no 'checkbashisms' script (configure is plain sh);
+#  - compiled code: abort, exit and _exit that the Rust standard library holds.
+if grep -E "^\* checking .*ERROR|^ ERROR" "$W/check.log"; then cat "$W/check.log" >&2; exit 1; fi
+while IFS= read -r line; do
+  case "$line" in
+    "* checking top-level files ... WARNING")
+      grep -q "needs the 'checkbashisms' script" "$W/check.log" && ! command -v checkbashisms >/dev/null || { cat "$W/check.log" >&2; exit 1; } ;;
+    "* checking compiled code ... WARNING")
+      if sed -n '/^\* checking compiled code/,/^\* checking Rust/p' "$W/check.log" | grep -o "Found ‘[^’]*’" \
+        | grep -v -x -e "Found ‘_exit’" -e "Found ‘abort’" -e "Found ‘exit’" | grep -q .; then
+        cat "$W/check.log" >&2; exit 1
+      fi ;;
+    *WARNING*) cat "$W/check.log" >&2; exit 1 ;;
+  esac
+done < <(grep -E "^\* checking .*WARNING" "$W/check.log")
+tail -3 "$W/check.log"
+echo "CRAN check: ok"

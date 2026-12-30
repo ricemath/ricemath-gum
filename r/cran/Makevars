@@ -1,0 +1,16 @@
+# CRAN build: unpack the vendored Rust source, build the static library offline, remove the work files.
+PKG_CPPFLAGS = -I./rust/capi/include
+PKG_LIBS = ./libgumcapi.a -ldl -lpthread -lm
+
+all: $(SHLIB)
+
+$(SHLIB): libgumcapi.a
+
+libgumcapi.a:
+	PATH="$$HOME/.cargo/bin:$$PATH"; export PATH; \
+	rm -Rf rtarget; \
+	cd rust && tar -xJf vendor.tar.xz && \
+	CARGO_TARGET_DIR=../rtarget cargo rustc --offline --locked --release -j 2 \
+	  -p ricemath-gum-capi --lib --crate-type staticlib && \
+	cd .. && cp rtarget/release/libricemath_gum_capi.a libgumcapi.a; \
+	status=$$?; rm -Rf rtarget rust/vendor rust/.cargo; exit $$status

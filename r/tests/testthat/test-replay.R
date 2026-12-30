@@ -118,6 +118,7 @@ for (single in c(FALSE, TRUE)) {
   suffix <- if (single) "_f32" else ""
 
   test_that(paste0("values", suffix, " rows agree"), {
+    skip_if(!nzchar(root) || !dir.exists(file.path(root, "tests")), "the repository files are not available")
     failed <- character(0)
     count <- 0
     for (row in read_rows(paste0("tests/fixtures/values", suffix, ".tsv"))) {
@@ -137,6 +138,7 @@ for (single in c(FALSE, TRUE)) {
   })
 
   test_that(paste0("data", suffix, " rows agree"), {
+    skip_if(!nzchar(root) || !dir.exists(file.path(root, "tests")), "the repository files are not available")
     failed <- character(0)
     check <- function(label, y, error, o, scale, k, unit = eps) {
       if (!agrees(y, error, o, k * scale * unit)) failed <<- c(failed, paste(label, shown(y)))

@@ -239,7 +239,10 @@ static SEXP gum_call(SEXP name, SEXP args, SEXP model, SEXP seed, SEXP single)
         g.state = parse_u64(seed);
     }
     out = PROTECT(asLogical(single) == 1 ? run_f32(id, args, &m, &g) : run_f64(id, args, &m, &g));
-    if (m.failed) error("the model function failed or did not return a number: %s", R_curErrorBuf());
+    if (m.failed) {
+        SEXP text = PROTECT(eval(lang1(install("geterrmessage")), R_BaseEnv));
+        error("the model function failed or did not return a number: %s", CHAR(STRING_ELT(text, 0)));
+    }
     UNPROTECT(1);
     return out;
 }
