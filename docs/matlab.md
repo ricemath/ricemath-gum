@@ -1864,7 +1864,7 @@ Newest first. Only changes that a MATLAB and Octave user can see.
 
 - **Unreleased:** MATLAB and Octave binding over the C library. It is in this repository and in no registry. Every function in this page is in it.
 
-See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.md).
+See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

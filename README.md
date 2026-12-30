@@ -1,6 +1,6 @@
 # ricemath-gum
 
-The [bibliography](https://github.com/ricemath/ricemath-gum/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-gum/blob/main/docs/bibliography/README.md) names the source of each function.
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-gum/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-gum/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-gum/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-gum/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-gum/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-gum/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-gum/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-gum/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-gum/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-gum/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-gum/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-gum/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-gum/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-gum/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-gum/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-gum/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-gum/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-gum/blob/main/vb/README.md)
 
@@ -1162,12 +1162,12 @@ The methods come from published standards and papers. The code was written new f
 - Normal and gamma sampling: Box and Muller (1958), Marsaglia and Tsang (2000).
 - Test values: mpmath, sympy, numpy and scipy. No package code was read.
 
-[PROVENANCE.md](https://github.com/ricemath/ricemath-gum/blob/main/PROVENANCE.md) gives the details, including which source text was read. Third-party notices are in [NOTICE](https://github.com/ricemath/ricemath-gum/blob/main/NOTICE).
+[PROVENANCE.md](https://github.com/ricemath/ricemath-gum/blob/main/PROVENANCE.d/_frame.md) gives the details, including which source text was read. Third-party notices are in [NOTICE](https://github.com/ricemath/ricemath-gum/blob/main/NOTICE).
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricemath/ricemath-gum/blob/main/Cargo.toml).
 
 ## Release notes
 
-Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.md) has all releases.
+Newest first. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.d/_frame.md) has all releases.
 
 ### Rust 0.1.2 (2026-12-14)
 

@@ -2687,7 +2687,7 @@ First release of `pyrmathgum` on PyPI.
 - Safe to call from many threads.
 - A checked example in the [Python document](https://github.com/ricemath/ricemath-gum/blob/main/docs/python.md).
 
-The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.md).
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.d/_frame.md).
 
 ## Help
 

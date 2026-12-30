@@ -2324,7 +2324,7 @@ The port follows the mathematics and the order of operations of the Rust code of
 
 ## Release notes
 
-Newest first. Only what a user of Perl can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.md).
+Newest first. Only what a user of Perl can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.d/_frame.md).
 
 - **Unreleased, in the repository:** the Perl port is pure Perl with no outside dependency. The fixed and adaptive Monte Carlo drivers are missing. Sampling and summaries of values that you make yourself work.
 - **Rust crate 0.1.1 and 0.1.0 (2026-12-08):** the results that the Perl functions follow. The functions and results of the two are the same.

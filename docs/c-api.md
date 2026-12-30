@@ -1770,7 +1770,7 @@ Then run `sha256sum -c SHA256SUMS.txt` to check the archives.
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.d/_frame.md).
 
 ### Unreleased
 

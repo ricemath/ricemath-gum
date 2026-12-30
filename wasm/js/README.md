@@ -1257,7 +1257,7 @@ The validation report in the repository gives the accuracy of each function agai
 
 ## Release notes
 
-Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.md).
+Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-gum/blob/main/CHANGELOG.d/_frame.md).
 
 ### JavaScript and TypeScript 0.1.1 (2026-12-11)
 
