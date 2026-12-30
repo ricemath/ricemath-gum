@@ -1,5 +1,6 @@
 """Print the state of the GIL before and after the import of the package, in a fresh process."""
 
+import importlib
 import json
 import sys
 
@@ -19,7 +20,7 @@ def agree(pair: tuple[bool, bool], *, free_threaded: bool) -> bool:
 def main() -> None:
     """Read the state, import the package, read it again and print both."""
     before = gil_enabled()
-    import pyrmathgum  # noqa: F401
+    importlib.import_module("pyrmathgum")
 
     print(json.dumps({"before": before, "after": gil_enabled()}))
 
