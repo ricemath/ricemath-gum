@@ -5,8 +5,9 @@ docs/withdrawn.txt, docs/methods/*.md and the public functions of src/*.rs.
 
   --check  fail, with the name and what to write, when the register is wrong
            or a written file is old
-  --write  write works.bib, docs/pages/bibliography.md, the `# References` part of the rustdoc,
-           the Sources line of docs/pages/functions.md and the line of README.md
+  --write  write works.bib, docs/pages/bibliography.md, the `# References` part of the rustdoc
+           and the Sources lines of docs/pages/functions.md
+           (works.bib and bibliography.md are not in git: --check writes them, no compare)
   --root D use the folder D, not the repository (the tests use this)
 
 The form is explained in docs/bibliography/README.md.
@@ -500,29 +501,6 @@ class Register:
         flush()
         return "\n".join(out)
 
-    def readme_line(self) -> str:
-        """Return the README line with the true counts."""
-        total = len(self.public)
-        done = sum(1 for n in self.public if self.complete(n))
-        return (
-            f"{B0}\nSources: {done} of {total} public functions show a complete source and method; "
-            "the others are in the gap list. "
-            f"See [docs/pages/bibliography.md](docs/pages/bibliography.md).\n{B1}"
-        )
-
-    def readme_text(self, text: str) -> str:
-        """Return README.md with the line."""
-        block = self.readme_line()
-        if B0 in text:
-            return re.sub(
-                re.escape(B0) + r".*?" + re.escape(B1),
-                lambda _: block,
-                text,
-                flags=re.DOTALL,
-            )
-        head, sep, rest = text.partition("\n\n")
-        return head + sep + block + "\n\n" + rest
-
     def outputs(self) -> dict[pathlib.Path, str]:
         """Map each written file to its text."""
         r = self.root
@@ -535,9 +513,6 @@ class Register:
         fp = r / "docs" / "pages" / "functions.md"
         if fp.exists():
             out[fp] = self.page_functions(fp.read_text(encoding="utf-8"))
-        rp = r / "README.md"
-        if rp.exists():
-            out[rp] = self.readme_text(rp.read_text(encoding="utf-8"))
         return out
 
 
@@ -556,10 +531,14 @@ def main(argv: list[str]) -> int:
         return 0
     if "--check" in argv:
         bad = reg.check()
-        # the written files are compared only when the register itself is right
+        # the written files are compared only when the register itself is right;
+        # works.bib and bibliography.md are not in git: they are written, not compared
         for p, t in reg.outputs().items() if not bad else []:
             old = p.read_text(encoding="utf-8") if p.exists() else None
-            if old != t:
+            if p.name in ("works.bib", "bibliography.md"):
+                if old != t:
+                    p.write_text(t, encoding="utf-8")
+            elif old != t:
                 bad.append(
                     f"{p.relative_to(root)}: differs from what --write gives; "
                     "run tools/bibliography.py --write"

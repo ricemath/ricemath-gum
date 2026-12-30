@@ -212,13 +212,21 @@ fn direct_ref_without_locator_fails() -> io::Result<()> {
 
 #[test]
 fn written_file_that_differs_fails() -> io::Result<()> {
-    let out = broken(
-        "differs",
-        "docs/pages/bibliography.md",
-        "# Bibliography",
-        "# Old",
-    )?;
+    let out = broken("differs", "src/a.rs", "# References", "# Old")?;
     assert!(out.contains("differs from what --write gives"), "{out}");
+    Ok(())
+}
+
+#[test]
+fn check_writes_the_files_that_are_not_in_git() -> io::Result<()> {
+    let root = sample("made")?;
+    let page = root.join("docs/pages/bibliography.md");
+    fs::write(&page, "# Old\n")?;
+    fs::remove_file(root.join("docs/bibliography/works.bib"))?;
+    let (ok, out) = run(&root, "--check")?;
+    assert!(ok, "{out}");
+    assert!(fs::read_to_string(&page)?.starts_with("# Bibliography"));
+    assert!(root.join("docs/bibliography/works.bib").is_file());
     Ok(())
 }
 
