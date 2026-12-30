@@ -553,6 +553,9 @@ done
 Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 bash r/tools/test.sh
 
+step "R package: CRAN source package (same bytes twice, at most 10 MB), install without network, R CMD check --as-cran"
+bash tools/check_cran.sh
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
 export RICEMATH_REPO_TESTS=1
 
