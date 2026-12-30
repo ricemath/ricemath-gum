@@ -1,4 +1,4 @@
-//! The plain calls and their results do not change: `tests/data/plain_api.tsv` has each call and its result.
+//! The plain calls and their results do not change: `tests/pins/plain_api.tsv` has each call and its result.
 //! `{:?}` of a float is the shortest text that gives the same bits. The gate runs this test on x86-64 and on
 //! ARM64, so the file also proves the same bits on both. After a wanted change run it with `WRITE_PINS=1`.
 
@@ -219,7 +219,7 @@ fn calls() -> String {
 
 #[test]
 fn the_plain_calls_and_their_bits_are_unchanged() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/plain_api.tsv");
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/pins/plain_api.tsv");
     if std::env::var_os("WRITE_PINS").is_some() {
         std::fs::write(path, calls()).unwrap();
     }
