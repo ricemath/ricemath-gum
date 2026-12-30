@@ -1,0 +1,5 @@
+# function	reason
+error_kind	C header only: gives a number for an error code
+error_kind_name	C header only: gives a text
+version	C header only: gives a text
+score_class	withdrawn (docs/withdrawn.txt): it has no values to report

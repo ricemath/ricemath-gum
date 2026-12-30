@@ -53,9 +53,10 @@ fn plain_functions() -> BTreeSet<String> {
         .filter(|name| words(name).count() == 1)
         .collect();
     let second = |name: &str| {
-        FORMS
-            .iter()
-            .any(|form| name.strip_suffix(form).is_some_and(|base| all.contains(base)))
+        FORMS.iter().any(|form| {
+            name.strip_suffix(form)
+                .is_some_and(|base| all.contains(base))
+        })
     };
     all.iter()
         .filter(|name| !second(name))
@@ -82,7 +83,10 @@ fn each_function_has_a_pin_and_an_edge_test() {
         assert!(lost.is_empty(), "{what} lacks {lost:?}");
     }
     // A name in the gaps table needs a reason.
-    for line in gaps.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
+    for line in gaps
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.is_empty())
+    {
         let (name, reason) = line.split_once('\t').unwrap_or((line, ""));
         assert!(!reason.trim().is_empty(), "{name}: the gap has no reason");
     }

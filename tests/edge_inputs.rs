@@ -3,7 +3,9 @@
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
-use ricemath_gum::budget::{contribution_shares, relative_uncertainty_power_model, uncertainty_contributions};
+use ricemath_gum::budget::{
+    contribution_shares, relative_uncertainty_power_model, uncertainty_contributions,
+};
 use ricemath_gum::combine::{output_correlation, output_covariance};
 use ricemath_gum::comparison::*;
 use ricemath_gum::conformity::*;
@@ -94,7 +96,9 @@ macro_rules! sweeps {
 
 /// Numbers that are not round, for the long lists.
 fn series() -> Vec<f64> {
-    (0..200).map(|i| f64::from((i * 37) % 101) * 0.0173 + 0.31).collect()
+    (0..200)
+        .map(|i| f64::from((i * 37) % 101) * 0.0173 + 0.31)
+        .collect()
 }
 
 fn normal(mean: f64, standard_deviation: f64) -> Distribution<f64> {
@@ -130,17 +134,26 @@ fn distributions() {
 fn whole_numbers() {
     for m in [0, 1, 2, u32::MAX] {
         for x in SPECIAL {
-            run("coverage_region_probability", &[x], || coverage_region_probability(x, m));
-            run("coverage_region_factor", &[x], || coverage_region_factor(x, m));
+            run("coverage_region_probability", &[x], || {
+                coverage_region_probability(x, m)
+            });
+            run("coverage_region_factor", &[x], || {
+                coverage_region_factor(x, m)
+            });
         }
     }
     for bits in [0, 1, u64::MAX, u64::MAX - 1, 1 << 63] {
         let value: f64 = uniform_open(bits);
-        assert!(value > 0.0 && value < 1.0, "uniform_open({bits}) gave {value}");
+        assert!(
+            value > 0.0 && value < 1.0,
+            "uniform_open({bits}) gave {value}"
+        );
     }
     for digits in [0, 1, u32::MAX] {
         for x in SPECIAL {
-            run("gum_validation", &[x], || gum_validation(1.07, x, 1.0, 1.1, 0.02, digits));
+            run("gum_validation", &[x], || {
+                gum_validation(1.07, x, 1.0, 1.1, 0.02, digits)
+            });
         }
     }
     for i in [0, 1, usize::MAX] {
@@ -308,31 +321,58 @@ fn empty_and_wrong_lengths() {
     for a in lists {
         for b in lists {
             for c in lists {
-                run("combined_standard_uncertainty", &[], || combined_standard_uncertainty(a, b));
+                run("combined_standard_uncertainty", &[], || {
+                    combined_standard_uncertainty(a, b)
+                });
                 run("combined_standard_uncertainty_correlated", &[], || {
                     combined_standard_uncertainty_correlated(a, b, c)
                 });
                 run("combined_standard_uncertainty_covariance", &[], || {
                     combined_standard_uncertainty_covariance(a, b)
                 });
-                run("effective_degrees_of_freedom", &[], || effective_degrees_of_freedom(a, b, c));
-                run("relative_uncertainty_power_model", &[], || relative_uncertainty_power_model(a, b, c));
-                run("uncertainty_contributions", &[], || uncertainty_contributions(a, b, &mut [0.0; 2]));
-                run("contribution_shares", &[], || contribution_shares(a, b, &mut [0.0; 2]));
-                run("output_covariance", &[], || output_covariance(a, 2, b, &mut [0.0; 4]));
-                run("output_correlation", &[], || output_correlation(a, 2, &mut [0.0; 4]));
+                run("effective_degrees_of_freedom", &[], || {
+                    effective_degrees_of_freedom(a, b, c)
+                });
+                run("relative_uncertainty_power_model", &[], || {
+                    relative_uncertainty_power_model(a, b, c)
+                });
+                run("uncertainty_contributions", &[], || {
+                    uncertainty_contributions(a, b, &mut [0.0; 2])
+                });
+                run("contribution_shares", &[], || {
+                    contribution_shares(a, b, &mut [0.0; 2])
+                });
+                run("output_covariance", &[], || {
+                    output_covariance(a, 2, b, &mut [0.0; 4])
+                });
+                run("output_correlation", &[], || {
+                    output_correlation(a, 2, &mut [0.0; 4])
+                });
                 run("type_a_evaluation", &[], || type_a_evaluation(a));
-                run("type_a_covariance_of_means", &[], || type_a_covariance_of_means(a, b));
+                run("type_a_covariance_of_means", &[], || {
+                    type_a_covariance_of_means(a, b)
+                });
                 run("type_a_correlation", &[], || type_a_correlation(a, b));
-                run("consistency_chi_square", &[], || consistency_chi_square(a, b));
-                run("consensus_dersimonian_laird", &[], || consensus_dersimonian_laird(a, b));
-                run("consensus_mandel_paule", &[], || consensus_mandel_paule(a, b));
+                run("consistency_chi_square", &[], || {
+                    consistency_chi_square(a, b)
+                });
+                run("consensus_dersimonian_laird", &[], || {
+                    consensus_dersimonian_laird(a, b)
+                });
+                run("consensus_mandel_paule", &[], || {
+                    consensus_mandel_paule(a, b)
+                });
                 run("degree_of_equivalence_to_weighted_mean", &[], || {
                     degree_of_equivalence_to_weighted_mean(a, b, 0)
                 });
                 run("mc_summary", &[], || mc_summary(&mut a.to_vec(), 0.95));
                 run("sensitivity_coefficients", &[], || {
-                    sensitivity_coefficients(&Mixed, a, &mut [Dual::constant(0.0); 2], &mut [0.0; 2].to_vec())
+                    sensitivity_coefficients(
+                        &Mixed,
+                        a,
+                        &mut [Dual::constant(0.0); 2],
+                        &mut [0.0; 2].to_vec(),
+                    )
                 });
                 run("second_order_standard_uncertainty", &[], || {
                     second_order_standard_uncertainty(&Mixed, a, b, &mut [Jet::constant(0.0); 2])
@@ -341,7 +381,16 @@ fn empty_and_wrong_lengths() {
                     mixed_derivatives(&Mixed, a, 0, 1, &mut [Jet::constant(0.0); 2])
                 });
                 run("uncertainty_budget", &[], || {
-                    uncertainty_budget(&Mixed, a, b, c, None, 0.95, &mut [Dual::constant(0.0); 2], &mut [0.0; 2])
+                    uncertainty_budget(
+                        &Mixed,
+                        a,
+                        b,
+                        c,
+                        None,
+                        0.95,
+                        &mut [Dual::constant(0.0); 2],
+                        &mut [0.0; 2],
+                    )
                 });
                 run("mc_multivariate_summary", &[], || {
                     mc_multivariate_summary(a, 2, &mut [0.0; 2], &mut [0.0; 4])
@@ -350,20 +399,47 @@ fn empty_and_wrong_lengths() {
                     mc_coverage_region_factor(a, 2, b, c, 0.9, &mut [0.0; 10])
                 });
                 run("monte_carlo_fixed", &[], || {
-                    monte_carlo_fixed(&Mixed, &[normal(1.0, 0.1), normal(1.0, 0.1)], &mut Counter(1), 0.95, &mut a.to_vec(), &mut b.to_vec())
+                    monte_carlo_fixed(
+                        &Mixed,
+                        &[normal(1.0, 0.1), normal(1.0, 0.1)],
+                        &mut Counter(1),
+                        0.95,
+                        &mut a.to_vec(),
+                        &mut b.to_vec(),
+                    )
                 });
                 run("monte_carlo_adaptive", &[], || {
-                    monte_carlo_adaptive(&Mixed, &[normal(1.0, 0.1), normal(1.0, 0.1)], &mut Counter(1), 0.95, 1, &mut a.to_vec(), &mut b.to_vec())
+                    monte_carlo_adaptive(
+                        &Mixed,
+                        &[normal(1.0, 0.1), normal(1.0, 0.1)],
+                        &mut Counter(1),
+                        0.95,
+                        1,
+                        &mut a.to_vec(),
+                        &mut b.to_vec(),
+                    )
                 });
                 run("monte_carlo_fixed_correlated", &[], || {
-                    monte_carlo_fixed_correlated(&Mixed, a, b, &mut Counter(1), 0.95, &mut c.to_vec(), &mut [0.0; 10])
+                    monte_carlo_fixed_correlated(
+                        &Mixed,
+                        a,
+                        b,
+                        &mut Counter(1),
+                        0.95,
+                        &mut c.to_vec(),
+                        &mut [0.0; 10],
+                    )
                 });
             }
         }
     }
     for m in [0, 1, 2, usize::MAX] {
-        run("output_covariance", &[], || output_covariance(&[1.0, 2.0], m, &[1.0; 4], &mut [0.0; 4]));
-        run("output_correlation", &[], || output_correlation(&[1.0; 4], m, &mut [0.0; 4]));
+        run("output_covariance", &[], || {
+            output_covariance(&[1.0, 2.0], m, &[1.0; 4], &mut [0.0; 4])
+        });
+        run("output_correlation", &[], || {
+            output_correlation(&[1.0; 4], m, &mut [0.0; 4])
+        });
         run("mc_multivariate_summary", &[], || {
             mc_multivariate_summary(&[1.0; 12], m, &mut [0.0; 2], &mut [0.0; 4])
         });

@@ -3,12 +3,14 @@
 //! ARM64, so the file also proves the same bits on both. After a wanted change run it with `WRITE_PINS=1`.
 
 use core::fmt::Debug;
-use ricemath_gum::budget::{contribution_shares, relative_uncertainty_power_model, uncertainty_contributions};
+use ricemath_gum::budget::{
+    contribution_shares, relative_uncertainty_power_model, uncertainty_contributions,
+};
 use ricemath_gum::combine::{output_correlation, output_covariance};
 use ricemath_gum::comparison::*;
-use ricemath_gum::monte_carlo::monte_carlo_fixed_correlated;
 use ricemath_gum::conformity::*;
 use ricemath_gum::coverage::*;
+use ricemath_gum::monte_carlo::monte_carlo_fixed_correlated;
 use ricemath_gum::summary::*;
 use ricemath_gum::welch::*;
 use ricemath_gum::*;
@@ -44,7 +46,9 @@ impl RandomSource for Counter {
 
 /// Two hundred numbers that are not round.
 fn series() -> Vec<f64> {
-    (0..200).map(|i| f64::from((i * 37) % 101) * 0.0173 + 0.31).collect()
+    (0..200)
+        .map(|i| f64::from((i * 37) % 101) * 0.0173 + 0.31)
+        .collect()
 }
 
 fn normal(mean: f64, standard_deviation: f64) -> Distribution<f64> {
