@@ -1,4 +1,4 @@
-//! Runs the self-test of tools/gate_scope.py, which checks the rules of the shorter review gate.
+//! Runs the self-test of `tools/gate_scope.py`, which checks the rules of the shorter review gate.
 //! The crate package has no tools/ folder, so the test passes with a message when the file or
 //! python3 is not there.
 
@@ -30,5 +30,8 @@ fn gate_scope_self_test_passes() {
         "gate_scope self-test failed:\n{text}{}",
         String::from_utf8_lossy(&out.stderr)
     );
-    assert!(text.contains("gate_scope self-test: ok"), "unexpected output: {text}");
+    assert!(
+        text.contains("gate_scope self-test: ok"),
+        "unexpected output: {text}"
+    );
 }
