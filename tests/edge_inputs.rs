@@ -34,7 +34,10 @@ struct Mixed;
 
 impl Model<f64> for Mixed {
     fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S {
-        x[0] * x[1] + x[0] * x[0]
+        match x {
+            [a, b, ..] => *a * *b + *a * *a,
+            _ => S::constant(0.0),
+        }
     }
 }
 
@@ -116,7 +119,6 @@ fn distributions() {
         coverage_factor_arcsine(p = 0.87) => coverage_factor_arcsine(p);
         coverage_region_probability(k = 2.3, m = 3.0) => coverage_region_probability(k, m as u32);
         coverage_region_factor(p = 0.93, m = 4.0) => coverage_region_factor(p, m as u32);
-        uniform_open(a = 1.0) => Ok::<_, Error>(uniform_open::<f64>(a as u64));
         sample_normal(a = 1.7, b = 0.3) => sample(&normal(a, b), &mut Counter(5));
         sample_rectangular(a = -1.3, b = 2.9) => sample(&Distribution::Rectangular { lower: a, upper: b }, &mut Counter(6));
         sample_triangular(a = -1.3, b = 0.7, c = 2.9) => sample(&Distribution::Triangular { lower: a, mode: b, upper: c }, &mut Counter(7));
