@@ -80,7 +80,7 @@ require_tools c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports
   gprbuild gprls gnatcheck gnatformat gnatprove java javac jar dotnet R Rscript \
   maturin gofmt kotlinc php swift checkbashisms unshare pkg-config nm make rustc \
   bash sh git find sort awk grep sed diff cmp tar gzip stat readlink timeout nice \
-  mkdir mktemp cp mv rm cat ls head tail tee touch cut basename dirname env date chmod xz
+  mkdir mktemp cp mv rm cat ls head tail tee touch cut basename dirname env date chmod xz ar as ld
 
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
@@ -369,14 +369,16 @@ try:
     os.mkdir(bin_dir)
     for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
         found = shutil.which(tool)
-        if found:
-            os.symlink(found, os.path.join(bin_dir, tool))
+        if not found:
+            sys.exit(f"MISSING TOOL: {tool}")
+        os.symlink(found, os.path.join(bin_dir, tool))
     for tool in ("python3", "node", "git"):
         path = os.path.join(bin_dir, tool)
         with open(path, "w", encoding="utf-8") as handle:
             handle.write(f"#!/bin/sh\necho '{tool} is not available in the package test' >&2\nexit 127\n")
         os.chmod(path, 0o755)
     env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=os.path.join(root, "target", "package-test"))
+    env.pop("RICEMATH_REPO_TESTS", None)
     env.setdefault("HOME", os.path.expanduser("~"))
     run = subprocess.run(
         ["cargo", "test", "--offline"], cwd=package_dir, env=env,

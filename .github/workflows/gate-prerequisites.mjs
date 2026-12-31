@@ -13,7 +13,7 @@ const tools = `c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimport
   gprbuild gprls gnatcheck gnatformat gnatprove java javac jar dotnet R Rscript
   maturin gofmt kotlinc php swift checkbashisms unshare pkg-config nm make rustc
   bash sh git find sort awk grep sed diff cmp tar gzip stat readlink timeout nice
-  mkdir mktemp cp mv rm cat ls head tail tee touch cut basename dirname env`.split(/\s+/);
+  mkdir mktemp cp mv rm cat ls head tail tee touch cut basename dirname env date chmod xz ar as ld`.split(/\s+/);
 // The gate requires every Ada check.
 const adaTools = ['gnatformat', 'gnatprove'];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
@@ -31,7 +31,7 @@ function sandbox(run) {
   }
 }
 
-function prerequisiteCase({ missing, absentTarget, rustupFails, module, component, packageName, missingMany = [], allPresent } = {}) {
+function prerequisiteCase({ missing, absentTarget, rustupFails, module, component, packageName, absentModule, missingMany = [], allPresent } = {}) {
   return sandbox((root) => {
     for (const tool of tools) {
       if (tool === missing || missingMany.includes(tool) || tool === 'dirname') continue;
@@ -44,6 +44,9 @@ function prerequisiteCase({ missing, absentTarget, rustupFails, module, componen
       if (tool === 'rustup') body = rustupFails ? 'exit 9'
         : `printf '%s\\n' ${targets.filter((t) => t !== absentTarget).join(' ')}`;
       if ((tool === 'perl' && module === 'perl') || (tool === 'python3' && module === 'python')) body = 'exit 9';
+      if (absentModule && ['perl', 'python3', 'Rscript', 'gprls'].includes(tool)) {
+        body = `case "$*" in *'${absentModule}'*) exit 9;; esac; exit 0`;
+      }
       writeFileSync(join(root, 'bin', tool), `#!/bin/bash\n${body}\n`, { mode: 0o755 });
     }
     const prefix = join(root, '.local/share/ricemath-js-tools');
@@ -92,6 +95,23 @@ for (const component of ['rustfmt', 'clippy']) {
     failed(prerequisiteCase({ component }), `MISSING TOOL: Rust component ${component}`);
   });
 }
+
+for (const [absentModule, label] of [
+  ['Test2::V0', 'Perl module Test2::V0'], ['Perl::Tidy', 'Perl module Perl::Tidy'],
+  ...['pytest', 'setuptools', 'wheel', 'pip', 'venv'].map((name) => [name, `Python module ${name}`]),
+  ...['testthat', 'codetools'].map((name) => [name, `R package ${name}`]),
+  ['aunit', 'AUnit (aunit.gpr)'],
+]) {
+  test(`Given absent ${label}, when preflight runs, then the gate fails with its name`, () => {
+    failed(prerequisiteCase({ absentModule }), `MISSING TOOL: ${label}`);
+  });
+}
+
+test('Given standalone maturin, when preflight runs, then its Python module and build are not required', () => {
+  const result = prerequisiteCase({ allPresent: true, absentModule: 'maturin' });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.doesNotMatch(gate, /for module in[^\n]*\b(?:maturin|build)\b/);
+});
 
 function workflowCase(content) {
   return sandbox((root) => {
@@ -488,6 +508,27 @@ for (const [name, toolStatus, expected] of [
     assert.match(result.stdout, /lint: ada is done/);
     if (expected === 1) assert.match(result.stdout, /lint: ada has findings/);
     else assert.doesNotMatch(result.stdout, /has findings/);
-    if (toolStatus === undefined) assert.match(result.stdout, /gnatcheck: not found/);
+    if (toolStatus === undefined) assert.match(result.stdout, /MISSING TOOL: gnatcheck/);
+  });
+}
+
+for (const [path, tool] of [
+  ['kotlin/gate.sh', 'kotlinc'], ['php/gate.sh', 'php'],
+  ['swift/gate.sh', 'swift'], ['vb/gate.sh', 'dotnet'],
+  ['tools/java_check.sh', 'javac'], ['csharp/check.sh', 'dotnet'],
+  ['csharp/pack-check.sh', 'dotnet'], ['csharp/pack.sh', 'dotnet'],
+  ['cobol/tools/run_tests.sh', 'cobc'],
+]) {
+  test(`Given missing ${tool}, when ${path} runs alone, then it fails with its name`, () => {
+    const result = sandbox((root) => {
+      const directory = join(root, path.slice(0, path.lastIndexOf('/')));
+      mkdirSync(directory, { recursive: true });
+      writeFileSync(join(root, path), readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'));
+      return spawnSync('/bin/bash', [path], {
+        cwd: root, encoding: 'utf8', timeout: 5000,
+        env: { HOME: root, PATH: join(root, 'bin') },
+      });
+    });
+    failed(result, `MISSING TOOL: ${tool}`);
   });
 }

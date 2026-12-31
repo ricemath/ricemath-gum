@@ -9,6 +9,9 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH:$HOME/.local/rlang/bin"
+for tool in unshare checkbashisms; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; exit 1; }
+done
 ROOT="$PWD"
 W="$ROOT/target/cran-check"
 rm -rf "$W"
@@ -29,9 +32,7 @@ case "$OUT" in *"'cargo' was not found"*) ;; *) echo "configure text is not clea
 # 3 and 4. The rustc and cargo of the box, not the rustup proxies (they need HOME).
 SYSROOT="$(rustc --print sysroot)"
 BOXPATH="$SYSROOT/bin:/usr/local/bin:/usr/bin:/bin:$HOME/.local/rlang/bin"
-for tool in unshare checkbashisms; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; exit 1; }
-done
+
 NONET=()
 if unshare -rn true 2>/dev/null; then NONET=(unshare -rn); fi
 ISOLATED=(env HOME="$W/home" CARGO_HOME="$W/cargo" PATH="$BOXPATH" CARGO_NET_OFFLINE=true

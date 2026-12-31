@@ -13,8 +13,16 @@ fn gate_scope_self_test_passes() {
         eprintln!("SKIP: tools/gate_scope.py is not in this package");
         return;
     }
-    if Command::new("python3").arg("--version").output().is_err() {
-        eprintln!("SKIP: python3 cannot start on this machine");
+    if !Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|out| out.status.success())
+    {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: python3"
+        );
+        eprintln!("Standalone package: Python checks are unavailable");
         return;
     }
     let out = Command::new("python3")

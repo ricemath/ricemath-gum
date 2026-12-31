@@ -8,10 +8,18 @@ use std::{fs, io};
 
 const FULL: &str = "/// F.\n///\n/// # Usage\n///\n/// # Examples\n///\n/// # See also\n";
 
-/// True, after a SKIP line, when the program `python3` cannot start.
+/// Standalone packages may omit Python; repository checks must have it.
 fn no_python() -> bool {
-    if Command::new("python3").arg("--version").output().is_err() {
-        eprintln!("SKIP: python3 cannot start on this machine");
+    if !Command::new("python3")
+        .arg("--version")
+        .output()
+        .is_ok_and(|out| out.status.success())
+    {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "MISSING TOOL: python3"
+        );
+        eprintln!("Standalone package: Python checks are unavailable");
         return true;
     }
     false
