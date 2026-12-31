@@ -9,3 +9,4 @@ First regression run: 157/158 passed; fixed three omitted sandbox tool stubs. Ad
 All 197 Node prerequisite, ARM64, and Java regression tests pass in 21 seconds. Rust tests and lint/self-tests are running next.
 Rust fixture tooling tests pass so far; lint standard and gate-scope self-tests pass. Checking packaged tests and the special gnatcheck PATH.
 Final prerequisite/ARM64 suite passes: 186 tests, no skips. Shell syntax, formatting, and parts checks pass; unpacked-crate checks are running.
+Repository-mode Rust tests pass (13 tests), as do 8 unpacked-crate tests; check_fn_docs is absent from the package as intended. Removed Cargo package command’s unrelated unused-patch lock entry.

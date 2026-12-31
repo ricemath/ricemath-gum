@@ -529,7 +529,7 @@ for (const [path, tool] of [
   ['swift/gate.sh', 'swift'], ['vb/gate.sh', 'dotnet'],
   ['tools/java_check.sh', 'javac'], ['csharp/check.sh', 'dotnet'],
   ['csharp/pack-check.sh', 'dotnet'], ['csharp/pack.sh', 'dotnet'],
-  ['cobol/tools/run_tests.sh', 'cobc'],
+  ['cobol/tools/run_tests.sh', 'cobc'], ['tools/check_cran.sh', 'unshare'],
 ]) {
   test(`Given missing ${tool}, when ${path} runs alone, then it fails with its name`, () => {
     const result = sandbox((root) => {
@@ -544,3 +544,18 @@ for (const [path, tool] of [
     failed(result, `MISSING TOOL: ${tool}`);
   });
 }
+
+test('Given no Ruff, when the lint baseline check runs, then it records a missing-tool fault', () => {
+  const result = spawnSync('python3', ['-I', '-c', `
+import runpy
+from pathlib import Path
+from unittest.mock import patch
+check = runpy.run_path('tools/lint/check_lints.py')
+faults = []
+with patch.object(check['shutil'], 'which', return_value=None):
+    check['rule_5'](Path.cwd(), faults)
+assert faults == ['MISSING TOOL: ruff'], faults
+`], { cwd: repositoryRoot, encoding: 'utf8', timeout: 5000 });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});

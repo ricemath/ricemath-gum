@@ -645,7 +645,6 @@ step "R package: CRAN source package (same bytes twice, at most 10 MB), install 
 bash tools/check_cran.sh
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
@@ -696,13 +695,6 @@ for path in sorted(Path("ada").rglob("*")):
 PYADA
 }
 ada_before=$(ada_tree)
-
-# The gnatcheck tool lives in a folder that is not on the default PATH.
-if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
-  export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
-fi
-# The installed AUnit (/usr/share/gpr/aunit.gpr) needs no other folder.
-export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
 
 step "Ada: build with warnings as errors"
 if command -v gprbuild >/dev/null 2>&1; then
