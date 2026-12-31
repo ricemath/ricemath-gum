@@ -1,0 +1,1 @@
+- Add assistant metadata for all 64 plain Python functions, 50 natural-language search questions, executable examples, and an installed-wheel resource check.
