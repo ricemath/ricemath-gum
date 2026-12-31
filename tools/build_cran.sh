@@ -45,10 +45,10 @@ cp -r capi/src capi/include capi/Cargo.toml capi/build.rs "$RUST/capi/"
 (
   cd "$RUST"
   mkdir -p .cargo
-  cargo vendor --offline --locked vendor >.cargo/config.toml
   # Path patches are not included by cargo vendor, so carry the checked local dependency too.
   mkdir -p vendor/generated
   cp -r "$ROOT/vendor/generated/num-core" vendor/generated/num-core
+  cargo vendor --offline --locked vendor >.cargo/config.toml
   # Keep the source-replacement text of cargo vendor, with the folder of the vendored crates.
   find vendor -type f -name '.cargo-ok' -delete
   find . -exec touch -h -d "@$STAMP" {} +
