@@ -16,10 +16,10 @@ println!("combined standard uncertainty = {uc} m²");
 ```
 
 ```python
-from ricemath_gum import combined_standard_uncertainty
+import pyrmathgum as g
 c = [3.0, 2.0]
 u = [0.1, 0.2]
-uc = combined_standard_uncertainty(c, u)
+uc = g.combined_standard_uncertainty(c, u)
 print(f"combined standard uncertainty = {uc} m²")
 ```
 
@@ -47,12 +47,12 @@ println!("effective degrees of freedom = {effective}; expanded uncertainty = {ex
 ```
 
 ```python
-from ricemath_gum import effective_degrees_of_freedom, expanded_uncertainty
+import pyrmathgum as g
 c = [1.0]
 u = [0.1]
 nu = [10.0]
-effective = effective_degrees_of_freedom(c, u, nu)
-expanded = expanded_uncertainty(0.1, 0.95, effective)
+effective = g.effective_degrees_of_freedom(c, u, nu)
+expanded = g.expanded_uncertainty(0.1, 0.95, effective)
 print(f"effective degrees of freedom = {effective}; expanded uncertainty = {expanded} mm")
 ```
 
@@ -78,10 +78,10 @@ println!("coverage factor = {k}; expanded uncertainty = {expanded} V");
 ```
 
 ```python
-from ricemath_gum import coverage_factor, expanded_uncertainty
+import pyrmathgum as g
 uc = 0.2
-k = coverage_factor(0.95, float("inf"))
-expanded = expanded_uncertainty(uc, 0.95, float("inf"))
+k = g.coverage_factor(0.95, float("inf"))
+expanded = g.expanded_uncertainty(uc, 0.95, float("inf"))
 print(f"coverage factor = {k}; expanded uncertainty = {expanded} V")
 ```
 
