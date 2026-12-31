@@ -54,8 +54,7 @@ PAGES = [
     "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
 ]
 # Pages that must have a section for every function of docs/pages/functions.md, or its name
-# on the line "Not in this language". The Java page has no user-page line, so it is checked
-# for its functions only.
+# on the line "Not in this language".
 STRICT_PAGES = [
     "r/README.md", "java/README.md", "csharp/README.md", "fortran/README.md", "cobol/README.md",
     "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",

@@ -897,6 +897,10 @@ Output:
 11.0000 0.5774 0.7500
 ```
 
+## Release notes
+
+No release yet. The package is built from the source folder.
+
 ## Technical notes
 
 ### Tests and the gate
@@ -927,3 +931,10 @@ A manual run builds and tests only. A matching `v<version>` tag can publish from
 `MAVEN_CENTRAL_USERNAME`, `MAVEN_CENTRAL_PASSWORD` (Central user token credentials),
 `MAVEN_GPG_PRIVATE_KEY` (an armored signing key) and `MAVEN_GPG_PASSPHRASE`.
 An existing version on Maven Central is skipped. No credentials are needed for manual runs.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-gum/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

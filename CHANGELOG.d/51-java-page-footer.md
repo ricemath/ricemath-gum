@@ -1,0 +1,1 @@
+- Java page: add the release notes, the footer and the user-page line, as the pages of the other languages have them.
