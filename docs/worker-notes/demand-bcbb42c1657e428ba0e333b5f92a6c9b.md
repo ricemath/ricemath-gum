@@ -3,3 +3,4 @@ Will add assistant descriptions, question search checks, and packaged resource v
 Will run focused Python, lint, and packaging checks; full gate belongs to factory.
 Confirmed no assistant files; empty CodeGraph index. Inspecting generated Python wrappers and gate environment before implementation.
 - 2026-12-31T15:36:44Z launcher: no commit for 60 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-bcbb42c1657e428ba0e333b5f92a6c9b.md.
+C library built successfully. Adapting supplied checker for native callable discovery, callback/record examples, and documented withdrawn error.
