@@ -175,7 +175,9 @@ def dynamic_names(data: bytes) -> set[str]:
         sys.exit("the library is not a 64-bit little-endian ELF file")
     (shoff,) = struct.unpack_from("<Q", data, 0x28)
     shentsize, shnum = struct.unpack_from("<HH", data, 0x3A)
-    sections = [struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * shentsize) for i in range(shnum)]
+    sections = [
+        struct.unpack_from("<IIQQQQIIQQ", data, shoff + i * shentsize) for i in range(shnum)
+    ]
     found: set[str] = set()
     for _, kind, _, _, offset, size, link, _, _, entry in sections:
         if kind != SHT_DYNSYM:
