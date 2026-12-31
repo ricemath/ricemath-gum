@@ -309,12 +309,12 @@ fn guide_index_covers_readme_tasks_and_questions() {
 fn worked_examples_page_has_verified_outputs() {
     // Given worked examples, when the page contract runs, then every printed result matches the checked cases.
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let docs = root.join("docs");
-    if !docs.is_dir() {
-        eprintln!("worked examples page check skipped: docs/ is absent from the packaged crate");
+    let pages = root.join("docs/pages");
+    if !pages.is_dir() {
+        eprintln!("worked examples page check skipped: docs/pages/ is absent from the packaged crate");
         return;
     }
-    let page = std::fs::read_to_string(docs.join("pages/examples.md"))
+    let page = std::fs::read_to_string(pages.join("examples.md"))
         .expect("worked examples page is missing from docs/");
     for heading in [
         "## Estimate uncertainty in a rectangular plate area",
