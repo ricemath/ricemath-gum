@@ -311,7 +311,9 @@ fn worked_examples_page_has_verified_outputs() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let pages = root.join("docs/pages");
     if !pages.is_dir() {
-        eprintln!("worked examples page check skipped: docs/pages/ is absent from the packaged crate");
+        eprintln!(
+            "worked examples page check skipped: docs/pages/ is absent from the packaged crate"
+        );
         return;
     }
     let page = std::fs::read_to_string(pages.join("examples.md"))
