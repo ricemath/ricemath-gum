@@ -11,3 +11,4 @@ C library built successfully. Adapting supplied checker for native callable disc
 Focused tests fail on missing metadata as expected. Catalog covers 64 public base functions; deriving sources from bibliography without guessing.
 All 64 examples execute; two search misses identified and aliases improved without changing questions. Native Python library built; preparing installed-wheel proof.
 Checker and self-test pass: 64 functions, 50 questions. Reviewed all stored example results against stated formulas. Ruff passes; focused gate hook is building/installing the wheel.
+Installed wheel test passed (2 tests, 1.204 s), covering native and ctypes functions. mw-test collected zero Python tests, so direct unittest provides real evidence. Refining symbolic derivative and covariance units; checking existing packaging tests.
