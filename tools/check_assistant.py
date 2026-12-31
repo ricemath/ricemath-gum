@@ -54,11 +54,22 @@ def words(value: object) -> list[str]:
 def public(package: ModuleType) -> dict[str, Function]:
     """Return plain public Python wrappers and native functions of the Python package."""
     every = {
-        n: f for n, f in vars(package).items()
+        n: f
+        for n, f in vars(package).items()
         if (inspect.isfunction(f) or inspect.isbuiltin(f)) and n[0] != "_"
     }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
     return {n: f for n, f in every.items() if bases[n] not in every}
+
+
+def model_callback(name: str) -> Function:
+    """Select a fixed identity example; never evaluate code from JSON."""
+    callbacks = {
+        "identity": lambda x: x[0],
+        "dual_identity": lambda x: (x[0], [x[1]]),
+        "jet_identity": lambda x: (x[0], x[1:10]),
+    }
+    return callbacks[name]
 
 
 def build(kind: object, value: object) -> object:
@@ -69,14 +80,7 @@ def build(kind: object, value: object) -> object:
         if set(value) == {"random_bits"}:
             return lambda: value["random_bits"]
         if set(value) == {"model"}:
-            if value["model"] == "identity":
-                return lambda x: x[0]
-            if value["model"] == "dual_identity":
-                return lambda x: (x[0], [x[1]])
-            if value["model"] == "jet_identity":
-                return lambda x: (x[0], x[1:10])
-            msg = f"unknown example model {value['model']}"
-            raise ValueError(msg)
+            return model_callback(value["model"])
         if "kind" in value:
             package = importlib.import_module("pyrmathgum")
             return package.Distribution(**value)
@@ -110,11 +114,11 @@ def same(a: object, b: object) -> bool:
 
 def run(function: Function, entry: Entry) -> object:
     """Call the example; preserve named result fields and caller-owned outputs."""
-    kinds = typing.get_type_hints(function)
+    kinds = typing.get_type_hints(function, localns=vars(typing))
     arguments = entry["example"]["arguments"]
     built = {k: build(kinds.get(k), v) for k, v in arguments.items()}
     try:
-        result = simple(function(**built))
+        result = simple(function(*(built[n] for n in inspect.signature(function).parameters)))
     except ArithmeticError as error:
         if entry["function"] != "score_class" or type(error).__name__ != "NoValueError":
             raise
@@ -122,9 +126,7 @@ def run(function: Function, entry: Entry) -> object:
     fields = [x["name"] for x in entry["outputs"] if x["name"] not in built]
     if isinstance(result, list) and len(fields) == len(result):
         result = dict(zip(fields, result, strict=True))
-    buffers = {
-        x["name"]: simple(built[x["name"]]) for x in entry["outputs"] if x["name"] in built
-    }
+    buffers = {x["name"]: simple(built[x["name"]]) for x in entry["outputs"] if x["name"] in built}
     return {"return": result, **buffers} if buffers else result
 
 
@@ -158,7 +160,9 @@ def check_entry(entry: Entry, functions: dict[str, Function], groups: set[str]) 
         return [f"{name}: {'field ' + ', '.join(wrong) if wrong else 'the package lacks it'}"]
     out = []
     if not 0 < len(entry["summary"]) <= SUMMARY or entry["summary"].startswith("Compute"):
-        out.append(f"{name}: the summary has 1 to {SUMMARY} characters and starts with the quantity")
+        out.append(
+            f"{name}: the summary has 1 to {SUMMARY} characters and starts with the quantity"
+        )
     if len(entry["other_names"]) not in OTHER_NAMES:
         out.append(f"{name}: 2 to 8 other names")
     if entry["group"] not in groups:
@@ -179,7 +183,9 @@ def check(data: Entry, questions: list[list[str]], functions: dict[str, Function
     """Return all faults of the entries and of the questions."""
     entries = data["functions"]
     names = [e.get("function", "?") for e in entries]
-    out = [] if names == sorted(set(names)) else ["the entries are not sorted, or one is there twice"]
+    out = (
+        [] if names == sorted(set(names)) else ["the entries are not sorted, or one is there twice"]
+    )
     out += [f"{n}: no entry" for n in sorted(functions.keys() - set(names))]
     groups = {g["id"] for g in data["groups"]}
     out += [x for e in entries for x in check_entry(e, functions, groups)]

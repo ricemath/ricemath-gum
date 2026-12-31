@@ -15,12 +15,14 @@ class AssistantTests(unittest.TestCase):
     def test_package_resource(self) -> None:
         """Given an installed package, its assistant resource equals the documentation."""
         resource = importlib.resources.files("pyrmathgum").joinpath("assistant.json")
-        self.assertEqual(resource.read_bytes(), (ROOT / "docs/assistant/functions.json").read_bytes())
+        assert resource.read_bytes() == (ROOT / "docs/assistant/functions.json").read_bytes()
 
     def test_examples_and_search(self) -> None:
         """Given examples and questions, calls agree and searches rank the target in three."""
-        spec = importlib.util.spec_from_file_location("check_assistant", ROOT / "tools/check_assistant.py")
-        self.assertIsNotNone(spec)
+        spec = importlib.util.spec_from_file_location(
+            "check_assistant", ROOT / "tools/check_assistant.py"
+        )
+        assert spec is not None
         checker = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(checker)
         package = __import__("pyrmathgum")
@@ -30,8 +32,8 @@ class AssistantTests(unittest.TestCase):
             line.split("\t")
             for line in (ROOT / checker.QUESTIONS).read_text(encoding="utf-8").splitlines()
         ]
-        self.assertEqual(checker.check(data, questions, functions), [])
-        self.assertEqual(checker.self_test(data, questions, functions), [])
+        assert checker.check(data, questions, functions) == []
+        assert checker.self_test(data, questions, functions) == []
 
 
 if __name__ == "__main__":
