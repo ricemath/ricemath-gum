@@ -69,6 +69,7 @@ lint_ada() {
 
 lint_r() {
     require_tools Rscript || return 1
+    Rscript -e 'quit(status = !requireNamespace("codetools", quietly = TRUE))' || { echo "MISSING TOOL: R package codetools" >&2; return 1; }
     Rscript -e 'for (f in list.files("r", "[.]R$", recursive = TRUE, full.names = TRUE)) parse(f)' >/dev/null || return 1
     Rscript -e 'e <- new.env(); for (f in list.files("r/R", full.names = TRUE)) sys.source(f, e)
         x <- character(); codetools::checkUsageEnv(e, report = function(m) x <<- c(x, m), suppressLocalUnused = FALSE)
@@ -90,7 +91,7 @@ lint_csharp() {
 
 lint_fortran() {
     require_tools gfortran || return 1
-    # # a file waits until the modules that it uses exist
+    # A file waits until the modules that it uses exist
     todo=$(files fortran 'src/*.f90')
     while [ -n "$todo" ]; do
         wait=

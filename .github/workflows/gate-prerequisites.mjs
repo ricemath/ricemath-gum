@@ -31,8 +31,14 @@ function sandbox(run) {
   }
 }
 
-function prerequisiteCase({ missing, absentTarget, rustupFails, module, component, packageName, absentModule, missingMany = [], allPresent } = {}) {
+function prerequisiteCase({ missing, absentTarget, rustupFails, module, component, packageName, absentModule, missingMany = [], gateBin = false, allPresent } = {}) {
   return sandbox((root) => {
+    if (missing === 'dirname') rmSync(join(root, 'bin/dirname'));
+    if (gateBin) {
+      const bin = join(root, '.local/opt/gnatcheck/gate-bin');
+      mkdirSync(bin, { recursive: true });
+      writeFileSync(join(bin, 'gnatcheck'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
+    }
     for (const tool of tools) {
       if (tool === missing || missingMany.includes(tool) || tool === 'dirname') continue;
       let body = 'exit 0';
@@ -67,7 +73,7 @@ function failed(result, message) {
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
-for (const tool of tools.filter((name) => name !== 'dirname')) {
+for (const tool of tools) {
   test(`Given missing ${tool}, when gate runs, then prerequisites fail before cargo`, () => {
     failed(prerequisiteCase({ missing: tool }), `MISSING TOOL: ${tool}`);
   });
@@ -141,6 +147,12 @@ for (const [name, content, status] of [
     assert.equal(result.status, status, result.stdout + result.stderr);
   });
 }
+
+test('Given gnatcheck in its gate-bin folder, when preflight runs, then that folder is on PATH', () => {
+  const result = prerequisiteCase({ missing: 'gnatcheck', gateBin: true, allPresent: true });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stderr, /MISSING TOOL/);
+});
 
 test('Given all prerequisites, when gate runs, then it reaches cargo checks', () => {
   const result = prerequisiteCase({ allPresent: true });

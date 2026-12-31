@@ -7,3 +7,4 @@ Added aggregated preflight, required Ada and language tools, and consistent miss
 - 2026-12-31T15:39:09Z launcher: no commit for 60 s; 245 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, AGENTS.md, CHANGELOG.d/gate-missing-tools.md, cobol/tools/run_tests.sh, csharp/check.sh, csharp/pack-check.sh, csharp/pack.sh, docs/worker-notes/demand-db279cfae65148ccb4ba9f3f907f24fd.md, kotlin/gate.sh, php/gate.sh, swift/gate.sh, tests/gate-arm64.mjs.
 First regression run: 157/158 passed; fixed three omitted sandbox tool stubs. Added module, standalone-language, and package-mode checks.
 All 197 Node prerequisite, ARM64, and Java regression tests pass in 21 seconds. Rust tests and lint/self-tests are running next.
+Rust fixture tooling tests pass so far; lint standard and gate-scope self-tests pass. Checking packaged tests and the special gnatcheck PATH.
