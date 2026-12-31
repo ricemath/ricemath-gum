@@ -29,8 +29,11 @@ case "$OUT" in *"'cargo' was not found"*) ;; *) echo "configure text is not clea
 # 3 and 4. The rustc and cargo of the box, not the rustup proxies (they need HOME).
 SYSROOT="$(rustc --print sysroot)"
 BOXPATH="$SYSROOT/bin:/usr/local/bin:/usr/bin:/bin:$HOME/.local/rlang/bin"
+for tool in unshare checkbashisms; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; exit 1; }
+done
 NONET=()
-if command -v unshare >/dev/null 2>&1 && unshare -rn true 2>/dev/null; then NONET=(unshare -rn); fi
+if unshare -rn true 2>/dev/null; then NONET=(unshare -rn); fi
 ISOLATED=(env HOME="$W/home" CARGO_HOME="$W/cargo" PATH="$BOXPATH" CARGO_NET_OFFLINE=true
   RUSTUP_TOOLCHAIN= _R_CHECK_CRAN_INCOMING_REMOTE_=false _R_CHECK_CRAN_INCOMING_=false
   _R_CHECK_FORCE_SUGGESTS_=false _R_CHECK_SYSTEM_CLOCK_=false)
@@ -41,17 +44,11 @@ grep -q "configure: using rustc" "$W/install.log" || { echo "configure did not p
 
 (cd "$W/check" && "${ISOLATED[@]}" "${NONET[@]}" R CMD check --as-cran --no-manual "$W/a/$PKGFILE") >"$W/check.log" 2>&1 \
   || { cat "$W/check.log" >&2; exit 1; }
-# No error. A warning is allowed only for the one cause named in cran-comments.md:
-#  - top-level files: the box has no 'checkbashisms' script (configure is plain sh).
-# A compiled code WARNING is not allowed: it fails the check.
-if grep -E "^\* checking .*ERROR|^ ERROR" "$W/check.log"; then cat "$W/check.log" >&2; exit 1; fi
-while IFS= read -r line; do
-  case "$line" in
-    "* checking top-level files ... WARNING")
-      grep -q "needs the 'checkbashisms' script" "$W/check.log" && ! command -v checkbashisms >/dev/null || { cat "$W/check.log" >&2; exit 1; } ;;
-    *WARNING*) cat "$W/check.log" >&2; exit 1 ;;
-  esac
-done < <(grep -E "^\* checking .*WARNING" "$W/check.log")
+# No error or warning is allowed; checkbashisms is a prerequisite.
+if grep -E "^\* checking .*ERROR|^ ERROR|^\* checking .*WARNING" "$W/check.log"; then
+  cat "$W/check.log" >&2
+  exit 1
+fi
 # 5. No call to exit or _exit in the shared library (they would end the R session).
 SO="$(ls "$W"/lib/ricemathgum/libs/*.so 2>/dev/null | head -n 1)"
 [ -n "$SO" ] || { echo "no shared library in the installed package" >&2; exit 1; }

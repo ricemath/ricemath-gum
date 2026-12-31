@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Builds the Visual Basic example and tests over the C# assembly, runs them, and runs the example of the page.
-# Run from anywhere; it goes to the repository root. SKIPPED only when dotnet is not installed.
+# Run from anywhere; it goes to the repository root. A missing tool stops the gate.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet" >&2; exit 1; }
 fail() { printf 'vb: ERROR: %s\n' "$1" >&2; exit 1; }
-command -v cargo >/dev/null 2>&1 || fail "required tool cargo is not installed"
-command -v python3 >/dev/null 2>&1 || fail "required tool python3 is not installed"
+command -v cargo >/dev/null 2>&1 || { echo "MISSING TOOL: cargo" >&2; exit 1; }
+command -v python3 >/dev/null 2>&1 || { echo "MISSING TOOL: python3" >&2; exit 1; }
 cargo build --release --offline --locked -p ricemath-gum-capi
 LIB="$PWD/target/release/libricemath_gum_capi.so"
 [ -f "$LIB" ] || LIB="$PWD/target/release/libricemath_gum_capi.dylib"

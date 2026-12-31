@@ -296,7 +296,7 @@ def ruff_pairs_of_baseline(text: str) -> set[tuple[str, str]]:
 
 
 def rule_5(root: pathlib.Path, faults: list[str]) -> None:
-    """R5: the shape of ruff-baseline.toml, and its pairs when ruff is installed."""
+    """R5: the shape of ruff-baseline.toml and its pairs, checked with ruff."""
     path = root / "tools" / "lint" / "ruff-baseline.toml"
     text = path.read_text(encoding="utf-8")
     keys = [s for s in meaningful(text) if not s.startswith('"')]
@@ -307,6 +307,7 @@ def rule_5(root: pathlib.Path, faults: list[str]) -> None:
     if any(not re.fullmatch(entry, line) for line in meaningful(text) if line.startswith('"')):
         faults.append("tools/lint/ruff-baseline.toml: invalid per-file ignore entry")
     if shutil.which("ruff") is None:
+        faults.append("MISSING TOOL: ruff")
         return
     # Match files(): only Python files, including ignored files, outside SKIP directories.
     # Keep the command fixed; repository file names never become command arguments.

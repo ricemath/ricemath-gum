@@ -1,0 +1,1 @@
+- Fail gate preflight with all missing tool names, require every language check, and reject missing modules and targets.

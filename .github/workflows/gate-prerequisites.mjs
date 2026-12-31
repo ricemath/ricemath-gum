@@ -415,7 +415,7 @@ function adaCase(missing, failure, treeChanged = false) {
     const end = gate.indexOf('perl_files()', start);
     assert.ok(start >= 0 && end > start);
     return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c',
-      `step() { :; }\n${gate.slice(gate.indexOf("fail()"), gate.indexOf("\nfor tool"))}\n${gate.slice(start, end)}\necho "GATE GREEN"`], {
+      `step() { :; }\n${gate.slice(gate.indexOf("fail()"), gate.indexOf("# Gate prerequisite list."))}\n${gate.slice(start, end)}\necho "GATE GREEN"`], {
       cwd: root, encoding: 'utf8', timeout: 5000,
       env: { HOME: root, PATH: join(root, 'bin') },
     });
