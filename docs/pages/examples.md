@@ -53,7 +53,7 @@ u = [0.1]
 nu = [10.0]
 effective = g.effective_degrees_of_freedom(c, u, nu)
 expanded = g.expanded_uncertainty(0.1, 0.95, effective)
-print(f"effective degrees of freedom = {effective}; expanded uncertainty = {expanded} mm")
+print(f"effective degrees of freedom = {effective:.0f}; expanded uncertainty = {expanded} mm")
 ```
 
 Printed result:
