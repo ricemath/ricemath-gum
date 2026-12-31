@@ -1,0 +1,1 @@
+- Update gate prerequisite regression tests for the centralized Ada lint check: missing or failing gnatcheck fails tools/lint.sh, while the remaining optional Ada gate steps retain their skip checks.
