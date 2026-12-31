@@ -13,7 +13,7 @@ R4 per file, the lint names of `#[expect(..)]` / `#![expect(..)]` plus each NOLI
    NOLINTNEXTLINE, cppcheck-suppress and `//nolint:` marker, counted, equal
    tools/lint/baseline.txt (`<path> <count>` lines; the baseline only shrinks).
 R5 tools/lint/ruff-baseline.toml holds only `extend = "ruff.toml"` and
-   `[lint.extend-per-file-ignores]`; when ruff is on PATH, the (file, code) pairs of
+   `[lint.extend-per-file-ignores]`; the (file, code) pairs of
    `ruff check --config tools/lint/ruff.toml` over the .py files of tools/ and tests/ equal its
    pairs.
 R6 `--self-test`: a copy of the repository (no target/) passes, and fails after each of:
