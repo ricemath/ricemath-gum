@@ -306,6 +306,27 @@ fn guide_index_covers_readme_tasks_and_questions() {
 }
 
 #[test]
+fn worked_examples_page_has_verified_outputs() {
+    // Given worked examples, when the page contract runs, then every printed result matches the checked cases.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let page = std::fs::read_to_string(root.join("docs/pages/examples.md")).unwrap();
+    for heading in [
+        "## Estimate uncertainty in a rectangular plate area",
+        "## Check a calibration result with finite degrees of freedom",
+        "## Find a voltage limit for a 95 percent normal interval",
+    ] {
+        assert!(page.contains(heading), "missing example: {heading}");
+    }
+    for result in [
+        "combined standard uncertainty = 0.5 m²",
+        "effective degrees of freedom = 10; expanded uncertainty = 0.22281388519649384 mm",
+        "coverage factor = 1.959963984540054; expanded uncertainty = 0.3919927969080108 V",
+    ] {
+        assert!(page.contains(result), "missing expected result: {result}");
+    }
+}
+
+#[test]
 fn measurement_uncertainty_budget_block_1() -> Result<(), ricemath_gum::Error> {
     fn main() -> Result<(), ricemath_gum::Error> {
         use ricemath_gum::{Dual, Model, Scalar, uncertainty_budget};

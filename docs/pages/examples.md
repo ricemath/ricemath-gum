@@ -59,48 +59,36 @@ print(f"effective degrees of freedom = {effective}; expanded uncertainty = {expa
 Printed result:
 
 ```text
-effective degrees of freedom = 10; expanded uncertainty = 0.3159111457341081 mm
+effective degrees of freedom = 10; expanded uncertainty = 0.22281388519649384 mm
 ```
 
 The expanded interval is wider because the degrees of freedom are finite.
 
-## Propagate a measured voltage by Monte Carlo
+## Find a voltage limit for a 95 percent normal interval
 
-A voltage measurement has normal distribution with mean 5 V and standard deviation 0.2 V.
-Run 1000 trials with a fixed random stream to make this example repeatable.
+A voltage reading has standard uncertainty 0.2 V.
+Find the standard normal coverage factor for a central 95% interval.
 
 ```rust
-use ricemath_gum::{Distribution, Model, RandomSource, Scalar, monte_carlo_fixed};
-struct Identity;
-impl Model<f64> for Identity {
-    fn eval<S: Scalar<f64>>(&self, x: &[S]) -> S { x[0] }
-}
-struct Counter(u64);
-impl RandomSource for Counter {
-    fn next_u64(&mut self) -> u64 {
-        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
-        self.0
-    }
-}
-let input = [Distribution::Normal { mean: 5.0, standard_deviation: 0.2 }];
-let mut rng = Counter(0);
-let mut x = [0.0];
-let mut values = [0.0; 1000];
-let summary = monte_carlo_fixed(&Identity, &input, &mut rng, 0.95, &mut x, &mut values)?;
-println!("trials = 1000; mean = {:.6} V", summary.mean);
+use ricemath_gum::{coverage_factor, expanded_uncertainty};
+let uc = 0.2_f64;
+let k = coverage_factor(0.95, f64::INFINITY)?;
+let expanded = expanded_uncertainty(uc, 0.95, f64::INFINITY)?;
+println!("coverage factor = {k}; expanded uncertainty = {expanded} V");
 ```
 
 ```python
-from ricemath_gum import Distribution, monte_carlo_fixed
-input = [Distribution.normal(5.0, 0.2)]
-summary = monte_carlo_fixed(lambda x: x[0], input, seed=0, probability=0.95, trials=1000)
-print(f"trials = 1000; mean = {summary.mean:.6f} V")
+from ricemath_gum import coverage_factor, expanded_uncertainty
+uc = 0.2
+k = coverage_factor(0.95, float("inf"))
+expanded = expanded_uncertainty(uc, 0.95, float("inf"))
+print(f"coverage factor = {k}; expanded uncertainty = {expanded} V")
 ```
 
 Printed result:
 
 ```text
-trials = 1000; mean = 5.000000 V
+coverage factor = 1.959963984540054; expanded uncertainty = 0.3919927969080108 V
 ```
 
-The mean summarizes simulated voltage values; the measured quantity remains in volts.
+The interval extends about 0.392 V on either side of the reported value.
