@@ -9,3 +9,4 @@ C library built successfully. Adapting supplied checker for native callable disc
 - 2026-12-31T15:41:18Z launcher: no commit for 60 s; 396 s elapsed. Files changed so far: docs/worker-notes/demand-bcbb42c1657e428ba0e333b5f92a6c9b.md, python/tests/test_assistant.py, tools/check_assistant.py.
 - 2026-12-31T15:42:19Z launcher: no commit for 60 s; 457 s elapsed. Files changed so far: docs/worker-notes/demand-bcbb42c1657e428ba0e333b5f92a6c9b.md, python/tests/test_assistant.py, tools/check_assistant.py.
 Focused tests fail on missing metadata as expected. Catalog covers 64 public base functions; deriving sources from bibliography without guessing.
+All 64 examples execute; two search misses identified and aliases improved without changing questions. Native Python library built; preparing installed-wheel proof.

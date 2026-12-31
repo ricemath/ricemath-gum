@@ -83,7 +83,7 @@ def build(kind: object, value: object) -> object:
             return model_callback(value["model"])
         if "kind" in value:
             package = importlib.import_module("pyrmathgum")
-            return package.Distribution(**value)
+            kind = package.Distribution
         if isinstance(kind, type):
             return kind(**value)
     if isinstance(value, list):
@@ -127,6 +127,8 @@ def run(function: Function, entry: Entry) -> object:
     if isinstance(result, list) and len(fields) == len(result):
         result = dict(zip(fields, result, strict=True))
     buffers = {x["name"]: simple(built[x["name"]]) for x in entry["outputs"] if x["name"] in built}
+    if buffers and not fields:
+        return buffers
     return {"return": result, **buffers} if buffers else result
 
 
