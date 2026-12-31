@@ -53,5 +53,8 @@ module-name = "pyrmathgum._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 locked = true
-include = [{ path = "pyrmathgum/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathgum/_lib/*", format = "wheel" },
+    { path = "pyrmathgum/assistant.json", format = "wheel" },
+]
 exclude = ["tests/**", "examples/**"]
