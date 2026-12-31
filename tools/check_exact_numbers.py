@@ -45,17 +45,17 @@ def mask_noncode(text: str) -> tuple[str, dict[int, str]]:
     line = 1
     while match := NONCODE.search(text, position):
         line += text.count("\n", position, match.start())
-        token = match.group()
+        lexeme = match.group()
         end = match.end()
-        if token == "/*":
+        if lexeme == "/*":
             end = block_end(text, match.start())
         elif match.group("hashes") is not None:
             closing = '"' + match.group("hashes")
             closing_at = text.find(closing, end)
             end = len(text) if closing_at < 0 else closing_at + len(closing)
-        elif token.startswith("//"):
-            comments[line] = token[2:].strip()
-        elif '"' not in token and not token.endswith("'"):
+        elif lexeme.startswith("//"):
+            comments[line] = lexeme[2:].strip()
+        elif '"' not in lexeme and not lexeme.endswith("'"):
             position = end
             continue
         for index in range(match.start(), end):
@@ -87,18 +87,18 @@ def line_marks(comment: str) -> tuple[bool, list[str]]:
 
 
 def decimal_literals(code: str) -> list[str]:
-    """Find float tokens, excluding integer suffixes, bases and tuple fields."""
+    """Find float lexemes, excluding integer suffixes, bases and tuple fields."""
     literals = []
     previous = ""
     for match in TOKEN.finditer(code):
-        token = match.group()
-        if token[0].isdigit() and previous != "." and not token.startswith(("0x", "0o", "0b")):
-            value = token.removesuffix("f32").removesuffix("f64").replace("_", "")
+        lexeme = match.group()
+        if lexeme[0].isdigit() and previous != "." and not lexeme.startswith(("0x", "0o", "0b")):
+            value = lexeme.removesuffix("f32").removesuffix("f64").replace("_", "")
             if re.fullmatch(r"[0-9]+(?:\.[0-9]*)?(?:[eE][+-]?[0-9]+)?", value) and (
-                value != token.replace("_", "") or any(char in value for char in ".eE")
+                value != lexeme.replace("_", "") or any(char in value for char in ".eE")
             ):
-                literals.append(token)
-        previous = token
+                literals.append(lexeme)
+        previous = lexeme
     return literals
 
 
@@ -176,7 +176,7 @@ def passing_cases() -> tuple[str, ...]:
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
-        r'''b'0'; 'x'; '\''; '\u{30}'; b"0.1"; br##"0.1"##''',
+        r"""b'0'; 'x'; '\''; '\u{30}'; b"0.1"; br##"0.1"##""",
         '"escaped \\" 0.1"; 0.5',
         "// exact-ok-begin: generated from pi\n0.3\n// exact-ok-end\n0.5",
         "1. + 1e+3 + 0.000_976_562_5 + 0xAB_u32 + 1usize",
@@ -193,7 +193,7 @@ def failing_cases() -> tuple[str, ...]:
         "0.1; // note: cited: x",
         "// exact-ok-begin: formula\n0.2\n// exact-ok-end\n0.1",
         '"// cited: hidden"; 0.1',
-        '/* // cited: hidden */ 0.1',
+        "/* // cited: hidden */ 0.1",
         '"#[cfg(test)]";\n0.1',
         'r#"// cited-begin: hidden"#;\n0.1',
         "fn f<'a>(x: &'a f64) { 0.1; }",
