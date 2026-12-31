@@ -324,6 +324,30 @@ fn worked_examples_page_has_verified_outputs() {
     ] {
         assert!(page.contains(result), "missing expected result: {result}");
     }
+    let uc = ricemath_gum::combined_standard_uncertainty(&[3.0_f64, 2.0], &[0.1, 0.2]).unwrap();
+    let area_result = format!("combined standard uncertainty = {uc} m²");
+    assert!(
+        page.contains(&area_result),
+        "wrong area result: {area_result}"
+    );
+
+    let effective =
+        ricemath_gum::effective_degrees_of_freedom(&[1.0_f64], &[0.1], &[10.0]).unwrap();
+    let expanded = ricemath_gum::expanded_uncertainty(0.1_f64, 0.95, effective).unwrap();
+    let calibration_result =
+        format!("effective degrees of freedom = {effective}; expanded uncertainty = {expanded} mm");
+    assert!(
+        page.contains(&calibration_result),
+        "wrong calibration result: {calibration_result}"
+    );
+
+    let k = ricemath_gum::coverage_factor(0.95_f64, f64::INFINITY).unwrap();
+    let expanded = ricemath_gum::expanded_uncertainty(0.2_f64, 0.95, f64::INFINITY).unwrap();
+    let voltage_result = format!("coverage factor = {k}; expanded uncertainty = {expanded} V");
+    assert!(
+        page.contains(&voltage_result),
+        "wrong voltage result: {voltage_result}"
+    );
 }
 
 #[test]

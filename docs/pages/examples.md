@@ -59,7 +59,7 @@ print(f"effective degrees of freedom = {effective}; expanded uncertainty = {expa
 Printed result:
 
 ```text
-effective degrees of freedom = 10; expanded uncertainty = 0.22281388519649384 mm
+effective degrees of freedom = 10; expanded uncertainty = 0.2228138851986275 mm
 ```
 
 The expanded interval is wider because the degrees of freedom are finite.
