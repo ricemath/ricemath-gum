@@ -10,3 +10,5 @@ All 197 Node prerequisite, ARM64, and Java regression tests pass in 21 seconds. 
 Rust fixture tooling tests pass so far; lint standard and gate-scope self-tests pass. Checking packaged tests and the special gnatcheck PATH.
 Final prerequisite/ARM64 suite passes: 186 tests, no skips. Shell syntax, formatting, and parts checks pass; unpacked-crate checks are running.
 Repository-mode Rust tests pass (13 tests), as do 8 unpacked-crate tests; check_fn_docs is absent from the package as intended. Removed Cargo package command’s unrelated unused-patch lock entry.
+Final checks: missing Ruff and standalone CRAN prerequisites pass; duplicate late PATH setup removed because preflight now owns it. Final Node suite running.
+Finished: 201 Node tests pass with zero failures or skips; 13 repository-mode Rust tests and 8 packaged tests pass. Clippy, lint self-tests, shell syntax, formatting, and parts checks pass. Full gate intentionally left to the factory.
