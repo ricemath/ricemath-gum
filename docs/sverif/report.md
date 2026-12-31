@@ -480,6 +480,8 @@ Existing doctests execute function examples; they do not prove citation or preci
 | `src/dual.rs::Dual` | rustdoc `src/dual.rs:45`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:rustdoc # Citation (source, locator missing, read none); F:rustdoc # Precision; A:open A1 |
 | `src/dual.rs::sensitivity_coefficients` | rustdoc `src/dual.rs:209`; U:rustdoc; D:rustdoc Usage/Errors; M:rustdoc writes/sorts buffers; E:rustdoc Errors; open E1; C:rustdoc # Citation (source, locator missing, read none); F:rustdoc # Precision; A:rustdoc fenced example; cargo doctests |
 | `src/error.rs::Error` | rustdoc `src/error.rs:14`; U:open U1; D:open D1; M:public fields / trait signature; E:N/A record; open D1 for operations; C:rustdoc # Citation (source, locator missing, read none); F:rustdoc # Precision; A:open A1 |
+| `src/number.rs::ExactNumber` | rustdoc `src/number.rs:23`; U:rustdoc; D:rustdoc describes accepted inputs; M:trait signature; E:None for invalid ratio or inexact integer conversion; C:rustdoc # Citation (source, locator missing, read none); F:ratio rounded once by `to_f64`; A:rustdoc compiling example |
+| `src/number.rs::Fraction` | re-export of `num_core::Fraction` in `src/number.rs:7`; U:exact rational input; D:shared number crate contract; M:re-export; E:constructor may reject zero denominator; C:rustdoc # Citation (source, locator missing, read none); F:exact rational representation; A:covered by `ExactNumber` example |
 | `src/batch.rs::batch_kernel` | rustdoc `src/batch.rs`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:rustdoc # Citation (source, locator missing, read none); F:rustdoc # Precision; A:rustdoc fenced example; cargo doctests |
 | `src/batch.rs::force_scalar_kernel` | rustdoc `src/batch.rs`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:rustdoc # Citation (source, locator missing, read none); F:rustdoc # Precision; A:rustdoc fenced example; cargo doctests |
 | `src/batch.rs::type_b_rectangular_batch` | rustdoc `src/batch.rs`; U:rustdoc; D:rustdoc Usage/Errors; M:signature; shared inputs only; E:rustdoc Errors; open E1; C:rustdoc # Citation (source, locator missing, read none); F:rustdoc # Precision; A:rustdoc fenced example; cargo doctests |
@@ -569,6 +571,7 @@ also when a consuming function has stronger documentation.
 | `src/conformity.rs::DecisionRule` members | `SimpleAcceptance`, `GuardBand`, `MinProbability` |
 | `src/conformity.rs::DecisionResult` members | `decision`, `probability` |
 | `src/scalar.rs::Scalar` members | `constant`, `value`, `sqrt`, `exp`, `ln`, `sin`, `cos`, `powi` |
+| `src/number.rs::ExactNumber` members | `to_fraction`, `to_f64` |
 | `src/scalar.rs::Model` members | `eval` |
 | `src/summary.rs::TypeA` members | `mean`, `standard_deviation`, `standard_uncertainty`, `degrees_of_freedom` |
 | `src/summary.rs::McSummary` members | `mean`, `standard_uncertainty`, `symmetric_low`, `symmetric_high`, `shortest_low`, `shortest_high` |
