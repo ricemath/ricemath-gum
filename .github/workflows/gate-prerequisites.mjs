@@ -10,8 +10,8 @@ const tools = `c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimport
   golangci-lint gfortran fpm mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic
   perltidy podchecker prove python3 ruff rustup staticcheck tsc wine
   x86_64-w64-mingw32-gcc eslint prettier`.split(/\s+/);
-// D69: only these Ada tools are optional; gprbuild and AUnit are required (a missing one fails the gate).
-const optionalAdaTools = ['gnatformat', 'gnatcheck', 'gnatprove'];
+// These Ada gate steps remain optional; tools/lint.sh requires gnatcheck.
+const optionalAdaTools = ['gnatformat', 'gnatprove'];
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 function sandbox(run) {
@@ -130,7 +130,7 @@ test('Given gate steps, when optional paths are inspected, then only repository 
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
   assert.equal(skips.length, 6 + optionalAdaTools.length);
   for (const line of skips) {
-    assert.match(line, /SKIPPED: (?:no C files|no C smoke test or no C shared library|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|(?:gnatformat|gnatcheck|gnatprove)"$)/);
+    assert.match(line, /SKIPPED: (?:no C files|no C smoke test or no C shared library|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|(?:gnatformat|gnatprove)"$)/);
   }
   assert.doesNotMatch(gate, /\b(?:have|have_go|xll_ready)\b|rustup target list.*grep|CGO_ENABLED=0 go test/);
 });
@@ -389,7 +389,7 @@ test('Given the formatter step, when inspected, then its version equals the setu
 
 function adaCase(missing, failure, treeChanged = false) {
   return sandbox((root) => {
-    const commands = ['gprbuild', 'gprls', 'node', 'gnatformat', 'gnatcheck', 'gnatprove', 'nice', 'timeout', 'python3'];
+    const commands = ['gprbuild', 'gprls', 'node', 'gnatformat', 'gnatprove', 'nice', 'timeout', 'python3'];
     for (const command of commands) {
       if (command === missing || (command === 'gprls' && missing === 'AUnit')) continue;
       const body = command === failure ? 'exit 9'
@@ -432,7 +432,7 @@ for (const tool of optionalAdaTools) {
     assert.equal(result.stdout, `SKIPPED: ${tool}\nGATE GREEN\n`);
   });
 }
-for (const tool of ['gprbuild', 'gnatformat', 'gnatcheck', 'gnatprove', 'timeout']) {
+for (const tool of ['gprbuild', 'gnatformat', 'gnatprove', 'timeout']) {
   test(`Given failing ${tool}, when Ada steps run, then the gate fails`, () => {
     const result = adaCase(undefined, tool);
     assert.equal(result.status, 9, result.stdout + result.stderr);
@@ -446,3 +446,38 @@ test('Given clean Ada sources, when a build leaves a file, then the gate fails',
   assert.match(result.stderr, /Ada build changed ada\//);
   assert.doesNotMatch(result.stdout, /GATE GREEN/);
 });
+
+function adaLintCase(status) {
+  return sandbox((root) => {
+    mkdirSync(join(root, 'ada'));
+    writeFileSync(join(root, 'tools/lint.sh'),
+      readFileSync(new URL('../../tools/lint.sh', import.meta.url), 'utf8'));
+    for (const command of ['mktemp', 'rm', 'grep', 'cat', 'touch']) {
+      symlinkSync(`/usr/bin/${command}`, join(root, 'bin', command));
+    }
+    if (status !== undefined) {
+      writeFileSync(join(root, 'bin/gnatcheck'), `#!/bin/sh\nexit ${status}\n`, { mode: 0o755 });
+    }
+    return spawnSync('/bin/sh', ['tools/lint.sh', 'ada'], {
+      cwd: root, encoding: 'utf8', timeout: 5000,
+      env: { HOME: root, PATH: join(root, 'bin') },
+    });
+  });
+}
+
+for (const [name, toolStatus, expected] of [
+  ['missing', undefined, 1],
+  ['failing', 9, 1],
+  ['successful', 0, 0],
+]) {
+  test(`Given ${name} gnatcheck, when the Ada lint script runs, then it exits ${expected}`, () => {
+    const result = adaLintCase(toolStatus);
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, expected, result.stdout + result.stderr);
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED/);
+    assert.match(result.stdout, /lint: ada is done/);
+    if (expected === 1) assert.match(result.stdout, /lint: ada has findings/);
+    else assert.doesNotMatch(result.stdout, /has findings/);
+    if (toolStatus === undefined) assert.match(result.stdout, /gnatcheck: not found/);
+  });
+}
