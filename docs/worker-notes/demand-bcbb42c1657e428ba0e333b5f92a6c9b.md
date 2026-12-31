@@ -3,3 +3,4 @@ Preserve the existing assistant metadata and checker behavior.
 Run focused Python tests, lint, and assistant gate steps; the factory runs the full gate.
 Reproduced checker type and refurb findings; replaced callbacks and dict merge with standard operators and narrowed optional loader and record conversion.
 Installed-wheel resource and assistant contract tests passed. Pyright needed an explicit named-tuple dictionary result type; added the cast without changing runtime behavior.
+Final checks: Ruff check and format, Pyright (zero errors), and Refurb passed. Checker and self-test cover 64 functions and 50 questions; source-package and installed-wheel assistant tests each pass. Full gate is reserved for factory validation.
