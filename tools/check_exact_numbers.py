@@ -1,4 +1,4 @@
-# Exact numbers use integer fractions; cited marks data, exact-ok marks limits or tables.
+# Exact: integer fractions; cited[-begin/-end]: source; exact-ok[-begin/-end]: limit/table reason.
 """Check scoped Rust decimal literals without rounding their decimal values."""
 
 from __future__ import annotations
@@ -164,6 +164,7 @@ def passing_cases() -> tuple[str, ...]:
     """Return accepted syntax, marks, exclusions and binary rational values."""
     return (
         "1.0 / 3.0",
+        "fn f() {\n1.0 / 3.0;\n}",
         "0.5 + 1.5 + 0.125 + 1e3 + 1e0 + 2.0e1",
         "0.1; // cited: Smith 1990",
         "// cited-begin: Smith 1990\n0.1\n0.2\n// cited-end",
