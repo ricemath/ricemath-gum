@@ -25,7 +25,8 @@ struct Sandbox {
 
 impl Sandbox {
     fn new(name: &str, script: &Path) -> Sandbox {
-        let root = std::env::temp_dir().join(format!("ricemath-lint-{}-{name}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("ricemath-lint-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let repo = root.join("repo");
         let bin = root.join("bin");
@@ -40,7 +41,11 @@ impl Sandbox {
         // The false linters: each one exits 1 when the file named in LINT_RED exists in the folder of the run.
         for tool in ["perlcritic", "podchecker", "mh_lint", "mh_style"] {
             let file = bin.join(tool);
-            fs::write(&file, format!("#!/bin/sh\nexit $(test -e \"$PWD/red-{tool}\" && echo 1 || echo 0)\n")).unwrap();
+            fs::write(
+                &file,
+                format!("#!/bin/sh\nexit $(test -e \"$PWD/red-{tool}\" && echo 1 || echo 0)\n"),
+            )
+            .unwrap();
             fs::set_permissions(&file, fs::Permissions::from_mode(0o755)).unwrap();
         }
         let sandbox = Sandbox { root, repo, bin };
@@ -82,7 +87,11 @@ impl Drop for Sandbox {
 }
 
 fn text(out: &Output) -> String {
-    format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr))
+    format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    )
 }
 
 #[test]
@@ -104,7 +113,11 @@ fn a_new_file_lints_only_its_language() {
     assert!(text(&out).contains("lint: perl is done"), "{}", text(&out));
     assert!(!text(&out).contains("matlab"), "{}", text(&out));
     let list = sb.run(&["--list"]);
-    assert!(text(&list).contains("matlab") && text(&list).contains("perl"), "{}", text(&list));
+    assert!(
+        text(&list).contains("matlab") && text(&list).contains("perl"),
+        "{}",
+        text(&list)
+    );
 }
 
 #[test]
@@ -114,7 +127,11 @@ fn a_finding_exits_1_and_names_the_language() {
     fs::write(sb.repo.join("red-mh_lint"), "").unwrap();
     let out = sb.run(&["--all"]);
     assert_eq!(out.status.code(), Some(1), "{}", text(&out));
-    assert!(text(&out).contains("lint: matlab has findings"), "{}", text(&out));
+    assert!(
+        text(&out).contains("lint: matlab has findings"),
+        "{}",
+        text(&out)
+    );
     assert!(text(&out).contains("lint: perl is done"), "{}", text(&out));
 }
 
@@ -125,5 +142,9 @@ fn a_missing_tool_is_an_error() {
     fs::remove_file(sb.bin.join("mh_lint")).unwrap();
     let out = sb.run(&["matlab"]);
     assert_eq!(out.status.code(), Some(1), "{}", text(&out));
-    assert!(text(&out).contains("lint: matlab has findings"), "{}", text(&out));
+    assert!(
+        text(&out).contains("lint: matlab has findings"),
+        "{}",
+        text(&out)
+    );
 }
