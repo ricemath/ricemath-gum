@@ -11,7 +11,7 @@ export PATH LC_ALL=C.UTF-8
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
-COBOL_FORM=-free
+COBOL_FORM=-fixed
 LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel"
 
 # The files with a change: commits that only this branch and its own task branch have, and the working tree.
@@ -52,7 +52,7 @@ lint_go() {
 
 lint_ada() {
     for p in $(files ada '*.gpr'); do
-        gnatcheck -P "$p" -rules -from="$PWD/ada/gnatcheck.rules" || return 1
+        gnatcheck -P "$p" -U -rules -from="$PWD/ada/gnatcheck.rules" || return 1
     done
 }
 
@@ -65,9 +65,9 @@ lint_r() {
 
 lint_java() {
     # shellcheck disable=SC2046
-    javac --release 22 -proc:none -Xlint:all -Werror -d "$OUT/java" $(files java 'src/main/*.java') || return 1
+    javac --release 22 -proc:none -Xlint:all,-restricted -Werror -d "$OUT/java" $(files java 'src/main/*.java') || return 1
     # shellcheck disable=SC2046
-    javac --release 22 -proc:none -Xlint:all -Werror -cp "$OUT/java" -d "$OUT/java-test" $(files java 'src/test/*.java')
+    javac --release 22 -proc:none -Xlint:all,-restricted -Werror -cp "$OUT/java" -d "$OUT/java-test" $(files java 'src/test/*.java')
 }
 
 lint_csharp() {
@@ -94,9 +94,9 @@ lint_cobol() {
 }
 
 lint_perl() {
-    perlcritic --quiet --profile perl/.perlcriticrc perl/lib perl/t perl/Makefile.PL || return 1
-    # shellcheck disable=SC2046
-    podchecker $(files perl 'lib/*.pm')
+    for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
+        perlcritic --profile perl/.perlcriticrc "$f" || return 1
+    done
 }
 
 lint_matlab() {

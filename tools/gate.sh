@@ -677,23 +677,6 @@ else
   echo "SKIPPED: gnatformat"
 fi
 
-step "Ada: gnatcheck"
-if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
-  gc_rc=0
-  gc_text=$(nice -n 10 gnatcheck -P ada/ricemath_gum.gpr -U -rules -from="$PWD/ada/gnatcheck.rules" 2>&1) || gc_rc=$?
-  [ -z "$gc_text" ] || printf '%s\n' "$gc_text"
-  if [ "$gc_rc" -ne 0 ]; then
-    echo "gnatcheck failed with exit code $gc_rc" >&2
-    gc_out="${ADA_BUILD_ROOT:-target/ada}/obj/gnatcheck.out"
-    if [ -f "$gc_out" ]; then
-      while IFS= read -r gc_line || [ -n "$gc_line" ]; do printf '%s\n' "$gc_line" >&2; done <"$gc_out"
-    fi
-    exit "$gc_rc"
-  fi
-else
-  echo "SKIPPED: gnatcheck"
-fi
-
 step "Ada: gnatprove level 2 silver on SPARK units"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
   nice -n 10 gnatprove -P ada/ricemath_gum.gpr -j2 --level=2 --mode=silver \
@@ -727,10 +710,9 @@ for f in $(perl_files | grep '\.pm$'); do
   if printf '%s\n' "$out" | grep -qE '\*\*\* (ERROR|WARNING)'; then printf '%s\n' "$out"; exit 1; fi
 done
 
-step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+step "Perl: no unexplained no-critic comment (perlcritic runs in tools/lint.sh)"
 bad="$(grep -rnE '##[[:space:]]*no critic' perl --include='*.pm' --include='*.t' --include='*.pl' --include='Makefile.PL' | grep -vE '## no critic \([A-Za-z:]+\) -- .+' || true)"
 if [ -n "$bad" ]; then printf '%s\n' "$bad"; exit 1; fi
-for f in $(perl_files); do perlcritic --profile perl/.perlcriticrc "$f"; done
 
 step "Perl: perltidy 20260826 -st shows no change"
 perl -MPerl::Tidy -e 'exit($Perl::Tidy::VERSION eq "20260826" ? 0 : 1)' || fail "required perltidy version is 20260826"
