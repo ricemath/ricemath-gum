@@ -9,10 +9,14 @@ const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8
 const tools = `c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports
   golangci-lint gfortran fpm mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic
   perltidy podchecker prove python3 ruff rustup staticcheck tsc wine
-  x86_64-w64-mingw32-gcc eslint prettier`.split(/\s+/);
-// These Ada gate steps remain optional; tools/lint.sh requires gnatcheck.
-const optionalAdaTools = ['gnatformat', 'gnatprove'];
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+  x86_64-w64-mingw32-gcc eslint prettier qemu-aarch64 aarch64-linux-gnu-gcc
+  gprbuild gprls gnatcheck gnatformat gnatprove java javac jar dotnet R Rscript
+  maturin gofmt kotlinc php swift checkbashisms unshare pkg-config nm make rustc
+  bash sh git find sort awk grep sed diff cmp tar gzip stat readlink timeout nice
+  mkdir mktemp cp mv rm cat ls head tail tee touch cut basename dirname env`.split(/\s+/);
+// The gate requires every Ada check.
+const adaTools = ['gnatformat', 'gnatprove'];
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 
 function sandbox(run) {
   const root = mkdtempSync(join(tmpdir(), 'gum-gate-'));
@@ -27,10 +31,10 @@ function sandbox(run) {
   }
 }
 
-function prerequisiteCase({ missing, absentTarget, rustupFails, module, component, packageName, allPresent } = {}) {
+function prerequisiteCase({ missing, absentTarget, rustupFails, module, component, packageName, missingMany = [], allPresent } = {}) {
   return sandbox((root) => {
     for (const tool of tools) {
-      if (tool === missing) continue;
+      if (tool === missing || missingMany.includes(tool) || tool === 'dirname') continue;
       let body = 'exit 0';
       if (tool === 'cargo') body = allPresent
         ? `if [ "$2" = --version ]; then exit 0; fi; echo 'unexpected cargo invocation' >&2; exit 73`
@@ -60,14 +64,14 @@ function failed(result, message) {
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
-for (const tool of tools) {
+for (const tool of tools.filter((name) => name !== 'dirname')) {
   test(`Given missing ${tool}, when gate runs, then prerequisites fail before cargo`, () => {
-    failed(prerequisiteCase({ missing: tool }), `required tool ${tool} is not installed`);
+    failed(prerequisiteCase({ missing: tool }), `MISSING TOOL: ${tool}`);
   });
 }
 for (const target of targets) {
   test(`Given missing ${target}, when gate runs, then target prerequisite fails`, () => {
-    failed(prerequisiteCase({ absentTarget: target }), `required Rust target ${target} is not installed (rustup target add ${target})`);
+    failed(prerequisiteCase({ absentTarget: target }), `MISSING TOOL: Rust target ${target}`);
   });
 }
 test('Given failing rustup, when gate runs, then listing error is reported', () => {
@@ -75,17 +79,17 @@ test('Given failing rustup, when gate runs, then listing error is reported', () 
 });
 for (const [module, message] of [['perl', 'Perl module Test2::V0'], ['python', 'Python module pytest']]) {
   test(`Given missing ${module} module, when gate runs, then module prerequisite fails`, () => {
-    failed(prerequisiteCase({ module }), `required ${message} is missing`);
+    failed(prerequisiteCase({ module }), `MISSING TOOL: ${message}`);
   });
 }
 for (const packageName of ['@types/node', 'typescript-eslint']) {
   test(`Given missing ${packageName}, when gate runs, then package prerequisite fails`, () => {
-    failed(prerequisiteCase({ packageName }), `required JavaScript package ${packageName} is not installed`);
+    failed(prerequisiteCase({ packageName }), `MISSING TOOL: JavaScript package ${packageName}`);
   });
 }
 for (const component of ['rustfmt', 'clippy']) {
   test(`Given missing ${component}, when gate runs, then component prerequisite fails`, () => {
-    failed(prerequisiteCase({ component }), `required Rust component ${component} is not installed`);
+    failed(prerequisiteCase({ component }), `MISSING TOOL: Rust component ${component}`);
   });
 }
 
@@ -126,13 +130,18 @@ test('Given all prerequisites, when gate runs, then it reaches cargo checks', ()
   assert.doesNotMatch(result.stderr, /gate: ERROR/);
 });
 
-test('Given gate steps, when optional paths are inspected, then only repository files and Ada tools permit skips', () => {
-  const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 6 + optionalAdaTools.length);
-  for (const line of skips) {
-    assert.match(line, /SKIPPED: (?:no C files|no C smoke test or no C shared library|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|(?:gnatformat|gnatprove)"$)/);
+test('Given gate scripts, when skip paths are inspected, then no missing tool can skip', () => {
+  assert.doesNotMatch(gate, /SKIPPED/);
+  for (const path of ['kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh']) {
+    assert.doesNotMatch(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'), /SKIPPED/);
   }
-  assert.doesNotMatch(gate, /\b(?:have|have_go|xll_ready)\b|rustup target list.*grep|CGO_ENABLED=0 go test/);
+});
+
+test('Given several missing tools, when gate starts, then it names all before any step', () => {
+  const result = prerequisiteCase({ missingMany: ['gcc', 'maturin', 'gnatcheck'] });
+  failed(result, 'MISSING TOOL: gcc');
+  for (const tool of ['maturin', 'gnatcheck']) assert.ok(result.stderr.includes(`MISSING TOOL: ${tool}`));
+  assert.doesNotMatch(result.stdout, /== /);
 });
 
 function releaseCase(change = (citation, zenodo) => [citation, zenodo]) {
@@ -406,7 +415,7 @@ function adaCase(missing, failure, treeChanged = false) {
     const end = gate.indexOf('perl_files()', start);
     assert.ok(start >= 0 && end > start);
     return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c',
-      `step() { :; }\n${gate.slice(start, end)}\necho "GATE GREEN"`], {
+      `step() { :; }\n${gate.slice(gate.indexOf("fail()"), gate.indexOf("\nfor tool"))}\n${gate.slice(start, end)}\necho "GATE GREEN"`], {
       cwd: root, encoding: 'utf8', timeout: 5000,
       env: { HOME: root, PATH: join(root, 'bin') },
     });
@@ -425,11 +434,12 @@ test('Given gprbuild and no AUnit, when Ada steps run, then the gate fails and n
   assert.match(result.stderr, /AUnit/);
   assert.doesNotMatch(result.stdout, /GATE GREEN/);
 });
-for (const tool of optionalAdaTools) {
-  test(`Given missing ${tool}, when Ada steps run, then only that step skips`, () => {
+for (const tool of adaTools) {
+  test(`Given missing ${tool}, when Ada steps run, then the gate fails and names the tool`, () => {
     const result = adaCase(tool);
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.equal(result.stdout, `SKIPPED: ${tool}\nGATE GREEN\n`);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, new RegExp(`MISSING TOOL: ${tool}`));
+    assert.doesNotMatch(result.stdout, /GATE GREEN/);
   });
 }
 for (const tool of ['gprbuild', 'gnatformat', 'gnatprove', 'timeout']) {
