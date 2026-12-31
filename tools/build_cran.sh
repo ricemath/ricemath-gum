@@ -6,6 +6,7 @@
 # give the same bytes.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+ROOT="$PWD"
 export PATH="$HOME/.cargo/bin:$PATH:$HOME/.local/rlang/bin"
 export CARGO_NET_OFFLINE=true
 OUT="${1:-target/cran}"
@@ -45,6 +46,9 @@ cp -r capi/src capi/include capi/Cargo.toml capi/build.rs "$RUST/capi/"
   cd "$RUST"
   mkdir -p .cargo
   cargo vendor --offline --locked vendor >.cargo/config.toml
+  # Path patches are not included by cargo vendor, so carry the checked local dependency too.
+  mkdir -p vendor/generated
+  cp -r "$ROOT/vendor/generated/num-core" vendor/generated/num-core
   # Keep the source-replacement text of cargo vendor, with the folder of the vendored crates.
   find vendor -type f -name '.cargo-ok' -delete
   find . -exec touch -h -d "@$STAMP" {} +
