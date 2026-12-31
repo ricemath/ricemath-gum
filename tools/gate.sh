@@ -306,10 +306,13 @@ import tarfile
 import tempfile
 
 root = os.getcwd()
+# The offline index does not list ricemath-core 0.1.3: the checked copy of the shared number crate
+# gives the patch (the [patch.crates-io] table of the repository is not in the package).
+patch_config = f"patch.crates-io.ricemath-core.path='{root}/vendor/generated/num-core'"
 for old in glob.glob("target/package/ricemath-gum-*.crate"):
     os.unlink(old)
 result = subprocess.run(
-    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline", "--config", patch_config],
     capture_output=True, text=True, check=False,
 )
 if result.returncode != 0:
@@ -338,7 +341,7 @@ try:
     env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=os.path.join(root, "target", "package-test"))
     env.setdefault("HOME", os.path.expanduser("~"))
     run = subprocess.run(
-        ["cargo", "test", "--offline"], cwd=package_dir, env=env,
+        ["cargo", "test", "--offline", "--config", patch_config], cwd=package_dir, env=env,
         capture_output=True, text=True, check=False,
     )
     if run.returncode != 0:

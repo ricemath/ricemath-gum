@@ -13,6 +13,8 @@
 //! functions are generic over the sealed trait [`Float`]; a measurement model is written once,
 //! generic over [`Scalar`] (trait [`Model`]).
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The crate is unit-neutral: an uncertainty has the unit of its quantity, and a sensitivity
 //! coefficient has the unit of the output divided by the unit of the input.
 //!
@@ -50,6 +52,7 @@
 
 mod error;
 mod float;
+mod number;
 mod scalar;
 #[cfg(feature = "simd")]
 #[cfg_attr(
@@ -79,6 +82,7 @@ pub mod welch;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use scalar::{Model, Scalar};
 
 // Public functions and types are also available at the crate root.
