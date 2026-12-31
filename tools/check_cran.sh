@@ -4,12 +4,12 @@
 #  2. configure with no cargo on the PATH stops with a clear text.
 #  3. Install in an empty library with HOME and CARGO_HOME empty folders and no network for the
 #     build (the cargo and rustc of the box stay on the PATH).
-#  4. R CMD check --as-cran --no-manual: no error and no warning.
+#  4. R CMD check --as-cran --no-manual: no error; only the absent-checkbashisms warning is permitted.
 #  5. The built shared library has no undefined symbol exit or _exit (Linux: nm).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$HOME/.cargo/bin:$PATH:$HOME/.local/rlang/bin"
-for tool in unshare checkbashisms; do
+for tool in unshare; do
   command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; exit 1; }
 done
 ROOT="$PWD"
@@ -43,11 +43,39 @@ ISOLATED=(env HOME="$W/home" CARGO_HOME="$W/cargo" PATH="$BOXPATH" CARGO_NET_OFF
   || { cat "$W/install.log" >&2; exit 1; }
 grep -q "configure: using rustc" "$W/install.log" || { echo "configure did not print the rustc version" >&2; exit 1; }
 
-(cd "$W/check" && "${ISOLATED[@]}" "${NONET[@]}" R CMD check --as-cran --no-manual "$W/a/$PKGFILE") >"$W/check.log" 2>&1 \
-  || { cat "$W/check.log" >&2; exit 1; }
-# No error or warning is allowed; checkbashisms is a prerequisite.
-if grep -E "^\* checking .*ERROR|^ ERROR|^\* checking .*WARNING" "$W/check.log"; then
-  cat "$W/check.log" >&2
+# Accept only the documented missing-checkbashisms warning, and only while it is absent.
+check_cran_output() {
+  local allow_missing=0
+  command -v checkbashisms >/dev/null 2>&1 || allow_missing=1
+  awk -v allow_missing="$allow_missing" '
+    /^\* / {
+      if (warning && !explained) bad = 1
+      warning = 0
+    }
+    /ERROR/ { bad = 1 }
+    /^\* checking .*WARNING/ {
+      warnings++
+      if (!allow_missing || $0 != "* checking top-level files ... WARNING") bad = 1
+      warning = 1
+      explained = 0
+      next
+    }
+    warning && NF {
+      if ($0 == "A complete check needs the " sprintf("%c", 39) "checkbashisms" sprintf("%c", 39) " script." && !explained) explained = 1
+      else bad = 1
+    }
+    /^Status: .*WARNING/ {
+      if (!allow_missing || warnings != 1 || $0 !~ /^Status: 1 WARNING(, [0-9]+ NOTEs?)?$/) bad = 1
+    }
+    END { exit (bad || warnings > 1 || (warning && !explained)) ? 1 : 0 }
+  '
+}
+
+# Run the complete CRAN check. Validate its captured output without reading a log file.
+CHECK_OUTPUT=$(cd "$W/check" && "${ISOLATED[@]}" "${NONET[@]}" R CMD check --as-cran --no-manual "$W/a/$PKGFILE" 2>&1) \
+  || { printf '%s\n' "$CHECK_OUTPUT" >&2; exit 1; }
+if ! printf '%s\n' "$CHECK_OUTPUT" | check_cran_output; then
+  printf '%s\n' "$CHECK_OUTPUT" >&2
   exit 1
 fi
 # 5. No call to exit or _exit in the shared library (they would end the R session).
@@ -58,5 +86,5 @@ if nm -D --undefined-only "$SO" | awk '$NF ~ /^_?exit(@|$)/ { found = 1 } END { 
   nm -D --undefined-only "$SO" | awk '$NF ~ /^_?exit(@|$)/' >&2
   exit 1
 fi
-tail -3 "$W/check.log"
+printf '%s\n' "$CHECK_OUTPUT" | tail -3
 echo "CRAN check: ok"

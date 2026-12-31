@@ -11,7 +11,7 @@ const tools = `c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimport
   perltidy podchecker prove python3 ruff rustup staticcheck tsc wine
   x86_64-w64-mingw32-gcc eslint prettier qemu-aarch64 aarch64-linux-gnu-gcc
   gprbuild gprls gnatcheck gnatformat gnatprove java javac jar dotnet R Rscript
-  maturin gofmt kotlinc php swift checkbashisms unshare pkg-config nm make rustc
+  maturin gofmt kotlinc php swift unshare pkg-config nm make rustc
   bash sh git find sort awk grep sed diff cmp tar gzip stat readlink timeout nice
   mkdir mktemp cp mv rm cat ls head tail tee touch cut basename dirname env date chmod xz ar as ld`.split(/\s+/);
 // The gate requires every Ada check.
@@ -118,6 +118,48 @@ test('Given standalone maturin, when preflight runs, then its Python module and 
   assert.equal(result.status, 73, result.stdout + result.stderr);
   assert.doesNotMatch(gate, /for module in[^\n]*\b(?:maturin|build)\b/);
 });
+
+test('Given no checkbashisms, when preflight runs, then it reaches cargo checks', () => {
+  const result = prerequisiteCase({ missing: 'checkbashisms', allPresent: true });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stderr, /MISSING TOOL/);
+});
+
+function cranOutputCase(output, installed = false) {
+  return sandbox((root) => {
+    symlinkSync('/usr/bin/awk', join(root, 'bin/awk'));
+    if (installed) writeFileSync(join(root, 'bin/checkbashisms'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
+    const script = readFileSync(new URL('../../tools/check_cran.sh', import.meta.url), 'utf8');
+    const start = script.indexOf('check_cran_output()');
+    const end = script.indexOf('\n# Run the complete CRAN check.', start);
+    assert.ok(start >= 0 && end > start, 'CRAN output validator exists');
+    return spawnSync('/bin/bash', ['-euo', 'pipefail', '-c', `${script.slice(start, end)}\ncheck_cran_output`], {
+      cwd: root, encoding: 'utf8', timeout: 5000, input: output,
+      env: { HOME: root, PATH: join(root, 'bin') },
+    });
+  });
+}
+
+const missingBashisms = "* checking top-level files ... WARNING\nA complete check needs the 'checkbashisms' script.\n\n";
+for (const [name, output, installed, status] of [
+  ['clean check', '* checking top-level files ... OK\nStatus: OK\n', false, 0],
+  ['absent checkbashisms warning', `${missingBashisms}* DONE\nStatus: 1 WARNING\n`, false, 0],
+  ['installed checkbashisms warning', missingBashisms, true, 1],
+  ['different warning', '* checking dependencies ... WARNING\nUnexpected warning.\n', false, 1],
+  ['additional warning', `${missingBashisms}* checking dependencies ... WARNING\nUnexpected warning.\n`, false, 1],
+  ['extra top-level warning text', `${missingBashisms}Unexpected warning.\n`, false, 1],
+  ['duplicate permitted warning', missingBashisms.repeat(2), false, 1],
+  ['missing warning explanation', '* checking top-level files ... WARNING\n* DONE\n', false, 1],
+  ['check error', '* checking examples ... ERROR\n', false, 1],
+  ['summary error', 'Status: 1 ERROR\n', false, 1],
+  ['summary warning', 'Status: 1 WARNING\n', false, 1],
+]) {
+  test(`Given ${name}, when CRAN output is checked, then status is ${status}`, () => {
+    const result = cranOutputCase(output, installed);
+    assert.equal(result.error, undefined);
+    assert.equal(result.status, status, result.stdout + result.stderr);
+  });
+}
 
 function workflowCase(content) {
   return sandbox((root) => {

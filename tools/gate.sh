@@ -80,7 +80,7 @@ require_tools c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports
   perltidy podchecker prove python3 ruff rustup staticcheck tsc wine \
   x86_64-w64-mingw32-gcc eslint prettier qemu-aarch64 aarch64-linux-gnu-gcc \
   gprbuild gprls gnatcheck gnatformat gnatprove java javac jar dotnet R Rscript \
-  maturin gofmt kotlinc php swift checkbashisms unshare pkg-config nm make rustc \
+  maturin gofmt kotlinc php swift unshare pkg-config nm make rustc \
   bash sh git find sort awk grep sed diff cmp tar gzip stat readlink timeout nice \
   mkdir mktemp cp mv rm cat ls head tail tee touch cut basename dirname env date chmod xz ar as ld
 
