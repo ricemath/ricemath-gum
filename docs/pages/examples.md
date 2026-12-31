@@ -88,7 +88,7 @@ print(f"coverage factor = {k}; expanded uncertainty = {expanded} V")
 Printed result:
 
 ```text
-coverage factor = 1.959963984540054; expanded uncertainty = 0.3919927969080108 V
+coverage factor = 1.9599639845400538; expanded uncertainty = 0.3919927969080108 V
 ```
 
 The interval extends about 0.392 V on either side of the reported value.

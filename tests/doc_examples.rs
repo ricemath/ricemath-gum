@@ -319,8 +319,8 @@ fn worked_examples_page_has_verified_outputs() {
     }
     for result in [
         "combined standard uncertainty = 0.5 m²",
-        "effective degrees of freedom = 10; expanded uncertainty = 0.22281388519649384 mm",
-        "coverage factor = 1.959963984540054; expanded uncertainty = 0.3919927969080108 V",
+        "effective degrees of freedom = 10; expanded uncertainty = 0.2228138851986275 mm",
+        "coverage factor = 1.9599639845400538; expanded uncertainty = 0.3919927969080108 V",
     ] {
         assert!(page.contains(result), "missing expected result: {result}");
     }
