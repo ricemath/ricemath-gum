@@ -27,6 +27,8 @@ It uses the GUM (JCGM 100), the Welch-Satterthwaite formula and the Monte Carlo 
 
 ## Install
 
+See [worked examples](docs/pages/examples.md) for measurement tasks and results.
+
 Run this command in your project:
 
 ```sh
