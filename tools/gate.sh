@@ -487,6 +487,9 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-gum-capi
 mkdir -p target/capi
 
+step "C library: the exported names are the names of the header"
+python3 -I tools/check_language_functions.py --exports target/release/libricemath_gum_capi.so
+
 step "Java gate rejects compile errors and warnings; pages link to Java"
 node --test tests/gate-java.mjs
 
