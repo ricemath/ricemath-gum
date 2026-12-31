@@ -15,7 +15,7 @@
    Do not write code of another uncertainty or statistics library (for example the Python packages
    `uncertainties` and `scipy.stats`) from memory. scipy was called for route X values only; its code was
    not read.
-4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
+4. Dependencies of the library: `libm` only (owner decision 2026-11-28), and the shared number crate (alias `num_core`), whose checked copy is in vendor/generated/num-core/. No other dependency, no
    dev-dependency and no other ricemath crate (also not `ricemath-uncertain`) without the owner's
    approval. Tests may call `libm`.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of

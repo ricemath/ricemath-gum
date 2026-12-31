@@ -81,8 +81,8 @@ pub mod summary;
 pub mod welch;
 
 pub use error::Error;
-pub use number::{ExactNumber, Fraction};
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use scalar::{Model, Scalar};
 
 // Public functions and types are also available at the crate root.
