@@ -23,6 +23,7 @@ class AssistantTests(unittest.TestCase):
             "check_assistant", ROOT / "tools/check_assistant.py"
         )
         assert spec is not None
+        assert spec.loader is not None
         checker = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(checker)
         package = __import__("pyrmathgum")

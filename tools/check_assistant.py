@@ -13,6 +13,7 @@ import re
 import sys
 import typing
 from collections.abc import Callable
+from operator import itemgetter
 from pathlib import Path
 from types import ModuleType
 
@@ -65,9 +66,9 @@ def public(package: ModuleType) -> dict[str, Function]:
 def model_callback(name: str) -> Function:
     """Select a fixed identity example; never evaluate code from JSON."""
     callbacks = {
-        "identity": lambda x: x[0],
+        "identity": itemgetter(0),
         "dual_identity": lambda x: (x[0], [x[1]]),
-        "jet_identity": lambda x: (x[0], x[1:10]),
+        "jet_identity": itemgetter(0, slice(1, 10)),
     }
     return callbacks[name]
 
@@ -94,8 +95,10 @@ def build(kind: object, value: object) -> object:
 
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    asdict = getattr(value, "_asdict", None)
+    if callable(asdict):
+        record = typing.cast("dict[str, object]", asdict())
+        return {k: simple(v) for k, v in record.items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
@@ -129,7 +132,7 @@ def run(function: Function, entry: Entry) -> object:
     buffers = {x["name"]: simple(built[x["name"]]) for x in entry["outputs"] if x["name"] in built}
     if buffers and not fields:
         return buffers
-    return {"return": result, **buffers} if buffers else result
+    return {"return": result} | buffers if buffers else result
 
 
 def search(entries: list[Entry], question: str) -> list[str]:
