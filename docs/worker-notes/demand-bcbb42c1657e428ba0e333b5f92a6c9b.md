@@ -6,3 +6,4 @@ Confirmed no assistant files; empty CodeGraph index. Inspecting generated Python
 C library built successfully. Adapting supplied checker for native callable discovery, callback/record examples, and documented withdrawn error.
 - 2026-12-31T15:39:17Z launcher: no commit for 60 s; 275 s elapsed. Files changed so far: docs/worker-notes/demand-bcbb42c1657e428ba0e333b5f92a6c9b.md, python/tests/test_assistant.py, tools/check_assistant.py.
 - 2026-12-31T15:40:17Z launcher: no commit for 60 s; 335 s elapsed. Files changed so far: docs/worker-notes/demand-bcbb42c1657e428ba0e333b5f92a6c9b.md, python/tests/test_assistant.py, tools/check_assistant.py.
+- 2026-12-31T15:41:18Z launcher: no commit for 60 s; 396 s elapsed. Files changed so far: docs/worker-notes/demand-bcbb42c1657e428ba0e333b5f92a6c9b.md, python/tests/test_assistant.py, tools/check_assistant.py.
