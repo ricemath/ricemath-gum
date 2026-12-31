@@ -306,6 +306,59 @@ fn guide_index_covers_readme_tasks_and_questions() {
 }
 
 #[test]
+fn worked_examples_page_has_verified_outputs() {
+    // Given worked examples, when the page contract runs, then every printed result matches the checked cases.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let pages = root.join("docs/pages");
+    if !pages.is_dir() {
+        eprintln!(
+            "worked examples page check skipped: docs/pages/ is absent from the packaged crate"
+        );
+        return;
+    }
+    let page = std::fs::read_to_string(pages.join("examples.md"))
+        .expect("worked examples page is missing from docs/");
+    for heading in [
+        "## Estimate uncertainty in a rectangular plate area",
+        "## Check a calibration result with finite degrees of freedom",
+        "## Find a voltage limit for a 95 percent normal interval",
+    ] {
+        assert!(page.contains(heading), "missing example: {heading}");
+    }
+    for result in [
+        "combined standard uncertainty = 0.5 m²",
+        "effective degrees of freedom = 10; expanded uncertainty = 0.2228138851986275 mm",
+        "coverage factor = 1.9599639845400538; expanded uncertainty = 0.3919927969080108 V",
+    ] {
+        assert!(page.contains(result), "missing expected result: {result}");
+    }
+    let uc = ricemath_gum::combined_standard_uncertainty(&[3.0_f64, 2.0], &[0.1, 0.2]).unwrap();
+    let area_result = format!("combined standard uncertainty = {uc} m²");
+    assert!(
+        page.contains(&area_result),
+        "wrong area result: {area_result}"
+    );
+
+    let effective =
+        ricemath_gum::effective_degrees_of_freedom(&[1.0_f64], &[0.1], &[10.0]).unwrap();
+    let expanded = ricemath_gum::expanded_uncertainty(0.1_f64, 0.95, effective).unwrap();
+    let calibration_result =
+        format!("effective degrees of freedom = {effective}; expanded uncertainty = {expanded} mm");
+    assert!(
+        page.contains(&calibration_result),
+        "wrong calibration result: {calibration_result}"
+    );
+
+    let k = ricemath_gum::coverage_factor(0.95_f64, f64::INFINITY).unwrap();
+    let expanded = ricemath_gum::expanded_uncertainty(0.2_f64, 0.95, f64::INFINITY).unwrap();
+    let voltage_result = format!("coverage factor = {k}; expanded uncertainty = {expanded} V");
+    assert!(
+        page.contains(&voltage_result),
+        "wrong voltage result: {voltage_result}"
+    );
+}
+
+#[test]
 fn measurement_uncertainty_budget_block_1() -> Result<(), ricemath_gum::Error> {
     fn main() -> Result<(), ricemath_gum::Error> {
         use ricemath_gum::{Dual, Model, Scalar, uncertainty_budget};
