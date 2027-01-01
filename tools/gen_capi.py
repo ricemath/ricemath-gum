@@ -50,10 +50,42 @@ def core_contract(name: str) -> str:
                 " * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).\n"
                 f" * Citation: {sections['Citation']}\n"
                 f" * Precision: {sections['Precision']}\n"
-                f" * Example: (void)&{name}; (C99 declaration access).\n"
+                f" * Example: capi/tests/sverif_runtime.c calls {name} with valid inputs and checks success.\n"
                 " * Compile: capi/tests/sverif_contracts.c.\n"
                 " */\n")
     return ""
+
+
+def binding_contract(name: str) -> str:
+    """Describe non-numerical ABI items and the units of their nested members."""
+    if name.startswith("RM_GUM_"):
+        units = "Dimensionless status, tag, bit mask or maximum input count; exact integer."
+        domain = "Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble."
+    elif "distribution" in name:
+        units = "a/b/c have input units except Student t c (dimensionless degrees of freedom); kind is dimensionless."
+        domain = "Normal a finite, b >= 0; rectangular/arcsine finite a < b; triangular finite a <= b <= c and a < c; t finite a, b >= 0, c > 0. Sampling validates in field order."
+    elif "error_detail" in name:
+        units = "code, set, expected/found counts and index are dimensionless; expected_value/found_value follow the offending input unit. field/reason are text."
+        domain = "Caller-owned writable detail, or null; only set-marked numeric fields valid. Calls overwrite detail on success or failure; field/reason are NUL-terminated."
+    elif "mc_summary" in name:
+        units = "mean, standard_uncertainty and all interval endpoints have model output units."
+        domain = "Returned on success; finite mean, nonnegative deviation, ordered endpoints. Caller owns writable disjoint storage; numerical errors preserve the output record."
+    elif "mc_result" in name:
+        units = "summary and numerical_tolerance have output units; trials/batches are dimensionless counts."
+        domain = "Adaptive success returns summary, positive tolerance and at least two batches. Caller owns writable disjoint storage; errors preserve the result record."
+    elif "random_fn" in name:
+        units = "Uniform dimensionless 64-bit word; context is opaque."
+        domain = "Non-null callback, callable with its context (null context allowed); must not unwind. May advance caller state; cannot retain or alias library buffers."
+    elif "model_fn" in name or "taylor_fn" in name:
+        units = "x has input units; return value has output units; Taylor coefficients have output units divided by powers of differentiated input units."
+        domain = "Non-null callback; x readable for n values (Taylor: flattened stride 2/10, output 1/9 nonconstant coefficients). Context may be null; no unwinding, pointer retention or buffer aliasing. Nonfinite results cause numerical errors."
+    else:
+        units = "Dimensionless status classification or static version/name text."
+        domain = "error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8."
+    precision = "Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix)."
+    return (f"/* Binding contract: {name}\n * Units: {units}\n * Domain/mutation/errors: {domain}\n"
+            " * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.\n"
+            f" * Precision: {precision}\n * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).\n */\n")
 
 
 class Generator:
@@ -162,7 +194,7 @@ class Generator:
         """Render a declaration and enforce the shared final detail argument."""
         fields = [field.strip() for field in args.split(",") if field.strip()]
         params = ", ".join(self.declaration(field, suffix) for field in fields) or "void"
-        return core_contract(name) + self.declaration(f"{name}: {returns}", suffix) + f"({params});"
+        return (core_contract(name) or binding_contract(name)) + self.declaration(f"{name}: {returns}", suffix) + f"({params});"
     def records(self) -> list[str]:
         """Read the direct detail record and the three generic record invocations."""
         result = []
@@ -176,7 +208,7 @@ class Generator:
                 name = self.ctype(generic or direct, suffix) + suffix
                 fields = " ".join(self.declaration(f, suffix) + ";"
                                   for f in body.split(",") if f.strip())
-                result.append(f"typedef struct {name} {{ {fields} }} {name};")
+                result.append(binding_contract(name) + f"typedef struct {name} {{ {fields} }} {name};")
         if len(result) != 7:
             self.fail("unparsed ABI record")
         return result
@@ -189,7 +221,7 @@ class Generator:
             if parsed is None:
                 self.fail("unparsed constant")
             doc = self.source[: self.offset].splitlines()[-1].removeprefix("/// ")
-            constants.append(f"#define {parsed[1]} {parsed[2]} /* {doc} */")
+            constants.append(binding_contract(parsed[1]) + f"#define {parsed[1]} {parsed[2]} /* {doc} */")
         callbacks = []
         pattern = r'pub type (RmGum\w+)(<T>)?\s*=\s*Option<unsafe extern "C" fn\((.*?)\) -> (\w+)>;'
         for match in re.finditer(pattern, self.source, re.DOTALL):
@@ -197,7 +229,7 @@ class Generator:
             for suffix in ("", "_f32") if match[2] else ("",):
                 params = ", ".join(self.declaration(f, suffix) for f in match[3].split(","))
                 name = self.ctype(match[1], suffix) + suffix
-                callbacks.append(f"typedef {self.ctype(match[4], suffix)} (*{name})({params});")
+                callbacks.append(binding_contract(name) + f"typedef {self.ctype(match[4], suffix)} (*{name})({params});")
         if len(callbacks) != 5:
             self.fail("unparsed callback")
         body = "\n".join(constants + self.records() + callbacks + self.exports())

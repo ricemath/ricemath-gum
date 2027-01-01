@@ -54,6 +54,34 @@ def outputs() -> dict[Path, str]:
         types = types.replace(f"  {public}(", comment + f"  {public}(")
     result = {ROOT / "python/pyrmathgum/_contracts.py": python, types_path: types}
     result.update(runpy.run_path(str(ROOT / "tools/sverif/go_contracts.py"))["outputs"]())
+    # Types include nested public fields: attach their unit and lifetime contract locally.
+    descriptions = {
+        "STATUS": "Dimensionless exact status kinds 0..6 and BAD_CALL 100; immutable constants, no errors.",
+        "GumError": "Dimensionless encoded status; code/input/reason are text. Constructor copies its four arguments; no numeric calculation. Error fields describe failed calls.",
+        "Values": "ArrayLike of input-unit numbers; f32 rounds inputs before calculation. Wrappers copy inputs; the caller array is unchanged. Numerical domains belong to the called function.",
+        "McSummary": "mean, standard_uncertainty and interval endpoints have output units; nonnegative deviation and ordered endpoints. Returned record is separate from inputs.",
+        "McResult": "summary/tolerance have output units; trials/batches are dimensionless counts. Adaptive success has positive tolerance and at least two batches.",
+        "Budget": "y and uncertainties have output units; degrees of freedom and coverage factor are dimensionless; c has output/input units. Caller inputs are copied.",
+        "Derivatives": "value has output units; derivatives divide those units by differentiated input units. Six returned fields are ABI outputs, separate from inputs.",
+        "Sensitivity": "value has output units; c has output/input units. Separate returned coefficient array; model ID chooses the declared built-in model.",
+        "TypeA": "mean, standard_deviation and standard_uncertainty have observation units; degrees_of_freedom is dimensionless n-1. Input observations are copied.",
+        "GumValidation": "d_low, d_high and delta have output units; passed is boolean. Endpoint differences are compared to delta; returned record is separate.",
+        "Contributions": "combined_standard_uncertainty and contributions have output units. Returned array is separate from caller inputs.",
+        "Shares": "combined_standard_uncertainty has output units; shares are dimensionless variance fractions. Returned array is separate from caller inputs.",
+        "MultivariateSummary": "estimate has output units; covariance has products of output units. Returned arrays are separate; finite results require at least two trials.",
+        "Functions": "Methods follow their local core contract. call uses dimensionless names/counts and packed numeric slots; malformed calls throw GumError BAD_CALL. Arrays are copied; no caller buffer mutation.",
+        "GumModule": "version/functionNames are text; exports holds the module ABI; f64/f32 select precision. load returns a fresh instance; no caller array mutation.",
+        "load": "Accepts module bytes, an ArrayBuffer view, a compiled Module, or no argument for the packaged module. No units; rejects load/compile/instantiate failures asynchronously; no numeric calculation.",
+    }
+    types = re.sub(r"/\*\* Binding contract:.*?\*/\n", "", types, flags=re.DOTALL)
+    for name, description in descriptions.items():
+        comment = (f"/** Binding contract: {name}\n * {description}\n"
+                   " * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.\n"
+                   " * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.\n"
+                   " * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.\n */\n")
+        types = re.sub(r"(?m)^(export (?:declare )?(?:const|class|type|interface|function) " + name + r"\b)",
+                       lambda match: comment + match[0], types)
+    result[types_path] = types
     return result
 
 
