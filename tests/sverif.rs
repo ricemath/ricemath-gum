@@ -3159,8 +3159,8 @@ fn followups_retain_each_disposition() {
         return;
     };
     for finding in [
-        "D1.27", "D3.1", "D3.2", "D3.4", "D3.22", "D6.1", "D6.2", "D6.3", "D6.4", "D6.5", "D7.1",
-        "D7.3", "D7.5", "D7.7",
+        "F1", "D1.27", "D3.1", "D3.2", "D3.4", "D3.22", "D6.1", "D6.2", "D6.3", "D6.4", "D6.5",
+        "D7.1", "D7.3", "D7.5", "D7.7",
     ] {
         let key = format!("| {finding} |");
         let row = ledger
