@@ -64,17 +64,17 @@ pub struct RmRatio {
 fn exact_out(value: ricemath_gum::Fraction) -> Result<RmRatio, Error> {
     let failed = || Error::NoValue { reason: "exact result does not fit rm_ratio" };
     Ok(RmRatio {
-        num: i64::try_from(value.numerator()).map_err(|_| failed())?,
-        den: i64::try_from(value.denominator()).map_err(|_| failed())?,
+        num: i64::try_from(value.numer()).map_err(|_| failed())?,
+        den: i64::try_from(value.denom()).map_err(|_| failed())?,
     })
 }
 
 fn ratio_input(value: RmRatio, name: &'static str) -> Result<ricemath_gum::Fraction, Error> {
     let invalid = || Error::InvalidInput { name, reason: "invalid denominator or integer not representable in f64" };
     let ratio = ricemath_gum::Fraction::new(i128::from(value.num), i128::from(value.den)).ok_or_else(invalid)?;
-    if ratio.denominator() == 1 {
+    if ratio.denom() == 1 {
         use ricemath_gum::ExactNumber;
-        let integer = i64::try_from(ratio.numerator()).map_err(|_| invalid())?;
+        let integer = i64::try_from(ratio.numer()).map_err(|_| invalid())?;
         integer.to_f64().ok_or_else(invalid)?;
     }
     Ok(ratio)
