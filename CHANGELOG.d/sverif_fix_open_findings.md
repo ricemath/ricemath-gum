@@ -1,0 +1,4 @@
+- Add generated integrity digests for additional oracle tables and reject changed or unlisted data and generator sources in the existing fixture check.
+- Add signed-zero correlation, bounded count-guard and per-argument nonfinite regression witnesses without changing numerical formulas or tolerances.
+- State units, domains, validation order and buffer effects on audited Rust items; add executable type and constant examples, and make verification document reads runtime-only.
+- Correct stale fresh-replay accounting and retain explicit unresolved documentation, boundary-matrix and external-oracle limits.

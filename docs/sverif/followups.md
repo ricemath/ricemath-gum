@@ -1,59 +1,31 @@
-KEY_TAIL: SVERIF-FIX-R4-1-D3-GAP-WITNESSES
-TITLE: Gum SVERIF revision 4: tests for the four D3 gap conjuncts
-SIZE: m
-DEPENDS_ON: none
-TEXT: F1 keeps D3.1, D3.2, D3.4 and D3.22 at no. The D3 conjunct map of docs/sverif/report.md marks four gaps: no per-signature, per-argument matrix (D3.1); no executable witness for the u32 length guards (D3.2, D3.22); no +0 against -0 case off the diagonal (D3.4). Add only the missing assertions, with the exact error class and field, for f32 and f64, and map each to its conjunct in the report. A length-guard witness must not allocate a huge buffer. Ignored tests it turns on: none.
-Files it may change: tests/sverif.rs, docs/sverif/report.md.
-Limits: tests only.
-Do not change a failing implementation or relax a bound. Each new test runs in under 5 seconds.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given each public signature of D3.1, when tests/sverif.rs runs for f32 and f64, then each argument has a case for its invalid class and the error names that argument.
-2. Given the u32 length guards of D3.2 and D3.22, when the witness test runs, then each guard returns its declared error without a buffer longer than 2^20 elements.
-3. Given a correlation matrix with +0 and -0 at mirrored off-diagonal places, when combine runs for f32 and f64, then the result of D3.4 holds.
-4. Given docs/sverif/report.md, when the D3 conjunct map is read, then no conjunct is marked gap.
-5. Given the head, when `cargo test --offline --test sverif` runs, then all tests pass with no ignore and each in under 5 seconds.
+# Independent-check finding dispositions
 
-KEY_TAIL: SVERIF-FIX-R4-2-PUBLIC-ITEM-DOCS
-TITLE: Gum SVERIF revision 4: close the open public item documentation codes
-SIZE: m
-DEPENDS_ON: none
-TEXT: F1 keeps D6.1 to D6.5 at no. The D6 item audit of docs/sverif/report.md lists U1 (units), D1 (domain and infinities), E1 (errors in validation order) and A1 (a compiling example per type, trait and constant) as open for the Rust items, and B1 and B2 for the binding declarations. Change rustdoc and binding comments only; change no behavior. Ignored tests it turns on: none.
-Files it may change: src/ (doc comments only), capi/ (header comments only), wasm/ and python/ (doc comments only), docs/sverif/report.md.
-Do not write a citation locator that was not read. Keep check_fn_docs and the doctests green.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given each public type, trait and constant, when `cargo test --offline --doc` runs, then it has a compiling example that passes.
-2. Given each item marked U1, D1 or E1 in the D6 audit, when its rustdoc is read, then it states units, domain and infinities, and errors in validation order with argument names.
-3. Given each binding declaration marked B1 or B2, when its comment is read, then it states the same contract as the Rust item.
-4. Given docs/sverif/report.md, when the D6 audit is read, then no code is open and D6.1 to D6.5 are yes with evidence.
-5. Given the head, when `git diff` of src/ is read, then only comment lines change.
+This ledger supersedes the old four proposed work packets. It does not change the audit's
+acceptance statements or assign a grade. `repaired` names the exact gap closed; a partial
+repair leaves the stated remainder open. Tests are in `tests/sverif.rs` unless qualified.
+No source page was fetched and no mutation campaign was run.
 
-KEY_TAIL: SVERIF-FIX-R4-3-DATA-DIGEST
-TITLE: Gum SVERIF revision 4: generator-written digest for tests/data
-SIZE: m
-DEPENDS_ON: none
-TEXT: F1 keeps D7.1 at no (F1-ROUTES): no generator-written digest covers the 18 files of tests/data/; tools/check_fixtures.py checks only the MANIFEST of tests/fixtures/. The nine generators of tools/oracle/ (or one runner of them) must write the digest; a digest typed by hand is not evidence. Ignored tests it turns on: none.
-Files it may change: tools/oracle/, tools/check_fixtures.py, tests/data/, tests/sverif.rs, docs/sverif/report.md.
-Do not change an expected value or a tolerance; a regenerated file must be equal except for its header.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given the nine generators, when they run, then they write a digest file that lists each file of tests/data/ with its SHA-256.
-2. Given one byte changed in a file of tests/data/, when the gate integrity check runs, then it fails and names that file.
-3. Given the head, when data_files_name_existing_generators and the integrity check run, then both pass.
-4. Given docs/sverif/report.md, when D7.1 is read, then it is yes with the digest evidence.
+| Finding | Disposition and proof or remaining requirement |
+|---|---|
+| D1.27 | unavailable: pinned upstream API inventories, JCGM source texts and the papers named in `docs/sverif/report.md` are not supplied. The task forbids fetching pages. A package import is not a source read; no locator is invented. |
+| D3.1 | repaired in part: `deterministic_argument_matrix_both_types` checks every retained deterministic real argument for NaN and both infinities with field names; `stochastic_argument_matrix_both_types` adds stochastic/multivariate arguments and buffer shapes. remaining: a complete per-signature matrix of finite extreme classes and buffer capacities. Existing finite-boundary and distribution-field tests remain active; do not mark the full statement yes yet. |
+| D3.2 | repaired count-limit gap: `summary::count_guard_tests::oversized_count_without_large_buffers` checks the exact shared guard used by all three count conversions, including the inclusive upper limit and the first rejected count with each declared field/reason. No large buffer is created; the above-u32 count is unrepresentable on 32-bit usize. |
+| D3.4 | repaired: `correlation_signed_zero_both_types` accepts mirrored +0/-0 off-diagonal entries and matches the independent-input answer in f32/f64. The test is active. |
+| D3.22 | repaired count-limit gap: `cargo test --offline --locked -j 2 --lib oversized_count_without_large_buffers` exercises the same private checked conversion used by Type A observations, scalar summaries and multivariate trial counts. No numerical formula changed. |
+| D6.1 | repaired in part: units are explicit on all 15 audited public types/traits and additional function contracts; `public_type_contract_sections` checks the type-local sections. remaining: item/member and binding-unit audit, including B2 links. |
+| D6.2 | repaired in part: the types state unchecked construction and domain/infinity behavior; all 43 numerical functions state validation precedence and mutation effects. remaining: complete member and binding contracts (B2), checked against the language-specific signatures and tests. |
+| D6.3 | remaining: binding-local source/locator/read metadata (B1) is not covered by the Rust metadata. Preserve truthful `read: none` and `missing`; copying an unread locator is forbidden. No new source was read. |
+| D6.4 | remaining: binding item-local calculation-policy coverage (B1) must be linked to the corresponding Rust precision contract. Existing Rust policies remain unchanged; a type parameter alone is not evidence for the calculation policy. |
+| D6.5 | repaired in part: 15 attached type/trait examples, individual Float constant examples and a VERSION example were added. `cargo test --offline --locked -j 2 --doc` compiles examples; `public_type_contract_sections` requires local examples. remaining: attached executable binding/member examples and their complete audit (B1). |
+| D7.1 | repaired integrity gap: `python3 -I tools/oracle/data_manifest.py --check` covers 20 existing generated data files, 11 generator sources and the digest writer. `tools/check_fixtures.py` enforces it in the existing gate step. `additional_data_digest_detects_edits` proves edited bytes, unlisted tables and changed generator sources are rejected. No expected value or tolerance changed. |
+| D7.3 | repaired stale count: `fresh_replay_covers_every_numerical_export`, `fresh_points_f32/f64`, `fresh_stochastic_f32/f64` and `fresh_multivariate_f32/f64` establish all 43 original exports. `python3 -I tools/sverif/fresh_points.py --check-duplicates` passes for its deterministic inventory. remaining: seven independent X absences, each explained in the final table of `docs/sverif/report.md`; stochastic duplicate-trace coverage is not claimed. |
+| D7.4 | repaired on the inherited base: no sverif test is ignored. `nonfinite_reference_is_rejected` remains active; the new tests assert error fields and count-guard reasons. |
+| D7.5 | repaired accounting on the inherited base: `failure_modes_map_to_killing_tests` retains the named counterexamples and historical mutant evidence. A new mutation run is forbidden by this task; none is claimed. |
+| D7.7 | remaining current-head validation: the factory must run `tools/gate.sh` and observe exit 0 with final line `GATE GREEN`. The current packet explicitly forbids the whole gate in this session; focused checks are recorded in the worker note. This is not evidence that the gate has passed on this head. |
+| Historical XLL runtime SKIPPED | unavailable in this verification: Rust replay cannot establish Excel runtime assertions. The old runtime restriction is recorded in `docs/sverif/report.md`; no runtime evidence is invented. |
+| F2, F3, F4 | repaired on the inherited base, as recorded in `docs/sverif/report.md`. No new production regression was demonstrated. `nonfinite_reference_is_rejected` and the active replay tests preserve their available local evidence; historical gate results are not current-head results. |
 
-KEY_TAIL: SVERIF-FIX-R4-4-FRESH-STOCHASTIC-REPLAY
-TITLE: Gum SVERIF revision 4: fresh replay of the stochastic group
-SIZE: m
-DEPENDS_ON: none
-TEXT: F1 keeps D7.3 at no: the retained fresh replay of the stochastic and multivariate group is still eight dispatches, and X stays unavailable for uniform_open, mc_summary, monte_carlo_fixed, monte_carlo_adaptive, mixed_derivatives, uncertainty_budget and monte_carlo_fixed_correlated. Add fresh points with oracle digits from tools/sverif/fresh_points.py for each function of the group, and an independent X where one can be computed. Ignored tests it turns on: none.
-Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tests/sverif.rs, docs/sverif/report.md.
-Limits: tests only.
-Do not type a fixture value by hand; do not relax a bound. Each new test runs in under 5 seconds.
-Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
-CRITERIA:
-1. Given tools/sverif/fresh_points.py, when it runs with --check-duplicates, then it exits 0 and no fresh argument is a fixture argument.
-2. Given the generated table, when tests/sverif.rs replays it for f32 and f64, then each function of the stochastic group has at least one fresh point that passes.
-3. Given each of the seven functions with no X, when the D7.3 matrix is read, then it names an independent X or the exact reason that none can be computed.
-4. Given docs/sverif/report.md, when D7.3 is read, then it is yes with the replay evidence or no with only a stated, unremovable reason.
+The next repository repair must finish D3.1's finite-extreme/buffer matrix and D6's
+binding/member documentation and examples. These are still implementable repository work;
+they are not misclassified as missing external input. Keep the current partial fixes,
+unchanged numerical tables/tolerances and active tests when completing that work.
