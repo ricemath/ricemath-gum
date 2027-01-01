@@ -187,3 +187,8 @@ pub fn normal_quantile<T: Float>(p: T) -> Result<T, Error> {
         reason: "normal quantile did not converge in 100 steps",
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/normal.rs"]
+mod forms;
+pub use forms::*;

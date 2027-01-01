@@ -741,6 +741,11 @@ pub fn consensus_mandel_paule<T: Float>(
     consensus_from(values, uncertainties, lo + (hi - lo) * T::HALF)
 }
 
+#[rustfmt::skip]
+#[path = "generated/comparison.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{consensus_dersimonian_laird, consensus_mandel_paule, en_number};

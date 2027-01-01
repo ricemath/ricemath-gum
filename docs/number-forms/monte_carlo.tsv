@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+monte_carlo_fixed	yes	native	-	rounded	yes		?	?
+monte_carlo_fixed_correlated	yes	native	-	rounded	yes		&Sum, &[1.0, 2.0], &[1.0, 0.5, 0.5, 1.0], &mut Counter(0), 0.95, &mut [0.0; 8], &mut [0.0; 2000]	?
+monte_carlo_adaptive	yes	native	-	rounded	yes		?	?

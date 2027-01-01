@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+type_a_evaluation	yes	native	-	rounded	yes		&[1.0_f64, 3.0]	?
+type_a_covariance_of_means	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[2.0, 6.0]	?
+type_a_correlation	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[2.0, 6.0]	?
+mc_summary	yes	native	-	rounded	yes		?	?
+gum_validation	yes	native	-	rounded	yes		10.0_f64, 0.5, 9.5, 10.5, 0.25, 2	?
+mc_multivariate_summary	yes	native	-	rounded	yes		?	?
+mc_coverage_region_factor	yes	native	-	rounded	yes		&[0.0_f64, 2.0], 1, &[1.0], &[2.0], 0.5, &mut [0.0; 3]	?

@@ -498,6 +498,11 @@ pub fn output_correlation<T: Float>(u_y: &[T], m: usize, out: &mut [T]) -> Resul
     Ok(())
 }
 
+#[rustfmt::skip]
+#[path = "generated/combine.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{

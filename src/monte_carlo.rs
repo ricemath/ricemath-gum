@@ -454,6 +454,11 @@ pub fn monte_carlo_adaptive<T: Float, M: Model<T>, R: RandomSource>(
     }
 }
 
+#[rustfmt::skip]
+#[path = "generated/monte_carlo.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutant_tests {
     use super::{cholesky, sum, tolerance};

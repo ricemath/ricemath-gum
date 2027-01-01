@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+conformity_probability	yes	native	-	rounded	yes		?	?
+nonconformance_probability	yes	native	-	rounded	yes		?	?
+acceptance_limits	yes	native	-	rounded	yes		?	?
+guard_band_simple	yes	native	-	rounded	yes		0.5_f64, 2.0	?
+acceptance_limits_guarded	yes	native	-	rounded	yes		-2.0_f64, 2.0, 0.5	?
+decision	yes	native	-	rounded	yes		1.9_f64, 0.5, -2.0, 2.0, DecisionRule::GuardBand(0.5)	?
+measurement_capability_index	yes	native	-	rounded	yes		-2.0_f64, 2.0, 0.5	?
+test_uncertainty_ratio	yes	native	-	rounded	yes		-2.0_f64, 2.0, 0.5	?
+consumer_risk	yes	native	-	rounded	yes		0.0_f64, 1.0, -2.0, 2.0, -2.0, 2.0, 0.5	?
+producer_risk	yes	native	-	rounded	yes		0.0_f64, 1.0, -2.0, 2.0, -2.0, 2.0, 0.5	?

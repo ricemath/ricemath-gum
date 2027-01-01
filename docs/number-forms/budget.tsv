@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+uncertainty_budget	yes	native	-	rounded	yes		?	?
+uncertainty_contributions	yes	native	-	rounded	yes		?	?
+contribution_shares	yes	native	-	rounded	yes		?	?
+relative_uncertainty_power_model	yes	native	-	rounded	yes		&[2.0], &[4.0], &[0.1]	?

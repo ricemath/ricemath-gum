@@ -780,3 +780,8 @@ pub fn producer_risk<T: Float>(
 ) -> Result<T, Error> {
     risk(y0, u0, lower, upper, a_lower, a_upper, u_m, true)
 }
+
+#[rustfmt::skip]
+#[path = "generated/conformity.rs"]
+mod forms;
+pub use forms::*;

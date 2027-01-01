@@ -254,3 +254,8 @@ pub fn sensitivity_coefficients<T: Float, M: Model<T>>(
     }
     Ok(y)
 }
+
+#[rustfmt::skip]
+#[path = "generated/dual.rs"]
+mod forms;
+pub use forms::*;
