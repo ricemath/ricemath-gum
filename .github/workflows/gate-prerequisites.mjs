@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -151,6 +151,7 @@ for (const [name, output, installed, status] of [
   ['installed checkbashisms with reference', completeBashismsWarning, true, 1],
   ['extra warning after reference', `${completeBashismsWarning}Unexpected warning.\n`, false, 1],
   ['incomplete manual reference', missingBashisms.trimEnd() + '\n' + bashismsReference.split('\n')[0] + '\n', false, 1],
+  ['incomplete reference before next check', missingBashisms.trimEnd() + '\n' + bashismsReference.split('\n')[0] + '\n* checking index information ... OK\n', false, 1],
   ['unrelated manual reference', missingBashisms.trimEnd() + '\nSee another manual.\n', false, 1],
   ['reference without warning explanation', '* checking top-level files ... WARNING\n' + bashismsReference, false, 1],
   ['installed checkbashisms warning', missingBashisms, true, 1],
@@ -215,6 +216,10 @@ test('Given all prerequisites, when gate runs, then it reaches cargo checks', ()
 
 test('Given gate scripts, when skip paths are inspected, then no missing tool can skip', () => {
   assert.doesNotMatch(gate, /SKIPPED/);
+  const toolsDirectory = new URL('../../tools/', import.meta.url);
+  for (const path of readdirSync(toolsDirectory, { recursive: true }).filter((name) => name.endsWith('.sh'))) {
+    assert.doesNotMatch(readFileSync(new URL(path, toolsDirectory), 'utf8'), /SKIPPED/, path);
+  }
   for (const path of ['kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh']) {
     assert.doesNotMatch(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'), /SKIPPED/);
   }
