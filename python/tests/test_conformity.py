@@ -49,19 +49,27 @@ def test_conformity_rows() -> None:
         got = run(f[0], a)
         want = f[3].split(",")
         if f[0] == "decision":
-            assert got[0] == want[0], line
+            if not (got[0] == want[0]):
+                pytest.fail(line)
             got, want = got[1:], want[1:]
         tol = float(f[6])
         for x, w in zip(got, want, strict=True):
             expected = float(w)
             bound = tol * abs(expected) if f[5] == "rel" else tol
-            assert x == expected or abs(x - expected) <= bound, line
-    assert values >= 60
-    assert errors >= 20
+            if not (x == expected or abs(x - expected) <= bound):
+                pytest.fail(line)
+    if not (values >= 60):
+        pytest.fail("check failed: values >= 60")
+    if not (errors >= 20):
+        pytest.fail("check failed: errors >= 20")
 
 
 def _plan(
-    fn: Callable[..., object], f: list[str], p: list[float], q: list[float], i: int,
+    fn: Callable[..., object],
+    f: list[str],
+    p: list[float],
+    q: list[float],
+    i: int,
 ) -> tuple[Any, ...]:
     """Give the function and the arguments of one comparison row."""
     if f[0] == "score_class":
@@ -94,23 +102,37 @@ def test_comparison_rows() -> None:
         want = nums(f[6])
         for x, w in zip(got, want, strict=True):
             if w == 0.0:
-                assert abs(float(x)) <= 1e-14, line
+                if not (abs(float(x)) <= 1e-14):
+                    pytest.fail(line)
             elif f[0] == "consistency_chi_square" and x < 1e-30:
-                assert w < 1e-29, line
-            else:
-                assert abs(float(x) - w) <= 1e-12 * abs(w), line
-    assert ok > 400
-    assert errs >= 24
+                if not (w < 1e-29):
+                    pytest.fail(line)
+            elif not (abs(float(x) - w) <= 1e-12 * abs(w)):
+                pytest.fail(line)
+    if not (ok > 400):
+        pytest.fail("check failed: ok > 400")
+    if not (errs >= 24):
+        pytest.fail("check failed: errs >= 24")
 
 
 def test_absent_limit_and_invalid_input() -> None:
     """None is an absent limit; a bad rule or negative uncertainty is invalid input."""
     a = g.conformity_probability(0.0, 1.0, float("inf"), None, 2.0)
-    assert a == g.conformity_probability(0.0, 1.0, float("inf"), float("-inf"), 2.0)
+    if not (a == g.conformity_probability(0.0, 1.0, float("inf"), float("-inf"), 2.0)):
+        pytest.fail(
+            'check failed: a == g.conformity_probability(0.0, 1.0, float("inf"), float("-inf"), 2.0)'
+        )
     with pytest.raises(g.InvalidInputError):
         g.guard_band_simple(-1.0, 1.0)
     with pytest.raises(ValueError, match="rule"):
         g.decision(0.0, 0.5, -2.0, 2.0, "nope")
-    assert g.conformity_probability_f32(0.0, 1.0, float("inf"), -2.0, 2.0) == pytest.approx(
-        0.9545, abs=1e-5,
-    )
+    if not (
+        g.conformity_probability_f32(0.0, 1.0, float("inf"), -2.0, 2.0)
+        == pytest.approx(
+            0.9545,
+            abs=1e-5,
+        )
+    ):
+        pytest.fail(
+            'check failed: g.conformity_probability_f32(0.0, 1.0, float("inf"), -2.0, 2.0) == pytest.approx(         0.9545, ab'
+        )

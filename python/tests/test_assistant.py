@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Check assistant metadata through package resources and the documented checker."""
 
 import importlib.resources
@@ -15,15 +16,18 @@ class AssistantTests(unittest.TestCase):
     def test_package_resource(self) -> None:
         """Given an installed package, its assistant resource equals the documentation."""
         resource = importlib.resources.files("pyrmathgum").joinpath("assistant.json")
-        assert resource.read_bytes() == (ROOT / "docs/assistant/functions.json").read_bytes()
+        self.assertEqual(
+            resource.read_bytes(), (ROOT / "docs/assistant/functions.json").read_bytes()
+        )
 
     def test_examples_and_search(self) -> None:
         """Given examples and questions, calls agree and searches rank the target in three."""
         spec = importlib.util.spec_from_file_location(
-            "check_assistant", ROOT / "tools/check_assistant.py"
+            "check_assistant",
+            ROOT / "tools/check_assistant.py",
         )
-        assert spec is not None
-        assert spec.loader is not None
+        self.assertIsNotNone(spec)
+        self.assertIsNotNone(spec.loader)
         checker = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(checker)
         package = __import__("pyrmathgum")
