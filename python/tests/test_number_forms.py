@@ -19,13 +19,18 @@ from pyrmathgum import _conformity, _functions
 from pyrmathgum._number_forms import FORMS
 
 
+def _check(condition: object) -> None:
+    """Fail when a binding contract does not hold."""
+    if not condition:
+        msg = "binding contract failed"
+        raise AssertionError(msg)
+
+
 def test_exact_result() -> None:
     """Given rational inputs, when an exact form runs, then it returns a Fraction."""
     result = g.guard_band_simple(Fraction(1, 3), 2)
-    if not (isinstance(result, Fraction)):
-        pytest.fail("check failed: isinstance(result, Fraction)")
-    if not (result == Fraction(2, 3)):
-        pytest.fail("check failed: result == Fraction(2, 3)")
+    _check(isinstance(result, Fraction))
+    _check(result == Fraction(2, 3))
 
 
 def test_rounded_integer_loss() -> None:
@@ -57,8 +62,7 @@ def _formula(node: ast.expr, inputs: dict[str, Fraction]) -> Fraction:
         return inputs[node.id]
     if isinstance(node, ast.Constant):
         return Fraction(node.value)
-    if not (isinstance(node, ast.BinOp)):
-        pytest.fail("check failed: isinstance(node, ast.BinOp)")
+    _check(isinstance(node, ast.BinOp))
     operation = {ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
     return operation[type(node.op)](_formula(node.left, inputs), _formula(node.right, inputs))
 
@@ -77,13 +81,10 @@ def test_index_coverage() -> None:
             if f"`{name}`" not in page:
                 pytest.fail('check failed: f"`{name}`" in page')
             continue
-        if not (callable(getattr(g, name))):
-            pytest.fail("check failed: callable(getattr(g, name))")
-        if not (row["f32"] == "-" or callable(getattr(g, name + "_f32"))):
-            pytest.fail('check failed: row["f32"] == "-" or callable(getattr(g, name + "_f32"))')
+        _check(callable(getattr(g, name)))
+        _check(row["f32"] == "-" or callable(getattr(g, name + "_f32")))
         if row["ratio"] != "-" and f"rm_gum_{name}_ratio(" in header:
-            if not (FORMS[name][2] == row["ratio"]):
-                pytest.fail('check failed: FORMS[name][2] == row["ratio"]')
+            _check(FORMS[name][2] == row["ratio"])
         elif row["ratio"] != "-":
             if f"`{name}`" not in exclusions:
                 pytest.fail('check failed: f"`{name}`" in exclusions')
@@ -103,19 +104,15 @@ def test_index_examples(row: dict[str, str]) -> None:
     plain = {**_functions.FUNCTIONS, **_conformity.FUNCTIONS}[name]
     result = getattr(g, name)(*copy.deepcopy(args))
     expected = plain(*copy.deepcopy(args))
-    if not (result == expected):
-        pytest.fail("check failed: result == expected")
-    if not (
+    _check(result == expected)
+    _check(
         getattr(g, name + "_f32")(*copy.deepcopy(args))
         == pytest.approx(
             expected,
             rel=2e-5,
             abs=2e-6,
         )
-    ):
-        pytest.fail(
-            'check failed: getattr(g, name + "_f32")(*copy.deepcopy(args)) == pytest.approx(         expected,         rel=2e-5'
-        )
+    )
     scalar, arrays, mode, _ = FORMS[name]
     numpy = pytest.importorskip("numpy")
     parameters = tuple(inspect.signature(plain).parameters)
@@ -123,15 +120,12 @@ def test_index_examples(row: dict[str, str]) -> None:
         numpy.float32(v) if p in scalar else [numpy.float32(x) for x in v] if p in arrays else v
         for p, v in zip(parameters, args, strict=True)
     )
-    if not (
+    _check(
         getattr(g, name)(*copy.deepcopy(narrow))
         == getattr(g, name + "_f32")(
             *copy.deepcopy(args),
         )
-    ):
-        pytest.fail(
-            'check failed: getattr(g, name)(*copy.deepcopy(narrow)) == getattr(g, name + "_f32")(         *copy.deepcopy(args) '
-        )
+    )
     if mode == "-":
         return
 
@@ -140,37 +134,29 @@ def test_index_examples(row: dict[str, str]) -> None:
         Fraction(str(v)) if p in scalar else v for p, v in zip(parameters, args, strict=True)
     )
     actual = getattr(g, name)(*ratios)
-    if not (actual == pytest.approx(expected)):
-        pytest.fail("check failed: actual == pytest.approx(expected)")
+    _check(actual == pytest.approx(expected))
     if mode == "exact":
-        if not (isinstance(actual, Fraction)):
-            pytest.fail("check failed: isinstance(actual, Fraction)")
-        if not (
+        _check(isinstance(actual, Fraction))
+        _check(
             actual
             == _formula(
                 ast.parse(row["formula"], mode="eval").body,
                 dict(zip(parameters, ratios, strict=True)),
             )
-        ):
-            pytest.fail(
-                'check failed: actual == _formula(             ast.parse(row["formula"], mode="eval").body,             dict(zip(pa'
-            )
+        )
     else:
         # A rounded rational conversion must reach the same floating backend value.
         def bits(value: float) -> bytes:
             return struct.pack("d", value)
 
         if isinstance(actual, tuple):
-            if not (tuple(map(bits, actual)) == tuple(map(bits, expected))):
-                pytest.fail("check failed: tuple(map(bits, actual)) == tuple(map(bits, expected))")
-        elif not (bits(actual) == bits(expected)):
-            pytest.fail("check failed: bits(actual) == bits(expected)")
+            _check(tuple(map(bits, actual)) == tuple(map(bits, expected)))
+        _check(bits(actual) == bits(expected))
     numpy = pytest.importorskip("numpy")
     narrow = tuple(
         numpy.float32(v) if p in scalar else v for p, v in zip(parameters, args, strict=True)
     )
-    if not (getattr(g, name)(*narrow) == getattr(g, name + "_f32")(*args)):
-        pytest.fail('check failed: getattr(g, name)(*narrow) == getattr(g, name + "_f32")(*args)')
+    _check(getattr(g, name)(*narrow) == getattr(g, name + "_f32")(*args))
     integers = tuple(int(v) if p in scalar else v for p, v in zip(parameters, args, strict=True))
     # Integers can put a probability or uncertainty outside its domain; errors must agree.
     try:
@@ -179,20 +165,14 @@ def test_index_examples(row: dict[str, str]) -> None:
         with pytest.raises(type(error)):
             getattr(g, name)(*integers)
     else:
-        if not (getattr(g, name)(*integers) == pytest.approx(integer_expected)):
-            pytest.fail(
-                "check failed: getattr(g, name)(*integers) == pytest.approx(integer_expected)"
-            )
+        _check(getattr(g, name)(*integers) == pytest.approx(integer_expected))
 
 
 def test_mixed_inputs_and_boundaries() -> None:
     """Given boundary types, when dispatched, then no integer bits are silently lost."""
-    if not (g.guard_band_simple(2**53 + 1, 1) == Fraction(2**53 + 1)):
-        pytest.fail("check failed: g.guard_band_simple(2**53 + 1, 1) == Fraction(2**53 + 1)")
-    if not (g.guard_band_simple(2, 0.5) == 1.0):
-        pytest.fail("check failed: g.guard_band_simple(2, 0.5) == 1.0")
-    if not (g.guard_band_simple(Fraction(1, 3), 3.0) == 1.0):
-        pytest.fail("check failed: g.guard_band_simple(Fraction(1, 3), 3.0) == 1.0")
+    _check(g.guard_band_simple(2**53 + 1, 1) == Fraction(2**53 + 1))
+    _check(g.guard_band_simple(2, 0.5) == 1.0)
+    _check(g.guard_band_simple(Fraction(1, 3), 3.0) == 1.0)
     with pytest.raises(ValueError, match="representable"):
         g.guard_band_simple(2**53 + 1, 1.0)
     with pytest.raises(ZeroDivisionError):
@@ -221,8 +201,7 @@ def test_numpy_not_imported() -> None:
         text=True,
         timeout=10,
     )
-    if not (result.returncode == 0):
-        pytest.fail(result.stderr)
+    _check(result.returncode == 0)
 
 
 @pytest.mark.parametrize(
