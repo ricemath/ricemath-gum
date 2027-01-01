@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def outputs() -> dict[Path, str]:
-    """Share truthful metadata; keep wrapper mutation contracts separate from the core."""
+    """Share core metadata and separate wrapper mutation contracts."""
     generator = runpy.run_path(str(ROOT / "tools/gen_capi.py"))
     header = generator["Generator"]((ROOT / "capi/src/lib.rs").read_text()).generate()
     contracts = {}
@@ -35,14 +35,17 @@ def outputs() -> dict[Path, str]:
         )
         python += f'    "{name}": """{wrapped}\n'
         python += (
-            "Wrapper mutation and callback contracts: docs/python.md; lists copied to C,\n"
-            "designated output buffers copied back. Errors carry the C field and reason.\n"
-            f'Example: pyrmathgum.{name}\n(valid arguments, result checks and both precisions).""",\n'
+            "Wrapper mutation and callback contracts: "
+            "docs/python.md; lists copied to C,\n"
+            "designated output buffers copied back. Errors carry the "
+            "C field and reason.\n"
+            f"Example: pyrmathgum.{name}\n(valid arguments, result "
+            f'checks and both precisions).""",\n'
         )
     python += "}\n"
     types_path = ROOT / "wasm/js/gum.d.ts"
     types = types_path.read_text()
-    # Replace only our generated comment blocks. Existing handwritten JSDoc is preserved.
+    # Preserve existing handwritten comments and nested-field contracts.
     types = re.sub(
         r"  /\*\* Core contract \(generated\):.*?\*/\n", "", types, flags=re.DOTALL
     )
@@ -58,7 +61,8 @@ def outputs() -> dict[Path, str]:
         comment += (
             "   * JS copies input arrays; returned records and arrays are separate.\n"
             "   * Wrapper domains, model IDs and errors: docs/wasm.md.\n"
-            f"   * Example: wasm/tests/sverif_examples.mjs calls f.{public} in both precisions.\n"
+            f"   * Example: wasm/tests/sverif_examples.mjs calls "
+            f"f.{public} in both precisions.\n"
             "   */\n"
         )
         types = types.replace(f"  {public}(", comment + f"  {public}(")
@@ -66,7 +70,7 @@ def outputs() -> dict[Path, str]:
     result.update(
         runpy.run_path(str(ROOT / "tools/sverif/go_contracts.py"))["outputs"]()
     )
-    # Types include nested public fields: attach their unit and lifetime contract locally.
+    # Preserve existing handwritten comments and nested-field contracts.
     descriptions = {
         ("STATUS"): (
             "Dimensionless exact status kinds 0..6 and BAD_CALL 100; immu"
@@ -153,9 +157,12 @@ def outputs() -> dict[Path, str]:
     for name, description in descriptions.items():
         comment = (
             f"/** Binding contract: {name}\n * {description}\n"
-            " * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.\n"
-            " * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.\n"
-            " * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.\n */\n"
+            " * Citation: project-defined wrapper; source: "
+            "wasm/js/gum.js; locator: declaration; read: direct.\n"
+            " * Precision: f64 uses binary64; f32 core uses binary32 "
+            "except its stated f64 solvers. JS transport is number.\n"
+            " * Example: wasm/tests/sverif_examples.mjs exercises "
+            "the returned fields and utilities in both precisions.\n */\n"
         )
         types = re.sub(
             r"(?m)^(export (?:declare )?(?:const|class|type|interface|function) "
@@ -185,37 +192,53 @@ def python_helpers() -> dict[Path, str]:
             doc = re.split(r"\n\s*Binding contract:", doc, maxsplit=1)[0].rstrip()
             if node.name in ("Distribution", "DistributionKind"):
                 detail = (
-                    "kind/tags dimensionless, a/b/c in input units except Student t c (degrees of freedom). "
-                    "Tags 0..4: normal finite mean/nonnegative deviation; rectangular/arcsine lower < upper; "
-                    "triangular lower <= mode <= upper, lower < upper; Student t finite mean, scale >= 0, nu > 0. "
-                    "Construction stores values; sample validates fields in declaration order before drawing. "
+                    "kind/tags dimensionless, a/b/c in input units "
+                    "except Student t c (degrees of freedom). "
+                    "Tags 0..4: normal finite mean/nonnegative "
+                    "deviation; rectangular/arcsine lower < upper; "
+                    "triangular lower <= mode <= upper, lower < "
+                    "upper; Student t finite mean, scale >= 0, nu > 0. "
+                    "Construction stores values; sample validates "
+                    "fields in declaration order before drawing. "
                     "Distribution is immutable; rng state advances during sampling."
                 )
             elif node.name == "Detail":
                 detail = (
-                    "code/set/counts/index dimensionless; expected_value/found_value have offending input units. "
-                    "Only set-marked fields valid; field/reason are NUL-terminated UTF-8. "
-                    "Caller-owned ctypes record overwritten on each call, including success."
+                    "code/set/counts/index dimensionless; "
+                    "expected_value/found_value have offending input units. "
+                    "Only set-marked fields valid; field/reason are "
+                    "NUL-terminated UTF-8. "
+                    "Caller-owned ctypes record overwritten on each "
+                    "call, including success."
                 )
             elif node.name == "LibraryNotFoundError":
                 detail = (
-                    "Dimensionless text diagnostic; raised when no usable C library can be loaded. "
+                    "Dimensionless text diagnostic; raised when no "
+                    "usable C library can be loaded. "
                     "No numerical calculation or caller buffer mutation."
                 )
             else:
                 detail = (
-                    "status/kind/position/counts/index dimensionless; name/reason/kind_name text; "
-                    "expected_value/found_value follow the input unit, absent numeric fields are None. "
-                    "Construct from encoded status and Detail; copies detail, changes no caller buffer. "
-                    "InvalidInputError is kind 1, NoValueError 2, NoConvergenceError 3, "
-                    "NullPointerError 4, PanicError 5, UnknownError 6. Library calls raise the matching class."
+                    "status/kind/position/counts/index "
+                    "dimensionless; name/reason/kind_name text; "
+                    "expected_value/found_value follow the input "
+                    "unit, absent numeric fields are None. "
+                    "Construct from encoded status and Detail; "
+                    "copies detail, changes no caller buffer. "
+                    "InvalidInputError is kind 1, NoValueError 2, "
+                    "NoConvergenceError 3, "
+                    "NullPointerError 4, PanicError 5, UnknownError "
+                    "6. Library calls raise the matching class."
                 )
             body = doc + "\n\n    Binding contract: " + detail
             body += (
-                "\n    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; "
+                "\n    Citation: project-defined ctypes ABI; source: "
+                "capi/src/lib.rs and this declaration; "
                 "locator: declaration; read: direct.\n    Precision: "
-                "Python numbers transport C double/float; integer tags and error metadata are exact."
-                "\n    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).\n    "
+                "Python numbers transport C double/float; integer "
+                "tags and error metadata are exact."
+                "\n    Example: python/examples/sverif_examples.py "
+                "(both precisions, callbacks, buffers and errors).\n    "
             )
             lines = source.splitlines(keepends=True)
             expr = node.body[0]

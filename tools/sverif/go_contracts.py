@@ -25,7 +25,7 @@ MODULES = (
 
 
 def outputs() -> dict[Path, str]:
-    """Keep item-local metadata generated, preserving handwritten domain descriptions."""
+    """Generate local metadata; preserve handwritten domains."""
     core = runpy.run_path(str(ROOT / "tools/gen_capi.py"))["core_contract"]
     contracts = {}
     for module in MODULES[:12]:
@@ -60,7 +60,8 @@ def outputs() -> dict[Path, str]:
             contract, citation = contracts.get(
                 name,
                 (
-                    f"Contract: {module}.go enclosing type and member descriptions; units follow that type.",
+                    f"Contract: {module}.go enclosing type and member "
+                    f"descriptions; units follow that type.",
                     "Citation: project-defined API/algebra; source: "
                     + module
                     + ".go; locator: declaration; read: direct.",
@@ -112,8 +113,9 @@ def outputs() -> dict[Path, str]:
             + "\n// "
             + citation
             + "\n// Precision: core C f64, or core C f32 for F32 entry points.\n"
-            "// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.\n"
-            + match[0]
+            "// Example: cgo/gumcgo_test.go "
+            "TestFixtureAgreementF64/F32 and TestCallbackPanics; "
+            "caller buffers and callbacks.\n" + match[0]
         )
 
     result[path] = re.sub(r"(?m)^func ([A-Z]\w*)", attach_cgo, source)
