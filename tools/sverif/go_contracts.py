@@ -60,8 +60,10 @@ def outputs() -> dict[Path, str]:
             contract, citation = contracts.get(
                 name,
                 (
-                    f"Contract: {module}.go enclosing type and member "
-                    f"descriptions; units follow that type.",
+                    (
+                        f"Contract: {module}.go enclosing type and member "
+                        "descriptions; units follow that type."
+                    ),
                     "Citation: project-defined API/algebra; source: "
                     + module
                     + ".go; locator: declaration; read: direct.",

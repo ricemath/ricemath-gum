@@ -1182,3 +1182,28 @@ are executed, including fixed, adaptive, correlated and multivariate MC paths. T
 examples demonstrate API usage and assertions; they are not independent numerical oracles.
 The historical expanded Perl/MATLAB/Excel/XLL inventory still needs its own item audit;
 no claim that this continuation closes that separate remainder is made.
+
+
+Focused validation for the binding-examples continuation:
+
+- `cargo test --offline --locked -j 2 --test sverif`: 51 passed, none failed/ignored;
+  the same target with `--no-default-features` also passes 51 tests.
+- `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` passes.
+- `go test -p 2 -tags ricemath_capi ./... -count=1`, tagged `go vet`,
+  `gofumpt -l` and `goimports -l` pass (formatters print no paths).
+- Strict C99 compilation with conversion/shadow/format warnings and GCC analyzer passes;
+  `target/sverif-runtime` reports 43 calls in each precision with callbacks and buffers.
+- `PYTHONPATH=python python3 python/examples/sverif_examples.py` and
+  `node wasm/tests/sverif_examples.mjs` each pass 43 calls per precision.
+- TypeScript strict declaration checking, generated C/keep/MATLAB/number-form/binding
+  metadata checks, fixture integrity, bibliography, exact-number, user-text/page checks,
+  Python lint/format and Rust formatting pass. No fixture was changed.
+- `mw-test tests/sverif.rs` still dispatches unsupported pytest options to Cargo;
+  direct focused Cargo commands above replace that failed wrapper invocation.
+- The full gate is reserved for the factory and is not claimed as passing here.
+
+Continuation still needed: audit the historical expanded Perl/MATLAB/Excel/XLL D6 inventory
+one item at a time, attach any missing unit/domain/mutation/error/citation/precision contracts,
+provide executable examples for missing public items and fields, and run the corresponding
+language tests. Keep upstream-source, independent-X and forbidden mutation/runtime limitations
+explicit. This continuation has not fabricated evidence for that remaining repository work.
