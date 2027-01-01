@@ -31,8 +31,9 @@ class AssistantTests(unittest.TestCase):
             "check_assistant",
             ROOT / "tools/check_assistant.py",
         )
-        _check(spec is not None)
-        _check(spec.loader is not None)
+        if spec is None or spec.loader is None:
+            msg = "assistant checker has no module loader"
+            raise AssertionError(msg)
         checker = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(checker)
         package = __import__("pyrmathgum")

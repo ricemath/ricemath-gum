@@ -16,6 +16,7 @@ from pyrmathgum._number_forms import FORMS
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import SupportsFloat, SupportsIndex
 
 
 class _Ratio(ctypes.Structure):
@@ -30,7 +31,7 @@ def _is_float32(value: object) -> bool:
     return numpy is not None and isinstance(value, numpy.float32)
 
 
-def _checked_float(value: object) -> float:
+def _checked_float(value: SupportsFloat | SupportsIndex) -> float:
     """Reject integers whose conversion would discard bits."""
     result = float(value)
     if isinstance(value, int) and (not math.isfinite(result) or int(result) != value):

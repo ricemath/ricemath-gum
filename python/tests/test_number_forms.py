@@ -60,9 +60,11 @@ def _formula(node: ast.expr, inputs: dict[str, Fraction]) -> Fraction:
     """Evaluate only the arithmetic operators in an indexed exact formula."""
     if isinstance(node, ast.Name):
         return inputs[node.id]
-    if isinstance(node, ast.Constant):
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
         return Fraction(node.value)
-    _check(isinstance(node, ast.BinOp))
+    if not isinstance(node, ast.BinOp):
+        msg = "exact formula must contain numeric constants, names, or binary operations"
+        raise TypeError(msg)
     operation = {ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
     return operation[type(node.op)](_formula(node.left, inputs), _formula(node.right, inputs))
 
@@ -133,10 +135,16 @@ def test_index_examples(row: dict[str, str]) -> None:
         _check(actual == exact_expected)
     else:
         # A rounded rational conversion must reach the same floating backend value.
-        def bits(value: float) -> bytes:
+        def bits(value: object) -> bytes:
+            if not isinstance(value, float):
+                msg = "rounded form must return a float"
+                raise TypeError(msg)
             return struct.pack("d", value)
 
         if isinstance(actual, tuple):
+            if not isinstance(expected, tuple):
+                msg = "plain and ratio forms must return the same shape"
+                raise TypeError(msg)
             _check(tuple(map(bits, actual)) == tuple(map(bits, expected)))
         else:
             _check(bits(actual) == bits(expected))

@@ -36,7 +36,8 @@ def classify(function: ast.FunctionDef, kinds: dict[str, str]) -> tuple[list[str
     scalars = [
         a.arg
         for a in function.args.args
-        if ast.unparse(a.annotation) in {"float", "float | None", "Number", "Number | None"}
+        if a.annotation is not None
+        and ast.unparse(a.annotation) in {"float", "float | None", "Number", "Number | None"}
     ]
     arrays = []
     if not scalars and function.name.startswith(("cons", "degree_of_equivalence_to")):
@@ -70,7 +71,11 @@ def render() -> str:
             scalars, arrays = classify(functions[name], kinds)
             ratio = name + "_ratio" in declarations and row["ratio"] != "-"
             mode = row["ratio"] if ratio else "-"
-            result = ast.unparse(functions[name].returns)
+            returns = functions[name].returns
+            if returns is None:
+                msg = f"{name} has no return annotation"
+                raise ValueError(msg)
+            result = ast.unparse(returns)
             count = result.count("float") if ratio and result.startswith("tuple[") else 1
             lines.append(
                 f'    "{name}": (\n        {sequence(scalars)},\n'
