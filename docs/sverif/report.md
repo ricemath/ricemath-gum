@@ -971,6 +971,7 @@ The full gate is reserved for the factory by the current work packet.
   its successor and checks each field/reason. It allocates no buffer. On a 32-bit target
   a count greater than u32::MAX cannot be represented; that branch is explicitly absent.
   Input-check precedence is unchanged. This refactor changes no numerical results.
+  Both std and no_std runs pass all seven selected summary unit tests.
 - D3.4: repaired signed-zero witness. `tests/sverif.rs::correlation_signed_zero_both_types`
   compares mirrored +0/-0 off-diagonal entries to the uncorrelated answer in both types.
 - D3.1: `deterministic_argument_matrix_both_types` enumerates each real argument/element
