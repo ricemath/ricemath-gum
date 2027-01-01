@@ -1,0 +1,1 @@
+- Make each language gate fail with a named missing-tool error and verify that behavior in the gate.
