@@ -94,3 +94,14 @@ fn rounded_root_forms_match_plain_bits_and_refuse_inexact_integers() {
             .to_bits()
     );
 }
+
+#[test]
+fn plain_normal_fixtures_still_replay_for_both_precisions() {
+    // Given unchanged fixtures, when the plain function runs, then its original oracle bounds hold.
+    let double =
+        common::replay::<f64, _>("normal_cdf", |_, _, args| ricemath_gum::normal_cdf(args[0]));
+    let single =
+        common::replay::<f32, _>("normal_cdf", |_, _, args| ricemath_gum::normal_cdf(args[0]));
+    assert_eq!((double.rows, double.error_rows, double.x_rows), (24, 1, 21));
+    assert_eq!((single.rows, single.error_rows, single.x_rows), (22, 1, 19));
+}
