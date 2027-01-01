@@ -49,12 +49,6 @@ class Ratio:
         self.code = closure[1]
 
 
-def camel(name: str) -> str:
-    """Return the JavaScript member name of a C name."""
-    first, *rest = name.split("_")
-    return first + "".join(p.capitalize() for p in rest)
-
-
 def read() -> tuple[
     list[dict[str, str]], list[tuple[str, str, str]], dict[str, Ratio], str
 ]:
@@ -284,27 +278,23 @@ def readme(no_f32: list[tuple[str, str]], no_ratio: list[tuple[str, str, str]]) 
     """Return the generated list of functions that have no form."""
     both = [m for m, r, _ in no_ratio if r == "-"]
     lists = [m for m, r, _ in no_ratio if r != "-"]
-    lines = [f"<!-- {BEGIN} -->"]
-    lines.append(
+    lines = [
+        f"<!-- {BEGIN} -->",
         "Functions with no `F32` form: "
         + (", ".join(f"`{m}`" for m, _ in no_f32) or "none")
-        + ". Reason: the function is withdrawn by the owner, and no form is added to it."
-    )
-    lines.append("")
-    lines.append(
+        + ". Reason: the function is withdrawn by the owner, and no form is added to it.",
+        "",
         "Functions with no `Ratio` form because an input is not a plain real number "
         "(a model, a seed, a random source or a buffer) or the function is withdrawn: "
         + (", ".join(f"`{m}`" for m in both) or "none")
-        + "."
-    )
-    lines.append("")
-    lines.append(
+        + ".",
+        "",
         "Functions with no `Ratio` form because the input is a list, a structure or an array, and "
         "the C library gives no entry point for it (the module would allocate the list): "
         + (", ".join(f"`{m}`" for m in lists) or "none")
-        + "."
-    )
-    lines.append(f"<!-- {END} -->")
+        + ".",
+        f"<!-- {END} -->",
+    ]
     return "\n".join(lines)
 
 
