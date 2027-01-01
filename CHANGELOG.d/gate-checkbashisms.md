@@ -1,0 +1,1 @@
+- Remove checkbashisms from gate prerequisites; permit only its documented CRAN warning while the program is absent, and test both paths.

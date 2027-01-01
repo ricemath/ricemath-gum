@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Builds the Kotlin package over the Java package and runs its tests and the example of the page.
-# Run from anywhere; it goes to the repository root. SKIPPED only when kotlinc is not installed.
+# Run from anywhere; it goes to the repository root. A missing tool stops the gate.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
+command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
 fail() { printf 'kotlin: ERROR: %s\n' "$1" >&2; exit 1; }
 for tool in javac java python3 cargo; do
-  command -v "$tool" >/dev/null 2>&1 || fail "required tool $tool is not installed"
+  command -v "$tool" >/dev/null 2>&1 || { printf "MISSING TOOL: %s\n" "$tool" >&2; exit 1; }
 done
 KOTLINC=$(readlink -f "$(command -v kotlinc)")
 STDLIB="$(dirname "$KOTLINC")/../lib/kotlin-stdlib.jar"

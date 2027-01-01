@@ -13,7 +13,7 @@ R4 per file, the lint names of `#[expect(..)]` / `#![expect(..)]` plus each NOLI
    NOLINTNEXTLINE, cppcheck-suppress and `//nolint:` marker, counted, equal
    tools/lint/baseline.txt (`<path> <count>` lines; the baseline only shrinks).
 R5 tools/lint/ruff-baseline.toml holds only `extend = "ruff.toml"` and
-   `[lint.extend-per-file-ignores]`; when ruff is on PATH, the (file, code) pairs of
+   `[lint.extend-per-file-ignores]`; the (file, code) pairs of
    `ruff check --config tools/lint/ruff.toml` over the .py files of tools/ and tests/ equal its
    pairs.
 R6 `--self-test`: a copy of the repository (no target/) passes, and fails after each of:
@@ -296,7 +296,7 @@ def ruff_pairs_of_baseline(text: str) -> set[tuple[str, str]]:
 
 
 def rule_5(root: pathlib.Path, faults: list[str]) -> None:
-    """R5: the shape of ruff-baseline.toml, and its pairs when ruff is installed."""
+    """R5: the shape of ruff-baseline.toml and its pairs, checked with ruff."""
     path = root / "tools" / "lint" / "ruff-baseline.toml"
     text = path.read_text(encoding="utf-8")
     keys = [s for s in meaningful(text) if not s.startswith('"')]
@@ -307,6 +307,7 @@ def rule_5(root: pathlib.Path, faults: list[str]) -> None:
     if any(not re.fullmatch(entry, line) for line in meaningful(text) if line.startswith('"')):
         faults.append("tools/lint/ruff-baseline.toml: invalid per-file ignore entry")
     if shutil.which("ruff") is None:
+        faults.append("MISSING TOOL: ruff")
         return
     # Match files(): only Python files, including ignored files, outside SKIP directories.
     # Keep the command fixed; repository file names never become command arguments.

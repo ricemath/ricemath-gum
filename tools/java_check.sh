@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 for tool in javac java; do
-  command -v "$tool" >/dev/null 2>&1 || { printf "java: required tool %s is not installed\n" "$tool" >&2; exit 1; }
+  command -v "$tool" >/dev/null 2>&1 || { printf "MISSING TOOL: %s\n" "$tool" >&2; exit 1; }
 done
 mkdir -p target/java
 OUT=$(mktemp -d target/java/classes.XXXXXX)

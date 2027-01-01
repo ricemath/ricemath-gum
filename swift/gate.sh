@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Builds the Swift package over the C library, runs its tests and the example of the page.
-# Run from anywhere; it goes to the repository root. SKIPPED only when swift is not installed.
+# Run from anywhere; it goes to the repository root. A missing tool stops the gate.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 fail() { printf 'swift: ERROR: %s\n' "$1" >&2; exit 1; }
 for tool in python3 cargo; do
-  command -v "$tool" >/dev/null 2>&1 || fail "required tool $tool is not installed"
+  command -v "$tool" >/dev/null 2>&1 || { printf "MISSING TOOL: %s\n" "$tool" >&2; exit 1; }
 done
 python3 -I tools/gen_swift.py --check
 cargo build --release --offline --locked -p ricemath-gum-capi
