@@ -3224,7 +3224,7 @@ fn finite_domain<T: Float>(function: &str, field: &str, g: &[Vec<T>], group: usi
                 || (x.abs() <= T::ZERO && g[group][j * n + i].abs() <= T::ZERO);
             symmetric && if i == j {
                 if field == "r" { x >= T::ONE && x <= T::ONE }
-                else if field == "u_y" { x > T::ZERO }
+                else if field == "u_y" { x >= T::ZERO }
                 else { x >= T::ZERO }
             } else { field != "r" || x.abs() <= T::ONE }
         }

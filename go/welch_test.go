@@ -51,3 +51,18 @@ func TestEffectiveDegreesOfFreedomScaledOverflow(t *testing.T) {
 	check(t, e == nil)
 	closeTo(t, float64(b), 6, 96*float64(epsilon[float32]()))
 }
+
+func TestSubnormalEffectiveDegrees(t *testing.T) {
+	for _, nu := range []float64{math.SmallestNonzeroFloat64, math.Float64frombits(0x0010000000000000)} {
+		got, err := EffectiveDegreesOfFreedom([]float64{1}, []float64{1}, []float64{nu})
+		if err != nil || math.Float64bits(got) != math.Float64bits(nu) {
+			t.Fatalf("nu=%g got=%g err=%v", nu, got, err)
+		}
+	}
+	for _, nu := range []float32{math.SmallestNonzeroFloat32, math.Float32frombits(0x00800000)} {
+		got, err := EffectiveDegreesOfFreedom([]float32{1}, []float32{1}, []float32{nu})
+		if err != nil || math.Float32bits(got) != math.Float32bits(nu) {
+			t.Fatalf("nu=%g got=%g err=%v", nu, got, err)
+		}
+	}
+}
