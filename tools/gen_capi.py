@@ -34,7 +34,7 @@ def core_contract(name: str) -> str:
                "second_order", "sampling", "summary", "monte_carlo", "welch")
     for module in modules:
         source = (ROOT / f"src/{module}.rs").read_text()
-        match = re.search(r"((?:^///[^\n]*\n)+)pub fn " + re.escape(plain) + r"[<(]",
+        match = re.search(r"((?:^///[^\n]*\n)+)pub (?:const )?fn " + re.escape(plain) + r"[<(]",
                           source, re.MULTILINE)
         if match is None:
             continue
@@ -49,7 +49,8 @@ def core_contract(name: str) -> str:
                 " * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).\n"
                 f" * Citation: {sections['Citation']}\n"
                 f" * Precision: {sections['Precision']}\n"
-                f" * Example: (void)&{name}; (C99 declaration access; see capi/tests/sverif_contracts.c).\n"
+                f" * Example: (void)&{name}; (C99 declaration access).\n"
+                " * Compile: capi/tests/sverif_contracts.c.\n"
                 " */\n")
     return ""
 

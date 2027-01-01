@@ -3827,10 +3827,23 @@ fn c_binding_items_link_core_contracts() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let output = std::process::Command::new("cc")
         .current_dir(root)
-        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic",
-               "-Icapi/include", "-fsyntax-only", "capi/tests/sverif_contracts.c"])
-        .output().unwrap();
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+        .args([
+            "-std=c99",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-Icapi/include",
+            "-fsyntax-only",
+            "capi/tests/sverif_contracts.c",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }
 
 /// Propagate each finite field probe through both MC entry points, not just sample.
@@ -3866,27 +3879,52 @@ fn check_distribution_mc_paths<T: Float>(law: Distribution<T>, expected: Option<
     }
 }
 
-
 fn finite_stochastic_probabilities<T: Float>() {
     let covariance = [T::ONE, T::ZERO, T::ZERO, T::ONE];
     let trials = [-T::ONE, T::ZERO, T::ZERO, T::ONE, T::ONE, -T::ONE];
-    for p in finite_edges::<T>().into_iter().chain([T::HALF, T::ONE - T::EPSILON]) {
+    for p in finite_edges::<T>()
+        .into_iter()
+        .chain([T::HALF, T::ONE - T::EPSILON])
+    {
         let valid = p > T::ZERO && p < T::ONE;
         let fixed = ricemath_gum::monte_carlo_fixed(
-            &BufferModel, &[distribution(1)], &mut rng::SplitMix64::new(17), p,
-            &mut [T::ZERO], &mut [T::ZERO; 8],
-        ).map(|_| ());
+            &BufferModel,
+            &[distribution(1)],
+            &mut rng::SplitMix64::new(17),
+            p,
+            &mut [T::ZERO],
+            &mut [T::ZERO; 8],
+        )
+        .map(|_| ());
         let adaptive = ricemath_gum::monte_carlo_adaptive(
-            &BufferModel, &[distribution(1)], &mut rng::SplitMix64::new(17), p, 1,
-            &mut [T::ZERO], &mut [T::ZERO; 8],
-        ).map(|_| ());
+            &BufferModel,
+            &[distribution(1)],
+            &mut rng::SplitMix64::new(17),
+            p,
+            1,
+            &mut [T::ZERO],
+            &mut [T::ZERO; 8],
+        )
+        .map(|_| ());
         let correlated = ricemath_gum::monte_carlo::monte_carlo_fixed_correlated(
-            &BufferModel, &[T::ZERO; 2], &covariance, &mut rng::SplitMix64::new(17),
-            p, &mut [T::ZERO; 8], &mut [T::ZERO; 8],
-        ).map(|_| ());
+            &BufferModel,
+            &[T::ZERO; 2],
+            &covariance,
+            &mut rng::SplitMix64::new(17),
+            p,
+            &mut [T::ZERO; 8],
+            &mut [T::ZERO; 8],
+        )
+        .map(|_| ());
         let region = summary::mc_coverage_region_factor(
-            &trials, 2, &[T::ZERO; 2], &covariance, p, &mut [T::ZERO; 7],
-        ).map(|_| ());
+            &trials,
+            2,
+            &[T::ZERO; 2],
+            &covariance,
+            p,
+            &mut [T::ZERO; 7],
+        )
+        .map(|_| ());
         for result in [fixed, adaptive, correlated, region] {
             if valid {
                 if let Err(Error::InvalidInput { name, .. }) = result {
@@ -3900,8 +3938,13 @@ fn finite_stochastic_probabilities<T: Float>() {
     }
     for digits in [0, 1, 15, 16, u32::MAX] {
         let result = ricemath_gum::monte_carlo_adaptive(
-            &BufferModel, &[distribution(1)], &mut rng::SplitMix64::new(17), T::HALF,
-            digits, &mut [T::ZERO], &mut [T::ZERO; 8],
+            &BufferModel,
+            &[distribution(1)],
+            &mut rng::SplitMix64::new(17),
+            T::HALF,
+            digits,
+            &mut [T::ZERO],
+            &mut [T::ZERO; 8],
         );
         if (1..=15).contains(&digits) {
             assert!(matches!(result, Err(Error::NoConvergence { .. })));
