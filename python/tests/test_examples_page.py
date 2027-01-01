@@ -30,33 +30,37 @@ def test_examples_page_python_blocks_match_printed_results() -> None:
 
     for index, heading in enumerate(sections):
         end = sections[index + 1].start() if index + 1 < len(sections) else len(text)
-        body = text[heading.end() : end]
-        blocks = BLOCK.findall(body)
-        languages = [language for language, _ in blocks]
-        label = heading.group(1)
-        if "rust" in languages and "python" not in languages:
-            pytest.fail(f"{label}: Rust example has no Python block")
-        if "python" not in languages:
-            pytest.fail(f"{label}: example has no Python block")
+        _check_example(heading.group(1), text[heading.end() : end])
 
-        python_blocks = [code for language, code in blocks if language == "python"]
-        results = [code for language, code in blocks if language == "text"]
-        if len(results) != 1:
-            pytest.fail(f"{label}: expected one printed result block, found {len(results)}")
-        expected = results[0]
-        for code in python_blocks:
-            run = subprocess.run(
-                [sys.executable, "-"],
-                input=code,
-                capture_output=True,
-                text=True,
-                check=False,
-                cwd=PYTHON,
-                env={"PYTHONPATH": str(PYTHON), "PATH": ""},
-            )
-            if run.returncode or run.stderr:
-                pytest.fail(f"{label}: Python example failed: {run.stderr}")
-            if run.stdout != expected:
-                pytest.fail(
-                    f"{label}: printed output differs: {run.stdout!r} != {expected!r}"
-                )
+
+def _check_example(label: str, body: str) -> None:
+    """Check the Python block and output in one heading section."""
+    blocks = BLOCK.findall(body)
+    languages = [language for language, _ in blocks]
+    if "rust" in languages and "python" not in languages:
+        pytest.fail(f"{label}: Rust example has no Python block")
+    python_blocks = [code for language, code in blocks if language == "python"]
+    if not python_blocks:
+        pytest.fail(f"{label}: example has no Python block")
+    results = [code for language, code in blocks if language == "text"]
+    if len(results) != 1:
+        pytest.fail(f"{label}: expected one printed result block, found {len(results)}")
+    for code in python_blocks:
+        _run_example(label, code, results[0])
+
+
+def _run_example(label: str, code: str, expected: str) -> None:
+    """Run one code block and compare its stdout with the documented result."""
+    run = subprocess.run(
+        [sys.executable, "-"],
+        input=code,
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=PYTHON,
+        env={"PYTHONPATH": str(PYTHON), "PATH": ""},
+    )
+    if run.returncode or run.stderr:
+        pytest.fail(f"{label}: Python example failed: {run.stderr}")
+    if run.stdout != expected:
+        pytest.fail(f"{label}: printed output differs: {run.stdout!r} != {expected!r}")
