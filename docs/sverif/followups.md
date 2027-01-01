@@ -80,3 +80,21 @@ The preceding continuation passed that part (43 calls per precision in C/ctypes/
 all 52 sverif tests in std/no_std modes, Clippy and generator/integrity/style checks.
 Current-head focused evidence is in the worker notes. The factory must run the complete
 gate and observe `GATE GREEN`; no current-head whole-gate pass or new grade is claimed.
+
+## C verification-example lint repair
+
+repaired: the generated declaration-access example now uses small helper functions;
+`python3 -I tools/gen_capi.py --check` checks the generated file. The runtime examples
+use a shared status-check function and separate probability, combination, sampling,
+derivative, contribution, region and statistics functions in each precision. A typed
+callback alias avoids ambiguous macro declarations, and each local declaration is separate.
+All original numerical calls, buffers, callbacks and result assertions are retained;
+`binding_examples_cover_original_exports` checks the inventory.
+
+Proof: the gate's `clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet
+capi/tests/sverif_contracts.c capi/tests/sverif_runtime.c -- -std=c99 -Icapi/include`
+failed before this repair on function size, cognitive complexity, macro parentheses and
+isolated declarations; it now exits 0 with no check weakened and no lint exception added.
+The same files pass the gate's strict GCC flags and cppcheck configuration. Runtime proof
+is the isolated `tools/gate.d/19-sverif-examples.sh` part, which builds dependencies before
+running C, ctypes and JavaScript examples. D7.7 still requires the factory's complete gate.
