@@ -71,17 +71,17 @@ def test_index_coverage() -> None:
     """Given each indexed form, when coverage runs, then a binding or page reason exists."""
     root = Path(__file__).resolve().parents[2]
     page = (root / "python/README.md").read_text()
-    exclusions = page.split("The following functions retain f32", 1)[-1]
+    exclusions = page.split("have no ratio dispatch:", 1)[1].split("Their present C binding", 1)[0]
+    absent = page.split("have no Python binding:", 1)[1].split("They need", 1)[0]
     header = (root / "capi/include/ricemath_gum.h").read_text()
     for row in _rows():
         name = row["function"]
         if row["f64"] == "-" or name == "score_class":
             continue
-        if name not in FORMS:
-            if f"`{name}`" not in page:
-                pytest.fail('check failed: f"`{name}`" in page')
+        if not callable(getattr(g, name, None)):
+            _check(f"`{name}`" in absent)
             continue
-        _check(callable(getattr(g, name)))
+        _check(name in FORMS)
         _check(row["f32"] == "-" or callable(getattr(g, name + "_f32")))
         if row["ratio"] != "-" and f"rm_gum_{name}_ratio(" in header:
             _check(FORMS[name][2] == row["ratio"])
