@@ -18,7 +18,10 @@ def test_import_keeps_the_gil_state() -> None:
     """Given a fresh process, the GIL state is the same before and after the import."""
     pytest.importorskip("pyrmathgum")
     done = subprocess.run(
-        [sys.executable, str(PROBE)], capture_output=True, text=True, check=True
+        [sys.executable, str(PROBE)],
+        capture_output=True,
+        text=True,
+        check=True,
     )
     state = json.loads(done.stdout.strip().splitlines()[-1])
     assert agree((state["before"], state["after"]), free_threaded=FREE)

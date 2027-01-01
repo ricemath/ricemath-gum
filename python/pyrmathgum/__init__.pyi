@@ -148,7 +148,12 @@ def type_a_correlation_f32(x: V, y: V) -> F: ...
 def mc_summary(values: B, p: Number) -> S: ...
 def mc_summary_f32(values: B, p: F) -> S: ...
 def gum_validation(
-    y: Number, u_expanded: Number, low: Number, high: Number, u_mc: Number, significant_digits: I
+    y: Number,
+    u_expanded: Number,
+    low: Number,
+    high: Number,
+    u_mc: Number,
+    significant_digits: I,
 ) -> S: ...
 def gum_validation_f32(
     y: F,
@@ -237,17 +242,30 @@ def contribution_shares_f32(c: V, u: V, out: B) -> F: ...
 def relative_uncertainty_power_model(p: V, x: V, u: V) -> F: ...
 def relative_uncertainty_power_model_f32(p: V, x: V, u: V) -> F: ...
 def conformity_probability(
-    y: Number, u: Number, nu: Number, lower: Number | None, upper: Number | None
+    y: Number,
+    u: Number,
+    nu: Number,
+    lower: Number | None,
+    upper: Number | None,
 ) -> float: ...
 def nonconformance_probability(
-    y: Number, u: Number, nu: Number, lower: Number | None, upper: Number | None
+    y: Number,
+    u: Number,
+    nu: Number,
+    lower: Number | None,
+    upper: Number | None,
 ) -> float: ...
 def acceptance_limits(
-    lower: Number | None, upper: Number | None, u: Number, min_probability: Number
+    lower: Number | None,
+    upper: Number | None,
+    u: Number,
+    min_probability: Number,
 ) -> tuple[float, float]: ...
 def guard_band_simple(expanded_uncertainty: Number, multiplier: Number) -> float | Fraction: ...
 def acceptance_limits_guarded(
-    lower: Number | None, upper: Number | None, w: Number
+    lower: Number | None,
+    upper: Number | None,
+    w: Number,
 ) -> tuple[float, float]: ...
 def decision(
     y: Number,
@@ -258,10 +276,14 @@ def decision(
     parameter: Number = 0.0,
 ) -> tuple[str, float]: ...
 def measurement_capability_index(
-    lower: Number | None, upper: Number | None, u: Number
+    lower: Number | None,
+    upper: Number | None,
+    u: Number,
 ) -> float | Fraction: ...
 def test_uncertainty_ratio(
-    lower: Number | None, upper: Number | None, expanded_uncertainty: Number
+    lower: Number | None,
+    upper: Number | None,
+    expanded_uncertainty: Number,
 ) -> float | Fraction: ...
 def consumer_risk(
     y0: Number,
@@ -287,29 +309,51 @@ def z_score(x: Number, assigned: Number, sigma_pt: Number) -> float | Fraction: 
 def z_prime_score(x: Number, assigned: Number, sigma_pt: Number, u_assigned: Number) -> float: ...
 def score_class(score: float, kind: str) -> str: ...
 def degree_of_equivalence(
-    x: Number, u_x: Number, x_ref: Number, u_ref: Number, covariance: Number
+    x: Number,
+    u_x: Number,
+    x_ref: Number,
+    u_ref: Number,
+    covariance: Number,
 ) -> tuple[float, float, float]: ...
 def pairwise_degree_of_equivalence(
-    x_i: Number, u_i: Number, x_j: Number, u_j: Number
+    x_i: Number,
+    u_i: Number,
+    x_j: Number,
+    u_j: Number,
 ) -> tuple[float, float, float]: ...
 def degree_of_equivalence_to_weighted_mean(
-    values: V, uncertainties: V, i: int
+    values: V,
+    uncertainties: V,
+    i: int,
 ) -> tuple[float, float, float]: ...
 def consistency_chi_square(values: V, uncertainties: V) -> tuple[float, int, float]: ...
 def consensus_dersimonian_laird(values: V, uncertainties: V) -> tuple[float, ...]: ...
 def consensus_mandel_paule(values: V, uncertainties: V) -> tuple[float, ...]: ...
 def conformity_probability_f32(
-    y: float, u: float, nu: float, lower: float | None, upper: float | None
+    y: float,
+    u: float,
+    nu: float,
+    lower: float | None,
+    upper: float | None,
 ) -> float: ...
 def nonconformance_probability_f32(
-    y: float, u: float, nu: float, lower: float | None, upper: float | None
+    y: float,
+    u: float,
+    nu: float,
+    lower: float | None,
+    upper: float | None,
 ) -> float: ...
 def acceptance_limits_f32(
-    lower: float | None, upper: float | None, u: float, min_probability: float
+    lower: float | None,
+    upper: float | None,
+    u: float,
+    min_probability: float,
 ) -> tuple[float, float]: ...
 def guard_band_simple_f32(expanded_uncertainty: float, multiplier: float) -> float: ...
 def acceptance_limits_guarded_f32(
-    lower: float | None, upper: float | None, w: float
+    lower: float | None,
+    upper: float | None,
+    w: float,
 ) -> tuple[float, float]: ...
 def decision_f32(
     y: float,
@@ -320,10 +364,14 @@ def decision_f32(
     parameter: float = 0.0,
 ) -> tuple[str, float]: ...
 def measurement_capability_index_f32(
-    lower: float | None, upper: float | None, u: float
+    lower: float | None,
+    upper: float | None,
+    u: float,
 ) -> float: ...
 def test_uncertainty_ratio_f32(
-    lower: float | None, upper: float | None, expanded_uncertainty: float
+    lower: float | None,
+    upper: float | None,
+    expanded_uncertainty: float,
 ) -> float: ...
 def consumer_risk_f32(
     y0: float,
@@ -349,13 +397,22 @@ def z_score_f32(x: float, assigned: float, sigma_pt: float) -> float: ...
 def z_prime_score_f32(x: float, assigned: float, sigma_pt: float, u_assigned: float) -> float: ...
 def score_class_f32(score: float, kind: str) -> str: ...
 def degree_of_equivalence_f32(
-    x: float, u_x: float, x_ref: float, u_ref: float, covariance: float
+    x: float,
+    u_x: float,
+    x_ref: float,
+    u_ref: float,
+    covariance: float,
 ) -> tuple[float, float, float]: ...
 def pairwise_degree_of_equivalence_f32(
-    x_i: float, u_i: float, x_j: float, u_j: float
+    x_i: float,
+    u_i: float,
+    x_j: float,
+    u_j: float,
 ) -> tuple[float, float, float]: ...
 def degree_of_equivalence_to_weighted_mean_f32(
-    values: V, uncertainties: V, i: int
+    values: V,
+    uncertainties: V,
+    i: int,
 ) -> tuple[float, float, float]: ...
 def consistency_chi_square_f32(values: V, uncertainties: V) -> tuple[float, int, float]: ...
 def consensus_dersimonian_laird_f32(values: V, uncertainties: V) -> tuple[float, ...]: ...

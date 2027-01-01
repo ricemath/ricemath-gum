@@ -41,7 +41,9 @@ def _example(text: str) -> tuple:
 
     text = re.sub(r"_(?:f64|f32)", "", text).replace("&mut ", "").replace("&", "")
     text = re.sub(
-        r"\[([^][]+);\s*(\d+)\]", lambda m: "[" + ",".join([m[1]] * int(m[2])) + "]", text
+        r"\[([^][]+);\s*(\d+)\]",
+        lambda m: "[" + ",".join([m[1]] * int(m[2])) + "]",
+        text,
     )
     return ast.literal_eval("(" + text + ",)")
 
@@ -83,7 +85,9 @@ def test_index_examples(row: dict[str, str]) -> None:
     expected = plain(*copy.deepcopy(args))
     assert result == expected
     assert getattr(g, name + "_f32")(*copy.deepcopy(args)) == pytest.approx(
-        expected, rel=2e-5, abs=2e-6
+        expected,
+        rel=2e-5,
+        abs=2e-6,
     )
     scalar, _arrays, mode, _ = FORMS[name]
     if mode == "-":
