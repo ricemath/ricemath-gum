@@ -118,8 +118,10 @@ func helperExamples[T gum.Float]() bool {
 	rng := &exampleSource{}
 	var source gum.RandomSource = rng
 	source.NextU64()
-	distributions := []gum.Distribution[T]{gum.NewNormal(T(1), T(0)), gum.NewRectangular(T(0), T(2)),
-		gum.NewTriangular(T(0), T(1), T(2)), gum.NewArcsine(T(0), T(2)), gum.NewStudentT(T(1), T(0), T(10))}
+	distributions := []gum.Distribution[T]{
+		gum.NewNormal(T(1), T(0)), gum.NewRectangular(T(0), T(2)),
+		gum.NewTriangular(T(0), T(1), T(2)), gum.NewArcsine(T(0), T(2)), gum.NewStudentT(T(1), T(0), T(10)),
+	}
 	for _, distribution := range distributions {
 		exampleResult(gum.Sample(distribution, source))
 	}
