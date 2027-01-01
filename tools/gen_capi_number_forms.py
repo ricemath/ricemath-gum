@@ -126,10 +126,58 @@ def report(rows):
         why = ""
         if not row["supported"] and row["ratio"] != "-":
             why = "current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts"
+        elif row["ratio"] == "-":
+            why = row["reason"] or "ratio and integer forms are absent from the shared index"
         elif not row["params"]:
             why = "plain function is not in the present C binding"
         lines.append("\t".join([row["function"], "yes" if row["f32_present"] else "-", row["ratio"] if row["supported"] else "-", "yes" if row["supported"] else "-", why]))
     return "\n".join(lines) + "\n"
+
+
+
+def tests(rows):
+    """Replay every generated scalar form using the shared index examples."""
+    text = NOTICE + '//! Indexed C number form examples and invalid inputs.\n#![cfg(test)]\nuse ricemath_gum_capi::*;\n'
+    for row in rows:
+        if not row["supported"]:
+            continue
+        name = row["function"]
+        raw = [a.strip().replace("_f64", "").replace("_", "") for a in row["example"].split(",")]
+        values = [Fraction(a) for a in raw]
+        assert len(values) == len(row["args"]), name
+        ratioargs = [f'RmRatio {{ num: {x.numerator}, den: {x.denominator} }}' for x in values]
+        out = 'RmRatio { num: 0, den: 1 }' if row["ratio"] == "exact" else '0.0_f64'
+        text += f'\n#[test]\nfn {name}_forms() {{\n'
+        text += '    // SAFETY: outputs are exclusively borrowed live values; detail is null.\n    unsafe {\n'
+        text += f'        let mut out = {out};\n'
+        joined = ', '.join(ratioargs)
+        coreargs = ', '.join(f'({x.numerator}_i64, {x.denominator}_i64)' for x in values)
+        text += f'        assert_eq!(rm_gum_{name}_ratio({joined}, &mut out, core::ptr::null_mut()), 0);\n'
+        if row["ratio"] == "exact":
+            text += f'        let expected = ricemath_gum::{row["module"]}::{name}_ratio({coreargs}).unwrap();\n        assert_eq!(i128::from(out.num), expected.numer());\n        assert_eq!(i128::from(out.den), expected.denom());\n'
+        else:
+            plainargs = ', '.join(f'{a}_f64' for a in raw)
+            text += f'        let mut plain = 0.0_f64;\n        assert_eq!(rm_gum_{name}({plainargs}, &mut plain, core::ptr::null_mut()), 0);\n        assert_eq!(out.to_bits(), plain.to_bits());\n'
+        integerargs = ', '.join(f'{int(x)}_i64' for x in values)
+        text += f'        let expected = ricemath_gum::{row["module"]}::{name}_ratio({integerargs});\n'
+        text += f'        let code = rm_gum_{name}_i64({integerargs}, &mut out, core::ptr::null_mut());\n        assert_eq!(code == 0, expected.is_ok());\n'
+        if row["ratio"] == "exact":
+            text += '        if let Ok(expected) = expected { assert_eq!(i128::from(out.num), expected.numer()); assert_eq!(i128::from(out.den), expected.denom()); }\n'
+        else:
+            text += '        if let Ok(expected) = expected { assert_eq!(out.to_bits(), expected.to_bits()); }\n'
+        for i in range(len(values)):
+            bad = ratioargs.copy();bad[i] = 'RmRatio { num: 1, den: 0 }'
+            text += f'        assert_ne!(rm_gum_{name}_ratio({", ".join(bad)}, &mut out, core::ptr::null_mut()), 0);\n'
+        if row["ratio"] != "exact":
+            big = [f'{int(x)}_i64' for x in values];big[0] = '9_007_199_254_740_993_i64'
+            text += f'        assert_ne!(rm_gum_{name}_i64({", ".join(big)}, &mut out, core::ptr::null_mut()), 0);\n'
+            big = ratioargs.copy();big[0] = 'RmRatio { num: 9_007_199_254_740_993, den: 1 }'
+            text += f'        assert_ne!(rm_gum_{name}_ratio({", ".join(big)}, &mut out, core::ptr::null_mut()), 0);\n'
+        # Existing native f32 forms must still accept the indexed scalar examples.
+        floatargs = ', '.join(f'{a}_f32' for a in raw)
+        text += f'        let mut single = 0.0_f32;\n        assert_eq!(rm_gum_{name}_f32({floatargs}, &mut single, core::ptr::null_mut()), 0);\n'
+        text += '    }\n}\n'
+    return text
 
 
 def main():
@@ -137,7 +185,7 @@ def main():
     generator = runpy.run_path(str(ROOT / "tools/gen_capi.py"))["Generator"]
     header = generator((ROOT / "capi/src/lib.rs").read_text()).generate()
     rows = list(entries(header))
-    wanted = {ROOT / "capi/src/number_forms.rs": source(rows), ROOT / "docs/c-number-forms.tsv": report(rows)}
+    wanted = {ROOT / "capi/src/number_forms.rs": source(rows), ROOT / "docs/c-number-forms.tsv": report(rows), ROOT / "capi/tests/number_forms.rs": tests(rows)}
     for path, content in wanted.items():
         if "--check" in sys.argv:
             if not path.exists() or path.read_text() != content:
