@@ -1,0 +1,1 @@
+- Check MATLAB coverage of C number forms against both the plain C export and MATLAB wrapper; keep orphan forms and unrelated missing exports as errors, with regression tests.

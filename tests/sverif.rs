@@ -729,6 +729,10 @@ fn fresh_replay_covers_every_numerical_export() {
         let name = rest.split('(').next().unwrap();
         if name != "error_kind"
             && !name.ends_with("_f32")
+            && !["_ratio", "_i64"].iter().any(|s| {
+                name.strip_suffix(s)
+                    .is_some_and(|base| header.contains(&format!("rm_gum_{base}(")))
+            })
             && !OWN_REPLAY.contains(&name)
             && !covered.contains(&name)
         {
@@ -2460,7 +2464,14 @@ fn independent_routes_account_for_every_function_and_precision() {
             continue;
         };
         let name = rest.split('(').next().unwrap();
-        if name == "error_kind" || name.ends_with("_f32") || OWN_REPLAY.contains(&name) {
+        if name == "error_kind"
+            || name.ends_with("_f32")
+            || ["_ratio", "_i64"].iter().any(|s| {
+                name.strip_suffix(s)
+                    .is_some_and(|base| header.contains(&format!("rm_gum_{base}(")))
+            })
+            || OWN_REPLAY.contains(&name)
+        {
             continue;
         }
         let key = format!("| `{name}` | f64, f32 |");

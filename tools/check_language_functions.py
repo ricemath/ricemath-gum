@@ -205,6 +205,12 @@ def main() -> None:
     all_names, rows, gap_file = functions(ROOT), exceptions(ROOT), ROOT / GAPS
     if not all_names:
         sys.exit("no function in capi/include/")
+    # Number forms are deferred only when their plain C function exists.
+    rows = [(language, name, why)
+            for language, pattern, why in rows
+            for name in (all_names if pattern in {"*_ratio", "*_i64"} else [pattern])
+            if (pattern not in {"*_ratio", "*_i64"}
+                or (fnmatch(name, pattern) and name.rsplit("_", 1)[0] in all_names))]
     have = {x: names(ROOT, x) for x in LANGUAGES if (ROOT / x).is_dir()}
     mode = sys.argv[1] if sys.argv[1:] else ""
     if mode == "--exports":
