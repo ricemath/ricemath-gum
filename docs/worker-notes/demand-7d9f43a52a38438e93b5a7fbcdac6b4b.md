@@ -15,3 +15,4 @@ Updated finding dispositions with precise repaired coverage and remaining D6 Go/
 Wrapper metadata test passes and Clippy is green. Generated docstring line lengths and the legacy TypeScript inventory scanner need adjustment for attached multi-line comments.
 Finished generator lint fixes and restricted the TypeScript inventory reader to declarations rather than JSDoc lines. Running std/no_std sverif and strict Clippy; preparing focused ctypes import/replay validation.
 Added a focused generator-freshness gate step; preserving all existing checks. Remaining work is specifically Go and binding helper/member metadata plus value-producing examples, recorded in the ledger.
+Final std/no_std sverif runs each pass 49 tests (2.90s and 2.76s); focused Clippy passes. Generator and package lints are green; full gate remains for factory validation.
