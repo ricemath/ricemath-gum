@@ -184,11 +184,10 @@ def invalid_tests(
     pairs: list[tuple[Fraction, str]],
     ratioargs: list[str],
     integers: list[str],
-    pointer: str,
-    *,
-    exact: bool,
+    output: tuple[str, bool],
 ) -> str:
     """Reject zero denominators and lossy integers at every real position."""
+    pointer, exact = output
     text = ""
     for i, (_, kind) in enumerate(pairs):
         if kind != "double":
@@ -282,7 +281,7 @@ def tests(rows: list[dict[str, object]]) -> str:
                 "            assert_eq!(out.map(f64::to_bits), "
                 "expected.map(f64::to_bits));\n        }\n"
             )
-        text += invalid_tests(name, pairs, ratioargs, integers, pointer, exact=exact)
+        text += invalid_tests(name, pairs, ratioargs, integers, (pointer, exact))
         floatargs = [
             f"{a}_f32" if t == "double" else a for a, t in zip(raw, row["types"], strict=True)
         ]
