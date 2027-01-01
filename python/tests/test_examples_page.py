@@ -1,0 +1,62 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Run the Python blocks on the worked examples page."""
+
+from __future__ import annotations
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+PYTHON = ROOT / "python"
+PAGE = ROOT / "docs" / "pages" / "examples.md"
+BLOCK = re.compile(r"```(rust|python|text)\n(.*?)```", re.DOTALL)
+
+
+def test_examples_page_python_blocks_match_printed_results() -> None:
+    """Given the worked examples page, when each Python block runs, then its output matches."""
+    if not (ROOT / "docs").is_dir():
+        pytest.skip("docs/ is not present in this package")
+    if not PAGE.is_file():
+        pytest.fail(f"worked examples page is missing: {PAGE}")
+
+    text = PAGE.read_text(encoding="utf-8")
+    sections = list(re.finditer(r"^## (.+)$", text, re.MULTILINE))
+    if not sections:
+        pytest.fail("worked examples page has no examples")
+
+    for index, heading in enumerate(sections):
+        end = sections[index + 1].start() if index + 1 < len(sections) else len(text)
+        body = text[heading.end() : end]
+        blocks = BLOCK.findall(body)
+        languages = [language for language, _ in blocks]
+        label = heading.group(1)
+        if "rust" in languages and "python" not in languages:
+            pytest.fail(f"{label}: Rust example has no Python block")
+        if "python" not in languages:
+            pytest.fail(f"{label}: example has no Python block")
+
+        python_blocks = [code for language, code in blocks if language == "python"]
+        results = [code for language, code in blocks if language == "text"]
+        if len(results) != 1:
+            pytest.fail(f"{label}: expected one printed result block, found {len(results)}")
+        expected = results[0]
+        for code in python_blocks:
+            run = subprocess.run(
+                [sys.executable, "-"],
+                input=code,
+                capture_output=True,
+                text=True,
+                check=False,
+                cwd=PYTHON,
+                env={"PYTHONPATH": str(PYTHON), "PATH": ""},
+            )
+            if run.returncode or run.stderr:
+                pytest.fail(f"{label}: Python example failed: {run.stderr}")
+            if run.stdout != expected:
+                pytest.fail(
+                    f"{label}: printed output differs: {run.stdout!r} != {expected!r}"
+                )
