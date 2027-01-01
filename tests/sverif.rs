@@ -3686,3 +3686,93 @@ fn finite_distribution_matrix_both_types() {
     finite_distribution_matrix::<f64>();
     finite_distribution_matrix::<f32>();
 }
+
+fn finite_multivariate_matrix<T: Float>() {
+    let values = [-T::ONE, T::ZERO, T::ZERO, T::ONE, T::ONE, -T::ONE];
+    for edge in finite_edges::<T>() {
+        for index in 0..values.len() {
+            let mut trials = values;
+            trials[index] = edge;
+            let result =
+                summary::mc_multivariate_summary(&trials, 2, &mut [T::ZERO; 2], &mut [T::ZERO; 4]);
+            assert!(
+                !matches!(result, Err(Error::InvalidInput { .. })),
+                "{trials:?}: {result:?}"
+            );
+            let result = summary::mc_coverage_region_factor(
+                &trials,
+                2,
+                &[T::ZERO; 2],
+                &[T::ONE, T::ZERO, T::ZERO, T::ONE],
+                T::HALF,
+                &mut [T::ZERO; 7],
+            );
+            assert!(
+                !matches!(result, Err(Error::InvalidInput { .. })),
+                "{trials:?}: {result:?}"
+            );
+        }
+        for index in 0..2 {
+            let mut mean = [T::ZERO; 2];
+            mean[index] = edge;
+            let result = summary::mc_coverage_region_factor(
+                &values,
+                2,
+                &mean,
+                &[T::ONE, T::ZERO, T::ZERO, T::ONE],
+                T::HALF,
+                &mut [T::ZERO; 7],
+            );
+            assert!(!matches!(result, Err(Error::InvalidInput { .. })));
+            let result = ricemath_gum::monte_carlo::monte_carlo_fixed_correlated(
+                &BufferModel,
+                &mean,
+                &[T::ONE, T::ZERO, T::ZERO, T::ONE],
+                &mut rng::SplitMix64::new(17),
+                T::HALF,
+                &mut [T::ZERO; 8],
+                &mut [T::ZERO; 8],
+            );
+            assert!(!matches!(result, Err(Error::InvalidInput { .. })));
+        }
+        for index in 0..4 {
+            let mut covariance = [T::ONE, T::ZERO, T::ZERO, T::ONE];
+            covariance[index] = edge;
+            let result = summary::mc_coverage_region_factor(
+                &values,
+                2,
+                &[T::ZERO; 2],
+                &covariance,
+                T::HALF,
+                &mut [T::ZERO; 7],
+            );
+            assert!(!matches!(result, Err(Error::InvalidInput { .. })));
+            let invalid = if index == 0 || index == 3 {
+                edge < T::ZERO
+            } else {
+                edge.to_f64().to_bits() != T::ZERO.to_f64().to_bits()
+            };
+            let result = ricemath_gum::monte_carlo::monte_carlo_fixed_correlated(
+                &BufferModel,
+                &[T::ZERO; 2],
+                &covariance,
+                &mut rng::SplitMix64::new(17),
+                T::HALF,
+                &mut [T::ZERO; 8],
+                &mut [T::ZERO; 8],
+            );
+            if invalid {
+                assert_eq!(err_name(&result), "v");
+            } else {
+                assert!(!matches!(result, Err(Error::InvalidInput { .. })));
+            }
+        }
+    }
+}
+
+/// Finite extreme trials, centers and covariance entries retain their declared error classes.
+#[test]
+fn finite_multivariate_matrix_both_types() {
+    finite_multivariate_matrix::<f64>();
+    finite_multivariate_matrix::<f32>();
+}
