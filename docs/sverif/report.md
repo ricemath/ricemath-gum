@@ -1095,3 +1095,16 @@ Still implementable: the complete finite stochastic/multivariate cross-product a
 binding-local documentation/examples (B1/B2). The Rust member repair does not close
 those binding findings. No source page or mutation campaign was requested or run.
 The factory must execute the full gate; no GATE GREEN result is claimed here.
+
+Focused validation of the continuation repairs:
+
+- Rust workspace library/integration tests and the core no-default-features library/integration
+  tests pass (`cargo test --offline --locked -j 2 --workspace --lib --tests` and the core
+  `--no-default-features --lib --tests` run; withdrawn score_class is excluded).
+- The current focused sverif suite passes 46 tests with no ignored tests, and Welch passes
+  seven, in both std and no_std modes. The C-boundary regression passes in both precisions.
+- All Go packages pass `go test -p 2 ./... -count=1`.
+- Workspace Clippy with all targets and `-D warnings` passes after splitting the buffer
+  matrix helpers; no lint exception or baseline increase was added.
+- Fixture integrity, number forms, bibliography, exact-number, user-text, member-doc and
+  generated C/keep/MATLAB checks pass. The full gate remains reserved for the factory.
