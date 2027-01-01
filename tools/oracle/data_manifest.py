@@ -6,6 +6,8 @@ it is an integrity snapshot, not a claim that a generator was rerun or an oracle
 
 import argparse
 import hashlib
+import runpy
+import sys
 import tempfile
 from pathlib import Path
 
@@ -90,9 +92,25 @@ def main() -> None:
     group.add_argument("--write", action="store_true")
     group.add_argument("--check", action="store_true")
     group.add_argument("--self-test", action="store_true")
+    group.add_argument("--generate", action="store_true")
+    parser.add_argument("--date", help="required with --generate; generator header date")
     args = parser.parse_args()
     if args.self_test:
         self_test()
+    elif args.generate:
+        if not args.date:
+            parser.error("--generate requires --date")
+        generators = sorted(name for name in entries(ROOT)
+                            if name.startswith("tools/oracle/gen_"))
+        previous = sys.argv
+        try:
+            for generator in generators:
+                sys.argv = [generator, "--date", args.date]
+                runpy.run_path(str(ROOT / generator), run_name="__main__")
+        finally:
+            sys.argv = previous
+        write(ROOT)
+        print("data tables regenerated and manifest written")
     elif args.write:
         write(ROOT)
         print("data manifest written")
