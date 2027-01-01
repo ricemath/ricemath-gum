@@ -90,6 +90,9 @@ def main(argv: list[str]) -> int:
     total = 0
     failed = 0
     for path in sorted((root / "src").glob("**/*.rs")):
+        # Generated number forms inherit the documentation of their plain function.
+        if "generated" in path.relative_to(root / "src").parts:
+            continue
         count, bad = check_file(path.read_text(encoding="utf-8"))
         total += count
         failed += len(bad)

@@ -89,19 +89,19 @@ pub use scalar::{Model, Scalar};
 pub use combine::{
     combined_standard_uncertainty, combined_standard_uncertainty_correlated,
     combined_standard_uncertainty_covariance,
-};
+, combined_standard_uncertainty_ratio, combined_standard_uncertainty_correlated_ratio, combined_standard_uncertainty_covariance_ratio};
 
 pub use budget::{Budget, uncertainty_budget};
-pub use coverage::{coverage_factor, coverage_probability, expanded_uncertainty};
+pub use coverage::{coverage_factor, coverage_probability, expanded_uncertainty, coverage_factor_ratio, expanded_uncertainty_ratio, coverage_probability_ratio};
 pub use dual::{Dual, sensitivity_coefficients};
 pub use jet::{Derivatives, Jet, mixed_derivatives};
 pub use monte_carlo::{McResult, monte_carlo_adaptive, monte_carlo_fixed};
-pub use normal::{normal_cdf, normal_quantile};
+pub use normal::{normal_cdf, normal_quantile, normal_cdf_ratio, normal_quantile_ratio};
 pub use sampling::{Distribution, RandomSource, sample, uniform_open};
 pub use second_order::second_order_standard_uncertainty;
-pub use student_t::{student_t_cdf, student_t_quantile};
+pub use student_t::{student_t_cdf, student_t_quantile, student_t_cdf_ratio, student_t_quantile_ratio};
 pub use summary::{McSummary, mc_summary};
-pub use welch::{effective_degrees_of_freedom, type_b_degrees_of_freedom};
+pub use welch::{effective_degrees_of_freedom, type_b_degrees_of_freedom, effective_degrees_of_freedom_ratio, type_b_degrees_of_freedom_ratio};
 
 /// The crate version, from `Cargo.toml`.
 ///
