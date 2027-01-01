@@ -15,7 +15,7 @@
    Do not write code of another uncertainty or statistics library (for example the Python packages
    `uncertainties` and `scipy.stats`) from memory. scipy was called for route X values only; its code was
    not read.
-4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
+4. Dependencies of the library: `libm` only (owner decision 2026-11-28), and the shared number crate (alias `num_core`), whose checked copy is in vendor/generated/num-core/. No other dependency, no
    dev-dependency and no other ricemath crate (also not `ricemath-uncertain`) without the owner's
    approval. Tests may call `libm`.
 5. Code and comments name no build box, no person other than the copyright holder and the authors of
@@ -172,3 +172,5 @@ After a merge of the base that stops in a joined file or in a `_frame` file: tak
 git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
 
 A Rust test that reads a joined file gets its text at run time from `python3 -I tools/parts.py --show NAME` (std::process::Command, current_dir CARGO_MANIFEST_DIR), so `cargo test --offline` passes in a fresh clone where `tools/parts.py --write` never ran. Use no `include_str!` and no read_to_string of a joined file. A test that reads files outside the package gets a line `"!/tests/NAME.rs"` in `include` of Cargo.toml when it cannot pass in the package.
+In the files of tools/exact_scope.txt an exact number is a fraction of two integers, never rounded decimal text; `tools/check_exact_numbers.py` stops the gate on each other decimal literal.
+A task that adds a source file with new functions adds its path to tools/exact_scope.txt.

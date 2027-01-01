@@ -1,0 +1,50 @@
+How uncertain is my result when the input errors are independent?	combined_standard_uncertainty
+How do I account for linked input errors using correlations?	combined_standard_uncertainty_correlated
+How do I propagate errors using a covariance matrix?	combined_standard_uncertainty_covariance
+How much does each input change my result?	sensitivity_coefficients
+What are the mixed slopes and curvature of my model?	mixed_derivatives
+How uncertain is a nonlinear result including curvature?	second_order_standard_uncertainty
+How much data supports my combined uncertainty?	effective_degrees_of_freedom
+How reliable is an uncertainty estimate expressed as degrees of freedom?	type_b_degrees_of_freedom
+What is the chance a bell curve value is below this threshold?	normal_cdf
+What bell curve threshold corresponds to a cumulative probability?	normal_quantile
+What is the cumulative probability for a small sample bell curve?	student_t_cdf
+What is the small sample threshold for a probability?	student_t_quantile
+What multiplier gives my uncertainty range the confidence I choose?	coverage_factor
+How wide is my expanded error bar at this confidence?	expanded_uncertainty
+What chance does my symmetric uncertainty range cover?	coverage_probability
+Can I get a complete measurement error budget in one call?	uncertainty_budget
+How do I turn random bits into a fraction strictly between zero and one?	uniform_open
+How do I draw one random value from an input distribution?	sample
+What are the mean and coverage ranges of my simulated results?	mc_summary
+How do I simulate uncertainty for a fixed number of random trials?	monte_carlo_fixed
+Can simulation stop automatically when the requested digits stabilize?	monte_carlo_adaptive
+What is my mean and its uncertainty from repeated readings?	type_a_evaluation
+How strongly are my paired repeated readings correlated?	type_a_correlation
+What is the covariance of two averages from paired readings?	type_a_covariance_of_means
+How uncertain is an error equally likely anywhere within its bounds?	type_b_rectangular
+How uncertain is a bounded error most likely near the center?	type_b_triangular
+How uncertain is a bounded error most likely near the ends?	type_b_arcsine
+How uncertain is an error with a flat top between its bounds?	type_b_trapezoidal
+What happens if the width of my uniform bounds is itself uncertain?	type_b_curvilinear_trapezoidal
+What fraction of total variance comes from each independent input?	contribution_shares
+How big is each independent input error contribution?	uncertainty_contributions
+How uncertain is a product or quotient of powers in relative terms?	relative_uncertainty_power_model
+What is the chance my measured quantity is inside tolerance limits?	conformity_probability
+What is the chance my measured quantity is outside tolerance limits?	nonconformance_probability
+Should I accept or reject this measurement under my rule?	decision
+What guard band width comes from my expanded uncertainty?	guard_band_simple
+What are the guarded acceptance limits for my tolerance?	acceptance_limits_guarded
+What acceptance limits ensure my minimum probability of conformance?	acceptance_limits
+What is the risk of falsely accepting a bad item?	consumer_risk
+What is the risk of falsely rejecting a good item?	producer_risk
+What is my normalized error against the reference using expanded uncertainties?	en_number
+How do I compare my result to a reference using standard uncertainties?	zeta_score
+How far is my proficiency result from the assigned value in units of the spread?	z_score
+How do I allow for assigned value uncertainty in a proficiency comparison?	z_prime_score
+Are these laboratory results consistent with their stated uncertainties?	consistency_chi_square
+What shared laboratory mean allows extra between laboratory variation?	consensus_dersimonian_laird
+What shared laboratory mean chooses extra variance to match observed scatter?	consensus_mandel_paule
+What is the difference of two independent laboratory results with uncertainty?	pairwise_degree_of_equivalence
+How far is one laboratory result from the weighted reference mean?	degree_of_equivalence_to_weighted_mean
+Do my formula uncertainty bounds agree with the simulated bounds?	gum_validation
