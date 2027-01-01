@@ -16,7 +16,13 @@ _FIELDS = (
 
 
 class GumError(Exception):
-    """Base class: a status code and its detail record."""
+    """Base class: a status code and its detail record.
+
+    Binding contract: status/kind/position/counts/index dimensionless; name/reason/kind_name text; expected_value/found_value follow the input unit, absent numeric fields are None. Construct from encoded status and Detail; copies detail, changes no caller buffer. InvalidInputError is kind 1, NoValueError 2, NoConvergenceError 3, NullPointerError 4, PanicError 5, UnknownError 6. Library calls raise the matching class.
+    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; locator: declaration; read: direct.
+    Precision: Python numbers transport C double/float; integer tags and error metadata are exact.
+    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).
+    """
 
     def __init__(self, status: int, detail: _native.Detail) -> None:
         """Copy the fields of the C `detail`; a number field is None when `set` does not mark it."""
@@ -32,27 +38,63 @@ class GumError(Exception):
 
 
 class InvalidInputError(GumError, ValueError):
-    """The input is invalid (kind 1)."""
+    """The input is invalid (kind 1).
+
+    Binding contract: status/kind/position/counts/index dimensionless; name/reason/kind_name text; expected_value/found_value follow the input unit, absent numeric fields are None. Construct from encoded status and Detail; copies detail, changes no caller buffer. InvalidInputError is kind 1, NoValueError 2, NoConvergenceError 3, NullPointerError 4, PanicError 5, UnknownError 6. Library calls raise the matching class.
+    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; locator: declaration; read: direct.
+    Precision: Python numbers transport C double/float; integer tags and error metadata are exact.
+    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).
+    """
 
 
 class NoValueError(GumError, ArithmeticError):
-    """The function has no value (kind 2)."""
+    """The function has no value (kind 2).
+
+    Binding contract: status/kind/position/counts/index dimensionless; name/reason/kind_name text; expected_value/found_value follow the input unit, absent numeric fields are None. Construct from encoded status and Detail; copies detail, changes no caller buffer. InvalidInputError is kind 1, NoValueError 2, NoConvergenceError 3, NullPointerError 4, PanicError 5, UnknownError 6. Library calls raise the matching class.
+    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; locator: declaration; read: direct.
+    Precision: Python numbers transport C double/float; integer tags and error metadata are exact.
+    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).
+    """
 
 
 class NoConvergenceError(GumError, ArithmeticError):
-    """An iteration did not converge (kind 3)."""
+    """An iteration did not converge (kind 3).
+
+    Binding contract: status/kind/position/counts/index dimensionless; name/reason/kind_name text; expected_value/found_value follow the input unit, absent numeric fields are None. Construct from encoded status and Detail; copies detail, changes no caller buffer. InvalidInputError is kind 1, NoValueError 2, NoConvergenceError 3, NullPointerError 4, PanicError 5, UnknownError 6. Library calls raise the matching class.
+    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; locator: declaration; read: direct.
+    Precision: Python numbers transport C double/float; integer tags and error metadata are exact.
+    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).
+    """
 
 
 class NullPointerError(GumError, ValueError):
-    """A required pointer is null (kind 4)."""
+    """A required pointer is null (kind 4).
+
+    Binding contract: status/kind/position/counts/index dimensionless; name/reason/kind_name text; expected_value/found_value follow the input unit, absent numeric fields are None. Construct from encoded status and Detail; copies detail, changes no caller buffer. InvalidInputError is kind 1, NoValueError 2, NoConvergenceError 3, NullPointerError 4, PanicError 5, UnknownError 6. Library calls raise the matching class.
+    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; locator: declaration; read: direct.
+    Precision: Python numbers transport C double/float; integer tags and error metadata are exact.
+    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).
+    """
 
 
 class PanicError(GumError, ArithmeticError):
-    """A panic was caught (kind 5)."""
+    """A panic was caught (kind 5).
+
+    Binding contract: status/kind/position/counts/index dimensionless; name/reason/kind_name text; expected_value/found_value follow the input unit, absent numeric fields are None. Construct from encoded status and Detail; copies detail, changes no caller buffer. InvalidInputError is kind 1, NoValueError 2, NoConvergenceError 3, NullPointerError 4, PanicError 5, UnknownError 6. Library calls raise the matching class.
+    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; locator: declaration; read: direct.
+    Precision: Python numbers transport C double/float; integer tags and error metadata are exact.
+    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).
+    """
 
 
 class UnknownError(GumError, ArithmeticError):
-    """An error variant unknown to this version (kind 6)."""
+    """An error variant unknown to this version (kind 6).
+
+    Binding contract: status/kind/position/counts/index dimensionless; name/reason/kind_name text; expected_value/found_value follow the input unit, absent numeric fields are None. Construct from encoded status and Detail; copies detail, changes no caller buffer. InvalidInputError is kind 1, NoValueError 2, NoConvergenceError 3, NullPointerError 4, PanicError 5, UnknownError 6. Library calls raise the matching class.
+    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; locator: declaration; read: direct.
+    Precision: Python numbers transport C double/float; integer tags and error metadata are exact.
+    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).
+    """
 
 
 KINDS = {

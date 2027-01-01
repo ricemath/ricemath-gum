@@ -58,7 +58,7 @@ def outputs() -> dict[Path, str]:
         ))
         return ("// SVERIF contract (generated):\n// Contract: " + contract.removeprefix("Contract: ")
                 + "\n// " + citation + "\n// Precision: core C f64, or core C f32 for F32 entry points.\n"
-                "// Example: cgo/gumcgo_test.go TestScalarReplay and TestMonteCarlo; caller buffers and callbacks.\n" + match[0])
+                "// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.\n" + match[0])
 
     result[path] = re.sub(r"(?m)^func ([A-Z]\w*)", attach_cgo, source)
     return result

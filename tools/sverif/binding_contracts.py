@@ -1,6 +1,7 @@
 """Generate ctypes docstrings and TypeScript item links from audited core contracts."""
 
 import argparse
+import ast
 import re
 import runpy
 import textwrap
@@ -31,7 +32,7 @@ def outputs() -> dict[Path, str]:
         python += (
             "Wrapper mutation and callback contracts: docs/python.md; lists copied to C,\n"
             "designated output buffers copied back. Errors carry the C field and reason.\n"
-            f'Example: pyrmathgum.{name}\n(callable access in either precision).""",\n'
+            f'Example: pyrmathgum.{name}\n(valid arguments, result checks and both precisions).""",\n'
         )
     python += "}\n"
     types_path = ROOT / "wasm/js/gum.d.ts"
@@ -48,7 +49,7 @@ def outputs() -> dict[Path, str]:
         comment += (
             "   * JS copies input arrays; returned records and arrays are separate.\n"
             "   * Wrapper domains, model IDs and errors: docs/wasm.md.\n"
-            f"   * Example: module.f64.{public}; module.f32.{public} (callable access).\n"
+            f"   * Example: wasm/tests/sverif_examples.mjs calls f.{public} in both precisions.\n"
             "   */\n"
         )
         types = types.replace(f"  {public}(", comment + f"  {public}(")
@@ -82,6 +83,56 @@ def outputs() -> dict[Path, str]:
         types = re.sub(r"(?m)^(export (?:declare )?(?:const|class|type|interface|function) " + name + r"\b)",
                        lambda match: comment + match[0], types)
     result[types_path] = types
+    result.update(python_helpers())
+    return result
+
+
+def python_helpers() -> dict[Path, str]:
+    """Attach local contracts to ctypes records, enums and exception classes."""
+    result = {}
+    for filename in ("_functions.py", "_errors.py", "_native.py"):
+        path = ROOT / "python/pyrmathgum" / filename
+        source = path.read_text()
+        edits = []
+        for node in ast.parse(source).body:
+            if not isinstance(node, ast.ClassDef) or node.name.startswith("_"):
+                continue
+            doc = ast.get_docstring(node)
+            if doc is None:
+                continue
+            doc = doc.split("\n\n    Binding contract:", 1)[0]
+            if node.name in ("Distribution", "DistributionKind"):
+                detail = ("kind/tags dimensionless, a/b/c in input units except Student t c (degrees of freedom). "
+                          "Tags 0..4: normal finite mean/nonnegative deviation; rectangular/arcsine lower < upper; "
+                          "triangular lower <= mode <= upper, lower < upper; Student t finite mean, scale >= 0, nu > 0. "
+                          "Construction stores values; sample validates fields in declaration order before drawing. "
+                          "Distribution is immutable; rng state advances during sampling.")
+            elif node.name == "Detail":
+                detail = ("code/set/counts/index dimensionless; expected_value/found_value have offending input units. "
+                          "Only set-marked fields valid; field/reason are NUL-terminated UTF-8. "
+                          "Caller-owned ctypes record overwritten on each call, including success.")
+            elif node.name == "LibraryNotFoundError":
+                detail = ("Dimensionless text diagnostic; raised when no usable C library can be loaded. "
+                          "No numerical calculation or caller buffer mutation.")
+            else:
+                detail = ("status/kind/position/counts/index dimensionless; name/reason/kind_name text; "
+                          "expected_value/found_value follow the input unit, absent numeric fields are None. "
+                          "Construct from encoded status and Detail; copies detail, changes no caller buffer. "
+                          "InvalidInputError is kind 1, NoValueError 2, NoConvergenceError 3, "
+                          "NullPointerError 4, PanicError 5, UnknownError 6. Library calls raise the matching class.")
+            body = doc + "\n\n    Binding contract: " + detail
+            body += ("\n    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; "
+                     "locator: declaration; read: direct.\n    Precision: "
+                     "Python numbers transport C double/float; integer tags and error metadata are exact."
+                     "\n    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).\n    ")
+            lines = source.splitlines(keepends=True)
+            expr = node.body[0]
+            start = sum(map(len, lines[:expr.lineno - 1])) + expr.col_offset
+            end = sum(map(len, lines[:expr.end_lineno - 1])) + expr.end_col_offset
+            edits.append((start, end, '\"\"\"' + body + '\"\"\"'))
+        for start, end, replacement in reversed(edits):
+            source = source[:start] + replacement + source[end:]
+        result[path] = source
     return result
 
 

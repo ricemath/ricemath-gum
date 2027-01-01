@@ -50,7 +50,7 @@ def examples(suffix):
         ("sensitivity_coefficients", (identity, [1], coefficients)),
         ("mixed_derivatives", (identity, [1], 0, 0)),
         ("second_order_standard_uncertainty", (identity, [1], [2])),
-        ("uncertainty_budget", (identity, [1], [2], [10], None, 0.5, [0], coefficients)),
+        ("uncertainty_budget", (identity, [1], [2], [10], [], 0.5, [0], coefficients)),
         ("uncertainty_contributions", ([1], [2], coefficients)),
         ("contribution_shares", ([1], [2], coefficients)),
         ("relative_uncertainty_power_model", ([1], [1], [2])),

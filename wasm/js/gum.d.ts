@@ -120,7 +120,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.normalCdf; module.f32.normalCdf (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.normalCdf in both precisions.
    */
   normalCdf(z: number): number;
   /** Core contract (generated):
@@ -130,7 +130,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.normalQuantile; module.f32.normalQuantile (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.normalQuantile in both precisions.
    */
   normalQuantile(p: number): number;
   /** Core contract (generated):
@@ -140,7 +140,7 @@ export interface Functions {
    * Precision: Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.studentTCdf; module.f32.studentTCdf (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.studentTCdf in both precisions.
    */
   studentTCdf(t: number, nu: number): number;
   /** Core contract (generated):
@@ -150,7 +150,7 @@ export interface Functions {
    * Precision: Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.studentTQuantile; module.f32.studentTQuantile (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.studentTQuantile in both precisions.
    */
   studentTQuantile(p: number, nu: number): number;
   /** Core contract (generated):
@@ -160,7 +160,7 @@ export interface Functions {
    * Precision: Computes in `T`, except the t-distribution quantile from [`student_t_quantile`], which computes in f64 and rounds once to `T`.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.coverageFactor; module.f32.coverageFactor (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.coverageFactor in both precisions.
    */
   coverageFactor(p: number, nu: number): number;
   /** Core contract (generated):
@@ -170,7 +170,7 @@ export interface Functions {
    * Precision: Computes in `T`, except the coverage factor from [`student_t_quantile`], which computes in f64 and rounds once to `T`.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.expandedUncertainty; module.f32.expandedUncertainty (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.expandedUncertainty in both precisions.
    */
   expandedUncertainty(u_c: number, p: number, nu: number): number;
   /** Core contract (generated):
@@ -180,7 +180,7 @@ export interface Functions {
    * Precision: Computes in `T`, except the t-distribution value from [`student_t_cdf`], which computes in f64 and rounds once to `T`.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.coverageProbability; module.f32.coverageProbability (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.coverageProbability in both precisions.
    */
   coverageProbability(k: number, nu: number): number;
   /** Core contract (generated):
@@ -190,7 +190,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.typeBDegreesOfFreedom; module.f32.typeBDegreesOfFreedom (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeBDegreesOfFreedom in both precisions.
    */
   typeBDegreesOfFreedom(relative_uncertainty: number): number;
   /** Core contract (generated):
@@ -200,7 +200,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.combinedStandardUncertainty; module.f32.combinedStandardUncertainty (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.combinedStandardUncertainty in both precisions.
    */
   combinedStandardUncertainty(c: Values, u: Values): number;
   /** Core contract (generated):
@@ -210,7 +210,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.combinedStandardUncertaintyCorrelated; module.f32.combinedStandardUncertaintyCorrelated (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.combinedStandardUncertaintyCorrelated in both precisions.
    */
   combinedStandardUncertaintyCorrelated(c: Values, u: Values, r: Values): number;
   /** Core contract (generated):
@@ -220,7 +220,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.combinedStandardUncertaintyCovariance; module.f32.combinedStandardUncertaintyCovariance (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.combinedStandardUncertaintyCovariance in both precisions.
    */
   combinedStandardUncertaintyCovariance(c: Values, v: Values): number;
   /** Core contract (generated):
@@ -230,7 +230,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.effectiveDegreesOfFreedom; module.f32.effectiveDegreesOfFreedom (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.effectiveDegreesOfFreedom in both precisions.
    */
   effectiveDegreesOfFreedom(c: Values, u: Values, nu: Values): number;
   /** Core contract (generated):
@@ -240,7 +240,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.uniformOpen; module.f32.uniformOpen (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.uniformOpen in both precisions.
    */
   uniformOpen(bits: bigint): number;
   /** Core contract (generated):
@@ -250,7 +250,7 @@ export interface Functions {
    * Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.mcSummary; module.f32.mcSummary (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.mcSummary in both precisions.
    */
   mcSummary(p: number, values: Values): McSummary;
   /** Core contract (generated):
@@ -260,7 +260,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.sample; module.f32.sample (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.sample in both precisions.
    */
   sample(kind: number, a: number, b: number, c: number, seed: bigint): number;
   /** Core contract (generated):
@@ -270,7 +270,7 @@ export interface Functions {
    * Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.monteCarloFixed; module.f32.monteCarloFixed (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.monteCarloFixed in both precisions.
    */
   monteCarloFixed(model: number, p: number, seed: bigint, trials: number, distributions: Values): McSummary;
   /** Core contract (generated):
@@ -280,7 +280,7 @@ export interface Functions {
    * Precision: Computes in `T`; the summary rank and the numerical tolerance are computed in f64 and the tolerance is rounded to `T` once.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.monteCarloAdaptive; module.f32.monteCarloAdaptive (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.monteCarloAdaptive in both precisions.
    */
   monteCarloAdaptive(model: number, p: number, seed: bigint, capacity: number, significant_digits: number, distributions: Values): McResult;
   /** Core contract (generated):
@@ -290,7 +290,7 @@ export interface Functions {
    * Precision: Computes in `T`, except the coverage factor from [`student_t_quantile`](crate::student_t::student_t_quantile), which computes in f64 and rounds once to `T`.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.uncertaintyBudget; module.f32.uncertaintyBudget (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.uncertaintyBudget in both precisions.
    */
   uncertaintyBudget(model: number, p: number, x: Values, u: Values, nu: Values, r: Values): Budget;
   /** Core contract (generated):
@@ -300,7 +300,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.sensitivityCoefficients; module.f32.sensitivityCoefficients (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.sensitivityCoefficients in both precisions.
    */
   sensitivityCoefficients(model: number, x: Values): Sensitivity;
   /** Core contract (generated):
@@ -310,7 +310,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.mixedDerivatives; module.f32.mixedDerivatives (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.mixedDerivatives in both precisions.
    */
   mixedDerivatives(model: number, i: number, j: number, x: Values): Derivatives;
   /** Core contract (generated):
@@ -320,7 +320,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.secondOrderStandardUncertainty; module.f32.secondOrderStandardUncertainty (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.secondOrderStandardUncertainty in both precisions.
    */
   secondOrderStandardUncertainty(model: number, x: Values, u: Values): number;
   /** Core contract (generated):
@@ -330,7 +330,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.uncertaintyContributions; module.f32.uncertaintyContributions (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.uncertaintyContributions in both precisions.
    */
   uncertaintyContributions(c: Values, u: Values): Contributions;
   /** Core contract (generated):
@@ -340,7 +340,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.contributionShares; module.f32.contributionShares (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.contributionShares in both precisions.
    */
   contributionShares(c: Values, u: Values): Shares;
   /** Core contract (generated):
@@ -350,7 +350,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.relativeUncertaintyPowerModel; module.f32.relativeUncertaintyPowerModel (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.relativeUncertaintyPowerModel in both precisions.
    */
   relativeUncertaintyPowerModel(p: Values, x: Values, u: Values): number;
   /** Core contract (generated):
@@ -360,7 +360,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.outputCovariance; module.f32.outputCovariance (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.outputCovariance in both precisions.
    */
   outputCovariance(m: number, c: Values, v: Values): readonly number[];
   /** Core contract (generated):
@@ -370,7 +370,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.outputCorrelation; module.f32.outputCorrelation (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.outputCorrelation in both precisions.
    */
   outputCorrelation(m: number, u_y: Values): readonly number[];
   /** Core contract (generated):
@@ -380,7 +380,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.coverageFactorTrapezoidal; module.f32.coverageFactorTrapezoidal (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.coverageFactorTrapezoidal in both precisions.
    */
   coverageFactorTrapezoidal(p: number, beta: number): number;
   /** Core contract (generated):
@@ -390,7 +390,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.coverageProbabilityTrapezoidal; module.f32.coverageProbabilityTrapezoidal (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.coverageProbabilityTrapezoidal in both precisions.
    */
   coverageProbabilityTrapezoidal(k: number, beta: number): number;
   /** Core contract (generated):
@@ -400,7 +400,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.coverageFactorArcsine; module.f32.coverageFactorArcsine (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.coverageFactorArcsine in both precisions.
    */
   coverageFactorArcsine(p: number): number;
   /** Core contract (generated):
@@ -410,7 +410,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.coverageRegionProbability; module.f32.coverageRegionProbability (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.coverageRegionProbability in both precisions.
    */
   coverageRegionProbability(k: number, m: number): number;
   /** Core contract (generated):
@@ -420,7 +420,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.coverageRegionFactor; module.f32.coverageRegionFactor (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.coverageRegionFactor in both precisions.
    */
   coverageRegionFactor(p: number, m: number): number;
   /** Core contract (generated):
@@ -430,7 +430,7 @@ export interface Functions {
    * Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.monteCarloFixedCorrelated; module.f32.monteCarloFixedCorrelated (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.monteCarloFixedCorrelated in both precisions.
    */
   monteCarloFixedCorrelated(model: number, p: number, seed: bigint, trials: number, mean: Values, v: Values): McSummary;
   /** Core contract (generated):
@@ -440,7 +440,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.typeAEvaluation; module.f32.typeAEvaluation (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeAEvaluation in both precisions.
    */
   typeAEvaluation(values: Values): TypeA;
   /** Core contract (generated):
@@ -450,7 +450,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.typeACovarianceOfMeans; module.f32.typeACovarianceOfMeans (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeACovarianceOfMeans in both precisions.
    */
   typeACovarianceOfMeans(x: Values, y: Values): number;
   /** Core contract (generated):
@@ -460,7 +460,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.typeACorrelation; module.f32.typeACorrelation (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeACorrelation in both precisions.
    */
   typeACorrelation(x: Values, y: Values): number;
   /** Core contract (generated):
@@ -470,7 +470,7 @@ export interface Functions {
    * Precision: Computes `d_low`, `d_high` and the comparison in `T`; the numerical tolerance `delta` is computed in f64 and rounded to `T` once.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.gumValidation; module.f32.gumValidation (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.gumValidation in both precisions.
    */
   gumValidation(y: number, u_expanded: number, low: number, high: number, u_mc: number, significant_digits: number): GumValidation;
   /** Core contract (generated):
@@ -480,7 +480,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.mcMultivariateSummary; module.f32.mcMultivariateSummary (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.mcMultivariateSummary in both precisions.
    */
   mcMultivariateSummary(m: number, values: Values): MultivariateSummary;
   /** Core contract (generated):
@@ -490,7 +490,7 @@ export interface Functions {
    * Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.mcCoverageRegionFactor; module.f32.mcCoverageRegionFactor (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.mcCoverageRegionFactor in both precisions.
    */
   mcCoverageRegionFactor(m: number, p: number, estimate: Values, covariance: Values, values: Values): number;
   /** Core contract (generated):
@@ -500,7 +500,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.typeBRectangular; module.f32.typeBRectangular (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeBRectangular in both precisions.
    */
   typeBRectangular(half_width: number): number;
   /** Core contract (generated):
@@ -510,7 +510,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.typeBTriangular; module.f32.typeBTriangular (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeBTriangular in both precisions.
    */
   typeBTriangular(half_width: number): number;
   /** Core contract (generated):
@@ -520,7 +520,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.typeBArcsine; module.f32.typeBArcsine (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeBArcsine in both precisions.
    */
   typeBArcsine(half_width: number): number;
   /** Core contract (generated):
@@ -530,7 +530,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.typeBTrapezoidal; module.f32.typeBTrapezoidal (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeBTrapezoidal in both precisions.
    */
   typeBTrapezoidal(half_width: number, beta: number): number;
   /** Core contract (generated):
@@ -540,7 +540,7 @@ export interface Functions {
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
    * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
-   * Example: module.f64.typeBCurvilinearTrapezoidal; module.f32.typeBCurvilinearTrapezoidal (callable access).
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeBCurvilinearTrapezoidal in both precisions.
    */
   typeBCurvilinearTrapezoidal(half_width: number, d: number): number;
   conformityProbability(y: number, u: number, nu: number, lower: Limit, upper: Limit): number;

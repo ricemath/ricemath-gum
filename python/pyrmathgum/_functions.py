@@ -17,7 +17,13 @@ if TYPE_CHECKING:
 
 
 class DistributionKind(enum.IntEnum):
-    """Distribution tags of the C library (`RM_GUM_DIST_*`)."""
+    """Distribution tags of the C library (`RM_GUM_DIST_*`).
+
+    Binding contract: kind/tags dimensionless, a/b/c in input units except Student t c (degrees of freedom). Tags 0..4: normal finite mean/nonnegative deviation; rectangular/arcsine lower < upper; triangular lower <= mode <= upper, lower < upper; Student t finite mean, scale >= 0, nu > 0. Construction stores values; sample validates fields in declaration order before drawing. Distribution is immutable; rng state advances during sampling.
+    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; locator: declaration; read: direct.
+    Precision: Python numbers transport C double/float; integer tags and error metadata are exact.
+    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).
+    """
 
     NORMAL = 0
     RECTANGULAR = 1
@@ -28,7 +34,13 @@ class DistributionKind(enum.IntEnum):
 
 @dataclass(frozen=True)
 class Distribution:
-    """A distribution for `sample`: the meaning of a, b and c depends on the kind."""
+    """A distribution for `sample`: the meaning of a, b and c depends on the kind.
+
+    Binding contract: kind/tags dimensionless, a/b/c in input units except Student t c (degrees of freedom). Tags 0..4: normal finite mean/nonnegative deviation; rectangular/arcsine lower < upper; triangular lower <= mode <= upper, lower < upper; Student t finite mean, scale >= 0, nu > 0. Construction stores values; sample validates fields in declaration order before drawing. Distribution is immutable; rng state advances during sampling.
+    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; locator: declaration; read: direct.
+    Precision: Python numbers transport C double/float; integer tags and error metadata are exact.
+    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).
+    """
 
     kind: DistributionKind
     a: float = 0.0
