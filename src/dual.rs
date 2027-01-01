@@ -198,6 +198,10 @@ impl<T: Float> Scalar<T> for Dual<T> {
 /// `c[i]` is in output unit per unit of `x[i]`. `f32` and `f64` are supported.
 /// Write the model generic over `Scalar`; a logarithm of a negative value fails.
 ///
+/// # Validation order
+/// Checks `x` (nonempty, finite), then `work` length, then `c` length.
+/// Later model/derivative errors can leave work and earlier coefficients changed.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for empty or nonfinite `x`, or a buffer with the

@@ -3120,3 +3120,15 @@ fn stochastic_argument_matrix_both_types() {
     check::<f64>();
     check::<f32>();
 }
+
+/// Given the inherited open findings, when the ledger is read, then none silently disappears.
+#[test]
+fn followups_retain_each_disposition() {
+    let Some(ledger) = repository_file("docs/sverif/followups.md") else { return; };
+    for finding in ["D1.27", "D3.1", "D3.2", "D3.4", "D3.22", "D6.1", "D6.2", "D6.3", "D6.4", "D6.5", "D7.1", "D7.3", "D7.5", "D7.7"] {
+        let key = format!("| {finding} |");
+        let row = ledger.lines().find(|line| line.starts_with(&key)).unwrap_or_else(|| panic!("missing disposition: {finding}"));
+        assert!(row.contains("repaired") || row.contains("unavailable") || row.contains("remaining"), "{finding}: no disposition");
+        assert!(row.contains('`'), "{finding}: no evidence or named requirement");
+    }
+}

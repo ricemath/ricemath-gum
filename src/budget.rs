@@ -97,6 +97,12 @@ pub struct Budget<T> {
 /// `r` is a row-major `n x n` correlation matrix; with `r`, every `nu` must be `+inf`.
 /// Do not pass variances or expanded uncertainties as `u`. `f32` and `f64` are supported.
 ///
+/// # Validation order
+/// Checks `x`, `work` and `c` through sensitivity evaluation, then `u`, `nu`, `p`,
+/// the correlated-input restriction on `nu`, and `r` when present. Computation errors
+/// from sensitivity evaluation can precede later input errors. `c` and `work` may be changed
+/// before an error in a later stage.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `x` empty or not finite; `work`, `c`, `u` or `nu` not of length `n`;
@@ -200,6 +206,11 @@ pub fn uncertainty_budget<T: Float, M: Model<T>>(
 /// Writes `out[i] = |c[i]| u[i]` and returns the combined standard uncertainty.
 /// # Usage
 /// Pass independent sensitivity coefficients and standard uncertainties with a caller buffer.
+/// # Validation order
+/// Checks `c` (nonempty and finite), `u` (length and nonnegative finite entries),
+/// then `out` length. Writes output-unit absolute contributions; arithmetic failure can
+/// leave earlier output entries written.
+///
 /// # Errors
 /// `InvalidInput`: empty/nonfinite `c`, mismatched/invalid `u`, then mismatched `out`.
 /// Require finite nonnegative `u`. `NoValue`: nonfinite contribution or result.
@@ -237,6 +248,11 @@ pub fn uncertainty_contributions<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> R
 /// Writes the independent variance shares `(a[i]/m)^2 / sum (a[j]/m)^2`.
 /// # Usage
 /// Here `a[i] = |c[i]| u[i]` and `m = max a[i]`; returns the combined standard uncertainty.
+/// # Validation order
+/// Checks `c`, `u`, then `out` as for [`uncertainty_contributions`]. Shares are
+/// dimensionless; the returned combined uncertainty has the output unit. Zero combined
+/// uncertainty gives `NoValue` before shares are written.
+///
 /// # Errors
 /// As [`uncertainty_contributions`]; zero combined uncertainty also gives `NoValue`.
 /// # Examples
@@ -297,6 +313,11 @@ fn check_contributions<T: Float>(c: &[T], u: &[T], out: &[T]) -> Result<(), Erro
 /// Relative combined uncertainty `sqrt(sum (p[i] u[i] / x[i])^2)` of a power model.
 /// # Usage
 /// Independent `Y = constant * product X[i]^p[i]`; scale terms before squaring; zero gives zero.
+/// # Validation order
+/// Checks dimensionless `p` (nonempty and finite), `x` (matching length, finite, nonzero),
+/// then `u` (matching length, finite, nonnegative). Each `u` has the unit of its `x`;
+/// the result is dimensionless. Shared inputs are never changed.
+///
 /// # Errors
 /// `InvalidInput`: empty/nonfinite `p`, mismatched/nonfinite/zero `x`, then invalid `u`.
 /// Require matching finite nonnegative `u`. `NoValue`: nonfinite term or result.

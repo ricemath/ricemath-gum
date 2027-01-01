@@ -103,6 +103,10 @@ fn quadratic_form<T: Float>(
 /// `c` is non-empty and finite; `u` has the same length. `f32` and `f64` are supported.
 /// Pass standard uncertainties, not variances or expanded uncertainties.
 ///
+/// # Validation order
+/// Checks `c` (nonempty, finite), then `u` (matching length, finite, nonnegative).
+/// Shared inputs are unchanged; nonfinite result arithmetic gives `NoValue`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `c` is empty or holds a value that is not finite (name `"c"`),
@@ -177,6 +181,11 @@ pub fn combined_standard_uncertainty<T: Float>(c: &[T], u: &[T]) -> Result<T, Er
 /// `c[i]` is in output unit per input unit; `u[i] >= 0` is in the input unit.
 /// `r` is `n x n`, row-major, symmetric bit for bit, diagonal 1, entries in `[-1, 1]`.
 /// Do not pass a covariance matrix as `r`. `f32` and `f64` are supported.
+///
+/// # Validation order
+/// Checks `c`, then `u`, then `r` (shape, finite entries, symmetry, diagonal and range).
+/// Signed zeros compare as equal in symmetry checks. Shared inputs are unchanged;
+/// a materially negative quadratic form or nonfinite result gives `NoValue`.
 ///
 /// # Errors
 ///
@@ -269,6 +278,11 @@ pub fn combined_standard_uncertainty_correlated<T: Float>(
 /// `c[i]` is in output unit per input unit; `v[i * n + j]` is in unit(i) times unit(j).
 /// `v` is `n x n`, row-major, symmetric bit for bit, diagonal `>= 0`.
 /// The diagonal holds variances `u^2`, not `u`. `f32` and `f64` are supported.
+///
+/// # Validation order
+/// Checks `c` (nonempty, finite), then `v` (shape, finite entries, symmetry,
+/// nonnegative diagonal). Shared inputs are unchanged; a materially negative quadratic
+/// form or nonfinite result gives `NoValue`.
 ///
 /// # Errors
 ///
@@ -365,6 +379,12 @@ fn covariance_product<T: Float>(factors: [T; 4]) -> Result<T, Error> {
 /// - [`output_correlation`] converts the result to a correlation matrix.
 /// - [`combined_standard_uncertainty_covariance`] is the case of one output.
 ///
+/// # Validation order
+/// Checks positive `m` first, then `c` (nonempty complete finite rows),
+/// `v` (shape, finiteness, symmetry, nonnegative diagonal), and `out` length.
+/// Output entries have the product of their output quantities' units. Earlier entries
+/// can be written before an arithmetic error; validation errors leave `out` unchanged.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for zero `m`, empty, nonrectangular or nonfinite `c`,
@@ -448,6 +468,12 @@ pub fn output_covariance<T: Float>(c: &[T], m: usize, v: &[T], out: &mut [T]) ->
 ///
 /// - [`output_covariance`] computes the covariance matrix of the outputs.
 /// - [`combined_standard_uncertainty_correlated`] takes a correlation matrix of the inputs.
+///
+/// # Validation order
+/// Checks positive `m`, then `u_y` (matrix shape, finiteness and symmetry),
+/// then `out` length. A nonpositive variance gives `NoValue` before writes.
+/// `u_y` uses products of output units; `out` is dimensionless. Arithmetic errors
+/// can leave earlier entries written; validation errors leave `out` unchanged.
 ///
 /// # Errors
 ///

@@ -60,6 +60,11 @@ use crate::float::Float;
 /// The calculation scales terms before taking powers; all-zero contributions fail.
 /// Do not apply this independent-input formula to correlated inputs.
 ///
+/// # Validation order
+/// Checks `c` (nonempty, finite), `u` (matching length, finite, nonnegative),
+/// then `nu` (matching length, positive, including positive infinity).
+/// Shared inputs are unchanged; zero total contribution gives `NoValue`.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"c"` for an empty slice or nonfinite coefficient;
@@ -156,6 +161,10 @@ pub fn effective_degrees_of_freedom<T: Float>(c: &[T], u: &[T], nu: &[T]) -> Res
 /// than a percentage or the standard uncertainty itself. Zero means an exactly known
 /// standard uncertainty and returns positive infinity; a small positive ratio can overflow.
 ///
+/// # Validation order
+/// Checks finite nonnegative `relative_uncertainty`; zero returns positive infinity.
+/// No shared state is changed.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"relative_uncertainty"` when the argument is not
@@ -204,6 +213,9 @@ pub fn type_b_degrees_of_freedom<T: Float>(relative_uncertainty: T) -> Result<T,
 ///
 /// # Usage
 /// Pass the finite, nonnegative half-width in the quantity's unit; zero gives zero.
+/// # Validation order
+/// Checks finite nonnegative `half_width` before computing. No shared state is changed.
+///
 /// # Errors
 /// [`Error::InvalidInput`] names `"half_width"` for a nonfinite or negative width.
 /// # Examples
@@ -236,6 +248,9 @@ pub fn type_b_rectangular<T: Float>(half_width: T) -> Result<T, Error> {
 ///
 /// # Usage
 /// Pass the finite, nonnegative half-width in the quantity's unit; zero gives zero.
+/// # Validation order
+/// Checks finite nonnegative `half_width` before computing. No shared state is changed.
+///
 /// # Errors
 /// [`Error::InvalidInput`] names `"half_width"` for a nonfinite or negative width.
 /// # Examples
@@ -268,6 +283,9 @@ pub fn type_b_triangular<T: Float>(half_width: T) -> Result<T, Error> {
 ///
 /// # Usage
 /// Pass the finite, nonnegative half-width in the quantity's unit; zero gives zero.
+/// # Validation order
+/// Checks finite nonnegative `half_width` before computing. No shared state is changed.
+///
 /// # Errors
 /// [`Error::InvalidInput`] names `"half_width"` for a nonfinite or negative width.
 /// # Examples
@@ -301,6 +319,10 @@ pub fn type_b_arcsine<T: Float>(half_width: T) -> Result<T, Error> {
 /// # Usage
 /// `half_width` is finite and nonnegative, in the quantity's unit. `beta` is the
 /// dimensionless top/base half-width ratio in `[0, 1]`; zero width gives zero.
+/// # Validation order
+/// Checks finite nonnegative `half_width`, then finite `beta` in `[0, 1]`, even
+/// when width is zero. No shared state is changed.
+///
 /// # Errors
 /// [`Error::InvalidInput`] names `"half_width"` for a nonfinite or negative width,
 /// then `"beta"` for a nonfinite ratio or one outside `[0, 1]`.
@@ -340,6 +362,10 @@ pub fn type_b_trapezoidal<T: Float>(half_width: T, beta: T) -> Result<T, Error> 
 /// `half_width = a` and `d` have the quantity's unit and satisfy `0 <= d <= a`.
 /// Both must be finite. The scaled form avoids squaring large or tiny widths;
 /// zero width gives zero after validating both inputs.
+/// # Validation order
+/// Checks finite nonnegative `half_width`, then finite `d` in `[0, half_width]`,
+/// even when width is zero. No shared state is changed.
+///
 /// # Errors
 /// [`Error::InvalidInput`] names `"half_width"` for a nonfinite or negative width,
 /// then `"d"` for a nonfinite value or one outside `[0, half_width]`.

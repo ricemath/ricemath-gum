@@ -130,6 +130,11 @@ fn trials<T: Float, M: Model<T>, R: RandomSource>(
 /// You supply the random source. `f32` and `f64` are supported.
 /// Too few `values` for `p` is an error; `values` is left sorted.
 ///
+/// # Validation order
+/// Checks nonempty `inputs`, `x` length, then finite `p` in `(0, 1)`.
+/// Distribution fields are validated when sampled. Model and sampling errors can leave
+/// `rng`, `x` and `values` changed; final summary checks and sorts the values.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: empty `inputs`; `x` of another length; `p` outside `(0, 1)`; a bad
@@ -240,6 +245,11 @@ fn cholesky<T: Float>(v: &[T], n: usize, l: &mut [T]) -> Result<(), Error> {
 /// - [`monte_carlo_adaptive`]: chooses the number of trials for independent inputs.
 /// - [`output_covariance`](crate::combine::output_covariance): first-order propagation of a
 ///   covariance matrix.
+/// # Validation order
+/// Checks `mean` (nonempty, finite), `v` (shape, finite, bitwise symmetric,
+/// nonnegative diagonal), `p` in `(0, 1)`, then `work` capacity. Cholesky and sampling
+/// follow; work, random state and generated values may change before a later error.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for an empty or nonfinite `mean`, a `v` of the wrong length,
 /// nonfinite, not symmetric or with a negative diagonal, an invalid `p`, a short `work`, or too
@@ -366,6 +376,11 @@ fn tolerance<T: Float>(values: &[T], digits: u32) -> Result<T, Error> {
 /// Use `monte_carlo_fixed` for a set trial count. Inputs and `p` follow the same rules.
 /// At least two batches of at least 10 000 trials run: size `values` for many batches.
 /// Asking for many digits can fill the buffer. `f32` and `f64` are supported.
+///
+/// # Validation order
+/// Checks nonempty `inputs`, `x` length, finite `p` in `(0, 1)`, then
+/// `significant_digits` in `1..=15`. Capacity and sampling checks follow. Errors may
+/// leave `rng`, `x` and completed `values` changed; unused value capacity is retained.
 ///
 /// # Errors
 ///

@@ -51,6 +51,10 @@ use crate::{Float, Model};
 /// `x` and `u >= 0` share each input's unit; `x`, `u`, `work` have equal length `n >= 1`.
 /// Correlated inputs are not handled; cost is `n^2` model calls. `f32` and `f64` are supported.
 ///
+/// # Validation order
+/// Checks `x` (nonempty, finite), then `u` (length, finite, nonnegative), then
+/// `work` length. Derivative evaluation may change work before a later result error.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] when `x` is empty or holds a non-finite value (name `"x"`), when

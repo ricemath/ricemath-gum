@@ -256,6 +256,10 @@ pub struct Derivatives<T> {
 /// `x` is non-empty and finite; `work` has its length. `f32` and `f64` are supported.
 /// A derivative has the output unit divided by the units of the inputs differentiated.
 ///
+/// # Validation order
+/// Checks `x` (nonempty, finite), then `i`, `j`, and `work` length.
+/// Validation errors leave work unchanged; model/result errors can leave jets written.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for empty or non-finite `x`, out-of-range `i` or `j`,

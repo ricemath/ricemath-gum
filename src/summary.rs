@@ -60,6 +60,10 @@ pub struct TypeA<T> {
 /// Evaluate repeated observations with compensated mean and squared-deviation sums.
 /// # Usage
 /// Supply at least two finite observations in the same unit. Order is preserved.
+/// # Validation order
+/// Checks `values` count first (two through u32::MAX), then finite entries.
+/// Shared observations are unchanged.
+///
 /// # Errors
 /// [`Error::InvalidInput`] names `values` for fewer than two observations, nonfinite
 /// entries, or a count above `u32::MAX`. Nonfinite arithmetic gives [`Error::NoValue`].
@@ -84,6 +88,10 @@ pub fn type_a_evaluation<T: Float>(values: &[T]) -> Result<TypeA<T>, Error> {
 /// Covariance of the means of paired observations, in the product of their units.
 /// # Usage
 /// Supply equally sized slices of at least two finite, paired observations.
+/// # Validation order
+/// Checks `x` count and finiteness, then `y` length and finiteness.
+/// Shared observations are unchanged.
+///
 /// # Errors
 /// [`Error::InvalidInput`] names `x` for its count or nonfinite entries, then `y`
 /// for a different length or nonfinite entries. Nonfinite arithmetic gives [`Error::NoValue`].
@@ -110,6 +118,10 @@ pub fn type_a_covariance_of_means<T: Float>(x: &[T], y: &[T]) -> Result<T, Error
 /// Dimensionless correlation of the means of paired observations.
 /// # Usage
 /// Supply paired finite observations with nonzero uncertainties; clamp rounding to `[-1, 1]`.
+/// # Validation order
+/// Checks `x` count and finiteness, then `y` length and finiteness.
+/// Zero uncertainty gives `NoValue`; shared observations are unchanged.
+///
 /// # Errors
 /// Inputs are checked in order, as for [`type_a_covariance_of_means`]. A zero
 /// uncertainty or nonfinite arithmetic gives [`Error::NoValue`].
@@ -231,6 +243,11 @@ pub struct McSummary<T> {
 /// Interval ends are sampled values, without interpolation; too few values for `p` fail.
 /// The mean and standard uncertainty use compensated sums as the module doc states.
 ///
+/// # Validation order
+/// Checks finite `values`, then finite `p` in `(0, 1)`, then the u32 count
+/// and interval ranks. Sorting occurs after these checks. Arithmetic errors can leave
+/// the values sorted; input/rank errors leave them unchanged.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with the name `"values"` when a value is not finite, when `M`
@@ -343,6 +360,11 @@ pub struct GumValidation<T> {
 /// # See also
 /// - [`mc_summary`] gives the Monte Carlo interval and standard uncertainty.
 /// - [`expanded_uncertainty`](crate::expanded_uncertainty) gives `u_expanded`.
+/// # Validation order
+/// Checks `y`, `u_expanded`, `low`, `high`, `u_mc`, then `significant_digits`.
+/// Endpoints and estimates must be finite, uncertainties have the stated nonnegative/positive
+/// ranges, and digits are in `1..=6`. No shared state is changed.
+///
 /// # Errors
 /// First invalid input gives [`Error::InvalidInput`]: `y`, `low` finite; `u_expanded`
 /// finite and nonnegative; `high` finite and >= `low`; `u_mc` finite and positive;
@@ -534,6 +556,11 @@ fn compensated_sum<T: Float>(values: impl Iterator<Item = T>) -> T {
 /// Estimates and unbiased covariance of row-major Monte Carlo output trials.
 /// # Usage
 /// `m` outputs; buffers have lengths `m` and `m * m`.
+/// # Validation order
+/// Checks finite `values`, `m` (positive and dividing the value count), trial count,
+/// `estimate` length, then `covariance` length. Outputs use the quantity units and
+/// their products; arithmetic errors can leave earlier output entries written.
+///
 /// # Errors
 /// Checks run in this order; the first failure is returned and names its argument:
 /// `values` holds a nonfinite entry (`InvalidInput`, name `values`); `m` is zero or does not
@@ -581,6 +608,12 @@ pub fn mc_multivariate_summary<T: Float>(
 /// # Usage
 /// Row-major trials, estimate, covariance, `0 < p < 1`, and `m*m + M` scratch entries.
 /// Returns distance at rank `floor(p M + 1/2)`; zero rank is invalid `values`.
+/// # Validation order
+/// Checks finite `values`, dimension/trial counts, `estimate` length and finiteness,
+/// `covariance` length and finiteness, `p` in `(0, 1)`, then `work` capacity.
+/// The factor is dimensionless; estimates have output units and covariance has their
+/// products. Factorization or distance errors may leave work changed.
+///
 /// # Errors
 /// Checks run in this order; the first failure is returned and names its argument:
 /// `values` holds a nonfinite entry (`InvalidInput`, name `values`); `m` is zero or does not

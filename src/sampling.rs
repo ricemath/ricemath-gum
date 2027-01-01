@@ -263,6 +263,12 @@ fn bounds<T: Float>(lower: T, upper: T) -> Result<(), Error> {
 /// `upper > lower`; `mode` within them; `degrees_of_freedom > 0`, dimensionless.
 /// `standard_deviation` is not a variance. `f32` and `f64` are supported.
 ///
+/// # Validation order
+/// Checks distribution fields in variant declaration order; each field is finite,
+/// with nonnegative normal deviation and t scale, positive t degrees of freedom, ordered
+/// bounds, and an in-bounds triangular mode. Parameter errors precede random draws.
+/// Sampling advances `rng`; later `NoValue` or `NoConvergence` errors do not restore it.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`], named by field: a parameter not finite or out of its range above.
