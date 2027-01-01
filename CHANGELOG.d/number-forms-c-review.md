@@ -1,0 +1,1 @@
+- Keep Ada documentation coverage strict while deferring C number forms with documented or explicitly excepted plain functions; test orphan and unrelated names.

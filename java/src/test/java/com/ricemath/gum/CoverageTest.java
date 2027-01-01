@@ -53,6 +53,11 @@ public final class CoverageTest {
             }
         }
         for (String name : names) {
+            // The number forms of this language come with their own task.
+            if ((name.endsWith("_ratio") && names.contains(name.substring(0, name.length() - 6)))
+                    || (name.endsWith("_i64") && names.contains(name.substring(0, name.length() - 4)))) {
+                continue;
+            }
             final String core = name.substring("rm_gum_".length());
             final boolean f32 = core.endsWith("_f32");
             final String base = lowerCamel(f32 ? core.substring(0, core.length() - 4) : core);

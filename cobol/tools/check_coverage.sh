@@ -19,6 +19,12 @@ second_order_standard_uncertainty|takes a model callback (a C function pointer f
 uncertainty_budget|takes a model callback (a C function pointer for the Taylor model)"
 missing=0
 for name in $(sed -n 's/^int32_t rm_gum_\([a-z0-9_]*\)(.*/\1/p' "$header" | grep -v '_f32$'); do
+  # The number forms of this language come with their own task; check the plain binding too.
+  case "$name" in
+    *_ratio|*_i64)
+      base=${name%_*}
+      if grep -q "^int32_t rm_gum_$base(" "$header" && grep -q "\"rm_gum_$base\"" "$tests"/*.cob; then continue; fi ;;
+  esac
   case "$name" in error_kind) continue ;; esac
   if printf '%s\n' "$exceptions" | grep -q "^$name|."; then
     grep -q "^Not in this language:.*\b$name\b" "$readme" || { echo "check_coverage: $name is an exception but $readme does not name it" >&2; missing=$((missing + 1)); }

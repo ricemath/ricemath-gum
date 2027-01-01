@@ -85,6 +85,13 @@ internal static partial class Program
         Dictionary<string, int> need = new();
         foreach (string fn in functions)
         {
+            // The number forms of this language come with their own task.
+            if ((fn.EndsWith("_ratio", StringComparison.Ordinal) && functions.Contains(fn[..^6])) ||
+                (fn.EndsWith("_i64", StringComparison.Ordinal) && functions.Contains(fn[..^4])))
+            {
+                continue;
+            }
+
             if (excluded.Contains(fn))
             {
                 continue;

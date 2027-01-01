@@ -676,6 +676,14 @@ fn numerical_exports(single: bool) -> BTreeSet<&'static str> {
         .filter_map(|line| line.split_once('(').map(|p| p.0))
         .filter(|name| *name != "error_kind" && name.ends_with("_f32") == single)
         .map(|name| name.strip_suffix("_f32").unwrap_or(name))
+        // Generated number forms have their own indexed replay tests.
+        .filter(|name| {
+            !["_ratio", "_i64"].iter().any(|s| {
+                name.strip_suffix(s).is_some_and(|base| {
+                    include_str!("../include/ricemath_gum.h").contains(&format!("rm_gum_{base}("))
+                })
+            })
+        })
         .filter(|name| !CONFORMITY_COMPARISON.contains(name))
         .collect()
 }

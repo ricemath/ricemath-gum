@@ -1,0 +1,1 @@
+- Add generated C ratio and signed integer forms for scalar inputs, including dimension arguments and multiple outputs; document buffer and callback exclusions and retain existing float forms.
