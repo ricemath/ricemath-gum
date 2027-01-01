@@ -2,6 +2,7 @@
 
 import argparse
 import re
+import runpy
 import sys
 from pathlib import Path
 from typing import NoReturn
@@ -180,6 +181,9 @@ def main() -> int:
     parser.add_argument("--check", action="store_true")
     options = parser.parse_args()
     generated = Generator((ROOT / "capi/src/lib.rs").read_text()).generate()
+    forms = runpy.run_path(str(ROOT / "tools/gen_capi_number_forms.py"))
+    extra = forms["declarations"](list(forms["entries"](generated)))
+    generated = generated.replace("\n#ifdef __cplusplus\n}\n", "\n" + extra + "#ifdef __cplusplus\n}\n")
     if not options.check:
         HEADER.parent.mkdir(parents=True, exist_ok=True)
         HEADER.write_text(generated)

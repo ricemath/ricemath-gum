@@ -1,0 +1,71 @@
+function	f32	ratio	i64	reason
+batch_kernel	-	-	-	plain function is not in the present C binding
+force_scalar_kernel	-	-	-	plain function is not in the present C binding
+type_b_rectangular_batch	-	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+type_b_triangular_batch	-	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+type_b_arcsine_batch	-	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+type_b_degrees_of_freedom_batch	-	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+uncertainty_budget	yes	-	-	
+uncertainty_contributions	yes	-	-	
+contribution_shares	yes	-	-	
+relative_uncertainty_power_model	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+combined_standard_uncertainty	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+combined_standard_uncertainty_correlated	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+combined_standard_uncertainty_covariance	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+output_covariance	yes	-	-	
+output_correlation	yes	-	-	
+en_number	yes	rounded	yes	
+zeta_score	yes	rounded	yes	
+z_score	yes	exact	yes	
+z_prime_score	yes	rounded	yes	
+score_class	yes	-	-	
+degree_of_equivalence	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+pairwise_degree_of_equivalence	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+degree_of_equivalence_to_weighted_mean	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+consistency_chi_square	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+consensus_dersimonian_laird	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+consensus_mandel_paule	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+conformity_probability	yes	rounded	yes	
+nonconformance_probability	yes	rounded	yes	
+acceptance_limits	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+guard_band_simple	yes	exact	yes	
+acceptance_limits_guarded	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+decision	-	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+measurement_capability_index	yes	exact	yes	
+test_uncertainty_ratio	yes	exact	yes	
+consumer_risk	yes	rounded	yes	
+producer_risk	yes	rounded	yes	
+coverage_factor_trapezoidal	yes	rounded	yes	
+coverage_probability_trapezoidal	yes	rounded	yes	
+coverage_factor_arcsine	yes	rounded	yes	
+coverage_factor	yes	rounded	yes	
+expanded_uncertainty	yes	rounded	yes	
+coverage_probability	yes	rounded	yes	
+coverage_region_probability	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+coverage_region_factor	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+sensitivity_coefficients	yes	-	-	
+mixed_derivatives	yes	-	-	
+monte_carlo_fixed	yes	-	-	
+monte_carlo_fixed_correlated	yes	-	-	
+monte_carlo_adaptive	yes	-	-	
+normal_cdf	yes	rounded	yes	
+normal_quantile	yes	rounded	yes	
+uniform_open	yes	-	-	
+sample	yes	-	-	
+second_order_standard_uncertainty	yes	-	-	
+student_t_cdf	yes	rounded	yes	
+student_t_quantile	yes	rounded	yes	
+type_a_evaluation	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+type_a_covariance_of_means	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+type_a_correlation	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+mc_summary	yes	-	-	
+gum_validation	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+mc_multivariate_summary	yes	-	-	
+mc_coverage_region_factor	yes	-	-	
+effective_degrees_of_freedom	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+type_b_degrees_of_freedom	yes	rounded	yes	
+type_b_rectangular	yes	rounded	yes	
+type_b_triangular	yes	rounded	yes	
+type_b_arcsine	yes	rounded	yes	
+type_b_trapezoidal	yes	rounded	yes	
+type_b_curvilinear_trapezoidal	yes	rounded	yes	

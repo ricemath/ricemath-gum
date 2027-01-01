@@ -1166,6 +1166,10 @@ fn mp_consensus<T: Float>(v: &[T], u: &[T]) -> Result<[T; 3], Error> {
     ricemath_gum::comparison::consensus_mandel_paule(v, u).map(|(a, b, c)| [a, b, c])
 }
 
+#[rustfmt::skip]
+mod number_forms;
+pub use number_forms::*;
+
 #[cfg(test)]
 mod tests {
     #[test]
