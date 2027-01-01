@@ -26,6 +26,20 @@ use crate::{Error, Float, Model, Scalar};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 /// A third-order Taylor polynomial in two directions, with factorial-scaled coefficients.
 ///
+/// # Units
+/// A coefficient of degree `(a, b)` has the output unit divided by the two direction
+/// units raised to `a` and `b`. Factorial scaling is dimensionless.
+/// # Domain
+/// All coefficient bit patterns may be stored. Arithmetic returns jets rather than errors;
+/// nonfinite coefficients propagate. Logarithm and square-root derivatives require a positive
+/// constant coefficient for finite derivatives. Evaluation functions reject nonfinite outputs.
+/// # Examples
+/// ```
+/// use ricemath_gum::{Jet, Scalar};
+/// let x = Jet::<f64>::constant(3.0);
+/// assert_eq!((x * x).value().to_bits(), 9.0_f64.to_bits());
+/// ```
+///
 /// # Citation
 /// Source: truncated Taylor series arithmetic, as the numerical-analysis textbooks give it;
 /// locator: missing; read: none. The citations of the spec are in `spec/jet.yaml`.
@@ -185,6 +199,25 @@ impl<T: Float> Scalar<T> for Jet<T> {
     }
 }
 /// A model value and its partial derivatives through order three in inputs `i` and `j`.
+///
+/// # Units
+/// The value has the output unit; each derivative divides it by the unit of its
+/// indicated input for every differentiation.
+/// # Domain
+/// Successful evaluation returns finite fields. Direct construction does not validate
+/// fields and can store NaN or infinities; these are not successful evaluation results.
+/// # Examples
+/// ```
+/// use ricemath_gum::{Derivatives, Float, Jet, Model, Scalar, mixed_derivatives};
+/// struct Square;
+/// impl<T: Float> Model<T> for Square {
+///     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0] * x[0] }
+/// }
+/// let mut work = [Jet::constant(0.0_f64)];
+/// let d: Derivatives<f64> = mixed_derivatives(&Square, &[3.0], 0, 0, &mut work)?;
+/// assert_eq!(d.d_i.to_bits(), 6.0_f64.to_bits());
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
 ///
 /// # Citation
 /// Source: truncated Taylor series arithmetic, as the numerical-analysis textbooks give it;

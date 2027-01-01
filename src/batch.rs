@@ -23,6 +23,18 @@ const LANES: usize = 64;
 
 /// Why a batch function gave no full result.
 ///
+/// # Units
+/// Lengths and lane indices are dimensionless counts.
+/// # Domain
+/// Lengths and indices are usize values; error construction is unchecked. LengthMismatch
+/// is returned before any lane is written. Lane identifies the first rejected lane; earlier
+/// lanes have been written and its error retains the scalar field name and reason.
+/// # Examples
+/// ```
+/// let e = ricemath_gum::batch::BatchError::LengthMismatch { input: 2, output: 1 };
+/// assert!(e.to_string().contains("length mismatch"));
+/// ```
+///
 /// # Citation
 /// Source: none; this item is a design of the crate, with no published source; locator: missing;
 /// read: none.

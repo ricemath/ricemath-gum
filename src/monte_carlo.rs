@@ -64,6 +64,22 @@ use crate::summary::{McSummary, mc_summary};
 use crate::{Error, Float, Model};
 /// An adaptive run's summary, trial counts, and achieved numerical tolerance.
 ///
+/// # Units
+/// Summary fields and numerical tolerance use the model output unit; trial and batch counts
+/// are dimensionless integers.
+/// # Domain
+/// Successful adaptive runs have finite summary fields and a finite positive tolerance.
+/// Counts describe the completed trials and batches. Direct construction is unchecked.
+/// # Examples
+/// ```
+/// let summary = ricemath_gum::McSummary { mean: 0.0_f64, standard_uncertainty: 1.0,
+///     symmetric_low: -2.0, symmetric_high: 2.0, shortest_low: -2.0, shortest_high: 2.0 };
+/// let result = ricemath_gum::McResult { summary, trials: 20000, batches: 2,
+///     numerical_tolerance: 0.5 };
+/// assert_eq!(result.batches, 2);
+/// ```
+///
+
 /// # Citation
 /// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
 /// spec are in `spec/monte_carlo.yaml`.

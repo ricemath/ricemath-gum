@@ -42,6 +42,19 @@ use crate::{Float, Model, Scalar};
 
 /// A value and its first derivative with respect to one seeded direction.
 ///
+/// # Units
+/// `value` uses the expression unit; `derivative` uses that unit divided by the seeded input unit.
+/// # Domain
+/// All floating values can be stored, including NaN and infinities. Arithmetic follows
+/// floating-point rules without returning errors; model evaluators reject nonfinite results.
+/// Square root and logarithm derivatives require a positive value for finite derivatives.
+/// # Examples
+/// ```
+/// let x = ricemath_gum::Dual { value: 3.0_f64, derivative: 1.0 };
+/// assert_eq!((x * x).derivative.to_bits(), 6.0_f64.to_bits());
+/// ```
+///
+
 /// # Citation
 /// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
 /// `spec/dual.yaml`.

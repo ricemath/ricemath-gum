@@ -711,7 +711,9 @@ const OWN_REPLAY: [&str; 21] = [
 
 #[test]
 fn fresh_replay_covers_every_numerical_export() {
-    let Some(header) = repository_file("capi/include/ricemath_gum.h") else { return; };
+    let Some(header) = repository_file("capi/include/ricemath_gum.h") else {
+        return;
+    };
     let covered: Vec<_> = FUNCTIONS
         .iter()
         .chain(DETERMINISTIC.iter())
@@ -2393,7 +2395,9 @@ fn summary_adjacent_ranks_and_ties() {
 /// Documentation review records evidence or a finding; it does not certify doc quality.
 #[test]
 fn documentation_inventory_has_item_findings() {
-    let Some(report) = repository_file("docs/sverif/report.md") else { return; };
+    let Some(report) = repository_file("docs/sverif/report.md") else {
+        return;
+    };
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut count = 0;
     for entry in std::fs::read_dir(root.join("src")).unwrap() {
@@ -2443,8 +2447,12 @@ fn documentation_inventory_has_item_findings() {
 
 #[test]
 fn independent_routes_account_for_every_function_and_precision() {
-    let Some(report) = repository_file("docs/sverif/report.md") else { return; };
-    let Some(header) = repository_file("capi/include/ricemath_gum.h") else { return; };
+    let Some(report) = repository_file("docs/sverif/report.md") else {
+        return;
+    };
+    let Some(header) = repository_file("capi/include/ricemath_gum.h") else {
+        return;
+    };
     let mut count = 0;
     for line in header.lines() {
         let Some(rest) = line.strip_prefix("int32_t rm_gum_") else {
@@ -2494,9 +2502,13 @@ fn independent_routes_account_for_every_function_and_precision() {
 
 #[test]
 fn documentation_accounts_for_members_and_binding_exports() {
-    let Some(report) = repository_file("docs/sverif/report.md") else { return; };
+    let Some(report) = repository_file("docs/sverif/report.md") else {
+        return;
+    };
     check_source_members(&report);
-    let Some(header) = repository_file("capi/include/ricemath_gum.h") else { return; };
+    let Some(header) = repository_file("capi/include/ricemath_gum.h") else {
+        return;
+    };
     let row = report
         .lines()
         .find(|line| line.starts_with("| `capi/include/ricemath_gum.h` |"))
@@ -2509,7 +2521,9 @@ fn documentation_accounts_for_members_and_binding_exports() {
             );
         }
     }
-    let Some(declarations) = repository_file("wasm/js/gum.d.ts") else { return; };
+    let Some(declarations) = repository_file("wasm/js/gum.d.ts") else {
+        return;
+    };
     let row = report
         .lines()
         .find(|line| line.starts_with("| `wasm/js/gum.d.ts` |"))
@@ -2650,7 +2664,9 @@ fn data_files_name_existing_generators() {
     for entry in std::fs::read_dir(root.join("tests/data")).unwrap() {
         let path = entry.unwrap().path();
         let name = path.file_name().unwrap().to_str().unwrap().to_owned();
-        if name == "MANIFEST.sha256" { continue; }
+        if name == "MANIFEST.sha256" {
+            continue;
+        }
         let stem = name
             .strip_suffix(".tsv")
             .unwrap_or_else(|| panic!("{name}: not a .tsv file"));
@@ -2681,7 +2697,9 @@ fn data_files_name_existing_generators() {
         count, 20,
         "one f64 and one f32 file per generator, conformity and comparison one file"
     );
-    let Some(report) = repository_file("docs/sverif/report.md") else { return; };
+    let Some(report) = repository_file("docs/sverif/report.md") else {
+        return;
+    };
     assert!(
         report.contains("tools/oracle/data_manifest.py --check"),
         "report must name the data integrity check"
@@ -2691,7 +2709,9 @@ fn data_files_name_existing_generators() {
 /// D7.5: each named failure mode has a map row that names a suite file and a test in it.
 #[test]
 fn failure_modes_map_to_killing_tests() {
-    let Some(report) = repository_file("docs/sverif/report.md") else { return; };
+    let Some(report) = repository_file("docs/sverif/report.md") else {
+        return;
+    };
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for mode in [
         "wrong formula",
@@ -2735,7 +2755,10 @@ fn additional_data_digest_detects_edits() {
         .current_dir(root)
         .status()
         .unwrap();
-    assert!(status.success(), "data digest must detect edited and unlisted files");
+    assert!(
+        status.success(),
+        "data digest must detect edited and unlisted files"
+    );
 }
 
 /// Given mirrored signed zeros, when correlation is checked, then both types accept them.
@@ -2758,24 +2781,45 @@ fn correlation_signed_zero_both_types() {
 #[test]
 fn public_type_contract_sections() {
     for (file, name) in [
-        ("src/budget.rs", "Budget"), ("src/dual.rs", "Dual"),
-        ("src/jet.rs", "Jet"), ("src/jet.rs", "Derivatives"),
-        ("src/summary.rs", "TypeA"), ("src/summary.rs", "McSummary"),
-        ("src/summary.rs", "GumValidation"), ("src/monte_carlo.rs", "McResult"),
-        ("src/sampling.rs", "Distribution"), ("src/sampling.rs", "RandomSource"),
-        ("src/scalar.rs", "Scalar"), ("src/scalar.rs", "Model"),
-        ("src/float.rs", "Float"), ("src/error.rs", "Error"),
+        ("src/budget.rs", "Budget"),
+        ("src/dual.rs", "Dual"),
+        ("src/jet.rs", "Jet"),
+        ("src/jet.rs", "Derivatives"),
+        ("src/summary.rs", "TypeA"),
+        ("src/summary.rs", "McSummary"),
+        ("src/summary.rs", "GumValidation"),
+        ("src/monte_carlo.rs", "McResult"),
+        ("src/sampling.rs", "Distribution"),
+        ("src/sampling.rs", "RandomSource"),
+        ("src/scalar.rs", "Scalar"),
+        ("src/scalar.rs", "Model"),
+        ("src/float.rs", "Float"),
+        ("src/error.rs", "Error"),
         ("src/batch.rs", "BatchError"),
     ] {
-        let Some(source) = repository_file(file) else { return; };
-        let prefix = ["struct", "enum", "trait"].into_iter()
+        let Some(source) = repository_file(file) else {
+            return;
+        };
+        let prefix = ["struct", "enum", "trait"]
+            .into_iter()
             .find_map(|kind| source.split_once(&format!("pub {kind} {name}")))
-            .unwrap().0;
-        let docs: Vec<_> = prefix.lines().rev()
-            .take_while(|line| line.starts_with("///") || line.starts_with("#[") || line.starts_with("    +") || line.is_empty())
+            .unwrap()
+            .0;
+        let docs: Vec<_> = prefix
+            .lines()
+            .rev()
+            .take_while(|line| {
+                line.starts_with("///")
+                    || line.starts_with("#[")
+                    || line.starts_with("    +")
+                    || line.is_empty()
+            })
             .collect();
         for section in ["# Units", "# Domain", "# Examples"] {
-            assert!(docs.iter().any(|line| line.contains(section)), "{name}: missing {section}");
+            assert!(
+                docs.iter().any(|line| line.contains(section)),
+                "{name}: missing {section}"
+            );
         }
     }
 }

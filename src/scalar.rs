@@ -38,6 +38,20 @@ use crate::float::Float;
 /// writes `S::constant(v)`. A function that is not in this list cannot be used in a model
 /// (write it from these, for example `tan(x) = sin(x) / cos(x)`).
 ///
+/// # Units
+/// Arithmetic is unit-neutral; callers ensure compatible units for sums and dimensionless
+/// arguments to exp and ln, and radians for trigonometric functions.
+/// # Domain
+/// Operations accept floating values and return no Result. NaN and infinities follow the
+/// implementing arithmetic; sqrt requires a nonnegative value and ln a positive value for
+/// finite real values. Derivatives at singularities can be nonfinite; evaluators check them.
+/// # Examples
+/// ```
+/// use ricemath_gum::Scalar;
+/// fn square<S: Scalar<f64>>(x: S) -> S { x * x }
+/// assert_eq!(square(3.0_f64).to_bits(), 9.0_f64.to_bits());
+/// ```
+///
 /// # Citation
 /// Source: none; this item is a design of the crate, with no published source; locator: missing;
 /// read: none.
@@ -119,6 +133,23 @@ impl<T: Float> Scalar<T> for T {
 /// the wrong length is the caller's error: the functions of the crate always pass a slice
 /// of the length of their input estimates. A model may return NaN for an input outside its
 /// domain; the functions then return an error.
+///
+/// # Units
+/// Each input and the output have units chosen by the caller. Sensitivity units are
+/// output units divided by input units.
+/// # Domain
+/// The implementer defines the valid input length and mathematical domain. `eval` returns
+/// a scalar without validation or a Result; it may return NaN outside that domain.
+/// Library evaluators check their input slices and reject nonfinite model results.
+/// # Examples
+/// ```
+/// use ricemath_gum::{Float, Model, Scalar};
+/// struct First;
+/// impl<T: Float> Model<T> for First {
+///     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0] }
+/// }
+/// assert_eq!(First.eval(&[3.0_f64]).to_bits(), 3.0_f64.to_bits());
+/// ```
 ///
 /// # Citation
 /// Source: none; this item is a design of the crate, with no published source; locator: missing;

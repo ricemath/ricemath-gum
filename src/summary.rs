@@ -26,6 +26,20 @@ use crate::float::Float;
 
 /// Type A evaluation of repeated observations, in their original measurement unit.
 ///
+/// # Units
+/// Mean, standard deviation and standard uncertainty use the observation unit;
+/// degrees of freedom are dimensionless.
+/// # Domain
+/// Successful evaluations return finite fields, nonnegative deviations and positive
+/// degrees of freedom. Public-field construction accepts any values without validation.
+/// # Examples
+/// ```
+/// let a: ricemath_gum::summary::TypeA<f64> =
+///     ricemath_gum::summary::type_a_evaluation(&[1.0, 3.0])?;
+/// assert_eq!(a.mean.to_bits(), 2.0_f64.to_bits());
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+///
 /// # Citation
 /// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
 /// `spec/type_a.yaml`.
@@ -168,6 +182,19 @@ fn covariance_of_means<T: Float>(x: &[T], y: &[T], mx: T, my: T, n: u32) -> Resu
 
 /// The estimate, the standard uncertainty and the two coverage intervals of Monte Carlo values.
 ///
+/// # Units
+/// All fields have the unit of the model output.
+/// # Domain
+/// Successful summaries have finite fields, nonnegative standard uncertainty and ordered
+/// endpoints in each interval. Direct construction does not enforce these conditions.
+/// # Examples
+/// ```
+/// let mut values = [1.0_f64, 2.0, 3.0, 4.0];
+/// let summary: ricemath_gum::McSummary<f64> = ricemath_gum::mc_summary(&mut values, 0.5)?;
+/// assert_eq!(summary.mean.to_bits(), 2.5_f64.to_bits());
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+///
 /// # Citation
 /// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
 /// spec are in `spec/summary.yaml`.
@@ -271,6 +298,17 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
 }
 
 /// The comparison of a GUM coverage interval `y -+ U` with a Monte Carlo coverage interval.
+///
+/// # Units
+/// Endpoint differences and numerical tolerance have the output unit; `passed` is a boolean.
+/// # Domain
+/// Successful results have finite nonnegative differences and a finite positive tolerance.
+/// `passed` means both differences are at most that tolerance. Direct construction is unchecked.
+/// # Examples
+/// ```
+/// let v = ricemath_gum::summary::gum_validation(2.0_f64, 1.0, 1.0, 3.0, 1.0, 1)?;
+/// assert!(v.passed);
+/// ```
 ///
 /// # Citation
 /// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
@@ -704,9 +742,16 @@ mod count_guard_tests {
     /// Given a count above u32, when validated, then the declared field and reason survive.
     #[test]
     fn oversized_count_without_large_buffers() {
-        let Ok(limit) = usize::try_from(u32::MAX) else { return; };
-        assert_eq!(checked_count("x", limit, "too many observations").unwrap(), u32::MAX);
-        let Some(above) = limit.checked_add(1) else { return; };
+        let Ok(limit) = usize::try_from(u32::MAX) else {
+            return;
+        };
+        assert_eq!(
+            checked_count("x", limit, "too many observations").unwrap(),
+            u32::MAX
+        );
+        let Some(above) = limit.checked_add(1) else {
+            return;
+        };
         for (name, reason) in [
             ("x", "too many observations"),
             ("values", "too many values"),

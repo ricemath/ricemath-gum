@@ -74,6 +74,23 @@ use crate::{Error, Float};
 
 /// A caller's source of uniformly distributed 64-bit words.
 ///
+/// # Units
+/// Random words are dimensionless integers.
+/// # Domain
+/// Every u64 word is accepted, including zero and u64::MAX. Implementations supply
+/// uniformly distributed words for statistical use; this trait performs no validation and
+/// returns no errors. Calling `next_u64` can change the source state.
+/// # Examples
+/// ```
+/// use ricemath_gum::RandomSource;
+/// struct Words(u64);
+/// impl RandomSource for Words {
+///     fn next_u64(&mut self) -> u64 { self.0 = self.0.wrapping_add(1); self.0 }
+/// }
+/// assert_eq!(Words(0).next_u64(), 1);
+/// ```
+///
+
 /// # Citation
 /// Source: none; this item is a design of the crate, with no published source; locator: missing;
 /// read: none. The citations of the spec are in `spec/sampling.yaml`.
@@ -85,6 +102,20 @@ pub trait RandomSource {
 }
 
 /// An input distribution, with parameters in the units of the input quantity.
+///
+/// # Units
+/// Locations, scales, bounds and modes use the input quantity unit; degrees of freedom
+/// are dimensionless.
+/// # Domain
+/// Construction is unchecked. [`sample`] requires finite parameters; normal deviation and
+/// Student-t scale are nonnegative, Student-t degrees of freedom are positive, upper bounds
+/// exceed lower bounds, and a triangular mode lies between its bounds. Infinities are rejected.
+/// Parameter errors are reported in the field order of each variant; see [`sample`].
+/// # Examples
+/// ```
+/// let law = ricemath_gum::Distribution::Rectangular { lower: -1.0_f64, upper: 1.0 };
+/// assert!(matches!(law, ricemath_gum::Distribution::Rectangular { .. }));
+/// ```
 ///
 /// # Citation
 /// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the

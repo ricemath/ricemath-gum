@@ -19,6 +19,20 @@ mod private {
 /// [`crate::Scalar`], call these methods by their path (`Float::sqrt(x)`), because both traits
 /// have methods of the same names.
 ///
+/// # Units
+/// The trait is unit-neutral. Callers supply compatible units for sums, dimensionless
+/// arguments for logarithms/exponentials, and radians for trigonometric functions.
+/// # Domain
+/// All f32/f64 bit patterns are representable, including signed zero, NaN and infinities.
+/// Arithmetic methods return values without validation or errors. For finite real results,
+/// sqrt needs a nonnegative argument and ln a positive argument; overflow can produce infinity.
+/// # Examples
+/// ```
+/// use ricemath_gum::Float;
+/// fn root<T: Float>(x: T) -> T { x.sqrt() }
+/// assert_eq!(root(4.0_f64).to_bits(), 2.0_f64.to_bits());
+/// ```
+///
 /// # Citation
 /// Source: none; this item is a design of the crate, with no published source; locator: missing;
 /// read: none.

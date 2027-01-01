@@ -46,6 +46,22 @@ use crate::{Error, Float, Model};
 ///
 /// Sensitivity coefficients remain in the caller's `c` buffer.
 ///
+/// # Units
+/// Output estimate, standard uncertainty and expanded uncertainty use the output unit;
+/// degrees of freedom and coverage factor are dimensionless.
+/// # Domain
+/// Successful budgets contain finite estimates and nonnegative finite uncertainties.
+/// Effective degrees of freedom are positive, possibly positive infinity; the factor is finite.
+/// Public fields may be constructed freely; construction performs no validation.
+/// # Examples
+/// ```
+/// let b = ricemath_gum::Budget { y: 2.0_f64, combined_standard_uncertainty: 0.5,
+///     effective_degrees_of_freedom: f64::INFINITY, coverage_factor: 2.0,
+///     expanded_uncertainty: 1.0 };
+/// assert_eq!(b.y.to_bits(), 2.0_f64.to_bits());
+/// ```
+///
+
 /// # Citation
 /// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
 /// `spec/budget.yaml`.
