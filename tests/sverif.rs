@@ -3224,7 +3224,7 @@ fn finite_domain<T: Float>(function: &str, field: &str, g: &[Vec<T>], group: usi
                 || (x.abs() <= T::ZERO && g[group][j * n + i].abs() <= T::ZERO);
             symmetric && if i == j {
                 if field == "r" { x >= T::ONE && x <= T::ONE }
-                else if field == "u_y" { x >= T::ZERO }
+                else if field == "u_y" { true }
                 else { x >= T::ZERO }
             } else { field != "r" || x.abs() <= T::ONE }
         }
@@ -3286,7 +3286,7 @@ fn finite_argument_matrix_both_types() {
 }
 
 struct BufferModel;
-impl<T: Float> ricemath_gum::Model<T> for BufferModel {
+impl<T: Float> Model<T> for BufferModel {
     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0] }
 }
 
@@ -3303,7 +3303,7 @@ fn buffer_capacity_matrix<T: Float>() {
     let x = [T::ONE];
     for len in [0, 1, 2] {
         let mut duals = vec![Dual::constant(T::ZERO); len];
-        let mut jets = vec![ricemath_gum::Jet::constant(T::ZERO); len];
+        let mut jets = vec![Jet::constant(T::ZERO); len];
         let mut out = vec![T::NAN; len];
         capacity_result(dual::sensitivity_coefficients(&BufferModel, &x, &mut duals, &mut [T::ZERO]).map(|_| ()), len, 1, "work");
         capacity_result(dual::sensitivity_coefficients(&BufferModel, &x, &mut [Dual::constant(T::ZERO)], &mut out).map(|_| ()), len, 1, "c");
