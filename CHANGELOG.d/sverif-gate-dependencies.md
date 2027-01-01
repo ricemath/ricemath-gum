@@ -1,0 +1,1 @@
+- Build the native C and WebAssembly libraries before the verification binding examples, so a clean gate run reaches the C, ctypes and JavaScript assertions without relying on artifacts from an earlier build.
