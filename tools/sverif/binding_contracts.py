@@ -31,7 +31,7 @@ def outputs() -> dict[Path, str]:
         python += (
             "Wrapper mutation and callback contracts: docs/python.md; lists copied to C,\n"
             "designated output buffers copied back. Errors carry the C field and reason.\n"
-            f'Example: pyrmathgum.{name} (callable access in either precision).""",\n'
+            f'Example: pyrmathgum.{name}\n(callable access in either precision).""",\n'
         )
     python += "}\n"
     types_path = ROOT / "wasm/js/gum.d.ts"

@@ -14,3 +14,4 @@ C contract links and generated access examples pass; the 48-test suite and Clipp
 Updated finding dispositions with precise repaired coverage and remaining D6 Go/helper/runtime-example work; historical audit verdicts and unavailable-source reasons remain unchanged.
 Wrapper metadata test passes and Clippy is green. Generated docstring line lengths and the legacy TypeScript inventory scanner need adjustment for attached multi-line comments.
 Finished generator lint fixes and restricted the TypeScript inventory reader to declarations rather than JSDoc lines. Running std/no_std sverif and strict Clippy; preparing focused ctypes import/replay validation.
+Added a focused generator-freshness gate step; preserving all existing checks. Remaining work is specifically Go and binding helper/member metadata plus value-producing examples, recorded in the ledger.

@@ -11,7 +11,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.normal_cdf (callable access in either precision).""",
+Example: pyrmathgum.normal_cdf
+(callable access in either precision).""",
     "normal_quantile": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_quantile.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -21,7 +22,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.normal_quantile (callable access in either precision).""",
+Example: pyrmathgum.normal_quantile
+(callable access in either precision).""",
     "student_t_cdf": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -32,7 +34,8 @@ Precision: Computes in f64 (the t-distribution tail and its inversion) and round
 result to `T` once.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.student_t_cdf (callable access in either precision).""",
+Example: pyrmathgum.student_t_cdf
+(callable access in either precision).""",
     "student_t_quantile": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -43,7 +46,8 @@ Precision: Computes in f64 (the t-distribution tail and its inversion) and round
 result to `T` once.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.student_t_quantile (callable access in either precision).""",
+Example: pyrmathgum.student_t_quantile
+(callable access in either precision).""",
     "coverage_factor": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -53,7 +57,8 @@ Precision: Computes in `T`, except the t-distribution quantile from
 [`student_t_quantile`], which computes in f64 and rounds once to `T`.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.coverage_factor (callable access in either precision).""",
+Example: pyrmathgum.coverage_factor
+(callable access in either precision).""",
     "expanded_uncertainty": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.expanded_uncertainty.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -63,7 +68,8 @@ Precision: Computes in `T`, except the coverage factor from [`student_t_quantile
 which computes in f64 and rounds once to `T`.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.expanded_uncertainty (callable access in either precision).""",
+Example: pyrmathgum.expanded_uncertainty
+(callable access in either precision).""",
     "coverage_probability": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -73,7 +79,8 @@ Precision: Computes in `T`, except the t-distribution value from [`student_t_cdf
 which computes in f64 and rounds once to `T`.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.coverage_probability (callable access in either precision).""",
+Example: pyrmathgum.coverage_probability
+(callable access in either precision).""",
     "type_b_degrees_of_freedom": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_degrees_of_freedom.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -83,7 +90,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.type_b_degrees_of_freedom (callable access in either precision).""",
+Example: pyrmathgum.type_b_degrees_of_freedom
+(callable access in either precision).""",
     "combined_standard_uncertainty": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -93,7 +101,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.combined_standard_uncertainty (callable access in either precision).""",
+Example: pyrmathgum.combined_standard_uncertainty
+(callable access in either precision).""",
     "combined_standard_uncertainty_correlated": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_correlated.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -103,7 +112,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.combined_standard_uncertainty_correlated (callable access in either precision).""",
+Example: pyrmathgum.combined_standard_uncertainty_correlated
+(callable access in either precision).""",
     "combined_standard_uncertainty_covariance": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_covariance.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -113,7 +123,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.combined_standard_uncertainty_covariance (callable access in either precision).""",
+Example: pyrmathgum.combined_standard_uncertainty_covariance
+(callable access in either precision).""",
     "effective_degrees_of_freedom": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.effective_degrees_of_freedom.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -123,7 +134,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.effective_degrees_of_freedom (callable access in either precision).""",
+Example: pyrmathgum.effective_degrees_of_freedom
+(callable access in either precision).""",
     "uniform_open": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.uniform_open.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -133,7 +145,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.uniform_open (callable access in either precision).""",
+Example: pyrmathgum.uniform_open
+(callable access in either precision).""",
     "mc_summary": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_summary.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -143,7 +156,8 @@ Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is
 computed in f64 from `p`.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.mc_summary (callable access in either precision).""",
+Example: pyrmathgum.mc_summary
+(callable access in either precision).""",
     "sample": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.sample.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -153,7 +167,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.sample (callable access in either precision).""",
+Example: pyrmathgum.sample
+(callable access in either precision).""",
     "monte_carlo_fixed": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -163,7 +178,8 @@ Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f
 `p`.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.monte_carlo_fixed (callable access in either precision).""",
+Example: pyrmathgum.monte_carlo_fixed
+(callable access in either precision).""",
     "monte_carlo_adaptive": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_adaptive.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -173,7 +189,8 @@ Precision: Computes in `T`; the summary rank and the numerical tolerance are com
 f64 and the tolerance is rounded to `T` once.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.monte_carlo_adaptive (callable access in either precision).""",
+Example: pyrmathgum.monte_carlo_adaptive
+(callable access in either precision).""",
     "sensitivity_coefficients": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/dual/fn.sensitivity_coefficients.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -183,7 +200,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.sensitivity_coefficients (callable access in either precision).""",
+Example: pyrmathgum.sensitivity_coefficients
+(callable access in either precision).""",
     "mixed_derivatives": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/jet/fn.mixed_derivatives.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -194,7 +212,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.mixed_derivatives (callable access in either precision).""",
+Example: pyrmathgum.mixed_derivatives
+(callable access in either precision).""",
     "coverage_factor_trapezoidal": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_trapezoidal.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -204,7 +223,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.coverage_factor_trapezoidal (callable access in either precision).""",
+Example: pyrmathgum.coverage_factor_trapezoidal
+(callable access in either precision).""",
     "coverage_probability_trapezoidal": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability_trapezoidal.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -214,7 +234,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.coverage_probability_trapezoidal (callable access in either precision).""",
+Example: pyrmathgum.coverage_probability_trapezoidal
+(callable access in either precision).""",
     "coverage_factor_arcsine": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_arcsine.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -224,7 +245,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.coverage_factor_arcsine (callable access in either precision).""",
+Example: pyrmathgum.coverage_factor_arcsine
+(callable access in either precision).""",
     "type_b_rectangular": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_rectangular.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -234,7 +256,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.type_b_rectangular (callable access in either precision).""",
+Example: pyrmathgum.type_b_rectangular
+(callable access in either precision).""",
     "type_b_triangular": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_triangular.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -244,7 +267,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.type_b_triangular (callable access in either precision).""",
+Example: pyrmathgum.type_b_triangular
+(callable access in either precision).""",
     "type_b_arcsine": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_arcsine.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -254,7 +278,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.type_b_arcsine (callable access in either precision).""",
+Example: pyrmathgum.type_b_arcsine
+(callable access in either precision).""",
     "type_b_trapezoidal": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_trapezoidal.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -264,7 +289,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.type_b_trapezoidal (callable access in either precision).""",
+Example: pyrmathgum.type_b_trapezoidal
+(callable access in either precision).""",
     "type_b_curvilinear_trapezoidal": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_curvilinear_trapezoidal.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -274,7 +300,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.type_b_curvilinear_trapezoidal (callable access in either precision).""",
+Example: pyrmathgum.type_b_curvilinear_trapezoidal
+(callable access in either precision).""",
     "relative_uncertainty_power_model": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.relative_uncertainty_power_model.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -284,7 +311,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.relative_uncertainty_power_model (callable access in either precision).""",
+Example: pyrmathgum.relative_uncertainty_power_model
+(callable access in either precision).""",
     "type_a_covariance_of_means": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_covariance_of_means.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -294,7 +322,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.type_a_covariance_of_means (callable access in either precision).""",
+Example: pyrmathgum.type_a_covariance_of_means
+(callable access in either precision).""",
     "type_a_correlation": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_correlation.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -304,7 +333,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.type_a_correlation (callable access in either precision).""",
+Example: pyrmathgum.type_a_correlation
+(callable access in either precision).""",
     "coverage_region_probability": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_probability.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -314,7 +344,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.coverage_region_probability (callable access in either precision).""",
+Example: pyrmathgum.coverage_region_probability
+(callable access in either precision).""",
     "coverage_region_factor": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_factor.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -324,7 +355,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.coverage_region_factor (callable access in either precision).""",
+Example: pyrmathgum.coverage_region_factor
+(callable access in either precision).""",
     "uncertainty_contributions": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_contributions.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -334,7 +366,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.uncertainty_contributions (callable access in either precision).""",
+Example: pyrmathgum.uncertainty_contributions
+(callable access in either precision).""",
     "contribution_shares": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.contribution_shares.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -344,7 +377,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.contribution_shares (callable access in either precision).""",
+Example: pyrmathgum.contribution_shares
+(callable access in either precision).""",
     "output_covariance": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_covariance.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -354,7 +388,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.output_covariance (callable access in either precision).""",
+Example: pyrmathgum.output_covariance
+(callable access in either precision).""",
     "output_correlation": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_correlation.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -364,7 +399,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.output_correlation (callable access in either precision).""",
+Example: pyrmathgum.output_correlation
+(callable access in either precision).""",
     "type_a_evaluation": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_evaluation.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -374,7 +410,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.type_a_evaluation (callable access in either precision).""",
+Example: pyrmathgum.type_a_evaluation
+(callable access in either precision).""",
     "gum_validation": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.gum_validation.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -384,7 +421,8 @@ Precision: Computes `d_low`, `d_high` and the comparison in `T`; the numerical t
 `delta` is computed in f64 and rounded to `T` once.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.gum_validation (callable access in either precision).""",
+Example: pyrmathgum.gum_validation
+(callable access in either precision).""",
     "mc_multivariate_summary": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_multivariate_summary.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -394,7 +432,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.mc_multivariate_summary (callable access in either precision).""",
+Example: pyrmathgum.mc_multivariate_summary
+(callable access in either precision).""",
     "mc_coverage_region_factor": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_coverage_region_factor.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -404,7 +443,8 @@ Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is
 computed in f64 from `p`.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.mc_coverage_region_factor (callable access in either precision).""",
+Example: pyrmathgum.mc_coverage_region_factor
+(callable access in either precision).""",
     "second_order_standard_uncertainty": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/second_order/fn.second_order_standard_uncertainty.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -414,7 +454,8 @@ Precision: Computes in the caller number type `T` (`f32` or `f64`); constants ar
 converted to `T` once. No published f64-coefficient formula is used.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.second_order_standard_uncertainty (callable access in either precision).""",
+Example: pyrmathgum.second_order_standard_uncertainty
+(callable access in either precision).""",
     "uncertainty_budget": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_budget.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -425,7 +466,8 @@ Precision: Computes in `T`, except the coverage factor from
 rounds once to `T`.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.uncertainty_budget (callable access in either precision).""",
+Example: pyrmathgum.uncertainty_budget
+(callable access in either precision).""",
     "monte_carlo_fixed_correlated": """Units/domain/validation/mutation:
 https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed_correlated.html
 C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
@@ -435,5 +477,6 @@ Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f
 `p`.
 Wrapper mutation and callback contracts: docs/python.md; lists copied to C,
 designated output buffers copied back. Errors carry the C field and reason.
-Example: pyrmathgum.monte_carlo_fixed_correlated (callable access in either precision).""",
+Example: pyrmathgum.monte_carlo_fixed_correlated
+(callable access in either precision).""",
 }
