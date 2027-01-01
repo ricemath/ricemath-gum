@@ -965,6 +965,7 @@ fn groups<T: Float>(args: &str) -> Vec<Vec<T>> {
     args.split('|')
         .map(|g| {
             g.split(',')
+                .filter(|v| *v != "-")
                 .map(|s| T::from_f64(s.parse().unwrap()))
                 .collect()
         })
@@ -2824,311 +2825,355 @@ fn public_type_contract_sections() {
     }
 }
 
+fn matrix_field(function: &str, group: usize, index: usize) -> Option<&'static str> {
+    Some(match function {
+        "normal_cdf" => "z",
+        "normal_quantile" | "coverage_factor_arcsine" => "p",
+        "student_t_cdf" => {
+            if index == 0 {
+                "t"
+            } else {
+                "nu"
+            }
+        }
+        "student_t_quantile" | "coverage_factor" => {
+            if index == 0 {
+                "p"
+            } else {
+                "nu"
+            }
+        }
+        "coverage_probability" => {
+            if index == 0 {
+                "k"
+            } else {
+                "nu"
+            }
+        }
+        "expanded_uncertainty" => ["u_c", "p", "nu"][index],
+        "type_b_degrees_of_freedom" => "relative_uncertainty",
+        "combined_standard_uncertainty" | "uncertainty_contributions" | "contribution_shares" => {
+            ["c", "u"][group]
+        }
+        "combined_standard_uncertainty_correlated" => ["c", "u", "r"][group],
+        "combined_standard_uncertainty_covariance" => ["c", "v"][group],
+        "effective_degrees_of_freedom" => ["c", "u", "nu"][group],
+        "type_b_rectangular" | "type_b_triangular" | "type_b_arcsine" => "half_width",
+        "type_b_trapezoidal" => ["half_width", "beta"][index],
+        "type_b_curvilinear_trapezoidal" => ["half_width", "d"][index],
+        "coverage_factor_trapezoidal" => ["p", "beta"][index],
+        "coverage_probability_trapezoidal" => ["k", "beta"][index],
+        "coverage_region_factor" | "coverage_region_probability" => {
+            if index != 0 {
+                return None;
+            }
+            if function == "coverage_region_factor" {
+                "p"
+            } else {
+                "k"
+            }
+        }
+        "relative_uncertainty_power_model" => ["p", "x", "u"][group],
+        "type_a_evaluation" => "values",
+        "type_a_covariance_of_means" | "type_a_correlation" => ["x", "y"][group],
+        "mc_summary" => ["values", "p"][group],
+        "gum_validation" => {
+            if group != 0 {
+                return None;
+            }
+            ["y", "u_expanded", "low", "high", "u_mc"][index]
+        }
+        "sensitivity_coefficients" | "mixed_derivatives" => "x",
+        "second_order_standard_uncertainty" => ["x", "u"][group],
+        "uncertainty_budget" => ["x", "u", "nu", "p"][group],
+        "output_covariance" => {
+            if group == 2 {
+                return None;
+            }
+            ["c", "v"][group]
+        }
+        "output_correlation" => {
+            if group != 0 {
+                return None;
+            }
+            "u_y"
+        }
+        _ => panic!("unmapped {function}"),
+    })
+}
+
 /// Each retained deterministic signature rejects nonfinite real arguments by field, in both types.
 #[test]
 fn deterministic_argument_matrix_both_types() {
-    fn check<T: Float>() {
-        for function in FUNCTIONS.into_iter().chain(DETERMINISTIC) {
-            let line = table()
-                .lines()
-                .find(|line| line.split('\t').next().unwrap().split(':').next() == Some(function))
-                .unwrap();
-            let cells: Vec<_> = line.split('\t').collect();
-            let original = groups::<T>(cells[1]);
-            for (group, values) in original.iter().enumerate() {
-                for index in 0..values.len() {
-                    let field = match function {
-                        "normal_cdf" => "z",
-                        "normal_quantile" => "p",
-                        "student_t_cdf" => {
-                            if index == 0 {
-                                "t"
-                            } else {
-                                "nu"
-                            }
-                        }
-                        "student_t_quantile" | "coverage_factor" => {
-                            if index == 0 {
-                                "p"
-                            } else {
-                                "nu"
-                            }
-                        }
-                        "coverage_probability" => {
-                            if index == 0 {
-                                "k"
-                            } else {
-                                "nu"
-                            }
-                        }
-                        "expanded_uncertainty" => ["u_c", "p", "nu"][index],
-                        "type_b_degrees_of_freedom" => "relative_uncertainty",
-                        "combined_standard_uncertainty"
-                        | "uncertainty_contributions"
-                        | "contribution_shares" => ["c", "u"][group],
-                        "combined_standard_uncertainty_correlated" => ["c", "u", "r"][group],
-                        "combined_standard_uncertainty_covariance" => ["c", "v"][group],
-                        "effective_degrees_of_freedom" => ["c", "u", "nu"][group],
-                        "type_b_rectangular" | "type_b_triangular" | "type_b_arcsine" => {
-                            "half_width"
-                        }
-                        "type_b_trapezoidal" => ["half_width", "beta"][index],
-                        "type_b_curvilinear_trapezoidal" => ["half_width", "d"][index],
-                        "coverage_factor_trapezoidal" => ["p", "beta"][index],
-                        "coverage_probability_trapezoidal" => ["k", "beta"][index],
-                        "coverage_factor_arcsine" => "p",
-                        "coverage_region_factor" | "coverage_region_probability" => {
-                            if index != 0 {
-                                continue;
-                            }
-                            if function == "coverage_region_factor" {
-                                "p"
-                            } else {
-                                "k"
-                            }
-                        }
-                        "relative_uncertainty_power_model" => ["p", "x", "u"][group],
-                        "type_a_evaluation" => "values",
-                        "type_a_covariance_of_means" | "type_a_correlation" => ["x", "y"][group],
-                        "mc_summary" => ["values", "p"][group],
-                        "gum_validation" => {
-                            if group != 0 {
-                                continue;
-                            }
-                            ["y", "u_expanded", "low", "high", "u_mc"][index]
-                        }
-                        "sensitivity_coefficients" | "mixed_derivatives" => "x",
-                        "second_order_standard_uncertainty" => ["x", "u"][group],
-                        "uncertainty_budget" => ["x", "u", "nu", "p"][group],
-                        "output_covariance" => {
-                            if group == 2 {
-                                continue;
-                            }
-                            ["c", "v"][group]
-                        }
-                        "output_correlation" => {
-                            if group != 0 {
-                                continue;
-                            }
-                            "u_y"
-                        }
-                        _ => panic!("unmapped {function}"),
-                    };
-                    for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
-                        if !bad.is_nan()
-                            && ((function == "normal_cdf" || function == "student_t_cdf")
-                                && index == 0
-                                || field == "nu"
-                                    && bad > T::ZERO
-                                    && !function.starts_with("student_t_")
-                                || field == "k"
-                                    && bad > T::ZERO
-                                    && matches!(
-                                        function,
-                                        "coverage_probability"
-                                            | "coverage_probability_trapezoidal"
-                                            | "coverage_region_probability"
-                                    ))
-                        {
-                            continue;
-                        }
-                        let mut g = original.clone();
-                        g[group][index] = bad;
-                        let result = if FUNCTIONS.contains(&function) {
-                            call(function, &g[0])
-                        } else {
-                            call_grouped(cells[0], &g)
-                        };
-                        assert!(
-                            matches!(result, Err(Error::InvalidInput { name, .. }) if name == field),
-                            "{function} group {group} index {index}: {bad} => {result:?}, expected {field}"
-                        );
+    deterministic_matrix::<f64>();
+    deterministic_matrix::<f32>();
+}
+
+fn deterministic_matrix<T: Float>() {
+    for function in FUNCTIONS.into_iter().chain(DETERMINISTIC) {
+        let line = table()
+            .lines()
+            .find(|line| line.split('\t').next().unwrap().split(':').next() == Some(function))
+            .unwrap();
+        let cells: Vec<_> = line.split('\t').collect();
+        let original = groups::<T>(cells[1]);
+        for (group, values) in original.iter().enumerate() {
+            for index in 0..values.len() {
+                let Some(field) = matrix_field(function, group, index) else {
+                    continue;
+                };
+                for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
+                    if !bad.is_nan()
+                        && ((function == "normal_cdf" || function == "student_t_cdf") && index == 0
+                            || field == "nu"
+                                && bad > T::ZERO
+                                && !function.starts_with("student_t_")
+                            || field == "k"
+                                && bad > T::ZERO
+                                && matches!(
+                                    function,
+                                    "coverage_probability"
+                                        | "coverage_probability_trapezoidal"
+                                        | "coverage_region_probability"
+                                ))
+                    {
+                        continue;
                     }
+                    let mut g = original.clone();
+                    g[group][index] = bad;
+                    let result = if FUNCTIONS.contains(&function) {
+                        call(function, &g[0])
+                    } else {
+                        call_grouped(cells[0], &g)
+                    };
+                    assert!(
+                        matches!(result, Err(Error::InvalidInput { name, .. }) if name == field),
+                        "{function} group {group} index {index}: {bad} => {result:?}, expected {field}"
+                    );
                 }
             }
         }
     }
-    check::<f64>();
-    check::<f32>();
+}
+fn matrix_nonfinite_values<T: Float>() {
+    use ricemath_gum::monte_carlo::monte_carlo_fixed_correlated;
+    use ricemath_gum::summary::{mc_coverage_region_factor, mc_multivariate_summary};
+    let values = [T::ZERO, T::ONE, T::TWO, -T::ONE];
+    let covariance = [T::ONE, T::ZERO, T::ZERO, T::ONE];
+    for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
+        for index in 0..values.len() {
+            let mut data = values;
+            data[index] = bad;
+            assert_eq!(
+                err_name(&mc_multivariate_summary(
+                    &data,
+                    2,
+                    &mut [T::ZERO; 2],
+                    &mut [T::ZERO; 4]
+                )),
+                "values"
+            );
+            assert_eq!(
+                err_name(&mc_coverage_region_factor(
+                    &data,
+                    2,
+                    &[T::ZERO; 2],
+                    &covariance,
+                    T::HALF,
+                    &mut [T::ZERO; 6]
+                )),
+                "values"
+            );
+        }
+        for index in 0..2 {
+            let mut estimate = [T::ZERO; 2];
+            estimate[index] = bad;
+            assert_eq!(
+                err_name(&mc_coverage_region_factor(
+                    &values,
+                    2,
+                    &estimate,
+                    &covariance,
+                    T::HALF,
+                    &mut [T::ZERO; 6]
+                )),
+                "estimate"
+            );
+            assert_eq!(
+                err_name(&monte_carlo_fixed_correlated(
+                    &Affine,
+                    &estimate,
+                    &covariance,
+                    &mut rng::SplitMix64::new(7319),
+                    T::HALF,
+                    &mut [T::ZERO; 8],
+                    &mut [T::ZERO; 8]
+                )),
+                "mean"
+            );
+        }
+    }
 }
 
-/// Stochastic/multivariate argument witnesses complement the deterministic real-argument matrix.
-#[test]
-fn stochastic_argument_matrix_both_types() {
-    fn check<T: Float>() {
-        use ricemath_gum::monte_carlo::monte_carlo_fixed_correlated;
-        use ricemath_gum::summary::{mc_coverage_region_factor, mc_multivariate_summary};
-        let values = [T::ZERO, T::ONE, T::TWO, -T::ONE];
-        let covariance = [T::ONE, T::ZERO, T::ZERO, T::ONE];
-        for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
-            for index in 0..values.len() {
-                let mut data = values;
-                data[index] = bad;
-                assert_eq!(
-                    err_name(&mc_multivariate_summary(
-                        &data,
-                        2,
-                        &mut [T::ZERO; 2],
-                        &mut [T::ZERO; 4]
-                    )),
-                    "values"
-                );
-                assert_eq!(
-                    err_name(&mc_coverage_region_factor(
-                        &data,
-                        2,
-                        &[T::ZERO; 2],
-                        &covariance,
-                        T::HALF,
-                        &mut [T::ZERO; 6]
-                    )),
-                    "values"
-                );
-            }
-            for index in 0..2 {
-                let mut estimate = [T::ZERO; 2];
-                estimate[index] = bad;
-                assert_eq!(
-                    err_name(&mc_coverage_region_factor(
-                        &values,
-                        2,
-                        &estimate,
-                        &covariance,
-                        T::HALF,
-                        &mut [T::ZERO; 6]
-                    )),
-                    "estimate"
-                );
-                assert_eq!(
-                    err_name(&monte_carlo_fixed_correlated(
-                        &Affine,
-                        &estimate,
-                        &covariance,
-                        &mut rng::SplitMix64::new(7319),
-                        T::HALF,
-                        &mut [T::ZERO; 8],
-                        &mut [T::ZERO; 8]
-                    )),
-                    "mean"
-                );
-            }
-            for index in 0..4 {
-                let mut cov = covariance;
-                cov[index] = bad;
-                assert_eq!(
-                    err_name(&mc_coverage_region_factor(
-                        &values,
-                        2,
-                        &[T::ZERO; 2],
-                        &cov,
-                        T::HALF,
-                        &mut [T::ZERO; 6]
-                    )),
-                    "covariance"
-                );
-                assert_eq!(
-                    err_name(&monte_carlo_fixed_correlated(
-                        &Affine,
-                        &[T::ZERO; 2],
-                        &cov,
-                        &mut rng::SplitMix64::new(7319),
-                        T::HALF,
-                        &mut [T::ZERO; 8],
-                        &mut [T::ZERO; 8]
-                    )),
-                    "v"
-                );
-            }
-        }
-        for p in [T::NAN, -T::INFINITY, T::INFINITY, -T::ONE, T::ZERO, T::ONE] {
+fn matrix_nonfinite_covariances<T: Float>() {
+    use ricemath_gum::monte_carlo::monte_carlo_fixed_correlated;
+    use ricemath_gum::summary::mc_coverage_region_factor;
+    let values = [T::ZERO, T::ONE, T::TWO, -T::ONE];
+    let covariance = [T::ONE, T::ZERO, T::ZERO, T::ONE];
+    for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
+        for index in 0..4 {
+            let mut cov = covariance;
+            cov[index] = bad;
             assert_eq!(
                 err_name(&mc_coverage_region_factor(
                     &values,
                     2,
                     &[T::ZERO; 2],
-                    &covariance,
-                    p,
+                    &cov,
+                    T::HALF,
                     &mut [T::ZERO; 6]
                 )),
-                "p"
+                "covariance"
             );
             assert_eq!(
                 err_name(&monte_carlo_fixed_correlated(
                     &Affine,
                     &[T::ZERO; 2],
-                    &covariance,
+                    &cov,
                     &mut rng::SplitMix64::new(7319),
-                    p,
+                    T::HALF,
                     &mut [T::ZERO; 8],
                     &mut [T::ZERO; 8]
                 )),
-                "p"
-            );
-            assert_eq!(
-                err_name(&ricemath_gum::monte_carlo_fixed(
-                    &Affine,
-                    &[distribution(1)],
-                    &mut rng::SplitMix64::new(7319),
-                    p,
-                    &mut [T::ZERO],
-                    &mut [T::ZERO; 8]
-                )),
-                "p"
-            );
-            assert_eq!(
-                err_name(&ricemath_gum::monte_carlo_adaptive(
-                    &Affine,
-                    &[distribution(1)],
-                    &mut rng::SplitMix64::new(7319),
-                    p,
-                    1,
-                    &mut [T::ZERO],
-                    &mut [T::ZERO; 8]
-                )),
-                "p"
-            );
-        }
-        for m in [0, 3, 5] {
-            assert_eq!(
-                err_name(&mc_multivariate_summary(&values, m, &mut [], &mut [])),
-                "m"
-            );
-        }
-        for length in [1, 3] {
-            assert_eq!(
-                err_name(&mc_multivariate_summary(
-                    &values,
-                    2,
-                    &mut vec![T::NAN; length],
-                    &mut [T::ZERO; 4]
-                )),
-                "estimate"
-            );
-        }
-        for length in [3, 5] {
-            assert_eq!(
-                err_name(&mc_multivariate_summary(
-                    &values,
-                    2,
-                    &mut [T::ZERO; 2],
-                    &mut vec![T::NAN; length]
-                )),
-                "covariance"
+                "v"
             );
         }
     }
-    check::<f64>();
-    check::<f32>();
+}
+
+fn matrix_invalid_probabilities<T: Float>() {
+    use ricemath_gum::monte_carlo::monte_carlo_fixed_correlated;
+    use ricemath_gum::summary::mc_coverage_region_factor;
+    let values = [T::ZERO, T::ONE, T::TWO, -T::ONE];
+    let covariance = [T::ONE, T::ZERO, T::ZERO, T::ONE];
+    for p in [T::NAN, -T::INFINITY, T::INFINITY, -T::ONE, T::ZERO, T::ONE] {
+        assert_eq!(
+            err_name(&mc_coverage_region_factor(
+                &values,
+                2,
+                &[T::ZERO; 2],
+                &covariance,
+                p,
+                &mut [T::ZERO; 6]
+            )),
+            "p"
+        );
+        assert_eq!(
+            err_name(&monte_carlo_fixed_correlated(
+                &Affine,
+                &[T::ZERO; 2],
+                &covariance,
+                &mut rng::SplitMix64::new(7319),
+                p,
+                &mut [T::ZERO; 8],
+                &mut [T::ZERO; 8]
+            )),
+            "p"
+        );
+        assert_eq!(
+            err_name(&ricemath_gum::monte_carlo_fixed(
+                &Affine,
+                &[distribution(1)],
+                &mut rng::SplitMix64::new(7319),
+                p,
+                &mut [T::ZERO],
+                &mut [T::ZERO; 8]
+            )),
+            "p"
+        );
+        assert_eq!(
+            err_name(&ricemath_gum::monte_carlo_adaptive(
+                &Affine,
+                &[distribution(1)],
+                &mut rng::SplitMix64::new(7319),
+                p,
+                1,
+                &mut [T::ZERO],
+                &mut [T::ZERO; 8]
+            )),
+            "p"
+        );
+    }
+}
+
+fn matrix_invalid_shapes<T: Float>() {
+    use ricemath_gum::summary::mc_multivariate_summary;
+    let values = [T::ZERO, T::ONE, T::TWO, -T::ONE];
+    for m in [0, 3, 5] {
+        assert_eq!(
+            err_name(&mc_multivariate_summary(&values, m, &mut [], &mut [])),
+            "m"
+        );
+    }
+    for length in [1, 3] {
+        assert_eq!(
+            err_name(&mc_multivariate_summary(
+                &values,
+                2,
+                &mut vec![T::NAN; length],
+                &mut [T::ZERO; 4]
+            )),
+            "estimate"
+        );
+    }
+    for length in [3, 5] {
+        assert_eq!(
+            err_name(&mc_multivariate_summary(
+                &values,
+                2,
+                &mut [T::ZERO; 2],
+                &mut vec![T::NAN; length]
+            )),
+            "covariance"
+        );
+    }
+}
+
+/// Stochastic/multivariate field, probability and shape witnesses, in both types.
+#[test]
+fn stochastic_argument_matrix_both_types() {
+    matrix_nonfinite_values::<f64>();
+    matrix_nonfinite_values::<f32>();
+    matrix_nonfinite_covariances::<f64>();
+    matrix_nonfinite_covariances::<f32>();
+    matrix_invalid_probabilities::<f64>();
+    matrix_invalid_probabilities::<f32>();
+    matrix_invalid_shapes::<f64>();
+    matrix_invalid_shapes::<f32>();
 }
 
 /// Given the inherited open findings, when the ledger is read, then none silently disappears.
 #[test]
 fn followups_retain_each_disposition() {
-    let Some(ledger) = repository_file("docs/sverif/followups.md") else { return; };
-    for finding in ["D1.27", "D3.1", "D3.2", "D3.4", "D3.22", "D6.1", "D6.2", "D6.3", "D6.4", "D6.5", "D7.1", "D7.3", "D7.5", "D7.7"] {
+    let Some(ledger) = repository_file("docs/sverif/followups.md") else {
+        return;
+    };
+    for finding in [
+        "D1.27", "D3.1", "D3.2", "D3.4", "D3.22", "D6.1", "D6.2", "D6.3", "D6.4", "D6.5", "D7.1",
+        "D7.3", "D7.5", "D7.7",
+    ] {
         let key = format!("| {finding} |");
-        let row = ledger.lines().find(|line| line.starts_with(&key)).unwrap_or_else(|| panic!("missing disposition: {finding}"));
-        assert!(row.contains("repaired") || row.contains("unavailable") || row.contains("remaining"), "{finding}: no disposition");
-        assert!(row.contains('`'), "{finding}: no evidence or named requirement");
+        let row = ledger
+            .lines()
+            .find(|line| line.starts_with(&key))
+            .unwrap_or_else(|| panic!("missing disposition: {finding}"));
+        assert!(
+            row.contains("repaired") || row.contains("unavailable") || row.contains("remaining"),
+            "{finding}: no disposition"
+        );
+        assert!(
+            row.contains('`'),
+            "{finding}: no evidence or named requirement"
+        );
     }
 }

@@ -61,7 +61,7 @@ pub struct TypeA<T> {
 /// # Usage
 /// Supply at least two finite observations in the same unit. Order is preserved.
 /// # Validation order
-/// Checks `values` count first (two through u32::MAX), then finite entries.
+/// Checks `values` count first (two through `u32::MAX`), then finite entries.
 /// Shared observations are unchanged.
 ///
 /// # Errors
@@ -319,7 +319,7 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
 /// # Units
 /// Endpoint differences and numerical tolerance have the output unit; `passed` is a boolean.
 /// # Domain
-/// Successful results have finite nonnegative differences and a finite positive tolerance.
+/// Successful results have finite nonnegative differences and a finite nonnegative tolerance.
 /// `passed` means both differences are at most that tolerance. Direct construction is unchecked.
 /// # Examples
 /// ```
