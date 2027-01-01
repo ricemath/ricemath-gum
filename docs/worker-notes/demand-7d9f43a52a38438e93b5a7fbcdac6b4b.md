@@ -11,3 +11,5 @@ Generated contracts initially missed const uniform_open; expanded parser and reg
 Focused tests exposed documentation parser handling of attributes and two test lint issues; fixed parser attributes and split the sampling assertion helper without lint exceptions.
 Extended item-local metadata to the ctypes function factory and TypeScript declarations through a deterministic generator; wrapper effects remain distinct from core effects.
 C contract links and generated access examples pass; the 48-test suite and Clippy pass before adding wrapper metadata. Checking final generated wrapper files and their lints.
+Updated finding dispositions with precise repaired coverage and remaining D6 Go/helper/runtime-example work; historical audit verdicts and unavailable-source reasons remain unchanged.
+Wrapper metadata test passes and Clippy is green. Generated docstring line lengths and the legacy TypeScript inventory scanner need adjustment for attached multi-line comments.

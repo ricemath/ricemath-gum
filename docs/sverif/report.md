@@ -1111,3 +1111,38 @@ Focused validation of the continuation repairs:
 
 The final rustdoc run passes 196 examples (one withdrawn example excluded); duplicate
 Float-constant examples were removed while keeping their original attached examples.
+
+
+## Retained finding continuation: finite MC paths and numerical binding metadata
+
+Historical verdicts above are unchanged; no new grade is assigned.
+
+- `finite_distribution_matrix_both_types` now propagates every retained finite sampling-field
+  probe through `sample`, fixed MC and adaptive MC in both precisions. The adaptive probe
+  provides exactly one batch, so valid parameters reach sampling before capacity exhaustion.
+  It accepts the declared arithmetic/rejection/capacity outcomes and rejects an unexpected
+  InvalidInput field. It does not claim an independent numerical value for each extreme draw.
+- `finite_stochastic_probabilities_both_types` applies signed zeros, negative and positive
+  subnormals, minimum normal and maximum finite values to the probability on fixed, adaptive,
+  correlated and multivariate coverage paths. It distinguishes an invalid probability from
+  a valid probability whose empirical rank is unavailable. It also checks digit limits in
+  both precisions. These tests extend per-argument traversal, not simultaneous-invalid Cartesian
+  enumeration. The existing multivariate field and buffer matrices remain active.
+- `c_binding_items_link_core_contracts` was run before the generator repair and failed on
+  missing local contract metadata. `tools/gen_capi.py` now attaches units/domain/validation/
+  mutation links and existing citation/precision prose separately to all 86 audited C numerical
+  declarations. Its generated `capi/tests/sverif_contracts.c` gives each a C99 declaration-access
+  example; the test compiles it with strict warnings. This is declaration evidence, not an
+  assertion of a value-producing runtime example for each item. The MATLAB generator was rerun.
+- `tools/sverif/binding_contracts.py` writes per-callable ctypes docstrings and TypeScript
+  comments from the same existing core metadata. Wrapper mutation/copy links are separate.
+  `binding_metadata_is_generated_and_attached` checks the 43 audited names, attachment in
+  the ctypes factory, and generator freshness. Repository-dependent checks return early
+  with an explicit message when their folder is absent from the packaged crate.
+
+Still open within this repository: Go item-local metadata, binding utility/constant/member
+contracts and dedicated value-producing examples across those surfaces. Follow-up work must
+map each audited item in the historical binding inventory to its own contract and executable
+example, including callbacks and buffers, and run the corresponding language tests. The new
+numerical contract links and access examples do not close those separate D6 requirements.
+No source text was fetched, mutation campaign run, new grade assigned or gate result invented.

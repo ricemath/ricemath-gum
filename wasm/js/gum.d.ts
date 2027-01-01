@@ -34,7 +34,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.normalCdf; module.f32.normalCdf (callable access).
    */
@@ -44,7 +44,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.normalQuantile; module.f32.normalQuantile (callable access).
    */
@@ -54,7 +54,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
    * Precision: Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.studentTCdf; module.f32.studentTCdf (callable access).
    */
@@ -64,7 +64,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
    * Precision: Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.studentTQuantile; module.f32.studentTQuantile (callable access).
    */
@@ -74,7 +74,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
    * Precision: Computes in `T`, except the t-distribution quantile from [`student_t_quantile`], which computes in f64 and rounds once to `T`.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.coverageFactor; module.f32.coverageFactor (callable access).
    */
@@ -84,7 +84,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
    * Precision: Computes in `T`, except the coverage factor from [`student_t_quantile`], which computes in f64 and rounds once to `T`.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.expandedUncertainty; module.f32.expandedUncertainty (callable access).
    */
@@ -94,7 +94,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
    * Precision: Computes in `T`, except the t-distribution value from [`student_t_cdf`], which computes in f64 and rounds once to `T`.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.coverageProbability; module.f32.coverageProbability (callable access).
    */
@@ -104,7 +104,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.typeBDegreesOfFreedom; module.f32.typeBDegreesOfFreedom (callable access).
    */
@@ -114,7 +114,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.combinedStandardUncertainty; module.f32.combinedStandardUncertainty (callable access).
    */
@@ -124,7 +124,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.combinedStandardUncertaintyCorrelated; module.f32.combinedStandardUncertaintyCorrelated (callable access).
    */
@@ -134,7 +134,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.combinedStandardUncertaintyCovariance; module.f32.combinedStandardUncertaintyCovariance (callable access).
    */
@@ -144,7 +144,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.effectiveDegreesOfFreedom; module.f32.effectiveDegreesOfFreedom (callable access).
    */
@@ -154,7 +154,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.uniformOpen; module.f32.uniformOpen (callable access).
    */
@@ -164,7 +164,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/summary.yaml`.
    * Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.mcSummary; module.f32.mcSummary (callable access).
    */
@@ -174,7 +174,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.sample; module.f32.sample (callable access).
    */
@@ -184,7 +184,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
    * Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.monteCarloFixed; module.f32.monteCarloFixed (callable access).
    */
@@ -194,7 +194,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
    * Precision: Computes in `T`; the summary rank and the numerical tolerance are computed in f64 and the tolerance is rounded to `T` once.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.monteCarloAdaptive; module.f32.monteCarloAdaptive (callable access).
    */
@@ -204,7 +204,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/budget.yaml`.
    * Precision: Computes in `T`, except the coverage factor from [`student_t_quantile`](crate::student_t::student_t_quantile), which computes in f64 and rounds once to `T`.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.uncertaintyBudget; module.f32.uncertaintyBudget (callable access).
    */
@@ -214,7 +214,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/dual.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.sensitivityCoefficients; module.f32.sensitivityCoefficients (callable access).
    */
@@ -224,7 +224,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: truncated Taylor series arithmetic, as the numerical-analysis textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/jet.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.mixedDerivatives; module.f32.mixedDerivatives (callable access).
    */
@@ -234,7 +234,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/second_order.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.secondOrderStandardUncertainty; module.f32.secondOrderStandardUncertainty (callable access).
    */
@@ -244,7 +244,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.uncertaintyContributions; module.f32.uncertaintyContributions (callable access).
    */
@@ -254,7 +254,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.contributionShares; module.f32.contributionShares (callable access).
    */
@@ -264,7 +264,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.relativeUncertaintyPowerModel; module.f32.relativeUncertaintyPowerModel (callable access).
    */
@@ -274,7 +274,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/multivariate.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.outputCovariance; module.f32.outputCovariance (callable access).
    */
@@ -284,7 +284,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/multivariate.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.outputCorrelation; module.f32.outputCorrelation (callable access).
    */
@@ -294,7 +294,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.coverageFactorTrapezoidal; module.f32.coverageFactorTrapezoidal (callable access).
    */
@@ -304,7 +304,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.coverageProbabilityTrapezoidal; module.f32.coverageProbabilityTrapezoidal (callable access).
    */
@@ -314,7 +314,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.coverageFactorArcsine; module.f32.coverageFactorArcsine (callable access).
    */
@@ -324,7 +324,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/coverage_region.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.coverageRegionProbability; module.f32.coverageRegionProbability (callable access).
    */
@@ -334,7 +334,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/coverage_region.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.coverageRegionFactor; module.f32.coverageRegionFactor (callable access).
    */
@@ -344,7 +344,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/mc_correlated.yaml`.
    * Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.monteCarloFixedCorrelated; module.f32.monteCarloFixedCorrelated (callable access).
    */
@@ -354,7 +354,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.typeAEvaluation; module.f32.typeAEvaluation (callable access).
    */
@@ -364,7 +364,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.typeACovarianceOfMeans; module.f32.typeACovarianceOfMeans (callable access).
    */
@@ -374,7 +374,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.typeACorrelation; module.f32.typeACorrelation (callable access).
    */
@@ -384,7 +384,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/gum_validation.yaml`.
    * Precision: Computes `d_low`, `d_high` and the comparison in `T`; the numerical tolerance `delta` is computed in f64 and rounded to `T` once.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.gumValidation; module.f32.gumValidation (callable access).
    */
@@ -394,7 +394,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/mc_multivariate.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.mcMultivariateSummary; module.f32.mcMultivariateSummary (callable access).
    */
@@ -404,7 +404,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/mc_multivariate.yaml`.
    * Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.mcCoverageRegionFactor; module.f32.mcCoverageRegionFactor (callable access).
    */
@@ -414,7 +414,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.typeBRectangular; module.f32.typeBRectangular (callable access).
    */
@@ -424,7 +424,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.typeBTriangular; module.f32.typeBTriangular (callable access).
    */
@@ -434,7 +434,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.typeBArcsine; module.f32.typeBArcsine (callable access).
    */
@@ -444,7 +444,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.typeBTrapezoidal; module.f32.typeBTrapezoidal (callable access).
    */
@@ -454,7 +454,7 @@ export interface Functions {
    * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
    * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
    * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate values.
+   * JS copies input arrays; returned records and arrays are separate.
    * Wrapper domains, model IDs and errors: docs/wasm.md.
    * Example: module.f64.typeBCurvilinearTrapezoidal; module.f32.typeBCurvilinearTrapezoidal (callable access).
    */
