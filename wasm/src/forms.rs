@@ -686,7 +686,7 @@ fn form_32(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
 
 /// Call a ratio form by its number. On error `out` is empty.
 /// # Errors
-/// `BadCall` for a wrong count or number; `Core` for an error of the core.
+/// `BadCall` for a wrong count or number; `Core` for a core error.
 pub(crate) fn call_ratio(form: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
     let result = match form {

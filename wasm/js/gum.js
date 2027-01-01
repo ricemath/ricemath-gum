@@ -207,7 +207,7 @@ const f32Forms = Object.freeze([
   'consensusDersimonianLaird',
   'consensusMandelPaule',
 ]);
-/** Ratio forms in the order of the form number: member, C name, argument kinds, result. */
+/** Ratio forms in the order of the form number: member, C name, kinds, result. */
 const ratioForms = Object.freeze([
   ['normalCdfRatio', 'normal_cdf', 'r', 1],
   ['normalQuantileRatio', 'normal_quantile', 'r', 1],

@@ -12,10 +12,9 @@ with the reason in the README region.
 
 from __future__ import annotations
 
+import asyncio
 import csv
 import re
-import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -241,14 +240,14 @@ impl Args<'_> {
             f'    const NAMES: &[&str] = &[{names}, "out"];\n{reads}    a.end()?;\n'
             f"    let run = || -> Result<_, Error> {{\n{code}\n    }};\n    let result = run();\n"
             f"    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);\n"
-            "    Ok(())\n}}\n"
+            "    Ok(())\n}\n"
         )
     table = "\n".join(
         f"        {n} => form_{n}(&mut Args(args), out)," for n in range(len(ratio))
     )
     out.append(
         "/// Call a ratio form by its number. On error `out` is empty.\n"
-        "/// # Errors\n/// `BadCall` for a wrong count or number; `Core` for an error of the core.\n"
+        "/// # Errors\n/// `BadCall` for a wrong count or number; `Core` for a core error.\n"
         "pub(crate) fn call_ratio(\n    form: u32,\n    args: &[f64],\n    out: &mut Vec<f64>,\n"
         ") -> Result<(), Fault> {\n"
         "    out.clear();\n    let result = match form {\n"
@@ -258,16 +257,26 @@ impl Args<'_> {
     return format_rust("\n".join(out))
 
 
+async def rustfmt(text: str) -> str:
+    """Return the text formatted by rustfmt."""
+    task = await asyncio.create_subprocess_exec(
+        "rustfmt",
+        "--edition",
+        "2024",
+        "--emit",
+        "stdout",
+        stdin=asyncio.subprocess.PIPE,
+        stdout=asyncio.subprocess.PIPE,
+    )
+    stdout, _ = await task.communicate(text.encode())
+    if task.returncode:
+        sys.exit("rustfmt failed on the generated text")
+    return stdout.decode()
+
+
 def format_rust(text: str) -> str:
     """Return the text formatted with rustfmt, after its first line."""
-    done = subprocess.run(
-        [shutil.which("rustfmt") or "rustfmt", "--edition", "2024", "--emit", "stdout"],
-        input=text,
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    lines = done.stdout.splitlines(keepends=True)
+    lines = asyncio.run(rustfmt(text)).splitlines(keepends=True)
     return NOTICE + "".join(lines[1:] if lines[0].startswith("//") else lines)
 
 
