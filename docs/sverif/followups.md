@@ -106,9 +106,14 @@ ctypes error classes when the native module initializes. This preserves generate
 binding contracts, citations, precision notes and examples, including the running
 Python version's docstring indentation handling. Exception bases, status mapping,
 detail fields and messages retain their existing behavior.
+Native initialization checks loaded modules without importing the parent package;
+package initialization also copies docs when selecting preloaded native classes.
 
 Proof: `python/tests/test_pyo3.py::test_pyo3_error_classes_match` failed before the
 repair with `document of GumError`. The same test checks exact documentation equality
 for all seven error classes, then checks bases, status kinds, detail fields and messages.
 The complete focused `python/tests/test_pyo3.py` run checks native imports and error
-conversion. D7.7 remains the factory's complete gate requirement.
+conversion. `python/tests/test_pyo3_api.py::test_import_switch` checks documentation
+parity and backend selection when the native module is loaded before the package,
+and checks the ctypes fallback when the native module is blocked. D7.7 remains the
+factory's complete gate requirement.

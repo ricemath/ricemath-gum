@@ -208,6 +208,10 @@ if os.environ["PYO3_MODE"] == "present":
 else:
     sys.modules["pyrmathgum._native_pyo3"] = None
 import pyrmathgum
+from pyrmathgum import _errors
+for name in pyrmathgum.ERRORS:
+    if getattr(pyrmathgum, name).__doc__ != getattr(_errors, name).__doc__:
+        raise SystemExit("exception documentation differs")
 tail = [f.__module__.rsplit(".", 1)[-1] for f in (pyrmathgum.normal_cdf, pyrmathgum.sample)]
 print(*tail, pyrmathgum.InvalidInputError.__module__)
 try:
