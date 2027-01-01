@@ -74,6 +74,13 @@ END = re.compile(
 )
 
 
+def named(name: str) -> str | None:
+    """Return the one language that the words of a gate part name, or None."""
+    words = set(re.split(r"[^a-z0-9]+", name.lower()))
+    found = [lang for lang, (_, _, stems) in LANGUAGES.items() if words & set(stems)]
+    return found[0] if len(found) == 1 else None
+
+
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith(NEUTRAL):
@@ -86,16 +93,10 @@ def owner(name: str) -> str | None:
             if re.fullmatch(own, name):
                 return lang
     if name.startswith(NAMED):
-        words = set(re.split(r"[^a-z0-9]+", name.lower()))
-        found = [
-            lang for lang, (_, _, stems) in LANGUAGES.items() if words & set(stems)
-        ]
-        return found[0] if len(found) == 1 else None
+        return named(name)
     if name.startswith("tests/"):
         return RUST
-    if name in PAGES or name.startswith(PAGES):
-        return ""
-    return None
+    return "" if name.startswith(PAGES) else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
