@@ -24,6 +24,7 @@ sub check_exports {
         qw(error_kind error_kind_name version monte_carlo_fixed monte_carlo_fixed_correlated monte_carlo_adaptive);
     my @missing;
     for my $name ( $text =~ /int32_t\s+rm_gum_([a-z0-9_]+)\(/gx ) {
+
         # The number forms of this language come with their own task.
         next if $name =~ /^(.*)_(?:ratio|i64)$/x && $have{$1};
         next if $name =~ /_f32$/x || $skip{$name};
