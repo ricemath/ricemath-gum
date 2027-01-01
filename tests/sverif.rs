@@ -3243,7 +3243,7 @@ fn finite_domain<T: Float>(
             symmetric
                 && if i == j {
                     if field == "r" {
-                        x >= T::ONE && x <= T::ONE
+                        x.to_f64().to_bits() == T::ONE.to_f64().to_bits()
                     } else if field == "u_y" {
                         true
                     } else {
@@ -3341,147 +3341,163 @@ fn capacity_result(result: Result<(), Error>, length: usize, required: usize, fi
     }
 }
 
-fn buffer_capacity_matrix<T: Float>() {
+fn derivative_capacities<T: Float>(len: usize) {
     let x = [T::ONE];
+    let mut duals = vec![Dual::constant(T::ZERO); len];
+    let mut jets = vec![Jet::constant(T::ZERO); len];
+    let mut out = vec![T::NAN; len];
+    capacity_result(
+        dual::sensitivity_coefficients(&BufferModel, &x, &mut duals, &mut [T::ZERO]).map(|_| ()),
+        len,
+        1,
+        "work",
+    );
+    capacity_result(
+        dual::sensitivity_coefficients(&BufferModel, &x, &mut [Dual::constant(T::ZERO)], &mut out)
+            .map(|_| ()),
+        len,
+        1,
+        "c",
+    );
+    capacity_result(
+        jet::mixed_derivatives(&BufferModel, &x, 0, 0, &mut jets).map(|_| ()),
+        len,
+        1,
+        "work",
+    );
+    capacity_result(
+        second_order::second_order_standard_uncertainty(&BufferModel, &x, &x, &mut jets)
+            .map(|_| ()),
+        len,
+        1,
+        "work",
+    );
+}
+
+fn budget_capacities<T: Float>(len: usize) {
+    let x = [T::ONE];
+    let mut duals = vec![Dual::constant(T::ZERO); len];
+    let mut out = vec![T::NAN; len];
+    capacity_result(
+        budget::uncertainty_budget(
+            &BufferModel,
+            &x,
+            &x,
+            &[T::INFINITY],
+            None,
+            T::HALF,
+            &mut duals,
+            &mut [T::ZERO],
+        )
+        .map(|_| ()),
+        len,
+        1,
+        "work",
+    );
+    capacity_result(
+        budget::uncertainty_budget(
+            &BufferModel,
+            &x,
+            &x,
+            &[T::INFINITY],
+            None,
+            T::HALF,
+            &mut [Dual::constant(T::ZERO)],
+            &mut out,
+        )
+        .map(|_| ()),
+        len,
+        1,
+        "c",
+    );
+    capacity_result(
+        budget::uncertainty_contributions(&x, &x, &mut out).map(|_| ()),
+        len,
+        1,
+        "out",
+    );
+    capacity_result(
+        budget::contribution_shares(&x, &x, &mut out).map(|_| ()),
+        len,
+        1,
+        "out",
+    );
+}
+
+fn output_capacities<T: Float>(len: usize) {
+    let x = [T::ONE];
+    let mut out = vec![T::NAN; len];
+    capacity_result(
+        combine::output_covariance(&x, 1, &x, &mut out),
+        len,
+        1,
+        "out",
+    );
+    capacity_result(combine::output_correlation(&x, 1, &mut out), len, 1, "out");
+    capacity_result(
+        summary::mc_multivariate_summary(&[-T::ONE, T::ONE], 1, &mut out, &mut [T::ZERO]),
+        len,
+        1,
+        "estimate",
+    );
+    capacity_result(
+        summary::mc_multivariate_summary(&[-T::ONE, T::ONE], 1, &mut [T::ZERO], &mut out),
+        len,
+        1,
+        "covariance",
+    );
+}
+
+fn mc_capacities<T: Float>(len: usize) {
+    let law = [Distribution::Normal {
+        mean: T::ZERO,
+        standard_deviation: T::ONE,
+    }];
+    let mut out = vec![T::NAN; len];
+    capacity_result(
+        ricemath_gum::monte_carlo_fixed(
+            &BufferModel,
+            &law,
+            &mut rng::SplitMix64::new(17),
+            T::HALF,
+            &mut out,
+            &mut [T::ZERO; 8],
+        )
+        .map(|_| ()),
+        len,
+        1,
+        "x",
+    );
+    capacity_result(
+        ricemath_gum::monte_carlo_adaptive(
+            &BufferModel,
+            &law,
+            &mut rng::SplitMix64::new(17),
+            T::HALF,
+            1,
+            &mut out,
+            &mut [T::ZERO; 8],
+        )
+        .map(|_| ())
+        .or_else(|error| {
+            if len == 1 && matches!(error, Error::NoConvergence { .. }) {
+                Ok(())
+            } else {
+                Err(error)
+            }
+        }),
+        len,
+        1,
+        "x",
+    );
+}
+
+fn buffer_capacity_matrix<T: Float>() {
     for len in [0, 1, 2] {
-        let mut duals = vec![Dual::constant(T::ZERO); len];
-        let mut jets = vec![Jet::constant(T::ZERO); len];
-        let mut out = vec![T::NAN; len];
-        capacity_result(
-            dual::sensitivity_coefficients(&BufferModel, &x, &mut duals, &mut [T::ZERO])
-                .map(|_| ()),
-            len,
-            1,
-            "work",
-        );
-        capacity_result(
-            dual::sensitivity_coefficients(
-                &BufferModel,
-                &x,
-                &mut [Dual::constant(T::ZERO)],
-                &mut out,
-            )
-            .map(|_| ()),
-            len,
-            1,
-            "c",
-        );
-        capacity_result(
-            jet::mixed_derivatives(&BufferModel, &x, 0, 0, &mut jets).map(|_| ()),
-            len,
-            1,
-            "work",
-        );
-        capacity_result(
-            second_order::second_order_standard_uncertainty(&BufferModel, &x, &x, &mut jets)
-                .map(|_| ()),
-            len,
-            1,
-            "work",
-        );
-        capacity_result(
-            budget::uncertainty_budget(
-                &BufferModel,
-                &x,
-                &x,
-                &[T::INFINITY],
-                None,
-                T::HALF,
-                &mut duals,
-                &mut [T::ZERO],
-            )
-            .map(|_| ()),
-            len,
-            1,
-            "work",
-        );
-        capacity_result(
-            budget::uncertainty_budget(
-                &BufferModel,
-                &x,
-                &x,
-                &[T::INFINITY],
-                None,
-                T::HALF,
-                &mut [Dual::constant(T::ZERO)],
-                &mut out,
-            )
-            .map(|_| ()),
-            len,
-            1,
-            "c",
-        );
-        capacity_result(
-            budget::uncertainty_contributions(&x, &x, &mut out).map(|_| ()),
-            len,
-            1,
-            "out",
-        );
-        capacity_result(
-            budget::contribution_shares(&x, &x, &mut out).map(|_| ()),
-            len,
-            1,
-            "out",
-        );
-        capacity_result(
-            combine::output_covariance(&x, 1, &x, &mut out),
-            len,
-            1,
-            "out",
-        );
-        capacity_result(combine::output_correlation(&x, 1, &mut out), len, 1, "out");
-        capacity_result(
-            summary::mc_multivariate_summary(&[-T::ONE, T::ONE], 1, &mut out, &mut [T::ZERO]),
-            len,
-            1,
-            "estimate",
-        );
-        capacity_result(
-            summary::mc_multivariate_summary(&[-T::ONE, T::ONE], 1, &mut [T::ZERO], &mut out),
-            len,
-            1,
-            "covariance",
-        );
-        let law = [Distribution::Normal {
-            mean: T::ZERO,
-            standard_deviation: T::ONE,
-        }];
-        capacity_result(
-            ricemath_gum::monte_carlo_fixed(
-                &BufferModel,
-                &law,
-                &mut rng::SplitMix64::new(17),
-                T::HALF,
-                &mut out,
-                &mut [T::ZERO; 8],
-            )
-            .map(|_| ()),
-            len,
-            1,
-            "x",
-        );
-        capacity_result(
-            ricemath_gum::monte_carlo_adaptive(
-                &BufferModel,
-                &law,
-                &mut rng::SplitMix64::new(17),
-                T::HALF,
-                1,
-                &mut out,
-                &mut [T::ZERO; 8],
-            )
-            .map(|_| ())
-            .or_else(|error| {
-                if len == 1 && matches!(error, Error::NoConvergence { .. }) {
-                    Ok(())
-                } else {
-                    Err(error)
-                }
-            }),
-            len,
-            1,
-            "x",
-        );
+        derivative_capacities::<T>(len);
+        budget_capacities::<T>(len);
+        output_capacities::<T>(len);
+        mc_capacities::<T>(len);
     }
     for len in [0, 2, 3, 4] {
         let mut work = vec![T::NAN; len];
