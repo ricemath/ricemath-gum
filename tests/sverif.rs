@@ -3630,10 +3630,10 @@ fn finite_distribution_matrix<T: Float>() {
                             mode: a[1],
                             upper: a[2],
                         },
-                        if a[2] <= a[0] {
-                            Some("upper")
-                        } else if a[1] < a[0] || a[1] > a[2] {
+                        if a[1] < a[0] || a[1] > a[2] {
                             Some("mode")
+                        } else if a[2] <= a[0] {
+                            Some("upper")
                         } else {
                             None
                         },

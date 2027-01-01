@@ -1058,3 +1058,40 @@ Focused validation of these repairs:
 The `mw-test tests/sverif.rs` wrapper selected no Rust tests and supplied pytest's
 unsupported `--collect-only` to Cargo. The named Cargo tests above are the replacement
 focused checks; this wrapper failure is not counted as passing evidence.
+
+## Continuation repair evidence
+
+The current finding ledger also retains every individually named historical no/SKIPPED
+statement; `followups_cover_every_reported_statement` fails on the inherited ledger's
+omission of D3.3. The historical audit verdicts above are unchanged.
+
+- `finite_argument_matrix_both_types` independently applies the public domain predicates
+  to each deterministic replay argument with signed zero, negative one, both signs of
+  the smallest subnormal and minimum normal, and both signs of the largest finite value.
+  Dependent-argument checks and summary rank restrictions retain their specified field.
+- That matrix exposed a numerical defect: reciprocal terms in Welch's denominator can
+  overflow for positive subnormal degrees of freedom, yielding zero effective degrees
+  and a misleading downstream budget input error. The one-term identity must instead
+  return its input degree. `tests/welch.rs::subnormal_degrees_do_not_overflow_reciprocal`
+  failed bitwise before the repair. Rust and Go now rescale an overflowing denominator
+  by the minimum finite input degree; ordinary denominator evaluation is unchanged.
+  `go/welch_test.go::TestSubnormalEffectiveDegrees` also failed before its corresponding
+  repair. `capi/tests/sverif.rs::subnormal_degrees_cross_c_boundary` checks both precisions
+  through the C ABI, with no fixture or tolerance change.
+- `finite_distribution_matrix_both_types` supplies the finite extreme categories separately
+  for each active field of all five distributions, checking named validation errors.
+- `buffer_capacity_matrix_both_types` tests exact-sized output buffers at zero, required
+  length and one longer, and minimum-sized correlated scratch at zero, one short, exact
+  and one longer. It covers derivatives, budget, contributions, output matrices, scalar
+  Monte Carlo, multivariate summary and empirical coverage. Oversized scratch is accepted
+  only where the API says it is; oversized exact outputs are rejected.
+- `public_members_link_contracts_and_examples` failed before the member documentation
+  repair. Every audited Rust record field, enum variant/field, trait method and constant
+  now has a local link to its enclosing units/domain/citation/precision contract and an
+  attached compiling access example. These links deliberately preserve existing read
+  metadata; no new source or locator is claimed.
+
+Still implementable: the complete finite stochastic/multivariate cross-product and
+binding-local documentation/examples (B1/B2). The Rust member repair does not close
+those binding findings. No source page or mutation campaign was requested or run.
+The factory must execute the full gate; no GATE GREEN result is claimed here.

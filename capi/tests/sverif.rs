@@ -16,9 +16,9 @@ fn subnormal_degrees_cross_c_boundary() {
             1,
             &1.0,
             1,
-            &nu,
+            &raw const nu,
             1,
-            &mut out,
+            &raw mut out,
             core::ptr::null_mut(),
         )
     };
@@ -33,9 +33,9 @@ fn subnormal_degrees_cross_c_boundary() {
             1,
             &1.0,
             1,
-            &nu,
+            &raw const nu,
             1,
-            &mut out,
+            &raw mut out,
             core::ptr::null_mut(),
         )
     };

@@ -13,7 +13,7 @@ No source page was fetched and no mutation campaign was run.
 | D3.4 | repaired: `correlation_signed_zero_both_types` accepts mirrored +0/-0 off-diagonal entries and matches the independent-input answer in f32/f64. The test is active. |
 | D3.22 | repaired count-limit gap: `cargo test --offline --locked -j 2 --lib oversized_count_without_large_buffers` exercises the same private checked conversion used by Type A observations, scalar summaries and multivariate trial counts. No numerical formula changed. |
 | D6.1 | repaired in part: units are explicit on all 15 audited public types/traits and additional function contracts; `public_type_contract_sections` checks the type-local sections. remaining: item/member and binding-unit audit, including B2 links. |
-| D6.2 | repaired in part: the types state unchecked construction and domain/infinity behavior; all 43 numerical functions state validation precedence and mutation effects. remaining: complete member and binding contracts (`B2`), checked against the language-specific signatures and tests. |
+| D6.2 | repaired in part: the types state unchecked construction and domain/infinity behavior; all 43 numerical functions state validation precedence and mutation effects. repaired Rust member links and attached examples (`public_members_link_contracts_and_examples`); remaining: binding contracts (`B2`), checked against the language-specific signatures and tests. |
 | D6.3 | remaining: binding-local source/locator/read metadata (B1) is not covered by the Rust metadata. Preserve truthful `read: none` and `missing`; copying an unread locator is forbidden. No new source was read. |
 | D6.4 | remaining: binding item-local calculation-policy coverage (`B1`) must be linked to the corresponding Rust precision contract. Existing Rust policies remain unchanged; a type parameter alone is not evidence for the calculation policy. |
 | D6.5 | repaired in part: 15 attached type/trait examples, individual Float constant examples and a VERSION example were added. `cargo test --offline --locked -j 2 --doc` compiles examples; `public_type_contract_sections` requires local examples. remaining: attached executable binding/member examples and their complete audit (B1). |
@@ -46,7 +46,9 @@ No source page was fetched and no mutation campaign was run.
 | D3.25 | repaired evidence mapping: `docs/sverif/report.md`, D3 conjunct map: S: target_rounding_changes_contract_boundary (normal_quantile p, Type B width, subnormal combine). Historical verdict retained for the independent recheck. |
 | D3.26 | repaired evidence mapping: `docs/sverif/report.md`, D3 conjunct map: S: missing_conjuncts_both_types (normal_quantile(0) displays "invalid input p: "); S: missing_conjuncts_both_types (two MAX terms display "no value: "); S: missing_conjuncts_both_types (exhausted adaptive buffer displays "no convergence: "); S: missing_conjuncts_both_types (as_error takes &dyn core::error::Error). Historical verdict retained for the independent recheck. |
 
-The next repository repair must finish D3.1's finite-extreme/buffer matrix and D6's
-binding/member documentation and examples. These are still implementable repository work;
-they are not misclassified as missing external input. Keep the current partial fixes,
-unchanged numerical tables/tolerances and active tests when completing that work.
+The retained repository work is D3.1's full finite stochastic/multivariate cross-product
+and D6's binding-local contracts, citations, precision links and dedicated examples.
+The new Rust member links and examples are executable evidence, not a claim that every
+binding inherits them. These remaining implementable findings need a continuation;
+they are not unavailable external input. D1.27, independent X limitations, mutation
+campaigns and Excel runtime limitations retain their stated reasons.
