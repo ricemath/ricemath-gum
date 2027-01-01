@@ -47,10 +47,9 @@ def outputs() -> dict[Path, str]:
         if name not in contracts:
             continue
         text = contracts[name]
-        comment = "  /** Core contract (generated):\n"
         link = text.splitlines()[0].split(": ", 1)[1]
-        comment += (
-            f"   * Units/domain/validation/mutation: {link}\n"
+        comment = (
+            f"  /** Core contract (generated): Units/domain/validation/mutation: {link}\n"
             f"   * Citation: {link}#citation; Precision: {link}#precision.\n"
         )
         comment += (
