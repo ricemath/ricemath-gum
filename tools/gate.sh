@@ -777,6 +777,7 @@ node wasm/tests/check-types.mjs
 cargo run --offline --locked $J --quiet -p ricemath-gum-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs
 node --test wasm/tests/readme.mjs
+node --test wasm/tests/forms.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 awk '

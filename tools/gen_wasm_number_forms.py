@@ -238,11 +238,11 @@ def readme(no_f32: list[tuple[str, str]], no_ratio: list[tuple[str, str, str]]) 
     lines = [f"<!-- {BEGIN} -->"]
     lines.append(
         "Functions with no `F32` form: " + (", ".join(f"`{m}`" for m, _ in no_f32) or "none")
-        + ". Reason: the function is not in this package or has no number input."
+        + ". Reason: the function is withdrawn by the owner, and no form is added to it."
     )
     lines.append("")
     lines.append(
-        "Functions with no `Ratio` form because the function has no real number input or output: "
+        "Functions with no `Ratio` form because an input is not a plain real number (a model, a seed, a random source or a buffer) or the function is withdrawn: "
         + (", ".join(f"`{m}`" for m in both) or "none") + "."
     )
     lines.append("")
