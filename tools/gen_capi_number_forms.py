@@ -208,6 +208,28 @@ def invalid_tests(
     return text
 
 
+def safe_calls(text: str) -> str:
+    """Give each C boundary call its own justified unsafe block."""
+    pattern = re.compile(r"rm_gum_\w+\(")
+    result = ""
+    while match := pattern.search(text):
+        start = match.start()
+        end = match.end()
+        depth = 1
+        while depth:
+            depth += (text[end] == "(") - (text[end] == ")")
+            end += 1
+        result += text[:start] + "unsafe { " + text[start:end] + " }"
+        text = text[end:]
+    result += text
+    return "\n".join(
+        ("        // SAFETY: all outputs are live, writable and disjoint.\n" + line)
+        if "unsafe {" in line
+        else line
+        for line in result.split("\n")
+    )
+
+
 def tests(rows: list[dict[str, object]]) -> str:
     """Replay each available form and each invalid real input."""
     text = NOTICE + "//! Indexed examples of C number forms.\n#![cfg(test)]\n"
@@ -236,7 +258,7 @@ def tests(rows: list[dict[str, object]]) -> str:
         pointer = "&mut out" if exact else "out.as_mut_ptr()"
         text += f"\n#[test]\n#[rustfmt::skip]\nfn {name}_forms() {{\n"
         text += "    // SAFETY: all pointers refer to live, disjoint output storage.\n"
-        text += f"    unsafe {{\n        let mut out = {out};\n"
+        text += f"    {{\n        let mut out = {out};\n"
         text += (
             f"        assert_eq!(rm_gum_{name}_ratio({', '.join(ratioargs)}, "
             f"{pointer}, core::ptr::null_mut()), 0);\n"
@@ -291,7 +313,7 @@ def tests(rows: list[dict[str, object]]) -> str:
             f"single.as_mut_ptr(), core::ptr::null_mut()), 0);\n"
         )
         text += "    }\n}\n"
-    return text
+    return safe_calls(text)
 
 
 def main() -> None:

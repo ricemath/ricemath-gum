@@ -7,32 +7,48 @@ use ricemath_gum_capi::*;
 #[rustfmt::skip]
 fn en_number_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_en_number_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 5 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_en_number_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 5 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_en_number(10.3_f64, 0.2_f64, 10.0_f64, 0.1_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_en_number(10.3_f64, 0.2_f64, 10.0_f64, 0.1_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::comparison::en_number_ratio(10_i64, 0_i64, 10_i64, 0_i64).map(|v| [v]);
-        let code = rm_gum_en_number_i64(10_i64, 0_i64, 10_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_en_number_i64(10_i64, 0_i64, 10_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_en_number_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 5 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_en_number_i64(9_007_199_254_740_993_i64, 0_i64, 10_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_en_number_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 5 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_en_number_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_en_number_i64(10_i64, 9_007_199_254_740_993_i64, 10_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_en_number_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_en_number_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 5 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_en_number_i64(10_i64, 0_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_en_number_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 5 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_en_number_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 5 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_en_number_i64(10_i64, 0_i64, 10_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_en_number_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 5 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_en_number_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 5 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_en_number_i64(9_007_199_254_740_993_i64, 0_i64, 10_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_en_number_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 5 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_en_number_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_en_number_i64(10_i64, 9_007_199_254_740_993_i64, 10_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_en_number_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_en_number_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 5 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_en_number_i64(10_i64, 0_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_en_number_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 5 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_en_number_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 5 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_en_number_i64(10_i64, 0_i64, 10_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_en_number_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 5 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_en_number_f32(10.3_f32, 0.2_f32, 10.0_f32, 0.1_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_en_number_f32(10.3_f32, 0.2_f32, 10.0_f32, 0.1_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -40,32 +56,48 @@ fn en_number_forms() {
 #[rustfmt::skip]
 fn zeta_score_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_zeta_score_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_zeta_score_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_zeta_score(10.3_f64, 0.1_f64, 10.0_f64, 0.1_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_zeta_score(10.3_f64, 0.1_f64, 10.0_f64, 0.1_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::comparison::zeta_score_ratio(10_i64, 0_i64, 10_i64, 0_i64).map(|v| [v]);
-        let code = rm_gum_zeta_score_i64(10_i64, 0_i64, 10_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_zeta_score_i64(10_i64, 0_i64, 10_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_zeta_score_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_zeta_score_i64(9_007_199_254_740_993_i64, 0_i64, 10_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_zeta_score_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_zeta_score_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_zeta_score_i64(10_i64, 9_007_199_254_740_993_i64, 10_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_zeta_score_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_zeta_score_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 10 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_zeta_score_i64(10_i64, 0_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_zeta_score_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 10 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_zeta_score_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_zeta_score_i64(10_i64, 0_i64, 10_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_zeta_score_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_zeta_score_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_zeta_score_i64(9_007_199_254_740_993_i64, 0_i64, 10_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_zeta_score_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_zeta_score_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_zeta_score_i64(10_i64, 9_007_199_254_740_993_i64, 10_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_zeta_score_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_zeta_score_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 10 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_zeta_score_i64(10_i64, 0_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_zeta_score_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 10 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 10 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_zeta_score_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_zeta_score_i64(10_i64, 0_i64, 10_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_zeta_score_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_zeta_score_f32(10.3_f32, 0.1_f32, 10.0_f32, 0.1_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_zeta_score_f32(10.3_f32, 0.1_f32, 10.0_f32, 0.1_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -73,24 +105,30 @@ fn zeta_score_forms() {
 #[rustfmt::skip]
 fn z_score_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = RmRatio { num: 0, den: 1 };
-        assert_eq!(rm_gum_z_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_z_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
         let expected = ricemath_gum::comparison::z_score_ratio((12_i64, 1_i64), (10_i64, 1_i64), (1_i64, 2_i64)).unwrap();
         assert_eq!(i128::from(out.num), expected.numer());
         assert_eq!(i128::from(out.den), expected.denom());
         let expected = ricemath_gum::comparison::z_score_ratio(12_i64, 10_i64, 0_i64);
-        let code = rm_gum_z_score_i64(12_i64, 10_i64, 0_i64, &mut out, core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_z_score_i64(12_i64, 10_i64, 0_i64, &mut out, core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(i128::from(out.num), expected.numer());
             assert_eq!(i128::from(out.den), expected.denom());
         }
-        assert_ne!(rm_gum_z_score_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_z_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_z_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, &mut out, core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_score_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, &mut out, core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_z_score_f32(12.0_f32, 10.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_z_score_f32(12.0_f32, 10.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -98,32 +136,48 @@ fn z_score_forms() {
 #[rustfmt::skip]
 fn z_prime_score_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_z_prime_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_z_prime_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_z_prime_score(12.0_f64, 10.0_f64, 0.3_f64, 0.4_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_z_prime_score(12.0_f64, 10.0_f64, 0.3_f64, 0.4_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::comparison::z_prime_score_ratio(12_i64, 10_i64, 0_i64, 0_i64).map(|v| [v]);
-        let code = rm_gum_z_prime_score_i64(12_i64, 10_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_z_prime_score_i64(12_i64, 10_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_z_prime_score_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_z_prime_score_i64(9_007_199_254_740_993_i64, 10_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_z_prime_score_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_z_prime_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_z_prime_score_i64(12_i64, 9_007_199_254_740_993_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_z_prime_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_z_prime_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_z_prime_score_i64(12_i64, 10_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_z_prime_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_z_prime_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_z_prime_score_i64(12_i64, 10_i64, 0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_z_prime_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_prime_score_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_prime_score_i64(9_007_199_254_740_993_i64, 10_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_prime_score_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_prime_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_prime_score_i64(12_i64, 9_007_199_254_740_993_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_prime_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_prime_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_prime_score_i64(12_i64, 10_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_prime_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_prime_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_prime_score_i64(12_i64, 10_i64, 0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_z_prime_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_z_prime_score_f32(12.0_f32, 10.0_f32, 0.3_f32, 0.4_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_z_prime_score_f32(12.0_f32, 10.0_f32, 0.3_f32, 0.4_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -131,35 +185,54 @@ fn z_prime_score_forms() {
 #[rustfmt::skip]
 fn degree_of_equivalence_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 3];
-        assert_eq!(rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 3];
-        assert_eq!(rm_gum_degree_of_equivalence(10.3_f64, 0.3_f64, 10.0_f64, 0.4_f64, 0.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_degree_of_equivalence(10.3_f64, 0.3_f64, 10.0_f64, 0.4_f64, 0.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::comparison::degree_of_equivalence_ratio(10_i64, 0_i64, 10_i64, 0_i64, 0_i64).map(|(v0, v1, v2)| [v0, v1, v2]);
-        let code = rm_gum_degree_of_equivalence_i64(10_i64, 0_i64, 10_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_degree_of_equivalence_i64(10_i64, 0_i64, 10_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_degree_of_equivalence_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_degree_of_equivalence_i64(9_007_199_254_740_993_i64, 0_i64, 10_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_degree_of_equivalence_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_degree_of_equivalence_i64(10_i64, 9_007_199_254_740_993_i64, 10_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_degree_of_equivalence_i64(10_i64, 0_i64, 9_007_199_254_740_993_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_degree_of_equivalence_i64(10_i64, 0_i64, 10_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_degree_of_equivalence_i64(10_i64, 0_i64, 10_i64, 0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_i64(9_007_199_254_740_993_i64, 0_i64, 10_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_i64(10_i64, 9_007_199_254_740_993_i64, 10_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_i64(10_i64, 0_i64, 9_007_199_254_740_993_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_i64(10_i64, 0_i64, 10_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 0, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_i64(10_i64, 0_i64, 10_i64, 0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_degree_of_equivalence_ratio(RmRatio { num: 103, den: 10 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 2, den: 5 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 3];
-        assert_eq!(rm_gum_degree_of_equivalence_f32(10.3_f32, 0.3_f32, 10.0_f32, 0.4_f32, 0.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_degree_of_equivalence_f32(10.3_f32, 0.3_f32, 10.0_f32, 0.4_f32, 0.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -167,32 +240,48 @@ fn degree_of_equivalence_forms() {
 #[rustfmt::skip]
 fn pairwise_degree_of_equivalence_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 3];
-        assert_eq!(rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 3];
-        assert_eq!(rm_gum_pairwise_degree_of_equivalence(1.0_f64, 0.3_f64, 0.0_f64, 0.4_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_pairwise_degree_of_equivalence(1.0_f64, 0.3_f64, 0.0_f64, 0.4_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::comparison::pairwise_degree_of_equivalence_ratio(1_i64, 0_i64, 0_i64, 0_i64).map(|(v0, v1, v2)| [v0, v1, v2]);
-        let code = rm_gum_pairwise_degree_of_equivalence_i64(1_i64, 0_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_pairwise_degree_of_equivalence_i64(1_i64, 0_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_pairwise_degree_of_equivalence_i64(9_007_199_254_740_993_i64, 0_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_pairwise_degree_of_equivalence_i64(1_i64, 9_007_199_254_740_993_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_pairwise_degree_of_equivalence_i64(1_i64, 0_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_pairwise_degree_of_equivalence_i64(1_i64, 0_i64, 0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_pairwise_degree_of_equivalence_i64(9_007_199_254_740_993_i64, 0_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_pairwise_degree_of_equivalence_i64(1_i64, 9_007_199_254_740_993_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_pairwise_degree_of_equivalence_i64(1_i64, 0_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 5 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_pairwise_degree_of_equivalence_i64(1_i64, 0_i64, 0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_pairwise_degree_of_equivalence_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 3, den: 10 }, RmRatio { num: 0, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 3];
-        assert_eq!(rm_gum_pairwise_degree_of_equivalence_f32(1.0_f32, 0.3_f32, 0.0_f32, 0.4_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_pairwise_degree_of_equivalence_f32(1.0_f32, 0.3_f32, 0.0_f32, 0.4_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -200,35 +289,54 @@ fn pairwise_degree_of_equivalence_forms() {
 #[rustfmt::skip]
 fn conformity_probability_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_conformity_probability(0.0_f64, 0.5_f64, 10.0_f64, -2.0_f64, 2.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_conformity_probability(0.0_f64, 0.5_f64, 10.0_f64, -2.0_f64, 2.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::conformity::conformity_probability_ratio(0_i64, 0_i64, 10_i64, -2_i64, 2_i64).map(|v| [v]);
-        let code = rm_gum_conformity_probability_i64(0_i64, 0_i64, 10_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_conformity_probability_i64(0_i64, 0_i64, 10_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_conformity_probability_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_conformity_probability_i64(9_007_199_254_740_993_i64, 0_i64, 10_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_conformity_probability_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_conformity_probability_i64(0_i64, 9_007_199_254_740_993_i64, 10_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_conformity_probability_i64(0_i64, 0_i64, 9_007_199_254_740_993_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_conformity_probability_i64(0_i64, 0_i64, 10_i64, 9_007_199_254_740_993_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_conformity_probability_i64(0_i64, 0_i64, 10_i64, -2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_i64(9_007_199_254_740_993_i64, 0_i64, 10_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_i64(0_i64, 9_007_199_254_740_993_i64, 10_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_i64(0_i64, 0_i64, 9_007_199_254_740_993_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_i64(0_i64, 0_i64, 10_i64, 9_007_199_254_740_993_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_i64(0_i64, 0_i64, 10_i64, -2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_conformity_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_conformity_probability_f32(0.0_f32, 0.5_f32, 10.0_f32, -2.0_f32, 2.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_conformity_probability_f32(0.0_f32, 0.5_f32, 10.0_f32, -2.0_f32, 2.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -236,35 +344,54 @@ fn conformity_probability_forms() {
 #[rustfmt::skip]
 fn nonconformance_probability_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_nonconformance_probability(0.0_f64, 0.5_f64, 10.0_f64, -2.0_f64, 2.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_nonconformance_probability(0.0_f64, 0.5_f64, 10.0_f64, -2.0_f64, 2.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::conformity::nonconformance_probability_ratio(0_i64, 0_i64, 10_i64, -2_i64, 2_i64).map(|v| [v]);
-        let code = rm_gum_nonconformance_probability_i64(0_i64, 0_i64, 10_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_nonconformance_probability_i64(0_i64, 0_i64, 10_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_nonconformance_probability_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_nonconformance_probability_i64(9_007_199_254_740_993_i64, 0_i64, 10_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_nonconformance_probability_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_nonconformance_probability_i64(0_i64, 9_007_199_254_740_993_i64, 10_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_nonconformance_probability_i64(0_i64, 0_i64, 9_007_199_254_740_993_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_nonconformance_probability_i64(0_i64, 0_i64, 10_i64, 9_007_199_254_740_993_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_nonconformance_probability_i64(0_i64, 0_i64, 10_i64, -2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_i64(9_007_199_254_740_993_i64, 0_i64, 10_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_i64(0_i64, 9_007_199_254_740_993_i64, 10_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_i64(0_i64, 0_i64, 9_007_199_254_740_993_i64, -2_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_i64(0_i64, 0_i64, 10_i64, 9_007_199_254_740_993_i64, 2_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_i64(0_i64, 0_i64, 10_i64, -2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_nonconformance_probability_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 10, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_nonconformance_probability_f32(0.0_f32, 0.5_f32, 10.0_f32, -2.0_f32, 2.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_nonconformance_probability_f32(0.0_f32, 0.5_f32, 10.0_f32, -2.0_f32, 2.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -272,32 +399,48 @@ fn nonconformance_probability_forms() {
 #[rustfmt::skip]
 fn acceptance_limits_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 2];
-        assert_eq!(rm_gum_acceptance_limits_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_acceptance_limits_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 2];
-        assert_eq!(rm_gum_acceptance_limits(-2.0_f64, 2.0_f64, 0.5_f64, 0.95_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_acceptance_limits(-2.0_f64, 2.0_f64, 0.5_f64, 0.95_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::conformity::acceptance_limits_ratio(-2_i64, 2_i64, 0_i64, 0_i64).map(|(v0, v1)| [v0, v1]);
-        let code = rm_gum_acceptance_limits_i64(-2_i64, 2_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_acceptance_limits_i64(-2_i64, 2_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_acceptance_limits_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_i64(9_007_199_254_740_993_i64, 2_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_i64(-2_i64, 9_007_199_254_740_993_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 19, den: 20 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_i64(-2_i64, 2_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 19, den: 20 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_i64(-2_i64, 2_i64, 0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_i64(9_007_199_254_740_993_i64, 2_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_i64(-2_i64, 9_007_199_254_740_993_i64, 0_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 19, den: 20 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_i64(-2_i64, 2_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 19, den: 20 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_i64(-2_i64, 2_i64, 0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 2];
-        assert_eq!(rm_gum_acceptance_limits_f32(-2.0_f32, 2.0_f32, 0.5_f32, 0.95_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_acceptance_limits_f32(-2.0_f32, 2.0_f32, 0.5_f32, 0.95_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -305,23 +448,28 @@ fn acceptance_limits_forms() {
 #[rustfmt::skip]
 fn guard_band_simple_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = RmRatio { num: 0, den: 1 };
-        assert_eq!(rm_gum_guard_band_simple_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 2, den: 1 }, &mut out, core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_guard_band_simple_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 2, den: 1 }, &mut out, core::ptr::null_mut()) }, 0);
         let expected = ricemath_gum::conformity::guard_band_simple_ratio((1_i64, 2_i64), (2_i64, 1_i64)).unwrap();
         assert_eq!(i128::from(out.num), expected.numer());
         assert_eq!(i128::from(out.den), expected.denom());
         let expected = ricemath_gum::conformity::guard_band_simple_ratio(0_i64, 2_i64);
-        let code = rm_gum_guard_band_simple_i64(0_i64, 2_i64, &mut out, core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_guard_band_simple_i64(0_i64, 2_i64, &mut out, core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(i128::from(out.num), expected.numer());
             assert_eq!(i128::from(out.den), expected.denom());
         }
-        assert_ne!(rm_gum_guard_band_simple_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, &mut out, core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_guard_band_simple_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 0 }, &mut out, core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_guard_band_simple_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, &mut out, core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_guard_band_simple_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 0 }, &mut out, core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_guard_band_simple_f32(0.5_f32, 2.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_guard_band_simple_f32(0.5_f32, 2.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -329,29 +477,42 @@ fn guard_band_simple_forms() {
 #[rustfmt::skip]
 fn acceptance_limits_guarded_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 2];
-        assert_eq!(rm_gum_acceptance_limits_guarded_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_acceptance_limits_guarded_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 2];
-        assert_eq!(rm_gum_acceptance_limits_guarded(-2.0_f64, 2.0_f64, 0.5_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_acceptance_limits_guarded(-2.0_f64, 2.0_f64, 0.5_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::conformity::acceptance_limits_guarded_ratio(-2_i64, 2_i64, 0_i64).map(|(v0, v1)| [v0, v1]);
-        let code = rm_gum_acceptance_limits_guarded_i64(-2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_acceptance_limits_guarded_i64(-2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_acceptance_limits_guarded_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_guarded_i64(9_007_199_254_740_993_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_guarded_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_guarded_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_guarded_i64(-2_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_guarded_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_guarded_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_guarded_i64(-2_i64, 2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_acceptance_limits_guarded_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_guarded_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_guarded_i64(9_007_199_254_740_993_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_guarded_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_guarded_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_guarded_i64(-2_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_guarded_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_guarded_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_guarded_i64(-2_i64, 2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_acceptance_limits_guarded_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 2];
-        assert_eq!(rm_gum_acceptance_limits_guarded_f32(-2.0_f32, 2.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_acceptance_limits_guarded_f32(-2.0_f32, 2.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -359,24 +520,30 @@ fn acceptance_limits_guarded_forms() {
 #[rustfmt::skip]
 fn measurement_capability_index_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = RmRatio { num: 0, den: 1 };
-        assert_eq!(rm_gum_measurement_capability_index_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_measurement_capability_index_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
         let expected = ricemath_gum::conformity::measurement_capability_index_ratio((-2_i64, 1_i64), (2_i64, 1_i64), (1_i64, 2_i64)).unwrap();
         assert_eq!(i128::from(out.num), expected.numer());
         assert_eq!(i128::from(out.den), expected.denom());
         let expected = ricemath_gum::conformity::measurement_capability_index_ratio(-2_i64, 2_i64, 0_i64);
-        let code = rm_gum_measurement_capability_index_i64(-2_i64, 2_i64, 0_i64, &mut out, core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_measurement_capability_index_i64(-2_i64, 2_i64, 0_i64, &mut out, core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(i128::from(out.num), expected.numer());
             assert_eq!(i128::from(out.den), expected.denom());
         }
-        assert_ne!(rm_gum_measurement_capability_index_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_measurement_capability_index_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_measurement_capability_index_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, &mut out, core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_measurement_capability_index_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_measurement_capability_index_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_measurement_capability_index_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, &mut out, core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_measurement_capability_index_f32(-2.0_f32, 2.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_measurement_capability_index_f32(-2.0_f32, 2.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -384,24 +551,30 @@ fn measurement_capability_index_forms() {
 #[rustfmt::skip]
 fn test_uncertainty_ratio_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = RmRatio { num: 0, den: 1 };
-        assert_eq!(rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
         let expected = ricemath_gum::conformity::test_uncertainty_ratio_ratio((-2_i64, 1_i64), (2_i64, 1_i64), (1_i64, 2_i64)).unwrap();
         assert_eq!(i128::from(out.num), expected.numer());
         assert_eq!(i128::from(out.den), expected.denom());
         let expected = ricemath_gum::conformity::test_uncertainty_ratio_ratio(-2_i64, 2_i64, 0_i64);
-        let code = rm_gum_test_uncertainty_ratio_i64(-2_i64, 2_i64, 0_i64, &mut out, core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_test_uncertainty_ratio_i64(-2_i64, 2_i64, 0_i64, &mut out, core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(i128::from(out.num), expected.numer());
             assert_eq!(i128::from(out.den), expected.denom());
         }
-        assert_ne!(rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, &mut out, core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, &mut out, core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_test_uncertainty_ratio_f32(-2.0_f32, 2.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_test_uncertainty_ratio_f32(-2.0_f32, 2.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -409,41 +582,66 @@ fn test_uncertainty_ratio_forms() {
 #[rustfmt::skip]
 fn consumer_risk_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_consumer_risk(0.0_f64, 1.0_f64, -2.0_f64, 2.0_f64, -2.0_f64, 2.0_f64, 0.5_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_consumer_risk(0.0_f64, 1.0_f64, -2.0_f64, 2.0_f64, -2.0_f64, 2.0_f64, 0.5_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::conformity::consumer_risk_ratio(0_i64, 1_i64, -2_i64, 2_i64, -2_i64, 2_i64, 0_i64).map(|v| [v]);
-        let code = rm_gum_consumer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_consumer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_consumer_risk_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_i64(9_007_199_254_740_993_i64, 1_i64, -2_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_i64(0_i64, 9_007_199_254_740_993_i64, -2_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_i64(0_i64, 1_i64, 9_007_199_254_740_993_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_i64(0_i64, 1_i64, -2_i64, 9_007_199_254_740_993_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, 9_007_199_254_740_993_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, -2_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, -2_i64, 2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_i64(9_007_199_254_740_993_i64, 1_i64, -2_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_i64(0_i64, 9_007_199_254_740_993_i64, -2_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_i64(0_i64, 1_i64, 9_007_199_254_740_993_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_i64(0_i64, 1_i64, -2_i64, 9_007_199_254_740_993_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, 9_007_199_254_740_993_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, -2_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, -2_i64, 2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_consumer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_consumer_risk_f32(0.0_f32, 1.0_f32, -2.0_f32, 2.0_f32, -2.0_f32, 2.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_consumer_risk_f32(0.0_f32, 1.0_f32, -2.0_f32, 2.0_f32, -2.0_f32, 2.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -451,41 +649,66 @@ fn consumer_risk_forms() {
 #[rustfmt::skip]
 fn producer_risk_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_producer_risk(0.0_f64, 1.0_f64, -2.0_f64, 2.0_f64, -2.0_f64, 2.0_f64, 0.5_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_producer_risk(0.0_f64, 1.0_f64, -2.0_f64, 2.0_f64, -2.0_f64, 2.0_f64, 0.5_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::conformity::producer_risk_ratio(0_i64, 1_i64, -2_i64, 2_i64, -2_i64, 2_i64, 0_i64).map(|v| [v]);
-        let code = rm_gum_producer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_producer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_producer_risk_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_i64(9_007_199_254_740_993_i64, 1_i64, -2_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_i64(0_i64, 9_007_199_254_740_993_i64, -2_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_i64(0_i64, 1_i64, 9_007_199_254_740_993_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_i64(0_i64, 1_i64, -2_i64, 9_007_199_254_740_993_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, 9_007_199_254_740_993_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, -2_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, -2_i64, 2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_i64(9_007_199_254_740_993_i64, 1_i64, -2_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_i64(0_i64, 9_007_199_254_740_993_i64, -2_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_i64(0_i64, 1_i64, 9_007_199_254_740_993_i64, 2_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_i64(0_i64, 1_i64, -2_i64, 9_007_199_254_740_993_i64, -2_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, 9_007_199_254_740_993_i64, 2_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, -2_i64, 9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_i64(0_i64, 1_i64, -2_i64, 2_i64, -2_i64, 2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_producer_risk_ratio(RmRatio { num: 0, den: 1 }, RmRatio { num: 1, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_producer_risk_f32(0.0_f32, 1.0_f32, -2.0_f32, 2.0_f32, -2.0_f32, 2.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_producer_risk_f32(0.0_f32, 1.0_f32, -2.0_f32, 2.0_f32, -2.0_f32, 2.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -493,26 +716,36 @@ fn producer_risk_forms() {
 #[rustfmt::skip]
 fn coverage_factor_trapezoidal_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_factor_trapezoidal_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_factor_trapezoidal_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_factor_trapezoidal(0.95_f64, 1.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_factor_trapezoidal(0.95_f64, 1.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::coverage::coverage_factor_trapezoidal_ratio(0_i64, 1_i64).map(|v| [v]);
-        let code = rm_gum_coverage_factor_trapezoidal_i64(0_i64, 1_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_coverage_factor_trapezoidal_i64(0_i64, 1_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_coverage_factor_trapezoidal_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_factor_trapezoidal_i64(9_007_199_254_740_993_i64, 1_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_factor_trapezoidal_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_factor_trapezoidal_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_factor_trapezoidal_i64(0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_factor_trapezoidal_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_trapezoidal_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_trapezoidal_i64(9_007_199_254_740_993_i64, 1_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_trapezoidal_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_trapezoidal_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_trapezoidal_i64(0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_trapezoidal_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_coverage_factor_trapezoidal_f32(0.95_f32, 1.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_factor_trapezoidal_f32(0.95_f32, 1.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -520,26 +753,36 @@ fn coverage_factor_trapezoidal_forms() {
 #[rustfmt::skip]
 fn coverage_probability_trapezoidal_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_probability_trapezoidal_ratio(RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_probability_trapezoidal_ratio(RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_probability_trapezoidal(10.0_f64, 0.5_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_probability_trapezoidal(10.0_f64, 0.5_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::coverage::coverage_probability_trapezoidal_ratio(10_i64, 0_i64).map(|v| [v]);
-        let code = rm_gum_coverage_probability_trapezoidal_i64(10_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_coverage_probability_trapezoidal_i64(10_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_coverage_probability_trapezoidal_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_probability_trapezoidal_i64(9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_probability_trapezoidal_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_probability_trapezoidal_ratio(RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_probability_trapezoidal_i64(10_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_probability_trapezoidal_ratio(RmRatio { num: 10, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_probability_trapezoidal_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_probability_trapezoidal_i64(9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_probability_trapezoidal_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_probability_trapezoidal_ratio(RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_probability_trapezoidal_i64(10_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_probability_trapezoidal_ratio(RmRatio { num: 10, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_coverage_probability_trapezoidal_f32(10.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_probability_trapezoidal_f32(10.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -547,23 +790,30 @@ fn coverage_probability_trapezoidal_forms() {
 #[rustfmt::skip]
 fn coverage_factor_arcsine_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_factor_arcsine_ratio(RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_factor_arcsine_ratio(RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_factor_arcsine(0.5_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_factor_arcsine(0.5_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::coverage::coverage_factor_arcsine_ratio(0_i64).map(|v| [v]);
-        let code = rm_gum_coverage_factor_arcsine_i64(0_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_coverage_factor_arcsine_i64(0_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_coverage_factor_arcsine_ratio(RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_factor_arcsine_i64(9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_factor_arcsine_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_arcsine_ratio(RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_arcsine_i64(9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_arcsine_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_coverage_factor_arcsine_f32(0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_factor_arcsine_f32(0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -571,26 +821,36 @@ fn coverage_factor_arcsine_forms() {
 #[rustfmt::skip]
 fn coverage_factor_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_factor_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_factor_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_factor(0.95_f64, 10.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_factor(0.95_f64, 10.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::coverage::coverage_factor_ratio(0_i64, 10_i64).map(|v| [v]);
-        let code = rm_gum_coverage_factor_i64(0_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_coverage_factor_i64(0_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_coverage_factor_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_factor_i64(9_007_199_254_740_993_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_factor_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_factor_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_factor_i64(0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_factor_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_i64(9_007_199_254_740_993_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_i64(0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_factor_ratio(RmRatio { num: 19, den: 20 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_coverage_factor_f32(0.95_f32, 10.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_factor_f32(0.95_f32, 10.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -598,29 +858,42 @@ fn coverage_factor_forms() {
 #[rustfmt::skip]
 fn expanded_uncertainty_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_expanded_uncertainty_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_expanded_uncertainty_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_expanded_uncertainty(0.5_f64, 0.95_f64, 10.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_expanded_uncertainty(0.5_f64, 0.95_f64, 10.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::coverage::expanded_uncertainty_ratio(0_i64, 0_i64, 10_i64).map(|v| [v]);
-        let code = rm_gum_expanded_uncertainty_i64(0_i64, 0_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_expanded_uncertainty_i64(0_i64, 0_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_expanded_uncertainty_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 19, den: 20 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_expanded_uncertainty_i64(9_007_199_254_740_993_i64, 0_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_expanded_uncertainty_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 19, den: 20 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_expanded_uncertainty_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_expanded_uncertainty_i64(0_i64, 9_007_199_254_740_993_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_expanded_uncertainty_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_expanded_uncertainty_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_expanded_uncertainty_i64(0_i64, 0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_expanded_uncertainty_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_expanded_uncertainty_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 19, den: 20 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_expanded_uncertainty_i64(9_007_199_254_740_993_i64, 0_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_expanded_uncertainty_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 19, den: 20 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_expanded_uncertainty_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_expanded_uncertainty_i64(0_i64, 9_007_199_254_740_993_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_expanded_uncertainty_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_expanded_uncertainty_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_expanded_uncertainty_i64(0_i64, 0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_expanded_uncertainty_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 19, den: 20 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_expanded_uncertainty_f32(0.5_f32, 0.95_f32, 10.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_expanded_uncertainty_f32(0.5_f32, 0.95_f32, 10.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -628,26 +901,36 @@ fn expanded_uncertainty_forms() {
 #[rustfmt::skip]
 fn coverage_probability_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_probability_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_probability_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_probability(2.228_138_851_986_f64, 10.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_probability(2.228_138_851_986_f64, 10.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::coverage::coverage_probability_ratio(2_i64, 10_i64).map(|v| [v]);
-        let code = rm_gum_coverage_probability_i64(2_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_coverage_probability_i64(2_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_coverage_probability_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_probability_i64(9_007_199_254_740_993_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_probability_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_probability_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_probability_i64(2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_probability_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_probability_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_probability_i64(9_007_199_254_740_993_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_probability_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_probability_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_probability_i64(2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_probability_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_coverage_probability_f32(2.228_138_851_986_f32, 10.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_probability_f32(2.228_138_851_986_f32, 10.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -655,23 +938,30 @@ fn coverage_probability_forms() {
 #[rustfmt::skip]
 fn coverage_region_probability_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_region_probability_ratio(RmRatio { num: 1, den: 1 }, 2, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_region_probability_ratio(RmRatio { num: 1, den: 1 }, 2, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_region_probability(1.0_f64, 2, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_region_probability(1.0_f64, 2, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::coverage::coverage_region_probability_ratio(1_i64, 2).map(|v| [v]);
-        let code = rm_gum_coverage_region_probability_i64(1_i64, 2, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_coverage_region_probability_i64(1_i64, 2, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_coverage_region_probability_ratio(RmRatio { num: 1, den: 0 }, 2, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_region_probability_i64(9_007_199_254_740_993_i64, 2, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_region_probability_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, 2, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_region_probability_ratio(RmRatio { num: 1, den: 0 }, 2, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_region_probability_i64(9_007_199_254_740_993_i64, 2, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_region_probability_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, 2, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_coverage_region_probability_f32(1.0_f32, 2, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_region_probability_f32(1.0_f32, 2, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -679,23 +969,30 @@ fn coverage_region_probability_forms() {
 #[rustfmt::skip]
 fn coverage_region_factor_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_region_factor_ratio(RmRatio { num: 19, den: 20 }, 2, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_region_factor_ratio(RmRatio { num: 19, den: 20 }, 2, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_region_factor(0.95_f64, 2, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_region_factor(0.95_f64, 2, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::coverage::coverage_region_factor_ratio(0_i64, 2).map(|v| [v]);
-        let code = rm_gum_coverage_region_factor_i64(0_i64, 2, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_coverage_region_factor_i64(0_i64, 2, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_coverage_region_factor_ratio(RmRatio { num: 1, den: 0 }, 2, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_region_factor_i64(9_007_199_254_740_993_i64, 2, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_region_factor_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, 2, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_region_factor_ratio(RmRatio { num: 1, den: 0 }, 2, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_region_factor_i64(9_007_199_254_740_993_i64, 2, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_coverage_region_factor_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, 2, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_coverage_region_factor_f32(0.95_f32, 2, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_region_factor_f32(0.95_f32, 2, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -703,23 +1000,30 @@ fn coverage_region_factor_forms() {
 #[rustfmt::skip]
 fn normal_cdf_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_normal_cdf_ratio(RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_normal_cdf_ratio(RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_normal_cdf(1.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_normal_cdf(1.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::normal::normal_cdf_ratio(1_i64).map(|v| [v]);
-        let code = rm_gum_normal_cdf_i64(1_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_normal_cdf_i64(1_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_normal_cdf_ratio(RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_normal_cdf_i64(9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_normal_cdf_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_normal_cdf_ratio(RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_normal_cdf_i64(9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_normal_cdf_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_normal_cdf_f32(1.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_normal_cdf_f32(1.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -727,23 +1031,30 @@ fn normal_cdf_forms() {
 #[rustfmt::skip]
 fn normal_quantile_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_normal_quantile_ratio(RmRatio { num: 39, den: 40 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_normal_quantile_ratio(RmRatio { num: 39, den: 40 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_normal_quantile(0.975_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_normal_quantile(0.975_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::normal::normal_quantile_ratio(0_i64).map(|v| [v]);
-        let code = rm_gum_normal_quantile_i64(0_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_normal_quantile_i64(0_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_normal_quantile_ratio(RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_normal_quantile_i64(9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_normal_quantile_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_normal_quantile_ratio(RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_normal_quantile_i64(9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_normal_quantile_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_normal_quantile_f32(0.975_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_normal_quantile_f32(0.975_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -751,26 +1062,36 @@ fn normal_quantile_forms() {
 #[rustfmt::skip]
 fn student_t_cdf_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_student_t_cdf_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_student_t_cdf_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_student_t_cdf(2.228_138_851_986_f64, 10.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_student_t_cdf(2.228_138_851_986_f64, 10.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::student_t::student_t_cdf_ratio(2_i64, 10_i64).map(|v| [v]);
-        let code = rm_gum_student_t_cdf_i64(2_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_student_t_cdf_i64(2_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_student_t_cdf_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_student_t_cdf_i64(9_007_199_254_740_993_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_student_t_cdf_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_student_t_cdf_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_student_t_cdf_i64(2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_student_t_cdf_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_student_t_cdf_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_student_t_cdf_i64(9_007_199_254_740_993_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_student_t_cdf_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_student_t_cdf_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_student_t_cdf_i64(2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_student_t_cdf_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_student_t_cdf_f32(2.228_138_851_986_f32, 10.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_student_t_cdf_f32(2.228_138_851_986_f32, 10.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -778,26 +1099,36 @@ fn student_t_cdf_forms() {
 #[rustfmt::skip]
 fn student_t_quantile_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_student_t_quantile_ratio(RmRatio { num: 39, den: 40 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_student_t_quantile_ratio(RmRatio { num: 39, den: 40 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_student_t_quantile(0.975_f64, 10.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_student_t_quantile(0.975_f64, 10.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::student_t::student_t_quantile_ratio(0_i64, 10_i64).map(|v| [v]);
-        let code = rm_gum_student_t_quantile_i64(0_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_student_t_quantile_i64(0_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_student_t_quantile_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_student_t_quantile_i64(9_007_199_254_740_993_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_student_t_quantile_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_student_t_quantile_ratio(RmRatio { num: 39, den: 40 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_student_t_quantile_i64(0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_student_t_quantile_ratio(RmRatio { num: 39, den: 40 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_student_t_quantile_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_student_t_quantile_i64(9_007_199_254_740_993_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_student_t_quantile_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_student_t_quantile_ratio(RmRatio { num: 39, den: 40 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_student_t_quantile_i64(0_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_student_t_quantile_ratio(RmRatio { num: 39, den: 40 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_student_t_quantile_f32(0.975_f32, 10.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_student_t_quantile_f32(0.975_f32, 10.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -805,23 +1136,30 @@ fn student_t_quantile_forms() {
 #[rustfmt::skip]
 fn type_b_degrees_of_freedom_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_type_b_degrees_of_freedom_ratio(RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_degrees_of_freedom_ratio(RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_type_b_degrees_of_freedom(0.5_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_degrees_of_freedom(0.5_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::welch::type_b_degrees_of_freedom_ratio(0_i64).map(|v| [v]);
-        let code = rm_gum_type_b_degrees_of_freedom_i64(0_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_type_b_degrees_of_freedom_i64(0_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_type_b_degrees_of_freedom_ratio(RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_degrees_of_freedom_i64(9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_degrees_of_freedom_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_degrees_of_freedom_ratio(RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_degrees_of_freedom_i64(9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_degrees_of_freedom_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_type_b_degrees_of_freedom_f32(0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_degrees_of_freedom_f32(0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -829,23 +1167,30 @@ fn type_b_degrees_of_freedom_forms() {
 #[rustfmt::skip]
 fn type_b_rectangular_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_type_b_rectangular_ratio(RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_rectangular_ratio(RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_type_b_rectangular(1.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_rectangular(1.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::welch::type_b_rectangular_ratio(1_i64).map(|v| [v]);
-        let code = rm_gum_type_b_rectangular_i64(1_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_type_b_rectangular_i64(1_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_type_b_rectangular_ratio(RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_rectangular_i64(9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_rectangular_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_rectangular_ratio(RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_rectangular_i64(9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_rectangular_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_type_b_rectangular_f32(1.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_rectangular_f32(1.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -853,23 +1198,30 @@ fn type_b_rectangular_forms() {
 #[rustfmt::skip]
 fn type_b_triangular_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_type_b_triangular_ratio(RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_triangular_ratio(RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_type_b_triangular(1.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_triangular(1.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::welch::type_b_triangular_ratio(1_i64).map(|v| [v]);
-        let code = rm_gum_type_b_triangular_i64(1_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_type_b_triangular_i64(1_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_type_b_triangular_ratio(RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_triangular_i64(9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_triangular_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_triangular_ratio(RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_triangular_i64(9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_triangular_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_type_b_triangular_f32(1.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_triangular_f32(1.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -877,23 +1229,30 @@ fn type_b_triangular_forms() {
 #[rustfmt::skip]
 fn type_b_arcsine_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_type_b_arcsine_ratio(RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_arcsine_ratio(RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_type_b_arcsine(1.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_arcsine(1.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::welch::type_b_arcsine_ratio(1_i64).map(|v| [v]);
-        let code = rm_gum_type_b_arcsine_i64(1_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_type_b_arcsine_i64(1_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_type_b_arcsine_ratio(RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_arcsine_i64(9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_arcsine_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_arcsine_ratio(RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_arcsine_i64(9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_arcsine_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_type_b_arcsine_f32(1.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_arcsine_f32(1.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -901,26 +1260,36 @@ fn type_b_arcsine_forms() {
 #[rustfmt::skip]
 fn type_b_trapezoidal_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_type_b_trapezoidal_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_trapezoidal_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_type_b_trapezoidal(1.0_f64, 0.5_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_trapezoidal(1.0_f64, 0.5_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::welch::type_b_trapezoidal_ratio(1_i64, 0_i64).map(|v| [v]);
-        let code = rm_gum_type_b_trapezoidal_i64(1_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_type_b_trapezoidal_i64(1_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_type_b_trapezoidal_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_trapezoidal_i64(9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_trapezoidal_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_trapezoidal_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_trapezoidal_i64(1_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_trapezoidal_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_trapezoidal_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_trapezoidal_i64(9_007_199_254_740_993_i64, 0_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_trapezoidal_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 2 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_trapezoidal_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_trapezoidal_i64(1_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_trapezoidal_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_type_b_trapezoidal_f32(1.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_trapezoidal_f32(1.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
 
@@ -928,25 +1297,35 @@ fn type_b_trapezoidal_forms() {
 #[rustfmt::skip]
 fn type_b_curvilinear_trapezoidal_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
-    unsafe {
+    {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_type_b_curvilinear_trapezoidal_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_curvilinear_trapezoidal_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_type_b_curvilinear_trapezoidal(1.0_f64, 1.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_curvilinear_trapezoidal(1.0_f64, 1.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::welch::type_b_curvilinear_trapezoidal_ratio(1_i64, 1_i64).map(|v| [v]);
-        let code = rm_gum_type_b_curvilinear_trapezoidal_i64(1_i64, 1_i64, out.as_mut_ptr(), core::ptr::null_mut());
+        // SAFETY: all outputs are live, writable and disjoint.
+        let code = unsafe { rm_gum_type_b_curvilinear_trapezoidal_i64(1_i64, 1_i64, out.as_mut_ptr(), core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));
         }
-        assert_ne!(rm_gum_type_b_curvilinear_trapezoidal_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_curvilinear_trapezoidal_i64(9_007_199_254_740_993_i64, 1_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_curvilinear_trapezoidal_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_curvilinear_trapezoidal_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_curvilinear_trapezoidal_i64(1_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_type_b_curvilinear_trapezoidal_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_curvilinear_trapezoidal_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_curvilinear_trapezoidal_i64(9_007_199_254_740_993_i64, 1_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_curvilinear_trapezoidal_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 1, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_curvilinear_trapezoidal_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_curvilinear_trapezoidal_i64(1_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_ne!(unsafe { rm_gum_type_b_curvilinear_trapezoidal_ratio(RmRatio { num: 1, den: 1 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_type_b_curvilinear_trapezoidal_f32(1.0_f32, 1.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_curvilinear_trapezoidal_f32(1.0_f32, 1.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
     }
 }
