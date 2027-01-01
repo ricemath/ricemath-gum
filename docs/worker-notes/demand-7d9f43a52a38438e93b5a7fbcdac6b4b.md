@@ -10,3 +10,4 @@ Finite distribution MC probes pass in 0.27 seconds. Added finite stochastic prob
 Generated contracts initially missed const uniform_open; expanded parser and regenerated. Focused suite and lint are running; no numerical production change in this continuation.
 Focused tests exposed documentation parser handling of attributes and two test lint issues; fixed parser attributes and split the sampling assertion helper without lint exceptions.
 Extended item-local metadata to the ctypes function factory and TypeScript declarations through a deterministic generator; wrapper effects remain distinct from core effects.
+C contract links and generated access examples pass; the 48-test suite and Clippy pass before adding wrapper metadata. Checking final generated wrapper files and their lints.
