@@ -48,6 +48,9 @@ if _native_pyo3 is not None:
     _errors.KINDS = {kind: _classes[cls.__name__] for kind, cls in _errors.KINDS.items()}
     _errors.UnknownError = _classes["UnknownError"]
 
+from pyrmathgum._dispatch import _install
+
+_install(_public)
 globals().update(_public)
 globals().update(_classes)
 __version__ = _functions.__version__
