@@ -298,5 +298,94 @@ internal static partial class Program
         GumException negative = Assert<GumException>(() => Gum.OutputCorrelation(new double[] { 1 }, -1, new double[1]));
         Check(negative.Kind == ErrorKind.InvalidInput && negative.Field == "m", "negative count: " + negative.Message);
 
-        // A model on dual numbers: y = x0 * x1. x holds (value, deri
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 3660 bytes)
+        // A model on dual numbers: y = x0 * x1. x holds (value, derivative) pairs.
+        double[] c = new double[2];
+        double value = Gum.SensitivityCoefficients(
+            (x, d) =>
+            {
+                d[0] = (x[0] * x[3]) + (x[1] * x[2]);
+                return x[0] * x[2];
+            },
+            new double[] { 3, 4 },
+            c);
+        Check(value == 12 && c[0] == 4 && c[1] == 3, "sensitivity: " + value + " " + c[0] + " " + c[1]);
+
+        // A callback exception does not cross the C call and is thrown again here.
+        InvalidOperationException boom = Assert<InvalidOperationException>(() => Gum.SensitivityCoefficients((x, d) => throw new InvalidOperationException("boom"), new double[] { 3, 4 }, new double[2]));
+        Check(boom.Message == "boom", "callback exception: " + boom.Message);
+        Assert<InvalidOperationException>(() => Gum.Sample(Distribution.Normal(0, 1), () => throw new InvalidOperationException("rng")));
+        Assert<ArgumentNullException>(() => Gum.Sample(Distribution.Normal(0, 1), null!));
+
+        // Monte Carlo of y = x0 + x1 with two normal inputs and a generator of the test.
+        ulong state = 42;
+        double[] work = new double[2];
+        double[] values = new double[20000];
+        McSummary s = Gum.MonteCarloFixed(x => x[0] + x[1], new[] { Distribution.Normal(1, 0.1), Distribution.Normal(2, 0.2) }, () => SplitMix(ref state), 0.95, work, values);
+        Check(Math.Abs(s.Mean - 3) < 0.01 && Math.Abs(s.StandardUncertainty - Math.Sqrt(0.05)) < 0.01, "monte carlo: " + s);
+        float fs = Gum.Sample(DistributionF32.Rectangular(1, 2), () => SplitMix(ref state));
+        Check(fs >= 1 && fs <= 2, "f32 sample " + fs);
+        Check(Gum.Version.Length > 0, "version");
+    }
+
+    private static T Assert<T>(Action a)
+        where T : Exception
+    {
+        try
+        {
+            a();
+        }
+        catch (T e)
+        {
+            return e;
+        }
+
+        throw new InvalidOperationException("no " + typeof(T).Name);
+    }
+
+    private static void Threads()
+    {
+        int bad = 0;
+        Thread[] threads = new Thread[4];
+        for (int t = 0; t < threads.Length; t++)
+        {
+            int id = t;
+            threads[t] = new Thread(() =>
+            {
+                for (int i = 0; i < 2000; i++)
+                {
+                    double k = id + 1;
+                    if (Gum.CombinedStandardUncertainty(new[] { 3.0 * k, 4.0 * k }, new[] { 1.0, 1.0 }) != 5.0 * k)
+                    {
+                        Interlocked.Increment(ref bad);
+                    }
+
+                    try
+                    {
+                        Gum.NormalQuantile(1.5 + id);
+                        Interlocked.Increment(ref bad);
+                    }
+                    catch (GumException e) when (e.Kind == ErrorKind.InvalidInput)
+                    {
+                    }
+                }
+            });
+            threads[t].Start();
+        }
+
+        foreach (Thread t in threads)
+        {
+            t.Join();
+        }
+
+        Check(bad == 0, "threads: " + bad + " wrong results");
+    }
+
+    private static void ReadmeExample()
+    {
+        string readme = File.ReadAllText(RepoFile("csharp/README.md"));
+        double u = Gum.CombinedStandardUncertainty(new[] { 3.0, 4.0 }, new[] { 1.0, 1.0 });
+        Check(readme.Contains("Combined standard uncertainty: " + u.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal), "README example output differs from " + u);
+        GumException e = Assert<GumException>(() => Gum.CoverageFactor(1.5, 10));
+        Check(readme.Contains(e.Message, StringComparison.Ordinal), "README error output differs from: " + e.Message);
+    }
+}
