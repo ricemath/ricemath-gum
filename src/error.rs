@@ -160,3 +160,18 @@ mod tests {
         assert!(e.source().is_none());
     }
 }
+
+impl From<num_core::measured::UncertainError> for Error {
+    fn from(e: num_core::measured::UncertainError) -> Self {
+        use num_core::measured::UncertainError as U;
+        match e {
+            U::BadStdDev { input } => Self::InvalidInput {
+                name: input,
+                reason: "standard deviation is negative, infinite or NaN",
+            },
+            U::BadCorrelation { reason } => Self::InvalidInput { name: "correlation", reason },
+            U::Unavailable(u) => Self::NoValue { reason: u.reason },
+            _ => Self::NoValue { reason: "no value with a standard deviation" },
+        }
+    }
+}
