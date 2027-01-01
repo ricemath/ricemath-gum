@@ -461,23 +461,113 @@ export interface Functions {
   consistencyChiSquareF32(values: Values, uncertainties: Values): ChiSquare;
   consensusDersimonianLairdF32(values: Values, uncertainties: Values): Consensus;
   consensusMandelPauleF32(values: Values, uncertainties: Values): Consensus;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_cdf.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_cdf.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_cdf.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.normalCdfRatio in both precisions.
+   */
   normalCdfRatio(z: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_quantile.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_quantile.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_quantile.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.normalQuantileRatio in both precisions.
+   */
   normalQuantileRatio(p: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.studentTCdfRatio in both precisions.
+   */
   studentTCdfRatio(t: ExactNumber, nu: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.studentTQuantileRatio in both precisions.
+   */
   studentTQuantileRatio(p: ExactNumber, nu: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.coverageFactorRatio in both precisions.
+   */
   coverageFactorRatio(p: ExactNumber, nu: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.expanded_uncertainty.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.expanded_uncertainty.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.expanded_uncertainty.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.expandedUncertaintyRatio in both precisions.
+   */
   expandedUncertaintyRatio(u_c: ExactNumber, p: ExactNumber, nu: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.coverageProbabilityRatio in both precisions.
+   */
   coverageProbabilityRatio(k: ExactNumber, nu: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_degrees_of_freedom.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_degrees_of_freedom.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_degrees_of_freedom.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeBDegreesOfFreedomRatio in both precisions.
+   */
   typeBDegreesOfFreedomRatio(relative_uncertainty: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_trapezoidal.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_trapezoidal.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_trapezoidal.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.coverageFactorTrapezoidalRatio in both precisions.
+   */
   coverageFactorTrapezoidalRatio(p: ExactNumber, beta: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability_trapezoidal.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability_trapezoidal.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability_trapezoidal.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.coverageProbabilityTrapezoidalRatio in both precisions.
+   */
   coverageProbabilityTrapezoidalRatio(k: ExactNumber, beta: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_arcsine.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_arcsine.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_arcsine.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.coverageFactorArcsineRatio in both precisions.
+   */
   coverageFactorArcsineRatio(p: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_probability.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_probability.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_probability.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.coverageRegionProbabilityRatio in both precisions.
+   */
   coverageRegionProbabilityRatio(k: ExactNumber, m: number): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_factor.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_factor.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_factor.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.coverageRegionFactorRatio in both precisions.
+   */
   coverageRegionFactorRatio(p: ExactNumber, m: number): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_rectangular.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_rectangular.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_rectangular.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeBRectangularRatio in both precisions.
+   */
   typeBRectangularRatio(half_width: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_triangular.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_triangular.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_triangular.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeBTriangularRatio in both precisions.
+   */
   typeBTriangularRatio(half_width: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_arcsine.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_arcsine.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_arcsine.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeBArcsineRatio in both precisions.
+   */
   typeBArcsineRatio(half_width: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_trapezoidal.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_trapezoidal.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_trapezoidal.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeBTrapezoidalRatio in both precisions.
+   */
   typeBTrapezoidalRatio(half_width: ExactNumber, beta: ExactNumber): number;
+  /** Core contract (generated): Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_curvilinear_trapezoidal.html
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_curvilinear_trapezoidal.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_curvilinear_trapezoidal.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
+   * Example: wasm/tests/sverif_examples.mjs calls f.typeBCurvilinearTrapezoidalRatio in both precisions.
+   */
   typeBCurvilinearTrapezoidalRatio(half_width: ExactNumber, d: ExactNumber): number;
   conformityProbabilityRatio(y: ExactNumber, u: ExactNumber, nu: ExactNumber, lower: ExactNumber, upper: ExactNumber): number;
   nonconformanceProbabilityRatio(y: ExactNumber, u: ExactNumber, nu: ExactNumber, lower: ExactNumber, upper: ExactNumber): number;
