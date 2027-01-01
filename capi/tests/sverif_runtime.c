@@ -12,10 +12,11 @@ static uint64_t random_word(void *ctx) {
 }
 
 #define CALLBACKS(T, S) \
-static T identity##S(const T *x, size_t n, void *ctx) { \
+typedef T real##S; \
+static real##S identity##S(const real##S *x, size_t n, void *ctx) { \
     (void)n; (void)ctx; return x[0]; \
 } \
-static T taylor##S(const T *x, size_t n, void *ctx, T *(out)) { \
+static real##S taylor##S(const real##S *x, size_t n, void *ctx, real##S *out) { \
     size_t stride = *(const size_t *)ctx; \
     (void)n; \
     for (size_t i = 1; i < stride; ++i) out[i - 1] = x[i]; \
@@ -58,8 +59,8 @@ typedef struct { \
 CASE(double, )
 CASE(float, _f32)
 
-#define GROUP_0(T, S) \
-static void group_0##S(example##S *ctx) { \
+#define PROBABILITY(T, S) \
+static void probability##S(example##S *ctx) { \
     CHECK(rm_gum_normal_cdf##S(0, ctx->out, &ctx->detail)); assert(ctx->out[0] == (T)0.5); \
     CHECK(rm_gum_normal_quantile##S((T)0.5, ctx->out, &ctx->detail)); assert(ctx->out[0] == 0); \
     CHECK(rm_gum_student_t_cdf##S(0, 10, ctx->out, &ctx->detail)); \
@@ -69,43 +70,43 @@ static void group_0##S(example##S *ctx) { \
     CHECK(rm_gum_coverage_probability##S(1, 10, ctx->out, &ctx->detail)); \
     CHECK(rm_gum_type_b_degrees_of_freedom##S(1, ctx->out, &ctx->detail)); \
 }
-GROUP_0(double, )
-GROUP_0(float, _f32)
+PROBABILITY(double, )
+PROBABILITY(float, _f32)
 
-#define GROUP_1(T, S) \
-static void group_1##S(example##S *ctx) { \
+#define COMBINATION(T, S) \
+static void combination##S(example##S *ctx) { \
     CHECK(rm_gum_combined_standard_uncertainty##S(ctx->one, 1, ctx->two, 1, ctx->out, &ctx->detail)); assert(ctx->out[0] == 2); \
     CHECK(rm_gum_combined_standard_uncertainty_correlated##S(ctx->one, 1, ctx->two, 1, ctx->one, 1, ctx->out, &ctx->detail)); \
     CHECK(rm_gum_combined_standard_uncertainty_covariance##S(ctx->one, 1, ctx->one, 1, ctx->out, &ctx->detail)); \
     CHECK(rm_gum_effective_degrees_of_freedom##S(ctx->one, 1, ctx->two, 1, ctx->nu, 1, ctx->out, &ctx->detail)); \
 }
-GROUP_1(double, )
-GROUP_1(float, _f32)
+COMBINATION(double, )
+COMBINATION(float, _f32)
 
-#define GROUP_2(T, S) \
-static void group_2##S(example##S *ctx) { \
+#define SAMPLING(T, S) \
+static void sampling##S(example##S *ctx) { \
     CHECK(rm_gum_uniform_open##S(ctx->state, ctx->out, &ctx->detail)); assert(ctx->out[0] > 0 && ctx->out[0] < 1); \
     CHECK(rm_gum_mc_summary##S(ctx->values, 6, (T)0.5, &ctx->summary, &ctx->detail)); assert(ctx->summary.standard_uncertainty > 0); \
     CHECK(rm_gum_sample##S(&ctx->distribution, random_word, &ctx->state, ctx->out, &ctx->detail)); \
     CHECK(rm_gum_monte_carlo_fixed##S(identity##S, NULL, &ctx->distribution, 1, random_word, &ctx->state, (T)0.5, ctx->x, 1, ctx->trials, 6, &ctx->summary, &ctx->detail)); \
     CHECK(rm_gum_monte_carlo_adaptive##S(identity##S, NULL, &ctx->distribution, 1, random_word, &ctx->state, (T)0.5, 1, ctx->x, 1, ctx->trials, 20000, &ctx->result, &ctx->detail)); \
-    assert(ctx->result.ctx->trials == 20000 && ctx->result.batches == 2 && ctx->result.ctx->summary.standard_uncertainty > 0 && ctx->result.numerical_tolerance > 0); \
+    assert(ctx->result.trials == 20000 && ctx->result.batches == 2 && ctx->result.summary.standard_uncertainty > 0 && ctx->result.numerical_tolerance > 0); \
 }
-GROUP_2(double, )
-GROUP_2(float, _f32)
+SAMPLING(double, )
+SAMPLING(float, _f32)
 
-#define GROUP_3(T, S) \
-static void group_3##S(example##S *ctx) { \
+#define DERIVATIVES(T, S) \
+static void derivatives##S(example##S *ctx) { \
     CHECK(rm_gum_sensitivity_coefficients##S(taylor##S, &ctx->dual_stride, ctx->one, 1, ctx->coeff, 1, ctx->out, &ctx->detail)); assert(ctx->coeff[0] == 1); \
     CHECK(rm_gum_mixed_derivatives##S(taylor##S, &ctx->jet_stride, ctx->one, 1, 0, 0, ctx->out, &ctx->detail)); \
     CHECK(rm_gum_second_order_standard_uncertainty##S(taylor##S, &ctx->jet_stride, ctx->one, 1, ctx->two, 1, ctx->out, &ctx->detail)); \
     CHECK(rm_gum_uncertainty_budget##S(taylor##S, &ctx->dual_stride, ctx->one, 1, ctx->two, 1, ctx->nu, 1, ctx->one, 0, (T)0.5, ctx->coeff, 1, ctx->out, &ctx->detail)); \
 }
-GROUP_3(double, )
-GROUP_3(float, _f32)
+DERIVATIVES(double, )
+DERIVATIVES(float, _f32)
 
-#define GROUP_4(T, S) \
-static void group_4##S(example##S *ctx) { \
+#define CONTRIBUTIONS(T, S) \
+static void contributions##S(example##S *ctx) { \
     CHECK(rm_gum_uncertainty_contributions##S(ctx->one, 1, ctx->two, 1, ctx->coeff, 1, ctx->out, &ctx->detail)); \
     CHECK(rm_gum_contribution_shares##S(ctx->one, 1, ctx->two, 1, ctx->coeff, 1, ctx->out, &ctx->detail)); \
     CHECK(rm_gum_relative_uncertainty_power_model##S(ctx->one, 1, ctx->one, 1, ctx->two, 1, ctx->out, &ctx->detail)); \
@@ -113,22 +114,22 @@ static void group_4##S(example##S *ctx) { \
     CHECK(rm_gum_output_correlation##S(ctx->covariance, 1, 1, ctx->coeff, 1, &ctx->count, &ctx->detail)); \
     CHECK(rm_gum_coverage_factor_trapezoidal##S((T)0.5, 0, ctx->out, &ctx->detail)); \
 }
-GROUP_4(double, )
-GROUP_4(float, _f32)
+CONTRIBUTIONS(double, )
+CONTRIBUTIONS(float, _f32)
 
-#define GROUP_5(T, S) \
-static void group_5##S(example##S *ctx) { \
+#define REGIONS(T, S) \
+static void regions##S(example##S *ctx) { \
     CHECK(rm_gum_coverage_probability_trapezoidal##S(1, 0, ctx->out, &ctx->detail)); \
     CHECK(rm_gum_coverage_factor_arcsine##S((T)0.5, ctx->out, &ctx->detail)); \
     CHECK(rm_gum_coverage_region_probability##S(1, 1, ctx->out, &ctx->detail)); \
     CHECK(rm_gum_coverage_region_factor##S((T)0.5, 1, ctx->out, &ctx->detail)); \
     CHECK(rm_gum_monte_carlo_fixed_correlated##S(identity##S, NULL, ctx->one, 1, ctx->one, 1, random_word, &ctx->state, (T)0.5, ctx->scratch, 3, ctx->trials, 6, &ctx->summary, &ctx->detail)); \
 }
-GROUP_5(double, )
-GROUP_5(float, _f32)
+REGIONS(double, )
+REGIONS(float, _f32)
 
-#define GROUP_6(T, S) \
-static void group_6##S(example##S *ctx) { \
+#define STATISTICS(T, S) \
+static void statistics##S(example##S *ctx) { \
     CHECK(rm_gum_type_a_evaluation##S(ctx->values, 6, ctx->out, &ctx->detail)); \
     CHECK(rm_gum_type_a_covariance_of_means##S(ctx->values, 6, ctx->values, 6, ctx->out, &ctx->detail)); \
     CHECK(rm_gum_type_a_correlation##S(ctx->values, 6, ctx->values, 6, ctx->out, &ctx->detail)); \
@@ -142,8 +143,8 @@ static void group_6##S(example##S *ctx) { \
     CHECK(rm_gum_type_b_curvilinear_trapezoidal##S(1, 0, ctx->out, &ctx->detail)); \
     assert(isfinite(ctx->out[0])); \
 }
-GROUP_6(double, )
-GROUP_6(float, _f32)
+STATISTICS(double, )
+STATISTICS(float, _f32)
 
 #define RUN(T, S) \
 static void run##S(void) { \
@@ -154,13 +155,13 @@ static void run##S(void) { \
         .dual_stride = 2, .jet_stride = 10, \
         .distribution = {0, 2, 0, RM_GUM_DIST_RECTANGULAR} \
     }; \
-    group_0##S(&ctx); \
-    group_1##S(&ctx); \
-    group_2##S(&ctx); \
-    group_3##S(&ctx); \
-    group_4##S(&ctx); \
-    group_5##S(&ctx); \
-    group_6##S(&ctx); \
+    probability##S(&ctx); \
+    combination##S(&ctx); \
+    sampling##S(&ctx); \
+    derivatives##S(&ctx); \
+    contributions##S(&ctx); \
+    regions##S(&ctx); \
+    statistics##S(&ctx); \
 }
 RUN(double, )
 RUN(float, _f32)
