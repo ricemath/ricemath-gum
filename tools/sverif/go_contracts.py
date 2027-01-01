@@ -52,7 +52,7 @@ def outputs() -> dict[Path, str]:
         )
         pattern = r"(?m)^(func (?:\([^\n]+?\) )?|type |var |const )([A-Z]\w*)"
 
-        def attach(match: re.Match[str]) -> str:
+        def attach(match: re.Match[str], module: str = module) -> str:
             name = match[2]
             contract, citation = contracts.get(
                 name,

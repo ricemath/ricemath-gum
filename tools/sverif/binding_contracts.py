@@ -94,7 +94,7 @@ def outputs() -> dict[Path, str]:
             r"(?m)^(export (?:declare )?(?:const|class|type|interface|function) "
             + name
             + r"\b)",
-            lambda match: comment + match[0],
+            lambda match, comment=comment: comment + match[0],
             types,
         )
     result[types_path] = types

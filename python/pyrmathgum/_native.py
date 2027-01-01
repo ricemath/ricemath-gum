@@ -112,7 +112,9 @@ def argtypes(kinds: str, result: str, real: type) -> list[type]:
         "m": [ctypes.c_uint32],
         "a": [pointer, size],
         "o": [pointer, size],
-        "d": [ctypes.POINTER(DistributionF32 if real is ctypes.c_float else Distribution)],
+        "d": [
+            ctypes.POINTER(DistributionF32 if real is ctypes.c_float else Distribution)
+        ],
         "r": [RANDOM, ctypes.c_void_p],
         "f": [taylor(real), ctypes.c_void_p],
     }
@@ -173,7 +175,10 @@ def load() -> ctypes.CDLL:
     for name, kinds, result in PROTOTYPES:
         for suffix, real in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
             function = getattr(lib, f"rm_gum_{name}{suffix}")
-            function.argtypes, function.restype = argtypes(kinds, result, real), ctypes.c_int32
+            function.argtypes, function.restype = (
+                argtypes(kinds, result, real),
+                ctypes.c_int32,
+            )
     return lib
 
 
