@@ -124,3 +124,5 @@ ignored, including both finding-ledger completeness checks and the new ordering 
 `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` passed. Generated
 C/keep-symbol/MATLAB/binding-contract checks, fixture integrity, bibliography, parts,
 page/text rules, exact-number checks and the lint baseline check passed unchanged.
+The same focused target with `--no-default-features` also passed all 52 tests, none
+ignored. Rust formatting and whitespace checks passed.
