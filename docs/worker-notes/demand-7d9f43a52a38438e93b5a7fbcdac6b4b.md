@@ -4,3 +4,4 @@ I will run focused checks only; the full gate is reserved for the factory.
 Findings requiring fetched pages or mutation runs will retain explicit reasons and required next steps.
 Inspected retained findings: D3.1 finite Monte Carlo paths and D6 binding-local evidence remain; building focused regressions next.
 Added a failing item-local C documentation contract test before changing the generator; extending distribution probes through Monte Carlo next.
+mw-test cannot dispatch Rust tests (unsupported --collect-only); using focused cargo test. Finite sampling cases now traverse fixed and adaptive MC with one bounded batch.

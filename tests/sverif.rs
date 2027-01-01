@@ -3676,6 +3676,7 @@ fn finite_distribution_matrix<T: Float>() {
                         },
                     ),
                 };
+                check_distribution_mc_paths(law, expected);
                 let result = ricemath_gum::sample(&law, &mut rng::SplitMix64::new(17));
                 if let Some(expected) = expected {
                     assert!(
@@ -3799,15 +3800,61 @@ fn c_binding_items_link_core_contracts() {
     let Some(header) = repository_file("capi/include/ricemath_gum.h") else {
         return;
     };
-    for name in FUNCTIONS.iter().chain(DETERMINISTIC.iter()).chain(STOCHASTIC.iter()).chain(MULTIVARIATE.iter()) {
+    for name in FUNCTIONS
+        .iter()
+        .chain(DETERMINISTIC.iter())
+        .chain(STOCHASTIC.iter())
+        .chain(MULTIVARIATE.iter())
+    {
         for suffix in ["", "_f32"] {
             let declaration = format!("int32_t rm_gum_{name}{suffix}(");
             let prefix = header.split_once(&declaration).unwrap().0;
             let comment = prefix.rsplit_once("/* Contract:").unwrap().1;
-            assert!(comment.contains(&format!("fn.{name}.html")), "{name}{suffix}");
-            for required in ["Units/domain/validation/mutation:", "Citation:", "Precision:", "Example:"] {
+            assert!(
+                comment.contains(&format!("fn.{name}.html")),
+                "{name}{suffix}"
+            );
+            for required in [
+                "Units/domain/validation/mutation:",
+                "Citation:",
+                "Precision:",
+                "Example:",
+            ] {
                 assert!(comment.contains(required), "{name}{suffix}: {required}");
             }
+        }
+    }
+}
+
+/// Propagate each finite field probe through both MC entry points, not just sample.
+fn check_distribution_mc_paths<T: Float>(law: Distribution<T>, expected: Option<&str>) {
+    let fixed = ricemath_gum::monte_carlo_fixed(
+        &BufferModel,
+        &[law],
+        &mut rng::SplitMix64::new(17),
+        T::HALF,
+        &mut [T::ZERO],
+        &mut [T::ZERO; 8],
+    );
+    // One batch reaches distribution checks; a second batch is deliberately unavailable.
+    // Valid draws can exhaust capacity, fail finite arithmetic, or the bounded gamma sampler.
+    let adaptive = ricemath_gum::monte_carlo_adaptive(
+        &BufferModel,
+        &[law],
+        &mut rng::SplitMix64::new(17),
+        T::HALF,
+        1,
+        &mut [T::ZERO],
+        &mut vec![T::ZERO; 10_000],
+    );
+    for result in [fixed.map(|_| ()), adaptive.map(|_| ())] {
+        if let Some(expected) = expected {
+            assert_eq!(err_name(&result), expected, "{law:?}: {result:?}");
+        } else {
+            assert!(
+                !matches!(result, Err(Error::InvalidInput { .. })),
+                "{law:?}: {result:?}"
+            );
         }
     }
 }
