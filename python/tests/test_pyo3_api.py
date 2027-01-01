@@ -187,8 +187,7 @@ def test_output_slices_are_written() -> None:
 def test_import_switch(mode: str, expected: str) -> None:
     """pyo3 is used when present; the ctypes layer is used when it is blocked."""
     library = next(_folder().glob("_native_pyo3*"))
-    env = {
-        **os.environ,
+    env = os.environ | {
         "PYTHONPATH": str(ROOT / "python"),
         "PYTHONDONTWRITEBYTECODE": "1",
         "PYO3_LIBRARY": str(library),
