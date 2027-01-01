@@ -2529,7 +2529,10 @@ fn documentation_accounts_for_members_and_binding_exports() {
         .lines()
         .find(|line| line.starts_with("| `wasm/js/gum.d.ts` |"))
         .unwrap();
-    for line in declarations.lines().filter(|line| line.starts_with("  ")) {
+    for line in declarations
+        .lines()
+        .filter(|line| line.starts_with("  ") && !line.trim_start().starts_with(['/', '*']))
+    {
         let name = line
             .trim()
             .strip_prefix("readonly ")

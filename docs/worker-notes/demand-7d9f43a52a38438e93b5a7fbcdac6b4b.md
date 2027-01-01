@@ -13,3 +13,4 @@ Extended item-local metadata to the ctypes function factory and TypeScript decla
 C contract links and generated access examples pass; the 48-test suite and Clippy pass before adding wrapper metadata. Checking final generated wrapper files and their lints.
 Updated finding dispositions with precise repaired coverage and remaining D6 Go/helper/runtime-example work; historical audit verdicts and unavailable-source reasons remain unchanged.
 Wrapper metadata test passes and Clippy is green. Generated docstring line lengths and the legacy TypeScript inventory scanner need adjustment for attached multi-line comments.
+Finished generator lint fixes and restricted the TypeScript inventory reader to declarations rather than JSDoc lines. Running std/no_std sverif and strict Clippy; preparing focused ctypes import/replay validation.
