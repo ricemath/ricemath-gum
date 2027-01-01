@@ -4,8 +4,8 @@
 The budget accepts a compatibility `work` buffer; the C library manages that workspace.
 
 When the pyo3 module `pyrmathgum._native_pyo3` is present, each public function that it has comes
-from it; the other functions come from the ctypes layer. The error classes then come from the
-pyo3 module, and the ctypes layer raises the same classes.
+from it through number-type dispatch; the other functions come from the ctypes layer. The error
+classes then come from the pyo3 module, and the ctypes layer raises the same classes.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from __future__ import annotations
 import importlib
 
 from pyrmathgum import _conformity, _errors, _functions
+from pyrmathgum._dispatch import _install
 from pyrmathgum._functions import Distribution, DistributionKind
 from pyrmathgum._native import LibraryNotFoundError
 
@@ -36,6 +37,7 @@ def _pyo3() -> object | None:
 
 
 _native_pyo3 = _pyo3()
+_backend = "pyo3" if _native_pyo3 is not None else "ctypes"
 _public = dict(_functions.FUNCTIONS)
 _public.update(_conformity.FUNCTIONS)
 _classes = {name: getattr(_errors, name) for name in ERRORS}
@@ -50,6 +52,7 @@ if _native_pyo3 is not None:
     _errors.KINDS = {kind: _classes[cls.__name__] for kind, cls in _errors.KINDS.items()}
     _errors.UnknownError = _classes["UnknownError"]
 
+_install(_public)
 globals().update(_public)
 globals().update(_classes)
 __version__ = _functions.__version__
