@@ -4070,3 +4070,43 @@ fn binding_helpers_have_local_contracts() {
         );
     }
 }
+
+/// Each original export has a value-producing binding example, not just address access.
+#[test]
+fn binding_examples_cover_original_exports() {
+    let Some(c) = repository_file("capi/tests/sverif_runtime.c") else {
+        return;
+    };
+    let Some(python) = repository_file("python/examples/sverif_examples.py") else {
+        return;
+    };
+    let Some(js) = repository_file("wasm/tests/sverif_examples.mjs") else {
+        return;
+    };
+    let Some(members) = repository_file("wasm/js/gum.js") else {
+        return;
+    };
+    let Some(go) = repository_file("go/sverif_examples_test.go") else {
+        return;
+    };
+    for name in FUNCTIONS
+        .iter()
+        .chain(DETERMINISTIC.iter())
+        .chain(STOCHASTIC.iter())
+        .chain(MULTIVARIATE.iter())
+    {
+        assert!(c.contains(&format!("rm_gum_{name}##S(")), "C: {name}");
+        assert!(python.contains(&format!("\"{name}\",")), "ctypes: {name}");
+        let line = members
+            .lines()
+            .find(|line| line.contains(&format!("', '{name}',")))
+            .unwrap();
+        let public = line.split('\'').nth(1).unwrap();
+        assert!(js.contains(&format!("f.{public}(")), "JS: {name}");
+        let mut public = public[..1].to_uppercase() + &public[1..];
+        if ["mc_summary", "gum_validation"].contains(name) {
+            public.insert_str(0, "New");
+        }
+        assert!(go.contains(&format!("gum.{public}")), "Go: {name}");
+    }
+}

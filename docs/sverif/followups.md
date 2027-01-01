@@ -47,11 +47,39 @@ No source page was fetched and no mutation campaign was run.
 | D3.25 | repaired evidence mapping: `docs/sverif/report.md`, D3 conjunct map: S: target_rounding_changes_contract_boundary (normal_quantile p, Type B width, subnormal combine). Historical verdict retained for the independent recheck. |
 | D3.26 | repaired evidence mapping: `docs/sverif/report.md`, D3 conjunct map: S: missing_conjuncts_both_types (normal_quantile(0) displays "invalid input p: "); S: missing_conjuncts_both_types (two MAX terms display "no value: "); S: missing_conjuncts_both_types (exhausted adaptive buffer displays "no convergence: "); S: missing_conjuncts_both_types (as_error takes &dyn core::error::Error). Historical verdict retained for the independent recheck. |
 
-The retained repository work is D6's Go and binding helper/member contracts, citations,
-precision text and dedicated value-producing examples (including callback/buffer examples).
-The numerical C/ctypes/TypeScript repair links all 43 audited functions individually, but
-is not a claim that every binding constant, record field and utility now meets D6.
-This is implementable repository work, not unavailable external input. A continuation must
-finish those named surfaces and run their language examples. D1.27, independent X limitations,
-mutation campaigns and Excel runtime limitations retain their stated reasons. The full gate
-must run on this head in the factory; no current-head gate pass is asserted.
+## D6 binding continuation proof
+
+repaired: the original audited Go surface now has item-local generated contract,
+citation, precision and executable-example links. `go/sverif_contracts_test.go::TestSverifItemContracts`
+failed on the missing metadata before the repair. `Example_sverifNumerical` executes all
+43 numerical functions in both precisions; `Example_sverifHelpers` exercises Scalar through
+Plain, Dual and Jet, constructors/tags, models, random sources, version and error types.
+The cgo declarations link their core contracts and existing `TestFixtureAgreementF64/F32`
+and `TestCallbackPanics`, which cover their 17-function surface and callback failures.
+Go's precision text explicitly describes Go math rather than promising Rust libm identity.
+
+repaired: each C status/tag/mask/capacity constant, record (including nested fields),
+callback typedef and version/error utility has an attached unit/domain/mutation/error,
+citation and precision contract. Each original TypeScript helper/type has its own attached
+contract covering nested fields. ctypes distributions, enum and exception/detail classes
+have local docstrings describing units, ranges, lifetimes and precision.
+`tests/sverif.rs::binding_helpers_have_local_contracts` failed on `RM_GUM_OK` before the
+repair and now passes. `binding_examples_cover_original_exports` rejects a missing
+value-producing example on any original numerical call in C, Go, ctypes or JavaScript.
+
+repaired: declaration-access examples are supplemented by `capi/tests/sverif_runtime.c`,
+`python/examples/sverif_examples.py` and `wasm/tests/sverif_examples.mjs`. Each executes all
+43 original numerical calls in both precisions, including adaptive MC and output buffers.
+C and ctypes demonstrate caller-provided model/Taylor/random callbacks; JavaScript uses
+its declared built-in models and checks copied inputs and all original result records.
+These are contract/examples, not a new independent oracle route. The new gate part
+`tools/gate.d/19-sverif-examples.sh` executes them; ordinary Go tests execute Go examples.
+
+D6.1 through D6.5 have the preceding repair proof for the retained C/Go/ctypes/TypeScript
+surfaces. The historical report's expanded Perl/MATLAB/Excel/XLL inventory is not certified
+by these tests: item-local contracts and executable examples for every additional surface
+remain to be audited. This remainder is implementable repository work, not unavailable
+external input; it remains open rather than receiving an invented blanket pass.
+D1.27, independent X limitations, forbidden mutation campaigns and Excel-runtime limits
+retain their stated reasons. The full gate must run on this head in the factory;
+no current-head gate pass is asserted.

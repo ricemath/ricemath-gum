@@ -1,0 +1,2 @@
+- Attach local Go, C utility, ctypes class and TypeScript helper contracts with truthful precision and citation metadata.
+- Add executable examples for all 43 original numerical calls in both precisions, plus callback/buffer/record and helper coverage; enforce metadata and example inventories without repository reads in packaged crates.

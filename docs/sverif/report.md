@@ -1162,3 +1162,23 @@ Focused validation for this continuation:
 - `mw-test` dispatched both Rust and Python selections to incompatible Cargo arguments;
   those wrapper failures are not passes. The direct focused commands above replace them.
 - The complete gate was not run, as required by the current session instructions.
+
+
+## Binding contracts and executable examples continuation
+
+No historical verdict or grade is changed. See the D6 continuation in `followups.md`.
+The original Go declarations now attach their own core-contract/citation/precision/example
+links. General Go math evaluates transcendental operations in float64 before converting
+to T; these docs do not substitute Rust libm's bit-identity promise. The C generator now
+also documents constants, records/fields, callback typedefs and version/error utilities.
+TypeScript helpers/types and ctypes classes have local contracts as well.
+
+Two negative witnesses precede those repairs: `TestSverifItemContracts` failed on the
+inherited Go declarations; `binding_helpers_have_local_contracts` failed on `RM_GUM_OK`.
+`binding_examples_cover_original_exports` maps all 43 original calls to value-producing
+examples in all four languages. C/ctypes examples include callbacks and output buffers;
+JS examples check copied input arrays and every original result record. Both precisions
+are executed, including fixed, adaptive, correlated and multivariate MC paths. These
+examples demonstrate API usage and assertions; they are not independent numerical oracles.
+The historical expanded Perl/MATLAB/Excel/XLL inventory still needs its own item audit;
+no claim that this continuation closes that separate remainder is made.
