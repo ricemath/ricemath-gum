@@ -23,6 +23,31 @@ func (s *exampleSource) NextU64() uint64 {
 	return s.word
 }
 
+// numericalTail demonstrates the remaining audited numerical exports.
+func numericalTail[T gum.Float](one, two, values []T, p T, plain gum.ModelFunc[gum.Plain[T]], rng *exampleSource) bool {
+	exampleResult(gum.CoverageFactorTrapezoidal(p, T(0)))
+	exampleResult(gum.CoverageProbabilityTrapezoidal(T(1), T(0)))
+	exampleResult(gum.CoverageFactorArcsine(p))
+	exampleResult(gum.CoverageRegionProbability(T(1), 1))
+	exampleResult(gum.CoverageRegionFactor(p, 1))
+	exampleResult(gum.MonteCarloFixedCorrelated(plain, one, one, rng, p, make([]T, 3), make([]T, 6)))
+	typeA := exampleResult(gum.TypeAEvaluation(values))
+	exampleResult(gum.TypeACovarianceOfMeans(values, values))
+	correlation := exampleResult(gum.TypeACorrelation(values, values))
+	validation := exampleResult(gum.NewGumValidation(T(0), T(1), T(-1), T(1), T(1), 1))
+	estimate, covariance := make([]T, 1), make([]T, 1)
+	if err := gum.McMultivariateSummary(values, 1, estimate, covariance); err != nil {
+		panic(err)
+	}
+	exampleResult(gum.McCoverageRegionFactor(values, 1, estimate, covariance, p, make([]T, 7)))
+	exampleResult(gum.TypeBRectangular(T(1)))
+	exampleResult(gum.TypeBTriangular(T(1)))
+	exampleResult(gum.TypeBArcsine(T(1)))
+	exampleResult(gum.TypeBTrapezoidal(T(1), T(0)))
+	exampleResult(gum.TypeBCurvilinearTrapezoidal(T(1), T(0)))
+	return typeA.DegreesOfFreedom == 5 && correlation > T(0.99) && validation.Passed
+}
+
 // numericalExamples demonstrates every audited numerical export with caller-owned buffers.
 func numericalExamples[T gum.Float]() bool {
 	one, two, nu := []T{1}, []T{2}, []T{10}
@@ -64,30 +89,10 @@ func numericalExamples[T gum.Float]() bool {
 	if err := gum.OutputCorrelation(matrix, 1, c); err != nil {
 		panic(err)
 	}
-	exampleResult(gum.CoverageFactorTrapezoidal(p, T(0)))
-	exampleResult(gum.CoverageProbabilityTrapezoidal(T(1), T(0)))
-	exampleResult(gum.CoverageFactorArcsine(p))
-	exampleResult(gum.CoverageRegionProbability(T(1), 1))
-	exampleResult(gum.CoverageRegionFactor(p, 1))
-	exampleResult(gum.MonteCarloFixedCorrelated(plain, one, one, rng, p, make([]T, 3), make([]T, 6)))
-	typeA := exampleResult(gum.TypeAEvaluation(values))
-	exampleResult(gum.TypeACovarianceOfMeans(values, values))
-	correlation := exampleResult(gum.TypeACorrelation(values, values))
-	validation := exampleResult(gum.NewGumValidation(T(0), T(1), T(-1), T(1), T(1), 1))
-	estimate, covariance := make([]T, 1), make([]T, 1)
-	if err := gum.McMultivariateSummary(values, 1, estimate, covariance); err != nil {
-		panic(err)
-	}
-	exampleResult(gum.McCoverageRegionFactor(values, 1, estimate, covariance, p, make([]T, 7)))
-	exampleResult(gum.TypeBRectangular(T(1)))
-	exampleResult(gum.TypeBTriangular(T(1)))
-	exampleResult(gum.TypeBArcsine(T(1)))
-	exampleResult(gum.TypeBTrapezoidal(T(1), T(0)))
-	exampleResult(gum.TypeBCurvilinearTrapezoidal(T(1), T(0)))
+	tailOK := numericalTail(one, two, values, p, plain, rng)
 	return combined == 2 && uniform > 0 && uniform < 1 && summary.StandardUncertainty > 0 &&
 		fixed.StandardUncertainty > 0 && adaptive.Trials == 20000 && adaptive.Batches == 2 &&
-		y == 1 && derivatives.DI == 1 && budget.Y == 1 && typeA.DegreesOfFreedom == 5 &&
-		correlation > T(0.99) && validation.Passed
+		y == 1 && derivatives.DI == 1 && budget.Y == 1 && tailOK
 }
 
 func Example_sverifNumerical() {
