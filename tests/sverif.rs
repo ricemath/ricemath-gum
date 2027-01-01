@@ -3792,3 +3792,22 @@ fn finite_multivariate_matrix_both_types() {
     finite_multivariate_matrix::<f64>();
     finite_multivariate_matrix::<f32>();
 }
+
+/// Every audited C entry point must attach its own core contract link and local policy.
+#[test]
+fn c_binding_items_link_core_contracts() {
+    let Some(header) = repository_file("capi/include/ricemath_gum.h") else {
+        return;
+    };
+    for name in ORIGINAL_EXPORTS {
+        for suffix in ["", "_f32"] {
+            let declaration = format!("int32_t rm_gum_{name}{suffix}(");
+            let prefix = header.split_once(&declaration).unwrap().0;
+            let comment = prefix.rsplit_once("/* Contract:").unwrap().1;
+            assert!(comment.contains(&format!("fn.{name}.html")), "{name}{suffix}");
+            for required in ["Units/domain/validation/mutation:", "Citation:", "Precision:", "Example:"] {
+                assert!(comment.contains(required), "{name}{suffix}: {required}");
+            }
+        }
+    }
+}
