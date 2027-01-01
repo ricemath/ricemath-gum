@@ -127,6 +127,85 @@ package body Docs_Tests is
          | "zeta_score";
    end Is_Exception;
 
+   function Has_Section (Doc, Name : String) return Boolean;
+   function Has_Section (Doc, Name : String) return Boolean is
+      Title : String := Name;
+      Up    : Boolean := True;
+   begin
+      for C of Title loop
+         if Up then
+            C := Ada.Characters.Handling.To_Upper (C);
+         end if;
+         Up := C = '_';
+      end loop;
+      return
+        Ada.Strings.Fixed.Index
+          (Doc,
+           Ada.Characters.Latin_1.LF
+           & "### " & Title & Ada.Characters.Latin_1.LF) > 0;
+   end Has_Section;
+
+   function Is_Number_Form (Header, Doc, Name : String) return Boolean;
+   function Is_Number_Form (Header, Doc, Name : String) return Boolean is
+      Width : Natural := 0;
+   begin
+      if Name'Length > 4
+        and then Name (Name'Last - 3 .. Name'Last) in "_f32" | "_i64"
+      then
+         Width := 4;
+      elsif Name'Length > 6
+        and then Name (Name'Last - 5 .. Name'Last) = "_ratio"
+      then
+         Width := 6;
+      else
+         return False;
+      end if;
+      declare
+         Plain : constant String :=
+           Name (Name'First .. Name'Last - Width);
+      begin
+         --  The number forms of this language come with their own task.
+         return
+           Ada.Strings.Fixed.Index (Header, "rm_gum_" & Plain & "(") > 0
+           and then (Has_Section (Doc, Plain) or else Is_Exception (Plain));
+      end;
+   end Is_Number_Form;
+
+   --  Given form names, only a documented or explicitly excepted plain
+   --  function in the header permits omission from the Ada page.
+   procedure Check_Number_Forms;
+   procedure Check_Number_Forms is
+      Header : constant String :=
+        "rm_gum_normal_cdf( rm_gum_z_score( rm_gum_missing(";
+      Doc : constant String :=
+        Ada.Characters.Latin_1.LF & "### Normal_Cdf"
+        & Ada.Characters.Latin_1.LF;
+   begin
+      for Suffix of [To_Unbounded_String ("_f32"),
+                     To_Unbounded_String ("_ratio"),
+                     To_Unbounded_String ("_i64")]
+      loop
+         Assert
+           (Is_Number_Form (Header, Doc, "normal_cdf" & To_String (Suffix)),
+            "documented plain function permits number forms");
+         Assert
+           (Is_Number_Form (Header, Doc, "z_score" & To_String (Suffix)),
+            "explicit plain exception permits number forms");
+         Assert
+           (not Is_Number_Form (Header, Doc, "missing" & To_String (Suffix)),
+            "undocumented plain function must fail");
+         Assert
+           (not Is_Number_Form ("", Doc, "normal_cdf" & To_String (Suffix)),
+            "orphan form must fail even with a page section");
+      end loop;
+      Assert
+        (not Is_Number_Form (Header, Doc, "normal_cdf_other"),
+         "other missing names must fail");
+      Assert
+        (not Is_Number_Form (Header, Doc, "normal_cdf"),
+         "plain names must still be checked");
+   end Check_Number_Forms;
+
    --  Given the C header, when a function has no section in docs/ada.md
    --  and no exception, then the test fails and names the function.
    procedure Check_Header (Doc : String);
@@ -150,30 +229,14 @@ package body Docs_Tests is
             declare
                Name  : constant String :=
                  Header (I + Prefix'Length .. J - 1);
-               Title : String := Name;
-               Up    : Boolean := True;
             begin
                if J <= Header'Last
                  and then Header (J) = '('
-                 and then not (Name'Length > 4
-                               and then Name (Name'Last - 3 .. Name'Last)
-                                        = "_f32")
+                 and then not Is_Number_Form (Header, Doc, Name)
                  and then not Is_Exception (Name)
                then
-                  for C of Title loop
-                     if Up then
-                        C := Ada.Characters.Handling.To_Upper (C);
-                     end if;
-                     Up := C = '_';
-                  end loop;
                   Assert
-                    (Ada.Strings.Fixed.Index
-                       (Doc,
-                        Ada.Characters.Latin_1.LF
-                        & "### "
-                        & Title
-                        & Ada.Characters.Latin_1.LF)
-                     > 0,
+                    (Has_Section (Doc, Name),
                      "docs/ada.md has no section for the C function "
                      & Name);
                end if;
@@ -247,6 +310,7 @@ package body Docs_Tests is
             > 0,
             "docs/ada.md has no section for " & To_String (Name));
       end loop;
+      Check_Number_Forms;
       Check_Header (Doc);
    end Check_Functions;
 
