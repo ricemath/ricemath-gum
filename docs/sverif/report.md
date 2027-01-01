@@ -1146,3 +1146,19 @@ map each audited item in the historical binding inventory to its own contract an
 example, including callbacks and buffers, and run the corresponding language tests. The new
 numerical contract links and access examples do not close those separate D6 requirements.
 No source text was fetched, mutation campaign run, new grade assigned or gate result invented.
+
+Focused validation for this continuation:
+
+- `cargo test --offline --locked -j 2 --test sverif` and the same target with
+  `--no-default-features`: 49 passed in each mode, none ignored.
+- `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings`: passed.
+- Direct pytest of `python/tests/test_part1.py`, `python/tests/test_part2.py` and
+  `python/tests/test_example.py` against the release C library: 103 passed in 1.05 seconds.
+- Strict TypeScript declaration checking (`tsc --noEmit --strict --module nodenext
+  --target ES2020 wasm/js/gum.d.ts`) and the C ABI subnormal-degree regression pass.
+- C, keep-symbol, MATLAB, number-form and wrapper-metadata generator checks pass.
+  Fixture integrity, bibliography, exact-number, user-page/text and lint checks pass;
+  changed Python files pass Ruff check/format, and Rust formatting passes.
+- `mw-test` dispatched both Rust and Python selections to incompatible Cargo arguments;
+  those wrapper failures are not passes. The direct focused commands above replace them.
+- The complete gate was not run, as required by the current session instructions.
