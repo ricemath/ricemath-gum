@@ -1108,3 +1108,6 @@ Focused validation of the continuation repairs:
   matrix helpers; no lint exception or baseline increase was added.
 - Fixture integrity, number forms, bibliography, exact-number, user-text, member-doc and
   generated C/keep/MATLAB checks pass. The full gate remains reserved for the factory.
+
+The final rustdoc run passes 196 examples (one withdrawn example excluded); duplicate
+Float-constant examples were removed while keeping their original attached examples.
