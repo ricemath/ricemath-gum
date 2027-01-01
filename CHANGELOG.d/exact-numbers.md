@@ -1,0 +1,2 @@
+- Add a standard-library exact-number checker with in-memory Rust lexical regression tests and a gate step.
+- Check 23 existing Rust source files without changing library values; document marks and the 16 deferred literals in `src/conformity_nodes.rs`.
