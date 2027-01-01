@@ -79,7 +79,7 @@ fn rounded_root_forms_match_plain_bits_and_refuse_inexact_integers() {
     );
     assert!(matches!(
         ricemath_gum::normal_cdf_ratio(9_007_199_254_740_993_i64),
-        Err(Error::InvalidInput { name: "x", .. })
+        Err(Error::InvalidInput { name: "z", .. })
     ));
     assert_eq!(
         ricemath_gum::combined_standard_uncertainty_ratio(
