@@ -6,8 +6,8 @@ it is an integrity snapshot, not a claim that a generator was rerun or an oracle
 
 import argparse
 import hashlib
-from pathlib import Path
 import tempfile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 MANIFEST = "MANIFEST.sha256"
@@ -21,7 +21,8 @@ def entries(root: Path) -> dict[str, str]:
         generator = "gen_" + path.stem.removesuffix("_f32") + ".py"
         source = root / "tools/oracle" / generator
         if generator not in header or not source.is_file():
-            raise ValueError(f"{path.name}: missing generator provenance {generator}")
+            message = f"{path.name}: missing generator provenance {generator}"
+            raise ValueError(message)
         paths.add(source)
     paths.add(root / "tools/oracle/data_manifest.py")
     return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
