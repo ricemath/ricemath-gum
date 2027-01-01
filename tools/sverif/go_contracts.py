@@ -46,7 +46,10 @@ def outputs() -> dict[Path, str]:
         path = ROOT / f"go/{module}.go"
         source = path.read_text()
         source = re.sub(
-            r"(?m)^// SVERIF contract \(generated\):\n(?:^//[^\n]*\n)*?(?=^(?:func|type|var|const) )",
+            (
+                "(?m)^// SVERIF contract \\(generated\\):\\n(?:^//[^\\n]*\\n)*?(?="
+                "^(?:func|type|var|const) )"
+            ),
             "",
             source,
         )
@@ -93,8 +96,14 @@ def outputs() -> dict[Path, str]:
         contract, citation = contracts.get(
             name,
             (
-                "Contract: docs/c-api.md and the enclosing Go signature; input/output units follow the model.",
-                "Citation: project-defined callback adapter; locator: declaration; read: direct.",
+                (
+                    "Contract: docs/c-api.md and the enclosing Go signature; inpu"
+                    "t/output units follow the model."
+                ),
+                (
+                    "Citation: project-defined callback adapter; locator: declara"
+                    "tion; read: direct."
+                ),
             ),
         )
         return (
