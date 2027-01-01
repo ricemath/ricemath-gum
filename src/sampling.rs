@@ -97,7 +97,7 @@ use crate::{Error, Float};
 /// N/A: the source returns `u64` words, not values of `T`.
 pub trait RandomSource {
     /// Returns the next word of random bits.
-    /// Contract: [RandomSource]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`RandomSource`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [RandomSource#citation] for source, locator and read status, and
     /// [RandomSource#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -133,7 +133,7 @@ pub trait RandomSource {
 #[non_exhaustive]
 pub enum Distribution<T> {
     /// A normal distribution.
-    /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Distribution#citation] for source, locator and read status, and
     /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -143,7 +143,7 @@ pub enum Distribution<T> {
     /// ```
     Normal {
         /// The mean.
-        /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Distribution#citation] for source, locator and read status, and
         /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -153,7 +153,7 @@ pub enum Distribution<T> {
         /// ```
         mean: T,
         /// The nonnegative standard deviation.
-        /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Distribution#citation] for source, locator and read status, and
         /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -164,7 +164,7 @@ pub enum Distribution<T> {
         standard_deviation: T,
     },
     /// A uniform distribution between two bounds.
-    /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Distribution#citation] for source, locator and read status, and
     /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -174,7 +174,7 @@ pub enum Distribution<T> {
     /// ```
     Rectangular {
         /// The lower bound.
-        /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Distribution#citation] for source, locator and read status, and
         /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -184,7 +184,7 @@ pub enum Distribution<T> {
         /// ```
         lower: T,
         /// The upper bound, strictly above the lower bound.
-        /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Distribution#citation] for source, locator and read status, and
         /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -195,7 +195,7 @@ pub enum Distribution<T> {
         upper: T,
     },
     /// A triangular distribution with its peak at the mode.
-    /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Distribution#citation] for source, locator and read status, and
     /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -205,7 +205,7 @@ pub enum Distribution<T> {
     /// ```
     Triangular {
         /// The lower bound.
-        /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Distribution#citation] for source, locator and read status, and
         /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -215,7 +215,7 @@ pub enum Distribution<T> {
         /// ```
         lower: T,
         /// The mode, between the bounds inclusive.
-        /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Distribution#citation] for source, locator and read status, and
         /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -225,7 +225,7 @@ pub enum Distribution<T> {
         /// ```
         mode: T,
         /// The upper bound, strictly above the lower bound.
-        /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Distribution#citation] for source, locator and read status, and
         /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -236,7 +236,7 @@ pub enum Distribution<T> {
         upper: T,
     },
     /// An arcsine distribution between two bounds.
-    /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Distribution#citation] for source, locator and read status, and
     /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -246,7 +246,7 @@ pub enum Distribution<T> {
     /// ```
     Arcsine {
         /// The lower bound.
-        /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Distribution#citation] for source, locator and read status, and
         /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -256,7 +256,7 @@ pub enum Distribution<T> {
         /// ```
         lower: T,
         /// The upper bound, strictly above the lower bound.
-        /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Distribution#citation] for source, locator and read status, and
         /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -267,7 +267,7 @@ pub enum Distribution<T> {
         upper: T,
     },
     /// A location and scale transform of a Student t variate.
-    /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Distribution#citation] for source, locator and read status, and
     /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -277,7 +277,7 @@ pub enum Distribution<T> {
     /// ```
     StudentT {
         /// The location parameter (the mean when it exists).
-        /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Distribution#citation] for source, locator and read status, and
         /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -287,7 +287,7 @@ pub enum Distribution<T> {
         /// ```
         mean: T,
         /// The nonnegative scale parameter.
-        /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Distribution#citation] for source, locator and read status, and
         /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -297,7 +297,7 @@ pub enum Distribution<T> {
         /// ```
         scale: T,
         /// The finite, positive degrees of freedom.
-        /// Contract: [Distribution]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Distribution`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Distribution#citation] for source, locator and read status, and
         /// [Distribution#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.

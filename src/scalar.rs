@@ -68,7 +68,7 @@ pub trait Scalar<T: Float>:
 {
     /// A constant: its derivatives are 0.
     #[must_use]
-    /// Contract: [Scalar]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Scalar`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Scalar#citation] for source, locator and read status, and
     /// [Scalar#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -78,7 +78,7 @@ pub trait Scalar<T: Float>:
     /// ```
     fn constant(v: T) -> Self;
     /// The value (the derivatives are dropped).
-    /// Contract: [Scalar]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Scalar`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Scalar#citation] for source, locator and read status, and
     /// [Scalar#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -89,7 +89,7 @@ pub trait Scalar<T: Float>:
     fn value(self) -> T;
     /// The square root.
     #[must_use]
-    /// Contract: [Scalar]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Scalar`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Scalar#citation] for source, locator and read status, and
     /// [Scalar#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -100,7 +100,7 @@ pub trait Scalar<T: Float>:
     fn sqrt(self) -> Self;
     /// `e` raised to the power `self`.
     #[must_use]
-    /// Contract: [Scalar]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Scalar`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Scalar#citation] for source, locator and read status, and
     /// [Scalar#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -111,7 +111,7 @@ pub trait Scalar<T: Float>:
     fn exp(self) -> Self;
     /// The natural logarithm.
     #[must_use]
-    /// Contract: [Scalar]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Scalar`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Scalar#citation] for source, locator and read status, and
     /// [Scalar#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -122,7 +122,7 @@ pub trait Scalar<T: Float>:
     fn ln(self) -> Self;
     /// The sine.
     #[must_use]
-    /// Contract: [Scalar]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Scalar`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Scalar#citation] for source, locator and read status, and
     /// [Scalar#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -133,7 +133,7 @@ pub trait Scalar<T: Float>:
     fn sin(self) -> Self;
     /// The cosine.
     #[must_use]
-    /// Contract: [Scalar]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Scalar`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Scalar#citation] for source, locator and read status, and
     /// [Scalar#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -144,7 +144,7 @@ pub trait Scalar<T: Float>:
     fn cos(self) -> Self;
     /// `self` raised to the integer power `n`.
     #[must_use]
-    /// Contract: [Scalar]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Scalar`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Scalar#citation] for source, locator and read status, and
     /// [Scalar#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -222,7 +222,7 @@ impl<T: Float> Scalar<T> for T {
 /// The fields and operations use the number type `T` of the item; no f64 coefficient is used.
 pub trait Model<T: Float> {
     /// The output of the model at the inputs `x`.
-    /// Contract: [Model]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Model`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Model#citation] for source, locator and read status, and
     /// [Model#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.

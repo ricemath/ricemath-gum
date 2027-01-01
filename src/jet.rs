@@ -48,7 +48,7 @@ use core::ops::{Add, Div, Mul, Neg, Sub};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Jet<T> {
     /// Coefficients in the order `1, s, t, s², st, t², s³, s²t, st², t³`.
-    /// Contract: [Jet]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Jet`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Jet#citation] for source, locator and read status, and
     /// [Jet#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -235,7 +235,7 @@ impl<T: Float> Scalar<T> for Jet<T> {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Derivatives<T> {
     /// The model value.
-    /// Contract: [Derivatives]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Derivatives`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Derivatives#citation] for source, locator and read status, and
     /// [Derivatives#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -245,7 +245,7 @@ pub struct Derivatives<T> {
     /// ```
     pub value: T,
     /// First derivative in input `i`.
-    /// Contract: [Derivatives]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Derivatives`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Derivatives#citation] for source, locator and read status, and
     /// [Derivatives#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -255,7 +255,7 @@ pub struct Derivatives<T> {
     /// ```
     pub d_i: T,
     /// First derivative in input `j`.
-    /// Contract: [Derivatives]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Derivatives`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Derivatives#citation] for source, locator and read status, and
     /// [Derivatives#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -265,7 +265,7 @@ pub struct Derivatives<T> {
     /// ```
     pub d_j: T,
     /// Second derivative in input `i`.
-    /// Contract: [Derivatives]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Derivatives`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Derivatives#citation] for source, locator and read status, and
     /// [Derivatives#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -275,7 +275,7 @@ pub struct Derivatives<T> {
     /// ```
     pub d_ii: T,
     /// Mixed second derivative.
-    /// Contract: [Derivatives]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Derivatives`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Derivatives#citation] for source, locator and read status, and
     /// [Derivatives#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -285,7 +285,7 @@ pub struct Derivatives<T> {
     /// ```
     pub d_ij: T,
     /// Second derivative in input `j`.
-    /// Contract: [Derivatives]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Derivatives`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Derivatives#citation] for source, locator and read status, and
     /// [Derivatives#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -295,7 +295,7 @@ pub struct Derivatives<T> {
     /// ```
     pub d_jj: T,
     /// Third derivative in input `i`.
-    /// Contract: [Derivatives]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Derivatives`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Derivatives#citation] for source, locator and read status, and
     /// [Derivatives#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -305,7 +305,7 @@ pub struct Derivatives<T> {
     /// ```
     pub d_iii: T,
     /// Third derivative, twice in `i` and once in `j`.
-    /// Contract: [Derivatives]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Derivatives`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Derivatives#citation] for source, locator and read status, and
     /// [Derivatives#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -315,7 +315,7 @@ pub struct Derivatives<T> {
     /// ```
     pub d_iij: T,
     /// Third derivative, once in `i` and twice in `j`.
-    /// Contract: [Derivatives]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Derivatives`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Derivatives#citation] for source, locator and read status, and
     /// [Derivatives#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -325,7 +325,7 @@ pub struct Derivatives<T> {
     /// ```
     pub d_ijj: T,
     /// Third derivative in input `j`.
-    /// Contract: [Derivatives]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Derivatives`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Derivatives#citation] for source, locator and read status, and
     /// [Derivatives#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.

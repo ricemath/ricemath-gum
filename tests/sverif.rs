@@ -3575,7 +3575,7 @@ fn public_members_link_contracts_and_examples() {
                     || line.ends_with('{');
                 if started && member && line != "{" {
                     assert!(
-                        docs.contains(&format!("Contract: [{name}]")),
+                        docs.contains(&format!("Contract: [`{name}`]")),
                         "{file}: {line}: missing contract link"
                     );
                     assert!(
@@ -3595,4 +3595,94 @@ fn public_members_link_contracts_and_examples() {
             docs.clear();
         }
     }
+}
+
+fn finite_distribution_matrix<T: Float>() {
+    for edge in finite_edges::<T>() {
+        for (kind, count) in [(0, 2), (1, 2), (2, 3), (3, 2), (4, 3)] {
+            for field in 0..count {
+                let mut a = match kind {
+                    0 | 4 => [T::ZERO, T::ONE, T::TWO],
+                    _ => [-T::TWO, T::ZERO, T::TWO],
+                };
+                if kind == 1 || kind == 3 {
+                    a[1] = T::TWO;
+                }
+                a[field] = edge;
+                let (law, expected) = match kind {
+                    0 => (
+                        Distribution::Normal {
+                            mean: a[0],
+                            standard_deviation: a[1],
+                        },
+                        (a[1] < T::ZERO).then_some("standard_deviation"),
+                    ),
+                    1 => (
+                        Distribution::Rectangular {
+                            lower: a[0],
+                            upper: a[1],
+                        },
+                        (a[1] <= a[0]).then_some("upper"),
+                    ),
+                    2 => (
+                        Distribution::Triangular {
+                            lower: a[0],
+                            mode: a[1],
+                            upper: a[2],
+                        },
+                        if a[2] <= a[0] {
+                            Some("upper")
+                        } else if a[1] < a[0] || a[1] > a[2] {
+                            Some("mode")
+                        } else {
+                            None
+                        },
+                    ),
+                    3 => (
+                        Distribution::Arcsine {
+                            lower: a[0],
+                            upper: a[1],
+                        },
+                        (a[1] <= a[0]).then_some("upper"),
+                    ),
+                    _ => (
+                        Distribution::StudentT {
+                            mean: a[0],
+                            scale: a[1],
+                            degrees_of_freedom: a[2],
+                        },
+                        if a[1] < T::ZERO {
+                            Some("scale")
+                        } else if a[2] <= T::ZERO {
+                            Some("degrees_of_freedom")
+                        } else {
+                            None
+                        },
+                    ),
+                };
+                let result = ricemath_gum::sample(&law, &mut rng::SplitMix64::new(17));
+                if let Some(expected) = expected {
+                    assert!(
+                        matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected),
+                        "{law:?}: {result:?}"
+                    );
+                } else {
+                    assert!(
+                        !matches!(result, Err(Error::InvalidInput { .. })),
+                        "{law:?}: {result:?}"
+                    );
+                    if let Ok(value) = result {
+                        assert!(value.is_finite(), "{law:?}: {value}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Each active distribution field receives all finite extreme categories separately in each type.
+#[test]
+fn finite_distribution_matrix_both_types() {
+    finite_distribution_matrix::<f64>();
+    finite_distribution_matrix::<f32>();
 }

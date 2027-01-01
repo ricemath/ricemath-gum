@@ -48,7 +48,7 @@ use crate::float::Float;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TypeA<T> {
     /// Arithmetic mean of the observations.
-    /// Contract: [TypeA]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`TypeA`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [TypeA#citation] for source, locator and read status, and
     /// [TypeA#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -58,7 +58,7 @@ pub struct TypeA<T> {
     /// ```
     pub mean: T,
     /// Unbiased sample standard deviation.
-    /// Contract: [TypeA]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`TypeA`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [TypeA#citation] for source, locator and read status, and
     /// [TypeA#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -68,7 +68,7 @@ pub struct TypeA<T> {
     /// ```
     pub standard_deviation: T,
     /// Standard deviation of the mean.
-    /// Contract: [TypeA]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`TypeA`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [TypeA#citation] for source, locator and read status, and
     /// [TypeA#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -78,7 +78,7 @@ pub struct TypeA<T> {
     /// ```
     pub standard_uncertainty: T,
     /// Number of observations minus one, dimensionless.
-    /// Contract: [TypeA]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`TypeA`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [TypeA#citation] for source, locator and read status, and
     /// [TypeA#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -247,7 +247,7 @@ fn covariance_of_means<T: Float>(x: &[T], y: &[T], mx: T, my: T, n: u32) -> Resu
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct McSummary<T> {
     /// The arithmetic mean of the model values (the estimate).
-    /// Contract: [McSummary]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`McSummary`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [McSummary#citation] for source, locator and read status, and
     /// [McSummary#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -257,7 +257,7 @@ pub struct McSummary<T> {
     /// ```
     pub mean: T,
     /// The standard uncertainty, the square root of the unbiased sample variance.
-    /// Contract: [McSummary]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`McSummary`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [McSummary#citation] for source, locator and read status, and
     /// [McSummary#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -267,7 +267,7 @@ pub struct McSummary<T> {
     /// ```
     pub standard_uncertainty: T,
     /// The low end of the probabilistically symmetric coverage interval.
-    /// Contract: [McSummary]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`McSummary`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [McSummary#citation] for source, locator and read status, and
     /// [McSummary#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -277,7 +277,7 @@ pub struct McSummary<T> {
     /// ```
     pub symmetric_low: T,
     /// The high end of the probabilistically symmetric coverage interval.
-    /// Contract: [McSummary]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`McSummary`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [McSummary#citation] for source, locator and read status, and
     /// [McSummary#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -287,7 +287,7 @@ pub struct McSummary<T> {
     /// ```
     pub symmetric_high: T,
     /// The low end of the shortest coverage interval.
-    /// Contract: [McSummary]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`McSummary`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [McSummary#citation] for source, locator and read status, and
     /// [McSummary#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -297,7 +297,7 @@ pub struct McSummary<T> {
     /// ```
     pub shortest_low: T,
     /// The high end of the shortest coverage interval.
-    /// Contract: [McSummary]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`McSummary`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [McSummary#citation] for source, locator and read status, and
     /// [McSummary#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -416,7 +416,7 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GumValidation<T> {
     /// `|y - U - low|`, the difference of the low ends.
-    /// Contract: [GumValidation]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`GumValidation`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [GumValidation#citation] for source, locator and read status, and
     /// [GumValidation#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -426,7 +426,7 @@ pub struct GumValidation<T> {
     /// ```
     pub d_low: T,
     /// `|y + U - high|`, the difference of the high ends.
-    /// Contract: [GumValidation]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`GumValidation`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [GumValidation#citation] for source, locator and read status, and
     /// [GumValidation#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -436,7 +436,7 @@ pub struct GumValidation<T> {
     /// ```
     pub d_high: T,
     /// The numerical tolerance of the Monte Carlo standard uncertainty.
-    /// Contract: [GumValidation]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`GumValidation`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [GumValidation#citation] for source, locator and read status, and
     /// [GumValidation#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -446,7 +446,7 @@ pub struct GumValidation<T> {
     /// ```
     pub delta: T,
     /// True when both differences are at most `delta`.
-    /// Contract: [GumValidation]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`GumValidation`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [GumValidation#citation] for source, locator and read status, and
     /// [GumValidation#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.

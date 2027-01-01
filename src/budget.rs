@@ -69,7 +69,7 @@ use crate::{Error, Float, Model};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Budget<T> {
     /// The model estimate at the input estimates.
-    /// Contract: [Budget]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Budget`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Budget#citation] for source, locator and read status, and
     /// [Budget#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -79,7 +79,7 @@ pub struct Budget<T> {
     /// ```
     pub y: T,
     /// The combined standard uncertainty, in the unit of the output.
-    /// Contract: [Budget]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Budget`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Budget#citation] for source, locator and read status, and
     /// [Budget#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -89,7 +89,7 @@ pub struct Budget<T> {
     /// ```
     pub combined_standard_uncertainty: T,
     /// The effective degrees of freedom, or positive infinity for exact input uncertainties.
-    /// Contract: [Budget]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Budget`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Budget#citation] for source, locator and read status, and
     /// [Budget#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -99,7 +99,7 @@ pub struct Budget<T> {
     /// ```
     pub effective_degrees_of_freedom: T,
     /// The coverage factor for the requested probability.
-    /// Contract: [Budget]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Budget`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Budget#citation] for source, locator and read status, and
     /// [Budget#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
@@ -109,7 +109,7 @@ pub struct Budget<T> {
     /// ```
     pub coverage_factor: T,
     /// The product of the coverage factor and the combined standard uncertainty.
-    /// Contract: [Budget]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Budget`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Budget#citation] for source, locator and read status, and
     /// [Budget#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.

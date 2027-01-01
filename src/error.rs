@@ -32,78 +32,78 @@ use crate::float::Float;
 pub enum Error {
     /// An input is not valid: NaN, infinite where a finite value is needed, outside its
     /// domain, or a slice of the wrong length.
-    /// Contract: [Error]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Error`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Error#citation] for source, locator and read status, and
     /// [Error#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
     /// # Examples
     /// ```
-    /// let _ = |record: &ricemath_gum::error::Error| matches!(record, ricemath_gum::error::Error::InvalidInput { .. });
+    /// let _ = |record: &ricemath_gum::Error| matches!(record, ricemath_gum::Error::InvalidInput { .. });
     /// ```
     InvalidInput {
         /// The name of the argument, as in the signature (`"c"`, `"u"`, `"r"`, `"v"`, `"nu"`,
         /// `"p"`, `"x"`, ...).
-        /// Contract: [Error]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Error`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Error#citation] for source, locator and read status, and
         /// [Error#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
         /// # Examples
         /// ```
-        /// let _ = |record: &ricemath_gum::error::Error| { if let ricemath_gum::error::Error::InvalidInput { name, .. } = record { let _ = name; } };
+        /// let _ = |record: &ricemath_gum::Error| { if let ricemath_gum::Error::InvalidInput { name, .. } = record { let _ = name; } };
         /// ```
         name: &'static str,
         /// What is wrong.
-        /// Contract: [Error]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Error`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Error#citation] for source, locator and read status, and
         /// [Error#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
         /// # Examples
         /// ```
-        /// let _ = |record: &ricemath_gum::error::Error| { if let ricemath_gum::error::Error::InvalidInput { reason, .. } = record { let _ = reason; } };
+        /// let _ = |record: &ricemath_gum::Error| { if let ricemath_gum::Error::InvalidInput { reason, .. } = record { let _ = reason; } };
         /// ```
         reason: &'static str,
     },
     /// The inputs are valid, but the quantity has no finite value there (for example a
     /// result above the largest value of the type, or a correlation matrix that gives a
     /// negative variance).
-    /// Contract: [Error]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Error`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Error#citation] for source, locator and read status, and
     /// [Error#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
     /// # Examples
     /// ```
-    /// let _ = |record: &ricemath_gum::error::Error| matches!(record, ricemath_gum::error::Error::NoValue { .. });
+    /// let _ = |record: &ricemath_gum::Error| matches!(record, ricemath_gum::Error::NoValue { .. });
     /// ```
     NoValue {
         /// Why.
-        /// Contract: [Error]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Error`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Error#citation] for source, locator and read status, and
         /// [Error#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
         /// # Examples
         /// ```
-        /// let _ = |record: &ricemath_gum::error::Error| { if let ricemath_gum::error::Error::NoValue { reason, .. } = record { let _ = reason; } };
+        /// let _ = |record: &ricemath_gum::Error| { if let ricemath_gum::Error::NoValue { reason, .. } = record { let _ = reason; } };
         /// ```
         reason: &'static str,
     },
     /// An iteration did not meet its stop rule within its step or trial limit.
-    /// Contract: [Error]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// Contract: [`Error`]: units, domain and allowed nonfinite values follow the enclosing type.
     /// See [Error#citation] for source, locator and read status, and
     /// [Error#precision] for calculation policy. Reading a member does not validate or mutate it.
     /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
     /// # Examples
     /// ```
-    /// let _ = |record: &ricemath_gum::error::Error| matches!(record, ricemath_gum::error::Error::NoConvergence { .. });
+    /// let _ = |record: &ricemath_gum::Error| matches!(record, ricemath_gum::Error::NoConvergence { .. });
     /// ```
     NoConvergence {
         /// Which iteration.
-        /// Contract: [Error]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// Contract: [`Error`]: units, domain and allowed nonfinite values follow the enclosing type.
         /// See [Error#citation] for source, locator and read status, and
         /// [Error#precision] for calculation policy. Reading a member does not validate or mutate it.
         /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
         /// # Examples
         /// ```
-        /// let _ = |record: &ricemath_gum::error::Error| { if let ricemath_gum::error::Error::NoConvergence { reason, .. } = record { let _ = reason; } };
+        /// let _ = |record: &ricemath_gum::Error| { if let ricemath_gum::Error::NoConvergence { reason, .. } = record { let _ = reason; } };
         /// ```
         reason: &'static str,
     },
