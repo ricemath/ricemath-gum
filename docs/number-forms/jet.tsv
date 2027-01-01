@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-mixed_derivatives	yes	native	-	rounded	yes		&Square, &[1.5], 0, 0, &mut work	?
+mixed_derivatives	yes	native	-	-	-			uncertain: to do; ratio/integer: generator does not preserve model or random-source type parameters

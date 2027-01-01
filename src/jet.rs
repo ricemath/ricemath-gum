@@ -305,7 +305,3 @@ pub fn mixed_derivatives<T: Float, M: Model<T>>(
     })
 }
 
-#[rustfmt::skip]
-#[path = "generated/jet.rs"]
-mod forms;
-pub use forms::*;

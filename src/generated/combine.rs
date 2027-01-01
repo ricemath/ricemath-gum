@@ -50,38 +50,6 @@ pub fn combined_standard_uncertainty_covariance_ratio(
     super::combined_standard_uncertainty_covariance(c_f64, v_f64)
 }
 
-/// [`output_covariance`](super::output_covariance) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn output_covariance_ratio(
-    c: &[impl ExactNumber],
-    m: usize,
-    v: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (c_f64, work) = number::fill(c, work, "c")?;
-    let (v_f64, _work) = number::fill(v, work, "v")?;
-    super::output_covariance(c_f64, m, v_f64, out)
-}
-
-/// [`output_correlation`](super::output_correlation) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn output_correlation_ratio(
-    u_y: &[impl ExactNumber],
-    m: usize,
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (u_y_f64, _work) = number::fill(u_y, work, "u_y")?;
-    super::output_correlation(u_y_f64, m, out)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -90,6 +58,20 @@ mod tests {
     fn combined_standard_uncertainty_forms() {
         assert_eq!(combined_standard_uncertainty_ratio(&[1_i64, 2_i64], &[3_i64, 2_i64], &mut [0.0; 64]), super::super::combined_standard_uncertainty(&[1.0, 2.0], &[3.0, 2.0]));
         let big = combined_standard_uncertainty_ratio(&[9_007_199_254_740_993_i64, 2_i64], &[3_i64, 2_i64], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("c")));
+    }
+
+    #[test]
+    fn combined_standard_uncertainty_correlated_forms() {
+        assert_eq!(combined_standard_uncertainty_correlated_ratio(&[1_i64, 2_i64], &[(1, 10), (1, 5)], &[1_i64, 0_i64, 0_i64, 1_i64], &mut [0.0; 64]), super::super::combined_standard_uncertainty_correlated(&[1.0, 2.0], &[0.1, 0.2], &[1.0, 0.0, 0.0, 1.0]));
+        let big = combined_standard_uncertainty_correlated_ratio(&[9_007_199_254_740_993_i64, 2_i64], &[(1, 10), (1, 5)], &[1_i64, 0_i64, 0_i64, 1_i64], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("c")));
+    }
+
+    #[test]
+    fn combined_standard_uncertainty_covariance_forms() {
+        assert_eq!(combined_standard_uncertainty_covariance_ratio(&[1_i64, 2_i64], &[1_i64, 0_i64, 0_i64, 1_i64], &mut [0.0; 64]), super::super::combined_standard_uncertainty_covariance(&[1.0, 2.0], &[1.0, 0.0, 0.0, 1.0]));
+        let big = combined_standard_uncertainty_covariance_ratio(&[9_007_199_254_740_993_i64, 2_i64], &[1_i64, 0_i64, 0_i64, 1_i64], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("c")));
     }
 }

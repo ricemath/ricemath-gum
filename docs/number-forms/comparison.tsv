@@ -1,12 +1,12 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-en_number	yes	native	-	rounded	yes		10.3_f64, 0.2, 10.0, 0.1	?
-zeta_score	yes	native	-	rounded	yes		10.3_f64, 0.1, 10.0, 0.1	?
-z_score	yes	native	-	rounded	yes		12.0_f64, 10.0, 0.5	?
-z_prime_score	yes	native	-	rounded	yes		12.0_f64, 10.0, 0.3, 0.4	?
-score_class	yes	native	-	rounded	yes		2.5_f64, ScoreKind::Zeta	?
-degree_of_equivalence	yes	native	-	rounded	yes		10.3_f64, 0.3, 10.0, 0.4, 0.0	?
-pairwise_degree_of_equivalence	yes	native	-	rounded	yes		1.0_f64, 0.3, 0.0, 0.4	?
-degree_of_equivalence_to_weighted_mean	yes	native	-	rounded	yes		&[10.0_f64, 12.0, 11.0], &[0.5; 3], 0	?
-consistency_chi_square	yes	native	-	rounded	yes		&[10.0_f64, 12.0, 11.0], &[0.5; 3]	?
-consensus_dersimonian_laird	yes	native	-	rounded	yes		&[10.0_f64, 12.0, 11.0], &[0.5; 3]	?
-consensus_mandel_paule	yes	native	-	rounded	yes		&[10.0_f64, 12.0, 11.0], &[0.5; 3]	?
+en_number	yes	native	-	rounded	yes		10.3_f64, 0.2, 10.0, 0.1	uncertain: to do
+zeta_score	yes	native	-	rounded	yes		10.3_f64, 0.1, 10.0, 0.1	uncertain: to do
+z_score	yes	native	-	exact	yes	(x - assigned) / sigma_pt	12.0_f64, 10.0, 0.5	uncertain: to do
+z_prime_score	yes	native	-	rounded	yes		12.0_f64, 10.0, 0.3, 0.4	uncertain: to do
+score_class	yes	native	-	-	-			withdrawn: closed by owner decision; no new forms
+degree_of_equivalence	yes	native	-	rounded	yes		10.3_f64, 0.3, 10.0, 0.4, 0.0	uncertain: to do
+pairwise_degree_of_equivalence	yes	native	-	rounded	yes		1.0_f64, 0.3, 0.0, 0.4	uncertain: to do
+degree_of_equivalence_to_weighted_mean	yes	native	-	rounded	yes		&[10.0_f64, 12.0, 11.0], &[0.5; 3], 0	uncertain: to do
+consistency_chi_square	yes	native	-	rounded	yes		&[10.0_f64, 12.0, 11.0], &[0.5; 3]	uncertain: to do
+consensus_dersimonian_laird	yes	native	-	rounded	yes		&[10.0_f64, 12.0, 11.0], &[0.5; 3]	uncertain: to do
+consensus_mandel_paule	yes	native	-	rounded	yes		&[10.0_f64, 12.0, 11.0], &[0.5; 3]	uncertain: to do

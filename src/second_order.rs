@@ -133,7 +133,3 @@ pub fn second_order_standard_uncertainty<T: Float, M: Model<T>>(
     value(Float::sqrt(total))
 }
 
-#[rustfmt::skip]
-#[path = "generated/second_order.rs"]
-mod forms;
-pub use forms::*;

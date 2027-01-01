@@ -1,6 +1,6 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-combined_standard_uncertainty	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[3.0, 2.0]	?
-combined_standard_uncertainty_correlated	yes	native	-	rounded	yes		?	?
-combined_standard_uncertainty_covariance	yes	native	-	rounded	yes		?	?
-output_covariance	yes	native	-	rounded	yes		?	?
-output_correlation	yes	native	-	rounded	yes		?	?
+combined_standard_uncertainty	yes	native	-	rounded	yes		&[1.0_f64, 2.0], &[3.0, 2.0]	uncertain: to do
+combined_standard_uncertainty_correlated	yes	native	-	rounded	yes		&[1.0, 2.0], &[0.1, 0.2], &[1.0, 0.0, 0.0, 1.0]	uncertain: to do
+combined_standard_uncertainty_covariance	yes	native	-	rounded	yes		&[1.0, 2.0], &[1.0, 0.0, 0.0, 1.0]	uncertain: to do
+output_covariance	yes	native	-	-	-		&[1.0], 1, &[1.0], &mut [0.0; 1]	uncertain: to do; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
+output_correlation	yes	native	-	-	-		&[1.0], 1, &mut [1.0; 1]	uncertain: to do; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
