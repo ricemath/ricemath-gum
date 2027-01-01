@@ -10,6 +10,7 @@ generator header line.
 
 import hashlib
 import pathlib
+import runpy
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -56,6 +57,8 @@ def main() -> int:
                for p in sorted(FIX.iterdir()) if p.name != "MANIFEST" and p not in listed]
     errors += [f"{rel}: must be listed in tests/fixtures/MANIFEST" for rel in NEEDED
                if ROOT / rel not in listed]
+    data_check = runpy.run_path(str(ROOT / "tools/oracle/data_manifest.py"))
+    errors.extend(data_check["check"](ROOT))
     for e in errors:
         print(f"check_fixtures: {e}", file=sys.stderr)
     if errors:

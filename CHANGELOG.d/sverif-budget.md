@@ -1,0 +1,1 @@
+- Reduce repeated verification contract prose through local policy links and concise generated Go/TypeScript metadata; retain executable examples, finding dispositions and checks.

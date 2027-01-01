@@ -46,6 +46,21 @@ use crate::{Error, Float, Model};
 ///
 /// Sensitivity coefficients remain in the caller's `c` buffer.
 ///
+/// # Units
+/// Output estimate, standard uncertainty and expanded uncertainty use the output unit;
+/// degrees of freedom and coverage factor are dimensionless.
+/// # Domain
+/// Successful budgets contain finite estimates and nonnegative finite uncertainties.
+/// Effective degrees of freedom are positive, possibly positive infinity; the factor is finite.
+/// Public fields may be constructed freely; construction performs no validation.
+/// # Examples
+/// ```
+/// let b = ricemath_gum::Budget { y: 2.0_f64, combined_standard_uncertainty: 0.5,
+///     effective_degrees_of_freedom: f64::INFINITY, coverage_factor: 2.0,
+///     expanded_uncertainty: 1.0 };
+/// assert_eq!(b.y.to_bits(), 2.0_f64.to_bits());
+/// ```
+///
 /// # Citation
 /// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
 /// `spec/budget.yaml`.
@@ -54,14 +69,34 @@ use crate::{Error, Float, Model};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Budget<T> {
     /// The model estimate at the input estimates.
+    /// Contract: [`Budget`]; units/domain/mutation, [citation][Budget#citation], [precision][Budget#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::budget::Budget<f64>| record.y;
+    /// ```
     pub y: T,
     /// The combined standard uncertainty, in the unit of the output.
+    /// Contract: [`Budget`]; units/domain/mutation, [citation][Budget#citation], [precision][Budget#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::budget::Budget<f64>| record.combined_standard_uncertainty;
+    /// ```
     pub combined_standard_uncertainty: T,
     /// The effective degrees of freedom, or positive infinity for exact input uncertainties.
+    /// Contract: [`Budget`]; units/domain/mutation, [citation][Budget#citation], [precision][Budget#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::budget::Budget<f64>| record.effective_degrees_of_freedom;
+    /// ```
     pub effective_degrees_of_freedom: T,
     /// The coverage factor for the requested probability.
+    /// Contract: [`Budget`]; units/domain/mutation, [citation][Budget#citation], [precision][Budget#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::budget::Budget<f64>| record.coverage_factor;
+    /// ```
     pub coverage_factor: T,
     /// The product of the coverage factor and the combined standard uncertainty.
+    /// Contract: [`Budget`]; units/domain/mutation, [citation][Budget#citation], [precision][Budget#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::budget::Budget<f64>| record.expanded_uncertainty;
+    /// ```
     pub expanded_uncertainty: T,
 }
 
@@ -81,6 +116,12 @@ pub struct Budget<T> {
 /// `x` and `u` share each input's unit; `nu > 0` or `+inf`; `p` is in `(0, 1)`, not percent.
 /// `r` is a row-major `n x n` correlation matrix; with `r`, every `nu` must be `+inf`.
 /// Do not pass variances or expanded uncertainties as `u`. `f32` and `f64` are supported.
+///
+/// # Validation order
+/// Checks `x`, `work` and `c` through sensitivity evaluation, then `u`, `nu`, `p`,
+/// the correlated-input restriction on `nu`, and `r` when present. Computation errors
+/// from sensitivity evaluation can precede later input errors. `c` and `work` may be changed
+/// before an error in a later stage.
 ///
 /// # Errors
 ///
@@ -185,6 +226,11 @@ pub fn uncertainty_budget<T: Float, M: Model<T>>(
 /// Writes `out[i] = |c[i]| u[i]` and returns the combined standard uncertainty.
 /// # Usage
 /// Pass independent sensitivity coefficients and standard uncertainties with a caller buffer.
+/// # Validation order
+/// Checks `c` (nonempty and finite), `u` (length and nonnegative finite entries),
+/// then `out` length. Writes output-unit absolute contributions; arithmetic failure can
+/// leave earlier output entries written.
+///
 /// # Errors
 /// `InvalidInput`: empty/nonfinite `c`, mismatched/invalid `u`, then mismatched `out`.
 /// Require finite nonnegative `u`. `NoValue`: nonfinite contribution or result.
@@ -222,6 +268,11 @@ pub fn uncertainty_contributions<T: Float>(c: &[T], u: &[T], out: &mut [T]) -> R
 /// Writes the independent variance shares `(a[i]/m)^2 / sum (a[j]/m)^2`.
 /// # Usage
 /// Here `a[i] = |c[i]| u[i]` and `m = max a[i]`; returns the combined standard uncertainty.
+/// # Validation order
+/// Checks `c`, `u`, then `out` as for [`uncertainty_contributions`]. Shares are
+/// dimensionless; the returned combined uncertainty has the output unit. Zero combined
+/// uncertainty gives `NoValue` before shares are written.
+///
 /// # Errors
 /// As [`uncertainty_contributions`]; zero combined uncertainty also gives `NoValue`.
 /// # Examples
@@ -282,6 +333,11 @@ fn check_contributions<T: Float>(c: &[T], u: &[T], out: &[T]) -> Result<(), Erro
 /// Relative combined uncertainty `sqrt(sum (p[i] u[i] / x[i])^2)` of a power model.
 /// # Usage
 /// Independent `Y = constant * product X[i]^p[i]`; scale terms before squaring; zero gives zero.
+/// # Validation order
+/// Checks dimensionless `p` (nonempty and finite), `x` (matching length, finite, nonzero),
+/// then `u` (matching length, finite, nonnegative). Each `u` has the unit of its `x`;
+/// the result is dimensionless. Shared inputs are never changed.
+///
 /// # Errors
 /// `InvalidInput`: empty/nonfinite `p`, mismatched/nonfinite/zero `x`, then invalid `u`.
 /// Require matching finite nonnegative `u`. `NoValue`: nonfinite term or result.

@@ -118,6 +118,11 @@ pub use welch::{
 
 /// The crate version, from `Cargo.toml`.
 ///
+/// # Examples
+/// ```
+/// assert!(!ricemath_gum::VERSION.is_empty());
+/// ```
+///
 /// # Citation
 /// Source: none; this item is a design of the crate, with no published source; locator: missing;
 /// read: none.

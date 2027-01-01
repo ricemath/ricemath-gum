@@ -1,0 +1,2 @@
+- Extend finite distribution and probability probes through fixed, adaptive and correlated Monte Carlo in both precisions.
+- Generate individual C, ctypes and TypeScript numerical contract links from existing core metadata, and compile C declaration-access examples. Keep the remaining Go, helper/member and runtime-example documentation findings explicit.

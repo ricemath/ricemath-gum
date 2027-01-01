@@ -73,3 +73,10 @@ otherwise `r = d/a` and `a * sqrt(1/3 + r*r/9)`. The scaled form avoids squaring
 Errors: `InvalidInput` (names `half_width`, `d`).
 
 JCGM 100 does not provide the variance a^2/3 + d^2/9 for a uniformly uncertain rectangular half-width. The fixed trapezoid and its convolution in 4.3.9, p. 14 are a different model. The required mixture variance is derived in the method section.
+
+For positive subnormal input degrees of freedom, reciprocal denominator terms can
+overflow although the effective degrees of freedom remain representable. In that
+case only, multiply every denominator term by the smallest finite input degree
+of freedom and restore that factor after division. For a single nonzero term,
+this returns its input degree of freedom, including the smallest subnormal.
+Ordinary finite-denominator evaluation retains its existing operation order.

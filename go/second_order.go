@@ -5,6 +5,10 @@ package gum
 // x and u share input units; the result has the model output unit. work holds
 // one jet per input. InvalidInputError names x, u, or work in argument order.
 // Nonfinite derivatives, negative variance, or a nonfinite result give NoValueError.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/second_order/fn.second_order_standard_uncertainty.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/second_order.yaml`.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
+// Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func SecondOrderStandardUncertainty[T Float](model Model[Jet[T]], x, u []T, work []Jet[T]) (T, error) {
 	if err := checkNotEmpty("x", x); err != nil {
 		return 0, err

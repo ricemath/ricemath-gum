@@ -46,6 +46,8 @@ if _native_pyo3 is not None:
         {name: getattr(_native_pyo3, name) for name in _public if hasattr(_native_pyo3, name)},
     )
     _classes = {name: getattr(_native_pyo3, name) for name in ERRORS}
+    for _name, _class in _classes.items():
+        _class.__doc__ = getattr(_errors, _name).__doc__
     # The ctypes layer raises the pyo3 classes, so that one `except` catches both layers.
     _errors.KINDS = {kind: _classes[cls.__name__] for kind, cls in _errors.KINDS.items()}
     _errors.UnknownError = _classes["UnknownError"]

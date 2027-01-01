@@ -11,11 +11,23 @@ from pathlib import Path
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in none of the four searched places."""
+    """The C library is in none of the four searched places.
+
+    Binding contract: Dimensionless text diagnostic; raised when no usable C library can be loaded. No numerical calculation or caller buffer mutation.
+    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; locator: declaration; read: direct.
+    Precision: Python numbers transport C double/float; integer tags and error metadata are exact.
+    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).
+    """
 
 
 class Detail(ctypes.Structure):
-    """Mirror of `rm_gum_error_detail`."""
+    """Mirror of `rm_gum_error_detail`.
+
+    Binding contract: code/set/counts/index dimensionless; expected_value/found_value have offending input units. Only set-marked fields valid; field/reason are NUL-terminated UTF-8. Caller-owned ctypes record overwritten on each call, including success.
+    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; locator: declaration; read: direct.
+    Precision: Python numbers transport C double/float; integer tags and error metadata are exact.
+    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).
+    """
 
     _fields_ = (
         ("code", ctypes.c_int32),
@@ -100,7 +112,9 @@ def argtypes(kinds: str, result: str, real: type) -> list[type]:
         "m": [ctypes.c_uint32],
         "a": [pointer, size],
         "o": [pointer, size],
-        "d": [ctypes.POINTER(DistributionF32 if real is ctypes.c_float else Distribution)],
+        "d": [
+            ctypes.POINTER(DistributionF32 if real is ctypes.c_float else Distribution)
+        ],
         "r": [RANDOM, ctypes.c_void_p],
         "f": [taylor(real), ctypes.c_void_p],
     }
@@ -161,7 +175,10 @@ def load() -> ctypes.CDLL:
     for name, kinds, result in PROTOTYPES:
         for suffix, real in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
             function = getattr(lib, f"rm_gum_{name}{suffix}")
-            function.argtypes, function.restype = argtypes(kinds, result, real), ctypes.c_int32
+            function.argtypes, function.restype = (
+                argtypes(kinds, result, real),
+                ctypes.c_int32,
+            )
     return lib
 
 

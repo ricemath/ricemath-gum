@@ -17,230 +17,1443 @@ extern "C" {
  * NULL ctx/detail allowed; NULL detail never errors. Buffers valid, aligned, disjoint.
  * Callbacks run on caller thread; no unwinding. No state; thread-safe. Strings static.
  * Derivative callbacks use flattened dual or jet coefficients; see docs/c-api.md. */
+/* Binding contract: RM_GUM_OK
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_OK 0 /* Success. */
+/* Binding contract: RM_GUM_INVALID_INPUT
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_INVALID_INPUT 1 /* `InvalidInput` from the core. */
+/* Binding contract: RM_GUM_NO_VALUE
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_NO_VALUE 2 /* `NoValue` from the core. */
+/* Binding contract: RM_GUM_NO_CONVERGENCE
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_NO_CONVERGENCE 3 /* `NoConvergence` from the core. */
+/* Binding contract: RM_GUM_NULL_POINTER
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_NULL_POINTER 4 /* A required pointer is null, including an empty slice pointer. */
+/* Binding contract: RM_GUM_PANIC
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_PANIC 5 /* A panic caught with the std feature. */
+/* Binding contract: RM_GUM_UNKNOWN_ERROR
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_UNKNOWN_ERROR 6 /* An error variant unknown to this version. */
+/* Binding contract: RM_GUM_DETAIL_EXPECTED
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_DETAIL_EXPECTED 1 /* The expected count is valid. */
+/* Binding contract: RM_GUM_DETAIL_FOUND
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_DETAIL_FOUND 2 /* The actual count is valid. */
+/* Binding contract: RM_GUM_DETAIL_INDEX
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_DETAIL_INDEX 4 /* The element index is valid. */
+/* Binding contract: RM_GUM_DETAIL_EXPECTED_VALUE
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_DETAIL_EXPECTED_VALUE 8 /* The expected value is valid. */
+/* Binding contract: RM_GUM_DETAIL_FOUND_VALUE
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_DETAIL_FOUND_VALUE 16 /* The actual value is valid. */
+/* Binding contract: RM_GUM_DIST_NORMAL
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_DIST_NORMAL 0 /* Normal distribution tag. */
+/* Binding contract: RM_GUM_DIST_RECTANGULAR
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_DIST_RECTANGULAR 1 /* Rectangular distribution tag. */
+/* Binding contract: RM_GUM_DIST_TRIANGULAR
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_DIST_TRIANGULAR 2 /* Triangular distribution tag. */
+/* Binding contract: RM_GUM_DIST_ARCSINE
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_DIST_ARCSINE 3 /* Arcsine distribution tag. */
+/* Binding contract: RM_GUM_DIST_STUDENT_T
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_DIST_STUDENT_T 4 /* Student t distribution tag. */
+/* Binding contract: RM_GUM_MAX_INPUTS
+ * Units: Dimensionless status, tag, bit mask or maximum input count; exact integer.
+ * Domain/mutation/errors: Use the declared value; no mutation or errors. Distribution tags select the parameter contract in the header preamble.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 #define RM_GUM_MAX_INPUTS 64 /* Maximum number of independent inputs at the C boundary. */
+/* Binding contract: rm_gum_error_detail
+ * Units: code, set, expected/found counts and index are dimensionless; expected_value/found_value follow the offending input unit. field/reason are text.
+ * Domain/mutation/errors: Caller-owned writable detail, or null; only set-marked numeric fields valid. Calls overwrite detail on success or failure; field/reason are NUL-terminated.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 typedef struct rm_gum_error_detail { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_gum_error_detail;
+/* Binding contract: rm_gum_distribution
+ * Units: a/b/c have input units except Student t c (dimensionless degrees of freedom); kind is dimensionless.
+ * Domain/mutation/errors: Normal a finite, b >= 0; rectangular/arcsine finite a < b; triangular finite a <= b <= c and a < c; t finite a, b >= 0, c > 0. Sampling validates in field order.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 typedef struct rm_gum_distribution { double a; double b; double c; int32_t kind; } rm_gum_distribution;
+/* Binding contract: rm_gum_distribution_f32
+ * Units: a/b/c have input units except Student t c (dimensionless degrees of freedom); kind is dimensionless.
+ * Domain/mutation/errors: Normal a finite, b >= 0; rectangular/arcsine finite a < b; triangular finite a <= b <= c and a < c; t finite a, b >= 0, c > 0. Sampling validates in field order.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 typedef struct rm_gum_distribution_f32 { float a; float b; float c; int32_t kind; } rm_gum_distribution_f32;
+/* Binding contract: rm_gum_mc_summary_values
+ * Units: mean, standard_uncertainty and all interval endpoints have model output units.
+ * Domain/mutation/errors: Returned on success; finite mean, nonnegative deviation, ordered endpoints. Caller owns writable disjoint storage; numerical errors preserve the output record.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 typedef struct rm_gum_mc_summary_values { double mean; double standard_uncertainty; double symmetric_low; double symmetric_high; double shortest_low; double shortest_high; } rm_gum_mc_summary_values;
+/* Binding contract: rm_gum_mc_summary_values_f32
+ * Units: mean, standard_uncertainty and all interval endpoints have model output units.
+ * Domain/mutation/errors: Returned on success; finite mean, nonnegative deviation, ordered endpoints. Caller owns writable disjoint storage; numerical errors preserve the output record.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 typedef struct rm_gum_mc_summary_values_f32 { float mean; float standard_uncertainty; float symmetric_low; float symmetric_high; float shortest_low; float shortest_high; } rm_gum_mc_summary_values_f32;
+/* Binding contract: rm_gum_mc_result
+ * Units: summary and numerical_tolerance have output units; trials/batches are dimensionless counts.
+ * Domain/mutation/errors: Adaptive success returns summary, positive tolerance and at least two batches. Caller owns writable disjoint storage; errors preserve the result record.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 typedef struct rm_gum_mc_result { rm_gum_mc_summary_values summary; uint64_t trials; uint64_t batches; double numerical_tolerance; } rm_gum_mc_result;
+/* Binding contract: rm_gum_mc_result_f32
+ * Units: summary and numerical_tolerance have output units; trials/batches are dimensionless counts.
+ * Domain/mutation/errors: Adaptive success returns summary, positive tolerance and at least two batches. Caller owns writable disjoint storage; errors preserve the result record.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 typedef struct rm_gum_mc_result_f32 { rm_gum_mc_summary_values_f32 summary; uint64_t trials; uint64_t batches; float numerical_tolerance; } rm_gum_mc_result_f32;
+/* Binding contract: rm_gum_random_fn
+ * Units: Uniform dimensionless 64-bit word; context is opaque.
+ * Domain/mutation/errors: Non-null callback, callable with its context (null context allowed); must not unwind. May advance caller state; cannot retain or alias library buffers.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 typedef uint64_t (*rm_gum_random_fn)(void *ctx);
+/* Binding contract: rm_gum_model_fn
+ * Units: x has input units; return value has output units; Taylor coefficients have output units divided by powers of differentiated input units.
+ * Domain/mutation/errors: Non-null callback; x readable for n values (Taylor: flattened stride 2/10, output 1/9 nonconstant coefficients). Context may be null; no unwinding, pointer retention or buffer aliasing. Nonfinite results cause numerical errors.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 typedef double (*rm_gum_model_fn)(const double *x, size_t n, void *ctx);
+/* Binding contract: rm_gum_model_fn_f32
+ * Units: x has input units; return value has output units; Taylor coefficients have output units divided by powers of differentiated input units.
+ * Domain/mutation/errors: Non-null callback; x readable for n values (Taylor: flattened stride 2/10, output 1/9 nonconstant coefficients). Context may be null; no unwinding, pointer retention or buffer aliasing. Nonfinite results cause numerical errors.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 typedef float (*rm_gum_model_fn_f32)(const float *x, size_t n, void *ctx);
+/* Binding contract: rm_gum_taylor_fn
+ * Units: x has input units; return value has output units; Taylor coefficients have output units divided by powers of differentiated input units.
+ * Domain/mutation/errors: Non-null callback; x readable for n values (Taylor: flattened stride 2/10, output 1/9 nonconstant coefficients). Context may be null; no unwinding, pointer retention or buffer aliasing. Nonfinite results cause numerical errors.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 typedef double (*rm_gum_taylor_fn)(const double *x, size_t n, void *ctx, double *out);
+/* Binding contract: rm_gum_taylor_fn_f32
+ * Units: x has input units; return value has output units; Taylor coefficients have output units divided by powers of differentiated input units.
+ * Domain/mutation/errors: Non-null callback; x readable for n values (Taylor: flattened stride 2/10, output 1/9 nonconstant coefficients). Context may be null; no unwinding, pointer retention or buffer aliasing. Nonfinite results cause numerical errors.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 typedef float (*rm_gum_taylor_fn_f32)(const float *x, size_t n, void *ctx, float *out);
+/* Binding contract: rm_gum_error_kind
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_error_kind(int32_t code);
+/* Binding contract: rm_gum_error_kind_name
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 const char *rm_gum_error_kind_name(int32_t code);
+/* Binding contract: rm_gum_version
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 const char *rm_gum_version(void);
 /* Standard normal CDF. */
+/* Contract: rm_gum_normal_cdf
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_cdf.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_normal_cdf with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_normal_cdf(double z, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_normal_cdf_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_cdf.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_normal_cdf_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_normal_cdf_f32(float z, float *out, rm_gum_error_detail *detail);
 /* Standard normal quantile. */
+/* Contract: rm_gum_normal_quantile
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_quantile.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_normal_quantile with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_normal_quantile(double p, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_normal_quantile_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_quantile.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_normal_quantile_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_normal_quantile_f32(float p, float *out, rm_gum_error_detail *detail);
 /* Student t CDF. */
+/* Contract: rm_gum_student_t_cdf
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
+ * Precision: Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_student_t_cdf with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_student_t_cdf(double t, double nu, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_student_t_cdf_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
+ * Precision: Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_student_t_cdf_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_student_t_cdf_f32(float t, float nu, float *out, rm_gum_error_detail *detail);
 /* Student t quantile. */
+/* Contract: rm_gum_student_t_quantile
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
+ * Precision: Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_student_t_quantile with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_student_t_quantile(double p, double nu, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_student_t_quantile_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
+ * Precision: Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_student_t_quantile_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_student_t_quantile_f32(float p, float nu, float *out, rm_gum_error_detail *detail);
 /* Coverage factor. */
+/* Contract: rm_gum_coverage_factor
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+ * Precision: Computes in `T`, except the t-distribution quantile from [`student_t_quantile`], which computes in f64 and rounds once to `T`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_coverage_factor with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_coverage_factor(double p, double nu, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_coverage_factor_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+ * Precision: Computes in `T`, except the t-distribution quantile from [`student_t_quantile`], which computes in f64 and rounds once to `T`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_coverage_factor_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_coverage_factor_f32(float p, float nu, float *out, rm_gum_error_detail *detail);
 /* Expanded uncertainty. */
+/* Contract: rm_gum_expanded_uncertainty
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.expanded_uncertainty.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+ * Precision: Computes in `T`, except the coverage factor from [`student_t_quantile`], which computes in f64 and rounds once to `T`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_expanded_uncertainty with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_expanded_uncertainty(double u_c, double p, double nu, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_expanded_uncertainty_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.expanded_uncertainty.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+ * Precision: Computes in `T`, except the coverage factor from [`student_t_quantile`], which computes in f64 and rounds once to `T`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_expanded_uncertainty_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_expanded_uncertainty_f32(float u_c, float p, float nu, float *out, rm_gum_error_detail *detail);
 /* Coverage probability. */
+/* Contract: rm_gum_coverage_probability
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+ * Precision: Computes in `T`, except the t-distribution value from [`student_t_cdf`], which computes in f64 and rounds once to `T`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_coverage_probability with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_coverage_probability(double k, double nu, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_coverage_probability_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+ * Precision: Computes in `T`, except the t-distribution value from [`student_t_cdf`], which computes in f64 and rounds once to `T`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_coverage_probability_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_coverage_probability_f32(float k, float nu, float *out, rm_gum_error_detail *detail);
 /* Type B degrees of freedom. */
+/* Contract: rm_gum_type_b_degrees_of_freedom
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_degrees_of_freedom.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_b_degrees_of_freedom with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_b_degrees_of_freedom(double relative_uncertainty, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_b_degrees_of_freedom_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_degrees_of_freedom.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_b_degrees_of_freedom_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_b_degrees_of_freedom_f32(float relative_uncertainty, float *out, rm_gum_error_detail *detail);
 /* Combined standard uncertainty. */
+/* Contract: rm_gum_combined_standard_uncertainty
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_combined_standard_uncertainty with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_combined_standard_uncertainty(const double *c, size_t c_len, const double *u, size_t u_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_combined_standard_uncertainty_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_combined_standard_uncertainty_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_combined_standard_uncertainty_f32(const float *c, size_t c_len, const float *u, size_t u_len, float *out, rm_gum_error_detail *detail);
 /* Combined uncertainty with correlations. */
+/* Contract: rm_gum_combined_standard_uncertainty_correlated
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_correlated.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_combined_standard_uncertainty_correlated with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_combined_standard_uncertainty_correlated(const double *c, size_t c_len, const double *u, size_t u_len, const double *r, size_t r_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_combined_standard_uncertainty_correlated_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_correlated.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_combined_standard_uncertainty_correlated_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_combined_standard_uncertainty_correlated_f32(const float *c, size_t c_len, const float *u, size_t u_len, const float *r, size_t r_len, float *out, rm_gum_error_detail *detail);
 /* Combined uncertainty with covariances. */
+/* Contract: rm_gum_combined_standard_uncertainty_covariance
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_covariance.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_combined_standard_uncertainty_covariance with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_combined_standard_uncertainty_covariance(const double *c, size_t c_len, const double *v, size_t v_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_combined_standard_uncertainty_covariance_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_covariance.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_combined_standard_uncertainty_covariance_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_combined_standard_uncertainty_covariance_f32(const float *c, size_t c_len, const float *v, size_t v_len, float *out, rm_gum_error_detail *detail);
 /* Effective degrees of freedom. */
+/* Contract: rm_gum_effective_degrees_of_freedom
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.effective_degrees_of_freedom.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_effective_degrees_of_freedom with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_effective_degrees_of_freedom(const double *c, size_t c_len, const double *u, size_t u_len, const double *nu, size_t nu_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_effective_degrees_of_freedom_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.effective_degrees_of_freedom.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_effective_degrees_of_freedom_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_effective_degrees_of_freedom_f32(const float *c, size_t c_len, const float *u, size_t u_len, const float *nu, size_t nu_len, float *out, rm_gum_error_detail *detail);
 /* Uniform value in the open unit interval. */
+/* Contract: rm_gum_uniform_open
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.uniform_open.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_uniform_open with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_uniform_open(uint64_t bits, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_uniform_open_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.uniform_open.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_uniform_open_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_uniform_open_f32(uint64_t bits, float *out, rm_gum_error_detail *detail);
 /* Summarize values, sorting them in place; buffers retain core mutations on error. */
+/* Contract: rm_gum_mc_summary
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_summary.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/summary.yaml`.
+ * Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_mc_summary with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_mc_summary(double *values, size_t values_len, double p, rm_gum_mc_summary_values *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_mc_summary_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_summary.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/summary.yaml`.
+ * Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_mc_summary_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_mc_summary_f32(float *values, size_t values_len, float p, rm_gum_mc_summary_values_f32 *out, rm_gum_error_detail *detail);
 /* Draw one sample; unused distribution fields are ignored. */
+/* Contract: rm_gum_sample
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.sample.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_sample with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_sample(const rm_gum_distribution *distribution, rm_gum_random_fn rng, void *rng_ctx, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_sample_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.sample.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_sample_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_sample_f32(const rm_gum_distribution_f32 *distribution, rm_gum_random_fn rng, void *rng_ctx, float *out, rm_gum_error_detail *detail);
 /* Propagate independent inputs through a C model; work buffers retain core mutations on error. */
+/* Contract: rm_gum_monte_carlo_fixed
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
+ * Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_monte_carlo_fixed with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_monte_carlo_fixed(rm_gum_model_fn model, void *model_ctx, const rm_gum_distribution *inputs, size_t inputs_len, rm_gum_random_fn rng, void *rng_ctx, double p, double *x, size_t x_len, double *values, size_t values_len, rm_gum_mc_summary_values *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_monte_carlo_fixed_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
+ * Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_monte_carlo_fixed_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_monte_carlo_fixed_f32(rm_gum_model_fn_f32 model, void *model_ctx, const rm_gum_distribution_f32 *inputs, size_t inputs_len, rm_gum_random_fn rng, void *rng_ctx, float p, float *x, size_t x_len, float *values, size_t values_len, rm_gum_mc_summary_values_f32 *out, rm_gum_error_detail *detail);
 /* Propagate independent inputs through a C model; work buffers retain core mutations on error. */
+/* Contract: rm_gum_monte_carlo_adaptive
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_adaptive.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
+ * Precision: Computes in `T`; the summary rank and the numerical tolerance are computed in f64 and the tolerance is rounded to `T` once.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_monte_carlo_adaptive with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_monte_carlo_adaptive(rm_gum_model_fn model, void *model_ctx, const rm_gum_distribution *inputs, size_t inputs_len, rm_gum_random_fn rng, void *rng_ctx, double p, uint32_t significant_digits, double *x, size_t x_len, double *values, size_t values_len, rm_gum_mc_result *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_monte_carlo_adaptive_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_adaptive.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
+ * Precision: Computes in `T`; the summary rank and the numerical tolerance are computed in f64 and the tolerance is rounded to `T` once.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_monte_carlo_adaptive_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_monte_carlo_adaptive_f32(rm_gum_model_fn_f32 model, void *model_ctx, const rm_gum_distribution_f32 *inputs, size_t inputs_len, rm_gum_random_fn rng, void *rng_ctx, float p, uint32_t significant_digits, float *x, size_t x_len, float *values, size_t values_len, rm_gum_mc_result_f32 *out, rm_gum_error_detail *detail);
 /* Evaluate a dual callback for all input sensitivity coefficients. */
+/* Contract: rm_gum_sensitivity_coefficients
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/dual/fn.sensitivity_coefficients.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/dual.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_sensitivity_coefficients with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_sensitivity_coefficients(rm_gum_taylor_fn model, void *model_ctx, const double *x, size_t x_len, double *c, size_t c_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_sensitivity_coefficients_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/dual/fn.sensitivity_coefficients.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/dual.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_sensitivity_coefficients_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_sensitivity_coefficients_f32(rm_gum_taylor_fn_f32 model, void *model_ctx, const float *x, size_t x_len, float *c, size_t c_len, float *out, rm_gum_error_detail *detail);
 /* Evaluate a jet callback, writing ten derivative fields in Rust field order. */
+/* Contract: rm_gum_mixed_derivatives
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/jet/fn.mixed_derivatives.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: truncated Taylor series arithmetic, as the numerical-analysis textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/jet.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_mixed_derivatives with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_mixed_derivatives(rm_gum_taylor_fn model, void *model_ctx, const double *x, size_t x_len, size_t i, size_t j, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_mixed_derivatives_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/jet/fn.mixed_derivatives.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: truncated Taylor series arithmetic, as the numerical-analysis textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/jet.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_mixed_derivatives_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_mixed_derivatives_f32(rm_gum_taylor_fn_f32 model, void *model_ctx, const float *x, size_t x_len, size_t i, size_t j, float *out, rm_gum_error_detail *detail);
 /* Coverage factor trapezoidal. */
+/* Contract: rm_gum_coverage_factor_trapezoidal
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_coverage_factor_trapezoidal with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_coverage_factor_trapezoidal(double p, double beta, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_coverage_factor_trapezoidal_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_coverage_factor_trapezoidal_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_coverage_factor_trapezoidal_f32(float p, float beta, float *out, rm_gum_error_detail *detail);
 /* Coverage probability trapezoidal. */
+/* Contract: rm_gum_coverage_probability_trapezoidal
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_coverage_probability_trapezoidal with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_coverage_probability_trapezoidal(double k, double beta, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_coverage_probability_trapezoidal_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_coverage_probability_trapezoidal_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_coverage_probability_trapezoidal_f32(float k, float beta, float *out, rm_gum_error_detail *detail);
 /* Coverage factor arcsine. */
+/* Contract: rm_gum_coverage_factor_arcsine
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_arcsine.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_coverage_factor_arcsine with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_coverage_factor_arcsine(double p, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_coverage_factor_arcsine_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_arcsine.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_coverage_factor_arcsine_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_coverage_factor_arcsine_f32(float p, float *out, rm_gum_error_detail *detail);
 /* Type b rectangular. */
+/* Contract: rm_gum_type_b_rectangular
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_rectangular.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_b_rectangular with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_b_rectangular(double half_width, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_b_rectangular_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_rectangular.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_b_rectangular_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_b_rectangular_f32(float half_width, float *out, rm_gum_error_detail *detail);
 /* Type b triangular. */
+/* Contract: rm_gum_type_b_triangular
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_triangular.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_b_triangular with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_b_triangular(double half_width, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_b_triangular_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_triangular.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_b_triangular_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_b_triangular_f32(float half_width, float *out, rm_gum_error_detail *detail);
 /* Type b arcsine. */
+/* Contract: rm_gum_type_b_arcsine
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_arcsine.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_b_arcsine with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_b_arcsine(double half_width, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_b_arcsine_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_arcsine.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_b_arcsine_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_b_arcsine_f32(float half_width, float *out, rm_gum_error_detail *detail);
 /* Type b trapezoidal. */
+/* Contract: rm_gum_type_b_trapezoidal
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_b_trapezoidal with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_b_trapezoidal(double half_width, double beta, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_b_trapezoidal_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_b_trapezoidal_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_b_trapezoidal_f32(float half_width, float beta, float *out, rm_gum_error_detail *detail);
 /* Type b curvilinear trapezoidal. */
+/* Contract: rm_gum_type_b_curvilinear_trapezoidal
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_curvilinear_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_b_curvilinear_trapezoidal with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_b_curvilinear_trapezoidal(double half_width, double d, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_b_curvilinear_trapezoidal_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_curvilinear_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_b_curvilinear_trapezoidal_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_b_curvilinear_trapezoidal_f32(float half_width, float d, float *out, rm_gum_error_detail *detail);
 /* Relative uncertainty power model. */
+/* Contract: rm_gum_relative_uncertainty_power_model
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.relative_uncertainty_power_model.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_relative_uncertainty_power_model with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_relative_uncertainty_power_model(const double *p, size_t p_len, const double *x, size_t x_len, const double *u, size_t u_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_relative_uncertainty_power_model_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.relative_uncertainty_power_model.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_relative_uncertainty_power_model_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_relative_uncertainty_power_model_f32(const float *p, size_t p_len, const float *x, size_t x_len, const float *u, size_t u_len, float *out, rm_gum_error_detail *detail);
 /* Type a covariance of means. */
+/* Contract: rm_gum_type_a_covariance_of_means
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_covariance_of_means.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_a_covariance_of_means with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_a_covariance_of_means(const double *x, size_t x_len, const double *y, size_t y_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_a_covariance_of_means_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_covariance_of_means.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_a_covariance_of_means_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_a_covariance_of_means_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *out, rm_gum_error_detail *detail);
 /* Type a correlation. */
+/* Contract: rm_gum_type_a_correlation
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_correlation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_a_correlation with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_a_correlation(const double *x, size_t x_len, const double *y, size_t y_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_a_correlation_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_correlation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_a_correlation_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_a_correlation_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *out, rm_gum_error_detail *detail);
 /* Coverage region probability; delegates to the core. */
+/* Contract: rm_gum_coverage_region_probability
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_probability.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/coverage_region.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_coverage_region_probability with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_coverage_region_probability(double k, uint32_t m, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_coverage_region_probability_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_probability.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/coverage_region.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_coverage_region_probability_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_coverage_region_probability_f32(float k, uint32_t m, float *out, rm_gum_error_detail *detail);
 /* Coverage region factor; delegates to the core. */
+/* Contract: rm_gum_coverage_region_factor
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_factor.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/coverage_region.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_coverage_region_factor with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_coverage_region_factor(double p, uint32_t m, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_coverage_region_factor_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_factor.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/coverage_region.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_coverage_region_factor_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_coverage_region_factor_f32(float p, uint32_t m, float *out, rm_gum_error_detail *detail);
 /* Uncertainty contributions; delegates to the core. */
+/* Contract: rm_gum_uncertainty_contributions
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_contributions.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_uncertainty_contributions with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_uncertainty_contributions(const double *c, size_t c_len, const double *u, size_t u_len, double *contributions, size_t contributions_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_uncertainty_contributions_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_contributions.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_uncertainty_contributions_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_uncertainty_contributions_f32(const float *c, size_t c_len, const float *u, size_t u_len, float *contributions, size_t contributions_len, float *out, rm_gum_error_detail *detail);
 /* Contribution shares; delegates to the core. */
+/* Contract: rm_gum_contribution_shares
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.contribution_shares.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_contribution_shares with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_contribution_shares(const double *c, size_t c_len, const double *u, size_t u_len, double *contributions, size_t contributions_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_contribution_shares_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.contribution_shares.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_contribution_shares_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_contribution_shares_f32(const float *c, size_t c_len, const float *u, size_t u_len, float *contributions, size_t contributions_len, float *out, rm_gum_error_detail *detail);
 /* Output covariance; delegates to the core. */
+/* Contract: rm_gum_output_covariance
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_covariance.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/multivariate.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_output_covariance with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_output_covariance(const double *c, size_t c_len, size_t m, const double *v, size_t v_len, double *covariance, size_t covariance_len, uint32_t *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_output_covariance_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_covariance.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/multivariate.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_output_covariance_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_output_covariance_f32(const float *c, size_t c_len, size_t m, const float *v, size_t v_len, float *covariance, size_t covariance_len, uint32_t *out, rm_gum_error_detail *detail);
 /* Output correlation; delegates to the core. */
+/* Contract: rm_gum_output_correlation
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_correlation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/multivariate.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_output_correlation with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_output_correlation(const double *u_y, size_t u_y_len, size_t m, double *correlation, size_t correlation_len, uint32_t *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_output_correlation_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_correlation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/multivariate.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_output_correlation_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_output_correlation_f32(const float *u_y, size_t u_y_len, size_t m, float *correlation, size_t correlation_len, uint32_t *out, rm_gum_error_detail *detail);
 /* Type a evaluation; delegates to the core. */
+/* Contract: rm_gum_type_a_evaluation
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_evaluation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_a_evaluation with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_a_evaluation(const double *values, size_t values_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_a_evaluation_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_evaluation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_type_a_evaluation_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_type_a_evaluation_f32(const float *values, size_t values_len, float *out, rm_gum_error_detail *detail);
 /* Gum validation; delegates to the core. */
+/* Contract: rm_gum_gum_validation
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.gum_validation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/gum_validation.yaml`.
+ * Precision: Computes `d_low`, `d_high` and the comparison in `T`; the numerical tolerance `delta` is computed in f64 and rounded to `T` once.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_gum_validation with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_gum_validation(double y, double u_expanded, double low, double high, double u_mc, uint32_t significant_digits, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_gum_validation_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.gum_validation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/gum_validation.yaml`.
+ * Precision: Computes `d_low`, `d_high` and the comparison in `T`; the numerical tolerance `delta` is computed in f64 and rounded to `T` once.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_gum_validation_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_gum_validation_f32(float y, float u_expanded, float low, float high, float u_mc, uint32_t significant_digits, float *out, rm_gum_error_detail *detail);
 /* Mc multivariate summary; delegates to the core. */
+/* Contract: rm_gum_mc_multivariate_summary
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_multivariate_summary.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/mc_multivariate.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_mc_multivariate_summary with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_mc_multivariate_summary(const double *values, size_t values_len, size_t m, double *estimate, size_t estimate_len, double *covariance, size_t covariance_len, uint32_t *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_mc_multivariate_summary_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_multivariate_summary.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/mc_multivariate.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_mc_multivariate_summary_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_mc_multivariate_summary_f32(const float *values, size_t values_len, size_t m, float *estimate, size_t estimate_len, float *covariance, size_t covariance_len, uint32_t *out, rm_gum_error_detail *detail);
 /* Mc coverage region factor; delegates to the core. */
+/* Contract: rm_gum_mc_coverage_region_factor
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_coverage_region_factor.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/mc_multivariate.yaml`.
+ * Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_mc_coverage_region_factor with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_mc_coverage_region_factor(const double *values, size_t values_len, size_t m, const double *estimate, size_t estimate_len, const double *covariance, size_t covariance_len, double p, double *work, size_t work_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_mc_coverage_region_factor_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_coverage_region_factor.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/mc_multivariate.yaml`.
+ * Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_mc_coverage_region_factor_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_mc_coverage_region_factor_f32(const float *values, size_t values_len, size_t m, const float *estimate, size_t estimate_len, const float *covariance, size_t covariance_len, float p, float *work, size_t work_len, float *out, rm_gum_error_detail *detail);
 /* Second order standard uncertainty; delegates to the core. */
+/* Contract: rm_gum_second_order_standard_uncertainty
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/second_order/fn.second_order_standard_uncertainty.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/second_order.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_second_order_standard_uncertainty with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_second_order_standard_uncertainty(rm_gum_taylor_fn model, void *model_ctx, const double *x, size_t x_len, const double *u, size_t u_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_second_order_standard_uncertainty_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/second_order/fn.second_order_standard_uncertainty.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/second_order.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_second_order_standard_uncertainty_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_second_order_standard_uncertainty_f32(rm_gum_taylor_fn_f32 model, void *model_ctx, const float *x, size_t x_len, const float *u, size_t u_len, float *out, rm_gum_error_detail *detail);
 /* Uncertainty budget; delegates to the core. */
+/* Contract: rm_gum_uncertainty_budget
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_budget.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/budget.yaml`.
+ * Precision: Computes in `T`, except the coverage factor from [`student_t_quantile`](crate::student_t::student_t_quantile), which computes in f64 and rounds once to `T`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_uncertainty_budget with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_uncertainty_budget(rm_gum_taylor_fn model, void *model_ctx, const double *x, size_t x_len, const double *u, size_t u_len, const double *nu, size_t nu_len, const double *r, size_t r_len, double p, double *c, size_t c_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_uncertainty_budget_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_budget.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/budget.yaml`.
+ * Precision: Computes in `T`, except the coverage factor from [`student_t_quantile`](crate::student_t::student_t_quantile), which computes in f64 and rounds once to `T`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_uncertainty_budget_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_uncertainty_budget_f32(rm_gum_taylor_fn_f32 model, void *model_ctx, const float *x, size_t x_len, const float *u, size_t u_len, const float *nu, size_t nu_len, const float *r, size_t r_len, float p, float *c, size_t c_len, float *out, rm_gum_error_detail *detail);
 /* Monte carlo fixed correlated; delegates to the core. */
+/* Contract: rm_gum_monte_carlo_fixed_correlated
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed_correlated.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/mc_correlated.yaml`.
+ * Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_monte_carlo_fixed_correlated with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_monte_carlo_fixed_correlated(rm_gum_model_fn model, void *model_ctx, const double *mean, size_t mean_len, const double *v, size_t v_len, rm_gum_random_fn rng, void *rng_ctx, double p, double *work, size_t work_len, double *values, size_t values_len, rm_gum_mc_summary_values *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_monte_carlo_fixed_correlated_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed_correlated.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/mc_correlated.yaml`.
+ * Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: capi/tests/sverif_runtime.c calls rm_gum_monte_carlo_fixed_correlated_f32 with valid inputs and checks success.
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_monte_carlo_fixed_correlated_f32(rm_gum_model_fn_f32 model, void *model_ctx, const float *mean, size_t mean_len, const float *v, size_t v_len, rm_gum_random_fn rng, void *rng_ctx, float p, float *work, size_t work_len, float *values, size_t values_len, rm_gum_mc_summary_values_f32 *out, rm_gum_error_detail *detail);
 /* Probability that the true value is inside the tolerance; NaN limit means absent. */
+/* Binding contract: rm_gum_conformity_probability
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_conformity_probability(double y, double u, double nu, double lower, double upper, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_conformity_probability_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_conformity_probability_f32(float y, float u, float nu, float lower, float upper, float *out, rm_gum_error_detail *detail);
 /* Probability that the true value is outside the tolerance; NaN limit means absent. */
+/* Binding contract: rm_gum_nonconformance_probability
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_nonconformance_probability(double y, double u, double nu, double lower, double upper, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_nonconformance_probability_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_nonconformance_probability_f32(float y, float u, float nu, float lower, float upper, float *out, rm_gum_error_detail *detail);
 /* Acceptance limits for a minimum conformity probability; out holds lower and upper. */
+/* Binding contract: rm_gum_acceptance_limits
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_acceptance_limits(double lower, double upper, double u, double min_probability, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_acceptance_limits_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_acceptance_limits_f32(float lower, float upper, float u, float min_probability, float *out, rm_gum_error_detail *detail);
 /* Simple guard band width. */
+/* Binding contract: rm_gum_guard_band_simple
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_guard_band_simple(double expanded_uncertainty, double multiplier, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_guard_band_simple_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_guard_band_simple_f32(float expanded_uncertainty, float multiplier, float *out, rm_gum_error_detail *detail);
 /* Acceptance limits from a guard band; out holds lower and upper. */
+/* Binding contract: rm_gum_acceptance_limits_guarded
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_acceptance_limits_guarded(double lower, double upper, double w, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_acceptance_limits_guarded_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_acceptance_limits_guarded_f32(float lower, float upper, float w, float *out, rm_gum_error_detail *detail);
 /* Conformity decision; rule 0 simple acceptance, 1 guard band (parameter w), 2 minimum probability (parameter p). Decision 0 accept, 1 reject. */
+/* Binding contract: rm_gum_conformity_decision
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_conformity_decision(double y, double u, double lower, double upper, int32_t rule, double parameter, int32_t *out_decision, double *out_probability, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_conformity_decision_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_conformity_decision_f32(float y, float u, float lower, float upper, int32_t rule, float parameter, int32_t *out_decision, float *out_probability, rm_gum_error_detail *detail);
 /* Measurement capability index. */
+/* Binding contract: rm_gum_measurement_capability_index
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_measurement_capability_index(double lower, double upper, double u, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_measurement_capability_index_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_measurement_capability_index_f32(float lower, float upper, float u, float *out, rm_gum_error_detail *detail);
 /* Test uncertainty ratio. */
+/* Binding contract: rm_gum_test_uncertainty_ratio
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_test_uncertainty_ratio(double lower, double upper, double expanded_uncertainty, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_test_uncertainty_ratio_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_test_uncertainty_ratio_f32(float lower, float upper, float expanded_uncertainty, float *out, rm_gum_error_detail *detail);
 /* Consumer risk; NaN limit means absent. */
+/* Binding contract: rm_gum_consumer_risk
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_consumer_risk(double y0, double u0, double lower, double upper, double a_lower, double a_upper, double u_m, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_consumer_risk_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_consumer_risk_f32(float y0, float u0, float lower, float upper, float a_lower, float a_upper, float u_m, float *out, rm_gum_error_detail *detail);
 /* Producer risk; NaN limit means absent. */
+/* Binding contract: rm_gum_producer_risk
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_producer_risk(double y0, double u0, double lower, double upper, double a_lower, double a_upper, double u_m, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_producer_risk_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_producer_risk_f32(float y0, float u0, float lower, float upper, float a_lower, float a_upper, float u_m, float *out, rm_gum_error_detail *detail);
 /* En number from expanded uncertainties. */
+/* Binding contract: rm_gum_en_number
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_en_number(double x, double expanded_u_x, double x_ref, double expanded_u_ref, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_en_number_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_en_number_f32(float x, float expanded_u_x, float x_ref, float expanded_u_ref, float *out, rm_gum_error_detail *detail);
 /* Zeta score. */
+/* Binding contract: rm_gum_zeta_score
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_zeta_score(double x, double u_x, double x_ref, double u_ref, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_zeta_score_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_zeta_score_f32(float x, float u_x, float x_ref, float u_ref, float *out, rm_gum_error_detail *detail);
 /* Z score. */
+/* Binding contract: rm_gum_z_score
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_z_score(double x, double assigned, double sigma_pt, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_z_score_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_z_score_f32(float x, float assigned, float sigma_pt, float *out, rm_gum_error_detail *detail);
 /* Z prime score. */
+/* Binding contract: rm_gum_z_prime_score
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_z_prime_score(double x, double assigned, double sigma_pt, double u_assigned, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_z_prime_score_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_z_prime_score_f32(float x, float assigned, float sigma_pt, float u_assigned, float *out, rm_gum_error_detail *detail);
 /* Withdrawn: no clear free source, see docs/WITHDRAWN.md; every call returns the error `no value`. Score class; kind 0 En, 1 zeta, 2 z, 3 z prime; out 0 satisfactory, 1 questionable, 2 unsatisfactory. */
+/* Binding contract: rm_gum_score_class
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_score_class(double score, int32_t kind, int32_t *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_score_class_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_score_class_f32(float score, int32_t kind, int32_t *out, rm_gum_error_detail *detail);
 /* Degree of equivalence; out holds d, `u_d` and 2 `u_d`. */
+/* Binding contract: rm_gum_degree_of_equivalence
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_degree_of_equivalence(double x, double u_x, double x_ref, double u_ref, double covariance, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_degree_of_equivalence_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_degree_of_equivalence_f32(float x, float u_x, float x_ref, float u_ref, float covariance, float *out, rm_gum_error_detail *detail);
 /* Pairwise degree of equivalence; out holds d, `u_d` and 2 `u_d`. */
+/* Binding contract: rm_gum_pairwise_degree_of_equivalence
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_pairwise_degree_of_equivalence(double x_i, double u_i, double x_j, double u_j, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_pairwise_degree_of_equivalence_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_pairwise_degree_of_equivalence_f32(float x_i, float u_i, float x_j, float u_j, float *out, rm_gum_error_detail *detail);
 /* Degree of equivalence to the weighted mean; out holds d, `u_d` and 2 `u_d`. */
+/* Binding contract: rm_gum_degree_of_equivalence_to_weighted_mean
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_degree_of_equivalence_to_weighted_mean(const double *values, size_t values_len, const double *uncertainties, size_t uncertainties_len, size_t i, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_degree_of_equivalence_to_weighted_mean_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_degree_of_equivalence_to_weighted_mean_f32(const float *values, size_t values_len, const float *uncertainties, size_t uncertainties_len, size_t i, float *out, rm_gum_error_detail *detail);
 /* Consistency chi square; out holds chi square, degrees of freedom and p. */
+/* Binding contract: rm_gum_consistency_chi_square
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_consistency_chi_square(const double *values, size_t values_len, const double *uncertainties, size_t uncertainties_len, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_consistency_chi_square_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_consistency_chi_square_f32(const float *values, size_t values_len, const float *uncertainties, size_t uncertainties_len, float *out, rm_gum_error_detail *detail);
 /* DerSimonian-Laird consensus; out holds mean, its uncertainty and tau squared. */
+/* Binding contract: rm_gum_consensus_dersimonian_laird
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_consensus_dersimonian_laird(const double *values, size_t values_len, const double *uncertainties, size_t uncertainties_len, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_consensus_dersimonian_laird_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_consensus_dersimonian_laird_f32(const float *values, size_t values_len, const float *uncertainties, size_t uncertainties_len, float *out, rm_gum_error_detail *detail);
 /* Mandel-Paule consensus; out holds mean, its uncertainty and tau squared. */
+/* Binding contract: rm_gum_consensus_mandel_paule
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_consensus_mandel_paule(const double *values, size_t values_len, const double *uncertainties, size_t uncertainties_len, double *out, rm_gum_error_detail *detail);
+/* Binding contract: rm_gum_consensus_mandel_paule_f32
+ * Units: Dimensionless status classification or static version/name text.
+ * Domain/mutation/errors: error_kind accepts every encoded status, extracts low byte; error_kind_name maps unknown kinds to unknown_error. version takes no input. No mutation, allocation or failure; returned strings are static NUL-terminated UTF-8.
+ * Citation: project-defined ABI; source: capi/src/lib.rs; locator: declaration; read: direct.
+ * Precision: Exact integers/text; numeric fields and callbacks use declared double or float (f32 suffix).
+ * Example: capi/tests/sverif_runtime.c (both precisions, callbacks and caller buffers).
+ */
 int32_t rm_gum_consensus_mandel_paule_f32(const float *values, size_t values_len, const float *uncertainties, size_t uncertainties_len, float *out, rm_gum_error_detail *detail);
 typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
 int32_t rm_gum_en_number_ratio(rm_ratio x, rm_ratio expanded_u_x, rm_ratio x_ref, rm_ratio expanded_u_ref, double *out, rm_gum_error_detail *detail);

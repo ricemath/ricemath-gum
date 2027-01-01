@@ -48,6 +48,9 @@ use crate::{Error, Float};
 /// Standardize first: `z = (value - mean) / standard_deviation`.
 /// For an upper tail call `normal_cdf(-z)`; `1 - normal_cdf(z)` loses accuracy.
 ///
+/// # Validation order
+/// Checks `z` for NaN; both infinities are accepted. No shared state is changed.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `z` when `z` is NaN.
@@ -105,6 +108,9 @@ pub fn normal_cdf<T: Float>(z: T) -> Result<T, Error> {
 /// `p` is finite in `(0, 1)`; the result is dimensionless. `f32` and `f64` are supported.
 /// For 95 % two-sided, `p` is 0.975, not 0.95.
 /// In `f32`, a `p` very near 1 can round to 1 and fail; use the lower tail and negate.
+///
+/// # Validation order
+/// Checks finite `p` strictly inside `(0, 1)` before iteration. No shared state is changed.
 ///
 /// # Errors
 ///

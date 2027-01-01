@@ -26,6 +26,20 @@ use crate::float::Float;
 
 /// Type A evaluation of repeated observations, in their original measurement unit.
 ///
+/// # Units
+/// Mean, standard deviation and standard uncertainty use the observation unit;
+/// degrees of freedom are dimensionless.
+/// # Domain
+/// Successful evaluations return finite fields, nonnegative deviations and positive
+/// degrees of freedom. Public-field construction accepts any values without validation.
+/// # Examples
+/// ```
+/// let a: ricemath_gum::summary::TypeA<f64> =
+///     ricemath_gum::summary::type_a_evaluation(&[1.0, 3.0])?;
+/// assert_eq!(a.mean.to_bits(), 2.0_f64.to_bits());
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+///
 /// # Citation
 /// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
 /// `spec/type_a.yaml`.
@@ -34,18 +48,38 @@ use crate::float::Float;
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TypeA<T> {
     /// Arithmetic mean of the observations.
+    /// Contract: [`TypeA`]; units/domain/mutation, [citation][TypeA#citation], [precision][TypeA#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::summary::TypeA<f64>| record.mean;
+    /// ```
     pub mean: T,
     /// Unbiased sample standard deviation.
+    /// Contract: [`TypeA`]; units/domain/mutation, [citation][TypeA#citation], [precision][TypeA#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::summary::TypeA<f64>| record.standard_deviation;
+    /// ```
     pub standard_deviation: T,
     /// Standard deviation of the mean.
+    /// Contract: [`TypeA`]; units/domain/mutation, [citation][TypeA#citation], [precision][TypeA#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::summary::TypeA<f64>| record.standard_uncertainty;
+    /// ```
     pub standard_uncertainty: T,
     /// Number of observations minus one, dimensionless.
+    /// Contract: [`TypeA`]; units/domain/mutation, [citation][TypeA#citation], [precision][TypeA#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::summary::TypeA<f64>| record.degrees_of_freedom;
+    /// ```
     pub degrees_of_freedom: T,
 }
 
 /// Evaluate repeated observations with compensated mean and squared-deviation sums.
 /// # Usage
 /// Supply at least two finite observations in the same unit. Order is preserved.
+/// # Validation order
+/// Checks `values` count first (two through `u32::MAX`), then finite entries.
+/// Shared observations are unchanged.
+///
 /// # Errors
 /// [`Error::InvalidInput`] names `values` for fewer than two observations, nonfinite
 /// entries, or a count above `u32::MAX`. Nonfinite arithmetic gives [`Error::NoValue`].
@@ -70,6 +104,10 @@ pub fn type_a_evaluation<T: Float>(values: &[T]) -> Result<TypeA<T>, Error> {
 /// Covariance of the means of paired observations, in the product of their units.
 /// # Usage
 /// Supply equally sized slices of at least two finite, paired observations.
+/// # Validation order
+/// Checks `x` count and finiteness, then `y` length and finiteness.
+/// Shared observations are unchanged.
+///
 /// # Errors
 /// [`Error::InvalidInput`] names `x` for its count or nonfinite entries, then `y`
 /// for a different length or nonfinite entries. Nonfinite arithmetic gives [`Error::NoValue`].
@@ -96,6 +134,10 @@ pub fn type_a_covariance_of_means<T: Float>(x: &[T], y: &[T]) -> Result<T, Error
 /// Dimensionless correlation of the means of paired observations.
 /// # Usage
 /// Supply paired finite observations with nonzero uncertainties; clamp rounding to `[-1, 1]`.
+/// # Validation order
+/// Checks `x` count and finiteness, then `y` length and finiteness.
+/// Zero uncertainty gives `NoValue`; shared observations are unchanged.
+///
 /// # Errors
 /// Inputs are checked in order, as for [`type_a_covariance_of_means`]. A zero
 /// uncertainty or nonfinite arithmetic gives [`Error::NoValue`].
@@ -126,8 +168,13 @@ pub fn type_a_correlation<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     Ok(r.max(-T::ONE).min(T::ONE))
 }
 
+/// Check the logical count separately from storage, so its limit needs no huge buffer.
+fn checked_count(name: &'static str, count: usize, reason: &'static str) -> Result<u32, Error> {
+    u32::try_from(count).map_err(|_| invalid(name, reason))
+}
+
 fn observation_count<T: Float>(name: &'static str, x: &[T]) -> Result<u32, Error> {
-    let n = u32::try_from(x.len()).map_err(|_| invalid(name, "too many observations"))?;
+    let n = checked_count(name, x.len(), "too many observations")?;
     if n < 2 {
         return Err(invalid(name, "at least two observations required"));
     }
@@ -163,6 +210,19 @@ fn covariance_of_means<T: Float>(x: &[T], y: &[T], mx: T, my: T, n: u32) -> Resu
 
 /// The estimate, the standard uncertainty and the two coverage intervals of Monte Carlo values.
 ///
+/// # Units
+/// All fields have the unit of the model output.
+/// # Domain
+/// Successful summaries have finite fields, nonnegative standard uncertainty and ordered
+/// endpoints in each interval. Direct construction does not enforce these conditions.
+/// # Examples
+/// ```
+/// let mut values = [1.0_f64, 2.0, 3.0, 4.0];
+/// let summary: ricemath_gum::McSummary<f64> = ricemath_gum::mc_summary(&mut values, 0.5)?;
+/// assert_eq!(summary.mean.to_bits(), 2.5_f64.to_bits());
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+///
 /// # Citation
 /// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
 /// spec are in `spec/summary.yaml`.
@@ -171,16 +231,40 @@ fn covariance_of_means<T: Float>(x: &[T], y: &[T], mx: T, my: T, n: u32) -> Resu
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct McSummary<T> {
     /// The arithmetic mean of the model values (the estimate).
+    /// Contract: [`McSummary`]; units/domain/mutation, [citation][McSummary#citation], [precision][McSummary#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::summary::McSummary<f64>| record.mean;
+    /// ```
     pub mean: T,
     /// The standard uncertainty, the square root of the unbiased sample variance.
+    /// Contract: [`McSummary`]; units/domain/mutation, [citation][McSummary#citation], [precision][McSummary#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::summary::McSummary<f64>| record.standard_uncertainty;
+    /// ```
     pub standard_uncertainty: T,
     /// The low end of the probabilistically symmetric coverage interval.
+    /// Contract: [`McSummary`]; units/domain/mutation, [citation][McSummary#citation], [precision][McSummary#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::summary::McSummary<f64>| record.symmetric_low;
+    /// ```
     pub symmetric_low: T,
     /// The high end of the probabilistically symmetric coverage interval.
+    /// Contract: [`McSummary`]; units/domain/mutation, [citation][McSummary#citation], [precision][McSummary#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::summary::McSummary<f64>| record.symmetric_high;
+    /// ```
     pub symmetric_high: T,
     /// The low end of the shortest coverage interval.
+    /// Contract: [`McSummary`]; units/domain/mutation, [citation][McSummary#citation], [precision][McSummary#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::summary::McSummary<f64>| record.shortest_low;
+    /// ```
     pub shortest_low: T,
     /// The high end of the shortest coverage interval.
+    /// Contract: [`McSummary`]; units/domain/mutation, [citation][McSummary#citation], [precision][McSummary#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::summary::McSummary<f64>| record.shortest_high;
+    /// ```
     pub shortest_high: T,
 }
 
@@ -198,6 +282,11 @@ pub struct McSummary<T> {
 /// have that unit. The slice is sorted ascending in place: its original order is lost.
 /// Interval ends are sampled values, without interpolation; too few values for `p` fail.
 /// The mean and standard uncertainty use compensated sums as the module doc states.
+///
+/// # Validation order
+/// Checks finite `values`, then finite `p` in `(0, 1)`, then the u32 count
+/// and interval ranks. Sorting occurs after these checks. Arithmetic errors can leave
+/// the values sorted; input/rank errors leave them unchanged.
 ///
 /// # Errors
 ///
@@ -238,7 +327,7 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
         return Err(invalid("p", "must be finite and in (0, 1)"));
     }
-    let m = u32::try_from(values.len()).map_err(|_| invalid("values", "too many values"))?;
+    let m = checked_count("values", values.len(), "too many values")?;
     let (q, r) = coverage_counts(m, p.to_f64())?;
     values.sort_unstable_by(total_order);
     let mean = value(compensated_sum(values.iter().copied()) / T::from_u32(m))?;
@@ -267,6 +356,18 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
 
 /// The comparison of a GUM coverage interval `y -+ U` with a Monte Carlo coverage interval.
 ///
+/// # Units
+/// Endpoint differences and numerical tolerance have the output unit; `passed` is a boolean.
+/// # Domain
+/// Successful results have finite nonnegative differences and a finite nonnegative tolerance.
+/// `passed` means both differences are at most that tolerance. Direct construction is unchecked.
+/// # Examples
+/// ```
+/// let v = ricemath_gum::summary::gum_validation(2.0_f64, 1.0, 1.0, 3.0, 1.0, 1)?;
+/// assert!(v.passed);
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+///
 /// # Citation
 /// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
 /// spec are in `spec/gum_validation.yaml`.
@@ -275,12 +376,28 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct GumValidation<T> {
     /// `|y - U - low|`, the difference of the low ends.
+    /// Contract: [`GumValidation`]; units/domain/mutation, [citation][GumValidation#citation], [precision][GumValidation#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::summary::GumValidation<f64>| record.d_low;
+    /// ```
     pub d_low: T,
     /// `|y + U - high|`, the difference of the high ends.
+    /// Contract: [`GumValidation`]; units/domain/mutation, [citation][GumValidation#citation], [precision][GumValidation#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::summary::GumValidation<f64>| record.d_high;
+    /// ```
     pub d_high: T,
     /// The numerical tolerance of the Monte Carlo standard uncertainty.
+    /// Contract: [`GumValidation`]; units/domain/mutation, [citation][GumValidation#citation], [precision][GumValidation#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::summary::GumValidation<f64>| record.delta;
+    /// ```
     pub delta: T,
     /// True when both differences are at most `delta`.
+    /// Contract: [`GumValidation`]; units/domain/mutation, [citation][GumValidation#citation], [precision][GumValidation#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::summary::GumValidation<f64>| record.passed;
+    /// ```
     pub passed: bool,
 }
 
@@ -299,6 +416,11 @@ pub struct GumValidation<T> {
 /// # See also
 /// - [`mc_summary`] gives the Monte Carlo interval and standard uncertainty.
 /// - [`expanded_uncertainty`](crate::expanded_uncertainty) gives `u_expanded`.
+/// # Validation order
+/// Checks `y`, `u_expanded`, `low`, `high`, `u_mc`, then `significant_digits`.
+/// Endpoints and estimates must be finite, uncertainties have the stated nonnegative/positive
+/// ranges, and digits are in `1..=6`. No shared state is changed.
+///
 /// # Errors
 /// First invalid input gives [`Error::InvalidInput`]: `y`, `low` finite; `u_expanded`
 /// finite and nonnegative; `high` finite and >= `low`; `u_mc` finite and positive;
@@ -490,6 +612,11 @@ fn compensated_sum<T: Float>(values: impl Iterator<Item = T>) -> T {
 /// Estimates and unbiased covariance of row-major Monte Carlo output trials.
 /// # Usage
 /// `m` outputs; buffers have lengths `m` and `m * m`.
+/// # Validation order
+/// Checks finite `values`, `m` (positive and dividing the value count), trial count,
+/// `estimate` length, then `covariance` length. Outputs use the quantity units and
+/// their products; arithmetic errors can leave earlier output entries written.
+///
 /// # Errors
 /// Checks run in this order; the first failure is returned and names its argument:
 /// `values` holds a nonfinite entry (`InvalidInput`, name `values`); `m` is zero or does not
@@ -537,6 +664,12 @@ pub fn mc_multivariate_summary<T: Float>(
 /// # Usage
 /// Row-major trials, estimate, covariance, `0 < p < 1`, and `m*m + M` scratch entries.
 /// Returns distance at rank `floor(p M + 1/2)`; zero rank is invalid `values`.
+/// # Validation order
+/// Checks finite `values`, dimension/trial counts, `estimate` length and finiteness,
+/// `covariance` length and finiteness, `p` in `(0, 1)`, then `work` capacity.
+/// The factor is dimensionless; estimates have output units and covariance has their
+/// products. Factorization or distance errors may leave work changed.
+///
 /// # Errors
 /// Checks run in this order; the first failure is returned and names its argument:
 /// `values` holds a nonfinite entry (`InvalidInput`, name `values`); `m` is zero or does not
@@ -627,7 +760,7 @@ fn multivariate_shape<T: Float>(values: &[T], m: usize) -> Result<(u32, usize), 
     if m == 0 || values.len() % m != 0 {
         return Err(invalid("m", "must be positive and divide values.len()"));
     }
-    let n = u32::try_from(values.len() / m).map_err(|_| invalid("values", "too many trials"))?;
+    let n = checked_count("values", values.len() / m, "too many trials")?;
     if n < 2 {
         return Err(invalid("values", "at least two trials required"));
     }
@@ -688,6 +821,35 @@ mod mutant_tests {
         );
         for (m, p) in [(4, 0.0), (4, 1.0), (4, 2.0), (0, 0.5)] {
             assert!(coverage_counts(m, p).is_err(), "m={m}, p={p}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod count_guard_tests {
+    use super::*;
+
+    /// Given a count above u32, when validated, then the declared field and reason survive.
+    #[test]
+    fn oversized_count_without_large_buffers() {
+        let Ok(limit) = usize::try_from(u32::MAX) else {
+            return;
+        };
+        assert_eq!(
+            checked_count("x", limit, "too many observations").unwrap(),
+            u32::MAX
+        );
+        let Some(above) = limit.checked_add(1) else {
+            return;
+        };
+        for (name, reason) in [
+            ("x", "too many observations"),
+            ("values", "too many values"),
+            ("values", "too many trials"),
+        ] {
+            assert!(matches!(checked_count(name, above, reason),
+                Err(Error::InvalidInput { name: field, reason: detail })
+                if field == name && detail == reason));
         }
     }
 }

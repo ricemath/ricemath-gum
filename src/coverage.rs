@@ -52,6 +52,10 @@ fn check_beta<T: Float>(beta: T) -> Result<(), Error> {
 /// `p` is the central probability; `beta` is top/base half-width in `[0, 1]`.
 /// The standard uncertainty is `sqrt((1 + beta^2) / 6)`.
 ///
+/// # Validation order
+/// Checks finite `p` in `(0, 1)`, then finite `beta` in `[0, 1]`.
+/// No shared state is changed.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for nonfinite `p` or `p` outside `(0, 1)`,
@@ -101,6 +105,10 @@ pub fn coverage_factor_trapezoidal<T: Float>(p: T, beta: T) -> Result<T, Error> 
 /// Supply a nonnegative factor `k` and top/base half-width `beta` in `[0, 1]`.
 /// Factors at or beyond the support, including positive infinity, give one.
 ///
+/// # Validation order
+/// Checks nonnegative, non-NaN `k` (positive infinity accepted), then finite
+/// `beta` in `[0, 1]`. No shared state is changed.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for NaN or negative `k`, then for nonfinite
@@ -145,6 +153,9 @@ pub fn coverage_probability_trapezoidal<T: Float>(k: T, beta: T) -> Result<T, Er
 /// # Usage
 ///
 /// Supply central probability `p` in `(0, 1)`; the factor is dimensionless.
+///
+/// # Validation order
+/// Checks finite `p` in `(0, 1)`. No shared state is changed.
 ///
 /// # Errors
 ///
@@ -206,6 +217,10 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
 /// `p` is in `(0, 1)`; `nu > 0` or `+inf` (normal). All are dimensionless.
 /// Pass `0.95`, not `95`. `f32` and `f64` are supported.
 /// In `f32`, a `p` very near 1 can round to 1 and fail.
+///
+/// # Validation order
+/// Checks finite `p` in `(0, 1)`, then positive `nu` (positive infinity accepted).
+/// No shared state is changed.
 ///
 /// # Errors
 ///
@@ -274,6 +289,10 @@ pub fn coverage_factor<T: Float>(p: T, nu: T) -> Result<T, Error> {
 /// Pass the standard uncertainty, not an already expanded one, and `0.95`, not `95`.
 /// `f32` and `f64` are supported.
 ///
+/// # Validation order
+/// Checks finite nonnegative `u_c`, then `p` and `nu` through [`coverage_factor`].
+/// No shared state is changed.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for invalid arguments, checked in signature
@@ -332,6 +351,10 @@ pub fn expanded_uncertainty<T: Float>(u_c: T, p: T, nu: T) -> Result<T, Error> {
 /// `k >= 0` is dimensionless (`+inf` gives 1); `nu > 0` or `+inf` (normal).
 /// Pass `k = U / u_c`, not `U`. The result is a fraction, not percent.
 /// `f32` and `f64` are supported.
+///
+/// # Validation order
+/// Checks nonnegative, non-NaN `k`, then positive `nu`. Positive infinity is
+/// accepted for either; NaN and negative infinity are rejected. No shared state is changed.
 ///
 /// # Errors
 ///
@@ -429,6 +452,10 @@ fn check_region_m(m: u32) -> Result<(), Error> {
 /// Use to find the coverage probability of a region for `m` outputs; `coverage_region_factor`
 /// is the inverse. `k` is dimensionless, the result is a fraction. `f32` and `f64` are supported.
 ///
+/// # Validation order
+/// Checks nonnegative, non-NaN `k` (positive infinity accepted), then integer
+/// `m` in `1..=100`. No shared state is changed.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] with name `k` or `m`, checked in that order, and
@@ -477,6 +504,10 @@ pub fn coverage_region_probability<T: Float>(k: T, m: u32) -> Result<T, Error> {
 ///
 /// Use for the region factor of a normal output vector; `m = 1` gives the same value as
 /// `coverage_factor(p, +inf)`. `p` is a fraction, not percent. `f32` and `f64` are supported.
+///
+/// # Validation order
+/// Checks finite `p` in `(0, 1)`, then integer `m` in `1..=100`.
+/// No shared state is changed.
 ///
 /// # Errors
 ///

@@ -64,6 +64,21 @@ use crate::summary::{McSummary, mc_summary};
 use crate::{Error, Float, Model};
 /// An adaptive run's summary, trial counts, and achieved numerical tolerance.
 ///
+/// # Units
+/// Summary fields and numerical tolerance use the model output unit; trial and batch counts
+/// are dimensionless integers.
+/// # Domain
+/// Successful adaptive runs have finite summary fields and a finite nonnegative tolerance.
+/// Counts describe the completed trials and batches. Direct construction is unchecked.
+/// # Examples
+/// ```
+/// let summary = ricemath_gum::McSummary { mean: 0.0_f64, standard_uncertainty: 1.0,
+///     symmetric_low: -2.0, symmetric_high: 2.0, shortest_low: -2.0, shortest_high: 2.0 };
+/// let result = ricemath_gum::McResult { summary, trials: 20000, batches: 2,
+///     numerical_tolerance: 0.5 };
+/// assert_eq!(result.batches, 2);
+/// ```
+///
 /// # Citation
 /// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
 /// spec are in `spec/monte_carlo.yaml`.
@@ -72,12 +87,28 @@ use crate::{Error, Float, Model};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct McResult<T> {
     /// Summary of all completed trials.
+    /// Contract: [`McResult`]; units/domain/mutation, [citation][McResult#citation], [precision][McResult#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::monte_carlo::McResult<f64>| record.summary;
+    /// ```
     pub summary: McSummary<T>,
     /// Number of completed trials.
+    /// Contract: [`McResult`]; units/domain/mutation, [citation][McResult#citation], [precision][McResult#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::monte_carlo::McResult<f64>| record.trials;
+    /// ```
     pub trials: usize,
     /// Number of completed batches.
+    /// Contract: [`McResult`]; units/domain/mutation, [citation][McResult#citation], [precision][McResult#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::monte_carlo::McResult<f64>| record.batches;
+    /// ```
     pub batches: usize,
     /// Tolerance derived from the uncertainty and requested significant digits.
+    /// Contract: [`McResult`]; units/domain/mutation, [citation][McResult#citation], [precision][McResult#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::monte_carlo::McResult<f64>| record.numerical_tolerance;
+    /// ```
     pub numerical_tolerance: T,
 }
 fn check<T: Float>(inputs: &[Distribution<T>], p: T, x: &[T]) -> Result<(), Error> {
@@ -114,6 +145,11 @@ fn trials<T: Float, M: Model<T>, R: RandomSource>(
 /// `inputs` is non-empty, `x` has its length, `p` is in `(0, 1)`; parameters use input units.
 /// You supply the random source. `f32` and `f64` are supported.
 /// Too few `values` for `p` is an error; `values` is left sorted.
+///
+/// # Validation order
+/// Checks nonempty `inputs`, `x` length, then finite `p` in `(0, 1)`.
+/// Distribution fields are validated when sampled. Model and sampling errors can leave
+/// `rng`, `x` and `values` changed; final summary checks and sorts the values.
 ///
 /// # Errors
 ///
@@ -225,6 +261,11 @@ fn cholesky<T: Float>(v: &[T], n: usize, l: &mut [T]) -> Result<(), Error> {
 /// - [`monte_carlo_adaptive`]: chooses the number of trials for independent inputs.
 /// - [`output_covariance`](crate::combine::output_covariance): first-order propagation of a
 ///   covariance matrix.
+/// # Validation order
+/// Checks `mean` (nonempty, finite), `v` (shape, finite, bitwise symmetric,
+/// nonnegative diagonal), `p` in `(0, 1)`, then `work` capacity. Cholesky and sampling
+/// follow; work, random state and generated values may change before a later error.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for an empty or nonfinite `mean`, a `v` of the wrong length,
 /// nonfinite, not symmetric or with a negative diagonal, an invalid `p`, a short `work`, or too
@@ -351,6 +392,11 @@ fn tolerance<T: Float>(values: &[T], digits: u32) -> Result<T, Error> {
 /// Use `monte_carlo_fixed` for a set trial count. Inputs and `p` follow the same rules.
 /// At least two batches of at least 10 000 trials run: size `values` for many batches.
 /// Asking for many digits can fill the buffer. `f32` and `f64` are supported.
+///
+/// # Validation order
+/// Checks nonempty `inputs`, `x` length, finite `p` in `(0, 1)`, then
+/// `significant_digits` in `1..=15`. Capacity and sampling checks follow. Errors may
+/// leave `rng`, `x` and completed `values` changed; unused value capacity is retained.
 ///
 /// # Errors
 ///
