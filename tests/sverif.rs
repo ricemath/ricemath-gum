@@ -3677,22 +3677,26 @@ fn finite_distribution_matrix<T: Float>() {
                     ),
                 };
                 check_distribution_mc_paths(law, expected);
-                let result = ricemath_gum::sample(&law, &mut rng::SplitMix64::new(17));
-                if let Some(expected) = expected {
-                    assert!(
-                        matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected),
-                        "{law:?}: {result:?}"
-                    );
-                } else {
-                    assert!(
-                        !matches!(result, Err(Error::InvalidInput { .. })),
-                        "{law:?}: {result:?}"
-                    );
-                    if let Ok(value) = result {
-                        assert!(value.is_finite(), "{law:?}: {value}");
-                    }
-                }
+                check_distribution_sample(law, expected);
             }
+        }
+    }
+}
+
+fn check_distribution_sample<T: Float>(law: Distribution<T>, expected: Option<&str>) {
+    let result = ricemath_gum::sample(&law, &mut rng::SplitMix64::new(17));
+    if let Some(expected) = expected {
+        assert!(
+            matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected),
+            "{law:?}: {result:?}"
+        );
+    } else {
+        assert!(
+            !matches!(result, Err(Error::InvalidInput { .. })),
+            "{law:?}: {result:?}"
+        );
+        if let Ok(value) = result {
+            assert!(value.is_finite(), "{law:?}: {value}");
         }
     }
 }
@@ -3865,7 +3869,7 @@ fn check_distribution_mc_paths<T: Float>(law: Distribution<T>, expected: Option<
         T::HALF,
         1,
         &mut [T::ZERO],
-        &mut vec![T::ZERO; 10_000],
+        &mut [T::ZERO; 10_000],
     );
     for result in [fixed.map(|_| ()), adaptive.map(|_| ())] {
         if let Some(expected) = expected {

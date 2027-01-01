@@ -279,7 +279,23 @@ int32_t rm_gum_effective_degrees_of_freedom(const double *c, size_t c_len, const
  */
 int32_t rm_gum_effective_degrees_of_freedom_f32(const float *c, size_t c_len, const float *u, size_t u_len, const float *nu, size_t nu_len, float *out, rm_gum_error_detail *detail);
 /* Uniform value in the open unit interval. */
+/* Contract: rm_gum_uniform_open
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.uniform_open.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_uniform_open; (C99 declaration access).
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_uniform_open(uint64_t bits, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_uniform_open_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.uniform_open.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_uniform_open_f32; (C99 declaration access).
+ * Compile: capi/tests/sverif_contracts.c.
+ */
 int32_t rm_gum_uniform_open_f32(uint64_t bits, float *out, rm_gum_error_detail *detail);
 /* Summarize values, sorting them in place; buffers retain core mutations on error. */
 /* Contract: rm_gum_mc_summary

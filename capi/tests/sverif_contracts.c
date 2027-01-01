@@ -25,6 +25,8 @@ int main(void) {
     (void)&rm_gum_combined_standard_uncertainty_covariance_f32;
     (void)&rm_gum_effective_degrees_of_freedom;
     (void)&rm_gum_effective_degrees_of_freedom_f32;
+    (void)&rm_gum_uniform_open;
+    (void)&rm_gum_uniform_open_f32;
     (void)&rm_gum_mc_summary;
     (void)&rm_gum_mc_summary_f32;
     (void)&rm_gum_sample;

@@ -7,3 +7,4 @@ Added a failing item-local C documentation contract test before changing the gen
 mw-test cannot dispatch Rust tests (unsupported --collect-only); using focused cargo test. Finite sampling cases now traverse fixed and adaptive MC with one bounded batch.
 C generator now attaches audited core domain/mutation links, truthful citation metadata and precision text separately to each original f64/f32 declaration; regenerating dependent MATLAB output.
 Finite distribution MC probes pass in 0.27 seconds. Added finite stochastic probability/digit coverage and generated compile-checked C access examples; checking full sverif target next.
+Generated contracts initially missed const uniform_open; expanded parser and regenerated. Focused suite and lint are running; no numerical production change in this continuation.
