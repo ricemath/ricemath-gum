@@ -61,7 +61,11 @@ def test_conformity_rows() -> None:
 
 
 def _plan(
-    fn: Callable[..., object], f: list[str], p: list[float], q: list[float], i: int,
+    fn: Callable[..., object],
+    f: list[str],
+    p: list[float],
+    q: list[float],
+    i: int,
 ) -> tuple[Any, ...]:
     """Give the function and the arguments of one comparison row."""
     if f[0] == "score_class":
@@ -112,5 +116,6 @@ def test_absent_limit_and_invalid_input() -> None:
     with pytest.raises(ValueError, match="rule"):
         g.decision(0.0, 0.5, -2.0, 2.0, "nope")
     assert g.conformity_probability_f32(0.0, 1.0, float("inf"), -2.0, 2.0) == pytest.approx(
-        0.9545, abs=1e-5,
+        0.9545,
+        abs=1e-5,
     )

@@ -45,6 +45,8 @@ def sequence(values: list[str]) -> str:
     """Render a tuple in a format stable under ruff format."""
     if not values:
         return "()"
+    if len(values) == 1:
+        return "(" + json.dumps(values[0]) + ",)"
     return "(\n" + "".join(f"            {json.dumps(v)},\n" for v in values) + "        )"
 
 

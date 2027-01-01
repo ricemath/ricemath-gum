@@ -33,13 +33,13 @@ def test_import_keeps_gil_off() -> None:
             sys.executable,
             "-c",
             (
-            'import sys\n'
-            'before = getattr(sys, "_is_gil_enabled", None)\n'
-            'if before is None or before():\n'
-            '    print("skip")\n'
-            '    raise SystemExit(0)\n'
-            'import pyrmathgum\n'
-            'print("off" if not sys._is_gil_enabled() else "on")\n'
+                "import sys\n"
+                'before = getattr(sys, "_is_gil_enabled", None)\n'
+                "if before is None or before():\n"
+                '    print("skip")\n'
+                "    raise SystemExit(0)\n"
+                "import pyrmathgum\n"
+                'print("off" if not sys._is_gil_enabled() else "on")\n'
             ),
         ],
         capture_output=True,

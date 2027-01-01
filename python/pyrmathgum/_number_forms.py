@@ -3,9 +3,7 @@
 
 FORMS = {
     "uncertainty_budget": (
-        (
-            "p",
-        ),
+        ("p",),
         (
             "x",
             "u",
@@ -82,9 +80,7 @@ FORMS = {
     ),
     "output_correlation": (
         (),
-        (
-            "u_y",
-        ),
+        ("u_y",),
         "-",
         1,
     ),
@@ -323,9 +319,7 @@ FORMS = {
         1,
     ),
     "coverage_factor_arcsine": (
-        (
-            "p",
-        ),
+        ("p",),
         (),
         "rounded",
         1,
@@ -359,49 +353,37 @@ FORMS = {
         1,
     ),
     "coverage_region_probability": (
-        (
-            "k",
-        ),
+        ("k",),
         (),
         "rounded",
         1,
     ),
     "coverage_region_factor": (
-        (
-            "p",
-        ),
+        ("p",),
         (),
         "rounded",
         1,
     ),
     "sensitivity_coefficients": (
         (),
-        (
-            "x",
-        ),
+        ("x",),
         "-",
         1,
     ),
     "mixed_derivatives": (
         (),
-        (
-            "x",
-        ),
+        ("x",),
         "-",
         1,
     ),
     "monte_carlo_fixed": (
-        (
-            "p",
-        ),
+        ("p",),
         (),
         "-",
         1,
     ),
     "monte_carlo_fixed_correlated": (
-        (
-            "p",
-        ),
+        ("p",),
         (
             "mean",
             "v",
@@ -410,25 +392,19 @@ FORMS = {
         1,
     ),
     "monte_carlo_adaptive": (
-        (
-            "p",
-        ),
+        ("p",),
         (),
         "-",
         1,
     ),
     "normal_cdf": (
-        (
-            "z",
-        ),
+        ("z",),
         (),
         "rounded",
         1,
     ),
     "normal_quantile": (
-        (
-            "p",
-        ),
+        ("p",),
         (),
         "rounded",
         1,
@@ -474,9 +450,7 @@ FORMS = {
     ),
     "type_a_evaluation": (
         (),
-        (
-            "values",
-        ),
+        ("values",),
         "-",
         1,
     ),
@@ -499,9 +473,7 @@ FORMS = {
         1,
     ),
     "mc_summary": (
-        (
-            "p",
-        ),
+        ("p",),
         (),
         "-",
         1,
@@ -520,16 +492,12 @@ FORMS = {
     ),
     "mc_multivariate_summary": (
         (),
-        (
-            "values",
-        ),
+        ("values",),
         "-",
         1,
     ),
     "mc_coverage_region_factor": (
-        (
-            "p",
-        ),
+        ("p",),
         (
             "values",
             "estimate",
@@ -549,33 +517,25 @@ FORMS = {
         1,
     ),
     "type_b_degrees_of_freedom": (
-        (
-            "relative_uncertainty",
-        ),
+        ("relative_uncertainty",),
         (),
         "rounded",
         1,
     ),
     "type_b_rectangular": (
-        (
-            "half_width",
-        ),
+        ("half_width",),
         (),
         "rounded",
         1,
     ),
     "type_b_triangular": (
-        (
-            "half_width",
-        ),
+        ("half_width",),
         (),
         "rounded",
         1,
     ),
     "type_b_arcsine": (
-        (
-            "half_width",
-        ),
+        ("half_width",),
         (),
         "rounded",
         1,
