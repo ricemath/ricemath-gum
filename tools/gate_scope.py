@@ -57,6 +57,11 @@ TOGETHER = re.compile(
     r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
 )
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+# Pages and text files that no language step reads; the checks that read them still run.
+PAGES = ("AGENTS.md", "README.md", "docs/")
+# A file of these places belongs to the language that its name words give.
+NAMED = ("tools/gate.d/", "tools/language_gaps", "tools/lint/")
+RUST = "@rust"  # a change only in tests/ keeps the Rust steps
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -74,6 +79,14 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith(NAMED):
+        words = set(re.split(r"[^a-z0-9]+", name.lower()))
+        found = [lang for lang, (_, _, stems) in LANGUAGES.items() if words & set(stems)]
+        return found[0] if len(found) == 1 else None
+    if name.startswith("tests/"):
+        return RUST
+    if name in PAGES or name.startswith(PAGES):
+        return ""
     return None
 
 
@@ -163,7 +176,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (language(title) not in {None, *langs} or (CORE.match(title) and RUST not in langs) or TOGETHER.search(title))
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -216,6 +229,23 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/a.rs"], {RUST}),
+            (["tests/a.rs", "perl/a.pm"], {RUST, "perl"}),
+            (["src/lib.rs", "tests/a.rs"], None),
+            (["capi/a.h", "perl/a.pm"], None),
+            (["tools/gate.d/80-perl.sh"], {"perl"}),
+            (["tools/gate.d/64-language-gate-tools.sh"], None),
+            (["tools/lint/perl-rules.toml"], {"perl"}),
+            (["tools/lint/check_lints.py"], None),
+            (["tools/language_gaps/go.txt"], {"go"}),
+            (["tools/language_gaps.txt"], None),
+            (["AGENTS.md", "docs/plan.md"], None),
+            (["README.md", "perl/a.pm"], {"perl"}),
+            (["docs/notes/x.md", "go/a.go"], {"go"}),
+            (["mystery.bin"], None),
+            (["perl/a.pm", "mystery.bin"], None),
+            (["java/a.java"], {"java"}),
+            (["kotlin/a.kt"], {"kotlin", "java"}),
         )
         if kept(files) != want
     ]
@@ -227,6 +257,11 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    text_rust = shorten(text, {RUST})[1]
+    if any(language(t) for t in text_rust) or not any(CORE.match(t) for t in shorten(text, {"go"})[1]):
+        errors.append("tests/: rust steps or binding steps are wrong")
+    if any(CORE.match(t) for t in text_rust):
+        errors.append("tests/: a Rust step is left out")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
