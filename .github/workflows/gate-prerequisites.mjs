@@ -141,11 +141,18 @@ function cranOutputCase(output, installed = false) {
 }
 
 const missingBashisms = "* checking top-level files ... WARNING\nA complete check needs the 'checkbashisms' script.\n\n";
+const bashismsReference = 'See section ‘Configure and cleanup’ in the ‘Writing R Extensions’\nmanual.\n';
+const completeBashismsWarning = missingBashisms.trimEnd() + '\n' + bashismsReference;
 for (const [name, output, installed, status] of [
   ['clean check', '* checking top-level files ... OK\nStatus: OK\n', false, 0],
   ['absent checkbashisms warning', `${missingBashisms}* DONE\nStatus: 1 WARNING\n`, false, 0],
   ['absent checkbashisms warning with note', `${missingBashisms}* checking installed package size ... NOTE\n  installed size is reported here\n* DONE\n\nStatus: 1 WARNING, 1 NOTE\nSee\n  the check output for details.\n`, false, 0],
-  ['absent checkbashisms warning with wrapped summary', `${missingBashisms}* DONE\n\nStatus: 1 WARNING, 1 NOTE\nSee\n\n`, false, 0],
+  ['complete absent checkbashisms warning', `${completeBashismsWarning}* DONE\nStatus: 1 WARNING, 1 NOTE\n`, false, 0],
+  ['installed checkbashisms with reference', completeBashismsWarning, true, 1],
+  ['extra warning after reference', `${completeBashismsWarning}Unexpected warning.\n`, false, 1],
+  ['incomplete manual reference', missingBashisms.trimEnd() + '\n' + bashismsReference.split('\n')[0] + '\n', false, 1],
+  ['unrelated manual reference', missingBashisms.trimEnd() + '\nSee another manual.\n', false, 1],
+  ['reference without warning explanation', '* checking top-level files ... WARNING\n' + bashismsReference, false, 1],
   ['installed checkbashisms warning', missingBashisms, true, 1],
   ['different warning', '* checking dependencies ... WARNING\nUnexpected warning.\n', false, 1],
   ['additional warning', `${missingBashisms}* checking dependencies ... WARNING\nUnexpected warning.\n`, false, 1],
