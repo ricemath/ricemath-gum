@@ -64,3 +64,20 @@ def _run_example(label: str, code: str, expected: str) -> None:
         pytest.fail(f"{label}: Python example failed: {run.stderr}")
     if run.stdout != expected:
         pytest.fail(f"{label}: printed output differs: {run.stdout!r} != {expected!r}")
+
+
+def test_wrong_output_failure_names_heading(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given wrong output, when checked, then the failure names its example heading."""
+    monkeypatch.setattr(
+        subprocess,
+        "run",
+        lambda *args, **_kwargs: subprocess.CompletedProcess(args[0], 0, "wrong\n", ""),
+    )
+    with pytest.raises(pytest.fail.Exception, match="Example heading"):
+        _run_example("Example heading", "print('wrong')", "expected\n")
+
+
+def test_missing_python_block_failure_names_heading() -> None:
+    """Given no Python block, when checked, then the failure names its example heading."""
+    with pytest.raises(pytest.fail.Exception, match="Example heading"):
+        _check_example("Example heading", '```rust\nprintln!("x");\n```\n')
