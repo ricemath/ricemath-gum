@@ -4110,3 +4110,25 @@ fn binding_examples_cover_original_exports() {
         assert!(go.contains(&format!("gum.{public}")), "Go: {name}");
     }
 }
+
+/// The early binding gate part must build its artifacts before their first use.
+#[test]
+fn binding_example_gate_builds_dependencies_before_use() {
+    let Some(part) = repository_file("tools/gate.d/19-sverif-examples.sh") else {
+        return;
+    };
+    let c_build = part
+        .find("cargo build --offline --locked $J --release -p ricemath-gum-capi")
+        .expect("build the C library without relying on later gate steps");
+    let c_link = part.find("cc -std=c99").unwrap();
+    assert!(c_build < c_link, "build the static library before linking");
+    let python = part.find("python/examples/sverif_examples.py").unwrap();
+    assert!(c_build < python, "build the shared library before ctypes");
+    assert!(part.contains("RICEMATH_GUM_LIB=\"$PWD/target/release/libricemath_gum_capi.so\""));
+    let wasm_build = part
+        .find("cargo build --offline --locked $J --release -p ricemath-gum-wasm --target wasm32-unknown-unknown")
+        .expect("build WebAssembly without relying on later gate steps");
+    let node = part.find("node wasm/tests/sverif_examples.mjs").unwrap();
+    assert!(wasm_build < node, "build the WebAssembly module before Node");
+    assert!(part.contains("node wasm/tests/sverif_examples.mjs target/wasm32-unknown-unknown/release/ricemath_gum_wasm.wasm"));
+}
