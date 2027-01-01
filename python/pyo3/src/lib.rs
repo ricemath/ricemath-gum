@@ -11,6 +11,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict, PyTuple};
 use ricemath_gum::Error;
 
+mod error_docs;
 mod functions;
 mod keep;
 
@@ -45,37 +46,37 @@ const CLASSES: [(&str, Base, &str, Option<i32>); 6] = [
     (
         "InvalidInputError",
         Base::Value,
-        "The input is invalid (kind 1).",
+        error_docs::INVALID_INPUT_ERROR,
         Some(INVALID_INPUT),
     ),
     (
         "NoValueError",
         Base::Arithmetic,
-        "The function has no value (kind 2).",
+        error_docs::NO_VALUE_ERROR,
         Some(NO_VALUE),
     ),
     (
         "NoConvergenceError",
         Base::Arithmetic,
-        "An iteration did not converge (kind 3).",
+        error_docs::NO_CONVERGENCE_ERROR,
         Some(NO_CONVERGENCE),
     ),
     (
         "NullPointerError",
         Base::Value,
-        "A required pointer is null (kind 4).",
+        error_docs::NULL_POINTER_ERROR,
         Some(NULL_POINTER),
     ),
     (
         "PanicError",
         Base::Arithmetic,
-        "A panic was caught (kind 5).",
+        error_docs::PANIC_ERROR,
         Some(PANIC),
     ),
     (
         "UnknownError",
         Base::Arithmetic,
-        "An error variant unknown to this version (kind 6).",
+        error_docs::UNKNOWN_ERROR,
         None,
     ),
 ];
@@ -316,7 +317,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
         module,
         "GumError",
         &PyTuple::new(py, [py.get_type::<PyException>()])?,
-        "Base class: a status code and its detail record.",
+        error_docs::GUM_ERROR,
         Some(&init),
     )?;
     let kinds = PyDict::new(py);
