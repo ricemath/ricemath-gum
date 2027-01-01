@@ -246,6 +246,10 @@ def self_test() -> int:
     listed = gone + "Not in this language: `a_b`.\n"
     assert not check_coverage("j.md", listed, ["a_b", "decision"], ref2)
     assert public_functions("pub use a::{x_y, Foo, sample};") == ["sample", "x_y"]
+    # Only names declared by generated files are exempt; handwritten suffixes stay checked.
+    exported = "pub use a::{plain, plain_ratio, hand_ratio, hand_f32};"
+    assert public_functions(exported, {"plain_ratio"}) == ["hand_f32", "hand_ratio"]
+
     # A page that is in preparation needs no functions; without the line it is a fault.
     prep = f"{IN_PREPARATION}\n{LANGUAGES_LINE}\n## Release notes\nx\n{FOOTER}"
     assert not check_user_page("k.md", prep, fns, ref, coverage=False)
