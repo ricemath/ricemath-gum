@@ -497,12 +497,13 @@ def ratio_test(f: Function, args: list[str], formula: str) -> list[str]:
     """Return the test lines of `name_ratio`: it agrees with the plain form and refuses 2^53 + 1."""
     call = f"{f.name}_ratio({call_args(f, args, 'ratio', '')})"
     plain = f"super::super::{f.name}({call_args(f, args, 'f64', '')})"
-    checked = f.result.startswith("Result")
+    # The body of `name_ratio` adds no `Ok` only when the plain result is `Result<X, Error>`.
+    nests = re.match(r"^Result<(.*), Error>$", f.result) is None
     if formula:
-        plain += ".unwrap()" * checked
+        plain += ".unwrap()" * (not nests)
         return [f"        number::agrees({call}, {plain});"]
     first = f.reals()[0].name
-    lines = [f"        assert_eq!({call}, {plain if checked else f'Ok({plain})'});"]
+    lines = [f"        assert_eq!({call}, {f'Ok({plain})' if nests else plain});"]
     big = call_args(f, args, "ratio", first)
     if BIG not in big:
         return lines
@@ -525,7 +526,9 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
     for p, arg in zip(f.params, args, strict=True):
         if p.kind == "out":
             size = arg.rsplit(";", 1)[-1].strip(" ]")
-            names = f"(mut {p.name}_f64, mut {p.name}_f32)"
+            # The `_f32` buffer is only read by the `_f32` test of a rounded row.
+            second = f"mut {p.name}_f32" if row["f32"] == "rounded" else "_"
+            names = f"(mut {p.name}_f64, {second})"
             lines += [f"        let {names} = ([0.0; {size}], [0.0; {size}]);"]
     if row["f32"] == "rounded":
         lines += f32_test(f, args)
