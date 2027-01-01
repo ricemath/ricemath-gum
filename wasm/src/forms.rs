@@ -27,7 +27,9 @@ impl Emit for RmRatio {
     }
 }
 fn exact_out(value: Fraction) -> Result<RmRatio, Error> {
-    let failed = || Error::NoValue { reason: "exact result does not fit a 64-bit ratio" };
+    let failed = || Error::NoValue {
+        reason: "exact result does not fit a 64-bit ratio",
+    };
     Ok(RmRatio {
         num: i64::try_from(value.numer()).map_err(|_| failed())?,
         den: i64::try_from(value.denom()).map_err(|_| failed())?,
@@ -51,7 +53,10 @@ impl Args<'_> {
             self.take()
                 .map(|v| i64::from_le_bytes(v.to_bits().to_le_bytes()))
         };
-        Ok(RmRatio { num: part()?, den: part()? })
+        Ok(RmRatio {
+            num: part()?,
+            den: part()?,
+        })
     }
 }
 
@@ -59,11 +64,14 @@ fn form_0(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     const NAMES: &[&str] = &["z", "out"];
     let z = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let z = ratio_input(z, "z")?;
-            ricemath_gum::normal::normal_cdf_ratio(z)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let z = ratio_input(z, "z")?;
+        ricemath_gum::normal::normal_cdf_ratio(z)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -71,11 +79,14 @@ fn form_1(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     const NAMES: &[&str] = &["p", "out"];
     let p = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let p = ratio_input(p, "p")?;
-            ricemath_gum::normal::normal_quantile_ratio(p)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let p = ratio_input(p, "p")?;
+        ricemath_gum::normal::normal_quantile_ratio(p)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -84,12 +95,15 @@ fn form_2(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let t = a.ratio()?;
     let nu = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let t = ratio_input(t, "t")?;
-            let nu = ratio_input(nu, "nu")?;
-            ricemath_gum::student_t::student_t_cdf_ratio(t, nu)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let t = ratio_input(t, "t")?;
+        let nu = ratio_input(nu, "nu")?;
+        ricemath_gum::student_t::student_t_cdf_ratio(t, nu)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -98,12 +112,15 @@ fn form_3(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let p = a.ratio()?;
     let nu = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let p = ratio_input(p, "p")?;
-            let nu = ratio_input(nu, "nu")?;
-            ricemath_gum::student_t::student_t_quantile_ratio(p, nu)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let p = ratio_input(p, "p")?;
+        let nu = ratio_input(nu, "nu")?;
+        ricemath_gum::student_t::student_t_quantile_ratio(p, nu)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -112,12 +129,15 @@ fn form_4(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let p = a.ratio()?;
     let nu = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let p = ratio_input(p, "p")?;
-            let nu = ratio_input(nu, "nu")?;
-            ricemath_gum::coverage::coverage_factor_ratio(p, nu)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let p = ratio_input(p, "p")?;
+        let nu = ratio_input(nu, "nu")?;
+        ricemath_gum::coverage::coverage_factor_ratio(p, nu)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -127,13 +147,16 @@ fn form_5(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let p = a.ratio()?;
     let nu = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let u_c = ratio_input(u_c, "u_c")?;
-            let p = ratio_input(p, "p")?;
-            let nu = ratio_input(nu, "nu")?;
-            ricemath_gum::coverage::expanded_uncertainty_ratio(u_c, p, nu)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let u_c = ratio_input(u_c, "u_c")?;
+        let p = ratio_input(p, "p")?;
+        let nu = ratio_input(nu, "nu")?;
+        ricemath_gum::coverage::expanded_uncertainty_ratio(u_c, p, nu)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -142,12 +165,15 @@ fn form_6(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let k = a.ratio()?;
     let nu = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let k = ratio_input(k, "k")?;
-            let nu = ratio_input(nu, "nu")?;
-            ricemath_gum::coverage::coverage_probability_ratio(k, nu)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let k = ratio_input(k, "k")?;
+        let nu = ratio_input(nu, "nu")?;
+        ricemath_gum::coverage::coverage_probability_ratio(k, nu)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -155,11 +181,14 @@ fn form_7(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     const NAMES: &[&str] = &["relative_uncertainty", "out"];
     let relative_uncertainty = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let relative_uncertainty = ratio_input(relative_uncertainty, "relative_uncertainty")?;
-            ricemath_gum::welch::type_b_degrees_of_freedom_ratio(relative_uncertainty)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let relative_uncertainty = ratio_input(relative_uncertainty, "relative_uncertainty")?;
+        ricemath_gum::welch::type_b_degrees_of_freedom_ratio(relative_uncertainty)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -168,12 +197,15 @@ fn form_8(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let p = a.ratio()?;
     let beta = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let p = ratio_input(p, "p")?;
-            let beta = ratio_input(beta, "beta")?;
-            ricemath_gum::coverage::coverage_factor_trapezoidal_ratio(p, beta)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let p = ratio_input(p, "p")?;
+        let beta = ratio_input(beta, "beta")?;
+        ricemath_gum::coverage::coverage_factor_trapezoidal_ratio(p, beta)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -182,12 +214,15 @@ fn form_9(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let k = a.ratio()?;
     let beta = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let k = ratio_input(k, "k")?;
-            let beta = ratio_input(beta, "beta")?;
-            ricemath_gum::coverage::coverage_probability_trapezoidal_ratio(k, beta)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let k = ratio_input(k, "k")?;
+        let beta = ratio_input(beta, "beta")?;
+        ricemath_gum::coverage::coverage_probability_trapezoidal_ratio(k, beta)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -195,11 +230,14 @@ fn form_10(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     const NAMES: &[&str] = &["p", "out"];
     let p = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let p = ratio_input(p, "p")?;
-            ricemath_gum::coverage::coverage_factor_arcsine_ratio(p)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let p = ratio_input(p, "p")?;
+        ricemath_gum::coverage::coverage_factor_arcsine_ratio(p)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -208,11 +246,14 @@ fn form_11(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let k = a.ratio()?;
     let m = a.small()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let k = ratio_input(k, "k")?;
-            ricemath_gum::coverage::coverage_region_probability_ratio(k, m)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let k = ratio_input(k, "k")?;
+        ricemath_gum::coverage::coverage_region_probability_ratio(k, m)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -221,11 +262,14 @@ fn form_12(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let p = a.ratio()?;
     let m = a.small()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let p = ratio_input(p, "p")?;
-            ricemath_gum::coverage::coverage_region_factor_ratio(p, m)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let p = ratio_input(p, "p")?;
+        ricemath_gum::coverage::coverage_region_factor_ratio(p, m)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -233,11 +277,14 @@ fn form_13(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     const NAMES: &[&str] = &["half_width", "out"];
     let half_width = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let half_width = ratio_input(half_width, "half_width")?;
-            ricemath_gum::welch::type_b_rectangular_ratio(half_width)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let half_width = ratio_input(half_width, "half_width")?;
+        ricemath_gum::welch::type_b_rectangular_ratio(half_width)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -245,11 +292,14 @@ fn form_14(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     const NAMES: &[&str] = &["half_width", "out"];
     let half_width = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let half_width = ratio_input(half_width, "half_width")?;
-            ricemath_gum::welch::type_b_triangular_ratio(half_width)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let half_width = ratio_input(half_width, "half_width")?;
+        ricemath_gum::welch::type_b_triangular_ratio(half_width)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -257,11 +307,14 @@ fn form_15(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     const NAMES: &[&str] = &["half_width", "out"];
     let half_width = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let half_width = ratio_input(half_width, "half_width")?;
-            ricemath_gum::welch::type_b_arcsine_ratio(half_width)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let half_width = ratio_input(half_width, "half_width")?;
+        ricemath_gum::welch::type_b_arcsine_ratio(half_width)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -270,12 +323,15 @@ fn form_16(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let half_width = a.ratio()?;
     let beta = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let half_width = ratio_input(half_width, "half_width")?;
-            let beta = ratio_input(beta, "beta")?;
-            ricemath_gum::welch::type_b_trapezoidal_ratio(half_width, beta)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let half_width = ratio_input(half_width, "half_width")?;
+        let beta = ratio_input(beta, "beta")?;
+        ricemath_gum::welch::type_b_trapezoidal_ratio(half_width, beta)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -284,12 +340,15 @@ fn form_17(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let half_width = a.ratio()?;
     let d = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let half_width = ratio_input(half_width, "half_width")?;
-            let d = ratio_input(d, "d")?;
-            ricemath_gum::welch::type_b_curvilinear_trapezoidal_ratio(half_width, d)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let half_width = ratio_input(half_width, "half_width")?;
+        let d = ratio_input(d, "d")?;
+        ricemath_gum::welch::type_b_curvilinear_trapezoidal_ratio(half_width, d)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -301,15 +360,18 @@ fn form_18(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let lower = a.ratio()?;
     let upper = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let y = ratio_input(y, "y")?;
-            let u = ratio_input(u, "u")?;
-            let nu = ratio_input(nu, "nu")?;
-            let lower = ratio_input(lower, "lower")?;
-            let upper = ratio_input(upper, "upper")?;
-            ricemath_gum::conformity::conformity_probability_ratio(y, u, nu, lower, upper)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let y = ratio_input(y, "y")?;
+        let u = ratio_input(u, "u")?;
+        let nu = ratio_input(nu, "nu")?;
+        let lower = ratio_input(lower, "lower")?;
+        let upper = ratio_input(upper, "upper")?;
+        ricemath_gum::conformity::conformity_probability_ratio(y, u, nu, lower, upper)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -321,15 +383,18 @@ fn form_19(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let lower = a.ratio()?;
     let upper = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let y = ratio_input(y, "y")?;
-            let u = ratio_input(u, "u")?;
-            let nu = ratio_input(nu, "nu")?;
-            let lower = ratio_input(lower, "lower")?;
-            let upper = ratio_input(upper, "upper")?;
-            ricemath_gum::conformity::nonconformance_probability_ratio(y, u, nu, lower, upper)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let y = ratio_input(y, "y")?;
+        let u = ratio_input(u, "u")?;
+        let nu = ratio_input(nu, "nu")?;
+        let lower = ratio_input(lower, "lower")?;
+        let upper = ratio_input(upper, "upper")?;
+        ricemath_gum::conformity::nonconformance_probability_ratio(y, u, nu, lower, upper)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -340,14 +405,18 @@ fn form_20(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let u = a.ratio()?;
     let min_probability = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let lower = ratio_input(lower, "lower")?;
-            let upper = ratio_input(upper, "upper")?;
-            let u = ratio_input(u, "u")?;
-            let min_probability = ratio_input(min_probability, "min_probability")?;
-            ricemath_gum::conformity::acceptance_limits_ratio(lower, upper, u, min_probability).map(|(v0, v1)| [v0, v1])
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let lower = ratio_input(lower, "lower")?;
+        let upper = ratio_input(upper, "upper")?;
+        let u = ratio_input(u, "u")?;
+        let min_probability = ratio_input(min_probability, "min_probability")?;
+        ricemath_gum::conformity::acceptance_limits_ratio(lower, upper, u, min_probability)
+            .map(|(v0, v1)| [v0, v1])
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -356,12 +425,16 @@ fn form_21(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let expanded_uncertainty = a.ratio()?;
     let multiplier = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let expanded_uncertainty = (expanded_uncertainty.num, expanded_uncertainty.den);
-            let multiplier = (multiplier.num, multiplier.den);
-            ricemath_gum::conformity::guard_band_simple_ratio(expanded_uncertainty, multiplier).and_then(exact_out)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let expanded_uncertainty = (expanded_uncertainty.num, expanded_uncertainty.den);
+        let multiplier = (multiplier.num, multiplier.den);
+        ricemath_gum::conformity::guard_band_simple_ratio(expanded_uncertainty, multiplier)
+            .and_then(exact_out)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -371,13 +444,17 @@ fn form_22(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let upper = a.ratio()?;
     let w = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let lower = ratio_input(lower, "lower")?;
-            let upper = ratio_input(upper, "upper")?;
-            let w = ratio_input(w, "w")?;
-            ricemath_gum::conformity::acceptance_limits_guarded_ratio(lower, upper, w).map(|(v0, v1)| [v0, v1])
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let lower = ratio_input(lower, "lower")?;
+        let upper = ratio_input(upper, "upper")?;
+        let w = ratio_input(w, "w")?;
+        ricemath_gum::conformity::acceptance_limits_guarded_ratio(lower, upper, w)
+            .map(|(v0, v1)| [v0, v1])
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -387,13 +464,17 @@ fn form_23(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let upper = a.ratio()?;
     let u = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let lower = (lower.num, lower.den);
-            let upper = (upper.num, upper.den);
-            let u = (u.num, u.den);
-            ricemath_gum::conformity::measurement_capability_index_ratio(lower, upper, u).and_then(exact_out)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let lower = (lower.num, lower.den);
+        let upper = (upper.num, upper.den);
+        let u = (u.num, u.den);
+        ricemath_gum::conformity::measurement_capability_index_ratio(lower, upper, u)
+            .and_then(exact_out)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -403,18 +484,24 @@ fn form_24(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let upper = a.ratio()?;
     let expanded_uncertainty = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let lower = (lower.num, lower.den);
-            let upper = (upper.num, upper.den);
-            let expanded_uncertainty = (expanded_uncertainty.num, expanded_uncertainty.den);
-            ricemath_gum::conformity::test_uncertainty_ratio_ratio(lower, upper, expanded_uncertainty).and_then(exact_out)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let lower = (lower.num, lower.den);
+        let upper = (upper.num, upper.den);
+        let expanded_uncertainty = (expanded_uncertainty.num, expanded_uncertainty.den);
+        ricemath_gum::conformity::test_uncertainty_ratio_ratio(lower, upper, expanded_uncertainty)
+            .and_then(exact_out)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
 fn form_25(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
-    const NAMES: &[&str] = &["y0", "u0", "lower", "upper", "a_lower", "a_upper", "u_m", "out"];
+    const NAMES: &[&str] = &[
+        "y0", "u0", "lower", "upper", "a_lower", "a_upper", "u_m", "out",
+    ];
     let y0 = a.ratio()?;
     let u0 = a.ratio()?;
     let lower = a.ratio()?;
@@ -423,22 +510,27 @@ fn form_25(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let a_upper = a.ratio()?;
     let u_m = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let y0 = ratio_input(y0, "y0")?;
-            let u0 = ratio_input(u0, "u0")?;
-            let lower = ratio_input(lower, "lower")?;
-            let upper = ratio_input(upper, "upper")?;
-            let a_lower = ratio_input(a_lower, "a_lower")?;
-            let a_upper = ratio_input(a_upper, "a_upper")?;
-            let u_m = ratio_input(u_m, "u_m")?;
-            ricemath_gum::conformity::consumer_risk_ratio(y0, u0, lower, upper, a_lower, a_upper, u_m)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let y0 = ratio_input(y0, "y0")?;
+        let u0 = ratio_input(u0, "u0")?;
+        let lower = ratio_input(lower, "lower")?;
+        let upper = ratio_input(upper, "upper")?;
+        let a_lower = ratio_input(a_lower, "a_lower")?;
+        let a_upper = ratio_input(a_upper, "a_upper")?;
+        let u_m = ratio_input(u_m, "u_m")?;
+        ricemath_gum::conformity::consumer_risk_ratio(y0, u0, lower, upper, a_lower, a_upper, u_m)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
 fn form_26(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
-    const NAMES: &[&str] = &["y0", "u0", "lower", "upper", "a_lower", "a_upper", "u_m", "out"];
+    const NAMES: &[&str] = &[
+        "y0", "u0", "lower", "upper", "a_lower", "a_upper", "u_m", "out",
+    ];
     let y0 = a.ratio()?;
     let u0 = a.ratio()?;
     let lower = a.ratio()?;
@@ -447,17 +539,20 @@ fn form_26(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let a_upper = a.ratio()?;
     let u_m = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let y0 = ratio_input(y0, "y0")?;
-            let u0 = ratio_input(u0, "u0")?;
-            let lower = ratio_input(lower, "lower")?;
-            let upper = ratio_input(upper, "upper")?;
-            let a_lower = ratio_input(a_lower, "a_lower")?;
-            let a_upper = ratio_input(a_upper, "a_upper")?;
-            let u_m = ratio_input(u_m, "u_m")?;
-            ricemath_gum::conformity::producer_risk_ratio(y0, u0, lower, upper, a_lower, a_upper, u_m)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let y0 = ratio_input(y0, "y0")?;
+        let u0 = ratio_input(u0, "u0")?;
+        let lower = ratio_input(lower, "lower")?;
+        let upper = ratio_input(upper, "upper")?;
+        let a_lower = ratio_input(a_lower, "a_lower")?;
+        let a_upper = ratio_input(a_upper, "a_upper")?;
+        let u_m = ratio_input(u_m, "u_m")?;
+        ricemath_gum::conformity::producer_risk_ratio(y0, u0, lower, upper, a_lower, a_upper, u_m)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -468,14 +563,17 @@ fn form_27(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let x_ref = a.ratio()?;
     let expanded_u_ref = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let x = ratio_input(x, "x")?;
-            let expanded_u_x = ratio_input(expanded_u_x, "expanded_u_x")?;
-            let x_ref = ratio_input(x_ref, "x_ref")?;
-            let expanded_u_ref = ratio_input(expanded_u_ref, "expanded_u_ref")?;
-            ricemath_gum::comparison::en_number_ratio(x, expanded_u_x, x_ref, expanded_u_ref)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let x = ratio_input(x, "x")?;
+        let expanded_u_x = ratio_input(expanded_u_x, "expanded_u_x")?;
+        let x_ref = ratio_input(x_ref, "x_ref")?;
+        let expanded_u_ref = ratio_input(expanded_u_ref, "expanded_u_ref")?;
+        ricemath_gum::comparison::en_number_ratio(x, expanded_u_x, x_ref, expanded_u_ref)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -486,14 +584,17 @@ fn form_28(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let x_ref = a.ratio()?;
     let u_ref = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let x = ratio_input(x, "x")?;
-            let u_x = ratio_input(u_x, "u_x")?;
-            let x_ref = ratio_input(x_ref, "x_ref")?;
-            let u_ref = ratio_input(u_ref, "u_ref")?;
-            ricemath_gum::comparison::zeta_score_ratio(x, u_x, x_ref, u_ref)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let x = ratio_input(x, "x")?;
+        let u_x = ratio_input(u_x, "u_x")?;
+        let x_ref = ratio_input(x_ref, "x_ref")?;
+        let u_ref = ratio_input(u_ref, "u_ref")?;
+        ricemath_gum::comparison::zeta_score_ratio(x, u_x, x_ref, u_ref)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -503,13 +604,16 @@ fn form_29(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let assigned = a.ratio()?;
     let sigma_pt = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let x = (x.num, x.den);
-            let assigned = (assigned.num, assigned.den);
-            let sigma_pt = (sigma_pt.num, sigma_pt.den);
-            ricemath_gum::comparison::z_score_ratio(x, assigned, sigma_pt).and_then(exact_out)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let x = (x.num, x.den);
+        let assigned = (assigned.num, assigned.den);
+        let sigma_pt = (sigma_pt.num, sigma_pt.den);
+        ricemath_gum::comparison::z_score_ratio(x, assigned, sigma_pt).and_then(exact_out)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -520,14 +624,17 @@ fn form_30(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let sigma_pt = a.ratio()?;
     let u_assigned = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let x = ratio_input(x, "x")?;
-            let assigned = ratio_input(assigned, "assigned")?;
-            let sigma_pt = ratio_input(sigma_pt, "sigma_pt")?;
-            let u_assigned = ratio_input(u_assigned, "u_assigned")?;
-            ricemath_gum::comparison::z_prime_score_ratio(x, assigned, sigma_pt, u_assigned)
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let x = ratio_input(x, "x")?;
+        let assigned = ratio_input(assigned, "assigned")?;
+        let sigma_pt = ratio_input(sigma_pt, "sigma_pt")?;
+        let u_assigned = ratio_input(u_assigned, "u_assigned")?;
+        ricemath_gum::comparison::z_prime_score_ratio(x, assigned, sigma_pt, u_assigned)
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -539,15 +646,19 @@ fn form_31(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let u_ref = a.ratio()?;
     let covariance = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let x = ratio_input(x, "x")?;
-            let u_x = ratio_input(u_x, "u_x")?;
-            let x_ref = ratio_input(x_ref, "x_ref")?;
-            let u_ref = ratio_input(u_ref, "u_ref")?;
-            let covariance = ratio_input(covariance, "covariance")?;
-            ricemath_gum::comparison::degree_of_equivalence_ratio(x, u_x, x_ref, u_ref, covariance).map(|(v0, v1, v2)| [v0, v1, v2])
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let x = ratio_input(x, "x")?;
+        let u_x = ratio_input(u_x, "u_x")?;
+        let x_ref = ratio_input(x_ref, "x_ref")?;
+        let u_ref = ratio_input(u_ref, "u_ref")?;
+        let covariance = ratio_input(covariance, "covariance")?;
+        ricemath_gum::comparison::degree_of_equivalence_ratio(x, u_x, x_ref, u_ref, covariance)
+            .map(|(v0, v1, v2)| [v0, v1, v2])
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 
@@ -558,14 +669,18 @@ fn form_32(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {
     let x_j = a.ratio()?;
     let u_j = a.ratio()?;
     a.end()?;
-    let result: Result<_, Error> = (|| {
-            let x_i = ratio_input(x_i, "x_i")?;
-            let u_i = ratio_input(u_i, "u_i")?;
-            let x_j = ratio_input(x_j, "x_j")?;
-            let u_j = ratio_input(u_j, "u_j")?;
-            ricemath_gum::comparison::pairwise_degree_of_equivalence_ratio(x_i, u_i, x_j, u_j).map(|(v0, v1, v2)| [v0, v1, v2])
-    })();
-    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);
+    let run = || -> Result<_, Error> {
+        let x_i = ratio_input(x_i, "x_i")?;
+        let u_i = ratio_input(u_i, "u_i")?;
+        let x_j = ratio_input(x_j, "x_j")?;
+        let u_j = ratio_input(u_j, "u_j")?;
+        ricemath_gum::comparison::pairwise_degree_of_equivalence_ratio(x_i, u_i, x_j, u_j)
+            .map(|(v0, v1, v2)| [v0, v1, v2])
+    };
+    let result = run();
+    result
+        .map_err(|e| Fault::Core(fault_of(&e, NAMES)))?
+        .emit(out);
     Ok(())
 }
 

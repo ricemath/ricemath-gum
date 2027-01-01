@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import csv
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -202,7 +203,7 @@ impl Args<'_> {
         out.append(
             f"fn form_{number}(a: &mut Args<'_>, out: &mut Vec<f64>) -> Result<(), Fault> {{\n"
             f"    const NAMES: &[&str] = &[{names}, \"out\"];\n{reads}    a.end()?;\n"
-            f"    let result: Result<_, Error> = (|| {{\n{code}\n    }})();\n"
+            f"    let run = || -> Result<_, Error> {{\n{code}\n    }};\n    let result = run();\n"
             f"    result.map_err(|e| Fault::Core(fault_of(&e, NAMES)))?.emit(out);\n    Ok(())\n}}\n"
         )
     table = "\n".join(f"        {n} => form_{n}(&mut Args(args), out)," for n in range(len(ratio)))
@@ -214,7 +215,20 @@ impl Args<'_> {
         f"{table}\n        _ => Err(Fault::BadCall(\"unknown ratio form\")),\n    }};\n"
         "    if result.is_err() {\n        out.clear();\n    }\n    result\n}\n"
     )
-    return "\n".join(out)
+    return format_rust("\n".join(out))
+
+
+def format_rust(text: str) -> str:
+    """Return the text formatted with rustfmt, after its first line."""
+    done = subprocess.run(
+        ["rustfmt", "--edition", "2024", "--emit", "stdout"],
+        input=text,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    lines = done.stdout.splitlines(keepends=True)
+    return NOTICE + "".join(lines[1:] if lines[0].startswith("//") else lines)
 
 
 def readme(no_f32: list[tuple[str, str]], no_ratio: list[tuple[str, str, str]]) -> str:
