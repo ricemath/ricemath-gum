@@ -3177,3 +3177,23 @@ fn followups_retain_each_disposition() {
         );
     }
 }
+
+/// Given every historical no/SKIPPED statement, the ledger retains a disposition by id.
+#[test]
+fn followups_cover_every_reported_statement() {
+    let Some(report) = repository_file("docs/sverif/report.md") else {
+        return;
+    };
+    let Some(ledger) = repository_file("docs/sverif/followups.md") else {
+        return;
+    };
+    for row in report.lines().filter(|line| {
+        line.starts_with("| D") && (line.contains("| no |") || line.contains("| SKIPPED |"))
+    }) {
+        let id = row.split('|').nth(1).unwrap().trim();
+        if id.contains(' ') {
+            continue; // Grouped historical rows have individual rows elsewhere.
+        }
+        assert!(ledger.contains(&format!("| {id} |")), "missing disposition: {id}");
+    }
+}
