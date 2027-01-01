@@ -19,17 +19,17 @@ zeta_score	yes	rounded	yes
 z_score	yes	exact	yes	
 z_prime_score	yes	rounded	yes	
 score_class	yes	-	-	withdrawn: closed by owner decision; no new forms
-degree_of_equivalence	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
-pairwise_degree_of_equivalence	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+degree_of_equivalence	yes	rounded	yes	
+pairwise_degree_of_equivalence	yes	rounded	yes	
 degree_of_equivalence_to_weighted_mean	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
 consistency_chi_square	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
 consensus_dersimonian_laird	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
 consensus_mandel_paule	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
 conformity_probability	yes	rounded	yes	
 nonconformance_probability	yes	rounded	yes	
-acceptance_limits	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+acceptance_limits	yes	rounded	yes	
 guard_band_simple	yes	exact	yes	
-acceptance_limits_guarded	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+acceptance_limits_guarded	yes	rounded	yes	
 decision	-	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
 measurement_capability_index	yes	exact	yes	
 test_uncertainty_ratio	yes	exact	yes	
@@ -41,8 +41,8 @@ coverage_factor_arcsine	yes	rounded	yes
 coverage_factor	yes	rounded	yes	
 expanded_uncertainty	yes	rounded	yes	
 coverage_probability	yes	rounded	yes	
-coverage_region_probability	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
-coverage_region_factor	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+coverage_region_probability	yes	rounded	yes	
+coverage_region_factor	yes	rounded	yes	
 sensitivity_coefficients	yes	-	-	uncertain: to do; ratio/integer: generator does not preserve model or random-source type parameters
 mixed_derivatives	yes	-	-	uncertain: to do; ratio/integer: generator does not preserve model or random-source type parameters
 monte_carlo_fixed	yes	-	-	uncertain: to do; ratio/integer: generator does not preserve model or random-source type parameters

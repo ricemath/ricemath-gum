@@ -20,14 +20,16 @@ def entries(header: str) -> list[dict[str, object]]:
         name = row["function"]
         params = declarations.get(name, "")
         args = [p.rsplit(" ", 1) for p in params.split(", ")[:-2]]
-        supported = bool(args) and all(t == "double" for t, _ in args)
+        supported = bool(args) and all(t in {"double", "uint32_t"} for t, _ in args)
         core = ROOT / f"src/generated/{row['module']}.rs"
         text = core.read_text() if core.exists() else ""
         signature = re.search(
             rf"pub fn {name}_ratio\((.*?)\) -> Result<([^>]+), Error>", text, re.DOTALL
         )
         supported = supported and bool(signature) and "impl ExactNumber" in signature[1]
-        supported = supported and signature[2] in {"f64", "Fraction"} if signature else False
+        supported = supported and signature[2] in {"f64", "Fraction", "(f64, f64)", "(f64, f64, f64)"} if signature else False
+        row["types"] = [t for t, _ in args]
+        row["count"] = signature[2].count("f64") if signature else 0
         row["args"] = [a for _, a in args]
         row["supported"] = supported and row["ratio"] != "-"
         row["params"] = params
@@ -43,7 +45,7 @@ def declarations(rows: list[dict[str, object]]) -> str:
             continue
         out = "rm_ratio" if row["ratio"] == "exact" else "double"
         for suffix, ty in (("ratio", "rm_ratio"), ("i64", "int64_t")):
-            args = ", ".join(f"{ty} {a}" for a in row["args"])
+            args = ", ".join(f"{ty if t == 'double' else t} {a}" for t, a in zip(row["types"], row["args"], strict=True))
             lines.append(
                 f"int32_t rm_gum_{row['function']}_{suffix}({args}, {out} *out, rm_gum_error_detail *detail);"
             )
@@ -55,7 +57,7 @@ def source(rows: list[dict[str, object]]) -> str:
     text = (
         NOTICE
         + """//! Integer and ratio C entry points.
-use super::*;
+use super::{Error, Float, RmGumErrorDetail, Fault, RM_GUM_NULL_POINTER, call, finish};
 
 /// A signed exact ratio. A zero denominator is invalid.
 #[repr(C)]
@@ -93,11 +95,14 @@ fn ratio_input(value: RmRatio, name: &'static str) -> Result<ricemath_gum::Fract
         name, args = row["function"], row["args"]
         out = "RmRatio" if row["ratio"] == "exact" else "f64"
         for suffix, ty in (("ratio", "RmRatio"), ("i64", "i64")):
-            params = ", ".join(f"{a}: {ty}" for a in args)
+            params = ", ".join(f"{a}: {ty if t == 'double' else 'u32'}"
+                               for t, a in zip(row["types"], args, strict=True))
             callargs = ", ".join(args)
             convert = ""
             if suffix == "ratio":
-                for a in args:
+                for t, a in zip(row["types"], args, strict=True):
+                    if t != "double":
+                        continue
                     if row["ratio"] == "exact":
                         convert += f"            let {a} = ({a}.num, {a}.den);\n"
                     else:
@@ -105,6 +110,10 @@ fn ratio_input(value: RmRatio, name: &'static str) -> Result<ricemath_gum::Fract
             core = f"ricemath_gum::{row['module']}::{name}_ratio({callargs})"
             if out == "RmRatio":
                 core += ".and_then(exact_out)"
+            if row["count"] > 1:
+                fields = ", ".join(f"v{i}" for i in range(row["count"]))
+                core += f".map(|({fields})| [{fields}])"
+            output = f"out.cast::<[f64; {row['count']}]>()" if row["count"] > 1 else "out"
             names = ", ".join(f'"{a}"' for a in [*args, "out"])
             text += f"""
 /// The `{suffix}` form of `rm_gum_{name}`.
@@ -116,7 +125,7 @@ pub unsafe extern "C" fn rm_gum_{name}_{suffix}({params}, out: *mut {out}, detai
     let result = if out.is_null() {{
         Err(Fault {{ code: RM_GUM_NULL_POINTER + 256 * {len(args) + 1}, field: "out", reason: "the pointer is null" }})
     }} else {{
-        call(out, names, || {{
+        call({output}, names, || {{
 {convert}            {core}
         }})
     }};
@@ -152,54 +161,73 @@ def report(rows: list[dict[str, object]]) -> str:
 
 
 def tests(rows: list[dict[str, object]]) -> str:
-    """Replay every generated scalar form using the shared index examples."""
-    text = (
-        NOTICE
-        + "//! Indexed C number form examples and invalid inputs.\n#![cfg(test)]\nuse ricemath_gum_capi::*;\n"
-    )
+    """Replay each available form and each invalid real input."""
+    text = NOTICE + "//! Indexed examples of C number forms.\n#![cfg(test)]\n"
+    text += "use ricemath_gum_capi::*;\n"
     for row in rows:
         if not row["supported"]:
             continue
         name = row["function"]
-        raw = [a.strip().replace("_f64", "").replace("_", "") for a in row["example"].split(",")]
+        raw = [a.strip().replace("_f64", "").replace("_", "")
+               for a in row["example"].split(",")]
         values = [Fraction(a) for a in raw]
-        assert len(values) == len(row["args"]), name
-        ratioargs = [f"RmRatio {{ num: {x.numerator}, den: {x.denominator} }}" for x in values]
-        out = "RmRatio { num: 0, den: 1 }" if row["ratio"] == "exact" else "0.0_f64"
+        pairs = list(zip(values, row["types"], strict=True))
+        ratioargs = [f"RmRatio {{ num: {x.numerator}, den: {x.denominator} }}"
+                     if t == "double" else str(int(x)) for x, t in pairs]
+        coreargs = [f"({x.numerator}_i64, {x.denominator}_i64)"
+                    if t == "double" else str(int(x)) for x, t in pairs]
+        integers = [f"{int(x)}_i64" if t == "double" else str(int(x)) for x, t in pairs]
+        n = max(row["count"], 1)
+        exact = row["ratio"] == "exact"
+        out = "RmRatio { num: 0, den: 1 }" if exact else f"[0.0_f64; {n}]"
+        pointer = "&mut out" if exact else "out.as_mut_ptr()"
         text += f"\n#[test]\nfn {name}_forms() {{\n"
-        text += "    // SAFETY: outputs are exclusively borrowed live values; detail is null.\n    unsafe {\n"
-        text += f"        let mut out = {out};\n"
-        joined = ", ".join(ratioargs)
-        coreargs = ", ".join(f"({x.numerator}_i64, {x.denominator}_i64)" for x in values)
-        text += f"        assert_eq!(rm_gum_{name}_ratio({joined}, &mut out, core::ptr::null_mut()), 0);\n"
-        if row["ratio"] == "exact":
-            text += f"        let expected = ricemath_gum::{row['module']}::{name}_ratio({coreargs}).unwrap();\n        assert_eq!(i128::from(out.num), expected.numer());\n        assert_eq!(i128::from(out.den), expected.denom());\n"
+        text += "    // SAFETY: all pointers refer to live, disjoint output storage.\n"
+        text += f"    unsafe {{\n        let mut out = {out};\n"
+        text += f"        assert_eq!(rm_gum_{name}_ratio({', '.join(ratioargs)}, {pointer}, core::ptr::null_mut()), 0);\n"
+        if exact:
+            text += f"        let expected = ricemath_gum::{row['module']}::{name}_ratio({', '.join(coreargs)}).unwrap();\n"
+            text += "        assert_eq!(i128::from(out.num), expected.numer());\n"
+            text += "        assert_eq!(i128::from(out.den), expected.denom());\n"
         else:
-            plainargs = ", ".join(f"{a}_f64" for a in raw)
-            text += f"        let mut plain = 0.0_f64;\n        assert_eq!(rm_gum_{name}({plainargs}, &mut plain, core::ptr::null_mut()), 0);\n        assert_eq!(out.to_bits(), plain.to_bits());\n"
-        integerargs = ", ".join(f"{int(x)}_i64" for x in values)
-        text += (
-            f"        let expected = ricemath_gum::{row['module']}::{name}_ratio({integerargs});\n"
-        )
-        text += f"        let code = rm_gum_{name}_i64({integerargs}, &mut out, core::ptr::null_mut());\n        assert_eq!(code == 0, expected.is_ok());\n"
-        if row["ratio"] == "exact":
-            text += "        if let Ok(expected) = expected { assert_eq!(i128::from(out.num), expected.numer()); assert_eq!(i128::from(out.den), expected.denom()); }\n"
+            plainargs = [f"{a}_f64" if t == "double" else a
+                         for a, t in zip(raw, row["types"], strict=True)]
+            text += f"        let mut plain = [0.0_f64; {n}];\n"
+            text += f"        assert_eq!(rm_gum_{name}({', '.join(plainargs)}, plain.as_mut_ptr(), core::ptr::null_mut()), 0);\n"
+            text += "        assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));\n"
+        core = f"ricemath_gum::{row['module']}::{name}_ratio({', '.join(integers)})"
+        if n > 1:
+            fields = ", ".join(f"v{i}" for i in range(n))
+            core += f".map(|({fields})| [{fields}])"
+        elif not exact:
+            core += ".map(|v| [v])"
+        text += f"        let expected = {core};\n"
+        text += f"        let code = rm_gum_{name}_i64({', '.join(integers)}, {pointer}, core::ptr::null_mut());\n"
+        text += "        assert_eq!(code == 0, expected.is_ok());\n"
+        if exact:
+            text += "        if let Ok(expected) = expected {\n"
+            text += "            assert_eq!(i128::from(out.num), expected.numer());\n"
+            text += "            assert_eq!(i128::from(out.den), expected.denom());\n        }\n"
         else:
-            text += "        if let Ok(expected) = expected { assert_eq!(out.to_bits(), expected.to_bits()); }\n"
-        for i in range(len(values)):
+            text += "        if let Ok(expected) = expected {\n"
+            text += "            assert_eq!(out.map(f64::to_bits), expected.map(f64::to_bits));\n        }\n"
+        for i, (_, t) in enumerate(pairs):
+            if t != "double":
+                continue
             bad = ratioargs.copy()
             bad[i] = "RmRatio { num: 1, den: 0 }"
-            text += f"        assert_ne!(rm_gum_{name}_ratio({', '.join(bad)}, &mut out, core::ptr::null_mut()), 0);\n"
-        if row["ratio"] != "exact":
-            big = [f"{int(x)}_i64" for x in values]
-            big[0] = "9_007_199_254_740_993_i64"
-            text += f"        assert_ne!(rm_gum_{name}_i64({', '.join(big)}, &mut out, core::ptr::null_mut()), 0);\n"
-            big = ratioargs.copy()
-            big[0] = "RmRatio { num: 9_007_199_254_740_993, den: 1 }"
-            text += f"        assert_ne!(rm_gum_{name}_ratio({', '.join(big)}, &mut out, core::ptr::null_mut()), 0);\n"
-        # Existing native f32 forms must still accept the indexed scalar examples.
-        floatargs = ", ".join(f"{a}_f32" for a in raw)
-        text += f"        let mut single = 0.0_f32;\n        assert_eq!(rm_gum_{name}_f32({floatargs}, &mut single, core::ptr::null_mut()), 0);\n"
+            text += f"        assert_ne!(rm_gum_{name}_ratio({', '.join(bad)}, {pointer}, core::ptr::null_mut()), 0);\n"
+            if not exact:
+                big = integers.copy()
+                big[i] = "9_007_199_254_740_993_i64"
+                text += f"        assert_ne!(rm_gum_{name}_i64({', '.join(big)}, {pointer}, core::ptr::null_mut()), 0);\n"
+                big = ratioargs.copy()
+                big[i] = "RmRatio { num: 9_007_199_254_740_993, den: 1 }"
+                text += f"        assert_ne!(rm_gum_{name}_ratio({', '.join(big)}, {pointer}, core::ptr::null_mut()), 0);\n"
+        floatargs = [f"{a}_f32" if t == "double" else a
+                     for a, t in zip(raw, row["types"], strict=True)]
+        text += f"        let mut single = [0.0_f32; {n}];\n"
+        text += f"        assert_eq!(rm_gum_{name}_f32({', '.join(floatargs)}, single.as_mut_ptr(), core::ptr::null_mut()), 0);\n"
         text += "    }\n}\n"
     return text
 
@@ -217,7 +245,8 @@ def main() -> None:
     for path, content in wanted.items():
         if "--check" in sys.argv:
             if not path.exists() or path.read_text() != content:
-                raise SystemExit(f"stale: {path.relative_to(ROOT)}")
+                message = f"stale: {path.relative_to(ROOT)}"
+                raise SystemExit(message)
         else:
             path.write_text(content)
 
