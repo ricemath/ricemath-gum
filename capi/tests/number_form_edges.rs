@@ -10,7 +10,13 @@ fn exact_large_integer_and_output_range() {
         assert_eq!(
             // SAFETY: all outputs are live, writable and disjoint.
             unsafe {
-                rm_gum_z_score_i64(9_007_199_254_740_993, 0, 1, &mut out, core::ptr::null_mut())
+                rm_gum_z_score_i64(
+                    9_007_199_254_740_993,
+                    0,
+                    1,
+                    &raw mut out,
+                    core::ptr::null_mut(),
+                )
             },
             0
         );
@@ -32,7 +38,7 @@ fn exact_large_integer_and_output_range() {
                     },
                     RmRatio { num: -1, den: 1 },
                     RmRatio { num: 1, den: 1 },
-                    &mut out,
+                    &raw mut out,
                     core::ptr::null_mut(),
                 )
             },
@@ -53,7 +59,7 @@ fn finite_single_precision_overflow_is_an_error() {
     // SAFETY: the output is exclusively borrowed, and the optional detail is null.
     let code =
         // SAFETY: all outputs are live, writable and disjoint.
-        unsafe { rm_gum_guard_band_simple_f32(f32::MAX, 2.0, &mut out, core::ptr::null_mut()) };
+        unsafe { rm_gum_guard_band_simple_f32(f32::MAX, 2.0, &raw mut out, core::ptr::null_mut()) };
     assert_ne!(code, 0);
     assert_eq!(out.to_bits(), 17.0_f32.to_bits());
 }

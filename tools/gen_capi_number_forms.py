@@ -255,7 +255,7 @@ def tests(rows: list[dict[str, object]]) -> str:
         n = max(row["count"], 1)
         exact = row["ratio"] == "exact"
         out = "RmRatio { num: 0, den: 1 }" if exact else f"[0.0_f64; {n}]"
-        pointer = "&mut out" if exact else "out.as_mut_ptr()"
+        pointer = "&raw mut out" if exact else "out.as_mut_ptr()"
         text += f"\n#[test]\n#[rustfmt::skip]\nfn {name}_forms() {{\n"
         text += "    // SAFETY: all pointers refer to live, disjoint output storage.\n"
         text += f"    {{\n        let mut out = {out};\n"

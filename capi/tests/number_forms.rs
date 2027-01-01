@@ -108,24 +108,24 @@ fn z_score_forms() {
     {
         let mut out = RmRatio { num: 0, den: 1 };
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_eq!(unsafe { rm_gum_z_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_eq!(unsafe { rm_gum_z_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut out, core::ptr::null_mut()) }, 0);
         let expected = ricemath_gum::comparison::z_score_ratio((12_i64, 1_i64), (10_i64, 1_i64), (1_i64, 2_i64)).unwrap();
         assert_eq!(i128::from(out.num), expected.numer());
         assert_eq!(i128::from(out.den), expected.denom());
         let expected = ricemath_gum::comparison::z_score_ratio(12_i64, 10_i64, 0_i64);
         // SAFETY: all outputs are live, writable and disjoint.
-        let code = unsafe { rm_gum_z_score_i64(12_i64, 10_i64, 0_i64, &mut out, core::ptr::null_mut()) };
+        let code = unsafe { rm_gum_z_score_i64(12_i64, 10_i64, 0_i64, &raw mut out, core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(i128::from(out.num), expected.numer());
             assert_eq!(i128::from(out.den), expected.denom());
         }
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_ne!(unsafe { rm_gum_z_score_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_ne!(unsafe { rm_gum_z_score_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut out, core::ptr::null_mut()) }, 0);
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_ne!(unsafe { rm_gum_z_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_ne!(unsafe { rm_gum_z_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut out, core::ptr::null_mut()) }, 0);
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_ne!(unsafe { rm_gum_z_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_ne!(unsafe { rm_gum_z_score_ratio(RmRatio { num: 12, den: 1 }, RmRatio { num: 10, den: 1 }, RmRatio { num: 1, den: 0 }, &raw mut out, core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_z_score_f32(12.0_f32, 10.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
@@ -451,22 +451,22 @@ fn guard_band_simple_forms() {
     {
         let mut out = RmRatio { num: 0, den: 1 };
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_eq!(unsafe { rm_gum_guard_band_simple_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 2, den: 1 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_eq!(unsafe { rm_gum_guard_band_simple_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 2, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
         let expected = ricemath_gum::conformity::guard_band_simple_ratio((1_i64, 2_i64), (2_i64, 1_i64)).unwrap();
         assert_eq!(i128::from(out.num), expected.numer());
         assert_eq!(i128::from(out.den), expected.denom());
         let expected = ricemath_gum::conformity::guard_band_simple_ratio(0_i64, 2_i64);
         // SAFETY: all outputs are live, writable and disjoint.
-        let code = unsafe { rm_gum_guard_band_simple_i64(0_i64, 2_i64, &mut out, core::ptr::null_mut()) };
+        let code = unsafe { rm_gum_guard_band_simple_i64(0_i64, 2_i64, &raw mut out, core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(i128::from(out.num), expected.numer());
             assert_eq!(i128::from(out.den), expected.denom());
         }
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_ne!(unsafe { rm_gum_guard_band_simple_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_ne!(unsafe { rm_gum_guard_band_simple_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, &raw mut out, core::ptr::null_mut()) }, 0);
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_ne!(unsafe { rm_gum_guard_band_simple_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 0 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_ne!(unsafe { rm_gum_guard_band_simple_ratio(RmRatio { num: 1, den: 2 }, RmRatio { num: 1, den: 0 }, &raw mut out, core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_guard_band_simple_f32(0.5_f32, 2.0_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
@@ -523,24 +523,24 @@ fn measurement_capability_index_forms() {
     {
         let mut out = RmRatio { num: 0, den: 1 };
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_eq!(unsafe { rm_gum_measurement_capability_index_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_eq!(unsafe { rm_gum_measurement_capability_index_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut out, core::ptr::null_mut()) }, 0);
         let expected = ricemath_gum::conformity::measurement_capability_index_ratio((-2_i64, 1_i64), (2_i64, 1_i64), (1_i64, 2_i64)).unwrap();
         assert_eq!(i128::from(out.num), expected.numer());
         assert_eq!(i128::from(out.den), expected.denom());
         let expected = ricemath_gum::conformity::measurement_capability_index_ratio(-2_i64, 2_i64, 0_i64);
         // SAFETY: all outputs are live, writable and disjoint.
-        let code = unsafe { rm_gum_measurement_capability_index_i64(-2_i64, 2_i64, 0_i64, &mut out, core::ptr::null_mut()) };
+        let code = unsafe { rm_gum_measurement_capability_index_i64(-2_i64, 2_i64, 0_i64, &raw mut out, core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(i128::from(out.num), expected.numer());
             assert_eq!(i128::from(out.den), expected.denom());
         }
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_ne!(unsafe { rm_gum_measurement_capability_index_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_ne!(unsafe { rm_gum_measurement_capability_index_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut out, core::ptr::null_mut()) }, 0);
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_ne!(unsafe { rm_gum_measurement_capability_index_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_ne!(unsafe { rm_gum_measurement_capability_index_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut out, core::ptr::null_mut()) }, 0);
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_ne!(unsafe { rm_gum_measurement_capability_index_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_ne!(unsafe { rm_gum_measurement_capability_index_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, &raw mut out, core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_measurement_capability_index_f32(-2.0_f32, 2.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
@@ -554,24 +554,24 @@ fn test_uncertainty_ratio_forms() {
     {
         let mut out = RmRatio { num: 0, den: 1 };
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_eq!(unsafe { rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_eq!(unsafe { rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut out, core::ptr::null_mut()) }, 0);
         let expected = ricemath_gum::conformity::test_uncertainty_ratio_ratio((-2_i64, 1_i64), (2_i64, 1_i64), (1_i64, 2_i64)).unwrap();
         assert_eq!(i128::from(out.num), expected.numer());
         assert_eq!(i128::from(out.den), expected.denom());
         let expected = ricemath_gum::conformity::test_uncertainty_ratio_ratio(-2_i64, 2_i64, 0_i64);
         // SAFETY: all outputs are live, writable and disjoint.
-        let code = unsafe { rm_gum_test_uncertainty_ratio_i64(-2_i64, 2_i64, 0_i64, &mut out, core::ptr::null_mut()) };
+        let code = unsafe { rm_gum_test_uncertainty_ratio_i64(-2_i64, 2_i64, 0_i64, &raw mut out, core::ptr::null_mut()) };
         assert_eq!(code == 0, expected.is_ok());
         if let Ok(expected) = expected {
             assert_eq!(i128::from(out.num), expected.numer());
             assert_eq!(i128::from(out.den), expected.denom());
         }
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_ne!(unsafe { rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_ne!(unsafe { rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 2 }, &raw mut out, core::ptr::null_mut()) }, 0);
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_ne!(unsafe { rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_ne!(unsafe { rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 1, den: 0 }, RmRatio { num: 1, den: 2 }, &raw mut out, core::ptr::null_mut()) }, 0);
         // SAFETY: all outputs are live, writable and disjoint.
-        assert_ne!(unsafe { rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, &mut out, core::ptr::null_mut()) }, 0);
+        assert_ne!(unsafe { rm_gum_test_uncertainty_ratio_ratio(RmRatio { num: -2, den: 1 }, RmRatio { num: 2, den: 1 }, RmRatio { num: 1, den: 0 }, &raw mut out, core::ptr::null_mut()) }, 0);
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_test_uncertainty_ratio_f32(-2.0_f32, 2.0_f32, 0.5_f32, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
