@@ -207,11 +207,9 @@ impl Args<'_> {
         )
     table = "\n".join(f"        {n} => form_{n}(&mut Args(args), out)," for n in range(len(ratio)))
     out.append(
-        "/// Number of ratio forms.\n"
-        f"pub const RATIO_FORMS: u32 = {len(ratio)};\n\n"
         "/// Call a ratio form by its number. On error `out` is empty.\n"
         "/// # Errors\n/// `BadCall` for a wrong count or number; `Core` for an error of the core.\n"
-        "pub fn call_ratio(form: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {\n"
+        "pub(crate) fn call_ratio(form: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {\n"
         "    out.clear();\n    let result = match form {\n"
         f"{table}\n        _ => Err(Fault::BadCall(\"unknown ratio form\")),\n    }};\n"
         "    if result.is_err() {\n        out.clear();\n    }\n    result\n}\n"
@@ -254,8 +252,9 @@ def main() -> None:
     """Write the files, or compare them with --check."""
     rows, members, ratios, dts = read()
     f32, ratio, no_f32, no_ratio = plan(rows, members, ratios)
-    declared = {m[0]: (m[1], m[2]) for m in DECLARED.findall(dts)}
-    declared = {k: v for k, v in declared.items() if not k.endswith(("F32", "Ratio"))}
+    parts = re.split(rf"(?m)^[^\n]*{re.escape(BEGIN)}.*?{re.escape(END)}[^\n]*$", dts, flags=re.DOTALL)
+    assert len(parts) == 3, "gum.d.ts needs two generated regions"
+    declared = {m[0]: (m[1], m[2]) for m in DECLARED.findall("".join(parts))}
     files = {
         "wasm/src/forms.rs": rust(ratio),
     }
@@ -264,9 +263,6 @@ def main() -> None:
         ("wasm/js/README.md", readme(no_f32, no_ratio)),
     ):
         files[path] = replace((ROOT / path).read_text(), new, path)
-    # The declaration file has two regions; the second is inside the interface.
-    parts = re.split(rf"(?m)^[^\n]*{re.escape(BEGIN)}.*?{re.escape(END)}[^\n]*$", dts, flags=re.DOTALL)
-    assert len(parts) == 3, "gum.d.ts needs two generated regions"
     files["wasm/js/gum.d.ts"] = parts[0] + ts_types() + parts[1] + ts_members(f32, ratio, declared) + parts[2]
     bad = [p for p, t in files.items() if not (ROOT / p).exists() or (ROOT / p).read_text() != t]
     if "--check" in sys.argv:
