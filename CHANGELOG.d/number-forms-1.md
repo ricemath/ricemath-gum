@@ -1,0 +1,1 @@
+- Add exact-ratio and integer input forms for the budget, combination, comparison, conformity, coverage, normal, Student t, summary and Welch modules. Record the native f32 forms and reasons for unavailable measured-number and generated forms across all fourteen assigned modules.

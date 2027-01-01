@@ -327,6 +327,11 @@ pub fn student_t_quantile<T: Float>(p: T, nu: T) -> Result<T, Error> {
     })
 }
 
+#[rustfmt::skip]
+#[path = "generated/student_t.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutant_tests {
     use super::{Wide, fraction, log_beta};

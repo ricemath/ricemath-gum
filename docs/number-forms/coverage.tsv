@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+coverage_factor_trapezoidal	yes	native	-	rounded	yes		0.95_f64, 1.0	uncertain: to do
+coverage_probability_trapezoidal	yes	native	-	rounded	yes		10.0_f64, 0.5	uncertain: to do
+coverage_factor_arcsine	yes	native	-	rounded	yes		0.5_f64	uncertain: to do
+coverage_factor	yes	native	-	rounded	yes		0.95_f64, 10.0	uncertain: to do
+expanded_uncertainty	yes	native	-	rounded	yes		0.5_f64, 0.95, 10.0	uncertain: to do
+coverage_probability	yes	native	-	rounded	yes		2.228_138_851_986_f64, 10.0	uncertain: to do
+coverage_region_probability	yes	native	-	rounded	yes		1.0_f64, 2	uncertain: to do
+coverage_region_factor	yes	native	-	rounded	yes		0.95_f64, 2	uncertain: to do

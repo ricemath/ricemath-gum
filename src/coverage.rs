@@ -552,3 +552,8 @@ pub fn coverage_region_factor<T: Float>(p: T, m: u32) -> Result<T, Error> {
         reason: "coverage region factor iteration",
     })
 }
+
+#[rustfmt::skip]
+#[path = "generated/coverage.rs"]
+mod forms;
+pub use forms::*;

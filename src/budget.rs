@@ -331,3 +331,8 @@ pub fn relative_uncertainty_power_model<T: Float>(p: &[T], x: &[T], u: &[T]) -> 
     }
     value(m * sum.sqrt())
 }
+
+#[rustfmt::skip]
+#[path = "generated/budget.rs"]
+mod forms;
+pub use forms::*;

@@ -10,6 +10,10 @@ const FULL: &str = "/// F.\n///\n/// # Usage\n///\n/// # Examples\n///\n/// # Se
 
 /// Standalone packages may omit Python; repository checks must have it.
 fn no_python() -> bool {
+    if !Path::new(env!("CARGO_MANIFEST_DIR")).join("tools").is_dir() {
+        eprintln!("SKIP: tools is absent from the crate package");
+        return true;
+    }
     if !Command::new("python3")
         .arg("--version")
         .output()
@@ -114,5 +118,30 @@ fn fails_when_it_finds_no_function() -> io::Result<()> {
         return Ok(());
     }
     assert_eq!(check_source("empty", "//! M.\n")?.status.code(), Some(1));
+    Ok(())
+}
+
+#[test]
+fn generated_forms_inherit_docs_but_handwritten_forms_need_sections() -> io::Result<()> {
+    if no_python() {
+        return Ok(());
+    }
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR"))
+        .join("check_fn_docs")
+        .join("generated_forms");
+    fs::create_dir_all(root.join("src/generated"))?;
+    fs::write(
+        root.join("src/plain.rs"),
+        format!("{FULL}pub fn plain() {{}}\n"),
+    )?;
+    fs::write(
+        root.join("src/generated/plain.rs"),
+        "pub fn plain_ratio() {}\n",
+    )?;
+    assert!(check(&root)?.status.success());
+    fs::write(root.join("src/plain.rs"), "pub fn hand_ratio() {}\n")?;
+    let out = check(&root)?;
+    assert_eq!(out.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("hand_ratio lacks # Usage"));
     Ok(())
 }

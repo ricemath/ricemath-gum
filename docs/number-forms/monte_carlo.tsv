@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+monte_carlo_fixed	yes	native	-	-	-			uncertain: to do; ratio/integer: generator does not preserve model or random-source type parameters
+monte_carlo_fixed_correlated	yes	native	-	-	-			uncertain: to do; ratio/integer: generator does not preserve model or random-source type parameters
+monte_carlo_adaptive	yes	native	-	-	-			uncertain: to do; ratio/integer: generator does not preserve model or random-source type parameters

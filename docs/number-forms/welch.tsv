@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+effective_degrees_of_freedom	yes	native	-	rounded	yes		&[2.0_f64], &[0.5], &[7.0]	uncertain: to do
+type_b_degrees_of_freedom	yes	native	-	rounded	yes		0.5_f64	uncertain: to do
+type_b_rectangular	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+type_b_triangular	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+type_b_arcsine	yes	native	-	rounded	yes		1.0_f64	uncertain: to do
+type_b_trapezoidal	yes	native	-	rounded	yes		1.0_f64, 0.5	uncertain: to do
+type_b_curvilinear_trapezoidal	yes	native	-	rounded	yes		1.0_f64, 1.0	uncertain: to do

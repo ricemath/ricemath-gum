@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+conformity_probability	yes	native	-	rounded	yes		0.0, 0.5, 10.0, -2.0, 2.0	uncertain: to do
+nonconformance_probability	yes	native	-	rounded	yes		0.0, 0.5, 10.0, -2.0, 2.0	uncertain: to do
+acceptance_limits	yes	native	-	rounded	yes		-2.0, 2.0, 0.5, 0.95	uncertain: to do
+guard_band_simple	yes	native	-	exact	yes	expanded_uncertainty * multiplier	0.5_f64, 2.0	uncertain: to do
+acceptance_limits_guarded	yes	native	-	rounded	yes		-2.0_f64, 2.0, 0.5	uncertain: to do
+decision	yes	native	-	rounded	yes		1.9, 0.5, -2.0, 2.0, DecisionRule::GuardBand(0.5)	uncertain: the result is a discrete conformity decision
+measurement_capability_index	yes	native	-	exact	yes	(upper - lower) / (4 * u)	-2.0_f64, 2.0, 0.5	uncertain: to do
+test_uncertainty_ratio	yes	native	-	exact	yes	(upper - lower) / (2 * expanded_uncertainty)	-2.0_f64, 2.0, 0.5	uncertain: to do
+consumer_risk	yes	native	-	rounded	yes		0.0_f64, 1.0, -2.0, 2.0, -2.0, 2.0, 0.5	uncertain: to do
+producer_risk	yes	native	-	rounded	yes		0.0_f64, 1.0, -2.0, 2.0, -2.0, 2.0, 0.5	uncertain: to do

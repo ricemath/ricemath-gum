@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+uncertainty_budget	yes	native	-	-	-			uncertain: to do; ratio/integer: generator does not preserve model or random-source type parameters
+uncertainty_contributions	yes	native	-	-	-		&[1.0, 2.0], &[0.1, 0.2], &mut [0.0; 2]	uncertain: to do; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
+contribution_shares	yes	native	-	-	-		&[1.0, 2.0], &[0.1, 0.2], &mut [0.0; 2]	uncertain: to do; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
+relative_uncertainty_power_model	yes	native	-	rounded	yes		&[2.0], &[4.0], &[0.1]	uncertain: to do

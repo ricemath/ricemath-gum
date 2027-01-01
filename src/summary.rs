@@ -646,6 +646,11 @@ fn put<T>(slice: &mut [T], i: usize, v: T) -> Result<(), Error> {
     Ok(())
 }
 
+#[rustfmt::skip]
+#[path = "generated/summary.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutant_tests {
     use super::{coverage_counts, u32_floor};

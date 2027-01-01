@@ -375,3 +375,8 @@ pub fn type_b_curvilinear_trapezoidal<T: Float>(half_width: T, d: T) -> Result<T
     let r = d / half_width;
     Ok(half_width * (T::ONE / T::from_u32(3) + r * r / T::from_u32(9)).sqrt())
 }
+
+#[rustfmt::skip]
+#[path = "generated/welch.rs"]
+mod forms;
+pub use forms::*;
