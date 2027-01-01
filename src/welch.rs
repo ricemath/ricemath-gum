@@ -140,6 +140,18 @@ pub fn effective_degrees_of_freedom<T: Float>(c: &[T], u: &[T], nu: &[T]) -> Res
             d = d + (q * q) / *ni;
         }
     }
+    // A very small positive nu can overflow 1/nu even when nu_eff is representable.
+    // Rescale only this exceptional denominator; preserve ordinary rounding and fixtures.
+    if !d.is_finite() {
+        let scale = nu.iter().copied().filter(|v| v.is_finite()).fold(T::INFINITY, Float::min);
+        d = T::ZERO;
+        for ((ci, ui), ni) in c.iter().zip(u).zip(nu) {
+            let w = (ci.abs() * *ui) / m;
+            let q = w * w;
+            d = d + (q * q) * (scale / *ni);
+        }
+        return value(((s / d) * scale) * s);
+    }
     if d <= T::ZERO {
         Ok(T::INFINITY)
     } else {
