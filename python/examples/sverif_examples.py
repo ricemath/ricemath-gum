@@ -46,7 +46,10 @@ def examples(suffix):
         ("sample", (rect, rng)),
         ("mc_summary", (values, 0.5)),
         ("monte_carlo_fixed", (lambda x: x[0], [rect], rng, 0.5, [0], [0] * 6)),
-        ("monte_carlo_adaptive", (lambda x: x[0], [rect], rng, 0.5, 1, [0], [0] * 20000)),
+        (
+            "monte_carlo_adaptive",
+            (lambda x: x[0], [rect], rng, 0.5, 1, [0], [0] * 20000),
+        ),
         ("sensitivity_coefficients", (identity, [1], coefficients)),
         ("mixed_derivatives", (identity, [1], 0, 0)),
         ("second_order_standard_uncertainty", (identity, [1], [2])),
@@ -61,7 +64,10 @@ def examples(suffix):
         ("coverage_factor_arcsine", (0.5,)),
         ("coverage_region_probability", (1, 1)),
         ("coverage_region_factor", (0.5, 1)),
-        ("monte_carlo_fixed_correlated", (lambda x: x[0], [1], [1], rng, 0.5, [0] * 3, [0] * 6)),
+        (
+            "monte_carlo_fixed_correlated",
+            (lambda x: x[0], [1], [1], rng, 0.5, [0] * 3, [0] * 6),
+        ),
         ("type_a_evaluation", (values,)),
         ("type_a_covariance_of_means", (values, values)),
         ("type_a_correlation", (values, values)),
@@ -78,7 +84,9 @@ def examples(suffix):
         result = function(*args)
         assert function.__doc__ and "Citation:" in function.__doc__, name
         numbers = result if isinstance(result, tuple) else (result,)
-        assert all(math.isfinite(value) for value in numbers if isinstance(value, (int, float))), name
+        assert all(
+            math.isfinite(value) for value in numbers if isinstance(value, (int, float))
+        ), name
     assert coefficients == [1]
     assert estimate == [0.5] and covariance[0] > 0
     try:
@@ -93,4 +101,6 @@ def examples(suffix):
 if __name__ == "__main__":
     examples("")
     examples("_f32")
-    print("ctypes examples: 43 calls per precision, callbacks, output buffers and error detail")
+    print(
+        "ctypes examples: 43 calls per precision, callbacks, output buffers and error detail"
+    )

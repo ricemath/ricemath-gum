@@ -50,7 +50,7 @@ for (const f of [module.f64, module.f32]) {
   const derivatives = f.mixedDerivatives(0, 0, 0, [1]);
   assert.equal(derivatives.value, 1);
   assert.equal(derivatives.d_i, 1);
-  assert.equal(derivatives.d_j, 0);
+  assert.equal(derivatives.d_j, 1);
   assert.equal(derivatives.d_ii + derivatives.d_ij + derivatives.d_jj, 0);
   assert.equal(f.secondOrderStandardUncertainty(0, [1], [2]), 2);
   const contributions = f.uncertaintyContributions([1], [2]);
