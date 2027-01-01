@@ -1036,3 +1036,25 @@ remains no as a full O/X/P claim; either retain the explicit seven limitations o
 independent retained routes with precision/field coverage. Upstream inventory and any new
 mutation campaign require a separately authorized task. The factory must run `tools/gate.sh`
 and observe exit 0 and final line `GATE GREEN`; this session does not claim that result.
+
+Focused validation of these repairs:
+
+- `cargo test --offline --locked -j 2 --test sverif`: 40 passed, 0 failed, 0 ignored;
+  test execution 0.16 seconds.
+- `cargo test --offline --locked -j 2 --lib summary::` and the same command with
+  `--no-default-features`: seven tests pass in each mode.
+- Integration targets `summary`, `type_a`, `mc_multivariate`, `gum_validation`,
+  `monte_carlo`, `mc_correlated`, `mutants_1_monte_carlo`, `mutants_3_student_t_summary`
+  and `mutants_6_jet_summary`: 35 tests pass. These are ordinary regression suites,
+  not new mutation campaigns.
+- `cargo test --offline --locked -j 2 --doc -- --skip comparison::score_class`:
+  99 examples pass; the withdrawn function is excluded.
+- `cargo clippy --offline --locked -j 2 --lib --tests -- -D warnings` passes.
+- `check_fixtures.py`, `data_manifest.py --self-test`, `fresh_points.py --check-duplicates`,
+  `lint/check_fn_docs.py`, `check_user_text.py`, `bibliography.py --check`,
+  `check_exact_numbers.py`, `check_pages.py`, generator checks for C, keep symbols,
+  MATLAB and number forms, changed-Python Ruff, and `cargo fmt --all --check` pass.
+
+The `mw-test tests/sverif.rs` wrapper selected no Rust tests and supplied pytest's
+unsupported `--collect-only` to Cargo. The named Cargo tests above are the replacement
+focused checks; this wrapper failure is not counted as passing evidence.
