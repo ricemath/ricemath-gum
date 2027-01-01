@@ -142,7 +142,10 @@ package body Docs_Tests is
         Ada.Strings.Fixed.Index
           (Doc,
            Ada.Characters.Latin_1.LF
-           & "### " & Title & Ada.Characters.Latin_1.LF) > 0;
+           & "### "
+           & Title
+           & Ada.Characters.Latin_1.LF)
+        > 0;
    end Has_Section;
 
    function Is_Number_Form (Header, Doc, Name : String) return Boolean;
@@ -161,13 +164,13 @@ package body Docs_Tests is
          return False;
       end if;
       declare
-         Plain : constant String :=
-           Name (Name'First .. Name'Last - Width);
+         Plain : constant String := Name (Name'First .. Name'Last - Width);
       begin
          --  The number forms of this language come with their own task.
          return
            Ada.Strings.Fixed.Index (Header, "rm_gum_" & Plain & "(") > 0
-           and then (Has_Section (Doc, Plain) or else Is_Exception (Plain));
+           and then (Has_Section (Doc, Plain)
+                     or else Is_Exception (Plain));
       end;
    end Is_Number_Form;
 
@@ -175,27 +178,33 @@ package body Docs_Tests is
    --  function in the header permits omission from the Ada page.
    procedure Check_Number_Forms;
    procedure Check_Number_Forms is
-      Header : constant String :=
+      Header   : constant String :=
         "rm_gum_normal_cdf( rm_gum_z_score( rm_gum_missing(";
-      Doc : constant String :=
-        Ada.Characters.Latin_1.LF & "### Normal_Cdf"
+      Doc      : constant String :=
+        Ada.Characters.Latin_1.LF
+        & "### Normal_Cdf"
         & Ada.Characters.Latin_1.LF;
+      type Suffix_List is array (Positive range <>) of Unbounded_String;
+      Suffixes : constant Suffix_List :=
+        [To_Unbounded_String ("_f32"),
+         To_Unbounded_String ("_ratio"),
+         To_Unbounded_String ("_i64")];
    begin
-      for Suffix of [To_Unbounded_String ("_f32"),
-                     To_Unbounded_String ("_ratio"),
-                     To_Unbounded_String ("_i64")]
-      loop
+      for Suffix of Suffixes loop
          Assert
-           (Is_Number_Form (Header, Doc, "normal_cdf" & To_String (Suffix)),
+           (Is_Number_Form
+              (Header, Doc, "normal_cdf" & To_String (Suffix)),
             "documented plain function permits number forms");
          Assert
            (Is_Number_Form (Header, Doc, "z_score" & To_String (Suffix)),
             "explicit plain exception permits number forms");
          Assert
-           (not Is_Number_Form (Header, Doc, "missing" & To_String (Suffix)),
+           (not Is_Number_Form
+                  (Header, Doc, "missing" & To_String (Suffix)),
             "undocumented plain function must fail");
          Assert
-           (not Is_Number_Form ("", Doc, "normal_cdf" & To_String (Suffix)),
+           (not Is_Number_Form
+                  ("", Doc, "normal_cdf" & To_String (Suffix)),
             "orphan form must fail even with a page section");
       end loop;
       Assert
@@ -227,7 +236,7 @@ package body Docs_Tests is
                J := J + 1;
             end loop;
             declare
-               Name  : constant String :=
+               Name : constant String :=
                  Header (I + Prefix'Length .. J - 1);
             begin
                if J <= Header'Last
