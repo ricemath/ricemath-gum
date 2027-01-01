@@ -3194,19 +3194,37 @@ fn followups_cover_every_reported_statement() {
         if id.contains(' ') {
             continue; // Grouped historical rows have individual rows elsewhere.
         }
-        assert!(ledger.contains(&format!("| {id} |")), "missing disposition: {id}");
+        assert!(
+            ledger.contains(&format!("| {id} |")),
+            "missing disposition: {id}"
+        );
     }
 }
 
 /// Finite edge values are target rounded; both signs of zero and subnormal are distinct cases.
 fn finite_edges<T: Float>() -> [T; 9] {
     let subnormal = T::MIN_POSITIVE * T::EPSILON;
-    [T::ZERO, -T::ZERO, -T::ONE, subnormal, -subnormal,
-        T::MIN_POSITIVE, -T::MIN_POSITIVE, T::MAX, -T::MAX]
+    [
+        T::ZERO,
+        -T::ZERO,
+        -T::ONE,
+        subnormal,
+        -subnormal,
+        T::MIN_POSITIVE,
+        -T::MIN_POSITIVE,
+        T::MAX,
+        -T::MAX,
+    ]
 }
 
 /// Domain predicates from the public specifications, independent of numerical implementations.
-fn finite_domain<T: Float>(function: &str, field: &str, g: &[Vec<T>], group: usize, index: usize) -> bool {
+fn finite_domain<T: Float>(
+    function: &str,
+    field: &str,
+    g: &[Vec<T>],
+    group: usize,
+    index: usize,
+) -> bool {
     let x = g[group][index];
     match field {
         "p" if function != "relative_uncertainty_power_model" => x > T::ZERO && x < T::ONE,
@@ -3222,11 +3240,18 @@ fn finite_domain<T: Float>(function: &str, field: &str, g: &[Vec<T>], group: usi
             let j = index % n;
             let symmetric = x.to_f64().to_bits() == g[group][j * n + i].to_f64().to_bits()
                 || (x.abs() <= T::ZERO && g[group][j * n + i].abs() <= T::ZERO);
-            symmetric && if i == j {
-                if field == "r" { x >= T::ONE && x <= T::ONE }
-                else if field == "u_y" { true }
-                else { x >= T::ZERO }
-            } else { field != "r" || x.abs() <= T::ONE }
+            symmetric
+                && if i == j {
+                    if field == "r" {
+                        x >= T::ONE && x <= T::ONE
+                    } else if field == "u_y" {
+                        true
+                    } else {
+                        x >= T::ZERO
+                    }
+                } else {
+                    field != "r" || x.abs() <= T::ONE
+                }
         }
         _ => true,
     }
@@ -3234,14 +3259,17 @@ fn finite_domain<T: Float>(function: &str, field: &str, g: &[Vec<T>], group: usi
 
 fn finite_argument_matrix<T: Float>() {
     for function in FUNCTIONS.into_iter().chain(DETERMINISTIC) {
-        let line = table().lines().find(|line| {
-            line.split('\t').next().unwrap().split(':').next() == Some(function)
-        }).unwrap();
+        let line = table()
+            .lines()
+            .find(|line| line.split('\t').next().unwrap().split(':').next() == Some(function))
+            .unwrap();
         let cells: Vec<_> = line.split('\t').collect();
         let original = groups::<T>(cells[1]);
         for (group, values) in original.iter().enumerate() {
             for index in 0..values.len() {
-                let Some(field) = matrix_field(function, group, index) else { continue; };
+                let Some(field) = matrix_field(function, group, index) else {
+                    continue;
+                };
                 for edge in finite_edges::<T>() {
                     let mut g = original.clone();
                     g[group][index] = edge;
@@ -3249,7 +3277,8 @@ fn finite_argument_matrix<T: Float>() {
                     for (gi, group_values) in g.iter().enumerate() {
                         for ii in 0..group_values.len() {
                             if let Some(name) = matrix_field(function, gi, ii) {
-                                if !finite_domain(function, name, &g, gi, ii) && expected.is_none() {
+                                if !finite_domain(function, name, &g, gi, ii) && expected.is_none()
+                                {
                                     expected = Some(name);
                                 }
                             }
@@ -3258,19 +3287,28 @@ fn finite_argument_matrix<T: Float>() {
                     if function == "mc_summary" && expected.is_none() {
                         let count = g[0].len().to_string().parse::<f64>().unwrap();
                         let rank = (g[1][0].to_f64() * count + 0.5).floor();
-                        if rank < 1.0 || rank >= count { expected = Some("values"); }
+                        if rank < 1.0 || rank >= count {
+                            expected = Some("values");
+                        }
                     }
-                    let result = if FUNCTIONS.contains(&function) { call(function, &g[0]) }
-                        else { call_grouped(cells[0], &g) };
+                    let result = if FUNCTIONS.contains(&function) {
+                        call(function, &g[0])
+                    } else {
+                        call_grouped(cells[0], &g)
+                    };
                     if expected.is_none() {
-                        assert!(!matches!(result, Err(Error::InvalidInput { .. })),
-                            "{function} {field}[{index}]={edge}: {result:?}");
+                        assert!(
+                            !matches!(result, Err(Error::InvalidInput { .. })),
+                            "{function} {field}[{index}]={edge}: {result:?}"
+                        );
                         if let Ok(value) = result {
                             assert!(!value.is_nan(), "{function}: successful NaN");
                         }
                     } else {
-                        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if Some(name) == expected),
-                            "{function} {field}[{index}]={edge}: {result:?}, expected {expected:?}");
+                        assert!(
+                            matches!(result, Err(Error::InvalidInput { name, .. }) if Some(name) == expected),
+                            "{function} {field}[{index}]={edge}: {result:?}, expected {expected:?}"
+                        );
                     }
                 }
             }
@@ -3287,15 +3325,19 @@ fn finite_argument_matrix_both_types() {
 
 struct BufferModel;
 impl<T: Float> Model<T> for BufferModel {
-    fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0] }
+    fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
+        x[0]
+    }
 }
 
 fn capacity_result(result: Result<(), Error>, length: usize, required: usize, field: &str) {
     if length == required {
         result.unwrap();
     } else {
-        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == field),
-            "{field}: length {length}, required {required}: {result:?}");
+        assert!(
+            matches!(result, Err(Error::InvalidInput { name, .. }) if name == field),
+            "{field}: length {length}, required {required}: {result:?}"
+        );
     }
 }
 
@@ -3305,29 +3347,172 @@ fn buffer_capacity_matrix<T: Float>() {
         let mut duals = vec![Dual::constant(T::ZERO); len];
         let mut jets = vec![Jet::constant(T::ZERO); len];
         let mut out = vec![T::NAN; len];
-        capacity_result(dual::sensitivity_coefficients(&BufferModel, &x, &mut duals, &mut [T::ZERO]).map(|_| ()), len, 1, "work");
-        capacity_result(dual::sensitivity_coefficients(&BufferModel, &x, &mut [Dual::constant(T::ZERO)], &mut out).map(|_| ()), len, 1, "c");
-        capacity_result(jet::mixed_derivatives(&BufferModel, &x, 0, 0, &mut jets).map(|_| ()), len, 1, "work");
-        capacity_result(second_order::second_order_standard_uncertainty(&BufferModel, &x, &x, &mut jets).map(|_| ()), len, 1, "work");
-        capacity_result(budget::uncertainty_budget(&BufferModel, &x, &x, &[T::INFINITY], None, T::HALF, &mut duals, &mut [T::ZERO]).map(|_| ()), len, 1, "work");
-        capacity_result(budget::uncertainty_budget(&BufferModel, &x, &x, &[T::INFINITY], None, T::HALF, &mut [Dual::constant(T::ZERO)], &mut out).map(|_| ()), len, 1, "c");
-        capacity_result(budget::uncertainty_contributions(&x, &x, &mut out).map(|_| ()), len, 1, "out");
-        capacity_result(budget::contribution_shares(&x, &x, &mut out).map(|_| ()), len, 1, "out");
-        capacity_result(combine::output_covariance(&x, 1, &x, &mut out), len, 1, "out");
+        capacity_result(
+            dual::sensitivity_coefficients(&BufferModel, &x, &mut duals, &mut [T::ZERO])
+                .map(|_| ()),
+            len,
+            1,
+            "work",
+        );
+        capacity_result(
+            dual::sensitivity_coefficients(
+                &BufferModel,
+                &x,
+                &mut [Dual::constant(T::ZERO)],
+                &mut out,
+            )
+            .map(|_| ()),
+            len,
+            1,
+            "c",
+        );
+        capacity_result(
+            jet::mixed_derivatives(&BufferModel, &x, 0, 0, &mut jets).map(|_| ()),
+            len,
+            1,
+            "work",
+        );
+        capacity_result(
+            second_order::second_order_standard_uncertainty(&BufferModel, &x, &x, &mut jets)
+                .map(|_| ()),
+            len,
+            1,
+            "work",
+        );
+        capacity_result(
+            budget::uncertainty_budget(
+                &BufferModel,
+                &x,
+                &x,
+                &[T::INFINITY],
+                None,
+                T::HALF,
+                &mut duals,
+                &mut [T::ZERO],
+            )
+            .map(|_| ()),
+            len,
+            1,
+            "work",
+        );
+        capacity_result(
+            budget::uncertainty_budget(
+                &BufferModel,
+                &x,
+                &x,
+                &[T::INFINITY],
+                None,
+                T::HALF,
+                &mut [Dual::constant(T::ZERO)],
+                &mut out,
+            )
+            .map(|_| ()),
+            len,
+            1,
+            "c",
+        );
+        capacity_result(
+            budget::uncertainty_contributions(&x, &x, &mut out).map(|_| ()),
+            len,
+            1,
+            "out",
+        );
+        capacity_result(
+            budget::contribution_shares(&x, &x, &mut out).map(|_| ()),
+            len,
+            1,
+            "out",
+        );
+        capacity_result(
+            combine::output_covariance(&x, 1, &x, &mut out),
+            len,
+            1,
+            "out",
+        );
         capacity_result(combine::output_correlation(&x, 1, &mut out), len, 1, "out");
-        capacity_result(summary::mc_multivariate_summary(&[-T::ONE, T::ONE], 1, &mut out, &mut [T::ZERO]), len, 1, "estimate");
-        capacity_result(summary::mc_multivariate_summary(&[-T::ONE, T::ONE], 1, &mut [T::ZERO], &mut out), len, 1, "covariance");
-        let law = [Distribution::Normal { mean: T::ZERO, standard_deviation: T::ONE }];
-        capacity_result(ricemath_gum::monte_carlo_fixed(&BufferModel, &law, &mut rng::SplitMix64::new(17), T::HALF, &mut out, &mut [T::ZERO; 8]).map(|_| ()), len, 1, "x");
-        capacity_result(ricemath_gum::monte_carlo_adaptive(&BufferModel, &law, &mut rng::SplitMix64::new(17), T::HALF, 1, &mut out, &mut [T::ZERO; 8]).map(|_| ()).or_else(|error| {
-            if len == 1 && matches!(error, Error::NoConvergence { .. }) { Ok(()) } else { Err(error) }
-        }), len, 1, "x");
+        capacity_result(
+            summary::mc_multivariate_summary(&[-T::ONE, T::ONE], 1, &mut out, &mut [T::ZERO]),
+            len,
+            1,
+            "estimate",
+        );
+        capacity_result(
+            summary::mc_multivariate_summary(&[-T::ONE, T::ONE], 1, &mut [T::ZERO], &mut out),
+            len,
+            1,
+            "covariance",
+        );
+        let law = [Distribution::Normal {
+            mean: T::ZERO,
+            standard_deviation: T::ONE,
+        }];
+        capacity_result(
+            ricemath_gum::monte_carlo_fixed(
+                &BufferModel,
+                &law,
+                &mut rng::SplitMix64::new(17),
+                T::HALF,
+                &mut out,
+                &mut [T::ZERO; 8],
+            )
+            .map(|_| ()),
+            len,
+            1,
+            "x",
+        );
+        capacity_result(
+            ricemath_gum::monte_carlo_adaptive(
+                &BufferModel,
+                &law,
+                &mut rng::SplitMix64::new(17),
+                T::HALF,
+                1,
+                &mut out,
+                &mut [T::ZERO; 8],
+            )
+            .map(|_| ())
+            .or_else(|error| {
+                if len == 1 && matches!(error, Error::NoConvergence { .. }) {
+                    Ok(())
+                } else {
+                    Err(error)
+                }
+            }),
+            len,
+            1,
+            "x",
+        );
     }
     for len in [0, 2, 3, 4] {
         let mut work = vec![T::NAN; len];
-        capacity_result(summary::mc_coverage_region_factor(&[-T::ONE, T::ONE], 1, &[T::ZERO], &[T::ONE], T::HALF, &mut work).map(|_| ()), len, 3, "work");
-        let result = ricemath_gum::monte_carlo::monte_carlo_fixed_correlated(&BufferModel, &[T::ZERO], &[T::ONE], &mut rng::SplitMix64::new(17), T::HALF, &mut work, &mut [T::ZERO; 8]);
-        if len < 3 { assert_eq!(err_name(&result), "work"); } else { result.unwrap(); }
+        capacity_result(
+            summary::mc_coverage_region_factor(
+                &[-T::ONE, T::ONE],
+                1,
+                &[T::ZERO],
+                &[T::ONE],
+                T::HALF,
+                &mut work,
+            )
+            .map(|_| ()),
+            len,
+            3,
+            "work",
+        );
+        let result = ricemath_gum::monte_carlo::monte_carlo_fixed_correlated(
+            &BufferModel,
+            &[T::ZERO],
+            &[T::ONE],
+            &mut rng::SplitMix64::new(17),
+            T::HALF,
+            &mut work,
+            &mut [T::ZERO; 8],
+        );
+        if len < 3 {
+            assert_eq!(err_name(&result), "work");
+        } else {
+            result.unwrap();
+        }
     }
 }
 
@@ -3341,33 +3526,71 @@ fn buffer_capacity_matrix_both_types() {
 /// Every audited public member links its enclosing contract and has a compiling local example.
 #[test]
 fn public_members_link_contracts_and_examples() {
-    for file in ["float", "scalar", "dual", "jet", "budget", "summary", "monte_carlo", "error", "batch", "sampling"] {
-        let Some(source) = repository_file(&format!("src/{file}.rs")) else { return; };
+    for file in [
+        "float",
+        "scalar",
+        "dual",
+        "jet",
+        "budget",
+        "summary",
+        "monte_carlo",
+        "error",
+        "batch",
+        "sampling",
+    ] {
+        let Some(source) = repository_file(&format!("src/{file}.rs")) else {
+            return;
+        };
         let mut owner = None;
         let mut depth = 0;
         let mut started = false;
         let mut docs = String::new();
         for line in source.lines().map(str::trim) {
-            if let Some(text) = line.strip_prefix("///") { docs.push_str(text); docs.push('\n'); continue; }
-            if line.starts_with("//") || line.starts_with("#[") || line.is_empty() { continue; }
-            if ["pub struct ", "pub enum ", "pub trait "].iter().any(|prefix| line.starts_with(prefix)) {
-                owner = line.split_whitespace().nth(2).map(|name| name.split(['<', ':']).next().unwrap().to_string());
-                if owner.as_deref() == Some("Sealed") { owner = None; }
+            if let Some(text) = line.strip_prefix("///") {
+                docs.push_str(text);
+                docs.push('\n');
+                continue;
+            }
+            if line.starts_with("//") || line.starts_with("#[") || line.is_empty() {
+                continue;
+            }
+            if ["pub struct ", "pub enum ", "pub trait "]
+                .iter()
+                .any(|prefix| line.starts_with(prefix))
+            {
+                owner = line
+                    .split_whitespace()
+                    .nth(2)
+                    .map(|name| name.split(['<', ':']).next().unwrap().to_string());
+                if owner.as_deref() == Some("Sealed") {
+                    owner = None;
+                }
                 depth = 0;
                 started = false;
             } else if let Some(name) = &owner {
-                let member = line.starts_with("pub ") || line.starts_with("fn ") || line.starts_with("const ")
-                    || (line.contains(':') && !line.starts_with('+')) || line.ends_with('{');
+                let member = line.starts_with("pub ")
+                    || line.starts_with("fn ")
+                    || line.starts_with("const ")
+                    || (line.contains(':') && !line.starts_with('+'))
+                    || line.ends_with('{');
                 if started && member && line != "{" {
-                    assert!(docs.contains(&format!("Contract: [{name}]")), "{file}: {line}: missing contract link");
-                    assert!(docs.contains("```"), "{file}: {line}: missing member example");
+                    assert!(
+                        docs.contains(&format!("Contract: [{name}]")),
+                        "{file}: {line}: missing contract link"
+                    );
+                    assert!(
+                        docs.contains("```"),
+                        "{file}: {line}: missing member example"
+                    );
                 }
             }
             if owner.is_some() {
                 started |= line.contains('{');
                 depth += line.chars().filter(|c| *c == '{').count();
                 depth -= line.chars().filter(|c| *c == '}').count();
-                if started && depth == 0 { owner = None; }
+                if started && depth == 0 {
+                    owner = None;
+                }
             }
             docs.clear();
         }

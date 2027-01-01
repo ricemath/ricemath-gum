@@ -44,17 +44,65 @@ const LANES: usize = 64;
 #[non_exhaustive]
 pub enum BatchError {
     /// The input and the output slice have different lengths. Nothing is written.
+    /// Contract: [BatchError]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [BatchError#citation] for source, locator and read status, and
+    /// [BatchError#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = |record: &ricemath_gum::batch::BatchError| matches!(record, ricemath_gum::batch::BatchError::LengthMismatch { .. });
+    /// ```
     LengthMismatch {
         /// The length of the input slice.
+        /// Contract: [BatchError]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// See [BatchError#citation] for source, locator and read status, and
+        /// [BatchError#precision] for calculation policy. Reading a member does not validate or mutate it.
+        /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+        /// # Examples
+        /// ```
+        /// let _ = |record: &ricemath_gum::batch::BatchError| { if let ricemath_gum::batch::BatchError::LengthMismatch { input, .. } = record { let _ = input; } };
+        /// ```
         input: usize,
         /// The length of the output slice.
+        /// Contract: [BatchError]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// See [BatchError#citation] for source, locator and read status, and
+        /// [BatchError#precision] for calculation policy. Reading a member does not validate or mutate it.
+        /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+        /// # Examples
+        /// ```
+        /// let _ = |record: &ricemath_gum::batch::BatchError| { if let ricemath_gum::batch::BatchError::LengthMismatch { output, .. } = record { let _ = output; } };
+        /// ```
         output: usize,
     },
     /// A lane has an input that its scalar function rejects. The lanes before it are written.
+    /// Contract: [BatchError]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [BatchError#citation] for source, locator and read status, and
+    /// [BatchError#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = |record: &ricemath_gum::batch::BatchError| matches!(record, ricemath_gum::batch::BatchError::Lane { .. });
+    /// ```
     Lane {
         /// The index of the first failing lane.
+        /// Contract: [BatchError]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// See [BatchError#citation] for source, locator and read status, and
+        /// [BatchError#precision] for calculation policy. Reading a member does not validate or mutate it.
+        /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+        /// # Examples
+        /// ```
+        /// let _ = |record: &ricemath_gum::batch::BatchError| { if let ricemath_gum::batch::BatchError::Lane { index, .. } = record { let _ = index; } };
+        /// ```
         index: usize,
         /// The error of the scalar function for that lane.
+        /// Contract: [BatchError]: units, domain and allowed nonfinite values follow the enclosing type.
+        /// See [BatchError#citation] for source, locator and read status, and
+        /// [BatchError#precision] for calculation policy. Reading a member does not validate or mutate it.
+        /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+        /// # Examples
+        /// ```
+        /// let _ = |record: &ricemath_gum::batch::BatchError| { if let ricemath_gum::batch::BatchError::Lane { error, .. } = record { let _ = error; } };
+        /// ```
         error: Error,
     },
 }

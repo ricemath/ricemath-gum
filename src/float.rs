@@ -57,12 +57,28 @@ pub trait Float:
     /// use ricemath_gum::Float;
     /// let _value = <f64 as Float>::ZERO;
     /// ```
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::ZERO;
+    /// ```
     const ZERO: Self;
     /// 1.
     ///
     /// ```
     /// use ricemath_gum::Float;
     /// let _value = <f64 as Float>::ONE;
+    /// ```
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::ONE;
     /// ```
     const ONE: Self;
     /// 2.
@@ -71,12 +87,28 @@ pub trait Float:
     /// use ricemath_gum::Float;
     /// let _value = <f64 as Float>::TWO;
     /// ```
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::TWO;
+    /// ```
     const TWO: Self;
     /// 1/2.
     ///
     /// ```
     /// use ricemath_gum::Float;
     /// let _value = <f64 as Float>::HALF;
+    /// ```
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::HALF;
     /// ```
     const HALF: Self;
     /// The circle constant pi.
@@ -85,12 +117,28 @@ pub trait Float:
     /// use ricemath_gum::Float;
     /// let _value = <f64 as Float>::PI;
     /// ```
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::PI;
+    /// ```
     const PI: Self;
     /// A quiet NaN.
     ///
     /// ```
     /// use ricemath_gum::Float;
     /// let _value = <f64 as Float>::NAN;
+    /// ```
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::NAN;
     /// ```
     const NAN: Self;
     /// Positive infinity (an infinite number of degrees of freedom).
@@ -99,12 +147,28 @@ pub trait Float:
     /// use ricemath_gum::Float;
     /// let _value = <f64 as Float>::INFINITY;
     /// ```
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::INFINITY;
+    /// ```
     const INFINITY: Self;
     /// The machine epsilon (the distance from 1 to the next larger value).
     ///
     /// ```
     /// use ricemath_gum::Float;
     /// let _value = <f64 as Float>::EPSILON;
+    /// ```
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::EPSILON;
     /// ```
     const EPSILON: Self;
     /// The largest finite value.
@@ -113,12 +177,28 @@ pub trait Float:
     /// use ricemath_gum::Float;
     /// let _value = <f64 as Float>::MAX;
     /// ```
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::MAX;
+    /// ```
     const MAX: Self;
     /// The smallest positive normal value.
     ///
     /// ```
     /// use ricemath_gum::Float;
     /// let _value = <f64 as Float>::MIN_POSITIVE;
+    /// ```
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::MIN_POSITIVE;
     /// ```
     const MIN_POSITIVE: Self;
     /// The number of significand bits, the hidden bit included (24 or 53).
@@ -127,67 +207,243 @@ pub trait Float:
     /// use ricemath_gum::Float;
     /// let _value = <f64 as Float>::MANTISSA_DIGITS;
     /// ```
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::MANTISSA_DIGITS;
+    /// ```
     const MANTISSA_DIGITS: u32;
 
     /// The value nearest to `v`.
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::from_f64;
+    /// ```
     fn from_f64(v: f64) -> Self;
     /// The value as `f64` (exact).
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::to_f64;
+    /// ```
     fn to_f64(self) -> f64;
     /// The value nearest to the integer `n` (exact for `f64`; exact for `f32` up to `2^24`).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::from_u32;
+    /// ```
     fn from_u32(n: u32) -> Self;
     /// The absolute value (libm).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::abs;
+    /// ```
     fn abs(self) -> Self;
     /// The smaller of two values (`other` when `self` is NaN).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::min;
+    /// ```
     fn min(self, other: Self) -> Self;
     /// The larger of two values (`other` when `self` is NaN).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::max;
+    /// ```
     fn max(self, other: Self) -> Self;
     /// The largest integer value not above `self` (libm).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::floor;
+    /// ```
     fn floor(self) -> Self;
     /// The square root (libm).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::sqrt;
+    /// ```
     fn sqrt(self) -> Self;
     /// `e` raised to the power `self` (libm).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::exp;
+    /// ```
     fn exp(self) -> Self;
     /// `exp(self) - 1`, exact also for small `self` (libm).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::exp_m1;
+    /// ```
     fn exp_m1(self) -> Self;
     /// The natural logarithm (libm).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::ln;
+    /// ```
     fn ln(self) -> Self;
     /// `ln(1 + self)`, exact also for small `self` (libm).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::ln_1p;
+    /// ```
     fn ln_1p(self) -> Self;
     /// The sine (libm).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::sin;
+    /// ```
     fn sin(self) -> Self;
     /// The cosine (libm).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::cos;
+    /// ```
     fn cos(self) -> Self;
     /// `self` raised to the integer power `n` (libm `pow`).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::powi;
+    /// ```
     fn powi(self, n: i32) -> Self;
     /// `self` raised to the power `y` (libm `pow`).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::powf;
+    /// ```
     fn powf(self, y: Self) -> Self;
     /// The error function (libm).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::erf;
+    /// ```
     fn erf(self) -> Self;
     /// The complementary error function `1 - erf(self)`, exact also for a large `self` (libm).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::erfc;
+    /// ```
     fn erfc(self) -> Self;
     /// The natural logarithm of the absolute value of the gamma function (libm).
     #[must_use]
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::ln_gamma;
+    /// ```
     fn ln_gamma(self) -> Self;
     /// True for NaN.
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::is_nan;
+    /// ```
     fn is_nan(self) -> bool;
     /// True when the value is neither infinite nor NaN.
+    /// Contract: [Float]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Float#citation] for source, locator and read status, and
+    /// [Float#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Float>::is_finite;
+    /// ```
     fn is_finite(self) -> bool;
 }
 

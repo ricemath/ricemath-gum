@@ -62,8 +62,24 @@ use crate::{Float, Model, Scalar};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Dual<T> {
     /// The value of the expression.
+    /// Contract: [Dual]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Dual#citation] for source, locator and read status, and
+    /// [Dual#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = |record: &ricemath_gum::dual::Dual<f64>| record.value;
+    /// ```
     pub value: T,
     /// The derivative of the expression.
+    /// Contract: [Dual]: units, domain and allowed nonfinite values follow the enclosing type.
+    /// See [Dual#citation] for source, locator and read status, and
+    /// [Dual#precision] for calculation policy. Reading a member does not validate or mutate it.
+    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// # Examples
+    /// ```
+    /// let _ = |record: &ricemath_gum::dual::Dual<f64>| record.derivative;
+    /// ```
     pub derivative: T,
 }
 
