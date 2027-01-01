@@ -3215,7 +3215,6 @@ fn finite_domain<T: Float>(function: &str, field: &str, g: &[Vec<T>], group: usi
         "beta" => x >= T::ZERO && x <= T::ONE,
         "d" => x >= T::ZERO && x <= g[0][0],
         "x" if function == "relative_uncertainty_power_model" => x.abs() > T::ZERO,
-        "low" => x <= g[0][3],
         "high" => x >= g[0][2],
         "r" | "v" | "u_y" => {
             let n = g[group].len().isqrt();
@@ -3246,18 +3245,32 @@ fn finite_argument_matrix<T: Float>() {
                 for edge in finite_edges::<T>() {
                     let mut g = original.clone();
                     g[group][index] = edge;
-                    let valid = finite_domain(function, field, &g, group, index);
+                    let mut expected = None;
+                    for (gi, group_values) in g.iter().enumerate() {
+                        for ii in 0..group_values.len() {
+                            if let Some(name) = matrix_field(function, gi, ii) {
+                                if !finite_domain(function, name, &g, gi, ii) && expected.is_none() {
+                                    expected = Some(name);
+                                }
+                            }
+                        }
+                    }
+                    if function == "mc_summary" && expected.is_none() {
+                        let count = g[0].len().to_string().parse::<f64>().unwrap();
+                        let rank = (g[1][0].to_f64() * count + 0.5).floor();
+                        if rank < 1.0 || rank >= count { expected = Some("values"); }
+                    }
                     let result = if FUNCTIONS.contains(&function) { call(function, &g[0]) }
                         else { call_grouped(cells[0], &g) };
-                    if valid {
+                    if expected.is_none() {
                         assert!(!matches!(result, Err(Error::InvalidInput { .. })),
                             "{function} {field}[{index}]={edge}: {result:?}");
                         if let Ok(value) = result {
                             assert!(!value.is_nan(), "{function}: successful NaN");
                         }
                     } else {
-                        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == field),
-                            "{function} {field}[{index}]={edge}: {result:?}");
+                        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if Some(name) == expected),
+                            "{function} {field}[{index}]={edge}: {result:?}, expected {expected:?}");
                     }
                 }
             }
