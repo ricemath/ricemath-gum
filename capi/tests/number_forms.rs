@@ -630,9 +630,9 @@ fn coverage_probability_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_probability_ratio(RmRatio { num: 1114069425993, den: 500000000000 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        assert_eq!(rm_gum_coverage_probability_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_coverage_probability(2.228138851986_f64, 10.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        assert_eq!(rm_gum_coverage_probability(2.228_138_851_986_f64, 10.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::coverage::coverage_probability_ratio(2_i64, 10_i64).map(|v| [v]);
         let code = rm_gum_coverage_probability_i64(2_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut());
@@ -643,11 +643,11 @@ fn coverage_probability_forms() {
         assert_ne!(rm_gum_coverage_probability_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
         assert_ne!(rm_gum_coverage_probability_i64(9_007_199_254_740_993_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
         assert_ne!(rm_gum_coverage_probability_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_probability_ratio(RmRatio { num: 1114069425993, den: 500000000000 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        assert_ne!(rm_gum_coverage_probability_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
         assert_ne!(rm_gum_coverage_probability_i64(2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_coverage_probability_ratio(RmRatio { num: 1114069425993, den: 500000000000 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        assert_ne!(rm_gum_coverage_probability_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_coverage_probability_f32(2.228138851986_f32, 10.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        assert_eq!(rm_gum_coverage_probability_f32(2.228_138_851_986_f32, 10.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
     }
 }
 
@@ -753,9 +753,9 @@ fn student_t_cdf_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
         let mut out = [0.0_f64; 1];
-        assert_eq!(rm_gum_student_t_cdf_ratio(RmRatio { num: 1114069425993, den: 500000000000 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        assert_eq!(rm_gum_student_t_cdf_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
         let mut plain = [0.0_f64; 1];
-        assert_eq!(rm_gum_student_t_cdf(2.228138851986_f64, 10.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
+        assert_eq!(rm_gum_student_t_cdf(2.228_138_851_986_f64, 10.0_f64, plain.as_mut_ptr(), core::ptr::null_mut()), 0);
         assert_eq!(out.map(f64::to_bits), plain.map(f64::to_bits));
         let expected = ricemath_gum::student_t::student_t_cdf_ratio(2_i64, 10_i64).map(|v| [v]);
         let code = rm_gum_student_t_cdf_i64(2_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut());
@@ -766,11 +766,11 @@ fn student_t_cdf_forms() {
         assert_ne!(rm_gum_student_t_cdf_ratio(RmRatio { num: 1, den: 0 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
         assert_ne!(rm_gum_student_t_cdf_i64(9_007_199_254_740_993_i64, 10_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
         assert_ne!(rm_gum_student_t_cdf_ratio(RmRatio { num: 9_007_199_254_740_993, den: 1 }, RmRatio { num: 10, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_student_t_cdf_ratio(RmRatio { num: 1114069425993, den: 500000000000 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        assert_ne!(rm_gum_student_t_cdf_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 1, den: 0 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
         assert_ne!(rm_gum_student_t_cdf_i64(2_i64, 9_007_199_254_740_993_i64, out.as_mut_ptr(), core::ptr::null_mut()), 0);
-        assert_ne!(rm_gum_student_t_cdf_ratio(RmRatio { num: 1114069425993, den: 500000000000 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
+        assert_ne!(rm_gum_student_t_cdf_ratio(RmRatio { num: 1_114_069_425_993, den: 500_000_000_000 }, RmRatio { num: 9_007_199_254_740_993, den: 1 }, out.as_mut_ptr(), core::ptr::null_mut()), 0);
         let mut single = [0.0_f32; 1];
-        assert_eq!(rm_gum_student_t_cdf_f32(2.228138851986_f32, 10.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
+        assert_eq!(rm_gum_student_t_cdf_f32(2.228_138_851_986_f32, 10.0_f32, single.as_mut_ptr(), core::ptr::null_mut()), 0);
     }
 }
 

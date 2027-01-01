@@ -183,7 +183,8 @@ def main() -> int:
     generated = Generator((ROOT / "capi/src/lib.rs").read_text()).generate()
     forms = runpy.run_path(str(ROOT / "tools/gen_capi_number_forms.py"))
     extra = forms["declarations"](list(forms["entries"](generated)))
-    generated = generated.replace("\n#ifdef __cplusplus\n}\n", "\n" + extra + "#ifdef __cplusplus\n}\n")
+    ending = "#ifdef __cplusplus\n}\n"
+    generated = generated.replace("\n" + ending, "\n" + extra + ending)
     if not options.check:
         HEADER.parent.mkdir(parents=True, exist_ok=True)
         HEADER.write_text(generated)

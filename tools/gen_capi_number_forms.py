@@ -54,10 +54,8 @@ def declarations(rows: list[dict[str, object]]) -> str:
                 for t, a in zip(row["types"], row["args"], strict=True)
             )
             lines.append(
-
-                    f"int32_t rm_gum_{row['function']}_{suffix}({args}, {out} *out, "
-                    f"rm_gum_error_detail *detail);"
-
+                f"int32_t rm_gum_{row['function']}_{suffix}({args}, {out} *out, "
+                f"rm_gum_error_detail *detail);"
             )
     return "\n".join(lines) + "\n"
 
@@ -181,6 +179,36 @@ def report(rows: list[dict[str, object]]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def invalid_tests(
+    name: str,
+    pairs: list[tuple[Fraction, str]],
+    ratioargs: list[str],
+    integers: list[str],
+    pointer: str,
+    *,
+    exact: bool,
+) -> str:
+    """Reject zero denominators and lossy integers at every real position."""
+    text = ""
+    for i, (_, kind) in enumerate(pairs):
+        if kind != "double":
+            continue
+        variants = [("ratio", ratioargs, "RmRatio { num: 1, den: 0 }")]
+        if not exact:
+            variants += [
+                ("i64", integers, "9_007_199_254_740_993_i64"),
+                ("ratio", ratioargs, "RmRatio { num: 9_007_199_254_740_993, den: 1 }"),
+            ]
+        for suffix, args, value in variants:
+            bad = args.copy()
+            bad[i] = value
+            text += (
+                f"        assert_ne!(rm_gum_{name}_{suffix}("
+                f"{', '.join(bad)}, {pointer}, core::ptr::null_mut()), 0);\n"
+            )
+    return text
+
+
 def tests(rows: list[dict[str, object]]) -> str:
     """Replay each available form and each invalid real input."""
     text = NOTICE + "//! Indexed examples of C number forms.\n#![cfg(test)]\n"
@@ -189,17 +217,17 @@ def tests(rows: list[dict[str, object]]) -> str:
         if not row["supported"]:
             continue
         name = row["function"]
-        raw = [a.strip().replace("_f64", "").replace("_", "") for a in row["example"].split(",")]
-        values = [Fraction(a) for a in raw]
+        raw = [a.strip().replace("_f64", "") for a in row["example"].split(",")]
+        values = [Fraction(a.replace("_", "")) for a in raw]
         pairs = list(zip(values, row["types"], strict=True))
         ratioargs = [
-            f"RmRatio {{ num: {x.numerator}, den: {x.denominator} }}"
+            f"RmRatio {{ num: {x.numerator:_}, den: {x.denominator:_} }}"
             if t == "double"
             else str(int(x))
             for x, t in pairs
         ]
         coreargs = [
-            f"({x.numerator}_i64, {x.denominator}_i64)" if t == "double" else str(int(x))
+            f"({x.numerator:_}_i64, {x.denominator:_}_i64)" if t == "double" else str(int(x))
             for x, t in pairs
         ]
         integers = [f"{int(x)}_i64" if t == "double" else str(int(x)) for x, t in pairs]
@@ -254,28 +282,7 @@ def tests(rows: list[dict[str, object]]) -> str:
                 "            assert_eq!(out.map(f64::to_bits), "
                 "expected.map(f64::to_bits));\n        }\n"
             )
-        for i, (_, t) in enumerate(pairs):
-            if t != "double":
-                continue
-            bad = ratioargs.copy()
-            bad[i] = "RmRatio { num: 1, den: 0 }"
-            text += (
-                f"        assert_ne!(rm_gum_{name}_ratio({', '.join(bad)}, {pointer},"
-                f" core::ptr::null_mut()), 0);\n"
-            )
-            if not exact:
-                big = integers.copy()
-                big[i] = "9_007_199_254_740_993_i64"
-                text += (
-                    f"        assert_ne!(rm_gum_{name}_i64({', '.join(big)}, {pointer}, "
-                    f"core::ptr::null_mut()), 0);\n"
-                )
-                big = ratioargs.copy()
-                big[i] = "RmRatio { num: 9_007_199_254_740_993, den: 1 }"
-                text += (
-                    f"        assert_ne!(rm_gum_{name}_ratio({', '.join(big)}, {pointer},"
-                    f" core::ptr::null_mut()), 0);\n"
-                )
+        text += invalid_tests(name, pairs, ratioargs, integers, pointer, exact=exact)
         floatargs = [
             f"{a}_f32" if t == "double" else a for a, t in zip(raw, row["types"], strict=True)
         ]

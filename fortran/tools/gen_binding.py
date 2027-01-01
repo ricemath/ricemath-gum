@@ -198,8 +198,6 @@ def build(header: str) -> str:
         if p[0] != "rm_gum_error_kind"
         # The forms of this language come with its own task; an orphan stays an error.
         and not any(p[0].endswith(s) and f"{p[0][:-len(s)]}(" in header for s in ("_ratio", "_i64"))
-        # The forms of this language come with its own task; an orphan stays an error.
-        and not any(p[0].endswith(s) and f"{p[0][:-len(s)]}(" in header for s in ("_ratio", "_i64"))
     ]
     values = {n: int(v) for n, v in re.findall(r"#define (RM_GUM_\w+) (\d+)", header)}
     o = _types_text(values) + _plain_interface()

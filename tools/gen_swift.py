@@ -123,9 +123,6 @@ def parse_header(text: str) -> list[Func]:
         # The forms of this language come with its own task; an orphan stays an error.
         if any(cname.endswith(s) and f"{cname[:-len(s)]}(" in text for s in ("_ratio", "_i64")):
             continue
-        # The forms of this language come with its own task; an orphan stays an error.
-        if any(cname.endswith(s) and f"{cname[:-len(s)]}(" in text for s in ("_ratio", "_i64")):
-            continue
         raw = [split_param(p) for p in match.group(2).split(", ")]
         base = cname.removeprefix("rm_gum_")
         single = base.endswith("_f32")
@@ -503,11 +500,8 @@ def render_tsv(funcs: list[Func]) -> str:
     header = HEADER_FILE.read_text(encoding="utf-8")
     rows += [f"{name}\tthe forms of this language come with its own task\n"
              for name in re.findall(r"int32_t (rm_gum_\w+(?:_ratio|_i64))\(", header)
-             if any(name.endswith(s) and f"{name[:-len(s)]}(" in header for s in ("_ratio", "_i64")))]
-    header = HEADER_FILE.read_text(encoding="utf-8")
-    rows += [f"{name}\tthe forms of this language come with its own task\n"
-             for name in re.findall(r"int32_t (rm_gum_\w+(?:_ratio|_i64))\(", header)
-             if any(name.endswith(s) and f"{name[:-len(s)]}(" in header for s in ("_ratio", "_i64"))]
+             if any(name.endswith(s) and f"{name[:-len(s)]}(" in header
+                    for s in ("_ratio", "_i64"))]
     return "# function\treason (a C function that this package does not wrap)\n" + "".join(rows)
 
 
