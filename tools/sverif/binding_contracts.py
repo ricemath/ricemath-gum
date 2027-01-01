@@ -242,7 +242,8 @@ def python_helpers() -> dict[Path, str]:
             )
             lines = source.splitlines(keepends=True)
             expr = node.body[0]
-            assert expr.end_lineno is not None and expr.end_col_offset is not None
+            assert expr.end_lineno is not None
+            assert expr.end_col_offset is not None
             start = sum(map(len, lines[: expr.lineno - 1])) + expr.col_offset
             end = sum(map(len, lines[: expr.end_lineno - 1])) + expr.end_col_offset
             edits.append((start, end, '"""' + body + '"""'))
