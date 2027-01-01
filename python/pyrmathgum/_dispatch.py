@@ -88,7 +88,12 @@ def _wrapper(name: str, plain: Callable, narrow: Callable) -> Callable:
             raise TypeError(msg)
         if inputs and all(_is_float32(v) for v in inputs):
             return narrow(*bound.args, **bound.kwargs)
-        if mode != "-" and inputs and all(isinstance(v, (int, Fraction)) for v in inputs):
+        if (
+            mode != "-"
+            and inputs
+            and all(bound.arguments[p] is not None for p in scalar)
+            and all(isinstance(v, (int, Fraction)) for v in inputs)
+        ):
             return _exact_call(name, bound.args, scalar, mode, parameters=parameters)
         if any(isinstance(v, (int, Fraction)) for v in inputs):
             for p in scalar:

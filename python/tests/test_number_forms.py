@@ -5,6 +5,7 @@ import ast
 import copy
 import csv
 import inspect
+import operator
 import re
 import struct
 import subprocess
@@ -48,6 +49,17 @@ def _example(text: str) -> tuple:
     return ast.literal_eval("(" + text + ",)")
 
 
+def _formula(node: ast.expr, inputs: dict[str, Fraction]) -> Fraction:
+    """Evaluate only the arithmetic operators in an indexed exact formula."""
+    if isinstance(node, ast.Name):
+        return inputs[node.id]
+    if isinstance(node, ast.Constant):
+        return Fraction(node.value)
+    assert isinstance(node, ast.BinOp)
+    operation = {ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
+    return operation[type(node.op)](_formula(node.left, inputs), _formula(node.right, inputs))
+
+
 def test_index_coverage() -> None:
     """Given each indexed form, when coverage runs, then a binding or page reason exists."""
     root = Path(__file__).resolve().parents[2]
@@ -89,7 +101,16 @@ def test_index_examples(row: dict[str, str]) -> None:
         rel=2e-5,
         abs=2e-6,
     )
-    scalar, _arrays, mode, _ = FORMS[name]
+    scalar, arrays, mode, _ = FORMS[name]
+    numpy = pytest.importorskip("numpy")
+    parameters = tuple(inspect.signature(plain).parameters)
+    narrow = tuple(
+        numpy.float32(v) if p in scalar else [numpy.float32(x) for x in v] if p in arrays else v
+        for p, v in zip(parameters, args, strict=True)
+    )
+    assert getattr(g, name)(*copy.deepcopy(narrow)) == getattr(g, name + "_f32")(
+        *copy.deepcopy(args)
+    )
     if mode == "-":
         return
 
@@ -101,6 +122,10 @@ def test_index_examples(row: dict[str, str]) -> None:
     assert actual == pytest.approx(expected)
     if mode == "exact":
         assert isinstance(actual, Fraction)
+        assert actual == _formula(
+            ast.parse(row["formula"], mode="eval").body,
+            dict(zip(parameters, ratios, strict=True)),
+        )
     else:
         # A rounded rational conversion must reach the same floating backend value.
         def bits(value: float) -> bytes:
