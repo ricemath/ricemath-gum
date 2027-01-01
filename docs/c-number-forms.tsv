@@ -6,7 +6,7 @@ type_b_rectangular_batch	-	-	-	plain function is not in the present C binding
 type_b_triangular_batch	-	-	-	plain function is not in the present C binding
 type_b_arcsine_batch	-	-	-	plain function is not in the present C binding
 type_b_degrees_of_freedom_batch	-	-	-	plain function is not in the present C binding
-uncertainty_budget	yes	-	-	uncertain: to do; ratio/integer: generator does not preserve model or random-source type parameters
+uncertainty_budget	yes	-	-	uncertain: list input, use Monte Carlo of the caller; ratio/integer: generator does not preserve model or random-source type parameters
 uncertainty_contributions	yes	-	-	uncertain: to do; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
 contribution_shares	yes	-	-	uncertain: to do; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
 relative_uncertainty_power_model	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
@@ -59,10 +59,10 @@ student_t_quantile	yes	rounded	yes
 type_a_evaluation	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
 type_a_covariance_of_means	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
 type_a_correlation	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
-mc_summary	yes	-	-	uncertain: to do; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
+mc_summary	yes	-	-	uncertain: list input, use Monte Carlo of the caller; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
 gum_validation	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
 mc_multivariate_summary	yes	-	-	uncertain: to do; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
-mc_coverage_region_factor	yes	-	-	uncertain: to do; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
+mc_coverage_region_factor	yes	-	-	uncertain: list input, use Monte Carlo of the caller; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
 effective_degrees_of_freedom	yes	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
 type_b_degrees_of_freedom	yes	rounded	yes	
 type_b_rectangular	yes	rounded	yes	

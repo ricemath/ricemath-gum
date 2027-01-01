@@ -119,16 +119,19 @@ end
 %! root = pwd();
 %! header = fileread(fullfile(root, 'capi', 'include', 'ricemath_gum.h'));
 %! names = regexp(header, 'int32_t rm_gum_([a-z0-9_]+)\(', 'tokens');
+%! header_names = cellfun(@(token) token{1}, names, 'UniformOutput', false);
+%! gen_dir = fullfile(root, 'matlab', 'generated', '+ricemath', '+gum');
+%! wrappers = dir(fullfile(gen_dir, '*.m'));
+%! wrapper_names = regexprep({wrappers.name}, '[.]m$', '');
 %! missing = {};
 %! for k = 1:numel(names)
 %!     name = names{k}{1};
-%!     if numel(name) > 4 && strcmp(name(end - 3:end), '_f32')
+%!     if is_number_form(name, header_names, wrapper_names)
 %!         continue
 %!     end
 %!     if strcmp(name, 'error_kind') || strcmp(name, 'error_kind_name')
 %!         continue
 %!     end
-%!     gen_dir = fullfile(root, 'matlab', 'generated', '+ricemath', '+gum');
 %!     if exist(fullfile(gen_dir, [name '.m']), 'file') ~= 2
 %!         missing{end + 1} = name;
 %!     end
