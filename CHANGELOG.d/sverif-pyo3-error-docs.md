@@ -1,0 +1,1 @@
+- Keep PyO3 exception documentation identical to the generated ctypes error contracts by copying the runtime docstrings during native module initialization, including Python's version-dependent indentation handling. The existing error-class parity test now passes instead of failing on `GumError` documentation.

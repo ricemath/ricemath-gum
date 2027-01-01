@@ -98,3 +98,17 @@ isolated declarations; it now exits 0 with no check weakened and no lint excepti
 The same files pass the gate's strict GCC flags and cppcheck configuration. Runtime proof
 is the isolated `tools/gate.d/19-sverif-examples.sh` part, which builds dependencies before
 running C, ctypes and JavaScript examples. D7.7 still requires the factory's complete gate.
+
+## PyO3 exception-documentation parity repair
+
+repaired: native exception classes copy their documentation from the already-loaded
+ctypes error classes when the native module initializes. This preserves generated
+binding contracts, citations, precision notes and examples, including the running
+Python version's docstring indentation handling. Exception bases, status mapping,
+detail fields and messages retain their existing behavior.
+
+Proof: `python/tests/test_pyo3.py::test_pyo3_error_classes_match` failed before the
+repair with `document of GumError`. The same test checks exact documentation equality
+for all seven error classes, then checks bases, status kinds, detail fields and messages.
+The complete focused `python/tests/test_pyo3.py` run checks native imports and error
+conversion. D7.7 remains the factory's complete gate requirement.
