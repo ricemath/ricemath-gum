@@ -25,6 +25,21 @@ func EffectiveDegreesOfFreedom[T Float](c, u, nu []T) (T, error) {
 			d += T(q*q) / nu[i]
 		}
 	}
+	if !isFinite(d) {
+		scale := T(math.Inf(1))
+		for _, ni := range nu {
+			if isFinite(ni) && ni < scale {
+				scale = ni
+			}
+		}
+		d = 0
+		for i, ci := range c {
+			w := T(abs(ci)*u[i]) / m
+			q := T(w * w)
+			d = T(q*q)*T(scale/nu[i]) + d
+		}
+		return value(T(T(s/d)*scale) * s)
+	}
 	if d <= 0 {
 		return T(math.Inf(1)), nil
 	}
