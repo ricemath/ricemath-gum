@@ -48,7 +48,10 @@ def _example(text: str) -> tuple:
 
 def test_index_coverage() -> None:
     """Given each indexed form, when coverage runs, then a binding or page reason exists."""
-    page = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+    root = Path(__file__).resolve().parents[2]
+    page = (root / "python/README.md").read_text()
+    exclusions = page.split("The following functions retain f32", 1)[-1]
+    header = (root / "capi/include/ricemath_gum.h").read_text()
     for row in _rows():
         name = row["function"]
         if row["f64"] == "-" or name == "score_class":
@@ -58,8 +61,10 @@ def test_index_coverage() -> None:
             continue
         assert callable(getattr(g, name))
         assert row["f32"] == "-" or callable(getattr(g, name + "_f32"))
-        if row["ratio"] != "-" and FORMS[name][2] == "-":
-            assert f"`{name}`" in page
+        if row["ratio"] != "-" and f"rm_gum_{name}_ratio(" in header:
+            assert FORMS[name][2] == row["ratio"]
+        elif row["ratio"] != "-":
+            assert f"`{name}`" in exclusions
 
 
 @pytest.mark.parametrize(
@@ -140,8 +145,10 @@ def test_numpy_not_imported() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; import pyrmathgum as g; g.normal_cdf(0.0); "
-            "assert 'numpy' not in sys.modules",
+            (
+                "import sys; import pyrmathgum as g; g.normal_cdf(0.0); "
+                "assert 'numpy' not in sys.modules"
+            ),
         ],
         check=False,
         capture_output=True,
@@ -149,3 +156,27 @@ def test_numpy_not_imported() -> None:
         timeout=10,
     )
     assert result.returncode == 0, result.stderr
+
+
+@pytest.mark.parametrize(
+    "row",
+    [r for r in _rows() if r["function"] in FORMS and FORMS[r["function"]][2] == "rounded"],
+    ids=lambda r: r["function"],
+)
+def test_every_rounded_integer_position(row: dict[str, str]) -> None:
+    """Given a lossy integer in any real position, when rounded, then reject it."""
+    name = row["function"]
+    parameters = tuple(inspect.signature(getattr(g, name)).parameters)
+    args = list(_example(row["example"]))
+    for i, parameter in enumerate(parameters):
+        if parameter not in FORMS[name][0]:
+            continue
+        bad = args.copy()
+        bad[i] = 2**53 + 1
+        with pytest.raises((ValueError, OverflowError)):
+            getattr(g, name)(*bad)
+        for j, p in enumerate(parameters):
+            if p in FORMS[name][0]:
+                bad[j] = Fraction(str(bad[j]))
+        with pytest.raises((ValueError, OverflowError)):
+            getattr(g, name)(*bad)
