@@ -17,7 +17,8 @@ impl Random {
     }
 }
 
-/// Compares each standard deviation with the spread of 4000 samples; 5 % is more than four times the error of the sample.
+/// Compares each standard deviation with the spread of 4000 samples; 5 % is more than four
+/// times the error of the sample.
 fn check<const N: usize, const M: usize>(
     name: &str,
     x: [f64; N],

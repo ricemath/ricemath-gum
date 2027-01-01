@@ -7,11 +7,13 @@ use num_core::measured::Uncertain;
 
 /// [`en_number`](crate::comparison::en_number) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -62,11 +64,13 @@ pub fn en_number_u(
 
 /// [`zeta_score`](crate::comparison::zeta_score) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -103,11 +107,13 @@ pub fn zeta_score_u(
 
 /// [`z_score`](crate::comparison::z_score) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -143,11 +149,13 @@ pub fn z_score_u(
 
 /// [`z_prime_score`](crate::comparison::z_prime_score) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -198,11 +206,13 @@ pub fn z_prime_score_u(
 
 /// [`degree_of_equivalence`](crate::comparison::degree_of_equivalence) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -264,11 +274,13 @@ pub fn degree_of_equivalence_u(
 
 /// [`pairwise_degree_of_equivalence`](crate::comparison::pairwise_degree_of_equivalence) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -316,11 +328,13 @@ pub fn pairwise_degree_of_equivalence_u(
 
 /// [`conformity_probability`](crate::conformity::conformity_probability) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -375,11 +389,13 @@ pub fn conformity_probability_u(
 
 /// [`nonconformance_probability`](crate::conformity::nonconformance_probability) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -434,11 +450,13 @@ pub fn nonconformance_probability_u(
 
 /// [`acceptance_limits`](crate::conformity::acceptance_limits) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -496,11 +514,13 @@ pub fn acceptance_limits_u(
 
 /// [`guard_band_simple`](crate::conformity::guard_band_simple) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -537,11 +557,13 @@ pub fn guard_band_simple_u(
 
 /// [`acceptance_limits_guarded`](crate::conformity::acceptance_limits_guarded) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -587,11 +609,13 @@ pub fn acceptance_limits_guarded_u(
 
 /// [`measurement_capability_index`](crate::conformity::measurement_capability_index) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -630,11 +654,13 @@ pub fn measurement_capability_index_u(
 
 /// [`test_uncertainty_ratio`](crate::conformity::test_uncertainty_ratio) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -677,11 +703,13 @@ pub fn test_uncertainty_ratio_u(
 
 /// [`consumer_risk`](crate::conformity::consumer_risk) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -746,11 +774,13 @@ pub fn consumer_risk_u(
 
 /// [`producer_risk`](crate::conformity::producer_risk) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -815,11 +845,13 @@ pub fn producer_risk_u(
 
 /// [`coverage_factor_trapezoidal`](crate::coverage::coverage_factor_trapezoidal) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -854,11 +886,13 @@ pub fn coverage_factor_trapezoidal_u(
 
 /// [`coverage_probability_trapezoidal`](crate::coverage::coverage_probability_trapezoidal) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -893,11 +927,13 @@ pub fn coverage_probability_trapezoidal_u(
 
 /// [`coverage_factor_arcsine`](crate::coverage::coverage_factor_arcsine) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -928,11 +964,13 @@ pub fn coverage_factor_arcsine_u(p: Measured<f64>) -> Result<Uncertain<f64>, Err
 
 /// [`coverage_factor`](crate::coverage::coverage_factor) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -963,11 +1001,13 @@ pub fn coverage_factor_u(p: Measured<f64>, nu: Measured<f64>) -> Result<Uncertai
 
 /// [`expanded_uncertainty`](crate::coverage::expanded_uncertainty) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -1003,11 +1043,13 @@ pub fn expanded_uncertainty_u(
 
 /// [`coverage_probability`](crate::coverage::coverage_probability) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -1041,11 +1083,13 @@ pub fn coverage_probability_u(
 
 /// [`coverage_region_probability`](crate::coverage::coverage_region_probability) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -1076,11 +1120,13 @@ pub fn coverage_region_probability_u(k: Measured<f64>, m: u32) -> Result<Uncerta
 
 /// [`coverage_region_factor`](crate::coverage::coverage_region_factor) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -1111,11 +1157,13 @@ pub fn coverage_region_factor_u(p: Measured<f64>, m: u32) -> Result<Uncertain<f6
 
 /// [`normal_cdf`](crate::normal::normal_cdf) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -1142,11 +1190,13 @@ pub fn normal_cdf_u(z: Measured<f64>) -> Result<Uncertain<f64>, Error> {
 
 /// [`normal_quantile`](crate::normal::normal_quantile) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -1173,11 +1223,13 @@ pub fn normal_quantile_u(p: Measured<f64>) -> Result<Uncertain<f64>, Error> {
 
 /// [`student_t_cdf`](crate::student_t::student_t_cdf) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -1208,11 +1260,13 @@ pub fn student_t_cdf_u(t: Measured<f64>, nu: Measured<f64>) -> Result<Uncertain<
 
 /// [`student_t_quantile`](crate::student_t::student_t_quantile) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -1243,11 +1297,13 @@ pub fn student_t_quantile_u(p: Measured<f64>, nu: Measured<f64>) -> Result<Uncer
 
 /// [`type_b_degrees_of_freedom`](crate::welch::type_b_degrees_of_freedom) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -1281,11 +1337,13 @@ pub fn type_b_degrees_of_freedom_u(
 
 /// [`type_b_rectangular`](crate::welch::type_b_rectangular) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -1316,11 +1374,13 @@ pub fn type_b_rectangular_u(half_width: Measured<f64>) -> Result<Uncertain<f64>,
 
 /// [`type_b_triangular`](crate::welch::type_b_triangular) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -1351,11 +1411,13 @@ pub fn type_b_triangular_u(half_width: Measured<f64>) -> Result<Uncertain<f64>, 
 
 /// [`type_b_arcsine`](crate::welch::type_b_arcsine) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -1386,11 +1448,13 @@ pub fn type_b_arcsine_u(half_width: Measured<f64>) -> Result<Uncertain<f64>, Err
 
 /// [`type_b_trapezoidal`](crate::welch::type_b_trapezoidal) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```
@@ -1424,11 +1488,13 @@ pub fn type_b_trapezoidal_u(
 
 /// [`type_b_curvilinear_trapezoidal`](crate::welch::type_b_curvilinear_trapezoidal) for measured inputs: the plain result with its standard deviation.
 ///
-/// First-order rule for independent inputs; the slopes are central differences that are checked from both sides.
+/// First-order rule for independent inputs; the slopes are central differences that are
+/// checked from both sides.
 /// The value is the plain result, bit for bit. Units and valid range: see the plain function.
 ///
 /// # Errors
-/// Those of the plain function; no value where a slope is not finite or is different on the two sides.
+/// Those of the plain function; no value where a slope is not finite or is different on the
+/// two sides.
 ///
 /// # Usage
 /// ```

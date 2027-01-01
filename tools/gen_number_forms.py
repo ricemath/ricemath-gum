@@ -112,8 +112,15 @@ def kind_of(type_: str) -> str:
 
 @cache
 def names_of(root: Path) -> set[str]:
-    """Return each word and each `fn NAME` in src/, without comments and generated files (`uncertain_rest.rs` counts)."""
-    files = [p for p in root.rglob("*.rs") if p.parent.name != "generated" or p.name == "uncertain_rest.rs"]
+    """Return each word and each `fn NAME` in src/, without comments.
+
+    Generated files are left out, but `uncertain_rest.rs` counts.
+    """
+    files = [
+        p
+        for p in root.rglob("*.rs")
+        if p.parent.name != "generated" or p.name == "uncertain_rest.rs"
+    ]
     code = "\n".join(re.sub(r"//[^\n]*", "", p.read_text(encoding="utf-8")) for p in files)
     return set(re.findall(r"\w+", code)) | set(re.findall(r"\bfn \w+", code))
 
