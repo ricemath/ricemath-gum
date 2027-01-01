@@ -3,12 +3,24 @@ package gum
 import "math"
 
 // RandomSource supplies uniform 64-bit words; NextU64 has no units or errors.
+// SVERIF contract (generated):
+// Contract: sampling.go enclosing type and member descriptions; units follow that type.
+// Citation: project-defined API/algebra; source: sampling.go; locator: declaration; read: direct.
+// Precision: arithmetic in T; Go math uses float64 then converts to T;
+// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 type RandomSource interface {
 	// NextU64 returns the next uniform word of dimensionless bits, without errors.
 	NextU64() uint64
 }
 
 // DistributionKind selects a sampling formula; it is dimensionless and has no errors.
+// SVERIF contract (generated):
+// Contract: sampling.go enclosing type and member descriptions; units follow that type.
+// Citation: project-defined API/algebra; source: sampling.go; locator: declaration; read: direct.
+// Precision: arithmetic in T; Go math uses float64 then converts to T;
+// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 type DistributionKind uint8
 
 const (
@@ -26,6 +38,12 @@ const (
 
 // Distribution holds a sampling formula and its parameters, in input units except
 // dimensionless DegreesOfFreedom. Sample validates fields and reports errors.
+// SVERIF contract (generated):
+// Contract: sampling.go enclosing type and member descriptions; units follow that type.
+// Citation: project-defined API/algebra; source: sampling.go; locator: declaration; read: direct.
+// Precision: arithmetic in T; Go math uses float64 then converts to T;
+// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 type Distribution[T Float] struct {
 	Kind                    DistributionKind
 	Mean, StandardDeviation T
@@ -35,36 +53,72 @@ type Distribution[T Float] struct {
 
 // NewNormal constructs mean + standardDeviation Z in input units.
 // Sample reports nonfinite mean or negative/nonfinite standardDeviation.
+// SVERIF contract (generated):
+// Contract: sampling.go enclosing type and member descriptions; units follow that type.
+// Citation: project-defined API/algebra; source: sampling.go; locator: declaration; read: direct.
+// Precision: arithmetic in T; Go math uses float64 then converts to T;
+// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func NewNormal[T Float](mean, standardDeviation T) Distribution[T] {
 	return Distribution[T]{Kind: DistributionNormal, Mean: mean, StandardDeviation: standardDeviation}
 }
 
 // NewRectangular constructs lower + (upper-lower) U in input units.
 // Sample reports nonfinite bounds or upper <= lower.
+// SVERIF contract (generated):
+// Contract: sampling.go enclosing type and member descriptions; units follow that type.
+// Citation: project-defined API/algebra; source: sampling.go; locator: declaration; read: direct.
+// Precision: arithmetic in T; Go math uses float64 then converts to T;
+// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func NewRectangular[T Float](lower, upper T) Distribution[T] {
 	return Distribution[T]{Kind: DistributionRectangular, Lower: lower, Upper: upper}
 }
 
 // NewTriangular constructs the inverse triangular CDF in input units.
 // Sample reports nonfinite fields, mode outside the bounds, or upper <= lower.
+// SVERIF contract (generated):
+// Contract: sampling.go enclosing type and member descriptions; units follow that type.
+// Citation: project-defined API/algebra; source: sampling.go; locator: declaration; read: direct.
+// Precision: arithmetic in T; Go math uses float64 then converts to T;
+// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func NewTriangular[T Float](lower, mode, upper T) Distribution[T] {
 	return Distribution[T]{Kind: DistributionTriangular, Lower: lower, Mode: mode, Upper: upper}
 }
 
 // NewArcsine constructs mid + half sin(pi (U-1/2)) in input units.
 // Sample reports nonfinite bounds or upper <= lower.
+// SVERIF contract (generated):
+// Contract: sampling.go enclosing type and member descriptions; units follow that type.
+// Citation: project-defined API/algebra; source: sampling.go; locator: declaration; read: direct.
+// Precision: arithmetic in T; Go math uses float64 then converts to T;
+// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func NewArcsine[T Float](lower, upper T) Distribution[T] {
 	return Distribution[T]{Kind: DistributionArcsine, Lower: lower, Upper: upper}
 }
 
 // NewStudentT constructs mean + scale Z/sqrt(2 Gamma(nu/2)/nu) in input units.
 // nu is dimensionless. Sample reports nonfinite fields, scale < 0, or nu <= 0.
+// SVERIF contract (generated):
+// Contract: sampling.go enclosing type and member descriptions; units follow that type.
+// Citation: project-defined API/algebra; source: sampling.go; locator: declaration; read: direct.
+// Precision: arithmetic in T; Go math uses float64 then converts to T;
+// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func NewStudentT[T Float](mean, scale, degreesOfFreedom T) Distribution[T] {
 	return Distribution[T]{Kind: DistributionStudentT, Mean: mean, Scale: scale, DegreesOfFreedom: degreesOfFreedom}
 }
 
 // UniformOpen maps the top 52 (float64) or 23 (float32) bits to (k+1/2)/2^n.
 // Every word gives an exact dimensionless result strictly in (0,1), without errors.
+// SVERIF contract (generated):
+// Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.uniform_open.html
+// Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
+// Precision: arithmetic in T; Go math uses float64 then converts to T;
+// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func UniformOpen[T Float](bits uint64) T {
 	shift, factor := uint(12), fromF64[T](0x1p-52)
 	if is32[T]() {
@@ -158,6 +212,12 @@ func validateDistribution[T Float](d Distribution[T]) error {
 // Results share the distribution's input unit. InvalidInputError names the first
 // invalid parameter; NoConvergenceError reports 1000 rejected gamma proposals;
 // NoValueError reports a nonfinite sample. Validation consumes no random words.
+// SVERIF contract (generated):
+// Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.sample.html
+// Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
+// Precision: arithmetic in T; Go math uses float64 then converts to T;
+// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func Sample[T Float](distribution Distribution[T], rng RandomSource) (T, error) {
 	if err := validateDistribution(distribution); err != nil {
 		return 0, err

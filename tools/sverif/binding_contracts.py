@@ -52,7 +52,9 @@ def outputs() -> dict[Path, str]:
             "   */\n"
         )
         types = types.replace(f"  {public}(", comment + f"  {public}(")
-    return {ROOT / "python/pyrmathgum/_contracts.py": python, types_path: types}
+    result = {ROOT / "python/pyrmathgum/_contracts.py": python, types_path: types}
+    result.update(runpy.run_path(str(ROOT / "tools/sverif/go_contracts.py"))["outputs"]())
+    return result
 
 
 def main() -> int:
