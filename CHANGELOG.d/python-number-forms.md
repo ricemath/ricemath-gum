@@ -1,0 +1,2 @@
+- Python selects scalar ratio forms for integers and fractions and f32 forms for NumPy float32 inputs through the existing names; exact results remain fractions and lossy integers are rejected.
+- Generate Python number-form metadata from the shared index, test each available form, document binding exclusions, and verify installed pyo3 use through plain-call bits.

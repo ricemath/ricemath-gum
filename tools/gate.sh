@@ -877,7 +877,12 @@ if "/wheel-venv/" not in pyrmathgum.__file__:
     sys.exit(f"pyrmathgum loaded from {pyrmathgum.__file__}")
 if native is None or "/wheel-venv/" not in native.__file__:
     sys.exit(f"pyrmathgum._native_pyo3 is not the compiled module of the wheel: {native}")
-if pyrmathgum.normal_cdf is not native.normal_cdf or pyrmathgum.GumError is not native.GumError:
+import struct
+
+if (pyrmathgum._backend != "pyo3"
+    or "site-packages" not in native.__file__
+    or struct.pack("d", pyrmathgum.normal_cdf(0.43)) != struct.pack("d", native.normal_cdf(0.43))
+    or pyrmathgum.GumError is not native.GumError):
     sys.exit("import pyrmathgum does not use pyrmathgum._native_pyo3")
 PYTHON
   PYTHONDONTWRITEBYTECODE=1 RICEMATH_GUM_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \

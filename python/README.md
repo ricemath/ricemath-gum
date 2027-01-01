@@ -308,9 +308,11 @@ Output:
 ```python
 import pyrmathgum as g
 
+
 def product(x):
     # x holds (value, derivative) pairs; return the value and its derivative.
     return x[0] * x[2], [x[0] * x[3] + x[1] * x[2]]
+
 
 c = [0.0, 0.0]
 value = g.sensitivity_coefficients(product, [2.0, 3.0], c)
@@ -353,6 +355,7 @@ import pyrmathgum as g
 
 POWERS = [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2), (3, 0), (2, 1), (1, 2), (0, 3)]
 
+
 def product(x):
     # x holds blocks of 10 Taylor coefficients; multiply block 0 by block 1.
     a, b = x[:10], x[10:20]
@@ -362,6 +365,7 @@ def product(x):
             if (p + r, q + s) in POWERS:
                 out[POWERS.index((p + r, q + s))] += a[i] * b[j]
     return out[0], out[1:]
+
 
 result = g.mixed_derivatives(product, [2.0, 3.0], 0, 1)
 print(result)
@@ -402,6 +406,7 @@ import pyrmathgum as g
 
 POWERS = [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (0, 2), (3, 0), (2, 1), (1, 2), (0, 3)]
 
+
 def product(x):
     # x holds blocks of 10 Taylor coefficients; multiply block 0 by block 1.
     a, b = x[:10], x[10:20]
@@ -411,6 +416,7 @@ def product(x):
             if (p + r, q + s) in POWERS:
                 out[POWERS.index((p + r, q + s))] += a[i] * b[j]
     return out[0], out[1:]
+
 
 u_c = g.second_order_standard_uncertainty(product, [2.0, 3.0], [0.1, 0.2])
 print(f"{u_c:.6f}")
@@ -1233,9 +1239,11 @@ Output:
 ```python
 import pyrmathgum as g
 
+
 def product(x):
     # x holds (value, derivative) pairs; return the value and its derivative.
     return x[0] * x[2], [x[0] * x[3] + x[1] * x[2]]
+
 
 c = [0.0, 0.0]
 budget = g.uncertainty_budget(product, [2.0, 3.0], [0.1, 0.2], [9.0, 4.0], [], 0.95, [], c)
@@ -1425,16 +1433,20 @@ Output:
 ```python
 import pyrmathgum as g
 
+
 def make_rng(seed):
     state = [seed]
     mask = (1 << 64) - 1
+
     def rng():
         state[0] = (state[0] + 0x9E3779B97F4A7C15) & mask
         z = state[0]
         z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & mask
         z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & mask
         return z ^ (z >> 31)
+
     return rng
+
 
 d = g.Distribution(g.DistributionKind.NORMAL, 10.0, 0.2)
 print(f"{g.sample(d, make_rng(1)):.6f}")
@@ -1598,21 +1610,29 @@ Output:
 ```python
 import pyrmathgum as g
 
+
 def make_rng(seed):
     state = [seed]
     mask = (1 << 64) - 1
+
     def rng():
         state[0] = (state[0] + 0x9E3779B97F4A7C15) & mask
         z = state[0]
         z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & mask
         z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & mask
         return z ^ (z >> 31)
+
     return rng
+
 
 def product(x):
     return x[0] * x[1]
 
-inputs = [g.Distribution(g.DistributionKind.NORMAL, 10.0, 0.2), g.Distribution(g.DistributionKind.RECTANGULAR, 1.0, 3.0)]
+
+inputs = [
+    g.Distribution(g.DistributionKind.NORMAL, 10.0, 0.2),
+    g.Distribution(g.DistributionKind.RECTANGULAR, 1.0, 3.0),
+]
 summary = g.monte_carlo_fixed(product, inputs, make_rng(1), 0.95, [0.0] * 2, [0.0] * 20000)
 print([round(v, 4) for v in summary])
 ```
@@ -1655,21 +1675,28 @@ Output:
 ```python
 import pyrmathgum as g
 
+
 def make_rng(seed):
     state = [seed]
     mask = (1 << 64) - 1
+
     def rng():
         state[0] = (state[0] + 0x9E3779B97F4A7C15) & mask
         z = state[0]
         z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & mask
         z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & mask
         return z ^ (z >> 31)
+
     return rng
+
 
 def total(x):
     return x[0] + x[1]
 
-summary = g.monte_carlo_fixed_correlated(total, [1.0, 2.0], [0.04, 0.02, 0.02, 0.09], make_rng(1), 0.95, [0.0] * 8, [0.0] * 20000)
+
+summary = g.monte_carlo_fixed_correlated(
+    total, [1.0, 2.0], [0.04, 0.02, 0.02, 0.09], make_rng(1), 0.95, [0.0] * 8, [0.0] * 20000
+)
 print([round(v, 4) for v in summary])
 ```
 
@@ -1710,21 +1737,29 @@ Output:
 ```python
 import pyrmathgum as g
 
+
 def make_rng(seed):
     state = [seed]
     mask = (1 << 64) - 1
+
     def rng():
         state[0] = (state[0] + 0x9E3779B97F4A7C15) & mask
         z = state[0]
         z = ((z ^ (z >> 30)) * 0xBF58476D1CE4E5B9) & mask
         z = ((z ^ (z >> 27)) * 0x94D049BB133111EB) & mask
         return z ^ (z >> 31)
+
     return rng
+
 
 def product(x):
     return x[0] * x[1]
 
-inputs = [g.Distribution(g.DistributionKind.NORMAL, 10.0, 0.2), g.Distribution(g.DistributionKind.RECTANGULAR, 1.0, 3.0)]
+
+inputs = [
+    g.Distribution(g.DistributionKind.NORMAL, 10.0, 0.2),
+    g.Distribution(g.DistributionKind.RECTANGULAR, 1.0, 3.0),
+]
 result = g.monte_carlo_adaptive(product, inputs, make_rng(1), 0.95, 2, [0.0] * 2, [0.0] * 400000)
 print([round(v, 4) for v in result[:2]], result[6], result[7])
 ```
@@ -2001,7 +2036,7 @@ Output:
 import math
 import pyrmathgum as g
 
-result = g.decision(10.0, 0.5, 9.0, 11.0, 'guard_band', 0.2)
+result = g.decision(10.0, 0.5, 9.0, 11.0, "guard_band", 0.2)
 print(result)
 ```
 
@@ -2354,7 +2389,7 @@ import math
 import pyrmathgum as g
 
 try:
-    g.score_class(2.5, 'Z')
+    g.score_class(2.5, "Z")
 except g.NoValueError as error:
     print(error)
 ```
@@ -2641,7 +2676,47 @@ Each `GumError` has these attributes:
 
 ## Number types
 
-- A function without a suffix uses f64. A function with the `_f32` suffix changes its numeric inputs to f32 and gives its result as a Python `float`.
+Plain `float` arguments use f64 and keep the same results as before. Integers and
+`fractions.Fraction` arguments select the ratio form when all real inputs are exact.
+An exact result is a `Fraction`; other results are rounded to f64. When a float is
+mixed with an integer or fraction, the plain form runs. An integer must fit f64
+exactly in a rounded call; `2**53 + 1` raises an error. `bool` is refused.
+Ratio components must fit signed 64-bit integers; zero denominators are invalid.
+
+When all real inputs are `numpy.float32`, the same name selects f32. NumPy is
+optional and is never imported by the package. The existing `_f32` names still
+select f32 explicitly and return Python floats; out-of-range values can raise an error.
+
+```python
+from fractions import Fraction
+import pyrmathgum as g
+
+print(g.guard_band_simple(0.5, 2.0))
+print(g.guard_band_simple(1, 2))
+print(g.guard_band_simple(Fraction(1, 3), 2))
+print(g.normal_cdf_f32(0.0))
+```
+Output:
+```text
+1.0
+2
+2/3
+0.5
+```
+
+With NumPy already imported, `g.normal_cdf(numpy.float32(0))` returns `0.5`.
+
+The following functions retain f32 but have no ratio dispatch: `relative_uncertainty_power_model`, `combined_standard_uncertainty`, `combined_standard_uncertainty_correlated`, `combined_standard_uncertainty_covariance`, `degree_of_equivalence_to_weighted_mean`, `consistency_chi_square`, `consensus_dersimonian_laird`, `consensus_mandel_paule`, `decision`, `type_a_evaluation`, `type_a_covariance_of_means`, `type_a_correlation`, `gum_validation`, `effective_degrees_of_freedom`.
+Their present C binding has array, callback or structured outputs without a scalar
+ratio entry point. Use the existing float inputs; the library adds no allocation.
+The shared index marks other ratio forms with `-`, so no ratio form is added here.
+
+The following indexed functions have no Python binding: `type_b_rectangular_batch`, `type_b_triangular_batch`, `type_b_arcsine_batch`, `type_b_degrees_of_freedom_batch`.
+They need array output contracts that the present Python binding does not expose.
+`score_class` is closed and receives no new forms.
+For callbacks and distribution records, use the explicit `_f32` name: the callback
+or record determines the real inputs, which cannot be inferred from top-level scalars.
+
 - An argument that is a list of numbers can be any `Sequence[float]`, for example a `list` or a `tuple`.
 - A list that a function writes (`out`, `c`, `work`, `values`, `x`, `estimate`, `covariance`) must be a fresh mutable `list`. `mc_summary` sorts its `values` list in place.
 - A matrix is a flat list, row by row. A matrix with n rows and n columns has n times n values.

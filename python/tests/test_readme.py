@@ -13,6 +13,7 @@ import pytest
 
 PYTHON = Path(__file__).resolve().parents[1]
 README = PYTHON / "README.md"
+_MAX_PROSE_LINE_LENGTH = 120
 FORBIDDEN = ("factory-progress", "dev-0", "owner", "path/to/", "PLAN.md", "fixture")
 SECTIONS = [
     "Install",
@@ -122,7 +123,7 @@ def check_pyproject() -> None:
     project = tomllib.loads(pyproject)["project"]
     if project["readme"] != "README.md":
         pytest.fail('pyproject.toml must have readme = "README.md"')
-    if len(project["description"]) > 120:
+    if len(project["description"]) > _MAX_PROSE_LINE_LENGTH:
         pytest.fail("description is longer than 120 characters")
     if not project["keywords"]:
         pytest.fail("no keywords")
