@@ -144,6 +144,8 @@ const missingBashisms = "* checking top-level files ... WARNING\nA complete chec
 for (const [name, output, installed, status] of [
   ['clean check', '* checking top-level files ... OK\nStatus: OK\n', false, 0],
   ['absent checkbashisms warning', `${missingBashisms}* DONE\nStatus: 1 WARNING\n`, false, 0],
+  ['absent checkbashisms warning with note', `${missingBashisms}* checking installed package size ... NOTE\n  installed size is reported here\n* DONE\n\nStatus: 1 WARNING, 1 NOTE\nSee\n  the check output for details.\n`, false, 0],
+  ['absent checkbashisms warning with wrapped summary', `${missingBashisms}* DONE\n\nStatus: 1 WARNING, 1 NOTE\nSee\n\n`, false, 0],
   ['installed checkbashisms warning', missingBashisms, true, 1],
   ['different warning', '* checking dependencies ... WARNING\nUnexpected warning.\n', false, 1],
   ['additional warning', `${missingBashisms}* checking dependencies ... WARNING\nUnexpected warning.\n`, false, 1],
