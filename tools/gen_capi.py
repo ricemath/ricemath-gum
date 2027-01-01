@@ -41,10 +41,20 @@ def core_contract(name: str) -> str:
     """Attach existing core metadata only to the original audited numerical API."""
     plain = name.removeprefix("rm_gum_").removesuffix("_f32")
     module = CORE_MODULES.get(plain)
-    audited = (
-        "budget combine coverage dual jet normal student_t second_order "
-        "sampling summary monte_carlo welch"
-    ).split()
+    audited = [
+        "budget",
+        "combine",
+        "coverage",
+        "dual",
+        "jet",
+        "normal",
+        "student_t",
+        "second_order",
+        "sampling",
+        "summary",
+        "monte_carlo",
+        "welch",
+    ]
     if module not in audited:
         return ""
     source = (ROOT / f"src/{module}.rs").read_text()
