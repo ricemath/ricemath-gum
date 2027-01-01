@@ -16,3 +16,5 @@ Wrapper metadata test passes and Clippy is green. Generated docstring line lengt
 Finished generator lint fixes and restricted the TypeScript inventory reader to declarations rather than JSDoc lines. Running std/no_std sverif and strict Clippy; preparing focused ctypes import/replay validation.
 Added a focused generator-freshness gate step; preserving all existing checks. Remaining work is specifically Go and binding helper/member metadata plus value-producing examples, recorded in the ledger.
 Final std/no_std sverif runs each pass 49 tests (2.90s and 2.76s); focused Clippy passes. Generator and package lints are green; full gate remains for factory validation.
+mw-test also misroutes Python files to Cargo; rerunning the named ctypes tests directly with pytest against the built release library. TypeScript declaration check and C ABI regression are included.
+Final review: the current run changes documentation generation and regression coverage; retained Welch production fixes are preserved. No fetched source, mutation run, ignored test or lint exception was added. Remaining D6 work is documented for continuation.
