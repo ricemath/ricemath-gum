@@ -2,6 +2,7 @@
 """Value-producing examples of every original ctypes call, with callbacks and buffers."""
 
 import math
+from operator import itemgetter
 
 import pyrmathgum as g
 
@@ -45,10 +46,10 @@ def examples(suffix):
         ("uniform_open", (1 << 63,)),
         ("sample", (rect, rng)),
         ("mc_summary", (values, 0.5)),
-        ("monte_carlo_fixed", (lambda x: x[0], [rect], rng, 0.5, [0], [0] * 6)),
+        ("monte_carlo_fixed", (itemgetter(0), [rect], rng, 0.5, [0], [0] * 6)),
         (
             "monte_carlo_adaptive",
-            (lambda x: x[0], [rect], rng, 0.5, 1, [0], [0] * 20000),
+            (itemgetter(0), [rect], rng, 0.5, 1, [0], [0] * 20000),
         ),
         ("sensitivity_coefficients", (identity, [1], coefficients)),
         ("mixed_derivatives", (identity, [1], 0, 0)),
@@ -66,7 +67,7 @@ def examples(suffix):
         ("coverage_region_factor", (0.5, 1)),
         (
             "monte_carlo_fixed_correlated",
-            (lambda x: x[0], [1], [1], rng, 0.5, [0] * 3, [0] * 6),
+            (itemgetter(0), [1], [1], rng, 0.5, [0] * 3, [0] * 6),
         ),
         ("type_a_evaluation", (values,)),
         ("type_a_covariance_of_means", (values, values)),
