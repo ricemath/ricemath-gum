@@ -75,8 +75,15 @@ setEngine(gum);
 type Result = number | (number | boolean)[][];
 const bound: Record<string, (...args: never[]) => Result> = functions;
 const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+// A number form of the wasm module (`nameF32`, `nameRatio`) has no worksheet function: a cell holds one
+// 64-bit number, and the forms of Excel come with their own task. Each plain member still needs one.
+function isForm(member: string): boolean {
+  return /(F32|Ratio)$/.test(member) && member.replace(/(F32|Ratio)$/, "") in gum.f64;
+}
 function complete(bindings: object): void {
-  for (const member of Object.keys(gum.f64).filter((name): boolean => name !== "call")) {
+  for (const member of Object.keys(gum.f64).filter(
+    (name): boolean => name !== "call" && !isForm(name),
+  )) {
     const name = gum.functionNames.find(
       (name): boolean => name.replaceAll("_", "") === member.toLowerCase(),
     );

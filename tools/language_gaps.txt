@@ -1,65 +1,65 @@
 # Functions of the C header that a language does not have yet. Write them; add no line.
-acceptance_limits_f32: ada cobol excel excel-xll go matlab perl r wasm
-acceptance_limits_guarded_f32: ada cobol excel excel-xll go matlab perl r wasm
-combined_standard_uncertainty_correlated_f32: ada cobol excel excel-xll matlab perl r wasm
-combined_standard_uncertainty_covariance_f32: ada cobol excel excel-xll matlab perl r wasm
-combined_standard_uncertainty_f32: ada cobol excel excel-xll matlab perl r wasm
-conformity_decision_f32: ada cobol excel excel-xll go matlab perl r wasm
-conformity_probability_f32: ada cobol excel excel-xll go matlab perl r wasm
-consensus_dersimonian_laird_f32: ada cobol excel excel-xll go matlab perl r wasm
-consensus_mandel_paule_f32: ada cobol excel excel-xll go matlab perl r wasm
-consistency_chi_square_f32: ada cobol excel excel-xll go matlab perl r wasm
-consumer_risk_f32: ada cobol excel excel-xll go matlab perl r wasm
-contribution_shares_f32: ada cobol excel excel-xll go matlab perl r wasm
-coverage_factor_arcsine_f32: ada cobol excel excel-xll go matlab perl r wasm
-coverage_factor_f32: ada cobol excel excel-xll matlab perl r wasm
-coverage_factor_trapezoidal_f32: ada cobol excel excel-xll go matlab perl r wasm
-coverage_probability_f32: ada cobol excel excel-xll matlab perl r wasm
-coverage_probability_trapezoidal_f32: ada cobol excel excel-xll go matlab perl r wasm
-coverage_region_factor_f32: ada cobol excel excel-xll go matlab perl r wasm
-coverage_region_probability_f32: ada cobol excel excel-xll go matlab perl r wasm
-degree_of_equivalence_f32: ada cobol excel excel-xll go matlab perl r wasm
-degree_of_equivalence_to_weighted_mean_f32: ada cobol excel excel-xll go matlab perl r wasm
-effective_degrees_of_freedom_f32: ada cobol excel excel-xll matlab perl r wasm
-en_number_f32: ada cobol excel excel-xll go matlab perl r wasm
-expanded_uncertainty_f32: ada cobol excel excel-xll matlab perl r wasm
-guard_band_simple_f32: ada cobol excel excel-xll go matlab perl r wasm
-gum_validation_f32: ada cobol excel excel-xll go matlab perl r wasm
-mc_coverage_region_factor_f32: ada cobol excel excel-xll go matlab perl r wasm
-mc_multivariate_summary_f32: ada cobol excel excel-xll go matlab perl r wasm
-mc_summary_f32: ada cobol excel excel-xll matlab perl r wasm
-measurement_capability_index_f32: ada cobol excel excel-xll go matlab perl r wasm
-mixed_derivatives_f32: ada cobol excel excel-xll go matlab perl r wasm
-monte_carlo_adaptive_f32: ada cobol excel excel-xll matlab perl r wasm
-monte_carlo_fixed_correlated_f32: ada cobol excel excel-xll go matlab perl r wasm
-monte_carlo_fixed_f32: ada cobol excel excel-xll matlab perl r wasm
-nonconformance_probability_f32: ada cobol excel excel-xll go matlab perl r wasm
-normal_cdf_f32: ada cobol excel excel-xll matlab perl r wasm
-normal_quantile_f32: ada cobol excel excel-xll matlab perl r wasm
-output_correlation_f32: ada cobol excel excel-xll go matlab perl r wasm
-output_covariance_f32: ada cobol excel excel-xll go matlab perl r wasm
-pairwise_degree_of_equivalence_f32: ada cobol excel excel-xll go matlab perl r wasm
-producer_risk_f32: ada cobol excel excel-xll go matlab perl r wasm
-relative_uncertainty_power_model_f32: ada cobol excel excel-xll go matlab perl r wasm
-sample_f32: ada cobol excel excel-xll matlab perl r wasm
+acceptance_limits_f32: ada cobol excel excel-xll go matlab perl r
+acceptance_limits_guarded_f32: ada cobol excel excel-xll go matlab perl r
+combined_standard_uncertainty_correlated_f32: ada cobol excel excel-xll matlab perl r
+combined_standard_uncertainty_covariance_f32: ada cobol excel excel-xll matlab perl r
+combined_standard_uncertainty_f32: ada cobol excel excel-xll matlab perl r
+conformity_decision_f32: ada cobol excel excel-xll go matlab perl r
+conformity_probability_f32: ada cobol excel excel-xll go matlab perl r
+consensus_dersimonian_laird_f32: ada cobol excel excel-xll go matlab perl r
+consensus_mandel_paule_f32: ada cobol excel excel-xll go matlab perl r
+consistency_chi_square_f32: ada cobol excel excel-xll go matlab perl r
+consumer_risk_f32: ada cobol excel excel-xll go matlab perl r
+contribution_shares_f32: ada cobol excel excel-xll go matlab perl r
+coverage_factor_arcsine_f32: ada cobol excel excel-xll go matlab perl r
+coverage_factor_f32: ada cobol excel excel-xll matlab perl r
+coverage_factor_trapezoidal_f32: ada cobol excel excel-xll go matlab perl r
+coverage_probability_f32: ada cobol excel excel-xll matlab perl r
+coverage_probability_trapezoidal_f32: ada cobol excel excel-xll go matlab perl r
+coverage_region_factor_f32: ada cobol excel excel-xll go matlab perl r
+coverage_region_probability_f32: ada cobol excel excel-xll go matlab perl r
+degree_of_equivalence_f32: ada cobol excel excel-xll go matlab perl r
+degree_of_equivalence_to_weighted_mean_f32: ada cobol excel excel-xll go matlab perl r
+effective_degrees_of_freedom_f32: ada cobol excel excel-xll matlab perl r
+en_number_f32: ada cobol excel excel-xll go matlab perl r
+expanded_uncertainty_f32: ada cobol excel excel-xll matlab perl r
+guard_band_simple_f32: ada cobol excel excel-xll go matlab perl r
+gum_validation_f32: ada cobol excel excel-xll go matlab perl r
+mc_coverage_region_factor_f32: ada cobol excel excel-xll go matlab perl r
+mc_multivariate_summary_f32: ada cobol excel excel-xll go matlab perl r
+mc_summary_f32: ada cobol excel excel-xll matlab perl r
+measurement_capability_index_f32: ada cobol excel excel-xll go matlab perl r
+mixed_derivatives_f32: ada cobol excel excel-xll go matlab perl r
+monte_carlo_adaptive_f32: ada cobol excel excel-xll matlab perl r
+monte_carlo_fixed_correlated_f32: ada cobol excel excel-xll go matlab perl r
+monte_carlo_fixed_f32: ada cobol excel excel-xll matlab perl r
+nonconformance_probability_f32: ada cobol excel excel-xll go matlab perl r
+normal_cdf_f32: ada cobol excel excel-xll matlab perl r
+normal_quantile_f32: ada cobol excel excel-xll matlab perl r
+output_correlation_f32: ada cobol excel excel-xll go matlab perl r
+output_covariance_f32: ada cobol excel excel-xll go matlab perl r
+pairwise_degree_of_equivalence_f32: ada cobol excel excel-xll go matlab perl r
+producer_risk_f32: ada cobol excel excel-xll go matlab perl r
+relative_uncertainty_power_model_f32: ada cobol excel excel-xll go matlab perl r
+sample_f32: ada cobol excel excel-xll matlab perl r
 score_class_f32: ada cobol excel excel-xll go matlab perl r wasm
-second_order_standard_uncertainty_f32: ada cobol excel excel-xll go matlab perl r wasm
-sensitivity_coefficients_f32: ada cobol excel excel-xll go matlab perl r wasm
-student_t_cdf_f32: ada cobol excel excel-xll matlab perl r wasm
-student_t_quantile_f32: ada cobol excel excel-xll matlab perl r wasm
-test_uncertainty_ratio_f32: ada cobol excel excel-xll go matlab perl r wasm
-type_a_correlation_f32: ada cobol excel excel-xll go matlab perl r wasm
-type_a_covariance_of_means_f32: ada cobol excel excel-xll go matlab perl r wasm
-type_a_evaluation_f32: ada cobol excel excel-xll go matlab perl r wasm
-type_b_arcsine_f32: ada cobol excel excel-xll go matlab perl r wasm
-type_b_curvilinear_trapezoidal_f32: ada cobol excel excel-xll go matlab perl r wasm
-type_b_degrees_of_freedom_f32: ada cobol excel excel-xll matlab perl r wasm
-type_b_rectangular_f32: ada cobol excel excel-xll go matlab perl r wasm
-type_b_trapezoidal_f32: ada cobol excel excel-xll go matlab perl r wasm
-type_b_triangular_f32: ada cobol excel excel-xll go matlab perl r wasm
-uncertainty_budget_f32: ada cobol excel excel-xll go matlab perl r wasm
-uncertainty_contributions_f32: ada cobol excel excel-xll go matlab perl r wasm
-uniform_open_f32: ada cobol excel excel-xll matlab perl r wasm
-z_prime_score_f32: ada cobol excel excel-xll go matlab perl r wasm
-z_score_f32: ada cobol excel excel-xll go matlab perl r wasm
-zeta_score_f32: ada cobol excel excel-xll go matlab perl r wasm
+second_order_standard_uncertainty_f32: ada cobol excel excel-xll go matlab perl r
+sensitivity_coefficients_f32: ada cobol excel excel-xll go matlab perl r
+student_t_cdf_f32: ada cobol excel excel-xll matlab perl r
+student_t_quantile_f32: ada cobol excel excel-xll matlab perl r
+test_uncertainty_ratio_f32: ada cobol excel excel-xll go matlab perl r
+type_a_correlation_f32: ada cobol excel excel-xll go matlab perl r
+type_a_covariance_of_means_f32: ada cobol excel excel-xll go matlab perl r
+type_a_evaluation_f32: ada cobol excel excel-xll go matlab perl r
+type_b_arcsine_f32: ada cobol excel excel-xll go matlab perl r
+type_b_curvilinear_trapezoidal_f32: ada cobol excel excel-xll go matlab perl r
+type_b_degrees_of_freedom_f32: ada cobol excel excel-xll matlab perl r
+type_b_rectangular_f32: ada cobol excel excel-xll go matlab perl r
+type_b_trapezoidal_f32: ada cobol excel excel-xll go matlab perl r
+type_b_triangular_f32: ada cobol excel excel-xll go matlab perl r
+uncertainty_budget_f32: ada cobol excel excel-xll go matlab perl r
+uncertainty_contributions_f32: ada cobol excel excel-xll go matlab perl r
+uniform_open_f32: ada cobol excel excel-xll matlab perl r
+z_prime_score_f32: ada cobol excel excel-xll go matlab perl r
+z_score_f32: ada cobol excel excel-xll go matlab perl r
+zeta_score_f32: ada cobol excel excel-xll go matlab perl r
