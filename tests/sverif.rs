@@ -3197,3 +3197,77 @@ fn followups_cover_every_reported_statement() {
         assert!(ledger.contains(&format!("| {id} |")), "missing disposition: {id}");
     }
 }
+
+/// Finite edge values are target rounded; both signs of zero and subnormal are distinct cases.
+fn finite_edges<T: Float>() -> [T; 9] {
+    let subnormal = T::MIN_POSITIVE * T::EPSILON;
+    [T::ZERO, -T::ZERO, -T::ONE, subnormal, -subnormal,
+        T::MIN_POSITIVE, -T::MIN_POSITIVE, T::MAX, -T::MAX]
+}
+
+/// Domain predicates from the public specifications, independent of numerical implementations.
+fn finite_domain<T: Float>(function: &str, field: &str, g: &[Vec<T>], group: usize, index: usize) -> bool {
+    let x = g[group][index];
+    match field {
+        "p" if function != "relative_uncertainty_power_model" => x > T::ZERO && x < T::ONE,
+        "nu" | "u_mc" => x > T::ZERO,
+        "u" | "u_c" | "u_expanded" | "half_width" | "relative_uncertainty" | "k" => x >= T::ZERO,
+        "beta" => x >= T::ZERO && x <= T::ONE,
+        "d" => x >= T::ZERO && x <= g[0][0],
+        "x" if function == "relative_uncertainty_power_model" => x.abs() > T::ZERO,
+        "low" => x <= g[0][3],
+        "high" => x >= g[0][2],
+        "r" | "v" | "u_y" => {
+            let n = g[group].len().isqrt();
+            let i = index / n;
+            let j = index % n;
+            let symmetric = x.to_f64().to_bits() == g[group][j * n + i].to_f64().to_bits()
+                || (x.abs() <= T::ZERO && g[group][j * n + i].abs() <= T::ZERO);
+            symmetric && if i == j {
+                if field == "r" { x >= T::ONE && x <= T::ONE }
+                else if field == "u_y" { x > T::ZERO }
+                else { x >= T::ZERO }
+            } else { field != "r" || x.abs() <= T::ONE }
+        }
+        _ => true,
+    }
+}
+
+fn finite_argument_matrix<T: Float>() {
+    for function in FUNCTIONS.into_iter().chain(DETERMINISTIC) {
+        let line = table().lines().find(|line| {
+            line.split('\t').next().unwrap().split(':').next() == Some(function)
+        }).unwrap();
+        let cells: Vec<_> = line.split('\t').collect();
+        let original = groups::<T>(cells[1]);
+        for (group, values) in original.iter().enumerate() {
+            for index in 0..values.len() {
+                let Some(field) = matrix_field(function, group, index) else { continue; };
+                for edge in finite_edges::<T>() {
+                    let mut g = original.clone();
+                    g[group][index] = edge;
+                    let valid = finite_domain(function, field, &g, group, index);
+                    let result = if FUNCTIONS.contains(&function) { call(function, &g[0]) }
+                        else { call_grouped(cells[0], &g) };
+                    if valid {
+                        assert!(!matches!(result, Err(Error::InvalidInput { .. })),
+                            "{function} {field}[{index}]={edge}: {result:?}");
+                        if let Ok(value) = result {
+                            assert!(!value.is_nan(), "{function}: successful NaN");
+                        }
+                    } else {
+                        assert!(matches!(result, Err(Error::InvalidInput { name, .. }) if name == field),
+                            "{function} {field}[{index}]={edge}: {result:?}");
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Given each deterministic argument, finite extremes obey the specified validation domains.
+#[test]
+fn finite_argument_matrix_both_types() {
+    finite_argument_matrix::<f64>();
+    finite_argument_matrix::<f32>();
+}
