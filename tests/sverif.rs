@@ -2721,3 +2721,37 @@ fn failure_modes_map_to_killing_tests() {
         assert!(found > 0, "{mode}: no suite::test named");
     }
 }
+
+/// Given generator-owned data, when one byte changes, then its integrity check names it.
+#[test]
+fn additional_data_digest_detects_edits() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools").is_dir() {
+        println!("repository audit skipped: tools/ absent from package");
+        return;
+    }
+    let scratch = root.join("target/sverif-data-integrity");
+    std::fs::create_dir_all(&scratch).unwrap();
+    let status = std::process::Command::new("python3")
+        .args(["-I", "tools/oracle/data_manifest.py", "--self-test"])
+        .current_dir(root)
+        .status()
+        .unwrap();
+    assert!(status.success(), "data digest must detect edited and unlisted files");
+}
+
+/// Given mirrored signed zeros, when correlation is checked, then both types accept them.
+#[test]
+fn correlation_signed_zero_both_types() {
+    fn check<T: Float>() {
+        let c = [T::ONE, T::TWO];
+        let u = [T::ONE, T::ONE];
+        let r = [T::ONE, T::ZERO, -T::ZERO, T::ONE];
+        same(
+            combine::combined_standard_uncertainty_correlated(&c, &u, &r).unwrap(),
+            combine::combined_standard_uncertainty(&c, &u).unwrap(),
+        );
+    }
+    check::<f64>();
+    check::<f32>();
+}
