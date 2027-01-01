@@ -454,7 +454,6 @@ pub fn monte_carlo_adaptive<T: Float, M: Model<T>, R: RandomSource>(
     }
 }
 
-
 #[cfg(test)]
 mod mutant_tests {
     use super::{cholesky, sum, tolerance};

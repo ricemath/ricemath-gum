@@ -254,4 +254,3 @@ pub fn sensitivity_coefficients<T: Float, M: Model<T>>(
     }
     Ok(y)
 }
-

@@ -304,4 +304,3 @@ pub fn mixed_derivatives<T: Float, M: Model<T>>(
         d_jjj: next(),
     })
 }
-

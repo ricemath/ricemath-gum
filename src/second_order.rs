@@ -132,4 +132,3 @@ pub fn second_order_standard_uncertainty<T: Float, M: Model<T>>(
     }
     value(Float::sqrt(total))
 }
-
