@@ -114,9 +114,14 @@ impl From<num_core::measured::UncertainError> for Error {
                 name: input,
                 reason: "standard deviation is negative, infinite or NaN",
             },
-            U::BadCorrelation { reason } => Self::InvalidInput { name: "correlation", reason },
+            U::BadCorrelation { reason } => Self::InvalidInput {
+                name: "correlation",
+                reason,
+            },
             U::Unavailable(u) => Self::NoValue { reason: u.reason },
-            _ => Self::NoValue { reason: "no value with a standard deviation" },
+            _ => Self::NoValue {
+                reason: "no value with a standard deviation",
+            },
         }
     }
 }

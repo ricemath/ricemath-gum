@@ -1,4 +1,3 @@
-# ruff: noqa: E501  the templates hold long lines of Rust text
 """Write the `_u` forms that no person wrote, and their test.
 
 Usage: python3 -I tools/gen_uncertain_rest.py [--check]
@@ -48,7 +47,9 @@ def signature(module: str, name: str) -> dict[str, Any]:
     count = re.fullmatch(r"\[(T|f64); (\d+)\]", value)
     tuple_ = re.fullmatch(r"\((?:T|f64)(?:, (?:T|f64))+\)", value)
     if value not in ("T", "f64") and not count and not tuple_:
-        msg = f"{module}::{name}: result {value} is not a real number or an array of them"
+        msg = (
+            f"{module}::{name}: result {value} is not a real number or an array of them"
+        )
         raise SystemExit(msg)
     return {
         "module": module,
@@ -71,7 +72,9 @@ def wrapper(
     """Give the Rust text of one form."""
     real = [p for p, t in s["params"] if t == s["scalar"]]
     path = f"crate::{s['module']}::{s['name']}"
-    args = ", ".join(f"{p}: Measured<f64>" if p in real else f"{p}: {ty}" for p, ty in s["params"])
+    args = ", ".join(
+        f"{p}: Measured<f64>" if p in real else f"{p}: {ty}" for p, ty in s["params"]
+    )
     plain = ", ".join(f"{p}.value()" if p in real else p for p, _ in s["params"])
     inner = ", ".join(f"*{p}" if p in real else p for p, _ in s["params"])
     turbofish = "::<f64>" if s["generic"] else ""
@@ -85,7 +88,13 @@ def wrapper(
     out_type = f"[Uncertain<f64>; {s['count']}]" if s["count"] else "Uncertain<f64>"
     call = f"{path}{turbofish}({plain})" + ("?" if s["fallible"] else "")
     if s["tuple"]:
-        call = "{ let r = " + call + "; [" + ", ".join(f"r.{i}" for i in range(s["count"])) + "] }"
+        call = (
+            "{ let r = "
+            + call
+            + "; ["
+            + ", ".join(f"r.{i}" for i in range(s["count"]))
+            + "] }"
+        )
     if s["count"]:
         end = (
             f"    let mut out = [Uncertain {{ value: 0.0, std_dev: 0.0, warning }}; {s['count']}];\n"
@@ -183,12 +192,18 @@ def test(
     real = [i for i, (_, t) in enumerate(s["params"]) if t == s["scalar"]]
     crate = conf["crate"]
     names = {i: f"a{i}" for i in real}
-    plain = ", ".join(f"*{names[i]}" if i in names else values[i] for i in range(len(values)))
+    plain = ", ".join(
+        f"*{names[i]}" if i in names else values[i] for i in range(len(values))
+    )
     turbofish = "::<f64>" if s["generic"] else ""
-    call = f"{crate}::{s['module']}::{s['name']}{turbofish}({plain})" + (".unwrap()" if s["fallible"] else "")
+    call = f"{crate}::{s['module']}::{s['name']}{turbofish}({plain})" + (
+        ".unwrap()" if s["fallible"] else ""
+    )
     form = (
         f"{crate}::uncertain_rest::{s['name']}_u("
-        + ", ".join(f"m({v}, {d})" if d != "-" else v for v, d in zip(values, sds, strict=False))
+        + ", ".join(
+            f"m({v}, {d})" if d != "-" else v for v, d in zip(values, sds, strict=False)
+        )
         + ").unwrap()"
     )
     if s["tuple"]:
@@ -217,7 +232,9 @@ def main() -> int:
             conf[key] = value
         elif line.strip() and not line.startswith("#"):
             name, values, sds = line.replace("{crate}", conf["crate"]).split("\t")
-            values, sds = ([grouped(p.strip()) for p in part.split(";")] for part in (values, sds))
+            values, sds = (
+                [grouped(p.strip()) for p in part.split(";")] for part in (values, sds)
+            )
             s = signature(*name.rsplit("::", 1))
             if not len(values) == len(sds) == len(s["params"]):
                 msg = f"{name}: {len(s['params'])} arguments, {len(values)} values, {len(sds)} standard deviations"
@@ -230,15 +247,13 @@ def main() -> int:
         + "//! Forms with uncertainty that are written from the plain functions by a tool.\n"
         f"use crate::numeric_slope::std_devs;\nuse {conf['error']};\n{uses}use num_core::measured::Uncertain;\nuse num_core::measured::Measured;\n"
         + "".join(src),
-        ROOT / "tests/uncertain_rest.rs": HEAD
-        + TEST_HEAD
-        + "".join(tests),
+        ROOT / "tests/uncertain_rest.rs": HEAD + TEST_HEAD + "".join(tests),
     }
     # rustfmt gives the final form, so that `cargo fmt --check` and `--check` agree.
     stale = []
     for path, body in text.items():
         final = subprocess.run(
-            ["rustfmt", "--edition", "2024", "--emit", "stdout"],  # noqa: S607
+            ["rustfmt", "--edition", "2024", "--emit", "stdout"],
             input=body,
             capture_output=True,
             text=True,
