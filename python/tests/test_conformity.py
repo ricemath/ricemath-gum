@@ -117,7 +117,8 @@ def test_comparison_rows() -> None:
                 _check(abs(float(x)) <= _RELATIVE_ERROR_BOUND)
             elif f[0] == "consistency_chi_square" and x < _ABSOLUTE_ERROR_FLOOR:
                 _check(w < _SMALL_ERROR_BOUND)
-            _check(abs(float(x) - w) <= 1e-12 * abs(w))
+            else:
+                _check(abs(float(x) - w) <= 1e-12 * abs(w))
     _check(ok > _EXPECTED_SCORE)
     _check(errs >= _EXPECTED_DOF)
 
@@ -130,10 +131,5 @@ def test_absent_limit_and_invalid_input() -> None:
         g.guard_band_simple(-1.0, 1.0)
     with pytest.raises(ValueError, match="rule"):
         g.decision(0.0, 0.5, -2.0, 2.0, "nope")
-    _check(
-        g.conformity_probability_f32(0.0, 1.0, float("inf"), -2.0, 2.0)
-        == pytest.approx(
-            0.9545,
-            abs=1e-5,
-        )
-    )
+    single = g.conformity_probability_f32(0.0, 1.0, float("inf"), -2.0, 2.0)
+    _check(single == pytest.approx(0.9545, abs=1e-5))

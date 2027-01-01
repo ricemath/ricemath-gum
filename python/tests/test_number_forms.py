@@ -86,8 +86,7 @@ def test_index_coverage() -> None:
         if row["ratio"] != "-" and f"rm_gum_{name}_ratio(" in header:
             _check(FORMS[name][2] == row["ratio"])
         elif row["ratio"] != "-":
-            if f"`{name}`" not in exclusions:
-                pytest.fail('check failed: f"`{name}`" in exclusions')
+            _check(f"`{name}`" in exclusions)
 
 
 @pytest.mark.parametrize(
@@ -105,14 +104,8 @@ def test_index_examples(row: dict[str, str]) -> None:
     result = getattr(g, name)(*copy.deepcopy(args))
     expected = plain(*copy.deepcopy(args))
     _check(result == expected)
-    _check(
-        getattr(g, name + "_f32")(*copy.deepcopy(args))
-        == pytest.approx(
-            expected,
-            rel=2e-5,
-            abs=2e-6,
-        )
-    )
+    single = getattr(g, name + "_f32")(*copy.deepcopy(args))
+    _check(single == pytest.approx(expected, rel=2e-5, abs=2e-6))
     scalar, arrays, mode, _ = FORMS[name]
     numpy = pytest.importorskip("numpy")
     parameters = tuple(inspect.signature(plain).parameters)
@@ -120,12 +113,8 @@ def test_index_examples(row: dict[str, str]) -> None:
         numpy.float32(v) if p in scalar else [numpy.float32(x) for x in v] if p in arrays else v
         for p, v in zip(parameters, args, strict=True)
     )
-    _check(
-        getattr(g, name)(*copy.deepcopy(narrow))
-        == getattr(g, name + "_f32")(
-            *copy.deepcopy(args),
-        )
-    )
+    dispatched_single = getattr(g, name)(*copy.deepcopy(narrow))
+    _check(dispatched_single == single)
     if mode == "-":
         return
 
@@ -137,13 +126,11 @@ def test_index_examples(row: dict[str, str]) -> None:
     _check(actual == pytest.approx(expected))
     if mode == "exact":
         _check(isinstance(actual, Fraction))
-        _check(
-            actual
-            == _formula(
-                ast.parse(row["formula"], mode="eval").body,
-                dict(zip(parameters, ratios, strict=True)),
-            )
+        exact_expected = _formula(
+            ast.parse(row["formula"], mode="eval").body,
+            dict(zip(parameters, ratios, strict=True)),
         )
+        _check(actual == exact_expected)
     else:
         # A rounded rational conversion must reach the same floating backend value.
         def bits(value: float) -> bytes:
@@ -151,7 +138,8 @@ def test_index_examples(row: dict[str, str]) -> None:
 
         if isinstance(actual, tuple):
             _check(tuple(map(bits, actual)) == tuple(map(bits, expected)))
-        _check(bits(actual) == bits(expected))
+        else:
+            _check(bits(actual) == bits(expected))
     numpy = pytest.importorskip("numpy")
     narrow = tuple(
         numpy.float32(v) if p in scalar else v for p, v in zip(parameters, args, strict=True)
