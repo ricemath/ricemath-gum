@@ -1273,17 +1273,6 @@ final class Gum
         return $out[0];
     }
 
-    /** Call rm_gum_test_uncertainty_ratio. Test uncertainty ratio. */
-    public static function testUncertaintyRatio(float $lower, float $upper, float $expandedUncertainty): float
-    {
-        $ffi = Native::ffi();
-        $out = $ffi->new('double[1]');
-        $detail = $ffi->new('rm_gum_error_detail[1]');
-        $status = $ffi->rm_gum_test_uncertainty_ratio($lower, $upper, $expandedUncertainty, $out, $detail);
-        Native::check($status, $detail);
-        return $out[0];
-    }
-
     /** Call rm_gum_test_uncertainty_ratio_f32.  */
     public static function testUncertaintyRatioF32(float $lower, float $upper, float $expandedUncertainty): float
     {
