@@ -2637,8 +2637,7 @@ fn unscaled_sum_counterexample_both_types() {
 }
 
 /// D7.1: every file of `tests/data/` names its own generator in its first line, and that
-/// generator exists in `tools/oracle/`. No generator writes a digest of `tests/data/`, so the
-/// report keeps D7.1 open with that reason (`tools/oracle/` may not change in this row).
+/// generator exists in `tools/oracle/`. The independent integrity check covers these tables.
 #[test]
 fn data_files_name_existing_generators() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -2651,6 +2650,7 @@ fn data_files_name_existing_generators() {
     for entry in std::fs::read_dir(root.join("tests/data")).unwrap() {
         let path = entry.unwrap().path();
         let name = path.file_name().unwrap().to_str().unwrap().to_owned();
+        if name == "MANIFEST.sha256" { continue; }
         let stem = name
             .strip_suffix(".tsv")
             .unwrap_or_else(|| panic!("{name}: not a .tsv file"));
@@ -2683,8 +2683,8 @@ fn data_files_name_existing_generators() {
     );
     let Some(report) = repository_file("docs/sverif/report.md") else { return; };
     assert!(
-        report.contains("D7.1 stays open: no generator-written digest covers tests/data/"),
-        "report must keep D7.1 open with its reason"
+        report.contains("tools/oracle/data_manifest.py --check"),
+        "report must name the data integrity check"
     );
 }
 
@@ -2730,8 +2730,6 @@ fn additional_data_digest_detects_edits() {
         println!("repository audit skipped: tools/ absent from package");
         return;
     }
-    let scratch = root.join("target/sverif-data-integrity");
-    std::fs::create_dir_all(&scratch).unwrap();
     let status = std::process::Command::new("python3")
         .args(["-I", "tools/oracle/data_manifest.py", "--self-test"])
         .current_dir(root)

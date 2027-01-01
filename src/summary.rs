@@ -126,8 +126,13 @@ pub fn type_a_correlation<T: Float>(x: &[T], y: &[T]) -> Result<T, Error> {
     Ok(r.max(-T::ONE).min(T::ONE))
 }
 
+/// Check the logical count separately from storage, so its limit needs no huge buffer.
+fn checked_count(name: &'static str, count: usize, reason: &'static str) -> Result<u32, Error> {
+    u32::try_from(count).map_err(|_| invalid(name, reason))
+}
+
 fn observation_count<T: Float>(name: &'static str, x: &[T]) -> Result<u32, Error> {
-    let n = u32::try_from(x.len()).map_err(|_| invalid(name, "too many observations"))?;
+    let n = checked_count(name, x.len(), "too many observations")?;
     if n < 2 {
         return Err(invalid(name, "at least two observations required"));
     }
@@ -238,7 +243,7 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
     if !p.is_finite() || p <= T::ZERO || p >= T::ONE {
         return Err(invalid("p", "must be finite and in (0, 1)"));
     }
-    let m = u32::try_from(values.len()).map_err(|_| invalid("values", "too many values"))?;
+    let m = checked_count("values", values.len(), "too many values")?;
     let (q, r) = coverage_counts(m, p.to_f64())?;
     values.sort_unstable_by(total_order);
     let mean = value(compensated_sum(values.iter().copied()) / T::from_u32(m))?;
@@ -627,7 +632,7 @@ fn multivariate_shape<T: Float>(values: &[T], m: usize) -> Result<(u32, usize), 
     if m == 0 || values.len() % m != 0 {
         return Err(invalid("m", "must be positive and divide values.len()"));
     }
-    let n = u32::try_from(values.len() / m).map_err(|_| invalid("values", "too many trials"))?;
+    let n = checked_count("values", values.len() / m, "too many trials")?;
     if n < 2 {
         return Err(invalid("values", "at least two trials required"));
     }
