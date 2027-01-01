@@ -54,18 +54,25 @@ def read() -> tuple[list[dict[str, str]], list[tuple[str, str, str]], dict[str, 
     """Read the index, the members, the ratio entry points and the declarations."""
     rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").open(), delimiter="\t"))
     js = (ROOT / "wasm/js/gum.js").read_text()
-    members = [m for m in MEMBER.findall(js.split(BEGIN)[0])]
+    block = js.split("const members = [")[1].split("\n];")[0]
+    members = MEMBER.findall(block)
     text = (ROOT / "capi/src/number_forms.rs").read_text()
     ratios = {m[0]: Ratio(*m) for m in RATIO_FN.findall(text)}
     return rows, members, ratios, (ROOT / "wasm/js/gum.d.ts").read_text()
 
 
-def plan(rows: list[dict[str, str]], members: list[tuple[str, str, str]], ratios: dict[str, Ratio]):
+def plan(
+    rows: list[dict[str, str]], members: list[tuple[str, str, str]], ratios: dict[str, Ratio]
+) -> tuple[list[str], list[tuple[str, str, Ratio]], list[tuple[str, str]], list[tuple[str, str, str]]]:
     """Return the F32 member names, the Ratio functions in member order and the missing lists."""
     index = {r["function"]: r for r in rows}
     f32, ratio, no_f32, no_ratio = [], [], [], []
     for member, name, schema in members:
-        row = index[name]
+        row = index.get(name, {"f32": "native", "ratio": "-", "reason": "not in the list"})
+        if row["reason"].startswith("withdrawn"):
+            no_f32.append((member, row["reason"]))
+            no_ratio.append((member, "-", row["reason"]))
+            continue
         if row["f32"] != "-":
             f32.append(member)
         else:
@@ -84,7 +91,7 @@ def kinds(entry: Ratio) -> str:
     return "".join("r" if p[1] == "RmRatio" else "n" for p in entry.params)
 
 
-def js_region(f32: list[str], ratio) -> str:
+def js_region(f32: list[str], ratio: list[tuple[str, str, Ratio]]) -> str:
     """Return the generated JavaScript table."""
     lines = [f"// {BEGIN}", "/** Members that also have an F32 form (rounded to single precision). */"]
     lines.append("const f32Forms = Object.freeze([")
@@ -97,7 +104,7 @@ def js_region(f32: list[str], ratio) -> str:
     return "\n".join([*lines, "]);", f"// {END}"])
 
 
-def ts_types(ratio) -> str:
+def ts_types() -> str:
     """Return the generated declarations before the interface."""
     return "\n".join(
         [
@@ -110,7 +117,7 @@ def ts_types(ratio) -> str:
     )
 
 
-def ts_members(f32: list[str], ratio, declared: dict[str, tuple[str, str]]) -> str:
+def ts_members(f32: list[str], ratio: list[tuple[str, str, Ratio]], declared: dict[str, tuple[str, str]]) -> str:
     """Return the generated members of the Functions interface."""
     lines = [f"  // {BEGIN}"]
     for member in f32:
@@ -125,7 +132,7 @@ def ts_members(f32: list[str], ratio, declared: dict[str, tuple[str, str]]) -> s
     return "\n".join([*lines, f"  // {END}"])
 
 
-def rust(ratio) -> str:
+def rust(ratio: list[tuple[str, str, Ratio]]) -> str:
     """Return wasm/src/forms.rs."""
     out = [
         NOTICE
@@ -186,7 +193,7 @@ impl Args<'_> {
 }
 """
     ]
-    for number, (_member, name, entry) in enumerate(ratio):
+    for number, (_member, _name, entry) in enumerate(ratio):
         names = ", ".join(f'"{p}"' for p, _ in entry.params)
         reads = "".join(
             f"    let {p} = a.{'ratio' if t == 'RmRatio' else 'small'}()?;\n" for p, t in entry.params
@@ -212,7 +219,7 @@ impl Args<'_> {
     return "\n".join(out)
 
 
-def readme(no_f32, no_ratio) -> str:
+def readme(no_f32: list[tuple[str, str]], no_ratio: list[tuple[str, str, str]]) -> str:
     """Return the generated list of functions that have no form."""
     both = [m for m, r, _ in no_ratio if r == "-"]
     lists = [m for m, r, _ in no_ratio if r != "-"]
@@ -240,14 +247,14 @@ def replace(text: str, new: str, comment: str) -> str:
     """Put the generated region in place of the old one."""
     pattern = re.compile(rf"^[^\n]*{re.escape(BEGIN)}.*?{re.escape(END)}[^\n]*$", re.DOTALL | re.MULTILINE)
     assert pattern.search(text), comment
-    return pattern.sub(lambda _m: new, text, count=1)
+    return pattern.sub(lambda _match: new, text, count=1)
 
 
 def main() -> None:
     """Write the files, or compare them with --check."""
     rows, members, ratios, dts = read()
     f32, ratio, no_f32, no_ratio = plan(rows, members, ratios)
-    declared = {m[0]: (m[1], m[2]) for m in DECLARED.findall(dts.split(BEGIN)[-1] if False else dts)}
+    declared = {m[0]: (m[1], m[2]) for m in DECLARED.findall(dts)}
     declared = {k: v for k, v in declared.items() if not k.endswith(("F32", "Ratio"))}
     files = {
         "wasm/src/forms.rs": rust(ratio),
@@ -260,7 +267,7 @@ def main() -> None:
     # The declaration file has two regions; the second is inside the interface.
     parts = re.split(rf"(?m)^[^\n]*{re.escape(BEGIN)}.*?{re.escape(END)}[^\n]*$", dts, flags=re.DOTALL)
     assert len(parts) == 3, "gum.d.ts needs two generated regions"
-    files["wasm/js/gum.d.ts"] = parts[0] + ts_types(ratio) + parts[1] + ts_members(f32, ratio, declared) + parts[2]
+    files["wasm/js/gum.d.ts"] = parts[0] + ts_types() + parts[1] + ts_members(f32, ratio, declared) + parts[2]
     bad = [p for p, t in files.items() if not (ROOT / p).exists() or (ROOT / p).read_text() != t]
     if "--check" in sys.argv:
         if bad:
