@@ -131,7 +131,8 @@ fn ratio_input(value: RmRatio, name: &'static str) -> Result<ricemath_gum::Fract
             text += f"""
 /// The `{suffix}` form of `rm_gum_{name}`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for {max(row["count"], 1)} results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_{name}_{suffix}(
     {params}, out: *mut {out}, detail: *mut RmGumErrorDetail
@@ -319,6 +320,19 @@ def tests(rows: list[dict[str, object]]) -> str:
         text += (
             f"        assert_eq!(rm_gum_{name}_f32({', '.join(floatargs)}, "
             f"single.as_mut_ptr(), core::ptr::null_mut()), 0);\n"
+        )
+        plainargs = [
+            f"{a}_f64" if t == "double" else a for a, t in zip(raw, row["types"], strict=True)
+        ]
+        text += f"        let mut reference = [0.0_f64; {n}];\n"
+        text += (
+            f"        assert_eq!(rm_gum_{name}({', '.join(plainargs)}, "
+            "reference.as_mut_ptr(), core::ptr::null_mut()), 0);\n"
+        )
+        text += "        for (actual, reference) in single.into_iter().zip(reference) {\n"
+        text += (
+            "            assert!((f64::from(actual) - reference).abs() <= "
+            "128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));\n        }\n"
         )
         text += "    }\n}\n"
     return safe_calls(text + edges)

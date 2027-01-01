@@ -36,7 +36,8 @@ fn ratio_input(value: RmRatio, name: &'static str) -> Result<ricemath_gum::Fract
 
 /// The `ratio` form of `rm_gum_en_number`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_en_number_ratio(
     x: RmRatio, expanded_u_x: RmRatio, x_ref: RmRatio, expanded_u_ref: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -59,7 +60,8 @@ pub unsafe extern "C" fn rm_gum_en_number_ratio(
 
 /// The `i64` form of `rm_gum_en_number`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_en_number_i64(
     x: i64, expanded_u_x: i64, x_ref: i64, expanded_u_ref: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -78,7 +80,8 @@ pub unsafe extern "C" fn rm_gum_en_number_i64(
 
 /// The `ratio` form of `rm_gum_zeta_score`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_zeta_score_ratio(
     x: RmRatio, u_x: RmRatio, x_ref: RmRatio, u_ref: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -101,7 +104,8 @@ pub unsafe extern "C" fn rm_gum_zeta_score_ratio(
 
 /// The `i64` form of `rm_gum_zeta_score`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_zeta_score_i64(
     x: i64, u_x: i64, x_ref: i64, u_ref: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -120,7 +124,8 @@ pub unsafe extern "C" fn rm_gum_zeta_score_i64(
 
 /// The `ratio` form of `rm_gum_z_score`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_z_score_ratio(
     x: RmRatio, assigned: RmRatio, sigma_pt: RmRatio, out: *mut RmRatio, detail: *mut RmGumErrorDetail
@@ -142,7 +147,8 @@ pub unsafe extern "C" fn rm_gum_z_score_ratio(
 
 /// The `i64` form of `rm_gum_z_score`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_z_score_i64(
     x: i64, assigned: i64, sigma_pt: i64, out: *mut RmRatio, detail: *mut RmGumErrorDetail
@@ -161,7 +167,8 @@ pub unsafe extern "C" fn rm_gum_z_score_i64(
 
 /// The `ratio` form of `rm_gum_z_prime_score`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_z_prime_score_ratio(
     x: RmRatio, assigned: RmRatio, sigma_pt: RmRatio, u_assigned: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -184,7 +191,8 @@ pub unsafe extern "C" fn rm_gum_z_prime_score_ratio(
 
 /// The `i64` form of `rm_gum_z_prime_score`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_z_prime_score_i64(
     x: i64, assigned: i64, sigma_pt: i64, u_assigned: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -203,7 +211,8 @@ pub unsafe extern "C" fn rm_gum_z_prime_score_i64(
 
 /// The `ratio` form of `rm_gum_degree_of_equivalence`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 3 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_degree_of_equivalence_ratio(
     x: RmRatio, u_x: RmRatio, x_ref: RmRatio, u_ref: RmRatio, covariance: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -227,7 +236,8 @@ pub unsafe extern "C" fn rm_gum_degree_of_equivalence_ratio(
 
 /// The `i64` form of `rm_gum_degree_of_equivalence`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 3 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_degree_of_equivalence_i64(
     x: i64, u_x: i64, x_ref: i64, u_ref: i64, covariance: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -246,7 +256,8 @@ pub unsafe extern "C" fn rm_gum_degree_of_equivalence_i64(
 
 /// The `ratio` form of `rm_gum_pairwise_degree_of_equivalence`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 3 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_pairwise_degree_of_equivalence_ratio(
     x_i: RmRatio, u_i: RmRatio, x_j: RmRatio, u_j: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -269,7 +280,8 @@ pub unsafe extern "C" fn rm_gum_pairwise_degree_of_equivalence_ratio(
 
 /// The `i64` form of `rm_gum_pairwise_degree_of_equivalence`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 3 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_pairwise_degree_of_equivalence_i64(
     x_i: i64, u_i: i64, x_j: i64, u_j: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -288,7 +300,8 @@ pub unsafe extern "C" fn rm_gum_pairwise_degree_of_equivalence_i64(
 
 /// The `ratio` form of `rm_gum_conformity_probability`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_conformity_probability_ratio(
     y: RmRatio, u: RmRatio, nu: RmRatio, lower: RmRatio, upper: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -312,7 +325,8 @@ pub unsafe extern "C" fn rm_gum_conformity_probability_ratio(
 
 /// The `i64` form of `rm_gum_conformity_probability`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_conformity_probability_i64(
     y: i64, u: i64, nu: i64, lower: i64, upper: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -331,7 +345,8 @@ pub unsafe extern "C" fn rm_gum_conformity_probability_i64(
 
 /// The `ratio` form of `rm_gum_nonconformance_probability`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_nonconformance_probability_ratio(
     y: RmRatio, u: RmRatio, nu: RmRatio, lower: RmRatio, upper: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -355,7 +370,8 @@ pub unsafe extern "C" fn rm_gum_nonconformance_probability_ratio(
 
 /// The `i64` form of `rm_gum_nonconformance_probability`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_nonconformance_probability_i64(
     y: i64, u: i64, nu: i64, lower: i64, upper: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -374,7 +390,8 @@ pub unsafe extern "C" fn rm_gum_nonconformance_probability_i64(
 
 /// The `ratio` form of `rm_gum_acceptance_limits`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 2 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_acceptance_limits_ratio(
     lower: RmRatio, upper: RmRatio, u: RmRatio, min_probability: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -397,7 +414,8 @@ pub unsafe extern "C" fn rm_gum_acceptance_limits_ratio(
 
 /// The `i64` form of `rm_gum_acceptance_limits`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 2 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_acceptance_limits_i64(
     lower: i64, upper: i64, u: i64, min_probability: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -416,7 +434,8 @@ pub unsafe extern "C" fn rm_gum_acceptance_limits_i64(
 
 /// The `ratio` form of `rm_gum_guard_band_simple`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_guard_band_simple_ratio(
     expanded_uncertainty: RmRatio, multiplier: RmRatio, out: *mut RmRatio, detail: *mut RmGumErrorDetail
@@ -437,7 +456,8 @@ pub unsafe extern "C" fn rm_gum_guard_band_simple_ratio(
 
 /// The `i64` form of `rm_gum_guard_band_simple`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_guard_band_simple_i64(
     expanded_uncertainty: i64, multiplier: i64, out: *mut RmRatio, detail: *mut RmGumErrorDetail
@@ -456,7 +476,8 @@ pub unsafe extern "C" fn rm_gum_guard_band_simple_i64(
 
 /// The `ratio` form of `rm_gum_acceptance_limits_guarded`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 2 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_acceptance_limits_guarded_ratio(
     lower: RmRatio, upper: RmRatio, w: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -478,7 +499,8 @@ pub unsafe extern "C" fn rm_gum_acceptance_limits_guarded_ratio(
 
 /// The `i64` form of `rm_gum_acceptance_limits_guarded`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 2 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_acceptance_limits_guarded_i64(
     lower: i64, upper: i64, w: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -497,7 +519,8 @@ pub unsafe extern "C" fn rm_gum_acceptance_limits_guarded_i64(
 
 /// The `ratio` form of `rm_gum_measurement_capability_index`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_measurement_capability_index_ratio(
     lower: RmRatio, upper: RmRatio, u: RmRatio, out: *mut RmRatio, detail: *mut RmGumErrorDetail
@@ -519,7 +542,8 @@ pub unsafe extern "C" fn rm_gum_measurement_capability_index_ratio(
 
 /// The `i64` form of `rm_gum_measurement_capability_index`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_measurement_capability_index_i64(
     lower: i64, upper: i64, u: i64, out: *mut RmRatio, detail: *mut RmGumErrorDetail
@@ -538,7 +562,8 @@ pub unsafe extern "C" fn rm_gum_measurement_capability_index_i64(
 
 /// The `ratio` form of `rm_gum_test_uncertainty_ratio`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_test_uncertainty_ratio_ratio(
     lower: RmRatio, upper: RmRatio, expanded_uncertainty: RmRatio, out: *mut RmRatio, detail: *mut RmGumErrorDetail
@@ -560,7 +585,8 @@ pub unsafe extern "C" fn rm_gum_test_uncertainty_ratio_ratio(
 
 /// The `i64` form of `rm_gum_test_uncertainty_ratio`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_test_uncertainty_ratio_i64(
     lower: i64, upper: i64, expanded_uncertainty: i64, out: *mut RmRatio, detail: *mut RmGumErrorDetail
@@ -579,7 +605,8 @@ pub unsafe extern "C" fn rm_gum_test_uncertainty_ratio_i64(
 
 /// The `ratio` form of `rm_gum_consumer_risk`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_consumer_risk_ratio(
     y0: RmRatio, u0: RmRatio, lower: RmRatio, upper: RmRatio, a_lower: RmRatio, a_upper: RmRatio, u_m: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -605,7 +632,8 @@ pub unsafe extern "C" fn rm_gum_consumer_risk_ratio(
 
 /// The `i64` form of `rm_gum_consumer_risk`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_consumer_risk_i64(
     y0: i64, u0: i64, lower: i64, upper: i64, a_lower: i64, a_upper: i64, u_m: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -624,7 +652,8 @@ pub unsafe extern "C" fn rm_gum_consumer_risk_i64(
 
 /// The `ratio` form of `rm_gum_producer_risk`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_producer_risk_ratio(
     y0: RmRatio, u0: RmRatio, lower: RmRatio, upper: RmRatio, a_lower: RmRatio, a_upper: RmRatio, u_m: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -650,7 +679,8 @@ pub unsafe extern "C" fn rm_gum_producer_risk_ratio(
 
 /// The `i64` form of `rm_gum_producer_risk`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_producer_risk_i64(
     y0: i64, u0: i64, lower: i64, upper: i64, a_lower: i64, a_upper: i64, u_m: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -669,7 +699,8 @@ pub unsafe extern "C" fn rm_gum_producer_risk_i64(
 
 /// The `ratio` form of `rm_gum_coverage_factor_trapezoidal`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_coverage_factor_trapezoidal_ratio(
     p: RmRatio, beta: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -690,7 +721,8 @@ pub unsafe extern "C" fn rm_gum_coverage_factor_trapezoidal_ratio(
 
 /// The `i64` form of `rm_gum_coverage_factor_trapezoidal`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_coverage_factor_trapezoidal_i64(
     p: i64, beta: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -709,7 +741,8 @@ pub unsafe extern "C" fn rm_gum_coverage_factor_trapezoidal_i64(
 
 /// The `ratio` form of `rm_gum_coverage_probability_trapezoidal`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_coverage_probability_trapezoidal_ratio(
     k: RmRatio, beta: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -730,7 +763,8 @@ pub unsafe extern "C" fn rm_gum_coverage_probability_trapezoidal_ratio(
 
 /// The `i64` form of `rm_gum_coverage_probability_trapezoidal`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_coverage_probability_trapezoidal_i64(
     k: i64, beta: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -749,7 +783,8 @@ pub unsafe extern "C" fn rm_gum_coverage_probability_trapezoidal_i64(
 
 /// The `ratio` form of `rm_gum_coverage_factor_arcsine`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_coverage_factor_arcsine_ratio(
     p: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -769,7 +804,8 @@ pub unsafe extern "C" fn rm_gum_coverage_factor_arcsine_ratio(
 
 /// The `i64` form of `rm_gum_coverage_factor_arcsine`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_coverage_factor_arcsine_i64(
     p: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -788,7 +824,8 @@ pub unsafe extern "C" fn rm_gum_coverage_factor_arcsine_i64(
 
 /// The `ratio` form of `rm_gum_coverage_factor`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_coverage_factor_ratio(
     p: RmRatio, nu: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -809,7 +846,8 @@ pub unsafe extern "C" fn rm_gum_coverage_factor_ratio(
 
 /// The `i64` form of `rm_gum_coverage_factor`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_coverage_factor_i64(
     p: i64, nu: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -828,7 +866,8 @@ pub unsafe extern "C" fn rm_gum_coverage_factor_i64(
 
 /// The `ratio` form of `rm_gum_expanded_uncertainty`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_expanded_uncertainty_ratio(
     u_c: RmRatio, p: RmRatio, nu: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -850,7 +889,8 @@ pub unsafe extern "C" fn rm_gum_expanded_uncertainty_ratio(
 
 /// The `i64` form of `rm_gum_expanded_uncertainty`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_expanded_uncertainty_i64(
     u_c: i64, p: i64, nu: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -869,7 +909,8 @@ pub unsafe extern "C" fn rm_gum_expanded_uncertainty_i64(
 
 /// The `ratio` form of `rm_gum_coverage_probability`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_coverage_probability_ratio(
     k: RmRatio, nu: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -890,7 +931,8 @@ pub unsafe extern "C" fn rm_gum_coverage_probability_ratio(
 
 /// The `i64` form of `rm_gum_coverage_probability`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_coverage_probability_i64(
     k: i64, nu: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -909,7 +951,8 @@ pub unsafe extern "C" fn rm_gum_coverage_probability_i64(
 
 /// The `ratio` form of `rm_gum_coverage_region_probability`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_coverage_region_probability_ratio(
     k: RmRatio, m: u32, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -929,7 +972,8 @@ pub unsafe extern "C" fn rm_gum_coverage_region_probability_ratio(
 
 /// The `i64` form of `rm_gum_coverage_region_probability`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_coverage_region_probability_i64(
     k: i64, m: u32, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -948,7 +992,8 @@ pub unsafe extern "C" fn rm_gum_coverage_region_probability_i64(
 
 /// The `ratio` form of `rm_gum_coverage_region_factor`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_coverage_region_factor_ratio(
     p: RmRatio, m: u32, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -968,7 +1013,8 @@ pub unsafe extern "C" fn rm_gum_coverage_region_factor_ratio(
 
 /// The `i64` form of `rm_gum_coverage_region_factor`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_coverage_region_factor_i64(
     p: i64, m: u32, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -987,7 +1033,8 @@ pub unsafe extern "C" fn rm_gum_coverage_region_factor_i64(
 
 /// The `ratio` form of `rm_gum_normal_cdf`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_normal_cdf_ratio(
     z: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1007,7 +1054,8 @@ pub unsafe extern "C" fn rm_gum_normal_cdf_ratio(
 
 /// The `i64` form of `rm_gum_normal_cdf`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_normal_cdf_i64(
     z: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1026,7 +1074,8 @@ pub unsafe extern "C" fn rm_gum_normal_cdf_i64(
 
 /// The `ratio` form of `rm_gum_normal_quantile`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_normal_quantile_ratio(
     p: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1046,7 +1095,8 @@ pub unsafe extern "C" fn rm_gum_normal_quantile_ratio(
 
 /// The `i64` form of `rm_gum_normal_quantile`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_normal_quantile_i64(
     p: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1065,7 +1115,8 @@ pub unsafe extern "C" fn rm_gum_normal_quantile_i64(
 
 /// The `ratio` form of `rm_gum_student_t_cdf`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_student_t_cdf_ratio(
     t: RmRatio, nu: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1086,7 +1137,8 @@ pub unsafe extern "C" fn rm_gum_student_t_cdf_ratio(
 
 /// The `i64` form of `rm_gum_student_t_cdf`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_student_t_cdf_i64(
     t: i64, nu: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1105,7 +1157,8 @@ pub unsafe extern "C" fn rm_gum_student_t_cdf_i64(
 
 /// The `ratio` form of `rm_gum_student_t_quantile`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_student_t_quantile_ratio(
     p: RmRatio, nu: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1126,7 +1179,8 @@ pub unsafe extern "C" fn rm_gum_student_t_quantile_ratio(
 
 /// The `i64` form of `rm_gum_student_t_quantile`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_student_t_quantile_i64(
     p: i64, nu: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1145,7 +1199,8 @@ pub unsafe extern "C" fn rm_gum_student_t_quantile_i64(
 
 /// The `ratio` form of `rm_gum_type_b_degrees_of_freedom`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_type_b_degrees_of_freedom_ratio(
     relative_uncertainty: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1165,7 +1220,8 @@ pub unsafe extern "C" fn rm_gum_type_b_degrees_of_freedom_ratio(
 
 /// The `i64` form of `rm_gum_type_b_degrees_of_freedom`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_type_b_degrees_of_freedom_i64(
     relative_uncertainty: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1184,7 +1240,8 @@ pub unsafe extern "C" fn rm_gum_type_b_degrees_of_freedom_i64(
 
 /// The `ratio` form of `rm_gum_type_b_rectangular`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_type_b_rectangular_ratio(
     half_width: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1204,7 +1261,8 @@ pub unsafe extern "C" fn rm_gum_type_b_rectangular_ratio(
 
 /// The `i64` form of `rm_gum_type_b_rectangular`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_type_b_rectangular_i64(
     half_width: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1223,7 +1281,8 @@ pub unsafe extern "C" fn rm_gum_type_b_rectangular_i64(
 
 /// The `ratio` form of `rm_gum_type_b_triangular`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_type_b_triangular_ratio(
     half_width: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1243,7 +1302,8 @@ pub unsafe extern "C" fn rm_gum_type_b_triangular_ratio(
 
 /// The `i64` form of `rm_gum_type_b_triangular`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_type_b_triangular_i64(
     half_width: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1262,7 +1322,8 @@ pub unsafe extern "C" fn rm_gum_type_b_triangular_i64(
 
 /// The `ratio` form of `rm_gum_type_b_arcsine`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_type_b_arcsine_ratio(
     half_width: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1282,7 +1343,8 @@ pub unsafe extern "C" fn rm_gum_type_b_arcsine_ratio(
 
 /// The `i64` form of `rm_gum_type_b_arcsine`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_type_b_arcsine_i64(
     half_width: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1301,7 +1363,8 @@ pub unsafe extern "C" fn rm_gum_type_b_arcsine_i64(
 
 /// The `ratio` form of `rm_gum_type_b_trapezoidal`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_type_b_trapezoidal_ratio(
     half_width: RmRatio, beta: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1322,7 +1385,8 @@ pub unsafe extern "C" fn rm_gum_type_b_trapezoidal_ratio(
 
 /// The `i64` form of `rm_gum_type_b_trapezoidal`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_type_b_trapezoidal_i64(
     half_width: i64, beta: i64, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1341,7 +1405,8 @@ pub unsafe extern "C" fn rm_gum_type_b_trapezoidal_i64(
 
 /// The `ratio` form of `rm_gum_type_b_curvilinear_trapezoidal`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_type_b_curvilinear_trapezoidal_ratio(
     half_width: RmRatio, d: RmRatio, out: *mut f64, detail: *mut RmGumErrorDetail
@@ -1362,7 +1427,8 @@ pub unsafe extern "C" fn rm_gum_type_b_curvilinear_trapezoidal_ratio(
 
 /// The `i64` form of `rm_gum_type_b_curvilinear_trapezoidal`.
 /// # Safety
-/// `out` must be aligned and writable. `detail` is null or writable and disjoint.
+/// `out` must be aligned and writable for 1 results.
+/// `detail` is null or writable and disjoint.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_gum_type_b_curvilinear_trapezoidal_i64(
     half_width: i64, d: i64, out: *mut f64, detail: *mut RmGumErrorDetail

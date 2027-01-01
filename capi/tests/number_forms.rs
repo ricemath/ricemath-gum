@@ -25,6 +25,12 @@ fn en_number_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_en_number_f32(<f32 as ricemath_gum::Float>::from_f64(10.3_f64), <f32 as ricemath_gum::Float>::from_f64(0.2_f64), <f32 as ricemath_gum::Float>::from_f64(10.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.1_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_en_number(10.3_f64, 0.2_f64, 10.0_f64, 0.1_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -50,6 +56,12 @@ fn zeta_score_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_zeta_score_f32(<f32 as ricemath_gum::Float>::from_f64(10.3_f64), <f32 as ricemath_gum::Float>::from_f64(0.1_f64), <f32 as ricemath_gum::Float>::from_f64(10.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.1_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_zeta_score(10.3_f64, 0.1_f64, 10.0_f64, 0.1_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -75,6 +87,12 @@ fn z_score_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_z_score_f32(<f32 as ricemath_gum::Float>::from_f64(12.0_f64), <f32 as ricemath_gum::Float>::from_f64(10.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.5_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_z_score(12.0_f64, 10.0_f64, 0.5_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -100,6 +118,12 @@ fn z_prime_score_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_z_prime_score_f32(<f32 as ricemath_gum::Float>::from_f64(12.0_f64), <f32 as ricemath_gum::Float>::from_f64(10.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.3_f64), <f32 as ricemath_gum::Float>::from_f64(0.4_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_z_prime_score(12.0_f64, 10.0_f64, 0.3_f64, 0.4_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -125,6 +149,12 @@ fn degree_of_equivalence_forms() {
         let mut single = [0.0_f32; 3];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_degree_of_equivalence_f32(<f32 as ricemath_gum::Float>::from_f64(10.3_f64), <f32 as ricemath_gum::Float>::from_f64(0.3_f64), <f32 as ricemath_gum::Float>::from_f64(10.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.4_f64), <f32 as ricemath_gum::Float>::from_f64(0.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 3];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_degree_of_equivalence(10.3_f64, 0.3_f64, 10.0_f64, 0.4_f64, 0.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -150,6 +180,12 @@ fn pairwise_degree_of_equivalence_forms() {
         let mut single = [0.0_f32; 3];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_pairwise_degree_of_equivalence_f32(<f32 as ricemath_gum::Float>::from_f64(1.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.3_f64), <f32 as ricemath_gum::Float>::from_f64(0.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.4_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 3];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_pairwise_degree_of_equivalence(1.0_f64, 0.3_f64, 0.0_f64, 0.4_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -175,6 +211,12 @@ fn conformity_probability_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_conformity_probability_f32(<f32 as ricemath_gum::Float>::from_f64(0.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.5_f64), <f32 as ricemath_gum::Float>::from_f64(10.0_f64), <f32 as ricemath_gum::Float>::from_f64(-2.0_f64), <f32 as ricemath_gum::Float>::from_f64(2.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_conformity_probability(0.0_f64, 0.5_f64, 10.0_f64, -2.0_f64, 2.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -200,6 +242,12 @@ fn nonconformance_probability_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_nonconformance_probability_f32(<f32 as ricemath_gum::Float>::from_f64(0.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.5_f64), <f32 as ricemath_gum::Float>::from_f64(10.0_f64), <f32 as ricemath_gum::Float>::from_f64(-2.0_f64), <f32 as ricemath_gum::Float>::from_f64(2.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_nonconformance_probability(0.0_f64, 0.5_f64, 10.0_f64, -2.0_f64, 2.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -225,6 +273,12 @@ fn acceptance_limits_forms() {
         let mut single = [0.0_f32; 2];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_acceptance_limits_f32(<f32 as ricemath_gum::Float>::from_f64(-2.0_f64), <f32 as ricemath_gum::Float>::from_f64(2.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.5_f64), <f32 as ricemath_gum::Float>::from_f64(0.95_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 2];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_acceptance_limits(-2.0_f64, 2.0_f64, 0.5_f64, 0.95_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -250,6 +304,12 @@ fn guard_band_simple_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_guard_band_simple_f32(<f32 as ricemath_gum::Float>::from_f64(0.5_f64), <f32 as ricemath_gum::Float>::from_f64(2.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_guard_band_simple(0.5_f64, 2.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -275,6 +335,12 @@ fn acceptance_limits_guarded_forms() {
         let mut single = [0.0_f32; 2];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_acceptance_limits_guarded_f32(<f32 as ricemath_gum::Float>::from_f64(-2.0_f64), <f32 as ricemath_gum::Float>::from_f64(2.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.5_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 2];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_acceptance_limits_guarded(-2.0_f64, 2.0_f64, 0.5_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -300,6 +366,12 @@ fn measurement_capability_index_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_measurement_capability_index_f32(<f32 as ricemath_gum::Float>::from_f64(-2.0_f64), <f32 as ricemath_gum::Float>::from_f64(2.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.5_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_measurement_capability_index(-2.0_f64, 2.0_f64, 0.5_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -325,6 +397,12 @@ fn test_uncertainty_ratio_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_test_uncertainty_ratio_f32(<f32 as ricemath_gum::Float>::from_f64(-2.0_f64), <f32 as ricemath_gum::Float>::from_f64(2.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.5_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_test_uncertainty_ratio(-2.0_f64, 2.0_f64, 0.5_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -350,6 +428,12 @@ fn consumer_risk_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_consumer_risk_f32(<f32 as ricemath_gum::Float>::from_f64(0.0_f64), <f32 as ricemath_gum::Float>::from_f64(1.0_f64), <f32 as ricemath_gum::Float>::from_f64(-2.0_f64), <f32 as ricemath_gum::Float>::from_f64(2.0_f64), <f32 as ricemath_gum::Float>::from_f64(-2.0_f64), <f32 as ricemath_gum::Float>::from_f64(2.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.5_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_consumer_risk(0.0_f64, 1.0_f64, -2.0_f64, 2.0_f64, -2.0_f64, 2.0_f64, 0.5_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -375,6 +459,12 @@ fn producer_risk_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_producer_risk_f32(<f32 as ricemath_gum::Float>::from_f64(0.0_f64), <f32 as ricemath_gum::Float>::from_f64(1.0_f64), <f32 as ricemath_gum::Float>::from_f64(-2.0_f64), <f32 as ricemath_gum::Float>::from_f64(2.0_f64), <f32 as ricemath_gum::Float>::from_f64(-2.0_f64), <f32 as ricemath_gum::Float>::from_f64(2.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.5_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_producer_risk(0.0_f64, 1.0_f64, -2.0_f64, 2.0_f64, -2.0_f64, 2.0_f64, 0.5_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -400,6 +490,12 @@ fn coverage_factor_trapezoidal_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_coverage_factor_trapezoidal_f32(<f32 as ricemath_gum::Float>::from_f64(0.95_f64), <f32 as ricemath_gum::Float>::from_f64(1.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_factor_trapezoidal(0.95_f64, 1.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -425,6 +521,12 @@ fn coverage_probability_trapezoidal_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_coverage_probability_trapezoidal_f32(<f32 as ricemath_gum::Float>::from_f64(10.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.5_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_probability_trapezoidal(10.0_f64, 0.5_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -450,6 +552,12 @@ fn coverage_factor_arcsine_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_coverage_factor_arcsine_f32(<f32 as ricemath_gum::Float>::from_f64(0.5_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_factor_arcsine(0.5_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -475,6 +583,12 @@ fn coverage_factor_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_coverage_factor_f32(<f32 as ricemath_gum::Float>::from_f64(0.95_f64), <f32 as ricemath_gum::Float>::from_f64(10.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_factor(0.95_f64, 10.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -500,6 +614,12 @@ fn expanded_uncertainty_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_expanded_uncertainty_f32(<f32 as ricemath_gum::Float>::from_f64(0.5_f64), <f32 as ricemath_gum::Float>::from_f64(0.95_f64), <f32 as ricemath_gum::Float>::from_f64(10.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_expanded_uncertainty(0.5_f64, 0.95_f64, 10.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -525,6 +645,12 @@ fn coverage_probability_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_coverage_probability_f32(<f32 as ricemath_gum::Float>::from_f64(2.228_138_851_986_f64), <f32 as ricemath_gum::Float>::from_f64(10.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_probability(2.228_138_851_986_f64, 10.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -550,6 +676,12 @@ fn coverage_region_probability_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_coverage_region_probability_f32(<f32 as ricemath_gum::Float>::from_f64(1.0_f64), 2, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_region_probability(1.0_f64, 2, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -575,6 +707,12 @@ fn coverage_region_factor_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_coverage_region_factor_f32(<f32 as ricemath_gum::Float>::from_f64(0.95_f64), 2, single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_coverage_region_factor(0.95_f64, 2, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -600,6 +738,12 @@ fn normal_cdf_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_normal_cdf_f32(<f32 as ricemath_gum::Float>::from_f64(1.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_normal_cdf(1.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -625,6 +769,12 @@ fn normal_quantile_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_normal_quantile_f32(<f32 as ricemath_gum::Float>::from_f64(0.975_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_normal_quantile(0.975_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -650,6 +800,12 @@ fn student_t_cdf_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_student_t_cdf_f32(<f32 as ricemath_gum::Float>::from_f64(2.228_138_851_986_f64), <f32 as ricemath_gum::Float>::from_f64(10.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_student_t_cdf(2.228_138_851_986_f64, 10.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -675,6 +831,12 @@ fn student_t_quantile_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_student_t_quantile_f32(<f32 as ricemath_gum::Float>::from_f64(0.975_f64), <f32 as ricemath_gum::Float>::from_f64(10.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_student_t_quantile(0.975_f64, 10.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -700,6 +862,12 @@ fn type_b_degrees_of_freedom_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_type_b_degrees_of_freedom_f32(<f32 as ricemath_gum::Float>::from_f64(0.5_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_degrees_of_freedom(0.5_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -725,6 +893,12 @@ fn type_b_rectangular_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_type_b_rectangular_f32(<f32 as ricemath_gum::Float>::from_f64(1.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_rectangular(1.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -750,6 +924,12 @@ fn type_b_triangular_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_type_b_triangular_f32(<f32 as ricemath_gum::Float>::from_f64(1.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_triangular(1.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -775,6 +955,12 @@ fn type_b_arcsine_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_type_b_arcsine_f32(<f32 as ricemath_gum::Float>::from_f64(1.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_arcsine(1.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -800,6 +986,12 @@ fn type_b_trapezoidal_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_type_b_trapezoidal_f32(<f32 as ricemath_gum::Float>::from_f64(1.0_f64), <f32 as ricemath_gum::Float>::from_f64(0.5_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_trapezoidal(1.0_f64, 0.5_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
@@ -825,6 +1017,12 @@ fn type_b_curvilinear_trapezoidal_forms() {
         let mut single = [0.0_f32; 1];
         // SAFETY: all outputs are live, writable and disjoint.
         assert_eq!(unsafe { rm_gum_type_b_curvilinear_trapezoidal_f32(<f32 as ricemath_gum::Float>::from_f64(1.0_f64), <f32 as ricemath_gum::Float>::from_f64(1.0_f64), single.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        let mut reference = [0.0_f64; 1];
+        // SAFETY: all outputs are live, writable and disjoint.
+        assert_eq!(unsafe { rm_gum_type_b_curvilinear_trapezoidal(1.0_f64, 1.0_f64, reference.as_mut_ptr(), core::ptr::null_mut()) }, 0);
+        for (actual, reference) in single.into_iter().zip(reference) {
+            assert!((f64::from(actual) - reference).abs() <= 128.0 * f64::from(f32::EPSILON) * reference.abs().max(1.0));
+        }
     }
 }
 
