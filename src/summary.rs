@@ -308,6 +308,7 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
 /// ```
 /// let v = ricemath_gum::summary::gum_validation(2.0_f64, 1.0, 1.0, 3.0, 1.0, 1)?;
 /// assert!(v.passed);
+/// # Ok::<(), ricemath_gum::Error>(())
 /// ```
 ///
 /// # Citation
