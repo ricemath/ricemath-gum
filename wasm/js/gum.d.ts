@@ -1,5 +1,17 @@
 /** Immutable C status kinds. GumError.status also includes the argument position. */
+/** Binding contract: STATUS
+ * Dimensionless exact status kinds 0..6 and BAD_CALL 100; immutable constants, no errors.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NO_CONVERGENCE: 3; NULL_POINTER: 4; PANIC: 5; UNKNOWN_ERROR: 6; BAD_CALL: 100 }>;
+/** Binding contract: GumError
+ * Dimensionless encoded status; code/input/reason are text. Constructor copies its four arguments; no numeric calculation. Error fields describe failed calls.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export class GumError extends Error {
   constructor(status: number, code: string, input: string, reason: string);
   readonly status: number;
@@ -7,17 +19,83 @@ export class GumError extends Error {
   readonly input: string;
   readonly reason: string;
 }
+/** Binding contract: Values
+ * ArrayLike of input-unit numbers; f32 rounds inputs before calculation. Wrappers copy inputs; the caller array is unchanged. Numerical domains belong to the called function.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export type Values = ArrayLike<number>;
+/** Binding contract: McSummary
+ * mean, standard_uncertainty and interval endpoints have output units; nonnegative deviation and ordered endpoints. Returned record is separate from inputs.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export type McSummary = Readonly<{ mean: number; standard_uncertainty: number; symmetric_low: number; symmetric_high: number; shortest_low: number; shortest_high: number }>;
+/** Binding contract: McResult
+ * summary/tolerance have output units; trials/batches are dimensionless counts. Adaptive success has positive tolerance and at least two batches.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export type McResult = Readonly<{ summary: McSummary; trials: number; batches: number; numerical_tolerance: number }>;
+/** Binding contract: Budget
+ * y and uncertainties have output units; degrees of freedom and coverage factor are dimensionless; c has output/input units. Caller inputs are copied.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export type Budget = Readonly<{ y: number; combined_standard_uncertainty: number; effective_degrees_of_freedom: number; coverage_factor: number; expanded_uncertainty: number; c: readonly number[] }>;
 /** The six derivative fields exposed by the numbered module ABI. */
+/** Binding contract: Derivatives
+ * value has output units; derivatives divide those units by differentiated input units. Six returned fields are ABI outputs, separate from inputs.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export type Derivatives = Readonly<{ value: number; d_i: number; d_j: number; d_ii: number; d_ij: number; d_jj: number }>;
+/** Binding contract: Sensitivity
+ * value has output units; c has output/input units. Separate returned coefficient array; model ID chooses the declared built-in model.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export type Sensitivity = Readonly<{ value: number; c: readonly number[] }>;
+/** Binding contract: TypeA
+ * mean, standard_deviation and standard_uncertainty have observation units; degrees_of_freedom is dimensionless n-1. Input observations are copied.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export type TypeA = Readonly<{ mean: number; standard_deviation: number; standard_uncertainty: number; degrees_of_freedom: number }>;
+/** Binding contract: GumValidation
+ * d_low, d_high and delta have output units; passed is boolean. Endpoint differences are compared to delta; returned record is separate.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export type GumValidation = Readonly<{ d_low: number; d_high: number; delta: number; passed: boolean }>;
+/** Binding contract: Contributions
+ * combined_standard_uncertainty and contributions have output units. Returned array is separate from caller inputs.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export type Contributions = Readonly<{ combined_standard_uncertainty: number; contributions: readonly number[] }>;
+/** Binding contract: Shares
+ * combined_standard_uncertainty has output units; shares are dimensionless variance fractions. Returned array is separate from caller inputs.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export type Shares = Readonly<{ combined_standard_uncertainty: number; shares: readonly number[] }>;
+/** Binding contract: MultivariateSummary
+ * estimate has output units; covariance has products of output units. Returned arrays are separate; finite results require at least two trials.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export type MultivariateSummary = Readonly<{ estimate: readonly number[]; covariance: readonly number[] }>;
 /** An absent tolerance limit is undefined, null or NaN. */
 export type Limit = number | null | undefined;
@@ -27,6 +105,12 @@ export type ScoreClass = 'satisfactory' | 'questionable' | 'unsatisfactory';
 export type Equivalence = Readonly<{ d: number; u_d: number; expanded: number }>;
 export type ChiSquare = Readonly<{ chi_square: number; degrees_of_freedom: number; p: number }>;
 export type Consensus = Readonly<{ mean: number; standard_uncertainty: number; tau_squared: number }>;
+/** Binding contract: Functions
+ * Methods follow their local core contract. call uses dimensionless names/counts and packed numeric slots; malformed calls throw GumError BAD_CALL. Arrays are copied; no caller buffer mutation.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export interface Functions {
   call(name: string, args: readonly (number | bigint)[]): readonly number[];
   /** Core contract (generated):
@@ -481,6 +565,12 @@ export interface Functions {
   consensusDersimonianLaird(values: Values, uncertainties: Values): Consensus;
   consensusMandelPaule(values: Values, uncertainties: Values): Consensus;
 }
+/** Binding contract: GumModule
+ * version/functionNames are text; exports holds the module ABI; f64/f32 select precision. load returns a fresh instance; no caller array mutation.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export interface GumModule {
   version: string;
   exports: WebAssembly.Exports;
@@ -489,4 +579,10 @@ export interface GumModule {
   f32: Functions;
 }
 /** With no argument, loads the gum.wasm file packaged next to gum.js. */
+/** Binding contract: load
+ * Accepts module bytes, an ArrayBuffer view, a compiled Module, or no argument for the packaged module. No units; rejects load/compile/instantiate failures asynchronously; no numeric calculation.
+ * Citation: project-defined wrapper; source: wasm/js/gum.js; locator: declaration; read: direct.
+ * Precision: f64 uses binary64; f32 core uses binary32 except its stated f64 solvers. JS transport is number.
+ * Example: wasm/tests/sverif_examples.mjs exercises the returned fields and utilities in both precisions.
+ */
 export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<GumModule>;

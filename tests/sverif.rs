@@ -4025,19 +4025,48 @@ fn binding_helpers_have_local_contracts() {
         return;
     };
     for name in [
-        "RM_GUM_OK", "RM_GUM_MAX_INPUTS", "rm_gum_error_detail",
-        "rm_gum_distribution", "rm_gum_mc_summary_values", "rm_gum_mc_result",
-        "rm_gum_random_fn", "rm_gum_model_fn", "rm_gum_taylor_fn",
-        "rm_gum_error_kind", "rm_gum_error_kind_name", "rm_gum_version",
+        "RM_GUM_OK",
+        "RM_GUM_MAX_INPUTS",
+        "rm_gum_error_detail",
+        "rm_gum_distribution",
+        "rm_gum_mc_summary_values",
+        "rm_gum_mc_result",
+        "rm_gum_random_fn",
+        "rm_gum_model_fn",
+        "rm_gum_taylor_fn",
+        "rm_gum_error_kind",
+        "rm_gum_error_kind_name",
+        "rm_gum_version",
     ] {
-        assert!(header.contains(&format!("/* Binding contract: {name}\n")), "{name}");
+        assert!(
+            header.contains(&format!("/* Binding contract: {name}\n")),
+            "{name}"
+        );
     }
     let Some(typescript) = repository_file("wasm/js/gum.d.ts") else {
         return;
     };
-    for name in ["STATUS", "GumError", "Values", "McSummary", "McResult", "Budget",
-        "Derivatives", "Sensitivity", "TypeA", "GumValidation", "Contributions", "Shares",
-        "MultivariateSummary", "Functions", "GumModule", "load"] {
-        assert!(typescript.contains(&format!("/** Binding contract: {name}\n")), "{name}");
+    for name in [
+        "STATUS",
+        "GumError",
+        "Values",
+        "McSummary",
+        "McResult",
+        "Budget",
+        "Derivatives",
+        "Sensitivity",
+        "TypeA",
+        "GumValidation",
+        "Contributions",
+        "Shares",
+        "MultivariateSummary",
+        "Functions",
+        "GumModule",
+        "load",
+    ] {
+        assert!(
+            typescript.contains(&format!("/** Binding contract: {name}\n")),
+            "{name}"
+        );
     }
 }
