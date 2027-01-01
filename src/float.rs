@@ -52,77 +52,66 @@ pub trait Float:
     + private::Sealed
 {
     /// 0.
-    ///
     /// ```
     /// let _value = <f64 as ricemath_gum::Float>::ZERO;
     /// ```
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
     const ZERO: Self;
     /// 1.
-    ///
     /// ```
     /// let _value = <f64 as ricemath_gum::Float>::ONE;
     /// ```
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
     const ONE: Self;
     /// 2.
-    ///
     /// ```
     /// let _value = <f64 as ricemath_gum::Float>::TWO;
     /// ```
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
     const TWO: Self;
     /// 1/2.
-    ///
     /// ```
     /// let _value = <f64 as ricemath_gum::Float>::HALF;
     /// ```
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
     const HALF: Self;
     /// The circle constant pi.
-    ///
     /// ```
     /// let _value = <f64 as ricemath_gum::Float>::PI;
     /// ```
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
     const PI: Self;
     /// A quiet NaN.
-    ///
     /// ```
     /// let _value = <f64 as ricemath_gum::Float>::NAN;
     /// ```
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
     const NAN: Self;
     /// Positive infinity (an infinite number of degrees of freedom).
-    ///
     /// ```
     /// let _value = <f64 as ricemath_gum::Float>::INFINITY;
     /// ```
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
     const INFINITY: Self;
     /// The machine epsilon (the distance from 1 to the next larger value).
-    ///
     /// ```
     /// let _value = <f64 as ricemath_gum::Float>::EPSILON;
     /// ```
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
     const EPSILON: Self;
     /// The largest finite value.
-    ///
     /// ```
     /// let _value = <f64 as ricemath_gum::Float>::MAX;
     /// ```
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
     const MAX: Self;
     /// The smallest positive normal value.
-    ///
     /// ```
     /// let _value = <f64 as ricemath_gum::Float>::MIN_POSITIVE;
     /// ```
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
     const MIN_POSITIVE: Self;
     /// The number of significand bits, the hidden bit included (24 or 53).
-    ///
     /// ```
     /// let _value = <f64 as ricemath_gum::Float>::MANTISSA_DIGITS;
     /// ```
