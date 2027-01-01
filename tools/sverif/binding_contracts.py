@@ -57,10 +57,13 @@ def outputs() -> dict[Path, str]:
             continue
         text = contracts[name]
         comment = "  /** Core contract (generated):\n"
-        comment += "".join(f"   * {line}\n" for line in text.splitlines())
+        link = text.splitlines()[0].split(": ", 1)[1]
         comment += (
-            "   * JS copies input arrays; returned records and arrays are separate.\n"
-            "   * Wrapper domains, model IDs and errors: docs/wasm.md.\n"
+            f"   * Units/domain/validation/mutation: {link}\n"
+            f"   * Citation: {link}#citation; Precision: {link}#precision.\n"
+        )
+        comment += (
+            "   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.\n"
             f"   * Example: wasm/tests/sverif_examples.mjs calls "
             f"f.{public} in both precisions.\n"
             "   */\n"

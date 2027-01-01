@@ -115,431 +115,302 @@ export interface Functions {
   call(name: string, args: readonly (number | bigint)[]): readonly number[];
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_cdf.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_cdf.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_cdf.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.normalCdf in both precisions.
    */
   normalCdf(z: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_quantile.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_quantile.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_quantile.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.normalQuantile in both precisions.
    */
   normalQuantile(p: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
-   * Precision: Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.studentTCdf in both precisions.
    */
   studentTCdf(t: number, nu: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
-   * Precision: Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.studentTQuantile in both precisions.
    */
   studentTQuantile(p: number, nu: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
-   * Precision: Computes in `T`, except the t-distribution quantile from [`student_t_quantile`], which computes in f64 and rounds once to `T`.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.coverageFactor in both precisions.
    */
   coverageFactor(p: number, nu: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.expanded_uncertainty.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
-   * Precision: Computes in `T`, except the coverage factor from [`student_t_quantile`], which computes in f64 and rounds once to `T`.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.expanded_uncertainty.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.expanded_uncertainty.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.expandedUncertainty in both precisions.
    */
   expandedUncertainty(u_c: number, p: number, nu: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
-   * Precision: Computes in `T`, except the t-distribution value from [`student_t_cdf`], which computes in f64 and rounds once to `T`.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.coverageProbability in both precisions.
    */
   coverageProbability(k: number, nu: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_degrees_of_freedom.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_degrees_of_freedom.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_degrees_of_freedom.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.typeBDegreesOfFreedom in both precisions.
    */
   typeBDegreesOfFreedom(relative_uncertainty: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.combinedStandardUncertainty in both precisions.
    */
   combinedStandardUncertainty(c: Values, u: Values): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_correlated.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_correlated.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_correlated.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.combinedStandardUncertaintyCorrelated in both precisions.
    */
   combinedStandardUncertaintyCorrelated(c: Values, u: Values, r: Values): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_covariance.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_covariance.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_covariance.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.combinedStandardUncertaintyCovariance in both precisions.
    */
   combinedStandardUncertaintyCovariance(c: Values, v: Values): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.effective_degrees_of_freedom.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.effective_degrees_of_freedom.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.effective_degrees_of_freedom.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.effectiveDegreesOfFreedom in both precisions.
    */
   effectiveDegreesOfFreedom(c: Values, u: Values, nu: Values): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.uniform_open.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.uniform_open.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.uniform_open.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.uniformOpen in both precisions.
    */
   uniformOpen(bits: bigint): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_summary.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/summary.yaml`.
-   * Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_summary.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_summary.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.mcSummary in both precisions.
    */
   mcSummary(p: number, values: Values): McSummary;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.sample.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.sample.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.sample.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.sample in both precisions.
    */
   sample(kind: number, a: number, b: number, c: number, seed: bigint): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
-   * Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.monteCarloFixed in both precisions.
    */
   monteCarloFixed(model: number, p: number, seed: bigint, trials: number, distributions: Values): McSummary;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_adaptive.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
-   * Precision: Computes in `T`; the summary rank and the numerical tolerance are computed in f64 and the tolerance is rounded to `T` once.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_adaptive.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_adaptive.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.monteCarloAdaptive in both precisions.
    */
   monteCarloAdaptive(model: number, p: number, seed: bigint, capacity: number, significant_digits: number, distributions: Values): McResult;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_budget.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/budget.yaml`.
-   * Precision: Computes in `T`, except the coverage factor from [`student_t_quantile`](crate::student_t::student_t_quantile), which computes in f64 and rounds once to `T`.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_budget.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_budget.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.uncertaintyBudget in both precisions.
    */
   uncertaintyBudget(model: number, p: number, x: Values, u: Values, nu: Values, r: Values): Budget;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/dual/fn.sensitivity_coefficients.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/dual.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/dual/fn.sensitivity_coefficients.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/dual/fn.sensitivity_coefficients.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.sensitivityCoefficients in both precisions.
    */
   sensitivityCoefficients(model: number, x: Values): Sensitivity;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/jet/fn.mixed_derivatives.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: truncated Taylor series arithmetic, as the numerical-analysis textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/jet.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/jet/fn.mixed_derivatives.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/jet/fn.mixed_derivatives.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.mixedDerivatives in both precisions.
    */
   mixedDerivatives(model: number, i: number, j: number, x: Values): Derivatives;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/second_order/fn.second_order_standard_uncertainty.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/second_order.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/second_order/fn.second_order_standard_uncertainty.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/second_order/fn.second_order_standard_uncertainty.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.secondOrderStandardUncertainty in both precisions.
    */
   secondOrderStandardUncertainty(model: number, x: Values, u: Values): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_contributions.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_contributions.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_contributions.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.uncertaintyContributions in both precisions.
    */
   uncertaintyContributions(c: Values, u: Values): Contributions;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.contribution_shares.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.contribution_shares.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.contribution_shares.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.contributionShares in both precisions.
    */
   contributionShares(c: Values, u: Values): Shares;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.relative_uncertainty_power_model.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.relative_uncertainty_power_model.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.relative_uncertainty_power_model.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.relativeUncertaintyPowerModel in both precisions.
    */
   relativeUncertaintyPowerModel(p: Values, x: Values, u: Values): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_covariance.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/multivariate.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_covariance.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_covariance.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.outputCovariance in both precisions.
    */
   outputCovariance(m: number, c: Values, v: Values): readonly number[];
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_correlation.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/multivariate.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_correlation.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_correlation.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.outputCorrelation in both precisions.
    */
   outputCorrelation(m: number, u_y: Values): readonly number[];
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_trapezoidal.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_trapezoidal.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_trapezoidal.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.coverageFactorTrapezoidal in both precisions.
    */
   coverageFactorTrapezoidal(p: number, beta: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability_trapezoidal.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability_trapezoidal.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability_trapezoidal.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.coverageProbabilityTrapezoidal in both precisions.
    */
   coverageProbabilityTrapezoidal(k: number, beta: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_arcsine.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_arcsine.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_arcsine.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.coverageFactorArcsine in both precisions.
    */
   coverageFactorArcsine(p: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_probability.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/coverage_region.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_probability.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_probability.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.coverageRegionProbability in both precisions.
    */
   coverageRegionProbability(k: number, m: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_factor.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/coverage_region.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_factor.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_factor.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.coverageRegionFactor in both precisions.
    */
   coverageRegionFactor(p: number, m: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed_correlated.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/mc_correlated.yaml`.
-   * Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed_correlated.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed_correlated.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.monteCarloFixedCorrelated in both precisions.
    */
   monteCarloFixedCorrelated(model: number, p: number, seed: bigint, trials: number, mean: Values, v: Values): McSummary;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_evaluation.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_evaluation.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_evaluation.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.typeAEvaluation in both precisions.
    */
   typeAEvaluation(values: Values): TypeA;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_covariance_of_means.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_covariance_of_means.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_covariance_of_means.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.typeACovarianceOfMeans in both precisions.
    */
   typeACovarianceOfMeans(x: Values, y: Values): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_correlation.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_correlation.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_correlation.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.typeACorrelation in both precisions.
    */
   typeACorrelation(x: Values, y: Values): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.gum_validation.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/gum_validation.yaml`.
-   * Precision: Computes `d_low`, `d_high` and the comparison in `T`; the numerical tolerance `delta` is computed in f64 and rounded to `T` once.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.gum_validation.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.gum_validation.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.gumValidation in both precisions.
    */
   gumValidation(y: number, u_expanded: number, low: number, high: number, u_mc: number, significant_digits: number): GumValidation;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_multivariate_summary.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/mc_multivariate.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_multivariate_summary.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_multivariate_summary.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.mcMultivariateSummary in both precisions.
    */
   mcMultivariateSummary(m: number, values: Values): MultivariateSummary;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_coverage_region_factor.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/mc_multivariate.yaml`.
-   * Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_coverage_region_factor.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_coverage_region_factor.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.mcCoverageRegionFactor in both precisions.
    */
   mcCoverageRegionFactor(m: number, p: number, estimate: Values, covariance: Values, values: Values): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_rectangular.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_rectangular.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_rectangular.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.typeBRectangular in both precisions.
    */
   typeBRectangular(half_width: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_triangular.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_triangular.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_triangular.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.typeBTriangular in both precisions.
    */
   typeBTriangular(half_width: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_arcsine.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_arcsine.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_arcsine.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.typeBArcsine in both precisions.
    */
   typeBArcsine(half_width: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_trapezoidal.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_trapezoidal.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_trapezoidal.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.typeBTrapezoidal in both precisions.
    */
   typeBTrapezoidal(half_width: number, beta: number): number;
   /** Core contract (generated):
    * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_curvilinear_trapezoidal.html
-   * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
-   * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
-   * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
-   * JS copies input arrays; returned records and arrays are separate.
-   * Wrapper domains, model IDs and errors: docs/wasm.md.
+   * Citation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_curvilinear_trapezoidal.html#citation; Precision: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_curvilinear_trapezoidal.html#precision.
+   * JS copies inputs/results; domains, model IDs and errors: docs/wasm.md.
    * Example: wasm/tests/sverif_examples.mjs calls f.typeBCurvilinearTrapezoidal in both precisions.
    */
   typeBCurvilinearTrapezoidal(half_width: number, d: number): number;

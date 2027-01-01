@@ -106,11 +106,9 @@ func checkStudentNu[T Float](nu T) error {
 // StudentTCdf returns F(t) with F(-|t|) = I_{nu/(nu+t²)}(nu/2,1/2)/2.
 // Inputs and output are dimensionless. InvalidInputError names t for NaN,
 // then nu for nonfinite or nonpositive nu; NoConvergenceError denotes beta failure.
-// SVERIF contract (generated):
-// Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html
 // Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func StudentTCdf[T Float](t, nu T) (T, error) {
 	if isNaN(t) {
@@ -139,11 +137,9 @@ func StudentTCdf[T Float](t, nu T) (T, error) {
 // StudentTQuantile solves F(t) = p in the smaller tail; all values are dimensionless.
 // InvalidInputError names p outside finite (0,1), then nu outside finite positive
 // values. NoValueError denotes overflow; NoConvergenceError denotes iteration failure.
-// SVERIF contract (generated):
-// Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html
 // Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func StudentTQuantile[T Float](p, nu T) (T, error) {
 	if !isFinite(p) || p <= 0 || p >= 1 {

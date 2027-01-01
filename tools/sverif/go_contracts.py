@@ -47,7 +47,7 @@ def outputs() -> dict[Path, str]:
         source = path.read_text()
         source = re.sub(
             (
-                "(?m)^// SVERIF contract \\(generated\\):\\n(?:^//[^\\n]*\\n)*?(?="
+                "(?m)^// SVERIF contract \\(generated\\):[^\\n]*\\n(?:^//[^\\n]*\\n)*?(?="
                 "^(?:func|type|var|const) )"
             ),
             "",
@@ -76,11 +76,9 @@ def outputs() -> dict[Path, str]:
                 else "Example_sverifHelpers"
             )
             docs = [
-                "SVERIF contract (generated):",
-                contract,
+                "SVERIF contract (generated): " + contract,
                 citation,
-                "Precision: arithmetic in T; Go math uses float64 then converts to T;",
-                "the Student t solver uses float64. No Rust libm bit-identity claim.",
+                "Precision: T arithmetic; Go math and Student t solver use float64, then round to T.",
                 f"Example: {example} in sverif_examples_test.go (float32 and float64).",
             ]
             return "".join("// " + line + "\n" for line in docs) + match[0]
@@ -89,7 +87,7 @@ def outputs() -> dict[Path, str]:
     path = ROOT / "go/cgo/gumcgo.go"
     source = path.read_text()
     source = re.sub(
-        r"(?m)^// SVERIF contract \(generated\):\n(?:^//[^\n]*\n)*?(?=^func )",
+        r"(?m)^// SVERIF contract \(generated\):[^\n]*\n(?:^//[^\n]*\n)*?(?=^func )",
         "",
         source,
     )
@@ -110,7 +108,7 @@ def outputs() -> dict[Path, str]:
             ),
         )
         return (
-            "// SVERIF contract (generated):\n// Contract: "
+            "// SVERIF contract (generated): Contract: "
             + contract.removeprefix("Contract: ")
             + "\n// "
             + citation

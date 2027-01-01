@@ -87,32 +87,28 @@ use crate::{Error, Float, Model};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct McResult<T> {
     /// Summary of all completed trials.
-    /// Contract: [`McResult`]: units, domain, validation, mutation and construction rules.
-    /// Citation and calculation policy: [McResult#citation] and [McResult#precision].
+    /// Contract: [`McResult`]; units/domain/mutation, [citation][McResult#citation], [precision][McResult#precision].
     /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::monte_carlo::McResult<f64>| record.summary;
     /// ```
     pub summary: McSummary<T>,
     /// Number of completed trials.
-    /// Contract: [`McResult`]: units, domain, validation, mutation and construction rules.
-    /// Citation and calculation policy: [McResult#citation] and [McResult#precision].
+    /// Contract: [`McResult`]; units/domain/mutation, [citation][McResult#citation], [precision][McResult#precision].
     /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::monte_carlo::McResult<f64>| record.trials;
     /// ```
     pub trials: usize,
     /// Number of completed batches.
-    /// Contract: [`McResult`]: units, domain, validation, mutation and construction rules.
-    /// Citation and calculation policy: [McResult#citation] and [McResult#precision].
+    /// Contract: [`McResult`]; units/domain/mutation, [citation][McResult#citation], [precision][McResult#precision].
     /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::monte_carlo::McResult<f64>| record.batches;
     /// ```
     pub batches: usize,
     /// Tolerance derived from the uncertainty and requested significant digits.
-    /// Contract: [`McResult`]: units, domain, validation, mutation and construction rules.
-    /// Citation and calculation policy: [McResult#citation] and [McResult#precision].
+    /// Contract: [`McResult`]; units/domain/mutation, [citation][McResult#citation], [precision][McResult#precision].
     /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::monte_carlo::McResult<f64>| record.numerical_tolerance;

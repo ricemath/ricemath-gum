@@ -97,8 +97,7 @@ use crate::{Error, Float};
 /// N/A: the source returns `u64` words, not values of `T`.
 pub trait RandomSource {
     /// Returns the next word of random bits.
-    /// Contract: [`RandomSource`]: units, domain, validation, mutation and construction rules.
-    /// Citation and calculation policy: [RandomSource#citation] and [RandomSource#precision].
+    /// Contract: [`RandomSource`]; units/domain/mutation, [citation][RandomSource#citation], [precision][RandomSource#precision].
     /// # Examples
     /// ```
     /// let _ = |source: &mut dyn ricemath_gum::RandomSource| source.next_u64();
@@ -131,24 +130,21 @@ pub trait RandomSource {
 #[non_exhaustive]
 pub enum Distribution<T> {
     /// A normal distribution.
-    /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-    /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+    /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
     /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| matches!(record, ricemath_gum::sampling::Distribution::Normal { .. });
     /// ```
     Normal {
         /// The mean.
-        /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-        /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+        /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
         /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| { if let ricemath_gum::sampling::Distribution::Normal { mean, .. } = record { let _ = mean; } };
         /// ```
         mean: T,
         /// The nonnegative standard deviation.
-        /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-        /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+        /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
         /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| { if let ricemath_gum::sampling::Distribution::Normal { standard_deviation, .. } = record { let _ = standard_deviation; } };
@@ -156,24 +152,21 @@ pub enum Distribution<T> {
         standard_deviation: T,
     },
     /// A uniform distribution between two bounds.
-    /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-    /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+    /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
     /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| matches!(record, ricemath_gum::sampling::Distribution::Rectangular { .. });
     /// ```
     Rectangular {
         /// The lower bound.
-        /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-        /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+        /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
         /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| { if let ricemath_gum::sampling::Distribution::Rectangular { lower, .. } = record { let _ = lower; } };
         /// ```
         lower: T,
         /// The upper bound, strictly above the lower bound.
-        /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-        /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+        /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
         /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| { if let ricemath_gum::sampling::Distribution::Rectangular { upper, .. } = record { let _ = upper; } };
@@ -181,32 +174,28 @@ pub enum Distribution<T> {
         upper: T,
     },
     /// A triangular distribution with its peak at the mode.
-    /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-    /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+    /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
     /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| matches!(record, ricemath_gum::sampling::Distribution::Triangular { .. });
     /// ```
     Triangular {
         /// The lower bound.
-        /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-        /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+        /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
         /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| { if let ricemath_gum::sampling::Distribution::Triangular { lower, .. } = record { let _ = lower; } };
         /// ```
         lower: T,
         /// The mode, between the bounds inclusive.
-        /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-        /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+        /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
         /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| { if let ricemath_gum::sampling::Distribution::Triangular { mode, .. } = record { let _ = mode; } };
         /// ```
         mode: T,
         /// The upper bound, strictly above the lower bound.
-        /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-        /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+        /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
         /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| { if let ricemath_gum::sampling::Distribution::Triangular { upper, .. } = record { let _ = upper; } };
@@ -214,24 +203,21 @@ pub enum Distribution<T> {
         upper: T,
     },
     /// An arcsine distribution between two bounds.
-    /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-    /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+    /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
     /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| matches!(record, ricemath_gum::sampling::Distribution::Arcsine { .. });
     /// ```
     Arcsine {
         /// The lower bound.
-        /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-        /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+        /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
         /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| { if let ricemath_gum::sampling::Distribution::Arcsine { lower, .. } = record { let _ = lower; } };
         /// ```
         lower: T,
         /// The upper bound, strictly above the lower bound.
-        /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-        /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+        /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
         /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| { if let ricemath_gum::sampling::Distribution::Arcsine { upper, .. } = record { let _ = upper; } };
@@ -239,32 +225,28 @@ pub enum Distribution<T> {
         upper: T,
     },
     /// A location and scale transform of a Student t variate.
-    /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-    /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+    /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
     /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| matches!(record, ricemath_gum::sampling::Distribution::StudentT { .. });
     /// ```
     StudentT {
         /// The location parameter (the mean when it exists).
-        /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-        /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+        /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
         /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| { if let ricemath_gum::sampling::Distribution::StudentT { mean, .. } = record { let _ = mean; } };
         /// ```
         mean: T,
         /// The nonnegative scale parameter.
-        /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-        /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+        /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
         /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| { if let ricemath_gum::sampling::Distribution::StudentT { scale, .. } = record { let _ = scale; } };
         /// ```
         scale: T,
         /// The finite, positive degrees of freedom.
-        /// Contract: [`Distribution`]: units, domain, validation, mutation and construction rules.
-        /// Citation and calculation policy: [Distribution#citation] and [Distribution#precision].
+        /// Contract: [`Distribution`]; units/domain/mutation, [citation][Distribution#citation], [precision][Distribution#precision].
         /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::sampling::Distribution<f64>| { if let ricemath_gum::sampling::Distribution::StudentT { degrees_of_freedom, .. } = record { let _ = degrees_of_freedom; } };

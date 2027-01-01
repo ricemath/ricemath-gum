@@ -3,11 +3,9 @@ package gum
 import "math"
 
 // McResult holds a summary of Y=f(X), dimensionless trial/batch counts, and delta=0.5*10^(floor(log10(u))-digits+1) in output units. MonteCarloAdaptive reports errors.
-// SVERIF contract (generated):
-// Contract: monte_carlo.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: monte_carlo.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: monte_carlo.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 type McResult[T Float] struct {
 	Summary            McSummary[T]
@@ -46,11 +44,9 @@ func mcTrials[T Float](model Model[Plain[T]], inputs []Distribution[T], rng Rand
 }
 
 // MonteCarloFixed samples independent X, evaluates Y=f(X), and summarizes len(values) trials. Summary fields have output units. InvalidInputError names inputs, x, p, distribution fields, then values; NoValueError reports nonfinite samples/model/statistics; NoConvergenceError reports sampler failure.
-// SVERIF contract (generated):
-// Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed.html
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed.html
 // Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func MonteCarloFixed[T Float](model Model[Plain[T]], inputs []Distribution[T], rng RandomSource, p T, x, values []T) (McSummary[T], error) {
 	var s McSummary[T]
@@ -137,11 +133,9 @@ func mcCorrelatedCheck[T Float](mean, v []T, p T, work []T) (int, error) {
 }
 
 // MonteCarloFixedCorrelated uses X=mean+L Z, L L^T=v, and summarizes Y=f(X). Mean has input units, v squared input units, and summary fields output units. InvalidInputError names mean, v, p, work, then values. NoValueError reports a negative Cholesky pivot beyond n eps max(v_ii), or nonfinite model/statistics.
-// SVERIF contract (generated):
-// Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed_correlated.html
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed_correlated.html
 // Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/mc_correlated.yaml`.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func MonteCarloFixedCorrelated[T Float](model Model[Plain[T]], mean, v []T, rng RandomSource, p T, work, values []T) (McSummary[T], error) {
 	var summary McSummary[T]
@@ -219,11 +213,9 @@ func mcStable[T Float](squares [4]T, h int, delta T) bool {
 }
 
 // MonteCarloAdaptive repeats batches m=10000 c, m(1-p)>=100, until twice the standard errors of mean, u and symmetric ends are <= delta. Statistics/delta have output units. InvalidInputError follows MonteCarloFixed, plus significant_digits outside 1..15; NoValueError reports nonfinite results; NoConvergenceError reports a full buffer or sampler failure.
-// SVERIF contract (generated):
-// Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_adaptive.html
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_adaptive.html
 // Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func MonteCarloAdaptive[T Float](model Model[Plain[T]], inputs []Distribution[T], rng RandomSource, p T, significantDigits uint32, x, values []T) (McResult[T], error) {
 	var result McResult[T]

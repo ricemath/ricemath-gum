@@ -21,19 +21,15 @@ func jetIndex(s, t int) int {
 // Jet is a third-order Taylor polynomial in two directions s and t. The
 // Coefficients are those of 1, s, t, s², st, t², s³, s²t, st², t³, each the
 // partial derivative divided by a! b!. Jet implements Scalar.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 type Jet[T Float] struct{ Coefficients [10]T }
 
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) product(b Jet[T]) Jet[T] {
 	var out Jet[T]
@@ -49,11 +45,9 @@ func (a Jet[T]) product(b Jet[T]) Jet[T] {
 
 // compose returns g(a0) + g'(a0) D + g”(a0) D²/2 + g”'(a0) D³/6 for the
 // arguments g(a0), g'(a0), g”(a0)/2 and g”'(a0)/6.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) compose(v, first, second, third T) Jet[T] {
 	a.Coefficients[0] = 0
@@ -67,11 +61,9 @@ func (a Jet[T]) compose(v, first, second, third T) Jet[T] {
 	return out
 }
 
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) reciprocal() Jet[T] {
 	r := 1 / a.Coefficients[0]
@@ -79,11 +71,9 @@ func (a Jet[T]) reciprocal() Jet[T] {
 }
 
 // Add returns a+b by coefficient, in the shared unit.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) Add(b Jet[T]) Jet[T] {
 	for k := range a.Coefficients {
@@ -93,11 +83,9 @@ func (a Jet[T]) Add(b Jet[T]) Jet[T] {
 }
 
 // Sub returns a-b by coefficient, in the shared unit.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) Sub(b Jet[T]) Jet[T] {
 	for k := range a.Coefficients {
@@ -107,29 +95,23 @@ func (a Jet[T]) Sub(b Jet[T]) Jet[T] {
 }
 
 // Mul returns the product of the polynomials truncated after order 3, in the product unit.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) Mul(b Jet[T]) Jet[T] { return a.product(b) }
 
 // Div returns a * (1/b), in the quotient unit. Domain errors give NaN or infinity.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) Div(b Jet[T]) Jet[T] { return a.product(b.reciprocal()) }
 
 // Neg returns -a by coefficient, in the same unit.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) Neg() Jet[T] {
 	for k := range a.Coefficients {
@@ -139,20 +121,16 @@ func (a Jet[T]) Neg() Jet[T] {
 }
 
 // From returns the constant jet v, in the chosen unit.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) From(v float64) Jet[T] { return a.Constant(v) }
 
 // Constant returns the jet with only the first coefficient v, in the chosen unit.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) Constant(v float64) Jet[T] {
 	var out Jet[T]
@@ -161,20 +139,16 @@ func (a Jet[T]) Constant(v float64) Jet[T] {
 }
 
 // Value returns the first coefficient as float64, in the unit of the expression.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) Value() float64 { return float64(a.Coefficients[0]) }
 
 // Sqrt returns sqrt(a) as a jet, in the square-root unit. Domain errors give NaN or infinity.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) Sqrt() Jet[T] {
 	x := a.Coefficients[0]
@@ -185,11 +159,9 @@ func (a Jet[T]) Sqrt() Jet[T] {
 }
 
 // Exp returns exp(a) as a jet, dimensionless. Domain errors give NaN or infinity.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) Exp() Jet[T] {
 	v := exp(a.Coefficients[0])
@@ -197,11 +169,9 @@ func (a Jet[T]) Exp() Jet[T] {
 }
 
 // Ln returns ln(a) as a jet, dimensionless. Domain errors give NaN or infinity.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) Ln() Jet[T] {
 	x := a.Coefficients[0]
@@ -210,11 +180,9 @@ func (a Jet[T]) Ln() Jet[T] {
 }
 
 // Sin returns sin(a) as a jet, dimensionless. Domain errors give NaN or infinity.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) Sin() Jet[T] {
 	x := a.Coefficients[0]
@@ -222,11 +190,9 @@ func (a Jet[T]) Sin() Jet[T] {
 }
 
 // Cos returns cos(a) as a jet, dimensionless. Domain errors give NaN or infinity.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) Cos() Jet[T] {
 	x := a.Coefficients[0]
@@ -235,11 +201,9 @@ func (a Jet[T]) Cos() Jet[T] {
 
 // Powi returns a^n as a jet, in the unit raised to n; n = 0 gives the constant 1.
 // Domain errors give NaN or infinity.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 func (a Jet[T]) Powi(n int32) Jet[T] {
 	if n == 0 {
@@ -263,11 +227,9 @@ func (a Jet[T]) Powi(n int32) Jet[T] {
 // Derivatives is a model value and its partial derivatives through order three
 // in inputs i and j. Each derivative has the output unit divided by the units
 // of the inputs differentiated.
-// SVERIF contract (generated):
-// Contract: jet.go enclosing type and member descriptions; units follow that type.
+// SVERIF contract (generated): Contract: jet.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: jet.go; locator: declaration; read: direct.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 type Derivatives[T Float] struct {
 	Value, DI, DJ, DIi, DIj, DJj, DIii, DIij, DIjj, DJjj T
@@ -279,11 +241,9 @@ type Derivatives[T Float] struct {
 // Errors: *InvalidInputError for empty or non-finite x (name "x"), i or j not
 // below len(x) (names "i", "j"), then work of a length other than len(x)
 // (name "work"). *NoValueError when a field is not finite.
-// SVERIF contract (generated):
-// Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/jet/fn.mixed_derivatives.html
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/jet/fn.mixed_derivatives.html
 // Citation: Source: truncated Taylor series arithmetic, as the numerical-analysis textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/jet.yaml`.
-// Precision: arithmetic in T; Go math uses float64 then converts to T;
-// the Student t solver uses float64. No Rust libm bit-identity claim.
+// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func MixedDerivatives[T Float](model Model[Jet[T]], x []T, i, j int, work []Jet[T]) (Derivatives[T], error) {
 	var zero Derivatives[T]
