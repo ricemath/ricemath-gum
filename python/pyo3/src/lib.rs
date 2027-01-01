@@ -212,13 +212,15 @@ fn make_class<'py>(
     let namespace = PyDict::new(py);
     namespace.set_item("__module__", "pyrmathgum._native_pyo3")?;
     namespace.set_item("__qualname__", name)?;
-    // The ctypes classes are loaded before this module. Copy their runtime docs so Python's
-    // version-dependent docstring indentation handling is identical in both bindings.
-    let doc = py
-        .import("pyrmathgum._errors")?
-        .getattr(name)?
-        .getattr("__doc__")?;
-    namespace.set_item("__doc__", doc)?;
+    // Copy runtime docs without importing the parent package during native initialization.
+    // A module-first load gets its docs when the package selects the native classes.
+    let errors = py
+        .import("sys")?
+        .getattr("modules")?
+        .call_method1("get", ("pyrmathgum._errors",))?;
+    if !errors.is_none() {
+        namespace.set_item("__doc__", errors.getattr(name)?.getattr("__doc__")?)?;
+    }
     if let Some(init) = init {
         namespace.set_item("__init__", init)?;
     }
