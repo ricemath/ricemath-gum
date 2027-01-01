@@ -13,9 +13,9 @@ The forms take `Measured<f64>`: the plain function runs with `f64`. A result may
 an array of numbers or a tuple of numbers.
 """
 
+import asyncio
 import pathlib
 import re
-import asyncio
 import shutil
 import sys
 from typing import Any
@@ -258,7 +258,8 @@ async def rustfmt(body: str) -> str:
     )
     out, _ = await task.communicate(body.encode())
     if task.returncode:
-        raise SystemExit("rustfmt failed")
+        msg = "rustfmt failed"
+        raise SystemExit(msg)
     return out.decode()
 
 
