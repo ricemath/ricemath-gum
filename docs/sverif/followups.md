@@ -116,3 +116,11 @@ repair and checks the dependency order and artifact paths. The focused command
 `bash -euo pipefail -c 'J="-j 2"; step() { printf "\n== %s\n" "$*"; }; . tools/gate.d/19-sverif-examples.sh'`
 builds and runs the C, ctypes and JavaScript examples. The full gate remains reserved for
 the factory; this repair does not assert a current-head full-gate pass or a grade.
+
+Focused repair validation: the isolated gate part exited 0 after building initially absent
+native and WebAssembly artifacts; C, ctypes and JavaScript each reported 43 calls per
+precision. `cargo test --offline --locked -j 2 --test sverif` passed all 52 tests, none
+ignored, including both finding-ledger completeness checks and the new ordering test.
+`cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` passed. Generated
+C/keep-symbol/MATLAB/binding-contract checks, fixture integrity, bibliography, parts,
+page/text rules, exact-number checks and the lint baseline check passed unchanged.
