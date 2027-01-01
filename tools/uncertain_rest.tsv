@@ -1,0 +1,34 @@
+#set crate ricemath_gum
+comparison::en_number	10.3; 0.2; 10.0; 0.1	0.01; 0.001; 0.01; 0.0005
+comparison::zeta_score	10.3; 0.1; 10.0; 0.1	0.01; 0.0005; 0.01; 0.0005
+comparison::z_score	12.0; 10.0; 0.5	0.01; 0.01; 0.002
+comparison::z_prime_score	12.0; 10.0; 0.3; 0.4	0.01; 0.01; 0.001; 0.002
+comparison::degree_of_equivalence	10.3; 0.3; 10.0; 0.4; 0.01	0.01; 0.001; 0.01; 0.002; 0.0005
+comparison::pairwise_degree_of_equivalence	10.3; 0.3; 10.0; 0.4	0.01; 0.001; 0.01; 0.002
+conformity::conformity_probability	10.5; 0.5; 20.0; 9.0; 12.0	0.02; 0.002; 0.05; 0.01; 0.01
+conformity::nonconformance_probability	10.5; 0.5; 20.0; 9.0; 12.0	0.02; 0.002; 0.05; 0.01; 0.01
+conformity::acceptance_limits	9.0; 12.0; 0.5; 0.95	0.01; 0.01; 0.002; 0.0005
+conformity::guard_band_simple	1.0; 0.8	0.005; 0.002
+conformity::acceptance_limits_guarded	9.0; 12.0; 0.5	0.01; 0.01; 0.002
+conformity::measurement_capability_index	9.0; 12.0; 0.5	0.01; 0.01; 0.002
+conformity::test_uncertainty_ratio	9.0; 12.0; 0.5	0.01; 0.01; 0.002
+conformity::consumer_risk	10.5; 0.5; 9.0; 12.0; 9.5; 11.5; 0.3	0.02; 0.002; 0.01; 0.01; 0.01; 0.01; 0.001
+conformity::producer_risk	10.5; 0.5; 9.0; 12.0; 9.5; 11.5; 0.3	0.02; 0.002; 0.01; 0.01; 0.01; 0.01; 0.001
+coverage::coverage_factor_trapezoidal	0.95; 0.6	0.0005; 0.002
+coverage::coverage_probability_trapezoidal	1.5; 0.6	0.005; 0.002
+coverage::coverage_factor_arcsine	0.95	0.0005
+coverage::coverage_factor	0.95; 10.0	0.0005; 0.05
+coverage::expanded_uncertainty	1.0; 0.95; 10.0	0.005; 0.0005; 0.05
+coverage::coverage_probability	2.0; 10.0	0.01; 0.05
+coverage::coverage_region_probability	2.0; 2	0.01; -
+coverage::coverage_region_factor	0.95; 2	0.0005; -
+normal::normal_cdf	0.5	0.002
+normal::normal_quantile	0.9	0.0005
+student_t::student_t_cdf	1.5; 10.0	0.005; 0.05
+student_t::student_t_quantile	0.9; 10.0	0.0005; 0.05
+welch::type_b_degrees_of_freedom	0.25	0.001
+welch::type_b_rectangular	0.5	0.002
+welch::type_b_triangular	0.5	0.002
+welch::type_b_arcsine	0.5	0.002
+welch::type_b_trapezoidal	0.5; 0.6	0.002; 0.002
+welch::type_b_curvilinear_trapezoidal	0.5; 0.2	0.002; 0.001

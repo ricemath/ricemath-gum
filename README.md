@@ -1142,7 +1142,7 @@ See [spec/](https://github.com/ricemath/ricemath-gum/blob/main/spec/) and each f
 The sealed `Float` trait supports `f32` and `f64`. Select the type with a suffix such as `3.0_f64` or `3.0_f32`.
 Write a model one time with the root traits `Model<T>` and `Scalar<T>`. The crate evaluates it with values, dual numbers and jets.
 
-Each function `name` takes `f64`. For `f32`, call the same function with `f32` values: it rounds one time, at the end of the calculation. A `name_u` form takes measured numbers; this release has none, and the list gives the reason for each missing form. A `name_ratio` form takes integers and exact ratios such as `(1, 3)`. When the list gives a formula of `+ - * /` and whole powers, the ratio result is exact and is a `Fraction`; otherwise it is the `f64` result. A 64-bit integer that `f64` cannot hold (above 2^53) is an error.
+Each function `name` takes `f64`. For `f32`, call the same function with `f32` values: it rounds one time, at the end of the calculation. A `name_u` form takes measured numbers and gives the value with its standard deviation (module `uncertain_rest`, `Measured` of the crate `ricemath-core`); the list gives the reason for each missing form. A `name_ratio` form takes integers and exact ratios such as `(1, 3)`. When the list gives a formula of `+ - * /` and whole powers, the ratio result is exact and is a `Fraction`; otherwise it is the `f64` result. A 64-bit integer that `f64` cannot hold (above 2^53) is an error.
 
 Examples, with their output:
 

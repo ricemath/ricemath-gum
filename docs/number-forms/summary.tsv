@@ -2,7 +2,7 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 type_a_evaluation	yes	native	-	rounded	yes		&[1.0_f64, 3.0]	uncertain: to do
 type_a_covariance_of_means	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[2.0, 6.0]	uncertain: to do
 type_a_correlation	yes	native	-	rounded	yes		&[1.0_f64, 3.0], &[2.0, 6.0]	uncertain: to do
-mc_summary	yes	native	-	-	-		&mut [0.0; 3], 0.5	uncertain: to do; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
-gum_validation	yes	native	-	rounded	yes		10.0_f64, 0.5, 9.5, 10.5, 0.25, 2	uncertain: to do
+mc_summary	yes	native	-	-	-		&mut [0.0; 3], 0.5	uncertain: list input, use Monte Carlo of the caller; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
+gum_validation	yes	native	-	rounded	yes		10.0_f64, 0.5, 9.5, 10.5, 0.25, 2	uncertain: the inputs are an expanded uncertainty, limits and a Monte Carlo result, and the result is a yes/no pair
 mc_multivariate_summary	yes	native	-	-	-		&[0.0, 2.0], 1, &mut [0.0; 1], &mut [0.0; 1]	uncertain: to do; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
-mc_coverage_region_factor	yes	native	-	-	-		&[0.0_f64, 2.0], 1, &[1.0], &[2.0], 0.5, &mut [0.0; 3]	uncertain: to do; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
+mc_coverage_region_factor	yes	native	-	-	-		&[0.0_f64, 2.0], 1, &[1.0], &[2.0], 0.5, &mut [0.0; 3]	uncertain: list input, use Monte Carlo of the caller; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form

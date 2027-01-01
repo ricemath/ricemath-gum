@@ -53,6 +53,7 @@
 mod error;
 mod float;
 mod number;
+mod numeric_slope;
 mod scalar;
 #[cfg(feature = "simd")]
 #[cfg_attr(
@@ -79,6 +80,9 @@ pub mod second_order;
 pub mod student_t;
 pub mod summary;
 pub mod welch;
+
+#[path = "generated/uncertain_rest.rs"]
+pub mod uncertain_rest;
 
 pub use error::Error;
 pub use float::Float;
