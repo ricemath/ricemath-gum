@@ -9,3 +9,4 @@ C generator now attaches audited core domain/mutation links, truthful citation m
 Finite distribution MC probes pass in 0.27 seconds. Added finite stochastic probability/digit coverage and generated compile-checked C access examples; checking full sverif target next.
 Generated contracts initially missed const uniform_open; expanded parser and regenerated. Focused suite and lint are running; no numerical production change in this continuation.
 Focused tests exposed documentation parser handling of attributes and two test lint issues; fixed parser attributes and split the sampling assertion helper without lint exceptions.
+Extended item-local metadata to the ctypes function factory and TypeScript declarations through a deterministic generator; wrapper effects remain distinct from core effects.

@@ -9,7 +9,7 @@ import inspect
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
 
-from pyrmathgum import _native
+from pyrmathgum import _contracts, _native
 from pyrmathgum._errors import check
 
 if TYPE_CHECKING:
@@ -244,7 +244,10 @@ def _make(name: str, params: str, suffix: str) -> Callable[..., object]:
         return _call(name, suffix, bound.args)
 
     function.__name__ = function.__qualname__ = name + suffix
-    function.__doc__ = f"Call `rm_gum_{name}{suffix}` of the C library; see docs/c-api.md."
+    function.__doc__ = (
+        f"Call `rm_gum_{name}{suffix}` of the C library; see docs/c-api.md.\n"
+        + _contracts.DOCS.get(name, "")
+    )
     function.__signature__ = signature  # type: ignore[attr-defined]
     return function
 

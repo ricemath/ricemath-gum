@@ -3964,3 +3964,53 @@ fn finite_stochastic_probabilities_both_types() {
     finite_stochastic_probabilities::<f64>();
     finite_stochastic_probabilities::<f32>();
 }
+
+/// Generated wrapper metadata stays attached to each audited callable in both precisions.
+#[test]
+fn binding_metadata_is_generated_and_attached() {
+    let Some(typescript) = repository_file("wasm/js/gum.d.ts") else {
+        return;
+    };
+    let Some(python) = repository_file("python/pyrmathgum/_contracts.py") else {
+        return;
+    };
+    let Some(factory) = repository_file("python/pyrmathgum/_functions.py") else {
+        return;
+    };
+    assert!(factory.contains("_contracts.DOCS.get(name"));
+    for name in FUNCTIONS
+        .iter()
+        .chain(DETERMINISTIC.iter())
+        .chain(STOCHASTIC.iter())
+        .chain(MULTIVARIATE.iter())
+    {
+        let marker = format!("\"{name}\": \"\"\"");
+        let doc = python
+            .split_once(&marker)
+            .unwrap()
+            .1
+            .split("\"\"\"")
+            .next()
+            .unwrap();
+        for field in [
+            "Units/domain/validation/mutation:",
+            "Citation:",
+            "Precision:",
+        ] {
+            assert!(doc.contains(field), "{name}: {field}");
+        }
+        assert!(typescript.contains(&format!("fn.{name}.html")), "{name}");
+    }
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let output = std::process::Command::new("python3")
+        .current_dir(root)
+        .args(["-I", "tools/sverif/binding_contracts.py", "--check"])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
