@@ -27,7 +27,11 @@ def entries(header: str) -> list[dict[str, object]]:
             rf"pub fn {name}_ratio\((.*?)\) -> Result<([^>]+), Error>", text, re.DOTALL
         )
         supported = supported and bool(signature) and "impl ExactNumber" in signature[1]
-        supported = supported and signature[2] in {"f64", "Fraction", "(f64, f64)", "(f64, f64, f64)"} if signature else False
+        supported = (
+            supported and signature[2] in {"f64", "Fraction", "(f64, f64)", "(f64, f64, f64)"}
+            if signature
+            else False
+        )
         row["types"] = [t for t, _ in args]
         row["count"] = signature[2].count("f64") if signature else 0
         row["args"] = [a for _, a in args]
@@ -45,12 +49,15 @@ def declarations(rows: list[dict[str, object]]) -> str:
             continue
         out = "rm_ratio" if row["ratio"] == "exact" else "double"
         for suffix, ty in (("ratio", "rm_ratio"), ("i64", "int64_t")):
-            args = ", ".join(f"{ty if t == 'double' else t} {a}" for t, a in zip(row["types"], row["args"], strict=True))
+            args = ", ".join(
+                f"{ty if t == 'double' else t} {a}"
+                for t, a in zip(row["types"], row["args"], strict=True)
+            )
             lines.append(
-                (
+
                     f"int32_t rm_gum_{row['function']}_{suffix}({args}, {out} *out, "
                     f"rm_gum_error_detail *detail);"
-                )
+
             )
     return "\n".join(lines) + "\n"
 
@@ -101,8 +108,10 @@ fn ratio_input(value: RmRatio, name: &'static str) -> Result<ricemath_gum::Fract
         name, args = row["function"], row["args"]
         out = "RmRatio" if row["ratio"] == "exact" else "f64"
         for suffix, ty in (("ratio", "RmRatio"), ("i64", "i64")):
-            params = ", ".join(f"{a}: {ty if t == 'double' else 'u32'}"
-                               for t, a in zip(row["types"], args, strict=True))
+            params = ", ".join(
+                f"{a}: {ty if t == 'double' else 'u32'}"
+                for t, a in zip(row["types"], args, strict=True)
+            )
             callargs = ", ".join(args)
             convert = ""
             if suffix == "ratio":
@@ -180,14 +189,19 @@ def tests(rows: list[dict[str, object]]) -> str:
         if not row["supported"]:
             continue
         name = row["function"]
-        raw = [a.strip().replace("_f64", "").replace("_", "")
-               for a in row["example"].split(",")]
+        raw = [a.strip().replace("_f64", "").replace("_", "") for a in row["example"].split(",")]
         values = [Fraction(a) for a in raw]
         pairs = list(zip(values, row["types"], strict=True))
-        ratioargs = [f"RmRatio {{ num: {x.numerator}, den: {x.denominator} }}"
-                     if t == "double" else str(int(x)) for x, t in pairs]
-        coreargs = [f"({x.numerator}_i64, {x.denominator}_i64)"
-                    if t == "double" else str(int(x)) for x, t in pairs]
+        ratioargs = [
+            f"RmRatio {{ num: {x.numerator}, den: {x.denominator} }}"
+            if t == "double"
+            else str(int(x))
+            for x, t in pairs
+        ]
+        coreargs = [
+            f"({x.numerator}_i64, {x.denominator}_i64)" if t == "double" else str(int(x))
+            for x, t in pairs
+        ]
         integers = [f"{int(x)}_i64" if t == "double" else str(int(x)) for x, t in pairs]
         n = max(row["count"], 1)
         exact = row["ratio"] == "exact"
@@ -209,8 +223,9 @@ def tests(rows: list[dict[str, object]]) -> str:
             text += "        assert_eq!(i128::from(out.num), expected.numer());\n"
             text += "        assert_eq!(i128::from(out.den), expected.denom());\n"
         else:
-            plainargs = [f"{a}_f64" if t == "double" else a
-                         for a, t in zip(raw, row["types"], strict=True)]
+            plainargs = [
+                f"{a}_f64" if t == "double" else a for a, t in zip(raw, row["types"], strict=True)
+            ]
             text += f"        let mut plain = [0.0_f64; {n}];\n"
             text += (
                 f"        assert_eq!(rm_gum_{name}({', '.join(plainargs)}, "
@@ -261,8 +276,9 @@ def tests(rows: list[dict[str, object]]) -> str:
                     f"        assert_ne!(rm_gum_{name}_ratio({', '.join(big)}, {pointer},"
                     f" core::ptr::null_mut()), 0);\n"
                 )
-        floatargs = [f"{a}_f32" if t == "double" else a
-                     for a, t in zip(raw, row["types"], strict=True)]
+        floatargs = [
+            f"{a}_f32" if t == "double" else a for a, t in zip(raw, row["types"], strict=True)
+        ]
         text += f"        let mut single = [0.0_f32; {n}];\n"
         text += (
             f"        assert_eq!(rm_gum_{name}_f32({', '.join(floatargs)}, "

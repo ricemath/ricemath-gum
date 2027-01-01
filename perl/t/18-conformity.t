@@ -26,6 +26,8 @@ sub check_exports {
     for my $name ( $text =~ /int32_t\s+rm_gum_([a-z0-9_]+)\(/gx ) {
         # The number forms of this language come with their own task.
         next if $name =~ /^(.*)_(?:ratio|i64)$/x && $have{$1};
+        # The number forms of this language come with their own task.
+        next if $name =~ /^(.*)_(?:ratio|i64)$/x && $have{$1};
         next if $name =~ /_f32$/x || $skip{$name};
         push @missing, $name if !$have{$name};
     }

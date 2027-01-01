@@ -9,7 +9,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// A pointer to every exported C function of the header.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 185] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 197] = [
     AtomicPtr::new(ricemath_gum_capi::rm_gum_error_kind as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_error_kind_name as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_version as *mut ()),
@@ -153,12 +153,20 @@ pub(crate) static KEEP: [AtomicPtr<()>; 185] = [
     AtomicPtr::new(ricemath_gum_capi::rm_gum_z_score_i64 as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_z_prime_score_ratio as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_z_prime_score_i64 as *mut ()),
+    AtomicPtr::new(ricemath_gum_capi::rm_gum_degree_of_equivalence_ratio as *mut ()),
+    AtomicPtr::new(ricemath_gum_capi::rm_gum_degree_of_equivalence_i64 as *mut ()),
+    AtomicPtr::new(ricemath_gum_capi::rm_gum_pairwise_degree_of_equivalence_ratio as *mut ()),
+    AtomicPtr::new(ricemath_gum_capi::rm_gum_pairwise_degree_of_equivalence_i64 as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_conformity_probability_ratio as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_conformity_probability_i64 as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_nonconformance_probability_ratio as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_nonconformance_probability_i64 as *mut ()),
+    AtomicPtr::new(ricemath_gum_capi::rm_gum_acceptance_limits_ratio as *mut ()),
+    AtomicPtr::new(ricemath_gum_capi::rm_gum_acceptance_limits_i64 as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_guard_band_simple_ratio as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_guard_band_simple_i64 as *mut ()),
+    AtomicPtr::new(ricemath_gum_capi::rm_gum_acceptance_limits_guarded_ratio as *mut ()),
+    AtomicPtr::new(ricemath_gum_capi::rm_gum_acceptance_limits_guarded_i64 as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_measurement_capability_index_ratio as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_measurement_capability_index_i64 as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_test_uncertainty_ratio_ratio as *mut ()),
@@ -179,6 +187,10 @@ pub(crate) static KEEP: [AtomicPtr<()>; 185] = [
     AtomicPtr::new(ricemath_gum_capi::rm_gum_expanded_uncertainty_i64 as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_coverage_probability_ratio as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_coverage_probability_i64 as *mut ()),
+    AtomicPtr::new(ricemath_gum_capi::rm_gum_coverage_region_probability_ratio as *mut ()),
+    AtomicPtr::new(ricemath_gum_capi::rm_gum_coverage_region_probability_i64 as *mut ()),
+    AtomicPtr::new(ricemath_gum_capi::rm_gum_coverage_region_factor_ratio as *mut ()),
+    AtomicPtr::new(ricemath_gum_capi::rm_gum_coverage_region_factor_i64 as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_normal_cdf_ratio as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_normal_cdf_i64 as *mut ()),
     AtomicPtr::new(ricemath_gum_capi::rm_gum_normal_quantile_ratio as *mut ()),

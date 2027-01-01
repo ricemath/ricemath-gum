@@ -100,6 +100,11 @@ static unsigned header_coverage(HMODULE dll) {
             char base[128]; size_t n = len - (strcmp(name + len - 4, "_i64") == 0 ? 4u : 6u);
             if (n < sizeof base) { memcpy(base, name, n); base[n]='\0'; char plain[128]; (void)snprintf(plain,sizeof plain,"xll_%.120s",base); if (GetProcAddress(dll,plain) != NULL) { continue; } }
         }
+        /* The number forms of this language come with their own task; the plain UDF must exist. */
+        if ((len > 6 && strcmp(name + len - 6, "_ratio") == 0) || (len > 4 && strcmp(name + len - 4, "_i64") == 0)) {
+            char base[128]; size_t n = len - (strcmp(name + len - 4, "_i64") == 0 ? 4u : 6u);
+            if (n < sizeof base) { memcpy(base, name, n); base[n]='\0'; char plain[128]; (void)snprintf(plain,sizeof plain,"xll_%.120s",base); if (GetProcAddress(dll,plain) != NULL) { continue; } }
+        }
         size_t i=0; while (i < sizeof replay_rows/sizeof replay_rows[0] && strcmp(name,replay_rows[i].name) != 0) { ++i; } char proc[128]; (void)snprintf(proc,sizeof proc,"xll_%.120s",name);
         if (i == sizeof replay_rows/sizeof replay_rows[0] || GetProcAddress(dll,proc) == NULL) { fprintf(stderr,"missing UDF row: rm_gum_%s\n",name); ++missing; }
     } if (ferror(header)) { ++missing; } fclose(header); return missing;
@@ -122,6 +127,11 @@ static int replay_fields(char **fields) {
 }
 static unsigned replay_coverage(const Replay *s) {
     unsigned missing=0; for (size_t row=0; row<sizeof replay_rows/sizeof replay_rows[0]; ++row) {
+        /* The number forms of this language come with their own task; the plain UDF must exist. */
+        if ((len > 6 && strcmp(name + len - 6, "_ratio") == 0) || (len > 4 && strcmp(name + len - 4, "_i64") == 0)) {
+            char base[128]; size_t n = len - (strcmp(name + len - 4, "_i64") == 0 ? 4u : 6u);
+            if (n < sizeof base) { memcpy(base, name, n); base[n]='\0'; char plain[128]; (void)snprintf(plain,sizeof plain,"xll_%.120s",base); if (GetProcAddress(dll,plain) != NULL) { continue; } }
+        }
         /* The number forms of this language come with their own task; the plain UDF must exist. */
         if ((len > 6 && strcmp(name + len - 6, "_ratio") == 0) || (len > 4 && strcmp(name + len - 4, "_i64") == 0)) {
             char base[128]; size_t n = len - (strcmp(name + len - 4, "_i64") == 0 ? 4u : 6u);

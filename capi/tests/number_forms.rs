@@ -4,6 +4,7 @@
 use ricemath_gum_capi::*;
 
 #[test]
+#[rustfmt::skip]
 fn en_number_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -36,6 +37,7 @@ fn en_number_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn zeta_score_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -68,6 +70,7 @@ fn zeta_score_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn z_score_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -92,6 +95,7 @@ fn z_score_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn z_prime_score_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -124,6 +128,7 @@ fn z_prime_score_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn degree_of_equivalence_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -159,6 +164,7 @@ fn degree_of_equivalence_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn pairwise_degree_of_equivalence_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -191,6 +197,7 @@ fn pairwise_degree_of_equivalence_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn conformity_probability_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -226,6 +233,7 @@ fn conformity_probability_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn nonconformance_probability_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -261,6 +269,7 @@ fn nonconformance_probability_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn acceptance_limits_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -293,6 +302,7 @@ fn acceptance_limits_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn guard_band_simple_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -316,6 +326,7 @@ fn guard_band_simple_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn acceptance_limits_guarded_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -345,6 +356,7 @@ fn acceptance_limits_guarded_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn measurement_capability_index_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -369,6 +381,7 @@ fn measurement_capability_index_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn test_uncertainty_ratio_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -393,6 +406,7 @@ fn test_uncertainty_ratio_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn consumer_risk_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -434,6 +448,7 @@ fn consumer_risk_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn producer_risk_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -475,6 +490,7 @@ fn producer_risk_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn coverage_factor_trapezoidal_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -501,6 +517,7 @@ fn coverage_factor_trapezoidal_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn coverage_probability_trapezoidal_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -527,6 +544,7 @@ fn coverage_probability_trapezoidal_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn coverage_factor_arcsine_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -550,6 +568,7 @@ fn coverage_factor_arcsine_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn coverage_factor_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -576,6 +595,7 @@ fn coverage_factor_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn expanded_uncertainty_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -605,6 +625,7 @@ fn expanded_uncertainty_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn coverage_probability_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -631,6 +652,7 @@ fn coverage_probability_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn coverage_region_probability_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -654,6 +676,7 @@ fn coverage_region_probability_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn coverage_region_factor_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -677,6 +700,7 @@ fn coverage_region_factor_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn normal_cdf_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -700,6 +724,7 @@ fn normal_cdf_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn normal_quantile_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -723,6 +748,7 @@ fn normal_quantile_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn student_t_cdf_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -749,6 +775,7 @@ fn student_t_cdf_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn student_t_quantile_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -775,6 +802,7 @@ fn student_t_quantile_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn type_b_degrees_of_freedom_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -798,6 +826,7 @@ fn type_b_degrees_of_freedom_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn type_b_rectangular_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -821,6 +850,7 @@ fn type_b_rectangular_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn type_b_triangular_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -844,6 +874,7 @@ fn type_b_triangular_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn type_b_arcsine_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -867,6 +898,7 @@ fn type_b_arcsine_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn type_b_trapezoidal_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
@@ -893,6 +925,7 @@ fn type_b_trapezoidal_forms() {
 }
 
 #[test]
+#[rustfmt::skip]
 fn type_b_curvilinear_trapezoidal_forms() {
     // SAFETY: all pointers refer to live, disjoint output storage.
     unsafe {
