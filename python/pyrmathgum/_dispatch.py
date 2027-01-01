@@ -9,7 +9,7 @@ import math
 import sys
 from fractions import Fraction
 from functools import wraps
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from pyrmathgum import _errors, _native
 from pyrmathgum._number_forms import FORMS
@@ -48,8 +48,15 @@ def _ratio(value: int | Fraction) -> _Ratio:
     return _Ratio(fraction.numerator, fraction.denominator)
 
 
-def _exact_call(name: str, values: tuple, scalar: tuple[str, ...], mode: str, count: int,
-                parameters: tuple[str, ...]) -> object:
+def _exact_call(
+    name: str,
+    values: tuple,
+    scalar: tuple[str, ...],
+    mode: str,
+    count: int,
+    *,
+    parameters: tuple[str, ...],
+) -> object:
     """Call the generated ratio C entry point and preserve exact results."""
     function = getattr(_native.LIB, f"rm_gum_{name}_ratio")
     types = [_Ratio if p in scalar else ctypes.c_uint32 for p in parameters]
@@ -71,7 +78,7 @@ def _wrapper(name: str, plain: Callable, narrow: Callable) -> Callable:
     parameters = tuple(signature.parameters)
 
     @wraps(plain)
-    def call(*args: Any, **kwargs: Any) -> Any:
+    def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs)
         bound.apply_defaults()
         inputs = [bound.arguments[p] for p in scalar if bound.arguments[p] is not None]
@@ -82,7 +89,7 @@ def _wrapper(name: str, plain: Callable, narrow: Callable) -> Callable:
         if inputs and all(_is_float32(v) for v in inputs):
             return narrow(*bound.args, **bound.kwargs)
         if mode != "-" and inputs and all(isinstance(v, (int, Fraction)) for v in inputs):
-            return _exact_call(name, bound.args, scalar, mode, count, parameters)
+            return _exact_call(name, bound.args, scalar, mode, count, parameters=parameters)
         if any(isinstance(v, (int, Fraction)) for v in inputs):
             for p in scalar:
                 if bound.arguments[p] is not None:

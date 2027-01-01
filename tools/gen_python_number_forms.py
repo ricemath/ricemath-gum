@@ -16,7 +16,20 @@ def render() -> str:
     declarations = dict(re.findall(r"int32_t rm_gum_(\w+)\(([^;]*)\);", header))
     stub = ast.parse((ROOT / "python/pyrmathgum/__init__.pyi").read_text())
     functions = {f.name: f for f in stub.body if isinstance(f, ast.FunctionDef)}
-    lines = [NOTICE, '"""Number forms supported by the present Python and C bindings."""\n\n', "FORMS = {\n"]
+    kinds = {}
+    for file, constants in (("_native.py", {"PROTOTYPES"}), ("_functions.py", {"EXTRA"})):
+        tree = ast.parse((ROOT / "python/pyrmathgum" / file).read_text())
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and any(
+                isinstance(t, ast.Name) and t.id in constants for t in node.targets
+            ):
+                for values in ast.literal_eval(node.value):
+                    kinds[values[0]] = values[-2]
+    lines = [
+        NOTICE,
+        '"""Number forms supported by the present Python and C bindings."""\n\n',
+        "FORMS = {\n",
+    ]
     with (ROOT / "docs/number-forms.tsv").open() as source:
         for row in csv.DictReader(source, delimiter="\t"):
             name = row["function"]
@@ -29,6 +42,12 @@ def render() -> str:
                     scalars.append(arg.arg)
                 elif annotation.startswith("Sequence["):
                     arrays.append(arg.arg)
+            if name in kinds:
+                parameters = [a.arg for a in functions[name].args.args]
+                scalars = [p for p, k in zip(parameters, kinds[name], strict=True) if k == "x"]
+                arrays = [p for p, k in zip(parameters, kinds[name], strict=True) if k == "a"]
+            elif not scalars and name.startswith(("cons", "degree_of_equivalence_to")):
+                arrays = [a.arg for a in functions[name].args.args[:2]]
             ratio = declarations.get(name + "_ratio", "") if row["ratio"] != "-" else ""
             mode = row["ratio"] if ratio else "-"
             count = 1
@@ -39,8 +58,12 @@ def render() -> str:
                     # Tuple width is part of the existing Python return annotation.
                     result = ast.unparse(functions[name].returns)
                     count = result.count("float") if result.startswith("tuple[") else 1
-            lines.append(f"    {name!r}: ({tuple(scalars)!r}, {tuple(arrays)!r}, {mode!r}, {count}),\n")
+            lines.append(
+                f"    {name!r}: ({tuple(scalars)!r}, {tuple(arrays)!r}, {mode!r}, {count}),\n"
+            )
     lines.append("}\n")
+    names = [name for name in declarations if name.endswith(("_ratio", "_i64"))]
+    lines.append(f"\nC_NAMES = {tuple('rm_gum_' + n for n in names)!r}\n")
     return "".join(lines)
 
 
