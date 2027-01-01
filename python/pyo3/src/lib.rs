@@ -11,7 +11,6 @@ use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PyDict, PyTuple};
 use ricemath_gum::Error;
 
-mod error_docs;
 mod functions;
 mod keep;
 
@@ -41,44 +40,14 @@ const FIELDS: [(&str, u32); 5] = [
     ("found_value", 16),
 ];
 
-/// The error classes: name, Python base (after `GumError`), document and status kind.
-const CLASSES: [(&str, Base, &str, Option<i32>); 6] = [
-    (
-        "InvalidInputError",
-        Base::Value,
-        error_docs::INVALID_INPUT_ERROR,
-        Some(INVALID_INPUT),
-    ),
-    (
-        "NoValueError",
-        Base::Arithmetic,
-        error_docs::NO_VALUE_ERROR,
-        Some(NO_VALUE),
-    ),
-    (
-        "NoConvergenceError",
-        Base::Arithmetic,
-        error_docs::NO_CONVERGENCE_ERROR,
-        Some(NO_CONVERGENCE),
-    ),
-    (
-        "NullPointerError",
-        Base::Value,
-        error_docs::NULL_POINTER_ERROR,
-        Some(NULL_POINTER),
-    ),
-    (
-        "PanicError",
-        Base::Arithmetic,
-        error_docs::PANIC_ERROR,
-        Some(PANIC),
-    ),
-    (
-        "UnknownError",
-        Base::Arithmetic,
-        error_docs::UNKNOWN_ERROR,
-        None,
-    ),
+/// The error classes: name, Python base (after `GumError`) and status kind.
+const CLASSES: [(&str, Base, Option<i32>); 6] = [
+    ("InvalidInputError", Base::Value, Some(INVALID_INPUT)),
+    ("NoValueError", Base::Arithmetic, Some(NO_VALUE)),
+    ("NoConvergenceError", Base::Arithmetic, Some(NO_CONVERGENCE)),
+    ("NullPointerError", Base::Value, Some(NULL_POINTER)),
+    ("PanicError", Base::Arithmetic, Some(PANIC)),
+    ("UnknownError", Base::Arithmetic, None),
 ];
 
 /// The built-in base class of an error class.
@@ -177,8 +146,8 @@ fn class_name(code: i32) -> &'static str {
     let kind = error_kind(code);
     CLASSES
         .iter()
-        .find(|(_, _, _, k)| *k == Some(kind))
-        .map_or("UnknownError", |(name, _, _, _)| name)
+        .find(|(_, _, k)| *k == Some(kind))
+        .map_or("UnknownError", |(name, _, _)| name)
 }
 
 /// Make the Python exception of a status and its detail record.
@@ -232,18 +201,23 @@ fn gum_error_init(this: &Bound<'_, PyAny>, status: i32, detail: &Bound<'_, PyAny
     Ok(())
 }
 
-/// Make a class with the built-in `type(name, bases, namespace)`.
+/// Make a class with `type(name, bases, namespace)` and the ctypes class's runtime docstring.
 fn make_class<'py>(
     module: &Bound<'py, PyModule>,
     name: &str,
     bases: &Bound<'py, PyTuple>,
-    doc: &str,
     init: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<Bound<'py, PyAny>> {
     let py = module.py();
     let namespace = PyDict::new(py);
     namespace.set_item("__module__", "pyrmathgum._native_pyo3")?;
     namespace.set_item("__qualname__", name)?;
+    // The ctypes classes are loaded before this module. Copy their runtime docs so Python's
+    // version-dependent docstring indentation handling is identical in both bindings.
+    let doc = py
+        .import("pyrmathgum._errors")?
+        .getattr(name)?
+        .getattr("__doc__")?;
     namespace.set_item("__doc__", doc)?;
     if let Some(init) = init {
         namespace.set_item("__init__", init)?;
@@ -317,22 +291,15 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
         module,
         "GumError",
         &PyTuple::new(py, [py.get_type::<PyException>()])?,
-        error_docs::GUM_ERROR,
         Some(&init),
     )?;
     let kinds = PyDict::new(py);
-    for (name, base, doc, kind) in CLASSES {
+    for (name, base, kind) in CLASSES {
         let base = match base {
             Base::Value => py.get_type::<PyValueError>().into_any(),
             Base::Arithmetic => py.get_type::<PyArithmeticError>().into_any(),
         };
-        let class = make_class(
-            module,
-            name,
-            &PyTuple::new(py, [&gum_error, &base])?,
-            doc,
-            None,
-        )?;
+        let class = make_class(module, name, &PyTuple::new(py, [&gum_error, &base])?, None)?;
         if let Some(kind) = kind {
             kinds.set_item(kind, class)?;
         }
