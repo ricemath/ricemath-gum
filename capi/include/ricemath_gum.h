@@ -51,133 +51,721 @@ int32_t rm_gum_error_kind(int32_t code);
 const char *rm_gum_error_kind_name(int32_t code);
 const char *rm_gum_version(void);
 /* Standard normal CDF. */
+/* Contract: rm_gum_normal_cdf
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_cdf.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_normal_cdf; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_normal_cdf(double z, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_normal_cdf_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_cdf.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_normal_cdf_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_normal_cdf_f32(float z, float *out, rm_gum_error_detail *detail);
 /* Standard normal quantile. */
+/* Contract: rm_gum_normal_quantile
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_quantile.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_normal_quantile; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_normal_quantile(double p, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_normal_quantile_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_quantile.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_normal_quantile_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_normal_quantile_f32(float p, float *out, rm_gum_error_detail *detail);
 /* Student t CDF. */
+/* Contract: rm_gum_student_t_cdf
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
+ * Precision: Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
+ * Example: (void)&rm_gum_student_t_cdf; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_student_t_cdf(double t, double nu, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_student_t_cdf_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
+ * Precision: Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
+ * Example: (void)&rm_gum_student_t_cdf_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_student_t_cdf_f32(float t, float nu, float *out, rm_gum_error_detail *detail);
 /* Student t quantile. */
+/* Contract: rm_gum_student_t_quantile
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
+ * Precision: Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
+ * Example: (void)&rm_gum_student_t_quantile; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_student_t_quantile(double p, double nu, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_student_t_quantile_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
+ * Precision: Computes in f64 (the t-distribution tail and its inversion) and rounds the result to `T` once.
+ * Example: (void)&rm_gum_student_t_quantile_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_student_t_quantile_f32(float p, float nu, float *out, rm_gum_error_detail *detail);
 /* Coverage factor. */
+/* Contract: rm_gum_coverage_factor
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+ * Precision: Computes in `T`, except the t-distribution quantile from [`student_t_quantile`], which computes in f64 and rounds once to `T`.
+ * Example: (void)&rm_gum_coverage_factor; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_coverage_factor(double p, double nu, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_coverage_factor_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+ * Precision: Computes in `T`, except the t-distribution quantile from [`student_t_quantile`], which computes in f64 and rounds once to `T`.
+ * Example: (void)&rm_gum_coverage_factor_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_coverage_factor_f32(float p, float nu, float *out, rm_gum_error_detail *detail);
 /* Expanded uncertainty. */
+/* Contract: rm_gum_expanded_uncertainty
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.expanded_uncertainty.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+ * Precision: Computes in `T`, except the coverage factor from [`student_t_quantile`], which computes in f64 and rounds once to `T`.
+ * Example: (void)&rm_gum_expanded_uncertainty; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_expanded_uncertainty(double u_c, double p, double nu, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_expanded_uncertainty_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.expanded_uncertainty.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+ * Precision: Computes in `T`, except the coverage factor from [`student_t_quantile`], which computes in f64 and rounds once to `T`.
+ * Example: (void)&rm_gum_expanded_uncertainty_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_expanded_uncertainty_f32(float u_c, float p, float nu, float *out, rm_gum_error_detail *detail);
 /* Coverage probability. */
+/* Contract: rm_gum_coverage_probability
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+ * Precision: Computes in `T`, except the t-distribution value from [`student_t_cdf`], which computes in f64 and rounds once to `T`.
+ * Example: (void)&rm_gum_coverage_probability; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_coverage_probability(double k, double nu, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_coverage_probability_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+ * Precision: Computes in `T`, except the t-distribution value from [`student_t_cdf`], which computes in f64 and rounds once to `T`.
+ * Example: (void)&rm_gum_coverage_probability_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_coverage_probability_f32(float k, float nu, float *out, rm_gum_error_detail *detail);
 /* Type B degrees of freedom. */
+/* Contract: rm_gum_type_b_degrees_of_freedom
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_degrees_of_freedom.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_b_degrees_of_freedom; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_b_degrees_of_freedom(double relative_uncertainty, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_b_degrees_of_freedom_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_degrees_of_freedom.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_b_degrees_of_freedom_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_b_degrees_of_freedom_f32(float relative_uncertainty, float *out, rm_gum_error_detail *detail);
 /* Combined standard uncertainty. */
+/* Contract: rm_gum_combined_standard_uncertainty
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_combined_standard_uncertainty; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_combined_standard_uncertainty(const double *c, size_t c_len, const double *u, size_t u_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_combined_standard_uncertainty_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_combined_standard_uncertainty_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_combined_standard_uncertainty_f32(const float *c, size_t c_len, const float *u, size_t u_len, float *out, rm_gum_error_detail *detail);
 /* Combined uncertainty with correlations. */
+/* Contract: rm_gum_combined_standard_uncertainty_correlated
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_correlated.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_combined_standard_uncertainty_correlated; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_combined_standard_uncertainty_correlated(const double *c, size_t c_len, const double *u, size_t u_len, const double *r, size_t r_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_combined_standard_uncertainty_correlated_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_correlated.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_combined_standard_uncertainty_correlated_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_combined_standard_uncertainty_correlated_f32(const float *c, size_t c_len, const float *u, size_t u_len, const float *r, size_t r_len, float *out, rm_gum_error_detail *detail);
 /* Combined uncertainty with covariances. */
+/* Contract: rm_gum_combined_standard_uncertainty_covariance
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_covariance.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_combined_standard_uncertainty_covariance; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_combined_standard_uncertainty_covariance(const double *c, size_t c_len, const double *v, size_t v_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_combined_standard_uncertainty_covariance_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_covariance.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_combined_standard_uncertainty_covariance_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_combined_standard_uncertainty_covariance_f32(const float *c, size_t c_len, const float *v, size_t v_len, float *out, rm_gum_error_detail *detail);
 /* Effective degrees of freedom. */
+/* Contract: rm_gum_effective_degrees_of_freedom
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.effective_degrees_of_freedom.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_effective_degrees_of_freedom; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_effective_degrees_of_freedom(const double *c, size_t c_len, const double *u, size_t u_len, const double *nu, size_t nu_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_effective_degrees_of_freedom_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.effective_degrees_of_freedom.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_effective_degrees_of_freedom_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_effective_degrees_of_freedom_f32(const float *c, size_t c_len, const float *u, size_t u_len, const float *nu, size_t nu_len, float *out, rm_gum_error_detail *detail);
 /* Uniform value in the open unit interval. */
 int32_t rm_gum_uniform_open(uint64_t bits, double *out, rm_gum_error_detail *detail);
 int32_t rm_gum_uniform_open_f32(uint64_t bits, float *out, rm_gum_error_detail *detail);
 /* Summarize values, sorting them in place; buffers retain core mutations on error. */
+/* Contract: rm_gum_mc_summary
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_summary.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/summary.yaml`.
+ * Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: (void)&rm_gum_mc_summary; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_mc_summary(double *values, size_t values_len, double p, rm_gum_mc_summary_values *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_mc_summary_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_summary.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/summary.yaml`.
+ * Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: (void)&rm_gum_mc_summary_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_mc_summary_f32(float *values, size_t values_len, float p, rm_gum_mc_summary_values_f32 *out, rm_gum_error_detail *detail);
 /* Draw one sample; unused distribution fields are ignored. */
+/* Contract: rm_gum_sample
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.sample.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_sample; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_sample(const rm_gum_distribution *distribution, rm_gum_random_fn rng, void *rng_ctx, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_sample_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.sample.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_sample_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_sample_f32(const rm_gum_distribution_f32 *distribution, rm_gum_random_fn rng, void *rng_ctx, float *out, rm_gum_error_detail *detail);
 /* Propagate independent inputs through a C model; work buffers retain core mutations on error. */
+/* Contract: rm_gum_monte_carlo_fixed
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
+ * Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: (void)&rm_gum_monte_carlo_fixed; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_monte_carlo_fixed(rm_gum_model_fn model, void *model_ctx, const rm_gum_distribution *inputs, size_t inputs_len, rm_gum_random_fn rng, void *rng_ctx, double p, double *x, size_t x_len, double *values, size_t values_len, rm_gum_mc_summary_values *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_monte_carlo_fixed_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
+ * Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: (void)&rm_gum_monte_carlo_fixed_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_monte_carlo_fixed_f32(rm_gum_model_fn_f32 model, void *model_ctx, const rm_gum_distribution_f32 *inputs, size_t inputs_len, rm_gum_random_fn rng, void *rng_ctx, float p, float *x, size_t x_len, float *values, size_t values_len, rm_gum_mc_summary_values_f32 *out, rm_gum_error_detail *detail);
 /* Propagate independent inputs through a C model; work buffers retain core mutations on error. */
+/* Contract: rm_gum_monte_carlo_adaptive
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_adaptive.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
+ * Precision: Computes in `T`; the summary rank and the numerical tolerance are computed in f64 and the tolerance is rounded to `T` once.
+ * Example: (void)&rm_gum_monte_carlo_adaptive; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_monte_carlo_adaptive(rm_gum_model_fn model, void *model_ctx, const rm_gum_distribution *inputs, size_t inputs_len, rm_gum_random_fn rng, void *rng_ctx, double p, uint32_t significant_digits, double *x, size_t x_len, double *values, size_t values_len, rm_gum_mc_result *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_monte_carlo_adaptive_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_adaptive.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
+ * Precision: Computes in `T`; the summary rank and the numerical tolerance are computed in f64 and the tolerance is rounded to `T` once.
+ * Example: (void)&rm_gum_monte_carlo_adaptive_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_monte_carlo_adaptive_f32(rm_gum_model_fn_f32 model, void *model_ctx, const rm_gum_distribution_f32 *inputs, size_t inputs_len, rm_gum_random_fn rng, void *rng_ctx, float p, uint32_t significant_digits, float *x, size_t x_len, float *values, size_t values_len, rm_gum_mc_result_f32 *out, rm_gum_error_detail *detail);
 /* Evaluate a dual callback for all input sensitivity coefficients. */
+/* Contract: rm_gum_sensitivity_coefficients
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/dual/fn.sensitivity_coefficients.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/dual.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_sensitivity_coefficients; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_sensitivity_coefficients(rm_gum_taylor_fn model, void *model_ctx, const double *x, size_t x_len, double *c, size_t c_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_sensitivity_coefficients_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/dual/fn.sensitivity_coefficients.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/dual.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_sensitivity_coefficients_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_sensitivity_coefficients_f32(rm_gum_taylor_fn_f32 model, void *model_ctx, const float *x, size_t x_len, float *c, size_t c_len, float *out, rm_gum_error_detail *detail);
 /* Evaluate a jet callback, writing ten derivative fields in Rust field order. */
+/* Contract: rm_gum_mixed_derivatives
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/jet/fn.mixed_derivatives.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: truncated Taylor series arithmetic, as the numerical-analysis textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/jet.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_mixed_derivatives; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_mixed_derivatives(rm_gum_taylor_fn model, void *model_ctx, const double *x, size_t x_len, size_t i, size_t j, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_mixed_derivatives_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/jet/fn.mixed_derivatives.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: truncated Taylor series arithmetic, as the numerical-analysis textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/jet.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_mixed_derivatives_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_mixed_derivatives_f32(rm_gum_taylor_fn_f32 model, void *model_ctx, const float *x, size_t x_len, size_t i, size_t j, float *out, rm_gum_error_detail *detail);
 /* Coverage factor trapezoidal. */
+/* Contract: rm_gum_coverage_factor_trapezoidal
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_coverage_factor_trapezoidal; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_coverage_factor_trapezoidal(double p, double beta, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_coverage_factor_trapezoidal_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_coverage_factor_trapezoidal_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_coverage_factor_trapezoidal_f32(float p, float beta, float *out, rm_gum_error_detail *detail);
 /* Coverage probability trapezoidal. */
+/* Contract: rm_gum_coverage_probability_trapezoidal
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_coverage_probability_trapezoidal; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_coverage_probability_trapezoidal(double k, double beta, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_coverage_probability_trapezoidal_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_coverage_probability_trapezoidal_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_coverage_probability_trapezoidal_f32(float k, float beta, float *out, rm_gum_error_detail *detail);
 /* Coverage factor arcsine. */
+/* Contract: rm_gum_coverage_factor_arcsine
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_arcsine.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_coverage_factor_arcsine; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_coverage_factor_arcsine(double p, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_coverage_factor_arcsine_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_arcsine.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_coverage_factor_arcsine_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_coverage_factor_arcsine_f32(float p, float *out, rm_gum_error_detail *detail);
 /* Type b rectangular. */
+/* Contract: rm_gum_type_b_rectangular
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_rectangular.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_b_rectangular; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_b_rectangular(double half_width, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_b_rectangular_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_rectangular.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_b_rectangular_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_b_rectangular_f32(float half_width, float *out, rm_gum_error_detail *detail);
 /* Type b triangular. */
+/* Contract: rm_gum_type_b_triangular
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_triangular.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_b_triangular; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_b_triangular(double half_width, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_b_triangular_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_triangular.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_b_triangular_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_b_triangular_f32(float half_width, float *out, rm_gum_error_detail *detail);
 /* Type b arcsine. */
+/* Contract: rm_gum_type_b_arcsine
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_arcsine.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_b_arcsine; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_b_arcsine(double half_width, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_b_arcsine_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_arcsine.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_b_arcsine_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_b_arcsine_f32(float half_width, float *out, rm_gum_error_detail *detail);
 /* Type b trapezoidal. */
+/* Contract: rm_gum_type_b_trapezoidal
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_b_trapezoidal; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_b_trapezoidal(double half_width, double beta, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_b_trapezoidal_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_b_trapezoidal_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_b_trapezoidal_f32(float half_width, float beta, float *out, rm_gum_error_detail *detail);
 /* Type b curvilinear trapezoidal. */
+/* Contract: rm_gum_type_b_curvilinear_trapezoidal
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_curvilinear_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_b_curvilinear_trapezoidal; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_b_curvilinear_trapezoidal(double half_width, double d, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_b_curvilinear_trapezoidal_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_curvilinear_trapezoidal.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_b_curvilinear_trapezoidal_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_b_curvilinear_trapezoidal_f32(float half_width, float d, float *out, rm_gum_error_detail *detail);
 /* Relative uncertainty power model. */
+/* Contract: rm_gum_relative_uncertainty_power_model
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.relative_uncertainty_power_model.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_relative_uncertainty_power_model; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_relative_uncertainty_power_model(const double *p, size_t p_len, const double *x, size_t x_len, const double *u, size_t u_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_relative_uncertainty_power_model_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.relative_uncertainty_power_model.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_relative_uncertainty_power_model_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_relative_uncertainty_power_model_f32(const float *p, size_t p_len, const float *x, size_t x_len, const float *u, size_t u_len, float *out, rm_gum_error_detail *detail);
 /* Type a covariance of means. */
+/* Contract: rm_gum_type_a_covariance_of_means
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_covariance_of_means.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_a_covariance_of_means; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_a_covariance_of_means(const double *x, size_t x_len, const double *y, size_t y_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_a_covariance_of_means_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_covariance_of_means.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_a_covariance_of_means_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_a_covariance_of_means_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *out, rm_gum_error_detail *detail);
 /* Type a correlation. */
+/* Contract: rm_gum_type_a_correlation
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_correlation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_a_correlation; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_a_correlation(const double *x, size_t x_len, const double *y, size_t y_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_a_correlation_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_correlation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_a_correlation_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_a_correlation_f32(const float *x, size_t x_len, const float *y, size_t y_len, float *out, rm_gum_error_detail *detail);
 /* Coverage region probability; delegates to the core. */
+/* Contract: rm_gum_coverage_region_probability
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_probability.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/coverage_region.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_coverage_region_probability; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_coverage_region_probability(double k, uint32_t m, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_coverage_region_probability_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_probability.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/coverage_region.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_coverage_region_probability_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_coverage_region_probability_f32(float k, uint32_t m, float *out, rm_gum_error_detail *detail);
 /* Coverage region factor; delegates to the core. */
+/* Contract: rm_gum_coverage_region_factor
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_factor.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/coverage_region.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_coverage_region_factor; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_coverage_region_factor(double p, uint32_t m, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_coverage_region_factor_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_factor.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/coverage_region.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_coverage_region_factor_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_coverage_region_factor_f32(float p, uint32_t m, float *out, rm_gum_error_detail *detail);
 /* Uncertainty contributions; delegates to the core. */
+/* Contract: rm_gum_uncertainty_contributions
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_contributions.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_uncertainty_contributions; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_uncertainty_contributions(const double *c, size_t c_len, const double *u, size_t u_len, double *contributions, size_t contributions_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_uncertainty_contributions_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_contributions.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_uncertainty_contributions_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_uncertainty_contributions_f32(const float *c, size_t c_len, const float *u, size_t u_len, float *contributions, size_t contributions_len, float *out, rm_gum_error_detail *detail);
 /* Contribution shares; delegates to the core. */
+/* Contract: rm_gum_contribution_shares
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.contribution_shares.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_contribution_shares; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_contribution_shares(const double *c, size_t c_len, const double *u, size_t u_len, double *contributions, size_t contributions_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_contribution_shares_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.contribution_shares.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_contribution_shares_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_contribution_shares_f32(const float *c, size_t c_len, const float *u, size_t u_len, float *contributions, size_t contributions_len, float *out, rm_gum_error_detail *detail);
 /* Output covariance; delegates to the core. */
+/* Contract: rm_gum_output_covariance
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_covariance.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/multivariate.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_output_covariance; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_output_covariance(const double *c, size_t c_len, size_t m, const double *v, size_t v_len, double *covariance, size_t covariance_len, uint32_t *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_output_covariance_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_covariance.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/multivariate.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_output_covariance_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_output_covariance_f32(const float *c, size_t c_len, size_t m, const float *v, size_t v_len, float *covariance, size_t covariance_len, uint32_t *out, rm_gum_error_detail *detail);
 /* Output correlation; delegates to the core. */
+/* Contract: rm_gum_output_correlation
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_correlation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/multivariate.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_output_correlation; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_output_correlation(const double *u_y, size_t u_y_len, size_t m, double *correlation, size_t correlation_len, uint32_t *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_output_correlation_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.output_correlation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/multivariate.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_output_correlation_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_output_correlation_f32(const float *u_y, size_t u_y_len, size_t m, float *correlation, size_t correlation_len, uint32_t *out, rm_gum_error_detail *detail);
 /* Type a evaluation; delegates to the core. */
+/* Contract: rm_gum_type_a_evaluation
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_evaluation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_a_evaluation; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_a_evaluation(const double *values, size_t values_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_type_a_evaluation_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_evaluation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_type_a_evaluation_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_type_a_evaluation_f32(const float *values, size_t values_len, float *out, rm_gum_error_detail *detail);
 /* Gum validation; delegates to the core. */
+/* Contract: rm_gum_gum_validation
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.gum_validation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/gum_validation.yaml`.
+ * Precision: Computes `d_low`, `d_high` and the comparison in `T`; the numerical tolerance `delta` is computed in f64 and rounded to `T` once.
+ * Example: (void)&rm_gum_gum_validation; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_gum_validation(double y, double u_expanded, double low, double high, double u_mc, uint32_t significant_digits, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_gum_validation_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.gum_validation.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/gum_validation.yaml`.
+ * Precision: Computes `d_low`, `d_high` and the comparison in `T`; the numerical tolerance `delta` is computed in f64 and rounded to `T` once.
+ * Example: (void)&rm_gum_gum_validation_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_gum_validation_f32(float y, float u_expanded, float low, float high, float u_mc, uint32_t significant_digits, float *out, rm_gum_error_detail *detail);
 /* Mc multivariate summary; delegates to the core. */
+/* Contract: rm_gum_mc_multivariate_summary
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_multivariate_summary.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/mc_multivariate.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_mc_multivariate_summary; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_mc_multivariate_summary(const double *values, size_t values_len, size_t m, double *estimate, size_t estimate_len, double *covariance, size_t covariance_len, uint32_t *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_mc_multivariate_summary_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_multivariate_summary.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/mc_multivariate.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_mc_multivariate_summary_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_mc_multivariate_summary_f32(const float *values, size_t values_len, size_t m, float *estimate, size_t estimate_len, float *covariance, size_t covariance_len, uint32_t *out, rm_gum_error_detail *detail);
 /* Mc coverage region factor; delegates to the core. */
+/* Contract: rm_gum_mc_coverage_region_factor
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_coverage_region_factor.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/mc_multivariate.yaml`.
+ * Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: (void)&rm_gum_mc_coverage_region_factor; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_mc_coverage_region_factor(const double *values, size_t values_len, size_t m, const double *estimate, size_t estimate_len, const double *covariance, size_t covariance_len, double p, double *work, size_t work_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_mc_coverage_region_factor_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_coverage_region_factor.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/mc_multivariate.yaml`.
+ * Precision: Computes in `T`; only the integer coverage rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: (void)&rm_gum_mc_coverage_region_factor_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_mc_coverage_region_factor_f32(const float *values, size_t values_len, size_t m, const float *estimate, size_t estimate_len, const float *covariance, size_t covariance_len, float p, float *work, size_t work_len, float *out, rm_gum_error_detail *detail);
 /* Second order standard uncertainty; delegates to the core. */
+/* Contract: rm_gum_second_order_standard_uncertainty
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/second_order/fn.second_order_standard_uncertainty.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/second_order.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_second_order_standard_uncertainty; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_second_order_standard_uncertainty(rm_gum_taylor_fn model, void *model_ctx, const double *x, size_t x_len, const double *u, size_t u_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_second_order_standard_uncertainty_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/second_order/fn.second_order_standard_uncertainty.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/second_order.yaml`.
+ * Precision: Computes in the caller number type `T` (`f32` or `f64`); constants are converted to `T` once. No published f64-coefficient formula is used.
+ * Example: (void)&rm_gum_second_order_standard_uncertainty_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_second_order_standard_uncertainty_f32(rm_gum_taylor_fn_f32 model, void *model_ctx, const float *x, size_t x_len, const float *u, size_t u_len, float *out, rm_gum_error_detail *detail);
 /* Uncertainty budget; delegates to the core. */
+/* Contract: rm_gum_uncertainty_budget
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_budget.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/budget.yaml`.
+ * Precision: Computes in `T`, except the coverage factor from [`student_t_quantile`](crate::student_t::student_t_quantile), which computes in f64 and rounds once to `T`.
+ * Example: (void)&rm_gum_uncertainty_budget; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_uncertainty_budget(rm_gum_taylor_fn model, void *model_ctx, const double *x, size_t x_len, const double *u, size_t u_len, const double *nu, size_t nu_len, const double *r, size_t r_len, double p, double *c, size_t c_len, double *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_uncertainty_budget_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_budget.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/budget.yaml`.
+ * Precision: Computes in `T`, except the coverage factor from [`student_t_quantile`](crate::student_t::student_t_quantile), which computes in f64 and rounds once to `T`.
+ * Example: (void)&rm_gum_uncertainty_budget_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_uncertainty_budget_f32(rm_gum_taylor_fn_f32 model, void *model_ctx, const float *x, size_t x_len, const float *u, size_t u_len, const float *nu, size_t nu_len, const float *r, size_t r_len, float p, float *c, size_t c_len, float *out, rm_gum_error_detail *detail);
 /* Monte carlo fixed correlated; delegates to the core. */
+/* Contract: rm_gum_monte_carlo_fixed_correlated
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed_correlated.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/mc_correlated.yaml`.
+ * Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: (void)&rm_gum_monte_carlo_fixed_correlated; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_monte_carlo_fixed_correlated(rm_gum_model_fn model, void *model_ctx, const double *mean, size_t mean_len, const double *v, size_t v_len, rm_gum_random_fn rng, void *rng_ctx, double p, double *work, size_t work_len, double *values, size_t values_len, rm_gum_mc_summary_values *out, rm_gum_error_detail *detail);
+/* Contract: rm_gum_monte_carlo_fixed_correlated_f32
+ * Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed_correlated.html
+ * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).
+ * Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/mc_correlated.yaml`.
+ * Precision: Computes in `T`; the summary rank `floor(p M + 1/2)` is computed in f64 from `p`.
+ * Example: (void)&rm_gum_monte_carlo_fixed_correlated_f32; (C99 declaration access; see capi/tests/sverif_contracts.c).
+ */
 int32_t rm_gum_monte_carlo_fixed_correlated_f32(rm_gum_model_fn_f32 model, void *model_ctx, const float *mean, size_t mean_len, const float *v, size_t v_len, rm_gum_random_fn rng, void *rng_ctx, float p, float *work, size_t work_len, float *values, size_t values_len, rm_gum_mc_summary_values_f32 *out, rm_gum_error_detail *detail);
 /* Probability that the true value is inside the tolerance; NaN limit means absent. */
 int32_t rm_gum_conformity_probability(double y, double u, double nu, double lower, double upper, double *out, rm_gum_error_detail *detail);

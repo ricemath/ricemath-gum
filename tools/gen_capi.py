@@ -26,6 +26,33 @@ PREAMBLE = (
 )
 
 
+def core_contract(name: str) -> str:
+    """Attach existing core metadata only to the original audited numerical API."""
+    plain = name.removeprefix("rm_gum_").removesuffix("_f32")
+    modules = ("budget", "combine", "coverage", "dual", "jet", "normal", "student_t",
+               "second_order", "sampling", "summary", "monte_carlo", "welch")
+    for module in modules:
+        source = (ROOT / f"src/{module}.rs").read_text()
+        match = re.search(r"((?:^///[^\n]*\n)+)pub fn " + re.escape(plain) + r"[<(]",
+                          source, re.MULTILINE)
+        if match is None:
+            continue
+        docs = re.sub(r"(?m)^/// ?", "", match[1])
+        sections = {}
+        for section in ("Citation", "Precision"):
+            body = docs.split(f"# {section}\n", 1)[1]
+            sections[section] = " ".join(body.split("\n# ", 1)[0].split())
+        link = f"https://docs.rs/ricemath-gum/latest/ricemath_gum/{module}/fn.{plain}.html"
+        return (f"/* Contract: {name}\n"
+                f" * Units/domain/validation/mutation: {link}\n"
+                " * C boundary: docs/c-api.md (nulls, lengths, callbacks, error details).\n"
+                f" * Citation: {sections['Citation']}\n"
+                f" * Precision: {sections['Precision']}\n"
+                f" * Example: (void)&{name}; (C99 declaration access; see capi/tests/sverif_contracts.c).\n"
+                " */\n")
+    return ""
+
+
 class Generator:
     """Parse only the explicit boundary grammar, rejecting unrecognized ABI text."""
 
@@ -132,7 +159,7 @@ class Generator:
         """Render a declaration and enforce the shared final detail argument."""
         fields = [field.strip() for field in args.split(",") if field.strip()]
         params = ", ".join(self.declaration(field, suffix) for field in fields) or "void"
-        return self.declaration(f"{name}: {returns}", suffix) + f"({params});"
+        return core_contract(name) + self.declaration(f"{name}: {returns}", suffix) + f"({params});"
     def records(self) -> list[str]:
         """Read the direct detail record and the three generic record invocations."""
         result = []

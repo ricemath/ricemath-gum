@@ -5,3 +5,4 @@ Findings requiring fetched pages or mutation runs will retain explicit reasons a
 Inspected retained findings: D3.1 finite Monte Carlo paths and D6 binding-local evidence remain; building focused regressions next.
 Added a failing item-local C documentation contract test before changing the generator; extending distribution probes through Monte Carlo next.
 mw-test cannot dispatch Rust tests (unsupported --collect-only); using focused cargo test. Finite sampling cases now traverse fixed and adaptive MC with one bounded batch.
+C generator now attaches audited core domain/mutation links, truthful citation metadata and precision text separately to each original f64/f32 declaration; regenerating dependent MATLAB output.
