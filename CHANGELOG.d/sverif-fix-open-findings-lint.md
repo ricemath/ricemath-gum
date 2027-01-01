@@ -1,0 +1,1 @@
+- Split the binding-contract generator AST end-position assertion into two checks to satisfy PT018 while preserving generated contracts.

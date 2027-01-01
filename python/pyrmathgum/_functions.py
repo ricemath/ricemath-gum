@@ -9,7 +9,7 @@ import inspect
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
 
-from pyrmathgum import _native
+from pyrmathgum import _contracts, _native
 from pyrmathgum._errors import check
 
 if TYPE_CHECKING:
@@ -17,7 +17,13 @@ if TYPE_CHECKING:
 
 
 class DistributionKind(enum.IntEnum):
-    """Distribution tags of the C library (`RM_GUM_DIST_*`)."""
+    """Distribution tags of the C library (`RM_GUM_DIST_*`).
+
+    Binding contract: kind/tags dimensionless, a/b/c in input units except Student t c (degrees of freedom). Tags 0..4: normal finite mean/nonnegative deviation; rectangular/arcsine lower < upper; triangular lower <= mode <= upper, lower < upper; Student t finite mean, scale >= 0, nu > 0. Construction stores values; sample validates fields in declaration order before drawing. Distribution is immutable; rng state advances during sampling.
+    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; locator: declaration; read: direct.
+    Precision: Python numbers transport C double/float; integer tags and error metadata are exact.
+    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).
+    """
 
     NORMAL = 0
     RECTANGULAR = 1
@@ -28,7 +34,13 @@ class DistributionKind(enum.IntEnum):
 
 @dataclass(frozen=True)
 class Distribution:
-    """A distribution for `sample`: the meaning of a, b and c depends on the kind."""
+    """A distribution for `sample`: the meaning of a, b and c depends on the kind.
+
+    Binding contract: kind/tags dimensionless, a/b/c in input units except Student t c (degrees of freedom). Tags 0..4: normal finite mean/nonnegative deviation; rectangular/arcsine lower < upper; triangular lower <= mode <= upper, lower < upper; Student t finite mean, scale >= 0, nu > 0. Construction stores values; sample validates fields in declaration order before drawing. Distribution is immutable; rng state advances during sampling.
+    Citation: project-defined ctypes ABI; source: capi/src/lib.rs and this declaration; locator: declaration; read: direct.
+    Precision: Python numbers transport C double/float; integer tags and error metadata are exact.
+    Example: python/examples/sverif_examples.py (both precisions, callbacks, buffers and errors).
+    """
 
     kind: DistributionKind
     a: float = 0.0
@@ -73,7 +85,12 @@ EXTRA = (
     ("mc_coverage_region_factor", "values m estimate covariance p work", "anaaxo", "x"),
     ("monte_carlo_fixed", "model inputs rng p x values", "qgrxoo", "s"),
     ("monte_carlo_fixed_correlated", "model mean v rng p work values", "qaarxoo", "s"),
-    ("monte_carlo_adaptive", "model inputs rng p significant_digits x values", "qgrxmoo", "h"),
+    (
+        "monte_carlo_adaptive",
+        "model inputs rng p significant_digits x values",
+        "qgrxmoo",
+        "h",
+    ),
     ("effective_degrees_of_freedom", "c u nu", "aaa", "x"),
     ("type_b_degrees_of_freedom", "relative_uncertainty", "x", "x"),
     ("type_b_rectangular", "half_width", "x", "x"),
@@ -109,14 +126,18 @@ RECORDS = {real: _records(real) for real in (ctypes.c_double, ctypes.c_float)}
 
 
 def _model(real: type) -> type:
-    return ctypes.CFUNCTYPE(real, ctypes.POINTER(real), ctypes.c_size_t, ctypes.c_void_p)
+    return ctypes.CFUNCTYPE(
+        real, ctypes.POINTER(real), ctypes.c_size_t, ctypes.c_void_p
+    )
 
 
 for _name, _, _kinds, _result_kind in EXTRA:
     for _suffix, _real in (("", ctypes.c_double), ("_f32", ctypes.c_float)):
         _types = {
             "g": [
-                ctypes.POINTER(_native.DistributionF32 if _suffix else _native.Distribution),
+                ctypes.POINTER(
+                    _native.DistributionF32 if _suffix else _native.Distribution
+                ),
                 ctypes.c_size_t,
             ],
             "q": [_model(_real), ctypes.c_void_p],
@@ -124,10 +145,20 @@ for _name, _, _kinds, _result_kind in EXTRA:
         }
         _args = []
         for _kind in _kinds:
-            _args += _types[_kind] if _kind in _types else _native.argtypes(_kind, "x", _real)[:-2]
-        _out = RECORDS[_real][0 if _result_kind == "s" else 1] if _result_kind in "sh" else _real
+            _args += (
+                _types[_kind]
+                if _kind in _types
+                else _native.argtypes(_kind, "x", _real)[:-2]
+            )
+        _out = (
+            RECORDS[_real][0 if _result_kind == "s" else 1]
+            if _result_kind in "sh"
+            else _real
+        )
         _args += [
-            ctypes.POINTER(ctypes.c_uint32) if _result_kind == "u" else ctypes.POINTER(_out),
+            ctypes.POINTER(ctypes.c_uint32)
+            if _result_kind == "u"
+            else ctypes.POINTER(_out),
             ctypes.POINTER(_native.Detail),
         ]
         _function = getattr(_native.LIB, f"rm_gum_{_name}{_suffix}")
@@ -139,12 +170,20 @@ def _taylor(
     width: int,
     errors: list[BaseException],
 ) -> Callable:
-    def call(x: Sequence[float], n: int, _context: object, out: MutableSequence[float]) -> float:
+    def call(
+        x: Sequence[float], n: int, _context: object, out: MutableSequence[float]
+    ) -> float:
         try:
             value, coefficients = model(list(x[: n * width]))
             for i, v in enumerate(coefficients):
                 out[i] = v
-        except (ArithmeticError, LookupError, TypeError, ValueError, AttributeError) as error:
+        except (
+            ArithmeticError,
+            LookupError,
+            TypeError,
+            ValueError,
+            AttributeError,
+        ) as error:
             errors.append(error)
             return 0.0
         else:
@@ -157,7 +196,13 @@ def _plain(model: Callable, errors: list[BaseException]) -> Callable:
     def call(x: Sequence[float], n: int, _context: object) -> float:
         try:
             return float(model(list(x[:n])))
-        except (ArithmeticError, LookupError, TypeError, ValueError, AttributeError) as error:
+        except (
+            ArithmeticError,
+            LookupError,
+            TypeError,
+            ValueError,
+            AttributeError,
+        ) as error:
             errors.append(error)
             return 0.0
 
@@ -168,7 +213,12 @@ def _result(out: object, result: str) -> object:
     # The result tag determines the fields of the dynamically created ctypes record.
     record = cast("Any", out)
     if result == "h":
-        return (*record.summary, record.trials, record.batches, record.numerical_tolerance)
+        return (
+            *record.summary,
+            record.trials,
+            record.batches,
+            record.numerical_tolerance,
+        )
     return tuple(record) if result in "st45" else record.value
 
 
@@ -194,14 +244,17 @@ def _arguments(
         elif kind in "dg":
             record_type = _native.DistributionF32 if suffix else _native.Distribution
             records = [
-                record_type(d.a, d.b, d.c, int(d.kind)) for d in ([value] if kind == "d" else value)
+                record_type(d.a, d.b, d.c, int(d.kind))
+                for d in ([value] if kind == "d" else value)
             ]
             cargs += [(record_type * len(records))(*records)]
             cargs += [len(records)] if kind == "g" else []
         elif kind == "r":
             cargs += [_native.RANDOM(lambda _c, v=value: v()), None]
         elif kind == "f":
-            width = 2 if name in ("sensitivity_coefficients", "uncertainty_budget") else 10
+            width = (
+                2 if name in ("sensitivity_coefficients", "uncertainty_budget") else 10
+            )
             cargs += [_native.taylor(real)(_taylor(value, width, errors)), None]
         else:
             cargs.append(value)
@@ -224,7 +277,9 @@ def _call(name: str, suffix: str, args: tuple[object, ...]) -> object:
         "h": RECORDS[real][1],
     }[result]()
     detail = _native.Detail()
-    code = function(*cargs, out if result in "t45" else ctypes.byref(out), ctypes.byref(detail))
+    code = function(
+        *cargs, out if result in "t45" else ctypes.byref(out), ctypes.byref(detail)
+    )
     if errors:
         raise errors[0]
     check(code, detail)
@@ -244,7 +299,10 @@ def _make(name: str, params: str, suffix: str) -> Callable[..., object]:
         return _call(name, suffix, bound.args)
 
     function.__name__ = function.__qualname__ = name + suffix
-    function.__doc__ = f"Call `rm_gum_{name}{suffix}` of the C library; see docs/c-api.md."
+    function.__doc__ = (
+        f"Call `rm_gum_{name}{suffix}` of the C library; see docs/c-api.md.\n"
+        + _contracts.DOCS.get(name, "")
+    )
     function.__signature__ = signature  # type: ignore[attr-defined]
     return function
 

@@ -1,0 +1,2 @@
+- Fix Welch effective degrees of freedom for positive subnormal inputs whose reciprocal terms overflow: a one-term result now preserves the input degree instead of returning zero. Apply the same repair to the pure Go port; normal finite-denominator rounding is unchanged.
+- Add target-rounded finite argument and buffer-capacity matrices, and retain dispositions for every historical independent-check no/SKIPPED statement.

@@ -9,7 +9,7 @@ signatures: |
   pub fn type_b_degrees_of_freedom<T: Float>(relative_uncertainty: T) -> Result<T, Error>
 summary: "the Welch-Satterthwaite effective degrees of freedom, and the degrees of freedom of a Type B evaluation"
 fixture: values.tsv effective_degrees_of_freedom
-formula: "nu_eff = u_c^4 / sum_i (c_i u_i)^4 / nu_i (terms with nu_i = inf are 0; all of them: inf), scaled by the largest term; nu_B = 1 / (2 r^2)"
+formula: "nu_eff = u_c^4 / sum_i (c_i u_i)^4 / nu_i (terms with nu_i = inf are 0; all of them: inf), scaled by the largest term, with a minimum-finite-nu denominator scale if reciprocal terms overflow; nu_B = 1 / (2 r^2)"
 range_note: "c, u as in combine; nu > 0 or +inf (InvalidInput nu); NoValue when every term is 0; relative_uncertainty finite >= 0, 0 gives inf, NoValue on overflow"
 citations:
   - source: "JCGM 100:2008, GUM; free from the BIPM; read directly on 2026-12-27"

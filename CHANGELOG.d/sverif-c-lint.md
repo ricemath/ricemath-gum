@@ -1,0 +1,1 @@
+- Split generated C declaration checks and verification runtime examples into small functions, preserving all 43 numerical calls in both precisions and their result assertions while satisfying the existing C lint limits without exceptions.

@@ -38,6 +38,20 @@ use crate::float::Float;
 /// writes `S::constant(v)`. A function that is not in this list cannot be used in a model
 /// (write it from these, for example `tan(x) = sin(x) / cos(x)`).
 ///
+/// # Units
+/// Arithmetic is unit-neutral; callers ensure compatible units for sums and dimensionless
+/// arguments to exp and ln, and radians for trigonometric functions.
+/// # Domain
+/// Operations accept floating values and return no Result. NaN and infinities follow the
+/// implementing arithmetic; sqrt requires a nonnegative value and ln a positive value for
+/// finite real values. Derivatives at singularities can be nonfinite; evaluators check them.
+/// # Examples
+/// ```
+/// use ricemath_gum::Scalar;
+/// fn square<S: Scalar<f64>>(x: S) -> S { x * x }
+/// assert_eq!(square(3.0_f64).to_bits(), 9.0_f64.to_bits());
+/// ```
+///
 /// # Citation
 /// Source: none; this item is a design of the crate, with no published source; locator: missing;
 /// read: none.
@@ -54,26 +68,58 @@ pub trait Scalar<T: Float>:
 {
     /// A constant: its derivatives are 0.
     #[must_use]
+    /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Scalar<f64>>::constant;
+    /// ```
     fn constant(v: T) -> Self;
     /// The value (the derivatives are dropped).
+    /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Scalar<f64>>::value;
+    /// ```
     fn value(self) -> T;
     /// The square root.
     #[must_use]
+    /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Scalar<f64>>::sqrt;
+    /// ```
     fn sqrt(self) -> Self;
     /// `e` raised to the power `self`.
     #[must_use]
+    /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Scalar<f64>>::exp;
+    /// ```
     fn exp(self) -> Self;
     /// The natural logarithm.
     #[must_use]
+    /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Scalar<f64>>::ln;
+    /// ```
     fn ln(self) -> Self;
     /// The sine.
     #[must_use]
+    /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Scalar<f64>>::sin;
+    /// ```
     fn sin(self) -> Self;
     /// The cosine.
     #[must_use]
+    /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Scalar<f64>>::cos;
+    /// ```
     fn cos(self) -> Self;
     /// `self` raised to the integer power `n`.
     #[must_use]
+    /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
+    /// ```
+    /// let _ = <f64 as ricemath_gum::Scalar<f64>>::powi;
+    /// ```
     fn powi(self, n: i32) -> Self;
 }
 
@@ -120,6 +166,23 @@ impl<T: Float> Scalar<T> for T {
 /// of the length of their input estimates. A model may return NaN for an input outside its
 /// domain; the functions then return an error.
 ///
+/// # Units
+/// Each input and the output have units chosen by the caller. Sensitivity units are
+/// output units divided by input units.
+/// # Domain
+/// The implementer defines the valid input length and mathematical domain. `eval` returns
+/// a scalar without validation or a Result; it may return NaN outside that domain.
+/// Library evaluators check their input slices and reject nonfinite model results.
+/// # Examples
+/// ```
+/// use ricemath_gum::{Float, Model, Scalar};
+/// struct First;
+/// impl<T: Float> Model<T> for First {
+///     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0] }
+/// }
+/// assert_eq!(First.eval(&[3.0_f64]).to_bits(), 3.0_f64.to_bits());
+/// ```
+///
 /// # Citation
 /// Source: none; this item is a design of the crate, with no published source; locator: missing;
 /// read: none.
@@ -127,6 +190,13 @@ impl<T: Float> Scalar<T> for T {
 /// The fields and operations use the number type `T` of the item; no f64 coefficient is used.
 pub trait Model<T: Float> {
     /// The output of the model at the inputs `x`.
+    /// Contract: [`Model`]; units/domain/mutation, [citation][Model#citation], [precision][Model#precision].
+    /// ```
+    /// use ricemath_gum::{Float, Model, Scalar};
+    /// struct Identity;
+    /// impl<T: Float> Model<T> for Identity { fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0] } }
+    /// let _ = Identity.eval(&[1.0_f64]);
+    /// ```
     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S;
 }
 

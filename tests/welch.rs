@@ -105,3 +105,16 @@ fn input_checks_precede_arithmetic() {
         Err(Error::InvalidInput { name: "nu", .. })
     ));
 }
+
+/// A one-term effective degree of freedom is the input degree even at subnormal values.
+#[test]
+fn subnormal_degrees_do_not_overflow_reciprocal() {
+    for nu in [f64::from_bits(1), f64::MIN_POSITIVE] {
+        let actual = effective_degrees_of_freedom(&[1.0_f64], &[1.0], &[nu]).unwrap();
+        assert_eq!(actual.to_bits(), nu.to_bits());
+    }
+    for nu in [f32::from_bits(1), f32::MIN_POSITIVE] {
+        let actual = effective_degrees_of_freedom(&[1.0_f32], &[1.0], &[nu]).unwrap();
+        assert_eq!(actual.to_bits(), nu.to_bits());
+    }
+}

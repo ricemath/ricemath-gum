@@ -90,52 +90,104 @@ func parameters[T gum.Float](d gum.Distribution[T]) (first, second, third T) {
 }
 
 // NormalCdf calls the Rust normal_cdf function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_cdf.html
+// Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func NormalCdf(z float64) (float64, error) { return numeric(0, z, 0, 0) }
 
 // NormalQuantile calls the Rust normal_quantile function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_quantile.html
+// Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func NormalQuantile(p float64) (float64, error) { return numeric(1, p, 0, 0) }
 
 // StudentTCdf calls the Rust student_t_cdf function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html
+// Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func StudentTCdf(t, nu float64) (float64, error) { return numeric(3, t, nu, 0) }
 
 // StudentTQuantile calls the Rust student_t_quantile function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html
+// Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func StudentTQuantile(p, nu float64) (float64, error) { return numeric(4, p, nu, 0) }
 
 // CoverageFactor calls the Rust coverage_factor function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func CoverageFactor(p, nu float64) (float64, error) { return numeric(5, p, nu, 0) }
 
 // ExpandedUncertainty calls the Rust expanded_uncertainty function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.expanded_uncertainty.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func ExpandedUncertainty(uC, p, nu float64) (float64, error) { return numeric(7, uC, p, nu) }
 
 // CoverageProbability calls the Rust coverage_probability function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func CoverageProbability(k, nu float64) (float64, error) { return numeric(6, k, nu, 0) }
 
 // TypeBDegreesOfFreedom calls the Rust type_b_degrees_of_freedom function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_degrees_of_freedom.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func TypeBDegreesOfFreedom(relativeUncertainty float64) (float64, error) {
 	return numeric(2, relativeUncertainty, 0, 0)
 }
 
 // CombinedStandardUncertainty calls the Rust combined_standard_uncertainty function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func CombinedStandardUncertainty(c, u []float64) (float64, error) {
 	return numeric(8, float64(0), 0, 0, c, u)
 }
 
 // CombinedStandardUncertaintyCorrelated calls the Rust combined_standard_uncertainty_correlated function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_correlated.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func CombinedStandardUncertaintyCorrelated(c, u, r []float64) (float64, error) {
 	return numeric(9, float64(0), 0, 0, c, u, r)
 }
 
 // CombinedStandardUncertaintyCovariance calls the Rust combined_standard_uncertainty_covariance function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_covariance.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func CombinedStandardUncertaintyCovariance(c, v []float64) (float64, error) {
 	return numeric(10, float64(0), 0, 0, c, v)
 }
 
 // EffectiveDegreesOfFreedom calls the Rust effective_degrees_of_freedom function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.effective_degrees_of_freedom.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func EffectiveDegreesOfFreedom(c, u, nu []float64) (float64, error) {
 	return numeric(11, float64(0), 0, 0, c, u, nu)
 }
 
 // UniformOpen calls the Rust uniform_open function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.uniform_open.html
+// Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func UniformOpen(bits uint64) float64 { return float64(C.uniform(C.uint64_t(bits))) }
 
 func distributions(inputs []gum.Distribution[float64]) []C.rm_gum_distribution {
@@ -152,6 +204,10 @@ func summary(s C.rm_gum_mc_summary_values) gum.McSummary[float64] {
 }
 
 // NewMcSummary summarizes values through Rust, sorting them in place.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_summary.html
+// Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/summary.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func NewMcSummary(values []float64, p float64) (gum.McSummary[float64], error) {
 	var out C.rm_gum_mc_summary_values
 	var d C.rm_gum_error_detail
@@ -160,6 +216,10 @@ func NewMcSummary(values []float64, p float64) (gum.McSummary[float64], error) {
 }
 
 // Sample draws one Rust sample using the caller's random source.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.sample.html
+// Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func Sample(distribution gum.Distribution[float64], rng gum.RandomSource) (float64, error) {
 	ctx, finish := callback(rng, nil)
 	defer finish()
@@ -170,6 +230,10 @@ func Sample(distribution gum.Distribution[float64], rng gum.RandomSource) (float
 }
 
 // MonteCarloFixed propagates independent inputs through Rust with caller-owned buffers.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed.html
+// Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func MonteCarloFixed(model gum.Model[gum.Plain[float64]], inputs []gum.Distribution[float64], rng gum.RandomSource, p float64, x, values []float64) (gum.McSummary[float64], error) {
 	ctx, finish := callback(rng, model)
 	defer finish()
@@ -181,6 +245,10 @@ func MonteCarloFixed(model gum.Model[gum.Plain[float64]], inputs []gum.Distribut
 }
 
 // MonteCarloAdaptive propagates independent inputs through Rust with caller-owned buffers.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_adaptive.html
+// Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func MonteCarloAdaptive(model gum.Model[gum.Plain[float64]], inputs []gum.Distribution[float64], rng gum.RandomSource, p float64, significantDigits uint32, x, values []float64) (gum.McResult[float64], error) {
 	ctx, finish := callback(rng, model)
 	defer finish()
@@ -192,52 +260,104 @@ func MonteCarloAdaptive(model gum.Model[gum.Plain[float64]], inputs []gum.Distri
 }
 
 // NormalCdfF32 calls the Rust normal_cdf function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_cdf.html
+// Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func NormalCdfF32(z float32) (float32, error) { return numeric(0, z, 0, 0) }
 
 // NormalQuantileF32 calls the Rust normal_quantile function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_quantile.html
+// Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func NormalQuantileF32(p float32) (float32, error) { return numeric(1, p, 0, 0) }
 
 // StudentTCdfF32 calls the Rust student_t_cdf function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_cdf.html
+// Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func StudentTCdfF32(t, nu float32) (float32, error) { return numeric(3, t, nu, 0) }
 
 // StudentTQuantileF32 calls the Rust student_t_quantile function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/student_t/fn.student_t_quantile.html
+// Citation: Source: the t distribution and the regularized incomplete beta function, as the references give them; locator: missing; read: none. The citations of the spec are in `spec/student_t.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func StudentTQuantileF32(p, nu float32) (float32, error) { return numeric(4, p, nu, 0) }
 
 // CoverageFactorF32 calls the Rust coverage_factor function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func CoverageFactorF32(p, nu float32) (float32, error) { return numeric(5, p, nu, 0) }
 
 // ExpandedUncertaintyF32 calls the Rust expanded_uncertainty function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.expanded_uncertainty.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func ExpandedUncertaintyF32(uC, p, nu float32) (float32, error) { return numeric(7, uC, p, nu) }
 
 // CoverageProbabilityF32 calls the Rust coverage_probability function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func CoverageProbabilityF32(k, nu float32) (float32, error) { return numeric(6, k, nu, 0) }
 
 // TypeBDegreesOfFreedomF32 calls the Rust type_b_degrees_of_freedom function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_degrees_of_freedom.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func TypeBDegreesOfFreedomF32(relativeUncertainty float32) (float32, error) {
 	return numeric(2, relativeUncertainty, 0, 0)
 }
 
 // CombinedStandardUncertaintyF32 calls the Rust combined_standard_uncertainty function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func CombinedStandardUncertaintyF32(c, u []float32) (float32, error) {
 	return numeric(8, float32(0), 0, 0, c, u)
 }
 
 // CombinedStandardUncertaintyCorrelatedF32 calls the Rust combined_standard_uncertainty_correlated function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_correlated.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func CombinedStandardUncertaintyCorrelatedF32(c, u, r []float32) (float32, error) {
 	return numeric(9, float32(0), 0, 0, c, u, r)
 }
 
 // CombinedStandardUncertaintyCovarianceF32 calls the Rust combined_standard_uncertainty_covariance function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/combine/fn.combined_standard_uncertainty_covariance.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/combine.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func CombinedStandardUncertaintyCovarianceF32(c, v []float32) (float32, error) {
 	return numeric(10, float32(0), 0, 0, c, v)
 }
 
 // EffectiveDegreesOfFreedomF32 calls the Rust effective_degrees_of_freedom function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.effective_degrees_of_freedom.html
+// Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func EffectiveDegreesOfFreedomF32(c, u, nu []float32) (float32, error) {
 	return numeric(11, float32(0), 0, 0, c, u, nu)
 }
 
 // UniformOpenF32 calls the Rust uniform_open function.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.uniform_open.html
+// Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func UniformOpenF32(bits uint64) float32 { return float32(C.uniformF32(C.uint64_t(bits))) }
 
 func distributionsF32(inputs []gum.Distribution[float32]) []C.rm_gum_distribution_f32 {
@@ -254,6 +374,10 @@ func summaryF32(s C.rm_gum_mc_summary_values_f32) gum.McSummary[float32] {
 }
 
 // NewMcSummaryF32 summarizes values through Rust, sorting them in place.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_summary.html
+// Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/summary.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func NewMcSummaryF32(values []float32, p float32) (gum.McSummary[float32], error) {
 	var out C.rm_gum_mc_summary_values_f32
 	var d C.rm_gum_error_detail
@@ -262,6 +386,10 @@ func NewMcSummaryF32(values []float32, p float32) (gum.McSummary[float32], error
 }
 
 // SampleF32 draws one Rust sample using the caller's random source.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/sampling/fn.sample.html
+// Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/sampling.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func SampleF32(distribution gum.Distribution[float32], rng gum.RandomSource) (float32, error) {
 	ctx, finish := callback(rng, nil)
 	defer finish()
@@ -272,6 +400,10 @@ func SampleF32(distribution gum.Distribution[float32], rng gum.RandomSource) (fl
 }
 
 // MonteCarloFixedF32 propagates independent inputs through Rust with caller-owned buffers.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_fixed.html
+// Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func MonteCarloFixedF32(model gum.Model[gum.Plain[float32]], inputs []gum.Distribution[float32], rng gum.RandomSource, p float32, x, values []float32) (gum.McSummary[float32], error) {
 	ctx, finish := callback(rng, model)
 	defer finish()
@@ -283,6 +415,10 @@ func MonteCarloFixedF32(model gum.Model[gum.Plain[float32]], inputs []gum.Distri
 }
 
 // MonteCarloAdaptiveF32 propagates independent inputs through Rust with caller-owned buffers.
+// SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/monte_carlo/fn.monte_carlo_adaptive.html
+// Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/monte_carlo.yaml`.
+// Precision: core C f64, or core C f32 for F32 entry points.
+// Example: cgo/gumcgo_test.go TestFixtureAgreementF64/F32 and TestCallbackPanics; caller buffers and callbacks.
 func MonteCarloAdaptiveF32(model gum.Model[gum.Plain[float32]], inputs []gum.Distribution[float32], rng gum.RandomSource, p float32, significantDigits uint32, x, values []float32) (gum.McResult[float32], error) {
 	ctx, finish := callback(rng, model)
 	defer finish()

@@ -40,44 +40,14 @@ const FIELDS: [(&str, u32); 5] = [
     ("found_value", 16),
 ];
 
-/// The error classes: name, Python base (after `GumError`), document and status kind.
-const CLASSES: [(&str, Base, &str, Option<i32>); 6] = [
-    (
-        "InvalidInputError",
-        Base::Value,
-        "The input is invalid (kind 1).",
-        Some(INVALID_INPUT),
-    ),
-    (
-        "NoValueError",
-        Base::Arithmetic,
-        "The function has no value (kind 2).",
-        Some(NO_VALUE),
-    ),
-    (
-        "NoConvergenceError",
-        Base::Arithmetic,
-        "An iteration did not converge (kind 3).",
-        Some(NO_CONVERGENCE),
-    ),
-    (
-        "NullPointerError",
-        Base::Value,
-        "A required pointer is null (kind 4).",
-        Some(NULL_POINTER),
-    ),
-    (
-        "PanicError",
-        Base::Arithmetic,
-        "A panic was caught (kind 5).",
-        Some(PANIC),
-    ),
-    (
-        "UnknownError",
-        Base::Arithmetic,
-        "An error variant unknown to this version (kind 6).",
-        None,
-    ),
+/// The error classes: name, Python base (after `GumError`) and status kind.
+const CLASSES: [(&str, Base, Option<i32>); 6] = [
+    ("InvalidInputError", Base::Value, Some(INVALID_INPUT)),
+    ("NoValueError", Base::Arithmetic, Some(NO_VALUE)),
+    ("NoConvergenceError", Base::Arithmetic, Some(NO_CONVERGENCE)),
+    ("NullPointerError", Base::Value, Some(NULL_POINTER)),
+    ("PanicError", Base::Arithmetic, Some(PANIC)),
+    ("UnknownError", Base::Arithmetic, None),
 ];
 
 /// The built-in base class of an error class.
@@ -176,8 +146,8 @@ fn class_name(code: i32) -> &'static str {
     let kind = error_kind(code);
     CLASSES
         .iter()
-        .find(|(_, _, _, k)| *k == Some(kind))
-        .map_or("UnknownError", |(name, _, _, _)| name)
+        .find(|(_, _, k)| *k == Some(kind))
+        .map_or("UnknownError", |(name, _, _)| name)
 }
 
 /// Make the Python exception of a status and its detail record.
@@ -231,19 +201,26 @@ fn gum_error_init(this: &Bound<'_, PyAny>, status: i32, detail: &Bound<'_, PyAny
     Ok(())
 }
 
-/// Make a class with the built-in `type(name, bases, namespace)`.
+/// Make a class with `type(name, bases, namespace)` and the ctypes class's runtime docstring.
 fn make_class<'py>(
     module: &Bound<'py, PyModule>,
     name: &str,
     bases: &Bound<'py, PyTuple>,
-    doc: &str,
     init: Option<&Bound<'py, PyAny>>,
 ) -> PyResult<Bound<'py, PyAny>> {
     let py = module.py();
     let namespace = PyDict::new(py);
     namespace.set_item("__module__", "pyrmathgum._native_pyo3")?;
     namespace.set_item("__qualname__", name)?;
-    namespace.set_item("__doc__", doc)?;
+    // Copy runtime docs without importing the parent package during native initialization.
+    // A module-first load gets its docs when the package selects the native classes.
+    let errors = py
+        .import("sys")?
+        .getattr("modules")?
+        .call_method1("get", ("pyrmathgum._errors",))?;
+    if !errors.is_none() {
+        namespace.set_item("__doc__", errors.getattr(name)?.getattr("__doc__")?)?;
+    }
     if let Some(init) = init {
         namespace.set_item("__init__", init)?;
     }
@@ -316,22 +293,15 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
         module,
         "GumError",
         &PyTuple::new(py, [py.get_type::<PyException>()])?,
-        "Base class: a status code and its detail record.",
         Some(&init),
     )?;
     let kinds = PyDict::new(py);
-    for (name, base, doc, kind) in CLASSES {
+    for (name, base, kind) in CLASSES {
         let base = match base {
             Base::Value => py.get_type::<PyValueError>().into_any(),
             Base::Arithmetic => py.get_type::<PyArithmeticError>().into_any(),
         };
-        let class = make_class(
-            module,
-            name,
-            &PyTuple::new(py, [&gum_error, &base])?,
-            doc,
-            None,
-        )?;
+        let class = make_class(module, name, &PyTuple::new(py, [&gum_error, &base])?, None)?;
         if let Some(kind) = kind {
             kinds.set_item(kind, class)?;
         }

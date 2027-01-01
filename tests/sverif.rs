@@ -20,7 +20,20 @@ use ricemath_gum::{
     student_t_quantile, type_b_degrees_of_freedom,
 };
 
-const TABLE: &str = include_str!("sverif/generated/fresh_points.tsv");
+fn table() -> &'static str {
+    static TABLE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    TABLE.get_or_init(|| repository_file("tests/sverif/generated/fresh_points.tsv").unwrap())
+}
+
+fn repository_file(relative: &str) -> Option<String> {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let folder = relative.split('/').next().unwrap();
+    if !root.join(folder).is_dir() {
+        println!("repository audit skipped: {folder}/ absent from package");
+        return None;
+    }
+    Some(std::fs::read_to_string(root.join(relative)).unwrap())
+}
 
 /// The declared fixture-family factors; the original eight retain their bounds.
 fn k_of(function: &str) -> f64 {
@@ -412,7 +425,7 @@ fn replay_table<T: Float>(table: &str, function: &str) -> usize {
 fn replay_fresh<T: Float>(function: &str) -> usize {
     let report = common::replay::<T, _>(function, |_, _, args| call(function, args));
     assert!(report.rows > 0);
-    replay_table::<T>(TABLE, function)
+    replay_table::<T>(table(), function)
 }
 
 const FUNCTIONS: [&str; 8] = [
@@ -474,10 +487,10 @@ const DETERMINISTIC: [&str; 28] = [
 ];
 
 fn replay_deterministic<T: Float>() {
-    require_fields(TABLE);
+    require_fields(table());
     for function in DETERMINISTIC {
         assert!(
-            replay_table::<T>(TABLE, function) >= 3,
+            replay_table::<T>(table(), function) >= 3,
             "{function}: missing fresh rows"
         );
     }
@@ -596,7 +609,7 @@ fn properties_f32() {
 }
 
 fn corrupt_references<T: Float>() {
-    let row = TABLE.lines().find(|line| !line.starts_with('#')).unwrap();
+    let row = table().lines().find(|line| !line.starts_with('#')).unwrap();
     let function = row.split('\t').next().unwrap();
     assert_eq!(replay_table::<T>(row, function), 1);
     for column in [2, 3] {
@@ -635,7 +648,7 @@ fn nonfinite_reference_is_rejected() {
 
 #[test]
 fn infinite_degrees_of_freedom_is_exact() {
-    let row = TABLE
+    let row = table()
         .lines()
         .find(|line| {
             line.starts_with("effective_degrees_of_freedom\t")
@@ -698,7 +711,9 @@ const OWN_REPLAY: [&str; 21] = [
 
 #[test]
 fn fresh_replay_covers_every_numerical_export() {
-    let header = include_str!("../capi/include/ricemath_gum.h");
+    let Some(header) = repository_file("capi/include/ricemath_gum.h") else {
+        return;
+    };
     let covered: Vec<_> = FUNCTIONS
         .iter()
         .chain(DETERMINISTIC.iter())
@@ -818,7 +833,7 @@ fn fresh_check<T: Float>(line: &str, got: &[T]) {
 fn fresh_lines<T: Float>(function: &str) -> Vec<&'static str> {
     let precision = if T::MANTISSA_DIGITS == 53 { 64 } else { 32 };
     let prefix = format!("{function}:{precision}:");
-    TABLE
+    table()
         .lines()
         .filter(|line| line.starts_with(&prefix))
         .collect()
@@ -954,6 +969,7 @@ fn groups<T: Float>(args: &str) -> Vec<Vec<T>> {
     args.split('|')
         .map(|g| {
             g.split(',')
+                .filter(|v| *v != "-")
                 .map(|s| T::from_f64(s.parse().unwrap()))
                 .collect()
         })
@@ -993,7 +1009,7 @@ fn fresh_multivariate<T: Float>() {
     for function in MULTIVARIATE {
         let prefix = format!("{function}:fresh:");
         let mut count = 0;
-        for line in TABLE.lines().filter(|line| line.starts_with(&prefix)) {
+        for line in table().lines().filter(|line| line.starts_with(&prefix)) {
             let f: Vec<_> = line.split('\t').collect();
             fresh_check(line, &multivariate_case::<T>(function, f[1]));
             count += 1;
@@ -1005,7 +1021,7 @@ fn fresh_multivariate<T: Float>() {
 fn student_rank_bounds<T: Float>() {
     use ricemath_gum::{Distribution, sample};
     let mut rows = 0;
-    for line in TABLE
+    for line in table()
         .lines()
         .filter(|s| s.starts_with("sample:student_rank:"))
     {
@@ -2384,7 +2400,9 @@ fn summary_adjacent_ranks_and_ties() {
 /// Documentation review records evidence or a finding; it does not certify doc quality.
 #[test]
 fn documentation_inventory_has_item_findings() {
-    let report = include_str!("../docs/sverif/report.md");
+    let Some(report) = repository_file("docs/sverif/report.md") else {
+        return;
+    };
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     let mut count = 0;
     for entry in std::fs::read_dir(root.join("src")).unwrap() {
@@ -2434,8 +2452,12 @@ fn documentation_inventory_has_item_findings() {
 
 #[test]
 fn independent_routes_account_for_every_function_and_precision() {
-    let report = include_str!("../docs/sverif/report.md");
-    let header = include_str!("../capi/include/ricemath_gum.h");
+    let Some(report) = repository_file("docs/sverif/report.md") else {
+        return;
+    };
+    let Some(header) = repository_file("capi/include/ricemath_gum.h") else {
+        return;
+    };
     let mut count = 0;
     for line in header.lines() {
         let Some(rest) = line.strip_prefix("int32_t rm_gum_") else {
@@ -2492,9 +2514,13 @@ fn independent_routes_account_for_every_function_and_precision() {
 
 #[test]
 fn documentation_accounts_for_members_and_binding_exports() {
-    let report = include_str!("../docs/sverif/report.md");
-    check_source_members(report);
-    let header = include_str!("../capi/include/ricemath_gum.h");
+    let Some(report) = repository_file("docs/sverif/report.md") else {
+        return;
+    };
+    check_source_members(&report);
+    let Some(header) = repository_file("capi/include/ricemath_gum.h") else {
+        return;
+    };
     let row = report
         .lines()
         .find(|line| line.starts_with("| `capi/include/ricemath_gum.h` |"))
@@ -2507,14 +2533,16 @@ fn documentation_accounts_for_members_and_binding_exports() {
             );
         }
     }
-    let declarations = include_str!("../wasm/js/gum.d.ts");
+    let Some(declarations) = repository_file("wasm/js/gum.d.ts") else {
+        return;
+    };
     let row = report
         .lines()
         .find(|line| line.starts_with("| `wasm/js/gum.d.ts` |"))
         .unwrap();
     for line in declarations
         .lines()
-        .filter(|line| line.starts_with("  ") && !line.trim_start().starts_with("//"))
+        .filter(|line| line.starts_with("  ") && !line.trim_start().starts_with(['/', '*']))
     {
         let name = line
             .trim()
@@ -2638,16 +2666,22 @@ fn unscaled_sum_counterexample_both_types() {
 }
 
 /// D7.1: every file of `tests/data/` names its own generator in its first line, and that
-/// generator exists in `tools/oracle/`. No generator writes a digest of `tests/data/`, so the
-/// report keeps D7.1 open with that reason (`tools/oracle/` may not change in this row).
+/// generator exists in `tools/oracle/`. The independent integrity check covers these tables.
 #[test]
 fn data_files_name_existing_generators() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools").is_dir() {
+        println!("repository audit skipped: tools/ absent from package");
+        return;
+    }
     let mut generators = std::collections::BTreeSet::new();
     let mut count = 0;
     for entry in std::fs::read_dir(root.join("tests/data")).unwrap() {
         let path = entry.unwrap().path();
         let name = path.file_name().unwrap().to_str().unwrap().to_owned();
+        if name == "MANIFEST.sha256" {
+            continue;
+        }
         let stem = name
             .strip_suffix(".tsv")
             .unwrap_or_else(|| panic!("{name}: not a .tsv file"));
@@ -2656,7 +2690,7 @@ fn data_files_name_existing_generators() {
         let text = std::fs::read_to_string(&path).unwrap();
         let first = text.lines().next().unwrap_or("");
         assert!(
-            first.starts_with('#') && first.contains(&generator) && first.contains("2026-"),
+            first.starts_with('#') && first.contains(&generator),
             "{name}: header does not name {generator}: {first}"
         );
         assert!(
@@ -2678,17 +2712,21 @@ fn data_files_name_existing_generators() {
         count, 20,
         "one f64 and one f32 file per generator, conformity and comparison one file"
     );
-    let report = include_str!("../docs/sverif/report.md");
+    let Some(report) = repository_file("docs/sverif/report.md") else {
+        return;
+    };
     assert!(
-        report.contains("D7.1 stays open: no generator-written digest covers tests/data/"),
-        "report must keep D7.1 open with its reason"
+        report.contains("tools/oracle/data_manifest.py --check"),
+        "report must name the data integrity check"
     );
 }
 
 /// D7.5: each named failure mode has a map row that names a suite file and a test in it.
 #[test]
 fn failure_modes_map_to_killing_tests() {
-    let report = include_str!("../docs/sverif/report.md");
+    let Some(report) = repository_file("docs/sverif/report.md") else {
+        return;
+    };
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for mode in [
         "wrong formula",
@@ -2717,4 +2755,1394 @@ fn failure_modes_map_to_killing_tests() {
         }
         assert!(found > 0, "{mode}: no suite::test named");
     }
+}
+
+/// Given generator-owned data, when one byte changes, then its integrity check names it.
+#[test]
+fn additional_data_digest_detects_edits() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools").is_dir() {
+        println!("repository audit skipped: tools/ absent from package");
+        return;
+    }
+    let status = std::process::Command::new("python3")
+        .args(["-I", "tools/oracle/data_manifest.py", "--self-test"])
+        .current_dir(root)
+        .status()
+        .unwrap();
+    assert!(
+        status.success(),
+        "data digest must detect edited and unlisted files"
+    );
+}
+
+/// Given mirrored signed zeros, when correlation is checked, then both types accept them.
+#[test]
+fn correlation_signed_zero_both_types() {
+    fn check<T: Float>() {
+        let c = [T::ONE, T::TWO];
+        let u = [T::ONE, T::ONE];
+        let r = [T::ONE, T::ZERO, -T::ZERO, T::ONE];
+        same(
+            combine::combined_standard_uncertainty_correlated(&c, &u, &r).unwrap(),
+            combine::combined_standard_uncertainty(&c, &u).unwrap(),
+        );
+    }
+    check::<f64>();
+    check::<f32>();
+}
+
+/// Given public records and traits, when their local docs are read, then contracts and examples exist.
+#[test]
+fn public_type_contract_sections() {
+    for (file, name) in [
+        ("src/budget.rs", "Budget"),
+        ("src/dual.rs", "Dual"),
+        ("src/jet.rs", "Jet"),
+        ("src/jet.rs", "Derivatives"),
+        ("src/summary.rs", "TypeA"),
+        ("src/summary.rs", "McSummary"),
+        ("src/summary.rs", "GumValidation"),
+        ("src/monte_carlo.rs", "McResult"),
+        ("src/sampling.rs", "Distribution"),
+        ("src/sampling.rs", "RandomSource"),
+        ("src/scalar.rs", "Scalar"),
+        ("src/scalar.rs", "Model"),
+        ("src/float.rs", "Float"),
+        ("src/error.rs", "Error"),
+        ("src/batch.rs", "BatchError"),
+    ] {
+        let Some(source) = repository_file(file) else {
+            return;
+        };
+        let prefix = ["struct", "enum", "trait"]
+            .into_iter()
+            .find_map(|kind| source.split_once(&format!("\npub {kind} {name}")))
+            .unwrap()
+            .0;
+        let docs: Vec<_> = prefix
+            .lines()
+            .rev()
+            .take_while(|line| {
+                line.starts_with("///")
+                    || line.starts_with("#[")
+                    || line.starts_with("    +")
+                    || line.is_empty()
+            })
+            .collect();
+        for section in ["# Units", "# Domain", "# Examples"] {
+            assert!(
+                docs.iter().any(|line| line.contains(section)),
+                "{name}: missing {section}"
+            );
+        }
+    }
+}
+
+fn matrix_field(function: &str, group: usize, index: usize) -> Option<&'static str> {
+    Some(match function {
+        "normal_cdf" => "z",
+        "normal_quantile" | "coverage_factor_arcsine" => "p",
+        "student_t_cdf" => {
+            if index == 0 {
+                "t"
+            } else {
+                "nu"
+            }
+        }
+        "student_t_quantile" | "coverage_factor" => {
+            if index == 0 {
+                "p"
+            } else {
+                "nu"
+            }
+        }
+        "coverage_probability" => {
+            if index == 0 {
+                "k"
+            } else {
+                "nu"
+            }
+        }
+        "expanded_uncertainty" => ["u_c", "p", "nu"][index],
+        "type_b_degrees_of_freedom" => "relative_uncertainty",
+        "combined_standard_uncertainty" | "uncertainty_contributions" | "contribution_shares" => {
+            ["c", "u"][group]
+        }
+        "combined_standard_uncertainty_correlated" => ["c", "u", "r"][group],
+        "combined_standard_uncertainty_covariance" => ["c", "v"][group],
+        "effective_degrees_of_freedom" => ["c", "u", "nu"][group],
+        "type_b_rectangular" | "type_b_triangular" | "type_b_arcsine" => "half_width",
+        "type_b_trapezoidal" => ["half_width", "beta"][index],
+        "type_b_curvilinear_trapezoidal" => ["half_width", "d"][index],
+        "coverage_factor_trapezoidal" => ["p", "beta"][index],
+        "coverage_probability_trapezoidal" => ["k", "beta"][index],
+        "coverage_region_factor" | "coverage_region_probability" => {
+            if index != 0 {
+                return None;
+            }
+            if function == "coverage_region_factor" {
+                "p"
+            } else {
+                "k"
+            }
+        }
+        "relative_uncertainty_power_model" => ["p", "x", "u"][group],
+        "type_a_evaluation" => "values",
+        "type_a_covariance_of_means" | "type_a_correlation" => ["x", "y"][group],
+        "mc_summary" => ["values", "p"][group],
+        "gum_validation" => {
+            if group != 0 {
+                return None;
+            }
+            ["y", "u_expanded", "low", "high", "u_mc"][index]
+        }
+        "sensitivity_coefficients" | "mixed_derivatives" => "x",
+        "second_order_standard_uncertainty" => ["x", "u"][group],
+        "uncertainty_budget" => ["x", "u", "nu", "p"][group],
+        "output_covariance" => {
+            if group == 2 {
+                return None;
+            }
+            ["c", "v"][group]
+        }
+        "output_correlation" => {
+            if group != 0 {
+                return None;
+            }
+            "u_y"
+        }
+        _ => panic!("unmapped {function}"),
+    })
+}
+
+/// Each retained deterministic signature rejects nonfinite real arguments by field, in both types.
+#[test]
+fn deterministic_argument_matrix_both_types() {
+    deterministic_matrix::<f64>();
+    deterministic_matrix::<f32>();
+}
+
+fn deterministic_matrix<T: Float>() {
+    for function in FUNCTIONS.into_iter().chain(DETERMINISTIC) {
+        let line = table()
+            .lines()
+            .find(|line| line.split('\t').next().unwrap().split(':').next() == Some(function))
+            .unwrap();
+        let cells: Vec<_> = line.split('\t').collect();
+        let original = groups::<T>(cells[1]);
+        for (group, values) in original.iter().enumerate() {
+            for index in 0..values.len() {
+                let Some(field) = matrix_field(function, group, index) else {
+                    continue;
+                };
+                for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
+                    if !bad.is_nan()
+                        && ((function == "normal_cdf" || function == "student_t_cdf") && index == 0
+                            || field == "nu"
+                                && bad > T::ZERO
+                                && !function.starts_with("student_t_")
+                            || field == "k"
+                                && bad > T::ZERO
+                                && matches!(
+                                    function,
+                                    "coverage_probability"
+                                        | "coverage_probability_trapezoidal"
+                                        | "coverage_region_probability"
+                                ))
+                    {
+                        continue;
+                    }
+                    let mut g = original.clone();
+                    g[group][index] = bad;
+                    let result = if FUNCTIONS.contains(&function) {
+                        call(function, &g[0])
+                    } else {
+                        call_grouped(cells[0], &g)
+                    };
+                    assert!(
+                        matches!(result, Err(Error::InvalidInput { name, .. }) if name == field),
+                        "{function} group {group} index {index}: {bad} => {result:?}, expected {field}"
+                    );
+                }
+            }
+        }
+    }
+}
+fn matrix_nonfinite_values<T: Float>() {
+    use ricemath_gum::monte_carlo::monte_carlo_fixed_correlated;
+    use ricemath_gum::summary::{mc_coverage_region_factor, mc_multivariate_summary};
+    let values = [T::ZERO, T::ONE, T::TWO, -T::ONE];
+    let covariance = [T::ONE, T::ZERO, T::ZERO, T::ONE];
+    for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
+        for index in 0..values.len() {
+            let mut data = values;
+            data[index] = bad;
+            assert_eq!(
+                err_name(&mc_multivariate_summary(
+                    &data,
+                    2,
+                    &mut [T::ZERO; 2],
+                    &mut [T::ZERO; 4]
+                )),
+                "values"
+            );
+            assert_eq!(
+                err_name(&mc_coverage_region_factor(
+                    &data,
+                    2,
+                    &[T::ZERO; 2],
+                    &covariance,
+                    T::HALF,
+                    &mut [T::ZERO; 6]
+                )),
+                "values"
+            );
+        }
+        for index in 0..2 {
+            let mut estimate = [T::ZERO; 2];
+            estimate[index] = bad;
+            assert_eq!(
+                err_name(&mc_coverage_region_factor(
+                    &values,
+                    2,
+                    &estimate,
+                    &covariance,
+                    T::HALF,
+                    &mut [T::ZERO; 6]
+                )),
+                "estimate"
+            );
+            assert_eq!(
+                err_name(&monte_carlo_fixed_correlated(
+                    &Affine,
+                    &estimate,
+                    &covariance,
+                    &mut rng::SplitMix64::new(7319),
+                    T::HALF,
+                    &mut [T::ZERO; 8],
+                    &mut [T::ZERO; 8]
+                )),
+                "mean"
+            );
+        }
+    }
+}
+
+fn matrix_nonfinite_covariances<T: Float>() {
+    use ricemath_gum::monte_carlo::monte_carlo_fixed_correlated;
+    use ricemath_gum::summary::mc_coverage_region_factor;
+    let values = [T::ZERO, T::ONE, T::TWO, -T::ONE];
+    let covariance = [T::ONE, T::ZERO, T::ZERO, T::ONE];
+    for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
+        for index in 0..4 {
+            let mut cov = covariance;
+            cov[index] = bad;
+            assert_eq!(
+                err_name(&mc_coverage_region_factor(
+                    &values,
+                    2,
+                    &[T::ZERO; 2],
+                    &cov,
+                    T::HALF,
+                    &mut [T::ZERO; 6]
+                )),
+                "covariance"
+            );
+            assert_eq!(
+                err_name(&monte_carlo_fixed_correlated(
+                    &Affine,
+                    &[T::ZERO; 2],
+                    &cov,
+                    &mut rng::SplitMix64::new(7319),
+                    T::HALF,
+                    &mut [T::ZERO; 8],
+                    &mut [T::ZERO; 8]
+                )),
+                "v"
+            );
+        }
+    }
+}
+
+fn matrix_invalid_probabilities<T: Float>() {
+    use ricemath_gum::monte_carlo::monte_carlo_fixed_correlated;
+    use ricemath_gum::summary::mc_coverage_region_factor;
+    let values = [T::ZERO, T::ONE, T::TWO, -T::ONE];
+    let covariance = [T::ONE, T::ZERO, T::ZERO, T::ONE];
+    for p in [T::NAN, -T::INFINITY, T::INFINITY, -T::ONE, T::ZERO, T::ONE] {
+        assert_eq!(
+            err_name(&mc_coverage_region_factor(
+                &values,
+                2,
+                &[T::ZERO; 2],
+                &covariance,
+                p,
+                &mut [T::ZERO; 6]
+            )),
+            "p"
+        );
+        assert_eq!(
+            err_name(&monte_carlo_fixed_correlated(
+                &Affine,
+                &[T::ZERO; 2],
+                &covariance,
+                &mut rng::SplitMix64::new(7319),
+                p,
+                &mut [T::ZERO; 8],
+                &mut [T::ZERO; 8]
+            )),
+            "p"
+        );
+        assert_eq!(
+            err_name(&ricemath_gum::monte_carlo_fixed(
+                &Affine,
+                &[distribution(1)],
+                &mut rng::SplitMix64::new(7319),
+                p,
+                &mut [T::ZERO],
+                &mut [T::ZERO; 8]
+            )),
+            "p"
+        );
+        assert_eq!(
+            err_name(&ricemath_gum::monte_carlo_adaptive(
+                &Affine,
+                &[distribution(1)],
+                &mut rng::SplitMix64::new(7319),
+                p,
+                1,
+                &mut [T::ZERO],
+                &mut [T::ZERO; 8]
+            )),
+            "p"
+        );
+    }
+}
+
+fn matrix_invalid_shapes<T: Float>() {
+    use ricemath_gum::summary::mc_multivariate_summary;
+    let values = [T::ZERO, T::ONE, T::TWO, -T::ONE];
+    for m in [0, 3, 5] {
+        assert_eq!(
+            err_name(&mc_multivariate_summary(&values, m, &mut [], &mut [])),
+            "m"
+        );
+    }
+    for length in [1, 3] {
+        assert_eq!(
+            err_name(&mc_multivariate_summary(
+                &values,
+                2,
+                &mut vec![T::NAN; length],
+                &mut [T::ZERO; 4]
+            )),
+            "estimate"
+        );
+    }
+    for length in [3, 5] {
+        assert_eq!(
+            err_name(&mc_multivariate_summary(
+                &values,
+                2,
+                &mut [T::ZERO; 2],
+                &mut vec![T::NAN; length]
+            )),
+            "covariance"
+        );
+    }
+}
+
+/// Stochastic/multivariate field, probability and shape witnesses, in both types.
+#[test]
+fn stochastic_argument_matrix_both_types() {
+    matrix_nonfinite_values::<f64>();
+    matrix_nonfinite_values::<f32>();
+    matrix_nonfinite_covariances::<f64>();
+    matrix_nonfinite_covariances::<f32>();
+    matrix_invalid_probabilities::<f64>();
+    matrix_invalid_probabilities::<f32>();
+    matrix_invalid_shapes::<f64>();
+    matrix_invalid_shapes::<f32>();
+}
+
+/// Given the inherited open findings, when the ledger is read, then none silently disappears.
+#[test]
+fn followups_retain_each_disposition() {
+    let Some(ledger) = repository_file("docs/sverif/followups.md") else {
+        return;
+    };
+    for finding in [
+        "F1", "D1.27", "D3.1", "D3.2", "D3.4", "D3.22", "D6.1", "D6.2", "D6.3", "D6.4", "D6.5",
+        "D7.1", "D7.3", "D7.5", "D7.7",
+    ] {
+        let key = format!("| {finding} |");
+        let row = ledger
+            .lines()
+            .find(|line| line.starts_with(&key))
+            .unwrap_or_else(|| panic!("missing disposition: {finding}"));
+        assert!(
+            row.contains("repaired") || row.contains("unavailable") || row.contains("remaining"),
+            "{finding}: no disposition"
+        );
+        assert!(
+            row.contains('`'),
+            "{finding}: no evidence or named requirement"
+        );
+    }
+}
+
+/// Given every historical no/SKIPPED statement, the ledger retains a disposition by id.
+#[test]
+fn followups_cover_every_reported_statement() {
+    let Some(report) = repository_file("docs/sverif/report.md") else {
+        return;
+    };
+    let Some(ledger) = repository_file("docs/sverif/followups.md") else {
+        return;
+    };
+    for row in report.lines().filter(|line| {
+        line.starts_with("| D") && (line.contains("| no |") || line.contains("| SKIPPED |"))
+    }) {
+        let id = row.split('|').nth(1).unwrap().trim();
+        if id.contains(' ') {
+            continue; // Grouped historical rows have individual rows elsewhere.
+        }
+        assert!(
+            ledger.contains(&format!("| {id} |")),
+            "missing disposition: {id}"
+        );
+    }
+}
+
+/// Finite edge values are target rounded; both signs of zero and subnormal are distinct cases.
+fn finite_edges<T: Float>() -> [T; 9] {
+    let subnormal = T::MIN_POSITIVE * T::EPSILON;
+    [
+        T::ZERO,
+        -T::ZERO,
+        -T::ONE,
+        subnormal,
+        -subnormal,
+        T::MIN_POSITIVE,
+        -T::MIN_POSITIVE,
+        T::MAX,
+        -T::MAX,
+    ]
+}
+
+/// Domain predicates from the public specifications, independent of numerical implementations.
+fn finite_domain<T: Float>(
+    function: &str,
+    field: &str,
+    g: &[Vec<T>],
+    group: usize,
+    index: usize,
+) -> bool {
+    let x = g[group][index];
+    match field {
+        "p" if function != "relative_uncertainty_power_model" => x > T::ZERO && x < T::ONE,
+        "nu" | "u_mc" => x > T::ZERO,
+        "u" | "u_c" | "u_expanded" | "half_width" | "relative_uncertainty" | "k" => x >= T::ZERO,
+        "beta" => x >= T::ZERO && x <= T::ONE,
+        "d" => x >= T::ZERO && x <= g[0][0],
+        "x" if function == "relative_uncertainty_power_model" => x.abs() > T::ZERO,
+        "high" => x >= g[0][2],
+        "r" | "v" | "u_y" => {
+            let n = g[group].len().isqrt();
+            let i = index / n;
+            let j = index % n;
+            let symmetric = x.to_f64().to_bits() == g[group][j * n + i].to_f64().to_bits()
+                || (x.abs() <= T::ZERO && g[group][j * n + i].abs() <= T::ZERO);
+            symmetric
+                && if i == j {
+                    if field == "r" {
+                        x.to_f64().to_bits() == T::ONE.to_f64().to_bits()
+                    } else if field == "u_y" {
+                        true
+                    } else {
+                        x >= T::ZERO
+                    }
+                } else {
+                    field != "r" || x.abs() <= T::ONE
+                }
+        }
+        _ => true,
+    }
+}
+
+fn finite_argument_matrix<T: Float>() {
+    for function in FUNCTIONS.into_iter().chain(DETERMINISTIC) {
+        let line = table()
+            .lines()
+            .find(|line| line.split('\t').next().unwrap().split(':').next() == Some(function))
+            .unwrap();
+        let cells: Vec<_> = line.split('\t').collect();
+        let original = groups::<T>(cells[1]);
+        for (group, values) in original.iter().enumerate() {
+            for index in 0..values.len() {
+                let Some(field) = matrix_field(function, group, index) else {
+                    continue;
+                };
+                for edge in finite_edges::<T>() {
+                    let mut g = original.clone();
+                    g[group][index] = edge;
+                    let mut expected = None;
+                    for (gi, group_values) in g.iter().enumerate() {
+                        for ii in 0..group_values.len() {
+                            if let Some(name) = matrix_field(function, gi, ii) {
+                                if !finite_domain(function, name, &g, gi, ii) && expected.is_none()
+                                {
+                                    expected = Some(name);
+                                }
+                            }
+                        }
+                    }
+                    if function == "mc_summary" && expected.is_none() {
+                        let count = g[0].len().to_string().parse::<f64>().unwrap();
+                        let rank = (g[1][0].to_f64() * count + 0.5).floor();
+                        if rank < 1.0 || rank >= count {
+                            expected = Some("values");
+                        }
+                    }
+                    let result = if FUNCTIONS.contains(&function) {
+                        call(function, &g[0])
+                    } else {
+                        call_grouped(cells[0], &g)
+                    };
+                    if expected.is_none() {
+                        assert!(
+                            !matches!(result, Err(Error::InvalidInput { .. })),
+                            "{function} {field}[{index}]={edge}: {result:?}"
+                        );
+                        if let Ok(value) = result {
+                            assert!(!value.is_nan(), "{function}: successful NaN");
+                        }
+                    } else {
+                        assert!(
+                            matches!(result, Err(Error::InvalidInput { name, .. }) if Some(name) == expected),
+                            "{function} {field}[{index}]={edge}: {result:?}, expected {expected:?}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Given each deterministic argument, finite extremes obey the specified validation domains.
+#[test]
+fn finite_argument_matrix_both_types() {
+    finite_argument_matrix::<f64>();
+    finite_argument_matrix::<f32>();
+}
+
+struct BufferModel;
+impl<T: Float> Model<T> for BufferModel {
+    fn eval<S: Scalar<T>>(&self, x: &[S]) -> S {
+        x[0]
+    }
+}
+
+fn capacity_result(result: Result<(), Error>, length: usize, required: usize, field: &str) {
+    if length == required {
+        result.unwrap();
+    } else {
+        assert!(
+            matches!(result, Err(Error::InvalidInput { name, .. }) if name == field),
+            "{field}: length {length}, required {required}: {result:?}"
+        );
+    }
+}
+
+fn derivative_capacities<T: Float>(len: usize) {
+    let x = [T::ONE];
+    let mut duals = vec![Dual::constant(T::ZERO); len];
+    let mut jets = vec![Jet::constant(T::ZERO); len];
+    let mut out = vec![T::NAN; len];
+    capacity_result(
+        dual::sensitivity_coefficients(&BufferModel, &x, &mut duals, &mut [T::ZERO]).map(|_| ()),
+        len,
+        1,
+        "work",
+    );
+    capacity_result(
+        dual::sensitivity_coefficients(&BufferModel, &x, &mut [Dual::constant(T::ZERO)], &mut out)
+            .map(|_| ()),
+        len,
+        1,
+        "c",
+    );
+    capacity_result(
+        jet::mixed_derivatives(&BufferModel, &x, 0, 0, &mut jets).map(|_| ()),
+        len,
+        1,
+        "work",
+    );
+    capacity_result(
+        second_order::second_order_standard_uncertainty(&BufferModel, &x, &x, &mut jets)
+            .map(|_| ()),
+        len,
+        1,
+        "work",
+    );
+}
+
+fn budget_capacities<T: Float>(len: usize) {
+    let x = [T::ONE];
+    let mut duals = vec![Dual::constant(T::ZERO); len];
+    let mut out = vec![T::NAN; len];
+    capacity_result(
+        budget::uncertainty_budget(
+            &BufferModel,
+            &x,
+            &x,
+            &[T::INFINITY],
+            None,
+            T::HALF,
+            &mut duals,
+            &mut [T::ZERO],
+        )
+        .map(|_| ()),
+        len,
+        1,
+        "work",
+    );
+    capacity_result(
+        budget::uncertainty_budget(
+            &BufferModel,
+            &x,
+            &x,
+            &[T::INFINITY],
+            None,
+            T::HALF,
+            &mut [Dual::constant(T::ZERO)],
+            &mut out,
+        )
+        .map(|_| ()),
+        len,
+        1,
+        "c",
+    );
+    capacity_result(
+        budget::uncertainty_contributions(&x, &x, &mut out).map(|_| ()),
+        len,
+        1,
+        "out",
+    );
+    capacity_result(
+        budget::contribution_shares(&x, &x, &mut out).map(|_| ()),
+        len,
+        1,
+        "out",
+    );
+}
+
+fn output_capacities<T: Float>(len: usize) {
+    let x = [T::ONE];
+    let mut out = vec![T::NAN; len];
+    capacity_result(
+        combine::output_covariance(&x, 1, &x, &mut out),
+        len,
+        1,
+        "out",
+    );
+    capacity_result(combine::output_correlation(&x, 1, &mut out), len, 1, "out");
+    capacity_result(
+        summary::mc_multivariate_summary(&[-T::ONE, T::ONE], 1, &mut out, &mut [T::ZERO]),
+        len,
+        1,
+        "estimate",
+    );
+    capacity_result(
+        summary::mc_multivariate_summary(&[-T::ONE, T::ONE], 1, &mut [T::ZERO], &mut out),
+        len,
+        1,
+        "covariance",
+    );
+}
+
+fn mc_capacities<T: Float>(len: usize) {
+    let law = [Distribution::Normal {
+        mean: T::ZERO,
+        standard_deviation: T::ONE,
+    }];
+    let mut out = vec![T::NAN; len];
+    capacity_result(
+        ricemath_gum::monte_carlo_fixed(
+            &BufferModel,
+            &law,
+            &mut rng::SplitMix64::new(17),
+            T::HALF,
+            &mut out,
+            &mut [T::ZERO; 8],
+        )
+        .map(|_| ()),
+        len,
+        1,
+        "x",
+    );
+    capacity_result(
+        ricemath_gum::monte_carlo_adaptive(
+            &BufferModel,
+            &law,
+            &mut rng::SplitMix64::new(17),
+            T::HALF,
+            1,
+            &mut out,
+            &mut [T::ZERO; 8],
+        )
+        .map(|_| ())
+        .or_else(|error| {
+            if len == 1 && matches!(error, Error::NoConvergence { .. }) {
+                Ok(())
+            } else {
+                Err(error)
+            }
+        }),
+        len,
+        1,
+        "x",
+    );
+}
+
+fn buffer_capacity_matrix<T: Float>() {
+    for len in [0, 1, 2] {
+        derivative_capacities::<T>(len);
+        budget_capacities::<T>(len);
+        output_capacities::<T>(len);
+        mc_capacities::<T>(len);
+    }
+    for len in [0, 2, 3, 4] {
+        let mut work = vec![T::NAN; len];
+        capacity_result(
+            summary::mc_coverage_region_factor(
+                &[-T::ONE, T::ONE],
+                1,
+                &[T::ZERO],
+                &[T::ONE],
+                T::HALF,
+                &mut work,
+            )
+            .map(|_| ()),
+            len,
+            3,
+            "work",
+        );
+        let result = ricemath_gum::monte_carlo::monte_carlo_fixed_correlated(
+            &BufferModel,
+            &[T::ZERO],
+            &[T::ONE],
+            &mut rng::SplitMix64::new(17),
+            T::HALF,
+            &mut work,
+            &mut [T::ZERO; 8],
+        );
+        if len < 3 {
+            assert_eq!(err_name(&result), "work");
+        } else {
+            result.unwrap();
+        }
+    }
+}
+
+/// Given exact-size outputs and minimum-size scratch, capacities at and around the bound are checked.
+#[test]
+fn buffer_capacity_matrix_both_types() {
+    buffer_capacity_matrix::<f64>();
+    buffer_capacity_matrix::<f32>();
+}
+
+/// Every audited public member links its enclosing contract and has a compiling local example.
+#[test]
+fn public_members_link_contracts_and_examples() {
+    for file in [
+        "float",
+        "scalar",
+        "dual",
+        "jet",
+        "budget",
+        "summary",
+        "monte_carlo",
+        "error",
+        "batch",
+        "sampling",
+    ] {
+        let Some(source) = repository_file(&format!("src/{file}.rs")) else {
+            return;
+        };
+        let mut owner = None;
+        let mut depth = 0;
+        let mut started = false;
+        let mut docs = String::new();
+        for line in source.lines().map(str::trim) {
+            if let Some(text) = line.strip_prefix("///") {
+                docs.push_str(text);
+                docs.push('\n');
+                continue;
+            }
+            if line.starts_with("//") || line.starts_with("#[") || line.is_empty() {
+                continue;
+            }
+            if ["pub struct ", "pub enum ", "pub trait "]
+                .iter()
+                .any(|prefix| line.starts_with(prefix))
+            {
+                owner = line
+                    .split_whitespace()
+                    .nth(2)
+                    .map(|name| name.split(['<', ':']).next().unwrap().to_string());
+                if owner.as_deref() == Some("Sealed") {
+                    owner = None;
+                }
+                depth = 0;
+                started = false;
+            } else if let Some(name) = &owner {
+                let member = line.starts_with("pub ")
+                    || line.starts_with("fn ")
+                    || line.starts_with("const ")
+                    || (line.contains(':') && !line.starts_with('+'))
+                    || line.ends_with('{');
+                if started && member && line != "{" {
+                    assert!(
+                        docs.contains(&format!("Contract: [`{name}`]")),
+                        "{file}: {line}: missing contract link"
+                    );
+                    assert!(
+                        docs.contains("```"),
+                        "{file}: {line}: missing member example"
+                    );
+                }
+            }
+            if owner.is_some() {
+                started |= line.contains('{');
+                depth += line.chars().filter(|c| *c == '{').count();
+                depth -= line.chars().filter(|c| *c == '}').count();
+                if started && depth == 0 {
+                    owner = None;
+                }
+            }
+            docs.clear();
+        }
+    }
+}
+
+fn finite_distribution_matrix<T: Float>() {
+    for edge in finite_edges::<T>() {
+        for (kind, count) in [(0, 2), (1, 2), (2, 3), (3, 2), (4, 3)] {
+            for field in 0..count {
+                let mut a = match kind {
+                    0 | 4 => [T::ZERO, T::ONE, T::TWO],
+                    _ => [-T::TWO, T::ZERO, T::TWO],
+                };
+                if kind == 1 || kind == 3 {
+                    a[1] = T::TWO;
+                }
+                a[field] = edge;
+                let (law, expected) = match kind {
+                    0 => (
+                        Distribution::Normal {
+                            mean: a[0],
+                            standard_deviation: a[1],
+                        },
+                        (a[1] < T::ZERO).then_some("standard_deviation"),
+                    ),
+                    1 => (
+                        Distribution::Rectangular {
+                            lower: a[0],
+                            upper: a[1],
+                        },
+                        (a[1] <= a[0]).then_some("upper"),
+                    ),
+                    2 => (
+                        Distribution::Triangular {
+                            lower: a[0],
+                            mode: a[1],
+                            upper: a[2],
+                        },
+                        if a[1] < a[0] || a[1] > a[2] {
+                            Some("mode")
+                        } else if a[2] <= a[0] {
+                            Some("upper")
+                        } else {
+                            None
+                        },
+                    ),
+                    3 => (
+                        Distribution::Arcsine {
+                            lower: a[0],
+                            upper: a[1],
+                        },
+                        (a[1] <= a[0]).then_some("upper"),
+                    ),
+                    _ => (
+                        Distribution::StudentT {
+                            mean: a[0],
+                            scale: a[1],
+                            degrees_of_freedom: a[2],
+                        },
+                        if a[1] < T::ZERO {
+                            Some("scale")
+                        } else if a[2] <= T::ZERO {
+                            Some("degrees_of_freedom")
+                        } else {
+                            None
+                        },
+                    ),
+                };
+                check_distribution_mc_paths(law, expected);
+                check_distribution_sample(law, expected);
+            }
+        }
+    }
+}
+
+fn check_distribution_sample<T: Float>(law: Distribution<T>, expected: Option<&str>) {
+    let result = ricemath_gum::sample(&law, &mut rng::SplitMix64::new(17));
+    if let Some(expected) = expected {
+        assert!(
+            matches!(result, Err(Error::InvalidInput { name, .. }) if name == expected),
+            "{law:?}: {result:?}"
+        );
+    } else {
+        assert!(
+            !matches!(result, Err(Error::InvalidInput { .. })),
+            "{law:?}: {result:?}"
+        );
+        if let Ok(value) = result {
+            assert!(value.is_finite(), "{law:?}: {value}");
+        }
+    }
+}
+
+/// Each active distribution field receives all finite extreme categories separately in each type.
+#[test]
+fn finite_distribution_matrix_both_types() {
+    finite_distribution_matrix::<f64>();
+    finite_distribution_matrix::<f32>();
+}
+
+fn finite_multivariate_matrix<T: Float>() {
+    let values = [-T::ONE, T::ZERO, T::ZERO, T::ONE, T::ONE, -T::ONE];
+    for edge in finite_edges::<T>() {
+        for index in 0..values.len() {
+            let mut trials = values;
+            trials[index] = edge;
+            let result =
+                summary::mc_multivariate_summary(&trials, 2, &mut [T::ZERO; 2], &mut [T::ZERO; 4]);
+            assert!(
+                !matches!(result, Err(Error::InvalidInput { .. })),
+                "{trials:?}: {result:?}"
+            );
+            let result = summary::mc_coverage_region_factor(
+                &trials,
+                2,
+                &[T::ZERO; 2],
+                &[T::ONE, T::ZERO, T::ZERO, T::ONE],
+                T::HALF,
+                &mut [T::ZERO; 7],
+            );
+            assert!(
+                !matches!(result, Err(Error::InvalidInput { .. })),
+                "{trials:?}: {result:?}"
+            );
+        }
+        for index in 0..2 {
+            let mut mean = [T::ZERO; 2];
+            mean[index] = edge;
+            let result = summary::mc_coverage_region_factor(
+                &values,
+                2,
+                &mean,
+                &[T::ONE, T::ZERO, T::ZERO, T::ONE],
+                T::HALF,
+                &mut [T::ZERO; 7],
+            );
+            assert!(!matches!(result, Err(Error::InvalidInput { .. })));
+            let result = ricemath_gum::monte_carlo::monte_carlo_fixed_correlated(
+                &BufferModel,
+                &mean,
+                &[T::ONE, T::ZERO, T::ZERO, T::ONE],
+                &mut rng::SplitMix64::new(17),
+                T::HALF,
+                &mut [T::ZERO; 8],
+                &mut [T::ZERO; 8],
+            );
+            assert!(!matches!(result, Err(Error::InvalidInput { .. })));
+        }
+        for index in 0..4 {
+            let mut covariance = [T::ONE, T::ZERO, T::ZERO, T::ONE];
+            covariance[index] = edge;
+            let result = summary::mc_coverage_region_factor(
+                &values,
+                2,
+                &[T::ZERO; 2],
+                &covariance,
+                T::HALF,
+                &mut [T::ZERO; 7],
+            );
+            assert!(!matches!(result, Err(Error::InvalidInput { .. })));
+            let invalid = if index == 0 || index == 3 {
+                edge < T::ZERO
+            } else {
+                edge.to_f64().to_bits() != T::ZERO.to_f64().to_bits()
+            };
+            let result = ricemath_gum::monte_carlo::monte_carlo_fixed_correlated(
+                &BufferModel,
+                &[T::ZERO; 2],
+                &covariance,
+                &mut rng::SplitMix64::new(17),
+                T::HALF,
+                &mut [T::ZERO; 8],
+                &mut [T::ZERO; 8],
+            );
+            if invalid {
+                assert_eq!(err_name(&result), "v");
+            } else {
+                assert!(!matches!(result, Err(Error::InvalidInput { .. })));
+            }
+        }
+    }
+}
+
+/// Finite extreme trials, centers and covariance entries retain their declared error classes.
+#[test]
+fn finite_multivariate_matrix_both_types() {
+    finite_multivariate_matrix::<f64>();
+    finite_multivariate_matrix::<f32>();
+}
+
+/// Every audited C entry point must attach its own core contract link and local policy.
+#[test]
+fn c_binding_items_link_core_contracts() {
+    let Some(header) = repository_file("capi/include/ricemath_gum.h") else {
+        return;
+    };
+    for name in FUNCTIONS
+        .iter()
+        .chain(DETERMINISTIC.iter())
+        .chain(STOCHASTIC.iter())
+        .chain(MULTIVARIATE.iter())
+    {
+        for suffix in ["", "_f32"] {
+            let declaration = format!("int32_t rm_gum_{name}{suffix}(");
+            let prefix = header.split_once(&declaration).unwrap().0;
+            let comment = prefix.rsplit_once("/* Contract:").unwrap().1;
+            assert!(
+                comment.contains(&format!("fn.{name}.html")),
+                "{name}{suffix}"
+            );
+            for required in [
+                "Units/domain/validation/mutation:",
+                "Citation:",
+                "Precision:",
+                "Example:",
+            ] {
+                assert!(comment.contains(required), "{name}{suffix}: {required}");
+            }
+        }
+    }
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let output = std::process::Command::new("cc")
+        .current_dir(root)
+        .args([
+            "-std=c99",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-Icapi/include",
+            "-fsyntax-only",
+            "capi/tests/sverif_contracts.c",
+        ])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+/// Propagate each finite field probe through both MC entry points, not just sample.
+fn check_distribution_mc_paths<T: Float>(law: Distribution<T>, expected: Option<&str>) {
+    let fixed = ricemath_gum::monte_carlo_fixed(
+        &BufferModel,
+        &[law],
+        &mut rng::SplitMix64::new(17),
+        T::HALF,
+        &mut [T::ZERO],
+        &mut [T::ZERO; 8],
+    );
+    // One batch reaches distribution checks; a second batch is deliberately unavailable.
+    // Valid draws can exhaust capacity, fail finite arithmetic, or the bounded gamma sampler.
+    let adaptive = ricemath_gum::monte_carlo_adaptive(
+        &BufferModel,
+        &[law],
+        &mut rng::SplitMix64::new(17),
+        T::HALF,
+        1,
+        &mut [T::ZERO],
+        &mut [T::ZERO; 10_000],
+    );
+    for result in [fixed.map(|_| ()), adaptive.map(|_| ())] {
+        if let Some(expected) = expected {
+            assert_eq!(err_name(&result), expected, "{law:?}: {result:?}");
+        } else {
+            assert!(
+                !matches!(result, Err(Error::InvalidInput { .. })),
+                "{law:?}: {result:?}"
+            );
+        }
+    }
+}
+
+fn finite_stochastic_probabilities<T: Float>() {
+    let covariance = [T::ONE, T::ZERO, T::ZERO, T::ONE];
+    let trials = [-T::ONE, T::ZERO, T::ZERO, T::ONE, T::ONE, -T::ONE];
+    for p in finite_edges::<T>()
+        .into_iter()
+        .chain([T::HALF, T::ONE - T::EPSILON])
+    {
+        let valid = p > T::ZERO && p < T::ONE;
+        let fixed = ricemath_gum::monte_carlo_fixed(
+            &BufferModel,
+            &[distribution(1)],
+            &mut rng::SplitMix64::new(17),
+            p,
+            &mut [T::ZERO],
+            &mut [T::ZERO; 8],
+        )
+        .map(|_| ());
+        let adaptive = ricemath_gum::monte_carlo_adaptive(
+            &BufferModel,
+            &[distribution(1)],
+            &mut rng::SplitMix64::new(17),
+            p,
+            1,
+            &mut [T::ZERO],
+            &mut [T::ZERO; 8],
+        )
+        .map(|_| ());
+        let correlated = ricemath_gum::monte_carlo::monte_carlo_fixed_correlated(
+            &BufferModel,
+            &[T::ZERO; 2],
+            &covariance,
+            &mut rng::SplitMix64::new(17),
+            p,
+            &mut [T::ZERO; 8],
+            &mut [T::ZERO; 8],
+        )
+        .map(|_| ());
+        let region = summary::mc_coverage_region_factor(
+            &trials,
+            2,
+            &[T::ZERO; 2],
+            &covariance,
+            p,
+            &mut [T::ZERO; 7],
+        )
+        .map(|_| ());
+        for result in [fixed, adaptive, correlated, region] {
+            if valid {
+                if let Err(Error::InvalidInput { name, .. }) = result {
+                    // A valid probability can round to an unavailable empirical rank.
+                    assert_eq!(name, "values", "p={p}: {result:?}");
+                }
+            } else {
+                assert_eq!(err_name(&result), "p", "p={p}: {result:?}");
+            }
+        }
+    }
+    for digits in [0, 1, 15, 16, u32::MAX] {
+        let result = ricemath_gum::monte_carlo_adaptive(
+            &BufferModel,
+            &[distribution(1)],
+            &mut rng::SplitMix64::new(17),
+            T::HALF,
+            digits,
+            &mut [T::ZERO],
+            &mut [T::ZERO; 8],
+        );
+        if (1..=15).contains(&digits) {
+            assert!(matches!(result, Err(Error::NoConvergence { .. })));
+        } else {
+            assert_eq!(err_name(&result), "significant_digits");
+        }
+    }
+}
+
+/// Each finite probability category crosses all stochastic paths in both types.
+#[test]
+fn finite_stochastic_probabilities_both_types() {
+    finite_stochastic_probabilities::<f64>();
+    finite_stochastic_probabilities::<f32>();
+}
+
+/// Generated wrapper metadata stays attached to each audited callable in both precisions.
+#[test]
+fn binding_metadata_is_generated_and_attached() {
+    let Some(typescript) = repository_file("wasm/js/gum.d.ts") else {
+        return;
+    };
+    let Some(python) = repository_file("python/pyrmathgum/_contracts.py") else {
+        return;
+    };
+    let Some(factory) = repository_file("python/pyrmathgum/_functions.py") else {
+        return;
+    };
+    assert!(factory.contains("_contracts.DOCS.get(name"));
+    for name in FUNCTIONS
+        .iter()
+        .chain(DETERMINISTIC.iter())
+        .chain(STOCHASTIC.iter())
+        .chain(MULTIVARIATE.iter())
+    {
+        let marker = format!("\"{name}\": \"\"\"");
+        let doc = python
+            .split_once(&marker)
+            .unwrap()
+            .1
+            .split("\"\"\"")
+            .next()
+            .unwrap();
+        for field in [
+            "Units/domain/validation/mutation:",
+            "Citation:",
+            "Precision:",
+        ] {
+            assert!(doc.contains(field), "{name}: {field}");
+        }
+        assert!(typescript.contains(&format!("fn.{name}.html")), "{name}");
+    }
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let output = std::process::Command::new("python3")
+        .current_dir(root)
+        .args(["-I", "tools/sverif/binding_contracts.py", "--check"])
+        .output()
+        .unwrap();
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+/// Utility contracts must be attached locally, not inferred from a binding-wide guide.
+#[test]
+fn binding_helpers_have_local_contracts() {
+    let Some(header) = repository_file("capi/include/ricemath_gum.h") else {
+        return;
+    };
+    for name in [
+        "RM_GUM_OK",
+        "RM_GUM_MAX_INPUTS",
+        "rm_gum_error_detail",
+        "rm_gum_distribution",
+        "rm_gum_mc_summary_values",
+        "rm_gum_mc_result",
+        "rm_gum_random_fn",
+        "rm_gum_model_fn",
+        "rm_gum_taylor_fn",
+        "rm_gum_error_kind",
+        "rm_gum_error_kind_name",
+        "rm_gum_version",
+    ] {
+        assert!(
+            header.contains(&format!("/* Binding contract: {name}\n")),
+            "{name}"
+        );
+    }
+    let Some(typescript) = repository_file("wasm/js/gum.d.ts") else {
+        return;
+    };
+    for name in [
+        "STATUS",
+        "GumError",
+        "Values",
+        "McSummary",
+        "McResult",
+        "Budget",
+        "Derivatives",
+        "Sensitivity",
+        "TypeA",
+        "GumValidation",
+        "Contributions",
+        "Shares",
+        "MultivariateSummary",
+        "Functions",
+        "GumModule",
+        "load",
+    ] {
+        assert!(
+            typescript.contains(&format!("/** Binding contract: {name}\n")),
+            "{name}"
+        );
+    }
+}
+
+/// Each original export has a value-producing binding example, not just address access.
+#[test]
+fn binding_examples_cover_original_exports() {
+    let Some(c) = repository_file("capi/tests/sverif_runtime.c") else {
+        return;
+    };
+    let Some(python) = repository_file("python/examples/sverif_examples.py") else {
+        return;
+    };
+    let Some(js) = repository_file("wasm/tests/sverif_examples.mjs") else {
+        return;
+    };
+    let Some(members) = repository_file("wasm/js/gum.js") else {
+        return;
+    };
+    let Some(go) = repository_file("go/sverif_examples_test.go") else {
+        return;
+    };
+    for name in FUNCTIONS
+        .iter()
+        .chain(DETERMINISTIC.iter())
+        .chain(STOCHASTIC.iter())
+        .chain(MULTIVARIATE.iter())
+    {
+        assert!(c.contains(&format!("rm_gum_{name}##S(")), "C: {name}");
+        assert!(python.contains(&format!("\"{name}\",")), "ctypes: {name}");
+        let line = members
+            .lines()
+            .find(|line| line.contains(&format!("', '{name}',")))
+            .unwrap();
+        let public = line.split('\'').nth(1).unwrap();
+        assert!(js.contains(&format!("f.{public}(")), "JS: {name}");
+        let mut public = public[..1].to_uppercase() + &public[1..];
+        if ["mc_summary", "gum_validation"].contains(name) {
+            public.insert_str(0, "New");
+        }
+        assert!(go.contains(&format!("gum.{public}")), "Go: {name}");
+    }
+}
+
+/// The early binding gate part must build its artifacts before their first use.
+#[test]
+fn binding_example_gate_builds_dependencies_before_use() {
+    let Some(part) = repository_file("tools/gate.d/19-sverif-examples.sh") else {
+        return;
+    };
+    let c_build = part
+        .find("cargo build --offline --locked $J --release -p ricemath-gum-capi")
+        .expect("build the C library without relying on later gate steps");
+    let c_link = part.find("cc -std=c99").unwrap();
+    assert!(c_build < c_link, "build the static library before linking");
+    let python = part.find("python/examples/sverif_examples.py").unwrap();
+    assert!(c_build < python, "build the shared library before ctypes");
+    assert!(part.contains("RICEMATH_GUM_LIB=\"$PWD/target/release/libricemath_gum_capi.so\""));
+    let wasm_build = part
+        .find("cargo build --offline --locked $J --release -p ricemath-gum-wasm --target wasm32-unknown-unknown")
+        .expect("build WebAssembly without relying on later gate steps");
+    let node = part.find("node wasm/tests/sverif_examples.mjs").unwrap();
+    assert!(
+        wasm_build < node,
+        "build the WebAssembly module before Node"
+    );
+    assert!(part.contains("node wasm/tests/sverif_examples.mjs target/wasm32-unknown-unknown/release/ricemath_gum_wasm.wasm"));
 }

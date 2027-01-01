@@ -1,0 +1,2 @@
+- Check AST end positions before computing generated ctypes docstring offsets, resolving optional-integer type errors without changing generated contracts.
+- Reuse operator.itemgetter for the three scalar Monte Carlo example callbacks; both precisions retain all 43 executable examples and pass the callback lint check.

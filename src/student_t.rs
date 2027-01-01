@@ -191,6 +191,10 @@ fn check_nu<T: Float>(nu: T) -> Result<(), Error> {
 /// `nu` is finite, `> 0`, need not be whole. `f32` and `f64` are supported.
 /// The result is one-sided; for `P(|T| <= k)` use `coverage_probability`.
 ///
+/// # Validation order
+/// Checks `t` for NaN, then finite positive `nu`. Infinite `t` is accepted;
+/// infinite `nu` is rejected. No shared state is changed.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `t` is NaN (name `t`), or `nu` is not finite and positive (name `nu`).
@@ -242,6 +246,10 @@ pub fn student_t_cdf<T: Float>(t: T, nu: T) -> Result<T, Error> {
 /// `p` is in `(0, 1)`; `nu` is finite and `> 0`. For infinite `nu` use `normal_quantile`.
 /// For 95 % two-sided, `p` is 0.975, not 0.95. Both inputs are dimensionless.
 /// Extreme inputs can overflow, e.g. `nu = 0.5`, `p = 1e-10` in `f32`: use `f64`.
+///
+/// # Validation order
+/// Checks finite `p` in `(0, 1)`, then finite positive `nu`. Infinite `nu`
+/// is rejected. No shared state is changed.
 ///
 /// # Errors
 ///

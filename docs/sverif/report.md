@@ -1,5 +1,8 @@
 # SVERIF revision 2 recheck
 
+Current repair dispositions are in the final section, "Offline finding repairs". Earlier
+commands, statuses and environment limitations below are historical observations.
+
 Date: 2026-12-06. Base: `392a32dd900a24a0b667eb611149f16cf854ae99`.
 This supersedes the earlier report. `yes` means the named evidence establishes the statement;
 `no` means its full acceptance condition is not established, not necessarily a production defect.
@@ -954,3 +957,57 @@ Findings: F1 **open, grade B** (narrowed as listed); F2, F3, F4 closed. Grade: B
 | D1.27 | SKIPPED | Upstream inventories and JCGM text still not in the checkout; no network retrieval; missing material as listed in "D1.27 upstream recheck" |
 
 SVERIF: B 2026-12-07 df88088b3424d7817695ecc4ca8c13a04c083202
+
+
+## Offline finding repairs
+
+Current dispositions and exact proof commands are in `docs/sverif/followups.md`.
+The historical audit above is unchanged; no new grade or full-gate pass is claimed.
+No source was fetched, mutation campaign run, or fixture value/tolerance changed.
+
+- D3.1: deterministic, distribution, stochastic-probability and multivariate finite
+  matrices exercise every audited real argument in both types, with domain predicates
+  independent of production arithmetic. Nonfinite and dependent-argument checks remain.
+- D3.2/D3.22: `summary::count_guard_tests::oversized_count_without_large_buffers`
+  checks the shared `checked_count` at u32::MAX and its successor without large buffers;
+  the latter is unrepresentable on 32-bit targets. `buffer_capacity_matrix_both_types`
+  covers zero, adjacent and exact capacities, distinguishing scratch from exact outputs.
+- D3.4: `correlation_signed_zero_both_types` checks mirrored signed-zero correlations.
+- The finite matrix exposed reciprocal overflow for subnormal Welch degrees of freedom.
+  Rust and Go rescale an overflowing denominator by the minimum finite input degree.
+  The one-term result now preserves its input degree instead of returning zero.
+  Rust/Go Welch regressions failed before repair; the C-boundary regression checks both types.
+- D6: Rust public types, members and all 43 numerical functions now attach contracts,
+  citation/precision links and compiling examples. Generated C, ctypes, TypeScript,
+  Go and cgo metadata attach core links and wrapper-specific policies; Go explicitly
+  uses Go math rather than promising Rust libm identity. The C/ctypes/JS/Go runtime
+  examples call all 43 original numerical functions in both precisions with buffers,
+  callbacks and result checks. They are usage examples, not independent oracles.
+  The historical expanded Perl/MATLAB/Excel/XLL item audit remains open.
+- D7.1: `tools/oracle/data_manifest.py --check` verifies all 20 generated data tables,
+  their 11 generators and the digest writer. Its self-test rejects changed data,
+  unlisted data and changed generators. This is an integrity snapshot, not a new oracle.
+- D7.3: the retained fresh replay covers all 43 exports, including stochastic and
+  multivariate fields, in both precisions. Duplicate checking covers deterministic
+  arguments; no new independent X or stochastic duplicate coverage is claimed.
+- D7.4/D7.5: no sverif test is ignored; historical mutation evidence is retained.
+- The early binding gate part builds C and WebAssembly artifacts before use.
+  `binding_example_gate_builds_dependencies_before_use` failed before that repair.
+  Its isolated gate part and all 52 sverif tests passed in the preceding continuation.
+  Current-head focused validation is recorded in the worker notes; the factory runs
+  `tools/gate.sh` and must observe exit 0 with final line `GATE GREEN`.
+
+D1.27 remains SKIPPED: upstream inventories and source texts are absent; fetching is
+forbidden. Importing an oracle package does not establish a source-text read.
+Historical XLL runtime observations require Excel and remain outside these Rust tests.
+The seven absent independent X routes retain these explicit reasons:
+
+| Function | Reason no independent X is claimed here |
+|---|---|
+| `uniform_open` | No external raw-word mantissa mapping result is retained; exact integer O is available. |
+| `mc_summary` | No external result covers the exact interval-rank and tie rules and all six fields. |
+| `monte_carlo_fixed` | No external trace shares the model, raw-word consumption and all interval fields. |
+| `monte_carlo_adaptive` | No external implementation of the specified batch/stopping/tolerance policy is retained. |
+| `mixed_derivatives` | No independent X covers every third-order mixed partial; complex step covers first derivatives only. |
+| `uncertainty_budget` | Component checks do not establish an external whole-budget result with every field and validation rule. |
+| `monte_carlo_fixed_correlated` | The generator-time NumPy statistical comparison is not a retained per-field X trace. |

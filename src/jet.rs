@@ -26,6 +26,20 @@ use crate::{Error, Float, Model, Scalar};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 /// A third-order Taylor polynomial in two directions, with factorial-scaled coefficients.
 ///
+/// # Units
+/// A coefficient of degree `(a, b)` has the output unit divided by the two direction
+/// units raised to `a` and `b`. Factorial scaling is dimensionless.
+/// # Domain
+/// All coefficient bit patterns may be stored. Arithmetic returns jets rather than errors;
+/// nonfinite coefficients propagate. Logarithm and square-root derivatives require a positive
+/// constant coefficient for finite derivatives. Evaluation functions reject nonfinite outputs.
+/// # Examples
+/// ```
+/// use ricemath_gum::{Jet, Scalar};
+/// let x = Jet::<f64>::constant(3.0);
+/// assert_eq!((x * x).value().to_bits(), 9.0_f64.to_bits());
+/// ```
+///
 /// # Citation
 /// Source: truncated Taylor series arithmetic, as the numerical-analysis textbooks give it;
 /// locator: missing; read: none. The citations of the spec are in `spec/jet.yaml`.
@@ -34,6 +48,10 @@ use core::ops::{Add, Div, Mul, Neg, Sub};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Jet<T> {
     /// Coefficients in the order `1, s, t, s², st, t², s³, s²t, st², t³`.
+    /// Contract: [`Jet`]; units/domain/mutation, [citation][Jet#citation], [precision][Jet#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::jet::Jet<f64>| record.coefficients;
+    /// ```
     pub coefficients: [T; 10],
 }
 impl<T: Float> Jet<T> {
@@ -186,6 +204,25 @@ impl<T: Float> Scalar<T> for Jet<T> {
 }
 /// A model value and its partial derivatives through order three in inputs `i` and `j`.
 ///
+/// # Units
+/// The value has the output unit; each derivative divides it by the unit of its
+/// indicated input for every differentiation.
+/// # Domain
+/// Successful evaluation returns finite fields. Direct construction does not validate
+/// fields and can store NaN or infinities; these are not successful evaluation results.
+/// # Examples
+/// ```
+/// use ricemath_gum::{Derivatives, Float, Jet, Model, Scalar, mixed_derivatives};
+/// struct Square;
+/// impl<T: Float> Model<T> for Square {
+///     fn eval<S: Scalar<T>>(&self, x: &[S]) -> S { x[0] * x[0] }
+/// }
+/// let mut work = [Jet::constant(0.0_f64)];
+/// let d: Derivatives<f64> = mixed_derivatives(&Square, &[3.0], 0, 0, &mut work)?;
+/// assert_eq!(d.d_i.to_bits(), 6.0_f64.to_bits());
+/// # Ok::<(), ricemath_gum::Error>(())
+/// ```
+///
 /// # Citation
 /// Source: truncated Taylor series arithmetic, as the numerical-analysis textbooks give it;
 /// locator: missing; read: none. The citations of the spec are in `spec/jet.yaml`.
@@ -194,24 +231,64 @@ impl<T: Float> Scalar<T> for Jet<T> {
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Derivatives<T> {
     /// The model value.
+    /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.value;
+    /// ```
     pub value: T,
     /// First derivative in input `i`.
+    /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_i;
+    /// ```
     pub d_i: T,
     /// First derivative in input `j`.
+    /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_j;
+    /// ```
     pub d_j: T,
     /// Second derivative in input `i`.
+    /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_ii;
+    /// ```
     pub d_ii: T,
     /// Mixed second derivative.
+    /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_ij;
+    /// ```
     pub d_ij: T,
     /// Second derivative in input `j`.
+    /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_jj;
+    /// ```
     pub d_jj: T,
     /// Third derivative in input `i`.
+    /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_iii;
+    /// ```
     pub d_iii: T,
     /// Third derivative, twice in `i` and once in `j`.
+    /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_iij;
+    /// ```
     pub d_iij: T,
     /// Third derivative, once in `i` and twice in `j`.
+    /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_ijj;
+    /// ```
     pub d_ijj: T,
     /// Third derivative in input `j`.
+    /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
+    /// ```
+    /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_jjj;
+    /// ```
     pub d_jjj: T,
 }
 /// Evaluate a model once in jets to obtain its derivatives in two input directions.
@@ -222,6 +299,10 @@ pub struct Derivatives<T> {
 /// For first derivatives of all inputs use `sensitivity_coefficients`.
 /// `x` is non-empty and finite; `work` has its length. `f32` and `f64` are supported.
 /// A derivative has the output unit divided by the units of the inputs differentiated.
+///
+/// # Validation order
+/// Checks `x` (nonempty, finite), then `i`, `j`, and `work` length.
+/// Validation errors leave work unchanged; model/result errors can leave jets written.
 ///
 /// # Errors
 ///
