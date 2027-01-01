@@ -2823,3 +2823,126 @@ fn public_type_contract_sections() {
         }
     }
 }
+
+/// Each retained deterministic signature rejects nonfinite real arguments by field, in both types.
+#[test]
+fn deterministic_argument_matrix_both_types() {
+    fn check<T: Float>() {
+        for function in FUNCTIONS.into_iter().chain(DETERMINISTIC) {
+            let line = table()
+                .lines()
+                .find(|line| line.split(':').next() == Some(function))
+                .unwrap();
+            let cells: Vec<_> = line.split('\t').collect();
+            let original = groups::<T>(cells[1]);
+            for (group, values) in original.iter().enumerate() {
+                for index in 0..values.len() {
+                    let field = match function {
+                        "normal_cdf" => "z",
+                        "normal_quantile" => "p",
+                        "student_t_cdf" => {
+                            if index == 0 {
+                                "t"
+                            } else {
+                                "nu"
+                            }
+                        }
+                        "student_t_quantile" | "coverage_factor" => {
+                            if index == 0 {
+                                "p"
+                            } else {
+                                "nu"
+                            }
+                        }
+                        "coverage_probability" => {
+                            if index == 0 {
+                                "k"
+                            } else {
+                                "nu"
+                            }
+                        }
+                        "expanded_uncertainty" => ["u_c", "p", "nu"][index],
+                        "type_b_degrees_of_freedom" => "relative_uncertainty",
+                        "combined_standard_uncertainty"
+                        | "uncertainty_contributions"
+                        | "contribution_shares" => ["c", "u"][group],
+                        "combined_standard_uncertainty_correlated" => ["c", "u", "r"][group],
+                        "combined_standard_uncertainty_covariance" => ["c", "v"][group],
+                        "effective_degrees_of_freedom" => ["c", "u", "nu"][group],
+                        "type_b_rectangular" | "type_b_triangular" | "type_b_arcsine" => {
+                            "half_width"
+                        }
+                        "type_b_trapezoidal" => ["half_width", "beta"][index],
+                        "type_b_curvilinear_trapezoidal" => ["half_width", "d"][index],
+                        "coverage_factor_trapezoidal" => ["p", "beta"][index],
+                        "coverage_probability_trapezoidal" => ["k", "beta"][index],
+                        "coverage_factor_arcsine" => "p",
+                        "coverage_region_factor" | "coverage_region_probability" => {
+                            if index != 0 {
+                                continue;
+                            }
+                            if function == "coverage_region_factor" {
+                                "p"
+                            } else {
+                                "k"
+                            }
+                        }
+                        "relative_uncertainty_power_model" => ["powers", "x", "u"][group],
+                        "type_a_evaluation" => "values",
+                        "type_a_covariance_of_means" | "type_a_correlation" => ["x", "y"][group],
+                        "mc_summary" => ["values", "p"][group],
+                        "gum_validation" => {
+                            if group != 0 {
+                                continue;
+                            }
+                            ["y", "u_expanded", "low", "high", "u_mc"][index]
+                        }
+                        "sensitivity_coefficients" | "mixed_derivatives" => "x",
+                        "second_order_standard_uncertainty" => ["x", "u"][group],
+                        "uncertainty_budget" => ["x", "u", "nu", "p"][group],
+                        "output_covariance" => {
+                            if group == 2 {
+                                continue;
+                            }
+                            ["c", "v"][group]
+                        }
+                        "output_correlation" => {
+                            if group != 0 {
+                                continue;
+                            }
+                            "u_y"
+                        }
+                        _ => panic!("unmapped {function}"),
+                    };
+                    for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
+                        if !bad.is_nan()
+                            && ((function == "normal_cdf" || function == "student_t_cdf")
+                                && index == 0
+                                || field == "nu"
+                                    && bad > T::ZERO
+                                    && !function.starts_with("student_t_")
+                                || field == "k"
+                                    && bad > T::ZERO
+                                    && function == "coverage_probability")
+                        {
+                            continue;
+                        }
+                        let mut g = original.clone();
+                        g[group][index] = bad;
+                        let result = if FUNCTIONS.contains(&function) {
+                            call(function, &g[0])
+                        } else {
+                            call_grouped(cells[0], &g)
+                        };
+                        assert!(
+                            matches!(result, Err(Error::InvalidInput { name, .. }) if name == field),
+                            "{function} group {group} index {index}: {bad} => {result:?}, expected {field}"
+                        );
+                    }
+                }
+            }
+        }
+    }
+    check::<f64>();
+    check::<f32>();
+}

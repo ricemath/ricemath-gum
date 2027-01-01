@@ -68,7 +68,7 @@ use crate::{Error, Float, Model};
 /// Summary fields and numerical tolerance use the model output unit; trial and batch counts
 /// are dimensionless integers.
 /// # Domain
-/// Successful adaptive runs have finite summary fields and a finite positive tolerance.
+/// Successful adaptive runs have finite summary fields and a finite nonnegative tolerance.
 /// Counts describe the completed trials and batches. Direct construction is unchecked.
 /// # Examples
 /// ```

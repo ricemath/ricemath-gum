@@ -52,26 +52,81 @@ pub trait Float:
     + private::Sealed
 {
     /// 0.
+    ///
+    /// ```
+    /// use ricemath_gum::Float;
+    /// let _value = <f64 as Float>::ZERO;
+    /// ```
     const ZERO: Self;
     /// 1.
+    ///
+    /// ```
+    /// use ricemath_gum::Float;
+    /// let _value = <f64 as Float>::ONE;
+    /// ```
     const ONE: Self;
     /// 2.
+    ///
+    /// ```
+    /// use ricemath_gum::Float;
+    /// let _value = <f64 as Float>::TWO;
+    /// ```
     const TWO: Self;
     /// 1/2.
+    ///
+    /// ```
+    /// use ricemath_gum::Float;
+    /// let _value = <f64 as Float>::HALF;
+    /// ```
     const HALF: Self;
     /// The circle constant pi.
+    ///
+    /// ```
+    /// use ricemath_gum::Float;
+    /// let _value = <f64 as Float>::PI;
+    /// ```
     const PI: Self;
     /// A quiet NaN.
+    ///
+    /// ```
+    /// use ricemath_gum::Float;
+    /// let _value = <f64 as Float>::NAN;
+    /// ```
     const NAN: Self;
     /// Positive infinity (an infinite number of degrees of freedom).
+    ///
+    /// ```
+    /// use ricemath_gum::Float;
+    /// let _value = <f64 as Float>::INFINITY;
+    /// ```
     const INFINITY: Self;
     /// The machine epsilon (the distance from 1 to the next larger value).
+    ///
+    /// ```
+    /// use ricemath_gum::Float;
+    /// let _value = <f64 as Float>::EPSILON;
+    /// ```
     const EPSILON: Self;
     /// The largest finite value.
+    ///
+    /// ```
+    /// use ricemath_gum::Float;
+    /// let _value = <f64 as Float>::MAX;
+    /// ```
     const MAX: Self;
     /// The smallest positive normal value.
+    ///
+    /// ```
+    /// use ricemath_gum::Float;
+    /// let _value = <f64 as Float>::MIN_POSITIVE;
+    /// ```
     const MIN_POSITIVE: Self;
     /// The number of significand bits, the hidden bit included (24 or 53).
+    ///
+    /// ```
+    /// use ricemath_gum::Float;
+    /// let _value = <f64 as Float>::MANTISSA_DIGITS;
+    /// ```
     const MANTISSA_DIGITS: u32;
 
     /// The value nearest to `v`.
