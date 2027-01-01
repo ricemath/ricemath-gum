@@ -5,7 +5,7 @@ import "math"
 // EffectiveDegreesOfFreedom returns (sum (c u)^2)^2 / sum ((c u)^4/nu), dimensionless. InvalidInputError names c, u, then nu; NoValueError reports zero or overflowing contributions/results.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.effective_degrees_of_freedom.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func EffectiveDegreesOfFreedom[T Float](c, u, nu []T) (T, error) {
 	if err := firstInputError(checkCU(c, u), checkNu(nu, len(c))); err != nil {
@@ -65,7 +65,7 @@ func checkNu[T Float](nu []T, n int) error {
 // TypeBDegreesOfFreedom returns 1/(2 r^2), dimensionless; zero r gives infinity. InvalidInputError names relative_uncertainty; NoValueError reports overflow.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_degrees_of_freedom.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/welch.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func TypeBDegreesOfFreedom[T Float](relativeUncertainty T) (T, error) {
 	if err := checkAllNonNegative("relative_uncertainty", []T{relativeUncertainty}); err != nil {
@@ -80,21 +80,21 @@ func TypeBDegreesOfFreedom[T Float](relativeUncertainty T) (T, error) {
 // TypeBRectangular returns a/sqrt(3) in the half-width's unit. InvalidInputError names half_width for nonfinite or negative input.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_rectangular.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func TypeBRectangular[T Float](halfWidth T) (T, error) { return typeBWidth(halfWidth, 3) }
 
 // TypeBTriangular returns a/sqrt(6) in the half-width's unit. InvalidInputError names half_width for nonfinite or negative input.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_triangular.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func TypeBTriangular[T Float](halfWidth T) (T, error) { return typeBWidth(halfWidth, 6) }
 
 // TypeBArcsine returns a/sqrt(2) in the half-width's unit. InvalidInputError names half_width for nonfinite or negative input.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_arcsine.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func TypeBArcsine[T Float](halfWidth T) (T, error) { return typeBWidth(halfWidth, 2) }
 
@@ -108,7 +108,7 @@ func typeBWidth[T Float](halfWidth, divisor T) (T, error) {
 // TypeBTrapezoidal returns a sqrt((1+beta^2)/6) in the half-width's unit. InvalidInputError names half_width, then beta (finite in [0,1]).
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_trapezoidal.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func TypeBTrapezoidal[T Float](halfWidth, beta T) (T, error) {
 	if err := checkAllNonNegative("half_width", []T{halfWidth}); err != nil {
@@ -123,7 +123,7 @@ func TypeBTrapezoidal[T Float](halfWidth, beta T) (T, error) {
 // TypeBCurvilinearTrapezoidal returns sqrt(a^2/3+d^2/9), in the widths' unit. InvalidInputError names half_width, then d (finite in [0,half_width]).
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/welch/fn.type_b_curvilinear_trapezoidal.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_b.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func TypeBCurvilinearTrapezoidal[T Float](halfWidth, d T) (T, error) {
 	if err := checkAllNonNegative("half_width", []T{halfWidth}); err != nil {

@@ -11,7 +11,7 @@ import (
 // and dimensionless n-1. All other fields have the observation unit; evaluation can fail.
 // SVERIF contract (generated): Contract: summary.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: summary.go; locator: declaration; read: direct.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 type TypeA[T Float] struct {
 	Mean, StandardDeviation, StandardUncertainty, DegreesOfFreedom T
@@ -21,7 +21,7 @@ type TypeA[T Float] struct {
 // all in the output unit. NewMcSummary reports invalid inputs or nonfinite results.
 // SVERIF contract (generated): Contract: summary.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: summary.go; locator: declaration; read: direct.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 type McSummary[T Float] struct {
 	Mean, StandardUncertainty, SymmetricLow, SymmetricHigh, ShortestLow, ShortestHigh T
@@ -31,7 +31,7 @@ type McSummary[T Float] struct {
 // all in the output unit. NewGumValidation reports domain or arithmetic errors.
 // SVERIF contract (generated): Contract: summary.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: summary.go; locator: declaration; read: direct.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 type Validation[T Float] struct {
 	DLow, DHigh, Delta T
@@ -43,7 +43,7 @@ type Validation[T Float] struct {
 // count or nonfinite entries; nonfinite arithmetic gives NoValueError.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_evaluation.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func TypeAEvaluation[T Float](values []T) (TypeA[T], error) {
 	n, err := observationCount("values", values)
@@ -57,7 +57,7 @@ func TypeAEvaluation[T Float](values []T) (TypeA[T], error) {
 // of the input units. InvalidInputError checks x then y; arithmetic can give NoValueError.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_covariance_of_means.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func TypeACovarianceOfMeans[T Float](x, y []T) (T, error) {
 	n, err := pairedCount(x, y)
@@ -79,7 +79,7 @@ func TypeACovarianceOfMeans[T Float](x, y []T) (T, error) {
 // InvalidInputError checks x then y; zero uncertainty or nonfinite results give NoValueError.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.type_a_correlation.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/type_a.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func TypeACorrelation[T Float](x, y []T) (T, error) {
 	n, err := pairedCount(x, y)
@@ -181,7 +181,7 @@ func summarySum[T Float](n int, term func(int) T) T {
 // nonfinite arithmetic gives NoValueError. Equal shortest widths choose the first.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_summary.html
 // Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/summary.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func NewMcSummary[T Float](values []T, p T) (McSummary[T], error) {
 	if err := checkAllFinite("values", values); err != nil {
@@ -230,7 +230,7 @@ func summaryCoverageCounts(m int, p float64) (coverCount, lowRank int, failure e
 // order; nonfinite differences give NoValueError. Digits must be in 1..6.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.gum_validation.html
 // Citation: Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the spec are in `spec/gum_validation.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func NewGumValidation[T Float](y, uExpanded, low, high, uMc T, significantDigits uint32) (Validation[T], error) {
 	for _, c := range []struct {
@@ -291,7 +291,7 @@ func multivariateShape[T Float](values []T, m int) (trials, cells int, failure e
 // nonfinite results give NoValueError. Values are row-major trials.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_multivariate_summary.html
 // Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/mc_multivariate.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func McMultivariateSummary[T Float](values []T, m int, estimate, covariance []T) error {
 	n, mm, err := multivariateShape(values, m)
@@ -399,7 +399,7 @@ func summaryDistance[T Float](row, estimate, lower []T, m int) (T, error) {
 // arithmetic give NoValueError. Scratch contents need not be initialized.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/summary/fn.mc_coverage_region_factor.html
 // Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/mc_multivariate.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func McCoverageRegionFactor[T Float](values []T, m int, estimate, covariance []T, p T, work []T) (T, error) {
 	n, mm, err := summaryRegionInputs(values, m, estimate, covariance, p, work)

@@ -68,9 +68,7 @@ def core_contract(name: str) -> str:
         for section in ("Citation", "Precision"):
             body = docs.split(f"# {section}\n", 1)[1]
             sections[section] = " ".join(body.split("\n# ", 1)[0].split())
-        link = (
-            f"https://docs.rs/ricemath-gum/latest/ricemath_gum/{module}/fn.{plain}.html"
-        )
+        link = f"https://docs.rs/ricemath-gum/latest/ricemath_gum/{module}/fn.{plain}.html"
         return (
             f"/* Contract: {name}\n"
             f" * Units/domain/validation/mutation: {link}\n"
@@ -88,9 +86,7 @@ def core_contract(name: str) -> str:
 def binding_contract(name: str) -> str:
     """Describe non-numerical ABI items and the units of their nested members."""
     if name.startswith("RM_GUM_"):
-        units = (
-            "Dimensionless status, tag, bit mask or maximum input count; exact integer."
-        )
+        units = "Dimensionless status, tag, bit mask or maximum input count; exact integer."
         domain = (
             "Use the declared value; no mutation or errors. Distribution "
             "tags select the parameter contract in the header preamble."
@@ -117,10 +113,7 @@ def binding_contract(name: str) -> str:
             "e; field/reason are NUL-terminated."
         )
     elif "mc_summary" in name:
-        units = (
-            "mean, standard_uncertainty and all interval endpoints have m"
-            "odel output units."
-        )
+        units = "mean, standard_uncertainty and all interval endpoints have model output units."
         domain = (
             "Returned on success; finite mean, nonnegative deviation, ord"
             "ered endpoints. Caller owns writable disjoint storage; numer"
@@ -289,17 +282,13 @@ class Generator:
                 ("scalar_triple"): set(range(4, 11)),
                 "slices_triple": {7, 9},
             }
-            if len(words) not in (
-                {2} if macro.startswith("extra_") else sizes[macro]
-            ) or not all(re.fullmatch(r"[\w:]+", word) for word in words):
+            if len(words) not in ({2} if macro.startswith("extra_") else sizes[macro]) or not all(
+                re.fullmatch(r"[\w:]+", word) for word in words
+            ):
                 self.fail("unparsed export invocation")
             result.append(f"/* {doc} */")
             for name, suffix in zip(words[:2], ("", "_f32"), strict=True):
-                result.append(
-                    self.function(
-                        name, self.expand(macro, args, words), returns, suffix
-                    )
-                )
+                result.append(self.function(name, self.expand(macro, args, words), returns, suffix))
         return result
 
     def expand(self, macro: str, args: str, words: list[str]) -> str:
@@ -330,9 +319,7 @@ class Generator:
     def function(self, name: str, args: str, returns: str, suffix: str) -> str:
         """Render a declaration and enforce the shared final detail argument."""
         fields = [field.strip() for field in args.split(",") if field.strip()]
-        params = (", ").join(self.declaration(field, suffix) for field in fields) or (
-            "void"
-        )
+        params = (", ").join(self.declaration(field, suffix) for field in fields) or ("void")
         return (
             (core_contract(name) or binding_contract(name))
             + self.declaration(f"{name}: {returns}", suffix)
@@ -343,8 +330,7 @@ class Generator:
         """Read the direct detail record and the three generic record invocations."""
         result = []
         pattern = (
-            'pub struct (RmGumErrorDetail) \\{(.*?)\\n\\}|^record! \\{.*?\\", '
-            "(\\w+),(.*?)\\n\\}"
+            'pub struct (RmGumErrorDetail) \\{(.*?)\\n\\}|^record! \\{.*?\\", (\\w+),(.*?)\\n\\}'
         )
         for match in re.finditer(pattern, self.source, re.DOTALL | re.MULTILINE):
             self.offset = match.start()
@@ -354,13 +340,10 @@ class Generator:
             for suffix in ("", "_f32") if generic else ("",):
                 name = self.ctype(generic or direct, suffix) + suffix
                 fields = " ".join(
-                    self.declaration(f, suffix) + ";"
-                    for f in body.split(",")
-                    if f.strip()
+                    self.declaration(f, suffix) + ";" for f in body.split(",") if f.strip()
                 )
                 result.append(
-                    binding_contract(name)
-                    + f"typedef struct {name} {{ {fields} }} {name};"
+                    binding_contract(name) + f"typedef struct {name} {{ {fields} }} {name};"
                 )
         if len(result) != 7:
             self.fail("unparsed ABI record")
@@ -371,27 +354,21 @@ class Generator:
         constants = []
         for match in re.finditer(r"^pub const RM_GUM_.*$", self.source, re.MULTILINE):
             self.offset = match.start()
-            parsed = re.fullmatch(
-                ("pub const (\\w+): (?:i32|u32|usize) = (\\d+);"), match[0]
-            )
+            parsed = re.fullmatch(("pub const (\\w+): (?:i32|u32|usize) = (\\d+);"), match[0])
             if parsed is None:
                 self.fail("unparsed constant")
             doc = self.source[: self.offset].splitlines()[-1].removeprefix("/// ")
             constants.append(
-                binding_contract(parsed[1])
-                + f"#define {parsed[1]} {parsed[2]} /* {doc} */"
+                binding_contract(parsed[1]) + f"#define {parsed[1]} {parsed[2]} /* {doc} */"
             )
         callbacks = []
         pattern = (
-            'pub type (RmGum\\w+)(<T>)?\\s*=\\s*Option<unsafe extern "C" fn\\'
-            "((.*?)\\) -> (\\w+)>;"
+            'pub type (RmGum\\w+)(<T>)?\\s*=\\s*Option<unsafe extern "C" fn\\((.*?)\\) -> (\\w+)>;'
         )
         for match in re.finditer(pattern, self.source, re.DOTALL):
             self.offset = match.start()
             for suffix in ("", "_f32") if match[2] else ("",):
-                params = (", ").join(
-                    self.declaration(f, suffix) for f in match[3].split(",")
-                )
+                params = (", ").join(self.declaration(f, suffix) for f in match[3].split(","))
                 name = self.ctype(match[1], suffix) + suffix
                 callbacks.append(
                     binding_contract(name)

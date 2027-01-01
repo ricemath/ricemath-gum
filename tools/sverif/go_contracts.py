@@ -70,15 +70,11 @@ def outputs() -> dict[Path, str]:
                 ),
             )
             contract = "Contract: " + contract.removeprefix("Contract: ")
-            example = (
-                "Example_sverifNumerical"
-                if name in contracts
-                else "Example_sverifHelpers"
-            )
+            example = "Example_sverifNumerical" if name in contracts else "Example_sverifHelpers"
             docs = [
                 "SVERIF contract (generated): " + contract,
                 citation,
-                "Precision: T arithmetic; Go math and Student t solver use float64, then round to T.",
+                "Precision: T arithmetic; Go math/Student t use float64, then round to T.",
                 f"Example: {example} in sverif_examples_test.go (float32 and float64).",
             ]
             return "".join("// " + line + "\n" for line in docs) + match[0]
@@ -101,10 +97,7 @@ def outputs() -> dict[Path, str]:
                     "Contract: docs/c-api.md and the enclosing Go signature; inpu"
                     "t/output units follow the model."
                 ),
-                (
-                    "Citation: project-defined callback adapter; locator: declara"
-                    "tion; read: direct."
-                ),
+                ("Citation: project-defined callback adapter; locator: declaration; read: direct."),
             ),
         )
         return (

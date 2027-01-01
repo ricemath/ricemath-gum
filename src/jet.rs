@@ -49,7 +49,6 @@ use core::ops::{Add, Div, Mul, Neg, Sub};
 pub struct Jet<T> {
     /// Coefficients in the order `1, s, t, s², st, t², s³, s²t, st², t³`.
     /// Contract: [`Jet`]; units/domain/mutation, [citation][Jet#citation], [precision][Jet#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::jet::Jet<f64>| record.coefficients;
     /// ```
@@ -233,70 +232,60 @@ impl<T: Float> Scalar<T> for Jet<T> {
 pub struct Derivatives<T> {
     /// The model value.
     /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.value;
     /// ```
     pub value: T,
     /// First derivative in input `i`.
     /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_i;
     /// ```
     pub d_i: T,
     /// First derivative in input `j`.
     /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_j;
     /// ```
     pub d_j: T,
     /// Second derivative in input `i`.
     /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_ii;
     /// ```
     pub d_ii: T,
     /// Mixed second derivative.
     /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_ij;
     /// ```
     pub d_ij: T,
     /// Second derivative in input `j`.
     /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_jj;
     /// ```
     pub d_jj: T,
     /// Third derivative in input `i`.
     /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_iii;
     /// ```
     pub d_iii: T,
     /// Third derivative, twice in `i` and once in `j`.
     /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_iij;
     /// ```
     pub d_iij: T,
     /// Third derivative, once in `i` and twice in `j`.
     /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_ijj;
     /// ```
     pub d_ijj: T,
     /// Third derivative in input `j`.
     /// Contract: [`Derivatives`]; units/domain/mutation, [citation][Derivatives#citation], [precision][Derivatives#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::jet::Derivatives<f64>| record.d_jjj;
     /// ```

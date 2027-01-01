@@ -42,7 +42,7 @@ func checkRegionM(m uint32) error {
 // names p outside finite (0,1), then beta outside finite [0,1].
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_trapezoidal.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func CoverageFactorTrapezoidal[T Float](p, beta T) (T, error) {
 	if err := checkCoverageP(p); err != nil {
@@ -67,7 +67,7 @@ func CoverageFactorTrapezoidal[T Float](p, beta T) (T, error) {
 // InvalidInputError names negative or NaN k, then beta outside finite [0,1].
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability_trapezoidal.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func CoverageProbabilityTrapezoidal[T Float](k, beta T) (T, error) {
 	if err := checkCoverageK(k); err != nil {
@@ -90,7 +90,7 @@ func CoverageProbabilityTrapezoidal[T Float](k, beta T) (T, error) {
 // InvalidInputError names p when it is nonfinite or outside (0,1).
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor_arcsine.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage_shapes.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func CoverageFactorArcsine[T Float](p T) (T, error) {
 	if err := checkCoverageP(p); err != nil {
@@ -104,7 +104,7 @@ func CoverageFactorArcsine[T Float](p T) (T, error) {
 // quantile NoValueError and NoConvergenceError propagate unchanged.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_factor.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func CoverageFactor[T Float](p, nu T) (T, error) {
 	if err := checkCoverageP(p); err != nil {
@@ -132,7 +132,7 @@ func CoverageFactor[T Float](p, nu T) (T, error) {
 // Quantile errors propagate; a nonfinite product gives NoValueError.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.expanded_uncertainty.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func ExpandedUncertainty[T Float](uc, p, nu T) (T, error) {
 	if !isFinite(uc) || uc < 0 {
@@ -150,7 +150,7 @@ func ExpandedUncertainty[T Float](uc, p, nu T) (T, error) {
 // NoConvergenceError and NoValueError propagate from the distribution calculation.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_probability.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/coverage.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func CoverageProbability[T Float](k, nu T) (T, error) {
 	if err := checkCoverageK(k); err != nil {
@@ -195,7 +195,7 @@ func regionTail[T Float](h T, m uint32) T {
 // Infinite k gives 1; nonfinite computed results give NoValueError.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_probability.html
 // Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/coverage_region.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func CoverageRegionProbability[T Float](k T, m uint32) (T, error) {
 	if err := checkCoverageK(k); err != nil {
@@ -218,7 +218,7 @@ func CoverageRegionProbability[T Float](k T, m uint32) (T, error) {
 // NoConvergenceError denotes bracket or iteration failure; NoValueError denotes overflow.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/coverage/fn.coverage_region_factor.html
 // Citation: Source: JCGM 102:2011 (GUM Supplement 2); locator: missing; read: none. The citations of the spec are in `spec/coverage_region.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func CoverageRegionFactor[T Float](p T, m uint32) (T, error) {
 	if err := checkCoverageP(p); err != nil {

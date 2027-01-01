@@ -63,14 +63,12 @@ use crate::{Float, Model, Scalar};
 pub struct Dual<T> {
     /// The value of the expression.
     /// Contract: [`Dual`]; units/domain/mutation, [citation][Dual#citation], [precision][Dual#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::dual::Dual<f64>| record.value;
     /// ```
     pub value: T,
     /// The derivative of the expression.
     /// Contract: [`Dual`]; units/domain/mutation, [citation][Dual#citation], [precision][Dual#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::dual::Dual<f64>| record.derivative;
     /// ```

@@ -70,35 +70,30 @@ use crate::{Error, Float, Model};
 pub struct Budget<T> {
     /// The model estimate at the input estimates.
     /// Contract: [`Budget`]; units/domain/mutation, [citation][Budget#citation], [precision][Budget#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::budget::Budget<f64>| record.y;
     /// ```
     pub y: T,
     /// The combined standard uncertainty, in the unit of the output.
     /// Contract: [`Budget`]; units/domain/mutation, [citation][Budget#citation], [precision][Budget#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::budget::Budget<f64>| record.combined_standard_uncertainty;
     /// ```
     pub combined_standard_uncertainty: T,
     /// The effective degrees of freedom, or positive infinity for exact input uncertainties.
     /// Contract: [`Budget`]; units/domain/mutation, [citation][Budget#citation], [precision][Budget#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::budget::Budget<f64>| record.effective_degrees_of_freedom;
     /// ```
     pub effective_degrees_of_freedom: T,
     /// The coverage factor for the requested probability.
     /// Contract: [`Budget`]; units/domain/mutation, [citation][Budget#citation], [precision][Budget#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::budget::Budget<f64>| record.coverage_factor;
     /// ```
     pub coverage_factor: T,
     /// The product of the coverage factor and the combined standard uncertainty.
     /// Contract: [`Budget`]; units/domain/mutation, [citation][Budget#citation], [precision][Budget#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::budget::Budget<f64>| record.expanded_uncertainty;
     /// ```

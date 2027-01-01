@@ -5,7 +5,7 @@ import "math"
 // Budget holds y=f(x), uc, nu_eff, k and U=k uc. Y, uc and U have output units; nu_eff and k are dimensionless. UncertaintyBudget reports calculation errors.
 // SVERIF contract (generated): Contract: budget.go enclosing type and member descriptions; units follow that type.
 // Citation: project-defined API/algebra; source: budget.go; locator: declaration; read: direct.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifHelpers in sverif_examples_test.go (float32 and float64).
 type Budget[T Float] struct {
 	Y, CombinedStandardUncertainty, EffectiveDegreesOfFreedom, CoverageFactor, ExpandedUncertainty T
@@ -14,7 +14,7 @@ type Budget[T Float] struct {
 // UncertaintyBudget evaluates y=f(x), uc, Welch nu_eff, k and U=k uc, writing dy/dx to c. Y, uc and U have output units; r and nu are dimensionless. Nil r selects independence. InvalidInputError names x, work, c, u, nu, p, then r; finite nu with r is invalid. NoValueError reports nonfinite model/results or zero uc with finite nu; NoConvergenceError reports quantile failure.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_budget.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/budget.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func UncertaintyBudget[T Float](model Model[Dual[T]], x, u, nu, r []T, p T, work []Dual[T], c []T) (Budget[T], error) {
 	var b Budget[T]
@@ -65,7 +65,7 @@ func UncertaintyBudget[T Float](model Model[Dual[T]], x, u, nu, r []T, p T, work
 // UncertaintyContributions writes |c[i]| u[i] and returns uc=sqrt(sum (c u)^2), in output units. InvalidInputError names c, u, then out; NoValueError reports nonfinite contributions/results.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.uncertainty_contributions.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func UncertaintyContributions[T Float](c, u, out []T) (T, error) {
 	if err := checkContributions(c, u, out); err != nil {
@@ -84,7 +84,7 @@ func UncertaintyContributions[T Float](c, u, out []T) (T, error) {
 // ContributionShares writes (|c[i]|u[i]/m)^2 / sum (|c|u/m)^2, dimensionless, and returns uc in output units. InvalidInputError names c, u, then out; NoValueError reports zero uc or nonfinite contributions/results.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.contribution_shares.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func ContributionShares[T Float](c, u, out []T) (T, error) {
 	if err := checkContributions(c, u, out); err != nil {
@@ -122,7 +122,7 @@ func checkContributions[T Float](c, u, out []T) error {
 // RelativeUncertaintyPowerModel returns sqrt(sum (p[i] u[i]/x[i])^2), dimensionless. For Y=constant product X^p, x and u share input units. InvalidInputError names p, x, then u; x must be nonzero. NoValueError reports nonfinite terms/results.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/budget/fn.relative_uncertainty_power_model.html
 // Citation: Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in `spec/contributions.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func RelativeUncertaintyPowerModel[T Float](p, x, u []T) (T, error) {
 	if err := firstInputError(checkNotEmpty("p", p), checkAllFinite("p", p), checkLen("x", x, len(p)), checkAllFinite("x", x)); err != nil {

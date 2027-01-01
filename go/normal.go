@@ -6,7 +6,7 @@ import "math"
 // Infinities give 0 or 1; NaN gives InvalidInputError named z.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_cdf.html
 // Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func NormalCdf[T Float](z T) (T, error) {
 	if isNaN(z) {
@@ -20,7 +20,7 @@ func NormalCdf[T Float](z T) (T, error) {
 // InvalidInputError named p; exhausting 100 steps gives NoConvergenceError.
 // SVERIF contract (generated): Contract: Units/domain/validation/mutation: https://docs.rs/ricemath-gum/latest/ricemath_gum/normal/fn.normal_quantile.html
 // Citation: Source: the normal distribution, as the statistics textbooks give it; locator: missing; read: none. The citations of the spec are in `spec/normal.yaml`.
-// Precision: T arithmetic; Go math and Student t solver use float64, then round to T.
+// Precision: T arithmetic; Go math/Student t use float64, then round to T.
 // Example: Example_sverifNumerical in sverif_examples_test.go (float32 and float64).
 func NormalQuantile[T Float](p T) (T, error) {
 	if !isFinite(p) || p <= 0 || p >= 1 {

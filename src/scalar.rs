@@ -69,14 +69,12 @@ pub trait Scalar<T: Float>:
     /// A constant: its derivatives are 0.
     #[must_use]
     /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Scalar<f64>>::constant;
     /// ```
     fn constant(v: T) -> Self;
     /// The value (the derivatives are dropped).
     /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Scalar<f64>>::value;
     /// ```
@@ -84,7 +82,6 @@ pub trait Scalar<T: Float>:
     /// The square root.
     #[must_use]
     /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Scalar<f64>>::sqrt;
     /// ```
@@ -92,7 +89,6 @@ pub trait Scalar<T: Float>:
     /// `e` raised to the power `self`.
     #[must_use]
     /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Scalar<f64>>::exp;
     /// ```
@@ -100,7 +96,6 @@ pub trait Scalar<T: Float>:
     /// The natural logarithm.
     #[must_use]
     /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Scalar<f64>>::ln;
     /// ```
@@ -108,7 +103,6 @@ pub trait Scalar<T: Float>:
     /// The sine.
     #[must_use]
     /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Scalar<f64>>::sin;
     /// ```
@@ -116,7 +110,6 @@ pub trait Scalar<T: Float>:
     /// The cosine.
     #[must_use]
     /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Scalar<f64>>::cos;
     /// ```
@@ -124,7 +117,6 @@ pub trait Scalar<T: Float>:
     /// `self` raised to the integer power `n`.
     #[must_use]
     /// Contract: [`Scalar`]; units/domain/mutation, [citation][Scalar#citation], [precision][Scalar#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Scalar<f64>>::powi;
     /// ```
@@ -199,7 +191,6 @@ impl<T: Float> Scalar<T> for T {
 pub trait Model<T: Float> {
     /// The output of the model at the inputs `x`.
     /// Contract: [`Model`]; units/domain/mutation, [citation][Model#citation], [precision][Model#precision].
-    /// # Examples
     /// ```
     /// use ricemath_gum::{Float, Model, Scalar};
     /// struct Identity;

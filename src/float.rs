@@ -121,14 +121,12 @@ pub trait Float:
     /// The value nearest to `v`.
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::from_f64;
     /// ```
     fn from_f64(v: f64) -> Self;
     /// The value as `f64` (exact).
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::to_f64;
     /// ```
@@ -136,7 +134,6 @@ pub trait Float:
     /// The value nearest to the integer `n` (exact for `f64`; exact for `f32` up to `2^24`).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::from_u32;
     /// ```
@@ -144,7 +141,6 @@ pub trait Float:
     /// The absolute value (libm).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::abs;
     /// ```
@@ -152,7 +148,6 @@ pub trait Float:
     /// The smaller of two values (`other` when `self` is NaN).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::min;
     /// ```
@@ -160,7 +155,6 @@ pub trait Float:
     /// The larger of two values (`other` when `self` is NaN).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::max;
     /// ```
@@ -168,7 +162,6 @@ pub trait Float:
     /// The largest integer value not above `self` (libm).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::floor;
     /// ```
@@ -176,7 +169,6 @@ pub trait Float:
     /// The square root (libm).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::sqrt;
     /// ```
@@ -184,7 +176,6 @@ pub trait Float:
     /// `e` raised to the power `self` (libm).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::exp;
     /// ```
@@ -192,7 +183,6 @@ pub trait Float:
     /// `exp(self) - 1`, exact also for small `self` (libm).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::exp_m1;
     /// ```
@@ -200,7 +190,6 @@ pub trait Float:
     /// The natural logarithm (libm).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::ln;
     /// ```
@@ -208,7 +197,6 @@ pub trait Float:
     /// `ln(1 + self)`, exact also for small `self` (libm).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::ln_1p;
     /// ```
@@ -216,7 +204,6 @@ pub trait Float:
     /// The sine (libm).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::sin;
     /// ```
@@ -224,7 +211,6 @@ pub trait Float:
     /// The cosine (libm).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::cos;
     /// ```
@@ -232,7 +218,6 @@ pub trait Float:
     /// `self` raised to the integer power `n` (libm `pow`).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::powi;
     /// ```
@@ -240,7 +225,6 @@ pub trait Float:
     /// `self` raised to the power `y` (libm `pow`).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::powf;
     /// ```
@@ -248,7 +232,6 @@ pub trait Float:
     /// The error function (libm).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::erf;
     /// ```
@@ -256,7 +239,6 @@ pub trait Float:
     /// The complementary error function `1 - erf(self)`, exact also for a large `self` (libm).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::erfc;
     /// ```
@@ -264,21 +246,18 @@ pub trait Float:
     /// The natural logarithm of the absolute value of the gamma function (libm).
     #[must_use]
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::ln_gamma;
     /// ```
     fn ln_gamma(self) -> Self;
     /// True for NaN.
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::is_nan;
     /// ```
     fn is_nan(self) -> bool;
     /// True when the value is neither infinite nor NaN.
     /// Contract: [`Float`]; units/domain/mutation, [citation][Float#citation], [precision][Float#precision].
-    /// # Examples
     /// ```
     /// let _ = <f64 as ricemath_gum::Float>::is_finite;
     /// ```

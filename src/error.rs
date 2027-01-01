@@ -33,7 +33,6 @@ pub enum Error {
     /// An input is not valid: NaN, infinite where a finite value is needed, outside its
     /// domain, or a slice of the wrong length.
     /// Contract: [`Error`]; units/domain/mutation, [citation][Error#citation], [precision][Error#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::Error| matches!(record, ricemath_gum::Error::InvalidInput { .. });
     /// ```
@@ -41,14 +40,12 @@ pub enum Error {
         /// The name of the argument, as in the signature (`"c"`, `"u"`, `"r"`, `"v"`, `"nu"`,
         /// `"p"`, `"x"`, ...).
         /// Contract: [`Error`]; units/domain/mutation, [citation][Error#citation], [precision][Error#precision].
-        /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::Error| { if let ricemath_gum::Error::InvalidInput { name, .. } = record { let _ = name; } };
         /// ```
         name: &'static str,
         /// What is wrong.
         /// Contract: [`Error`]; units/domain/mutation, [citation][Error#citation], [precision][Error#precision].
-        /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::Error| { if let ricemath_gum::Error::InvalidInput { reason, .. } = record { let _ = reason; } };
         /// ```
@@ -58,14 +55,12 @@ pub enum Error {
     /// result above the largest value of the type, or a correlation matrix that gives a
     /// negative variance).
     /// Contract: [`Error`]; units/domain/mutation, [citation][Error#citation], [precision][Error#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::Error| matches!(record, ricemath_gum::Error::NoValue { .. });
     /// ```
     NoValue {
         /// Why.
         /// Contract: [`Error`]; units/domain/mutation, [citation][Error#citation], [precision][Error#precision].
-        /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::Error| { if let ricemath_gum::Error::NoValue { reason, .. } = record { let _ = reason; } };
         /// ```
@@ -73,14 +68,12 @@ pub enum Error {
     },
     /// An iteration did not meet its stop rule within its step or trial limit.
     /// Contract: [`Error`]; units/domain/mutation, [citation][Error#citation], [precision][Error#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::Error| matches!(record, ricemath_gum::Error::NoConvergence { .. });
     /// ```
     NoConvergence {
         /// Which iteration.
         /// Contract: [`Error`]; units/domain/mutation, [citation][Error#citation], [precision][Error#precision].
-        /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::Error| { if let ricemath_gum::Error::NoConvergence { reason, .. } = record { let _ = reason; } };
         /// ```

@@ -49,28 +49,24 @@ use crate::float::Float;
 pub struct TypeA<T> {
     /// Arithmetic mean of the observations.
     /// Contract: [`TypeA`]; units/domain/mutation, [citation][TypeA#citation], [precision][TypeA#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::summary::TypeA<f64>| record.mean;
     /// ```
     pub mean: T,
     /// Unbiased sample standard deviation.
     /// Contract: [`TypeA`]; units/domain/mutation, [citation][TypeA#citation], [precision][TypeA#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::summary::TypeA<f64>| record.standard_deviation;
     /// ```
     pub standard_deviation: T,
     /// Standard deviation of the mean.
     /// Contract: [`TypeA`]; units/domain/mutation, [citation][TypeA#citation], [precision][TypeA#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::summary::TypeA<f64>| record.standard_uncertainty;
     /// ```
     pub standard_uncertainty: T,
     /// Number of observations minus one, dimensionless.
     /// Contract: [`TypeA`]; units/domain/mutation, [citation][TypeA#citation], [precision][TypeA#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::summary::TypeA<f64>| record.degrees_of_freedom;
     /// ```
@@ -236,42 +232,36 @@ fn covariance_of_means<T: Float>(x: &[T], y: &[T], mx: T, my: T, n: u32) -> Resu
 pub struct McSummary<T> {
     /// The arithmetic mean of the model values (the estimate).
     /// Contract: [`McSummary`]; units/domain/mutation, [citation][McSummary#citation], [precision][McSummary#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::summary::McSummary<f64>| record.mean;
     /// ```
     pub mean: T,
     /// The standard uncertainty, the square root of the unbiased sample variance.
     /// Contract: [`McSummary`]; units/domain/mutation, [citation][McSummary#citation], [precision][McSummary#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::summary::McSummary<f64>| record.standard_uncertainty;
     /// ```
     pub standard_uncertainty: T,
     /// The low end of the probabilistically symmetric coverage interval.
     /// Contract: [`McSummary`]; units/domain/mutation, [citation][McSummary#citation], [precision][McSummary#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::summary::McSummary<f64>| record.symmetric_low;
     /// ```
     pub symmetric_low: T,
     /// The high end of the probabilistically symmetric coverage interval.
     /// Contract: [`McSummary`]; units/domain/mutation, [citation][McSummary#citation], [precision][McSummary#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::summary::McSummary<f64>| record.symmetric_high;
     /// ```
     pub symmetric_high: T,
     /// The low end of the shortest coverage interval.
     /// Contract: [`McSummary`]; units/domain/mutation, [citation][McSummary#citation], [precision][McSummary#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::summary::McSummary<f64>| record.shortest_low;
     /// ```
     pub shortest_low: T,
     /// The high end of the shortest coverage interval.
     /// Contract: [`McSummary`]; units/domain/mutation, [citation][McSummary#citation], [precision][McSummary#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::summary::McSummary<f64>| record.shortest_high;
     /// ```
@@ -387,28 +377,24 @@ pub fn mc_summary<T: Float>(values: &mut [T], p: T) -> Result<McSummary<T>, Erro
 pub struct GumValidation<T> {
     /// `|y - U - low|`, the difference of the low ends.
     /// Contract: [`GumValidation`]; units/domain/mutation, [citation][GumValidation#citation], [precision][GumValidation#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::summary::GumValidation<f64>| record.d_low;
     /// ```
     pub d_low: T,
     /// `|y + U - high|`, the difference of the high ends.
     /// Contract: [`GumValidation`]; units/domain/mutation, [citation][GumValidation#citation], [precision][GumValidation#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::summary::GumValidation<f64>| record.d_high;
     /// ```
     pub d_high: T,
     /// The numerical tolerance of the Monte Carlo standard uncertainty.
     /// Contract: [`GumValidation`]; units/domain/mutation, [citation][GumValidation#citation], [precision][GumValidation#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::summary::GumValidation<f64>| record.delta;
     /// ```
     pub delta: T,
     /// True when both differences are at most `delta`.
     /// Contract: [`GumValidation`]; units/domain/mutation, [citation][GumValidation#citation], [precision][GumValidation#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::summary::GumValidation<f64>| record.passed;
     /// ```

@@ -45,21 +45,18 @@ const LANES: usize = 64;
 pub enum BatchError {
     /// The input and the output slice have different lengths. Nothing is written.
     /// Contract: [`BatchError`]; units/domain/mutation, [citation][BatchError#citation], [precision][BatchError#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::batch::BatchError| matches!(record, ricemath_gum::batch::BatchError::LengthMismatch { .. });
     /// ```
     LengthMismatch {
         /// The length of the input slice.
         /// Contract: [`BatchError`]; units/domain/mutation, [citation][BatchError#citation], [precision][BatchError#precision].
-        /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::batch::BatchError| { if let ricemath_gum::batch::BatchError::LengthMismatch { input, .. } = record { let _ = input; } };
         /// ```
         input: usize,
         /// The length of the output slice.
         /// Contract: [`BatchError`]; units/domain/mutation, [citation][BatchError#citation], [precision][BatchError#precision].
-        /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::batch::BatchError| { if let ricemath_gum::batch::BatchError::LengthMismatch { output, .. } = record { let _ = output; } };
         /// ```
@@ -67,21 +64,18 @@ pub enum BatchError {
     },
     /// A lane has an input that its scalar function rejects. The lanes before it are written.
     /// Contract: [`BatchError`]; units/domain/mutation, [citation][BatchError#citation], [precision][BatchError#precision].
-    /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::batch::BatchError| matches!(record, ricemath_gum::batch::BatchError::Lane { .. });
     /// ```
     Lane {
         /// The index of the first failing lane.
         /// Contract: [`BatchError`]; units/domain/mutation, [citation][BatchError#citation], [precision][BatchError#precision].
-        /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::batch::BatchError| { if let ricemath_gum::batch::BatchError::Lane { index, .. } = record { let _ = index; } };
         /// ```
         index: usize,
         /// The error of the scalar function for that lane.
         /// Contract: [`BatchError`]; units/domain/mutation, [citation][BatchError#citation], [precision][BatchError#precision].
-        /// # Examples
         /// ```
         /// let _ = |record: &ricemath_gum::batch::BatchError| { if let ricemath_gum::batch::BatchError::Lane { error, .. } = record { let _ = error; } };
         /// ```
