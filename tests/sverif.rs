@@ -2802,7 +2802,7 @@ fn public_type_contract_sections() {
         };
         let prefix = ["struct", "enum", "trait"]
             .into_iter()
-            .find_map(|kind| source.split_once(&format!("pub {kind} {name}")))
+            .find_map(|kind| source.split_once(&format!("\npub {kind} {name}")))
             .unwrap()
             .0;
         let docs: Vec<_> = prefix
@@ -2831,7 +2831,7 @@ fn deterministic_argument_matrix_both_types() {
         for function in FUNCTIONS.into_iter().chain(DETERMINISTIC) {
             let line = table()
                 .lines()
-                .find(|line| line.split(':').next() == Some(function))
+                .find(|line| line.split('\t').next().unwrap().split(':').next() == Some(function))
                 .unwrap();
             let cells: Vec<_> = line.split('\t').collect();
             let original = groups::<T>(cells[1]);
