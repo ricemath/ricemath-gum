@@ -99,6 +99,17 @@ The library has two routes to an uncertainty. Pick one, or use both and compare.
 
 ![Two bell curves, normal and Student t with 10 degrees of freedom, with their 95 percent coverage factors 1.960 and 2.228](../images/gum-coverage.svg)
 
+**Number types.** Each function `name` takes `f64`. For `f32`, call the same function with `f32` values: it rounds one time, at the end of the calculation. A `name_u` form takes measured numbers; this release has none, and the list gives the reason for each missing form. A `name_ratio` form takes integers and exact ratios such as `(1, 3)`. When the list gives a formula of `+ - * /` and whole powers, the ratio result is exact and is a `Fraction`; otherwise it is the `f64` result. A 64-bit integer that `f64` cannot hold (above 2^53) is an error.
+
+Examples, with their output:
+
+- `normal_cdf(1.0_f64)` gives `Ok(0.841344746068543)`.
+- `normal_cdf(1.0_f32)` gives `Ok(0.8413447)`.
+- `normal_cdf_ratio((1, 3))` gives `Ok(0.6305586598182363)`.
+- `z_score_ratio(7_i32, 1_u32, 4_i64)` gives `Ok(Fraction { num: 3, den: 2 })`, which is exact.
+
+The list of all forms is in `docs/number-forms.tsv`.
+
 ## Combine uncertainties
 
 ### combined_standard_uncertainty
