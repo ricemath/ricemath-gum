@@ -2753,3 +2753,29 @@ fn correlation_signed_zero_both_types() {
     check::<f64>();
     check::<f32>();
 }
+
+/// Given public records and traits, when their local docs are read, then contracts and examples exist.
+#[test]
+fn public_type_contract_sections() {
+    for (file, name) in [
+        ("src/budget.rs", "Budget"), ("src/dual.rs", "Dual"),
+        ("src/jet.rs", "Jet"), ("src/jet.rs", "Derivatives"),
+        ("src/summary.rs", "TypeA"), ("src/summary.rs", "McSummary"),
+        ("src/summary.rs", "GumValidation"), ("src/monte_carlo.rs", "McResult"),
+        ("src/sampling.rs", "Distribution"), ("src/sampling.rs", "RandomSource"),
+        ("src/scalar.rs", "Scalar"), ("src/scalar.rs", "Model"),
+        ("src/float.rs", "Float"), ("src/error.rs", "Error"),
+        ("src/batch.rs", "BatchError"),
+    ] {
+        let Some(source) = repository_file(file) else { return; };
+        let prefix = ["struct", "enum", "trait"].into_iter()
+            .find_map(|kind| source.split_once(&format!("pub {kind} {name}")))
+            .unwrap().0;
+        let docs: Vec<_> = prefix.lines().rev()
+            .take_while(|line| line.starts_with("///") || line.starts_with("#[") || line.starts_with("    +") || line.is_empty())
+            .collect();
+        for section in ["# Units", "# Domain", "# Examples"] {
+            assert!(docs.iter().any(|line| line.contains(section)), "{name}: missing {section}");
+        }
+    }
+}
