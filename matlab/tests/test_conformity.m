@@ -142,3 +142,14 @@ end
 %! % Given the withdrawn score_class, When called, Then it returns an error and no value.
 %! [value, err] = ricemath.gum.score_class(1, 9);
 %! assert(isempty(value) && ~isempty(err));
+
+%!test
+%! % Given a plain C and MATLAB function, When forms are checked, Then they may be omitted.
+%! for suffix = {'_f32', '_ratio', '_i64'}
+%!     name = ['normal_cdf' suffix{1}];
+%!     assert(is_number_form(name, {'normal_cdf'}, {'normal_cdf'}));
+%!     assert(~is_number_form(name, {}, {'normal_cdf'}));
+%!     assert(~is_number_form(name, {'normal_cdf'}, {}));
+%! end
+%! assert(~is_number_form('normal_cdf_other', {'normal_cdf'}, {'normal_cdf'}));
+%! assert(~is_number_form('normal_cdf', {'normal_cdf'}, {'normal_cdf'}));
