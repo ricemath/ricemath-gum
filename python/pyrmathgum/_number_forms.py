@@ -2,79 +2,602 @@
 """Number forms supported by the present Python and C bindings."""
 
 FORMS = {
-    "uncertainty_budget": (("p",), ("x", "u", "nu", "r"), "-", 1),
-    "uncertainty_contributions": ((), ("c", "u"), "-", 1),
-    "contribution_shares": ((), ("c", "u"), "-", 1),
-    "relative_uncertainty_power_model": ((), ("p", "x", "u"), "-", 1),
-    "combined_standard_uncertainty": ((), ("c", "u"), "-", 1),
-    "combined_standard_uncertainty_correlated": ((), ("c", "u", "r"), "-", 1),
-    "combined_standard_uncertainty_covariance": ((), ("c", "v"), "-", 1),
-    "output_covariance": ((), ("c", "v"), "-", 1),
-    "output_correlation": ((), ("u_y",), "-", 1),
-    "en_number": (("x", "expanded_u_x", "x_ref", "expanded_u_ref"), (), "rounded", 1),
-    "zeta_score": (("x", "u_x", "x_ref", "u_ref"), (), "rounded", 1),
-    "z_score": (("x", "assigned", "sigma_pt"), (), "exact", 1),
-    "z_prime_score": (("x", "assigned", "sigma_pt", "u_assigned"), (), "rounded", 1),
-    "degree_of_equivalence": (("x", "u_x", "x_ref", "u_ref", "covariance"), (), "rounded", 3),
-    "pairwise_degree_of_equivalence": (("x_i", "u_i", "x_j", "u_j"), (), "rounded", 3),
-    "degree_of_equivalence_to_weighted_mean": ((), ("values", "uncertainties"), "-", 1),
-    "consistency_chi_square": ((), ("values", "uncertainties"), "-", 1),
-    "consensus_dersimonian_laird": ((), ("values", "uncertainties"), "-", 1),
-    "consensus_mandel_paule": ((), ("values", "uncertainties"), "-", 1),
-    "conformity_probability": (("y", "u", "nu", "lower", "upper"), (), "rounded", 1),
-    "nonconformance_probability": (("y", "u", "nu", "lower", "upper"), (), "rounded", 1),
-    "acceptance_limits": (("lower", "upper", "u", "min_probability"), (), "rounded", 2),
-    "guard_band_simple": (("expanded_uncertainty", "multiplier"), (), "exact", 1),
-    "acceptance_limits_guarded": (("lower", "upper", "w"), (), "rounded", 2),
-    "decision": (("y", "u", "lower", "upper", "parameter"), (), "-", 1),
-    "measurement_capability_index": (("lower", "upper", "u"), (), "exact", 1),
-    "test_uncertainty_ratio": (("lower", "upper", "expanded_uncertainty"), (), "exact", 1),
+    "uncertainty_budget": (
+        (
+            "p",
+        ),
+        (
+            "x",
+            "u",
+            "nu",
+            "r",
+        ),
+        "-",
+        1,
+    ),
+    "uncertainty_contributions": (
+        (),
+        (
+            "c",
+            "u",
+        ),
+        "-",
+        1,
+    ),
+    "contribution_shares": (
+        (),
+        (
+            "c",
+            "u",
+        ),
+        "-",
+        1,
+    ),
+    "relative_uncertainty_power_model": (
+        (),
+        (
+            "p",
+            "x",
+            "u",
+        ),
+        "-",
+        1,
+    ),
+    "combined_standard_uncertainty": (
+        (),
+        (
+            "c",
+            "u",
+        ),
+        "-",
+        1,
+    ),
+    "combined_standard_uncertainty_correlated": (
+        (),
+        (
+            "c",
+            "u",
+            "r",
+        ),
+        "-",
+        1,
+    ),
+    "combined_standard_uncertainty_covariance": (
+        (),
+        (
+            "c",
+            "v",
+        ),
+        "-",
+        1,
+    ),
+    "output_covariance": (
+        (),
+        (
+            "c",
+            "v",
+        ),
+        "-",
+        1,
+    ),
+    "output_correlation": (
+        (),
+        (
+            "u_y",
+        ),
+        "-",
+        1,
+    ),
+    "en_number": (
+        (
+            "x",
+            "expanded_u_x",
+            "x_ref",
+            "expanded_u_ref",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "zeta_score": (
+        (
+            "x",
+            "u_x",
+            "x_ref",
+            "u_ref",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "z_score": (
+        (
+            "x",
+            "assigned",
+            "sigma_pt",
+        ),
+        (),
+        "exact",
+        1,
+    ),
+    "z_prime_score": (
+        (
+            "x",
+            "assigned",
+            "sigma_pt",
+            "u_assigned",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "degree_of_equivalence": (
+        (
+            "x",
+            "u_x",
+            "x_ref",
+            "u_ref",
+            "covariance",
+        ),
+        (),
+        "rounded",
+        3,
+    ),
+    "pairwise_degree_of_equivalence": (
+        (
+            "x_i",
+            "u_i",
+            "x_j",
+            "u_j",
+        ),
+        (),
+        "rounded",
+        3,
+    ),
+    "degree_of_equivalence_to_weighted_mean": (
+        (),
+        (
+            "values",
+            "uncertainties",
+        ),
+        "-",
+        1,
+    ),
+    "consistency_chi_square": (
+        (),
+        (
+            "values",
+            "uncertainties",
+        ),
+        "-",
+        1,
+    ),
+    "consensus_dersimonian_laird": (
+        (),
+        (
+            "values",
+            "uncertainties",
+        ),
+        "-",
+        1,
+    ),
+    "consensus_mandel_paule": (
+        (),
+        (
+            "values",
+            "uncertainties",
+        ),
+        "-",
+        1,
+    ),
+    "conformity_probability": (
+        (
+            "y",
+            "u",
+            "nu",
+            "lower",
+            "upper",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "nonconformance_probability": (
+        (
+            "y",
+            "u",
+            "nu",
+            "lower",
+            "upper",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "acceptance_limits": (
+        (
+            "lower",
+            "upper",
+            "u",
+            "min_probability",
+        ),
+        (),
+        "rounded",
+        2,
+    ),
+    "guard_band_simple": (
+        (
+            "expanded_uncertainty",
+            "multiplier",
+        ),
+        (),
+        "exact",
+        1,
+    ),
+    "acceptance_limits_guarded": (
+        (
+            "lower",
+            "upper",
+            "w",
+        ),
+        (),
+        "rounded",
+        2,
+    ),
+    "decision": (
+        (
+            "y",
+            "u",
+            "lower",
+            "upper",
+            "parameter",
+        ),
+        (),
+        "-",
+        1,
+    ),
+    "measurement_capability_index": (
+        (
+            "lower",
+            "upper",
+            "u",
+        ),
+        (),
+        "exact",
+        1,
+    ),
+    "test_uncertainty_ratio": (
+        (
+            "lower",
+            "upper",
+            "expanded_uncertainty",
+        ),
+        (),
+        "exact",
+        1,
+    ),
     "consumer_risk": (
-        ("y0", "u0", "lower", "upper", "a_lower", "a_upper", "u_m"),
+        (
+            "y0",
+            "u0",
+            "lower",
+            "upper",
+            "a_lower",
+            "a_upper",
+            "u_m",
+        ),
         (),
         "rounded",
         1,
     ),
     "producer_risk": (
-        ("y0", "u0", "lower", "upper", "a_lower", "a_upper", "u_m"),
+        (
+            "y0",
+            "u0",
+            "lower",
+            "upper",
+            "a_lower",
+            "a_upper",
+            "u_m",
+        ),
         (),
         "rounded",
         1,
     ),
-    "coverage_factor_trapezoidal": (("p", "beta"), (), "rounded", 1),
-    "coverage_probability_trapezoidal": (("k", "beta"), (), "rounded", 1),
-    "coverage_factor_arcsine": (("p",), (), "rounded", 1),
-    "coverage_factor": (("p", "nu"), (), "rounded", 1),
-    "expanded_uncertainty": (("u_c", "p", "nu"), (), "rounded", 1),
-    "coverage_probability": (("k", "nu"), (), "rounded", 1),
-    "coverage_region_probability": (("k",), (), "rounded", 1),
-    "coverage_region_factor": (("p",), (), "rounded", 1),
-    "sensitivity_coefficients": ((), ("x",), "-", 1),
-    "mixed_derivatives": ((), ("x",), "-", 1),
-    "monte_carlo_fixed": (("p",), (), "-", 1),
-    "monte_carlo_fixed_correlated": (("p",), ("mean", "v"), "-", 1),
-    "monte_carlo_adaptive": (("p",), (), "-", 1),
-    "normal_cdf": (("z",), (), "rounded", 1),
-    "normal_quantile": (("p",), (), "rounded", 1),
-    "uniform_open": ((), (), "-", 1),
-    "sample": ((), (), "-", 1),
-    "second_order_standard_uncertainty": ((), ("x", "u"), "-", 1),
-    "student_t_cdf": (("t", "nu"), (), "rounded", 1),
-    "student_t_quantile": (("p", "nu"), (), "rounded", 1),
-    "type_a_evaluation": ((), ("values",), "-", 1),
-    "type_a_covariance_of_means": ((), ("x", "y"), "-", 1),
-    "type_a_correlation": ((), ("x", "y"), "-", 1),
-    "mc_summary": (("p",), (), "-", 1),
-    "gum_validation": (("y", "u_expanded", "low", "high", "u_mc"), (), "-", 1),
-    "mc_multivariate_summary": ((), ("values",), "-", 1),
-    "mc_coverage_region_factor": (("p",), ("values", "estimate", "covariance"), "-", 1),
-    "effective_degrees_of_freedom": ((), ("c", "u", "nu"), "-", 1),
-    "type_b_degrees_of_freedom": (("relative_uncertainty",), (), "rounded", 1),
-    "type_b_rectangular": (("half_width",), (), "rounded", 1),
-    "type_b_triangular": (("half_width",), (), "rounded", 1),
-    "type_b_arcsine": (("half_width",), (), "rounded", 1),
-    "type_b_trapezoidal": (("half_width", "beta"), (), "rounded", 1),
-    "type_b_curvilinear_trapezoidal": (("half_width", "d"), (), "rounded", 1),
+    "coverage_factor_trapezoidal": (
+        (
+            "p",
+            "beta",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "coverage_probability_trapezoidal": (
+        (
+            "k",
+            "beta",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "coverage_factor_arcsine": (
+        (
+            "p",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "coverage_factor": (
+        (
+            "p",
+            "nu",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "expanded_uncertainty": (
+        (
+            "u_c",
+            "p",
+            "nu",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "coverage_probability": (
+        (
+            "k",
+            "nu",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "coverage_region_probability": (
+        (
+            "k",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "coverage_region_factor": (
+        (
+            "p",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "sensitivity_coefficients": (
+        (),
+        (
+            "x",
+        ),
+        "-",
+        1,
+    ),
+    "mixed_derivatives": (
+        (),
+        (
+            "x",
+        ),
+        "-",
+        1,
+    ),
+    "monte_carlo_fixed": (
+        (
+            "p",
+        ),
+        (),
+        "-",
+        1,
+    ),
+    "monte_carlo_fixed_correlated": (
+        (
+            "p",
+        ),
+        (
+            "mean",
+            "v",
+        ),
+        "-",
+        1,
+    ),
+    "monte_carlo_adaptive": (
+        (
+            "p",
+        ),
+        (),
+        "-",
+        1,
+    ),
+    "normal_cdf": (
+        (
+            "z",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "normal_quantile": (
+        (
+            "p",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "uniform_open": (
+        (),
+        (),
+        "-",
+        1,
+    ),
+    "sample": (
+        (),
+        (),
+        "-",
+        1,
+    ),
+    "second_order_standard_uncertainty": (
+        (),
+        (
+            "x",
+            "u",
+        ),
+        "-",
+        1,
+    ),
+    "student_t_cdf": (
+        (
+            "t",
+            "nu",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "student_t_quantile": (
+        (
+            "p",
+            "nu",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "type_a_evaluation": (
+        (),
+        (
+            "values",
+        ),
+        "-",
+        1,
+    ),
+    "type_a_covariance_of_means": (
+        (),
+        (
+            "x",
+            "y",
+        ),
+        "-",
+        1,
+    ),
+    "type_a_correlation": (
+        (),
+        (
+            "x",
+            "y",
+        ),
+        "-",
+        1,
+    ),
+    "mc_summary": (
+        (
+            "p",
+        ),
+        (),
+        "-",
+        1,
+    ),
+    "gum_validation": (
+        (
+            "y",
+            "u_expanded",
+            "low",
+            "high",
+            "u_mc",
+        ),
+        (),
+        "-",
+        1,
+    ),
+    "mc_multivariate_summary": (
+        (),
+        (
+            "values",
+        ),
+        "-",
+        1,
+    ),
+    "mc_coverage_region_factor": (
+        (
+            "p",
+        ),
+        (
+            "values",
+            "estimate",
+            "covariance",
+        ),
+        "-",
+        1,
+    ),
+    "effective_degrees_of_freedom": (
+        (),
+        (
+            "c",
+            "u",
+            "nu",
+        ),
+        "-",
+        1,
+    ),
+    "type_b_degrees_of_freedom": (
+        (
+            "relative_uncertainty",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "type_b_rectangular": (
+        (
+            "half_width",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "type_b_triangular": (
+        (
+            "half_width",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "type_b_arcsine": (
+        (
+            "half_width",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "type_b_trapezoidal": (
+        (
+            "half_width",
+            "beta",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
+    "type_b_curvilinear_trapezoidal": (
+        (
+            "half_width",
+            "d",
+        ),
+        (),
+        "rounded",
+        1,
+    ),
 }
 
 C_NAMES = (

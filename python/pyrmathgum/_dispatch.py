@@ -53,13 +53,13 @@ def _exact_call(
     values: tuple,
     scalar: tuple[str, ...],
     mode: str,
-    count: int,
     *,
     parameters: tuple[str, ...],
 ) -> object:
     """Call the generated ratio C entry point and preserve exact results."""
     function = getattr(_native.LIB, f"rm_gum_{name}_ratio")
     types = [_Ratio if p in scalar else ctypes.c_uint32 for p in parameters]
+    count = FORMS[name][3]
     result = _Ratio if mode == "exact" else ctypes.c_double
     function.argtypes = [*types, ctypes.POINTER(result), ctypes.POINTER(_native.Detail)]
     function.restype = ctypes.c_int32
@@ -73,7 +73,7 @@ def _exact_call(
 
 def _wrapper(name: str, plain: Callable, narrow: Callable) -> Callable:
     """Build one wrapper from generated metadata and the original signature."""
-    scalar, arrays, mode, count = FORMS[name]
+    scalar, arrays, mode, _count = FORMS[name]
     signature = inspect.signature(plain)
     parameters = tuple(signature.parameters)
 
@@ -89,7 +89,7 @@ def _wrapper(name: str, plain: Callable, narrow: Callable) -> Callable:
         if inputs and all(_is_float32(v) for v in inputs):
             return narrow(*bound.args, **bound.kwargs)
         if mode != "-" and inputs and all(isinstance(v, (int, Fraction)) for v in inputs):
-            return _exact_call(name, bound.args, scalar, mode, count, parameters=parameters)
+            return _exact_call(name, bound.args, scalar, mode, parameters=parameters)
         if any(isinstance(v, (int, Fraction)) for v in inputs):
             for p in scalar:
                 if bound.arguments[p] is not None:
