@@ -24,7 +24,7 @@ func (s *exampleSource) NextU64() uint64 {
 }
 
 // numericalTail demonstrates the remaining audited numerical exports.
-func numericalTail[T gum.Float](one, two, values []T, p T, plain gum.ModelFunc[gum.Plain[T]], rng *exampleSource) bool {
+func numericalTail[T gum.Float](one, values []T, p T, plain gum.ModelFunc[gum.Plain[T]], rng *exampleSource) bool {
 	exampleResult(gum.CoverageFactorTrapezoidal(p, T(0)))
 	exampleResult(gum.CoverageProbabilityTrapezoidal(T(1), T(0)))
 	exampleResult(gum.CoverageFactorArcsine(p))
@@ -89,7 +89,7 @@ func numericalExamples[T gum.Float]() bool {
 	if err := gum.OutputCorrelation(matrix, 1, c); err != nil {
 		panic(err)
 	}
-	tailOK := numericalTail(one, two, values, p, plain, rng)
+	tailOK := numericalTail(one, values, p, plain, rng)
 	return combined == 2 && uniform > 0 && uniform < 1 && summary.StandardUncertainty > 0 &&
 		fixed.StandardUncertainty > 0 && adaptive.Trials == 20000 && adaptive.Batches == 2 &&
 		y == 1 && derivatives.DI == 1 && budget.Y == 1 && tailOK
