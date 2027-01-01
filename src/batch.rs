@@ -26,7 +26,7 @@ const LANES: usize = 64;
 /// # Units
 /// Lengths and lane indices are dimensionless counts.
 /// # Domain
-/// Lengths and indices are usize values; error construction is unchecked. LengthMismatch
+/// Lengths and indices are usize values; error construction is unchecked. `LengthMismatch`
 /// is returned before any lane is written. Lane identifies the first rejected lane; earlier
 /// lanes have been written and its error retains the scalar field name and reason.
 /// # Examples

@@ -54,7 +54,6 @@ use crate::{Float, Model, Scalar};
 /// assert_eq!((x * x).derivative.to_bits(), 6.0_f64.to_bits());
 /// ```
 ///
-
 /// # Citation
 /// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
 /// `spec/dual.yaml`.

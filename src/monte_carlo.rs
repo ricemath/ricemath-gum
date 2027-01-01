@@ -79,7 +79,6 @@ use crate::{Error, Float, Model};
 /// assert_eq!(result.batches, 2);
 /// ```
 ///
-
 /// # Citation
 /// Source: JCGM 101:2008 (GUM Supplement 1); locator: missing; read: none. The citations of the
 /// spec are in `spec/monte_carlo.yaml`.

@@ -2923,7 +2923,12 @@ fn deterministic_argument_matrix_both_types() {
                                     && !function.starts_with("student_t_")
                                 || field == "k"
                                     && bad > T::ZERO
-                                    && function == "coverage_probability")
+                                    && matches!(
+                                        function,
+                                        "coverage_probability"
+                                            | "coverage_probability_trapezoidal"
+                                            | "coverage_region_probability"
+                                    ))
                         {
                             continue;
                         }

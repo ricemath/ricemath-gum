@@ -14,8 +14,8 @@ use crate::float::Float;
 /// Error names and reasons are text and have no measurement unit.
 /// # Domain
 /// All variants carry static text, without numerical parameters. Constructing an error
-/// performs no validation. InvalidInput names the first rejected field according to the
-/// called function contract; NoValue describes a result failure and NoConvergence an iteration limit.
+/// performs no validation. `InvalidInput` names the first rejected field according to the
+/// called function contract; `NoValue` describes a result failure and `NoConvergence` an iteration limit.
 /// # Examples
 /// ```
 /// let e = ricemath_gum::Error::InvalidInput { name: "p", reason: "outside domain" };

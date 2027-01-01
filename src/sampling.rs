@@ -77,7 +77,7 @@ use crate::{Error, Float};
 /// # Units
 /// Random words are dimensionless integers.
 /// # Domain
-/// Every u64 word is accepted, including zero and u64::MAX. Implementations supply
+/// Every u64 word is accepted, including zero and `u64::MAX`. Implementations supply
 /// uniformly distributed words for statistical use; this trait performs no validation and
 /// returns no errors. Calling `next_u64` can change the source state.
 /// # Examples
@@ -90,7 +90,6 @@ use crate::{Error, Float};
 /// assert_eq!(Words(0).next_u64(), 1);
 /// ```
 ///
-
 /// # Citation
 /// Source: none; this item is a design of the crate, with no published source; locator: missing;
 /// read: none. The citations of the spec are in `spec/sampling.yaml`.

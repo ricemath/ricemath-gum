@@ -61,7 +61,6 @@ use crate::{Error, Float, Model};
 /// assert_eq!(b.y.to_bits(), 2.0_f64.to_bits());
 /// ```
 ///
-
 /// # Citation
 /// Source: JCGM 100:2008 (GUM); locator: missing; read: none. The citations of the spec are in
 /// `spec/budget.yaml`.
