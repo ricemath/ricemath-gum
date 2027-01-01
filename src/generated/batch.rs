@@ -67,7 +67,7 @@ mod tests {
     #[test]
     fn type_b_rectangular_batch_forms() {
         let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(type_b_rectangular_batch_ratio(&[1_i64, 0_i64], &mut out_f64, &mut [0.0; 64]), super::super::type_b_rectangular_batch(&[1.0, 0.0], &mut out_f64));
+        assert_eq!(type_b_rectangular_batch_ratio(&[1_i64, 0_i64], &mut out_f64, &mut [0.0; 64]), Ok(super::super::type_b_rectangular_batch(&[1.0, 0.0], &mut out_f64)));
         let big = type_b_rectangular_batch_ratio(&[9_007_199_254_740_993_i64, 0_i64], &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("input")));
     }
@@ -75,7 +75,7 @@ mod tests {
     #[test]
     fn type_b_triangular_batch_forms() {
         let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(type_b_triangular_batch_ratio(&[1_i64, 0_i64], &mut out_f64, &mut [0.0; 64]), super::super::type_b_triangular_batch(&[1.0, 0.0], &mut out_f64));
+        assert_eq!(type_b_triangular_batch_ratio(&[1_i64, 0_i64], &mut out_f64, &mut [0.0; 64]), Ok(super::super::type_b_triangular_batch(&[1.0, 0.0], &mut out_f64)));
         let big = type_b_triangular_batch_ratio(&[9_007_199_254_740_993_i64, 0_i64], &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("input")));
     }
@@ -83,7 +83,7 @@ mod tests {
     #[test]
     fn type_b_arcsine_batch_forms() {
         let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(type_b_arcsine_batch_ratio(&[1_i64, 0_i64], &mut out_f64, &mut [0.0; 64]), super::super::type_b_arcsine_batch(&[1.0, 0.0], &mut out_f64));
+        assert_eq!(type_b_arcsine_batch_ratio(&[1_i64, 0_i64], &mut out_f64, &mut [0.0; 64]), Ok(super::super::type_b_arcsine_batch(&[1.0, 0.0], &mut out_f64)));
         let big = type_b_arcsine_batch_ratio(&[9_007_199_254_740_993_i64, 0_i64], &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("input")));
     }
@@ -91,7 +91,7 @@ mod tests {
     #[test]
     fn type_b_degrees_of_freedom_batch_forms() {
         let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(type_b_degrees_of_freedom_batch_ratio(&[1_i64, 0_i64], &mut out_f64, &mut [0.0; 64]), super::super::type_b_degrees_of_freedom_batch(&[1.0, 0.0], &mut out_f64));
+        assert_eq!(type_b_degrees_of_freedom_batch_ratio(&[1_i64, 0_i64], &mut out_f64, &mut [0.0; 64]), Ok(super::super::type_b_degrees_of_freedom_batch(&[1.0, 0.0], &mut out_f64)));
         let big = type_b_degrees_of_freedom_batch_ratio(&[9_007_199_254_740_993_i64, 0_i64], &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("input")));
     }
