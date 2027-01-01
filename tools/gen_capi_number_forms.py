@@ -192,6 +192,11 @@ def invalid_tests(
     for i, (_, kind) in enumerate(pairs):
         if kind != "double":
             continue
+        initial = "RmRatio { num: 0, den: 1 }" if exact else "[0.0_f64; 3]"
+        text += (
+            f"\n#[test]\n#[rustfmt::skip]\nfn {name}_invalid_{i}() {{\n"
+            f"    let mut out = {initial};\n"
+        )
         variants = [("ratio", ratioargs, "RmRatio { num: 1, den: 0 }")]
         if not exact:
             variants += [
@@ -205,6 +210,7 @@ def invalid_tests(
                 f"        assert_ne!(rm_gum_{name}_{suffix}("
                 f"{', '.join(bad)}, {pointer}, core::ptr::null_mut()), 0);\n"
             )
+        text += "}\n"
     return text
 
 
@@ -234,6 +240,7 @@ def tests(rows: list[dict[str, object]]) -> str:
     """Replay each available form and each invalid real input."""
     text = NOTICE + "//! Indexed examples of C number forms.\n#![cfg(test)]\n"
     text += "use ricemath_gum_capi::*;\n"
+    edges = ""
     for row in rows:
         if not row["supported"]:
             continue
@@ -303,9 +310,10 @@ def tests(rows: list[dict[str, object]]) -> str:
                 "            assert_eq!(out.map(f64::to_bits), "
                 "expected.map(f64::to_bits));\n        }\n"
             )
-        text += invalid_tests(name, pairs, ratioargs, integers, (pointer, exact))
+        edges += invalid_tests(name, pairs, ratioargs, integers, (pointer, exact))
         floatargs = [
-            f"{a}_f32" if t == "double" else a for a, t in zip(raw, row["types"], strict=True)
+            f"<f32 as ricemath_gum::Float>::from_f64({a}_f64)" if t == "double" else a
+            for a, t in zip(raw, row["types"], strict=True)
         ]
         text += f"        let mut single = [0.0_f32; {n}];\n"
         text += (
@@ -313,7 +321,7 @@ def tests(rows: list[dict[str, object]]) -> str:
             f"single.as_mut_ptr(), core::ptr::null_mut()), 0);\n"
         )
         text += "    }\n}\n"
-    return safe_calls(text)
+    return safe_calls(text + edges)
 
 
 def main() -> None:
