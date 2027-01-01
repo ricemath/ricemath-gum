@@ -691,3 +691,25 @@ mod mutant_tests {
         }
     }
 }
+
+#[cfg(test)]
+mod count_guard_tests {
+    use super::*;
+
+    /// Given a count above u32, when validated, then the declared field and reason survive.
+    #[test]
+    fn oversized_count_without_large_buffers() {
+        let Ok(limit) = usize::try_from(u32::MAX) else { return; };
+        assert_eq!(checked_count("x", limit, "too many observations").unwrap(), u32::MAX);
+        let Some(above) = limit.checked_add(1) else { return; };
+        for (name, reason) in [
+            ("x", "too many observations"),
+            ("values", "too many values"),
+            ("values", "too many trials"),
+        ] {
+            assert!(matches!(checked_count(name, above, reason),
+                Err(Error::InvalidInput { name: field, reason: detail })
+                if field == name && detail == reason));
+        }
+    }
+}
