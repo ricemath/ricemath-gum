@@ -3799,7 +3799,7 @@ fn c_binding_items_link_core_contracts() {
     let Some(header) = repository_file("capi/include/ricemath_gum.h") else {
         return;
     };
-    for name in ORIGINAL_EXPORTS {
+    for name in FUNCTIONS.iter().chain(DETERMINISTIC.iter()).chain(STOCHASTIC.iter()).chain(MULTIVARIATE.iter()) {
         for suffix in ["", "_f32"] {
             let declaration = format!("int32_t rm_gum_{name}{suffix}(");
             let prefix = header.split_once(&declaration).unwrap().0;
