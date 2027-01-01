@@ -1,10 +1,21 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Exercise type dispatch through the existing public names."""
 
+import ast
+import copy
+import csv
+import inspect
+import re
+import struct
+import subprocess
+import sys
 from fractions import Fraction
+from pathlib import Path
 
 import pyrmathgum as g
 import pytest
+from pyrmathgum import _conformity, _functions
+from pyrmathgum._number_forms import FORMS
 
 
 def test_exact_result() -> None:
@@ -21,16 +32,12 @@ def test_rounded_integer_loss() -> None:
 
 
 def _rows() -> list[dict[str, str]]:
-    import csv
-    from pathlib import Path
 
     with (Path(__file__).resolve().parents[2] / "docs/number-forms.tsv").open() as source:
         return list(csv.DictReader(source, delimiter="\t"))
 
 
 def _example(text: str) -> tuple:
-    import ast
-    import re
 
     text = re.sub(r"_(?:f64|f32)", "", text).replace("&mut ", "").replace("&", "")
     text = re.sub(
@@ -41,10 +48,6 @@ def _example(text: str) -> tuple:
 
 def test_index_coverage() -> None:
     """Given each indexed form, when coverage runs, then a binding or page reason exists."""
-    from pathlib import Path
-
-    from pyrmathgum._number_forms import FORMS
-
     page = (Path(__file__).resolve().parents[1] / "README.md").read_text()
     for row in _rows():
         name = row["function"]
@@ -66,12 +69,6 @@ def test_index_coverage() -> None:
 )
 def test_index_examples(row: dict[str, str]) -> None:
     """Given an indexed example, when forms run, then they agree with the plain backend."""
-    import copy
-    import struct
-
-    from pyrmathgum import _conformity, _functions
-    from pyrmathgum._number_forms import FORMS
-
     name = row["function"]
     if name not in FORMS:
         return
@@ -83,10 +80,9 @@ def test_index_examples(row: dict[str, str]) -> None:
     assert getattr(g, name + "_f32")(*copy.deepcopy(args)) == pytest.approx(
         expected, rel=2e-5, abs=2e-6
     )
-    scalar, arrays, mode, _ = FORMS[name]
+    scalar, _arrays, mode, _ = FORMS[name]
     if mode == "-":
         return
-    import inspect
 
     parameters = tuple(inspect.signature(plain).parameters)
     ratios = tuple(
@@ -131,7 +127,7 @@ def test_mixed_inputs_and_boundaries() -> None:
     with pytest.raises(ZeroDivisionError):
         g.guard_band_simple(Fraction(1, 0), 1)
     with pytest.raises(TypeError, match="bool"):
-        g.normal_cdf(True)
+        g.normal_cdf(z=True)
     with pytest.raises(TypeError, match="bool"):
         g.combined_standard_uncertainty([True], [1.0])
     with pytest.raises((ValueError, ArithmeticError)):
@@ -140,9 +136,6 @@ def test_mixed_inputs_and_boundaries() -> None:
 
 def test_numpy_not_imported() -> None:
     """Given no numpy import, when the package runs, then numpy remains unloaded."""
-    import subprocess
-    import sys
-
     result = subprocess.run(
         [
             sys.executable,

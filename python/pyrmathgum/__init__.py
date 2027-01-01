@@ -13,6 +13,7 @@ from __future__ import annotations
 import importlib
 
 from pyrmathgum import _conformity, _errors, _functions
+from pyrmathgum._dispatch import _install
 from pyrmathgum._functions import Distribution, DistributionKind
 from pyrmathgum._native import LibraryNotFoundError
 
@@ -47,8 +48,6 @@ if _native_pyo3 is not None:
     # The ctypes layer raises the pyo3 classes, so that one `except` catches both layers.
     _errors.KINDS = {kind: _classes[cls.__name__] for kind, cls in _errors.KINDS.items()}
     _errors.UnknownError = _classes["UnknownError"]
-
-from pyrmathgum._dispatch import _install
 
 _install(_public)
 globals().update(_public)
