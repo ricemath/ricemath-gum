@@ -49,7 +49,7 @@ check_cran_output() {
   command -v checkbashisms >/dev/null 2>&1 || allow_missing=1
   awk -v allow_missing="$allow_missing" '
     /^\* / {
-      if (warning && !explained) bad = 1
+      if (warning && explained != 1 && explained != 3) bad = 1
       warning = 0
     }
     /ERROR/ { bad = 1 }
@@ -62,12 +62,14 @@ check_cran_output() {
     }
     warning && NF {
       if ($0 == "A complete check needs the " sprintf("%c", 39) "checkbashisms" sprintf("%c", 39) " script." && !explained) explained = 1
+      else if (explained == 1 && $0 == "See section ‘Configure and cleanup’ in the ‘Writing R Extensions’") explained = 2
+      else if (explained == 2 && $0 == "manual.") explained = 3
       else bad = 1
     }
     /^Status: .*WARNING/ {
       if (!allow_missing || warnings != 1 || $0 !~ /^Status: 1 WARNING(, [0-9]+ NOTEs?)?$/) bad = 1
     }
-    END { exit (bad || warnings > 1 || (warning && !explained)) ? 1 : 0 }
+    END { exit (bad || warnings > 1 || (warning && explained != 1 && explained != 3)) ? 1 : 0 }
   '
 }
 
