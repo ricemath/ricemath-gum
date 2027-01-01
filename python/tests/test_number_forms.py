@@ -140,7 +140,8 @@ def test_numpy_not_imported() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; import pyrmathgum as g; g.normal_cdf(0.0); assert 'numpy' not in sys.modules",
+            "import sys; import pyrmathgum as g; g.normal_cdf(0.0); "
+            "assert 'numpy' not in sys.modules",
         ],
         check=False,
         capture_output=True,

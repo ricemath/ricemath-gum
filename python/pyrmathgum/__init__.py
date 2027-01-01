@@ -37,6 +37,7 @@ def _pyo3() -> object | None:
 
 
 _native_pyo3 = _pyo3()
+_backend = "pyo3" if _native_pyo3 is not None else "ctypes"
 _public = dict(_functions.FUNCTIONS)
 _public.update(_conformity.FUNCTIONS)
 _classes = {name: getattr(_errors, name) for name in ERRORS}
