@@ -87,40 +87,32 @@ use crate::{Error, Float, Model};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct McResult<T> {
     /// Summary of all completed trials.
-    /// Contract: [`McResult`]: units, domain and allowed nonfinite values follow the enclosing type.
-    /// See [McResult#citation] for source, locator and read status, and
-    /// [McResult#precision] for calculation policy. Reading a member does not validate or mutate it.
-    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// Contract: [`McResult`]: units, domain, validation, mutation and construction rules.
+    /// Citation and calculation policy: [McResult#citation] and [McResult#precision].
     /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::monte_carlo::McResult<f64>| record.summary;
     /// ```
     pub summary: McSummary<T>,
     /// Number of completed trials.
-    /// Contract: [`McResult`]: units, domain and allowed nonfinite values follow the enclosing type.
-    /// See [McResult#citation] for source, locator and read status, and
-    /// [McResult#precision] for calculation policy. Reading a member does not validate or mutate it.
-    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// Contract: [`McResult`]: units, domain, validation, mutation and construction rules.
+    /// Citation and calculation policy: [McResult#citation] and [McResult#precision].
     /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::monte_carlo::McResult<f64>| record.trials;
     /// ```
     pub trials: usize,
     /// Number of completed batches.
-    /// Contract: [`McResult`]: units, domain and allowed nonfinite values follow the enclosing type.
-    /// See [McResult#citation] for source, locator and read status, and
-    /// [McResult#precision] for calculation policy. Reading a member does not validate or mutate it.
-    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// Contract: [`McResult`]: units, domain, validation, mutation and construction rules.
+    /// Citation and calculation policy: [McResult#citation] and [McResult#precision].
     /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::monte_carlo::McResult<f64>| record.batches;
     /// ```
     pub batches: usize,
     /// Tolerance derived from the uncertainty and requested significant digits.
-    /// Contract: [`McResult`]: units, domain and allowed nonfinite values follow the enclosing type.
-    /// See [McResult#citation] for source, locator and read status, and
-    /// [McResult#precision] for calculation policy. Reading a member does not validate or mutate it.
-    /// Operations follow the enclosing trait contract; construction of public fields is unchecked.
+    /// Contract: [`McResult`]: units, domain, validation, mutation and construction rules.
+    /// Citation and calculation policy: [McResult#citation] and [McResult#precision].
     /// # Examples
     /// ```
     /// let _ = |record: &ricemath_gum::monte_carlo::McResult<f64>| record.numerical_tolerance;
