@@ -4129,6 +4129,9 @@ fn binding_example_gate_builds_dependencies_before_use() {
         .find("cargo build --offline --locked $J --release -p ricemath-gum-wasm --target wasm32-unknown-unknown")
         .expect("build WebAssembly without relying on later gate steps");
     let node = part.find("node wasm/tests/sverif_examples.mjs").unwrap();
-    assert!(wasm_build < node, "build the WebAssembly module before Node");
+    assert!(
+        wasm_build < node,
+        "build the WebAssembly module before Node"
+    );
     assert!(part.contains("node wasm/tests/sverif_examples.mjs target/wasm32-unknown-unknown/release/ricemath_gum_wasm.wasm"));
 }
