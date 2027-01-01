@@ -41,14 +41,14 @@ _RISK = inspect.Signature(
     [
         inspect.Parameter(n, _POS)
         for n in ("y0", "u0", "lower", "upper", "a_lower", "a_upper", "u_m")
-    ],
+    ]
 )
 _DECISION = inspect.Signature(
     [
         *(inspect.Parameter(n, _POS) for n in ("y", "u", "lower", "upper")),
         inspect.Parameter("rule", _POS, default="simple"),
         inspect.Parameter("parameter", _POS, default=0.0),
-    ],
+    ]
 )
 
 
@@ -77,9 +77,7 @@ def _slices(name: str, *, f32: bool, index: bool = False) -> Callable[..., tuple
     function = _bind(f"rm_gum_{name}{'_f32' if f32 else ''}", args, real)
 
     def call(
-        values: Sequence[float],
-        uncertainties: Sequence[float],
-        *rest: int,
+        values: Sequence[float], uncertainties: Sequence[float], *rest: int,
     ) -> tuple[float, ...]:
         a, b = (real * len(values))(*values), (real * len(uncertainties))(*uncertainties)
         out, detail = (real * 3)(), _native.Detail()
@@ -124,20 +122,12 @@ def _make(*, f32: bool) -> dict[str, Callable[..., object]]:
     to_mean = _slices("degree_of_equivalence_to_weighted_mean", f32=f32, index=True)
 
     def conformity_probability(
-        y: float,
-        u: float,
-        nu: float,
-        lower: float | None,
-        upper: float | None,
+        y: float, u: float, nu: float, lower: float | None, upper: float | None,
     ) -> float:
         return one["conformity_probability"](y, u, nu, _limit(lower), _limit(upper))[0]
 
     def nonconformance_probability(
-        y: float,
-        u: float,
-        nu: float,
-        lower: float | None,
-        upper: float | None,
+        y: float, u: float, nu: float, lower: float | None, upper: float | None,
     ) -> float:
         return one["nonconformance_probability"](y, u, nu, _limit(lower), _limit(upper))[0]
 
@@ -160,15 +150,7 @@ def _make(*, f32: bool) -> dict[str, Callable[..., object]]:
         fn = getattr(_native.LIB, f"rm_gum_conformity_decision{sfx}")
         fn.argtypes = [real] * 4 + [ctypes.c_int32, real, _P(ctypes.c_int32), _P(real), _DETAIL]
         status = fn(
-            y,
-            u,
-            _limit(lower),
-            _limit(upper),
-            RULES[rule],
-            parameter,
-            verdict,
-            out,
-            detail,
+            y, u, _limit(lower), _limit(upper), RULES[rule], parameter, verdict, out, detail,
         )
         _errors.check(status, detail)
         return ("accept" if verdict.value == 0 else "reject"), out.value
@@ -184,8 +166,7 @@ def _make(*, f32: bool) -> dict[str, Callable[..., object]]:
         return CLASSES[out.value]
 
     def chi_square(
-        values: Sequence[float],
-        uncertainties: Sequence[float],
+        values: Sequence[float], uncertainties: Sequence[float],
     ) -> tuple[float, int, float]:
         q, dof, p = chi(values, uncertainties)
         return q, round(dof), p
@@ -195,15 +176,12 @@ def _make(*, f32: bool) -> dict[str, Callable[..., object]]:
         "nonconformance_probability": nonconformance_probability,
         "acceptance_limits": two["acceptance_limits"],
         "guard_band_simple": lambda expanded_uncertainty, multiplier: one["guard_band_simple"](
-            expanded_uncertainty,
-            multiplier,
+            expanded_uncertainty, multiplier,
         )[0],
         "acceptance_limits_guarded": two["acceptance_limits_guarded"],
         "decision": decision,
         "measurement_capability_index": lambda lower, upper, u: one["measurement_capability_index"](
-            lower,
-            upper,
-            u,
+            lower, upper, u,
         )[0],
         "test_uncertainty_ratio": lambda lower, upper, expanded_uncertainty: one[
             "test_uncertainty_ratio"

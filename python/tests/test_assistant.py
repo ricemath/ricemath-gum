@@ -20,8 +20,7 @@ class AssistantTests(unittest.TestCase):
     def test_examples_and_search(self) -> None:
         """Given examples and questions, calls agree and searches rank the target in three."""
         spec = importlib.util.spec_from_file_location(
-            "check_assistant",
-            ROOT / "tools/check_assistant.py",
+            "check_assistant", ROOT / "tools/check_assistant.py"
         )
         assert spec is not None
         assert spec.loader is not None

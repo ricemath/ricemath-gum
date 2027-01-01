@@ -4,8 +4,8 @@
 The budget accepts a compatibility `work` buffer; the C library manages that workspace.
 
 When the pyo3 module `pyrmathgum._native_pyo3` is present, each public function that it has comes
-from it through number-type dispatch; the other functions come from the ctypes layer. The error classes then come from the
-pyo3 module, and the ctypes layer raises the same classes.
+from it through number-type dispatch; the other functions come from the ctypes layer. The error
+classes then come from the pyo3 module, and the ctypes layer raises the same classes.
 """
 
 from __future__ import annotations
