@@ -1,0 +1,1 @@
+- Add `_u` forms with a standard deviation for 33 functions of comparison, conformity, coverage, normal, student_t and welch (`uncertain_rest` module, written by tools/gen_uncertain_rest.py, first order, slopes by checked central differences); the value is the plain result bit for bit.
