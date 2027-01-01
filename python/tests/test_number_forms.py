@@ -94,7 +94,7 @@ def test_index_coverage() -> None:
 @pytest.mark.parametrize(
     "row",
     [r for r in _rows() if r["example"] and r["function"] != "decision"],
-    ids=lambda r: r["function"],
+    ids=operator.itemgetter("function"),
 )
 def test_index_examples(row: dict[str, str]) -> None:
     """Given an indexed example, when forms run, then they agree with the plain backend."""
@@ -203,7 +203,7 @@ def test_numpy_not_imported() -> None:
 @pytest.mark.parametrize(
     "row",
     [r for r in _rows() if r["function"] in FORMS and FORMS[r["function"]][2] == "rounded"],
-    ids=lambda r: r["function"],
+    ids=operator.itemgetter("function"),
 )
 def test_every_rounded_integer_position(row: dict[str, str]) -> None:
     """Given a lossy integer in any real position, when rounded, then reject it."""
