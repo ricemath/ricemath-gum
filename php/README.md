@@ -169,6 +169,7 @@ standard uncertainty: you give both as two inputs.
 | `acceptanceLimitsGuarded` | `lower`, `upper` (the tolerance limits); `w` (the guard band width, finite, in the unit of the limits) | The pair `(lower + w, upper - w)` |
 | `conformityDecision` | `y`, `u`, `lower`, `upper` (as in [conformity_probability](#conformity_probability), with the normal distribution); `rule` (`SimpleAcceptance`, `GuardBand(w)` or `MinProbability(p)`) | A `DecisionResult` with `decision` (`Accept` or `Reject`) and `probability` |
 | `measurementCapabilityIndex` | `lower`, `upper` (finite tolerance limits, `lower` below `upper`); `u` (the standard uncertainty) | `(upper - lower) / (4 u)`, with no unit |
+| `testUncertaintyRatio` | `lower`, `upper` (finite tolerance limits, `lower` below `upper`); `expanded_uncertainty` (finite and greater than 0) | `(upper - lower) / (2 U)`, with no unit |
 | `consumerRisk` | `y0`, `u0` (the mean and standard deviation of the true values of the items (the prior)); `lower`, `upper` (the tolerance limits); `a_lower`, `a_upper` (the acceptance limits, `a_lower` not above `a_upper`); `u_m` (the standard uncertainty of the measurement) | The probability, from 0 to 1 |
 | `producerRisk` | The same as [consumer_risk](#consumer_risk). () | The probability, from 0 to 1 |
 | `enNumber` | `x`, `x_ref` (the result and the reference, in one unit); `expanded_u_x`, `expanded_u_ref` (their expanded uncertainties, in the same unit) | The En number, with no unit |
@@ -1121,6 +1122,24 @@ The method `measurementCapabilityIndexF32` has the same inputs and works in `flo
 
 **Errors:** A limit is not finite, `lower` is not below `upper`, or `u` is not valid. The method throws a `GumException`.
 
+### `testUncertaintyRatio`
+
+**In plain words:** Gives the tolerance width divided by two expanded uncertainties.
+
+```php
+public static function testUncertaintyRatio(float $lower, float $upper, float $expandedUncertainty): float;
+```
+
+**Inputs:**
+- `lower`, `upper`: finite tolerance limits, `lower` below `upper`.
+- `expanded_uncertainty`: finite and greater than 0.
+
+The method `testUncertaintyRatioF32` has the same inputs and works in `float`.
+
+**Result:** `(upper - lower) / (2 U)`, with no unit.
+
+**Errors:** A limit is not finite, `lower` is not below `upper`, or `expanded_uncertainty` is not valid. The method throws a `GumException`.
+
 ### `consumerRisk`
 
 **In plain words:** Gives the chance that an item is out of tolerance and still accepted.
@@ -1341,7 +1360,7 @@ The method `consensusMandelPauleF32` has the same inputs and works in `float`.
 
 **Errors:** a list is too short or has the wrong length, a value is not valid, or no bracket of the root is found. The method throws a `GumException`.
 
-Not in this language: acceptance_limits_guarded_i64, acceptance_limits_guarded_ratio, acceptance_limits_i64, acceptance_limits_ratio, conformity_probability_i64, conformity_probability_ratio, consumer_risk_i64, consumer_risk_ratio, coverage_factor_arcsine_i64, coverage_factor_arcsine_ratio, coverage_factor_i64, coverage_factor_ratio, coverage_factor_trapezoidal_i64, coverage_factor_trapezoidal_ratio, coverage_probability_i64, coverage_probability_ratio, coverage_probability_trapezoidal_i64, coverage_probability_trapezoidal_ratio, coverage_region_factor_i64, coverage_region_factor_ratio, coverage_region_probability_i64, coverage_region_probability_ratio, degree_of_equivalence_i64, degree_of_equivalence_ratio, en_number_i64, en_number_ratio, error_kind, error_kind_name, expanded_uncertainty_i64, expanded_uncertainty_ratio, guard_band_simple_i64, guard_band_simple_ratio, measurement_capability_index_i64, measurement_capability_index_ratio, nonconformance_probability_i64, nonconformance_probability_ratio, normal_cdf_i64, normal_cdf_ratio, normal_quantile_i64, normal_quantile_ratio, pairwise_degree_of_equivalence_i64, pairwise_degree_of_equivalence_ratio, producer_risk_i64, producer_risk_ratio, score_class, student_t_cdf_i64, student_t_cdf_ratio, student_t_quantile_i64, student_t_quantile_ratio, test_uncertainty_ratio, test_uncertainty_ratio_i64, test_uncertainty_ratio_ratio, type_b_arcsine_i64, type_b_arcsine_ratio, type_b_curvilinear_trapezoidal_i64, type_b_curvilinear_trapezoidal_ratio, type_b_degrees_of_freedom_i64, type_b_degrees_of_freedom_ratio, type_b_rectangular_i64, type_b_rectangular_ratio, type_b_trapezoidal_i64, type_b_trapezoidal_ratio, type_b_triangular_i64, type_b_triangular_ratio, version, z_prime_score_i64, z_prime_score_ratio, z_score_i64, z_score_ratio, zeta_score_i64, zeta_score_ratio, testuncertaintyratio, scoreclass
+Not in this language: acceptance_limits_guarded_i64, acceptance_limits_guarded_ratio, acceptance_limits_i64, acceptance_limits_ratio, conformity_probability_i64, conformity_probability_ratio, consumer_risk_i64, consumer_risk_ratio, coverage_factor_arcsine_i64, coverage_factor_arcsine_ratio, coverage_factor_i64, coverage_factor_ratio, coverage_factor_trapezoidal_i64, coverage_factor_trapezoidal_ratio, coverage_probability_i64, coverage_probability_ratio, coverage_probability_trapezoidal_i64, coverage_probability_trapezoidal_ratio, coverage_region_factor_i64, coverage_region_factor_ratio, coverage_region_probability_i64, coverage_region_probability_ratio, degree_of_equivalence_i64, degree_of_equivalence_ratio, en_number_i64, en_number_ratio, error_kind, error_kind_name, expanded_uncertainty_i64, expanded_uncertainty_ratio, guard_band_simple_i64, guard_band_simple_ratio, measurement_capability_index_i64, measurement_capability_index_ratio, nonconformance_probability_i64, nonconformance_probability_ratio, normal_cdf_i64, normal_cdf_ratio, normal_quantile_i64, normal_quantile_ratio, pairwise_degree_of_equivalence_i64, pairwise_degree_of_equivalence_ratio, producer_risk_i64, producer_risk_ratio, score_class, student_t_cdf_i64, student_t_cdf_ratio, student_t_quantile_i64, student_t_quantile_ratio, test_uncertainty_ratio_i64, test_uncertainty_ratio_ratio, type_b_arcsine_i64, type_b_arcsine_ratio, type_b_curvilinear_trapezoidal_i64, type_b_curvilinear_trapezoidal_ratio, type_b_degrees_of_freedom_i64, type_b_degrees_of_freedom_ratio, type_b_rectangular_i64, type_b_rectangular_ratio, type_b_trapezoidal_i64, type_b_trapezoidal_ratio, type_b_triangular_i64, type_b_triangular_ratio, version, z_prime_score_i64, z_prime_score_ratio, z_score_i64, z_score_ratio, zeta_score_i64, zeta_score_ratio, scoreclass
 
 <!-- functions:end -->
 

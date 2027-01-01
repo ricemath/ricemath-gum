@@ -1,7 +1,6 @@
 # function	reason (one line each)
 rm_gum_score_class	the function is withdrawn (see docs/withdrawn.txt); every call returns the error no value
 rm_gum_score_class_f32	the function is withdrawn (see docs/withdrawn.txt); every call returns the error no value
-rm_gum_test_uncertainty_ratio	the forms of this language come with its own task
 rm_gum_en_number_ratio	the forms of this language come with its own task
 rm_gum_en_number_i64	the forms of this language come with its own task
 rm_gum_zeta_score_ratio	the forms of this language come with its own task
