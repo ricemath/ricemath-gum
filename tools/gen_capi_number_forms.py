@@ -156,15 +156,15 @@ def report(rows: list[dict[str, object]]) -> str:
     lines = ["function\tf32\tratio\ti64\treason"]
     for row in rows:
         why = ""
-        if not row["supported"] and row["ratio"] != "-":
+        if not row["params"]:
+            why = "plain function is not in the present C binding"
+        elif not row["supported"] and row["ratio"] != "-":
             why = (
                 "current C pointer, array, record or callback ABI has no scalar "
                 "exact-input conversion without new buffer contracts"
             )
         elif row["ratio"] == "-":
             why = row["reason"] or "ratio and integer forms are absent from the shared index"
-        elif not row["params"]:
-            why = "plain function is not in the present C binding"
         lines.append(
             "\t".join(
                 [

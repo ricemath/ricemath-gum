@@ -1,10 +1,10 @@
 function	f32	ratio	i64	reason
-batch_kernel	-	-	-	no real number
-force_scalar_kernel	-	-	-	no real number
-type_b_rectangular_batch	-	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
-type_b_triangular_batch	-	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
-type_b_arcsine_batch	-	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
-type_b_degrees_of_freedom_batch	-	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+batch_kernel	-	-	-	plain function is not in the present C binding
+force_scalar_kernel	-	-	-	plain function is not in the present C binding
+type_b_rectangular_batch	-	-	-	plain function is not in the present C binding
+type_b_triangular_batch	-	-	-	plain function is not in the present C binding
+type_b_arcsine_batch	-	-	-	plain function is not in the present C binding
+type_b_degrees_of_freedom_batch	-	-	-	plain function is not in the present C binding
 uncertainty_budget	yes	-	-	uncertain: to do; ratio/integer: generator does not preserve model or random-source type parameters
 uncertainty_contributions	yes	-	-	uncertain: to do; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
 contribution_shares	yes	-	-	uncertain: to do; ratio/integer: generated tests create an unused f32 output buffer for the native f32 form
@@ -30,7 +30,7 @@ nonconformance_probability	yes	rounded	yes
 acceptance_limits	yes	rounded	yes	
 guard_band_simple	yes	exact	yes	
 acceptance_limits_guarded	yes	rounded	yes	
-decision	-	-	-	current C pointer, array, record or callback ABI has no scalar exact-input conversion without new buffer contracts
+decision	-	-	-	plain function is not in the present C binding
 measurement_capability_index	yes	exact	yes	
 test_uncertainty_ratio	yes	exact	yes	
 consumer_risk	yes	rounded	yes	
