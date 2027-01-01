@@ -2887,7 +2887,7 @@ fn deterministic_argument_matrix_both_types() {
                                 "k"
                             }
                         }
-                        "relative_uncertainty_power_model" => ["powers", "x", "u"][group],
+                        "relative_uncertainty_power_model" => ["p", "x", "u"][group],
                         "type_a_evaluation" => "values",
                         "type_a_covariance_of_means" | "type_a_correlation" => ["x", "y"][group],
                         "mc_summary" => ["values", "p"][group],
@@ -2941,6 +2941,175 @@ fn deterministic_argument_matrix_both_types() {
                     }
                 }
             }
+        }
+    }
+    check::<f64>();
+    check::<f32>();
+}
+
+/// Stochastic/multivariate argument witnesses complement the deterministic real-argument matrix.
+#[test]
+fn stochastic_argument_matrix_both_types() {
+    fn check<T: Float>() {
+        use ricemath_gum::monte_carlo::monte_carlo_fixed_correlated;
+        use ricemath_gum::summary::{mc_coverage_region_factor, mc_multivariate_summary};
+        let values = [T::ZERO, T::ONE, T::TWO, -T::ONE];
+        let covariance = [T::ONE, T::ZERO, T::ZERO, T::ONE];
+        for bad in [T::NAN, T::INFINITY, -T::INFINITY] {
+            for index in 0..values.len() {
+                let mut data = values;
+                data[index] = bad;
+                assert_eq!(
+                    err_name(&mc_multivariate_summary(
+                        &data,
+                        2,
+                        &mut [T::ZERO; 2],
+                        &mut [T::ZERO; 4]
+                    )),
+                    "values"
+                );
+                assert_eq!(
+                    err_name(&mc_coverage_region_factor(
+                        &data,
+                        2,
+                        &[T::ZERO; 2],
+                        &covariance,
+                        T::HALF,
+                        &mut [T::ZERO; 6]
+                    )),
+                    "values"
+                );
+            }
+            for index in 0..2 {
+                let mut estimate = [T::ZERO; 2];
+                estimate[index] = bad;
+                assert_eq!(
+                    err_name(&mc_coverage_region_factor(
+                        &values,
+                        2,
+                        &estimate,
+                        &covariance,
+                        T::HALF,
+                        &mut [T::ZERO; 6]
+                    )),
+                    "estimate"
+                );
+                assert_eq!(
+                    err_name(&monte_carlo_fixed_correlated(
+                        &Affine,
+                        &estimate,
+                        &covariance,
+                        &mut rng::SplitMix64::new(7319),
+                        T::HALF,
+                        &mut [T::ZERO; 8],
+                        &mut [T::ZERO; 8]
+                    )),
+                    "mean"
+                );
+            }
+            for index in 0..4 {
+                let mut cov = covariance;
+                cov[index] = bad;
+                assert_eq!(
+                    err_name(&mc_coverage_region_factor(
+                        &values,
+                        2,
+                        &[T::ZERO; 2],
+                        &cov,
+                        T::HALF,
+                        &mut [T::ZERO; 6]
+                    )),
+                    "covariance"
+                );
+                assert_eq!(
+                    err_name(&monte_carlo_fixed_correlated(
+                        &Affine,
+                        &[T::ZERO; 2],
+                        &cov,
+                        &mut rng::SplitMix64::new(7319),
+                        T::HALF,
+                        &mut [T::ZERO; 8],
+                        &mut [T::ZERO; 8]
+                    )),
+                    "v"
+                );
+            }
+        }
+        for p in [T::NAN, -T::INFINITY, T::INFINITY, -T::ONE, T::ZERO, T::ONE] {
+            assert_eq!(
+                err_name(&mc_coverage_region_factor(
+                    &values,
+                    2,
+                    &[T::ZERO; 2],
+                    &covariance,
+                    p,
+                    &mut [T::ZERO; 6]
+                )),
+                "p"
+            );
+            assert_eq!(
+                err_name(&monte_carlo_fixed_correlated(
+                    &Affine,
+                    &[T::ZERO; 2],
+                    &covariance,
+                    &mut rng::SplitMix64::new(7319),
+                    p,
+                    &mut [T::ZERO; 8],
+                    &mut [T::ZERO; 8]
+                )),
+                "p"
+            );
+            assert_eq!(
+                err_name(&ricemath_gum::monte_carlo_fixed(
+                    &Affine,
+                    &[distribution(1)],
+                    &mut rng::SplitMix64::new(7319),
+                    p,
+                    &mut [T::ZERO],
+                    &mut [T::ZERO; 8]
+                )),
+                "p"
+            );
+            assert_eq!(
+                err_name(&ricemath_gum::monte_carlo_adaptive(
+                    &Affine,
+                    &[distribution(1)],
+                    &mut rng::SplitMix64::new(7319),
+                    p,
+                    1,
+                    &mut [T::ZERO],
+                    &mut [T::ZERO; 8]
+                )),
+                "p"
+            );
+        }
+        for m in [0, 3, 5] {
+            assert_eq!(
+                err_name(&mc_multivariate_summary(&values, m, &mut [], &mut [])),
+                "m"
+            );
+        }
+        for length in [1, 3] {
+            assert_eq!(
+                err_name(&mc_multivariate_summary(
+                    &values,
+                    2,
+                    &mut vec![T::NAN; length],
+                    &mut [T::ZERO; 4]
+                )),
+                "estimate"
+            );
+        }
+        for length in [3, 5] {
+            assert_eq!(
+                err_name(&mc_multivariate_summary(
+                    &values,
+                    2,
+                    &mut [T::ZERO; 2],
+                    &mut vec![T::NAN; length]
+                )),
+                "covariance"
+            );
         }
     }
     check::<f64>();
