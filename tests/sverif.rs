@@ -3337,3 +3337,39 @@ fn buffer_capacity_matrix_both_types() {
     buffer_capacity_matrix::<f64>();
     buffer_capacity_matrix::<f32>();
 }
+
+/// Every audited public member links its enclosing contract and has a compiling local example.
+#[test]
+fn public_members_link_contracts_and_examples() {
+    for file in ["float", "scalar", "dual", "jet", "budget", "summary", "monte_carlo", "error", "batch", "sampling"] {
+        let Some(source) = repository_file(&format!("src/{file}.rs")) else { return; };
+        let mut owner = None;
+        let mut depth = 0;
+        let mut started = false;
+        let mut docs = String::new();
+        for line in source.lines().map(str::trim) {
+            if let Some(text) = line.strip_prefix("///") { docs.push_str(text); docs.push('\n'); continue; }
+            if line.starts_with("//") || line.starts_with("#[") || line.is_empty() { continue; }
+            if ["pub struct ", "pub enum ", "pub trait "].iter().any(|prefix| line.starts_with(prefix)) {
+                owner = line.split_whitespace().nth(2).map(|name| name.split(['<', ':']).next().unwrap().to_string());
+                if owner.as_deref() == Some("Sealed") { owner = None; }
+                depth = 0;
+                started = false;
+            } else if let Some(name) = &owner {
+                let member = line.starts_with("pub ") || line.starts_with("fn ") || line.starts_with("const ")
+                    || (line.contains(':') && !line.starts_with('+')) || line.ends_with('{');
+                if started && member && line != "{" {
+                    assert!(docs.contains(&format!("Contract: [{name}]")), "{file}: {line}: missing contract link");
+                    assert!(docs.contains("```"), "{file}: {line}: missing member example");
+                }
+            }
+            if owner.is_some() {
+                started |= line.contains('{');
+                depth += line.chars().filter(|c| *c == '{').count();
+                depth -= line.chars().filter(|c| *c == '}').count();
+                if started && depth == 0 { owner = None; }
+            }
+            docs.clear();
+        }
+    }
+}
