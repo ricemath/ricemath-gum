@@ -15,6 +15,14 @@ trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-fixed
 LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel"
 
+require_tools() {
+    missing=0
+    for tool in "$@"; do
+        command -v "$tool" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$tool" >&2; missing=1; }
+    done
+    return "$missing"
+}
+
 # The files with a change: commits that only this branch and its own task branch have, and the working tree.
 changed() {
     git log --format= --name-only HEAD --not --exclude='origin/task/*' --remotes=origin
@@ -28,6 +36,7 @@ files() { # files FOLDER PATTERN...: the files of the repository below the folde
 }
 
 lint_capi() {
+    require_tools cc c++ || return 1
     for c in $(files capi '*.c'); do
         cc -std=c11 -c -o "$OUT/c.o" -Wall -Wextra -Wpedantic -Werror -Wshadow -Wstrict-prototypes -Wvla -Icapi/include -Icapi/tests "$c" || return 1
     done
@@ -42,20 +51,25 @@ type_check() { # each TypeScript project below the folder
 }
 
 lint_wasm() {
+    require_tools node tsc || return 1
     for f in $(files wasm '*.js' '*.mjs'); do node --check "$f" || return 1; done
     type_check wasm
 }
 
 lint_go() {
+    require_tools gofmt go golangci-lint || return 1
     test -z "$(gofmt -l go | tee /dev/stderr)" || return 1
     (cd go && go vet ./... && golangci-lint run --config .golangci.yml ./...)
 }
 
 lint_ada() {
+    require_tools gnatcheck || return 1
     gnatcheck -P ada/ricemath_gum.gpr -U -rules -from="$PWD/ada/gnatcheck.rules"
 }
 
 lint_r() {
+    require_tools Rscript || return 1
+    Rscript -e 'quit(status = !requireNamespace("codetools", quietly = TRUE))' || { echo "MISSING TOOL: R package codetools" >&2; return 1; }
     Rscript -e 'for (f in list.files("r", "[.]R$", recursive = TRUE, full.names = TRUE)) parse(f)' >/dev/null || return 1
     Rscript -e 'e <- new.env(); for (f in list.files("r/R", full.names = TRUE)) sys.source(f, e)
         x <- character(); codetools::checkUsageEnv(e, report = function(m) x <<- c(x, m), suppressLocalUnused = FALSE)
@@ -63,6 +77,7 @@ lint_r() {
 }
 
 lint_java() {
+    require_tools javac || return 1
     # shellcheck disable=SC2046
     javac --release 22 -proc:none -Xlint:all,-restricted -Werror -d "$OUT/java" $(files java 'src/main/*.java') || return 1
     # shellcheck disable=SC2046
@@ -70,10 +85,13 @@ lint_java() {
 }
 
 lint_csharp() {
+    require_tools dotnet || return 1
     DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace csharp --folder --verify-no-changes
 }
 
-lint_fortran() { # a file waits until the modules that it uses exist
+lint_fortran() {
+    require_tools gfortran || return 1
+    # A file waits until the modules that it uses exist
     todo=$(files fortran 'src/*.f90')
     while [ -n "$todo" ]; do
         wait=
@@ -86,6 +104,7 @@ lint_fortran() { # a file waits until the modules that it uses exist
 }
 
 lint_cobol() {
+    require_tools cobc || return 1
     books=$(files cobol '*.cpy' | sed 's|/[^/]*$||; s|^|-I |' | sort -u)
     for f in $(files cobol '*.cbl' '*.cob'); do
         cobc -fsyntax-only -Wall $COBOL_FORM $books "$f" || return 1
@@ -93,17 +112,20 @@ lint_cobol() {
 }
 
 lint_perl() {
+    require_tools perlcritic || return 1
     for f in $(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort); do
         perlcritic --profile perl/.perlcriticrc "$f" || return 1
     done
 }
 
 lint_matlab() {
+    require_tools mh_lint mh_style || return 1
     mh_lint --brief matlab || return 1
     [ ! -e matlab/miss_hit.cfg ] || mh_style --brief matlab
 }
 
 lint_excel() {
+    require_tools tsc node || return 1
     type_check excel || return 1
     if [ -f excel/.eslintrc.json ]; then
         ESLINT_USE_FLAT_CONFIG=false node "$JS/eslint/bin/eslint.js" --no-eslintrc -c excel/.eslintrc.json 'excel/tests/*.mjs'

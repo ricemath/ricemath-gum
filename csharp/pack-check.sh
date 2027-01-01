@@ -5,7 +5,7 @@
 # Usage: pack-check.sh [RUNTIMES_DIR]   (RUNTIMES_DIR holds runtimes/<rid>/native; default: staged from target/release)
 set -euo pipefail
 cd "$(dirname "$0")/.."
-command -v dotnet >/dev/null 2>&1 || { printf "csharp: required tool dotnet is not installed\n" >&2; exit 1; }
+command -v dotnet >/dev/null 2>&1 || { printf "MISSING TOOL: dotnet\n" >&2; exit 1; }
 VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
 [ -n "$VERSION" ] || { printf "pack-check: no version in Cargo.toml\n" >&2; exit 1; }
 PKG="$PWD/target/csharp/pkg"
@@ -33,4 +33,5 @@ unset RICEMATH_GUM_LIB
 CACHE="$PWD/target/csharp/packages/$(python3 -I -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest()[:16])' "$NUPKG")"
 dotnet build csharp/package-tests/RiceMath.Gum.PackageTests.csproj -nologo -warnaserror -p:GumVersion="$VERSION" -p:GumPackages="$PKG" -p:RestorePackagesPath="$CACHE"
 RUN=(dotnet target/csharp/bin/RiceMath.Gum.PackageTests/Debug/net10.0/RiceMath.Gum.PackageTests.dll)
-if command -v timeout >/dev/null 2>&1; then timeout 55 "${RUN[@]}"; else "${RUN[@]}"; fi
+command -v timeout >/dev/null 2>&1 || { echo "MISSING TOOL: timeout" >&2; exit 1; }
+timeout 55 "${RUN[@]}"

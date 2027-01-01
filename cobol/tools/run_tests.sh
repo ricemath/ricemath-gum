@@ -5,7 +5,7 @@ set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)
 cd "$root"
 for tool in cobc gcc; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "run_tests: required tool $tool is not installed" >&2; exit 1; }
+  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool" >&2; exit 1; }
 done
 lib=$(ls target/release/lib*_capi.a 2>/dev/null | head -n 1)
 [ -n "$lib" ] || { echo "run_tests: build capi first (cargo build --release --manifest-path capi/Cargo.toml)" >&2; exit 1; }

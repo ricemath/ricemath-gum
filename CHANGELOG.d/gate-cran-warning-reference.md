@@ -1,0 +1,1 @@
+- Accept the complete CRAN warning for absent checkbashisms, including its manual reference; keep all other warnings fatal and cover the full warning with regression tests.

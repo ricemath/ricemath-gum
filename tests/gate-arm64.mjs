@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const gate = readFileSync(new URL('../tools/gate.sh', import.meta.url), 'utf8');
-const helpers = gate.slice(gate.indexOf('fail()'), gate.indexOf('\nfor tool'));
+const helpers = gate.slice(gate.indexOf('fail()'), gate.indexOf('# Gate prerequisite list.'));
 const start = gate.indexOf('step "ARM64 SIMD prerequisites"');
 assert.ok(start >= 0);
 const end = gate.indexOf('\nstep ', start + 1);
