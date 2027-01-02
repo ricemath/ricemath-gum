@@ -11,8 +11,7 @@ yet are in `tools/language_gaps.txt`; that list only becomes shorter.
 | matlab | test_uncertainty_ratio | the name is test_uncertainty_ratio.m; the check skips files that start with test_ |
 | cobol | version | a COBOL program calls rm_gum_version with CALL STATIC; the copybooks have no wrapper |
 | excel-xll | version | a worksheet function has no use for the library version string |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
+| wasm | *_i64 | the integer form is the `bigint` argument of the `*Ratio` function: JavaScript has no second function for it |
 | go | *_ratio | the forms of this language come with its own task |
 | go | *_i64 | the forms of this language come with its own task |
 | ada | *_ratio | the forms of this language come with its own task |

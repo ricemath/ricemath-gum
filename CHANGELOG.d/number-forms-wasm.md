@@ -1,0 +1,1 @@
+- Add JavaScript number forms: generated `nameF32` and `nameRatio` members (exact `bigint` or `{ num, den }` input) from docs/number-forms.tsv by tools/gen_wasm_number_forms.py; the page lists the functions with no such form.

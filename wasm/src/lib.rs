@@ -3,6 +3,7 @@
 //! `rm_gum_wasm_call_f32` with a function number, and reads the result list.
 //! The safe function [`call`] has no formula of its own: it calls the core.
 mod conformity;
+mod forms;
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_gum::combine::{
@@ -659,13 +660,16 @@ fn address<T>(p: *const T) -> u32 {
     u32::try_from(p.addr()).unwrap_or(0)
 }
 fn run<T: Float>(function: u32) -> i32 {
+    run_with(|args, result| call::<T>(function, args, result))
+}
+fn run_with(f: impl FnOnce(&[f64], &mut Vec<f64>) -> Result<(), Fault>) -> i32 {
     STATE.with(|s| {
         let State {
             args,
             result,
             detail,
         } = &mut *s.borrow_mut();
-        match call::<T>(function, args, result) {
+        match f(args, result) {
             Ok(()) => *detail = blank(0),
             Err(Fault::Core(f)) => *detail = f.detail(),
             Err(Fault::BadCall(why)) => {
@@ -703,6 +707,12 @@ pub extern "C" fn rm_gum_wasm_call(function: u32) -> i32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_gum_wasm_call_f32(function: u32) -> i32 {
     run::<f32>(function)
+}
+/// Call a ratio form by its number: each exact argument is two slots, the bits of two `i64` values.
+/// An exact result is two slots of the same kind; another result is `f64` values.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_gum_wasm_call_ratio(form: u32) -> i32 {
+    run_with(|args, result| forms::call_ratio(form, args, result))
 }
 /// Address of the result list of the last call.
 #[unsafe(no_mangle)]

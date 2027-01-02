@@ -44,8 +44,8 @@ def outputs() -> dict[Path, str]:
     types = re.sub(r"  /\*\* Core contract \(generated\):.*?\*/\n", "", types, flags=re.DOTALL)
     members = dict(re.findall(r"\['(\w+)', '(\w+)',", (ROOT / "wasm/js/gum.js").read_text()))
     for public, name in members.items():
-        if name not in contracts:
-            continue
+        if name not in contracts or public.endswith(("F32", "Ratio")):
+            continue  # members of the region of tools/gen_wasm_number_forms.py
         text = contracts[name]
         link = text.splitlines()[0].split(": ", 1)[1]
         comment = (
